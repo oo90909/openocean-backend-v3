@@ -1,0 +1,176 @@
+package state
+
+import (
+	"errors"
+	"sync/atomic"
+
+	"github.com/ethereum/go-ethereum/core/types"
+)
+
+type StatefulLogSubscriber[S any] struct {
+	state            atomic.Pointer[S]
+	stateBlockNumber atomic.Uint64
+	stateHistory     *StateHistroy[*S]
+	invalid          atomic.Bool
+
+	// abstract methods
+	ProcessLogFunc       func(*S, types.Log, *types.Header) (*S, error)
+	ProcessBlockLogsFunc func(*S, []types.Log, *types.Header) (*S, error)
+	GenerateStateFunc    func(uint64) (*S, error)
+}
+
+func (sls *StatefulLogSubscriber[S]) StaleState() *S {
+	return sls.state.Load()
+}
+
+func (sls *StatefulLogSubscriber[S]) State(minBlockNumber uint64) *S {
+	if sls.invalid.Load() {
+		return nil
+	}
+	if sls.stateBlockNumber.Load() >= minBlockNumber {
+		return sls.state.Load()
+	}
+	return nil
+}
+
+func (sls *StatefulLogSubscriber[S]) StateBlockNumber() uint64 {
+	return sls.stateBlockNumber.Load()
+}
+
+func (sls *StatefulLogSubscriber[S]) Invalid() bool {
+	return sls.invalid.Load()
+}
+
+func (sls *StatefulLogSubscriber[S]) SetState(state *S, blockNumber uint64) {
+	sls.stateHistory.Append(blockNumber, state)
+	if sls.state.Load() == nil || blockNumber >= sls.stateBlockNumber.Load() {
+		sls.setState(state, blockNumber)
+		sls.invalid.Store(false)
+	}
+	minBlockNumber := sls.stateBlockNumber.Load()
+	if minBlockNumber > maxStateHistoryBlocks {
+		minBlockNumber = minBlockNumber - maxStateHistoryBlocks
+	}
+	sls.stateHistory.DeleteBefore(minBlockNumber, false)
+}
+
+func (sls *StatefulLogSubscriber[S]) Invalidate() {
+	sls.invalid.Store(true)
+}
+
+func (sls *StatefulLogSubscriber[S]) ProcessBlockLogs(state *S, logs []types.Log, blockHeader *types.Header) (*S, error) {
+	if sls.ProcessBlockLogsFunc != nil {
+		return sls.ProcessBlockLogsFunc(state, logs, blockHeader)
+	}
+
+	// default implementation
+	var next *S = nil
+	for _, log := range logs {
+		ret := state
+		if next != nil {
+			ret = next
+		}
+		ret, err := sls.ProcessLog(ret, log, blockHeader)
+		if err != nil {
+			return nil, err
+		}
+		if ret != nil {
+			next = ret
+		}
+	}
+	return next, nil
+}
+
+func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log types.Log, blockHeader *types.Header) (*S, error) {
+	return sls.ProcessLogFunc(state, log, blockHeader) // panic by default
+}
+
+func (sls *StatefulLogSubscriber[S]) GenerateState(blockNumber uint64) (*S, error) {
+	return sls.GenerateStateFunc(blockNumber) // panic by default
+}
+
+func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64) error {
+	// TODO
+	if state, err := sls.GenerateState(blockNumber); err != nil {
+		return err
+	} else {
+		sls.SetState(state, blockNumber)
+		return nil
+	}
+}
+
+func (sls *StatefulLogSubscriber[S]) Restart(blockNumber uint64) error {
+	sls.stateHistory.DeleteAfter(blockNumber, false)
+	if sls.state.Load() != nil && sls.stateBlockNumber.Load() < blockNumber {
+		sls.setState(nil, blockNumber)
+	}
+	return nil
+}
+
+func (sls *StatefulLogSubscriber[S]) Update(logs []types.Log, blockHeaders map[uint64]*types.Header) error {
+	for i, blockNumber := 0, logs[0].BlockNumber; i < len(logs); blockNumber = logs[i].BlockNumber {
+		if logs[i].BlockNumber < blockNumber {
+			return errors.New("received blocks out of order")
+		}
+		blockHeader := blockHeaders[blockNumber]
+		if blockHeader == nil {
+			return errors.New("missing block header")
+		}
+
+		logIndex := logs[i].Index
+		j := i + 1
+		for j < len(logs) && logs[j].BlockNumber == blockNumber {
+			if logs[j].Index <= logIndex {
+				return errors.New("received logs out of order")
+			}
+			logIndex = logs[j].Index
+			j++
+		}
+
+		if sls.state.Load() == nil {
+			if state, err := sls.GenerateState(blockNumber); err != nil {
+				return nil
+			} else {
+				sls.SetState(state, blockNumber)
+			}
+		}
+
+		if state, ok := sls.stateHistory.GetBefore(blockNumber); ok {
+			next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
+			if err != nil {
+				return nil
+			}
+			if next != nil {
+				sls.SetState(next, blockNumber)
+			}
+		}
+
+		i = j
+	}
+
+	sls.invalid.Store(false)
+	return nil
+}
+
+func (sls *StatefulLogSubscriber[S]) Rollback(blockNumber uint64) error {
+	if sls.invalid.Load() {
+		bn := sls.stateHistory.DeleteAfter(blockNumber, false)
+		if bn > 0 {
+			state, _ := sls.stateHistory.Get(bn)
+			sls.setState(state, bn)
+		} else {
+			sls.setState(nil, blockNumber)
+		}
+	} else {
+		stateBlockNumber := sls.stateBlockNumber.Load()
+		sls.stateHistory.DeleteIf(func(bn uint64) bool {
+			return bn > blockNumber && bn != stateBlockNumber
+		})
+	}
+	return nil
+}
+
+func (sls *StatefulLogSubscriber[S]) setState(state *S, blockNumber uint64) {
+	sls.state.Store(state)
+	sls.stateBlockNumber.Store(blockNumber)
+}

@@ -1,0 +1,99 @@
+package multicall
+
+import (
+	"context"
+	"math/big"
+	"strings"
+
+	"backend.v3/abi/generated/multicall2"
+	"github.com/ethereum/go-ethereum"
+	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/ethclient"
+)
+
+type Multicall struct {
+	c    *ethclient.Client
+	addr common.Address
+	abi  abi.ABI
+}
+
+type Result struct {
+	Success    bool `json:"success"`
+	ReturnData any  `json:"returnData"`
+}
+
+func NewMulticall(client *ethclient.Client, address common.Address) *Multicall {
+	if abi, err := abi.JSON(strings.NewReader(multicall2.Multicall2ABI)); err != nil {
+		panic(err)
+	} else {
+		return &Multicall{c: client, addr: address, abi: abi}
+	}
+}
+
+func (m *Multicall) Aggregate(calls ...*ContractCall) (uint64, []any, error) {
+	return m.aggregate(nil, calls...)
+}
+
+func (m *Multicall) aggregate(bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
+	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
+	for _, call := range calls {
+		aggregateCalls = append(aggregateCalls, call.AggregateCall())
+	}
+
+	calldata, err := m.abi.Pack("aggregate", aggregateCalls)
+	if err != nil {
+		panic(err)
+	}
+	res, err := m.c.CallContract(context.Background(), ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
+	if err != nil {
+		return 0, nil, err
+	}
+	unpacked, err := m.abi.Unpack("aggregate", res)
+	if err != nil {
+		return 0, nil, err
+	}
+
+	blockNumber = unpacked[0].(*big.Int).Uint64()
+	results = make([]any, len(calls))
+	for i, resp := range unpacked[1].([][]byte) {
+		results[i], err = calls[i].method.Outputs.Unpack(resp)
+	}
+	return
+}
+
+func (m *Multicall) TryAggregate(calls ...*ContractCall) (results []Result, err error) {
+	return m.tryAggregate(nil, calls...)
+}
+
+func (m *Multicall) tryAggregate(bn *big.Int, calls ...*ContractCall) (results []Result, err error) {
+	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
+	for _, call := range calls {
+		aggregateCalls = append(aggregateCalls, call.AggregateCall())
+	}
+
+	calldata, err := m.abi.Pack("tryAggregate", false, aggregateCalls)
+	if err != nil {
+		panic(err)
+	}
+	res, err := m.c.CallContract(context.Background(), ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
+	if err != nil {
+		return nil, err
+	}
+	unpacked, err := m.abi.Unpack("tryAggregate", res)
+	if err != nil {
+		return nil, err
+	}
+
+	results = make([]Result, len(calls))
+	for i, resp := range unpacked[0].([]struct {
+		Success    bool    `json:"success"`
+		ReturnData []uint8 `json:"returnData"`
+	}) {
+		var result Result
+		result.Success = resp.Success
+		result.ReturnData, _ = calls[i].method.Outputs.Unpack(resp.ReturnData)
+		results[i] = result
+	}
+	return
+}
