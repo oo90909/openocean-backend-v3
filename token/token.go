@@ -1,0 +1,95 @@
+package token
+
+import (
+	"fmt"
+	"sync"
+
+	"backend.v3/constants/chain"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+type Token interface {
+	Native() bool
+
+	ChainId() chain.ChainId
+	Decimals() uint
+	Symbol() string
+	Name() string
+	Address() common.Address
+
+	SortsBefore(Token) bool
+	Equals(Token) bool
+	Wrapped() Token
+}
+
+type token struct {
+	chainId  chain.ChainId
+	address  common.Address
+	decimals uint
+	symbol   string
+	name     string
+}
+
+func (t *token) Native() bool {
+	return true
+}
+
+func (t *token) ChainId() chain.ChainId {
+	return t.chainId
+}
+
+func (t *token) Decimals() uint {
+	return t.decimals
+}
+
+func (t *token) Symbol() string {
+	return t.symbol
+}
+
+func (t *token) Name() string {
+	return t.name
+}
+
+func (t *token) Address() common.Address {
+	return t.address
+}
+
+func (t *token) SortsBefore(other Token) bool {
+	return t.address.Cmp(other.Address()) < 0
+}
+
+func (t *token) Equals(other Token) bool {
+	if t == other {
+		return true
+	}
+	return t.chainId == other.ChainId() && t.address.Cmp(other.Address()) == 0
+}
+
+func (t *token) Wrapped() Token {
+	return nil
+}
+
+func NewToken(chainId chain.ChainId, address common.Address, decimals uint, symbol string, name string) Token {
+	return &token{
+		chainId:  chainId,
+		address:  address,
+		decimals: decimals,
+		symbol:   symbol,
+		name:     name,
+	}
+}
+
+func NewPartialToken(chainId chain.ChainId, address common.Address, decimals uint) Token {
+	return NewToken(chainId, address, decimals, "", "")
+}
+
+var tokenCache sync.Map
+
+func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint, symbol string, name string) Token {
+	key := fmt.Sprintf("%d-%s", chainId, address.String())
+	if cached, ok := tokenCache.Load(key); ok {
+		return cached.(*token)
+	}
+	stored, _ := tokenCache.LoadOrStore(key, NewToken(chainId, address, decimals, symbol, name))
+	return stored.(*token)
+}

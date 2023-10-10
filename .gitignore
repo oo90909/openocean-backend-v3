@@ -1,3 +1,2 @@
-abi/*.json
 *_test.go
 .vscode

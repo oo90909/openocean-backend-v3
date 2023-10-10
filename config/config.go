@@ -29,7 +29,7 @@ type config struct {
 		Password string `yaml:"password"`
 		Database string `yaml:"database"`
 	} `yaml:"mysql"`
-	ETH ChainConfig `yaml:"eth"`
+	Chains map[string]ChainConfig `yaml:",inline"`
 }
 
 var (

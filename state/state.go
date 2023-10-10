@@ -4,19 +4,29 @@ import (
 	"errors"
 	"sync/atomic"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
 type StatefulLogSubscriber[S any] struct {
 	state            atomic.Pointer[S]
 	stateBlockNumber atomic.Uint64
-	stateHistory     *StateHistroy[*S]
 	invalid          atomic.Bool
 
+	stateHistory *StateHistroy[*S]
+
+	SubAddrs []common.Address // addresses for subscription
+
 	// abstract methods
+	GenerateState func(uint64, chan *S) chan error
+
 	ProcessLogFunc       func(*S, types.Log, *types.Header) (*S, error)
 	ProcessBlockLogsFunc func(*S, []types.Log, *types.Header) (*S, error)
-	GenerateStateFunc    func(uint64) (*S, error)
+}
+
+type StatefulInitialization[S any] struct {
+	State         *S
+	ForceGenerate bool
 }
 
 func (sls *StatefulLogSubscriber[S]) StaleState() *S {
@@ -82,21 +92,23 @@ func (sls *StatefulLogSubscriber[S]) ProcessBlockLogs(state *S, logs []types.Log
 }
 
 func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log types.Log, blockHeader *types.Header) (*S, error) {
-	return sls.ProcessLogFunc(state, log, blockHeader) // panic by default
-}
-
-func (sls *StatefulLogSubscriber[S]) GenerateState(blockNumber uint64) (*S, error) {
-	return sls.GenerateStateFunc(blockNumber) // panic by default
-}
-
-func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64) error {
-	// TODO
-	if state, err := sls.GenerateState(blockNumber); err != nil {
-		return err
-	} else {
-		sls.SetState(state, blockNumber)
-		return nil
+	if sls.ProcessLogFunc != nil {
+		return sls.ProcessLogFunc(state, log, blockHeader)
 	}
+	return nil, nil
+}
+
+func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
+	if option.State != nil {
+		sls.SetState(option.State, blockNumber)
+	} else if option.ForceGenerate {
+		if state, err := sls.generateState(blockNumber); err != nil {
+			return err
+		} else {
+			sls.SetState(state, blockNumber)
+		}
+	}
+	return nil
 }
 
 func (sls *StatefulLogSubscriber[S]) Restart(blockNumber uint64) error {
@@ -128,7 +140,7 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []types.Log, blockHeaders map[u
 		}
 
 		if sls.state.Load() == nil {
-			if state, err := sls.GenerateState(blockNumber); err != nil {
+			if state, err := sls.generateState(blockNumber); err != nil {
 				return nil
 			} else {
 				sls.SetState(state, blockNumber)
@@ -173,4 +185,15 @@ func (sls *StatefulLogSubscriber[S]) Rollback(blockNumber uint64) error {
 func (sls *StatefulLogSubscriber[S]) setState(state *S, blockNumber uint64) {
 	sls.state.Store(state)
 	sls.stateBlockNumber.Store(blockNumber)
+}
+
+func (sls *StatefulLogSubscriber[S]) generateState(blockNumber uint64) (*S, error) {
+	ch := make(chan *S)
+	errCh := sls.GenerateState(blockNumber, ch)
+	select {
+	case state := <-ch:
+		return state, nil
+	case err := <-errCh:
+		return nil, err
+	}
 }

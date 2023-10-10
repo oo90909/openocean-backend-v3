@@ -1,0 +1,58 @@
+package token
+
+import (
+	"sync"
+
+	"backend.v3/constants/chain"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+type ether struct {
+	chainId chain.ChainId
+}
+
+func (e *ether) Native() bool {
+	return true
+}
+
+func (e *ether) ChainId() chain.ChainId {
+	return e.chainId
+}
+
+func (e *ether) Decimals() uint {
+	return 18
+}
+
+func (e *ether) Symbol() string {
+	return "ETH"
+}
+
+func (e *ether) Name() string {
+	return "Ether"
+}
+
+func (e *ether) Address() common.Address {
+	return e.chainId.NativeAddress()
+}
+
+func (e *ether) SortsBefore(Token) bool {
+	panic("native token can't sort")
+}
+
+func (e *ether) Equals(other Token) bool {
+	return e == other
+}
+
+func (e *ether) Wrapped() Token {
+	return nil
+}
+
+var etherCache sync.Map
+
+func EtherOnChain(chainId chain.ChainId) Token {
+	if cached, ok := etherCache.Load(chainId); ok {
+		return cached.(*ether)
+	}
+	stored, _ := etherCache.LoadOrStore(chainId, &ether{chainId: chainId})
+	return stored.(*ether)
+}

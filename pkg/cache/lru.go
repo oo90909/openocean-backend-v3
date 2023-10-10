@@ -1,0 +1,100 @@
+package cache
+
+import (
+	"sync"
+
+	"github.com/golang/groupcache/lru"
+)
+
+// LoadableLRUCache is an LRUCache which will automatically
+// load the value with provided Loader if the value hasn't been
+// cached yet.
+type LoadableLRUCache[K any, V any] struct {
+	mu     sync.RWMutex
+	data   *lru.Cache // Use LRU Cache to store the entries.
+	loader Loader[K, V]
+}
+
+// Get returns the value associated with the key if it exists,
+// otherwise try to load/cache/return the value through the loading
+// function provided when creating the instance of the implementation.
+// The function will return the value if it's loaded successfully,
+// or the nil value and an error if the value couldn't be loaded.
+func (c *LoadableLRUCache[K, V]) Get(key K) (V, error) {
+	e := c.getEntry(key)
+	return e.getOrLoad(c, c.loader)
+}
+
+// Remove deletes the cached value associated with the key from the cache.
+func (c *LoadableLRUCache[K, V]) Remove(key K) {
+	c.mu.Lock()
+	c.data.Remove(key)
+	c.mu.Unlock()
+}
+
+// RemoveOldest deletes the least-recently-used(LRU) value from the cache.
+func (c *LoadableLRUCache[K, V]) RemoveOldest() {
+	c.mu.Lock()
+	c.data.RemoveOldest()
+	c.mu.Unlock()
+}
+
+// RemoveOldestN deletes the n least-recently-used values from the cache.
+func (c *LoadableLRUCache[K, V]) RemoveOldestN(n int) {
+	c.mu.Lock()
+	for i := 0; i < n; i++ {
+		c.data.RemoveOldest()
+	}
+	c.mu.Unlock()
+}
+
+// Clear deletes all values from the cache.
+func (c *LoadableLRUCache[K, V]) Clear() {
+	c.mu.Lock()
+	c.data.Clear()
+	c.mu.Unlock()
+}
+
+// Retrieve or create entry instance. Use double reference check
+// to handle concurrent access.
+func (c *LoadableLRUCache[K, V]) getEntry(key K) *entry[K, V] {
+	c.mu.RLock()
+	e, ok := c.data.Get(key)
+	if !ok {
+		c.mu.RUnlock()
+		c.mu.Lock()
+		e, ok = c.data.Get(key)
+		if !ok {
+			e = newEntry[K, V](key)
+			c.data.Add(key, e)
+		}
+		c.mu.Unlock()
+	} else {
+		c.mu.RUnlock()
+	}
+	return e.(*entry[K, V])
+}
+
+// NewLoadableLRUCache creates a new LoadableLRUCache.
+// The loader mustn't be nil.
+func NewLoadableLRUCache[K any, V any](loader Loader[K, V], maxEntries int) *LoadableLRUCache[K, V] {
+	return &LoadableLRUCache[K, V]{loader: loader, data: lru.New(maxEntries)}
+}
+
+// // NewLoadableLRUCacheWithOnEvicted creates a new LoadableLRUCache.
+// // The loader mustn't be nil.
+// //
+// // The onEvicted callback will be called after the key and value
+// // being deleted, manually or automatically.
+// func NewLoadableLRUCacheWithOnEvicted[K any, V any](loader Loader[K, V], maxEntries int, onEvicted func(K, V)) *LoadableLRUCache[K, V] {
+// 	return &LoadableLRUCache[K, V]{loader: loader, data: &lru.Cache{MaxEntries: maxEntries, OnEvicted: onEntryEvicted(onEvicted)}}
+// }
+
+// func onEntryEvicted[K any, V any](onEvicted func(K, V)) func(K, interface{}) {
+// 	return func(key K, value interface{}) {
+// 		e := value.(*entry[K, V])
+// 		if e.status.Load() == active {
+// 			onEvicted(key, e.value)
+// 		}
+// 	}
+// }

@@ -31,21 +31,21 @@ func NewMulticall(client *ethclient.Client, address common.Address) *Multicall {
 	}
 }
 
-func (m *Multicall) Aggregate(calls ...*ContractCall) (uint64, []any, error) {
-	return m.aggregate(nil, calls...)
+func (m *Multicall) Aggregate(ctx context.Context, calls ...*ContractCall) (uint64, []any, error) {
+	return m.aggregate(ctx, nil, calls...)
 }
 
-func (m *Multicall) aggregate(bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
+func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
 	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
 	for _, call := range calls {
-		aggregateCalls = append(aggregateCalls, call.AggregateCall())
+		aggregateCalls = append(aggregateCalls, call.aggregateCall())
 	}
 
 	calldata, err := m.abi.Pack("aggregate", aggregateCalls)
 	if err != nil {
 		panic(err)
 	}
-	res, err := m.c.CallContract(context.Background(), ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
+	res, err := m.c.CallContract(ctx, ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -62,21 +62,21 @@ func (m *Multicall) aggregate(bn *big.Int, calls ...*ContractCall) (blockNumber 
 	return
 }
 
-func (m *Multicall) TryAggregate(calls ...*ContractCall) (results []Result, err error) {
-	return m.tryAggregate(nil, calls...)
+func (m *Multicall) TryAggregate(ctx context.Context, calls ...*ContractCall) (results []Result, err error) {
+	return m.tryAggregate(ctx, nil, calls...)
 }
 
-func (m *Multicall) tryAggregate(bn *big.Int, calls ...*ContractCall) (results []Result, err error) {
+func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (results []Result, err error) {
 	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
 	for _, call := range calls {
-		aggregateCalls = append(aggregateCalls, call.AggregateCall())
+		aggregateCalls = append(aggregateCalls, call.aggregateCall())
 	}
 
 	calldata, err := m.abi.Pack("tryAggregate", false, aggregateCalls)
 	if err != nil {
 		panic(err)
 	}
-	res, err := m.c.CallContract(context.Background(), ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
+	res, err := m.c.CallContract(ctx, ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
 	if err != nil {
 		return nil, err
 	}

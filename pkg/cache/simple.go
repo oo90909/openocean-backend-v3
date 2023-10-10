@@ -1,0 +1,54 @@
+package cache
+
+import (
+	"sync"
+)
+
+type LoadableSimpleCache[K comparable, V any] struct {
+	mu     sync.RWMutex
+	data   map[K]*entry[K, V] // Use LRU Cache to store the entries.
+	loader Loader[K, V]
+}
+
+// Retrieve or create entry instance. Use double reference check
+// to handle concurrent access.
+func (c *LoadableSimpleCache[K, V]) getEntry(key K) *entry[K, V] {
+	c.mu.RLock()
+	e, ok := c.data[key]
+	if !ok {
+		c.mu.RUnlock()
+		c.mu.Lock()
+		e, ok = c.data[key]
+		if !ok {
+			e = newEntry[K, V](key)
+			c.data[key] = e
+		}
+		c.mu.Unlock()
+	} else {
+		c.mu.RUnlock()
+	}
+	return e
+}
+
+// Get returns the value associated with the key if it exists,
+// otherwise try to load/cache/return the value through the loading
+// function provided when creating the instance of the implementation.
+// The function will return the value if it's loaded successfully,
+// or the nil value and an error if the value couldn't be loaded.
+func (c *LoadableSimpleCache[K, V]) Get(key K) (V, error) {
+	e := c.getEntry(key)
+	return e.getOrLoad(c, c.loader)
+}
+
+// Remove deletes the cached value associated with the key from the cache.
+func (c *LoadableSimpleCache[K, V]) Remove(key K) {
+	c.mu.Lock()
+	delete(c.data, key)
+	c.mu.Unlock()
+}
+
+// NewLoadableSimpleCache creates a new LoadableLRUCache.
+// The loader mustn't be nil.
+func NewLoadableSimpleCache[K comparable, V any](loader Loader[K, V]) *LoadableSimpleCache[K, V] {
+	return &LoadableSimpleCache[K, V]{loader: loader, data: make(map[K]*entry[K, V])}
+}

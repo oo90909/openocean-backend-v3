@@ -17,5 +17,5 @@ type LogSubscriber interface {
 type LogSubscriberManager interface {
 	LatestBlockNumber() uint64
 	ActiveChainHeader() *types.Header
-	SubscribeToLogs(subscriber LogSubscriber, addresses common.Address, afterBlockNumber uint64) error
+	SubscribeToLogs(subscriber LogSubscriber, addrs []common.Address, afterBlockNumber uint64) error
 }
