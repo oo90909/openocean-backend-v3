@@ -11,7 +11,7 @@ type ChainInstances[T any] struct {
 	instances *cache.LoadableSimpleCache[ChainId, T]
 }
 
-func NewChainSingletons[T any](loader cache.Loader[ChainId, T]) *ChainInstances[T] {
+func NewChainInstances[T any](loader cache.Loader[ChainId, T]) *ChainInstances[T] {
 	return &ChainInstances[T]{instances: cache.NewLoadableSimpleCache[ChainId, T](loader)}
 }
 

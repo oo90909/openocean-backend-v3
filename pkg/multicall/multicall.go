@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"backend.v3/abi/generated/multicall2"
+	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
@@ -15,7 +16,7 @@ import (
 type Multicall struct {
 	c    *ethclient.Client
 	addr common.Address
-	abi  abi.ABI
+	abi  *abi.ABI
 }
 
 type Result struct {
@@ -27,7 +28,7 @@ func NewMulticall(client *ethclient.Client, address common.Address) *Multicall {
 	if abi, err := abi.JSON(strings.NewReader(multicall2.Multicall2ABI)); err != nil {
 		panic(err)
 	} else {
-		return &Multicall{c: client, addr: address, abi: abi}
+		return &Multicall{c: client, addr: address, abi: &abi}
 	}
 }
 
@@ -38,7 +39,7 @@ func (m *Multicall) Aggregate(ctx context.Context, calls ...*ContractCall) (uint
 func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
 	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
 	for _, call := range calls {
-		aggregateCalls = append(aggregateCalls, call.aggregateCall())
+		aggregateCalls = append(aggregateCalls, call.mutlicall())
 	}
 
 	calldata, err := m.abi.Pack("aggregate", aggregateCalls)
@@ -69,7 +70,7 @@ func (m *Multicall) TryAggregate(ctx context.Context, calls ...*ContractCall) (r
 func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (results []Result, err error) {
 	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
 	for _, call := range calls {
-		aggregateCalls = append(aggregateCalls, call.aggregateCall())
+		aggregateCalls = append(aggregateCalls, call.mutlicall())
 	}
 
 	calldata, err := m.abi.Pack("tryAggregate", false, aggregateCalls)
@@ -96,4 +97,12 @@ func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*Con
 		results[i] = result
 	}
 	return
+}
+
+var multicallInstances = chain.NewChainInstances[*Multicall](func(chainId chain.ChainId) (*Multicall, error) {
+	return NewMulticall(chainId.RpcClient(), chainId.MulticallContract()), nil
+})
+
+func MulticallOfChain(chainId chain.ChainId) *Multicall {
+	return multicallInstances.InstanceOf(chainId)
 }

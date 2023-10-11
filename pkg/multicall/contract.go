@@ -28,7 +28,7 @@ type ContractCall struct {
 	args    []any
 }
 
-func (cc *ContractCall) aggregateCall() multicall2.Multicall2Call {
+func (cc *ContractCall) mutlicall() multicall2.Multicall2Call {
 	if calldata, err := cc.method.Inputs.Pack(cc.args...); err != nil {
 		panic(err)
 	} else {

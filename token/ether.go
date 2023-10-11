@@ -19,7 +19,7 @@ func (e *ether) ChainId() chain.ChainId {
 	return e.chainId
 }
 
-func (e *ether) Decimals() uint {
+func (e *ether) Decimals() uint8 {
 	return 18
 }
 
@@ -44,7 +44,7 @@ func (e *ether) Equals(other Token) bool {
 }
 
 func (e *ether) Wrapped() Token {
-	return nil
+	return nil // TODO
 }
 
 var etherCache sync.Map

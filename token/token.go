@@ -12,7 +12,7 @@ type Token interface {
 	Native() bool
 
 	ChainId() chain.ChainId
-	Decimals() uint
+	Decimals() uint8
 	Symbol() string
 	Name() string
 	Address() common.Address
@@ -25,10 +25,12 @@ type Token interface {
 type token struct {
 	chainId  chain.ChainId
 	address  common.Address
-	decimals uint
+	decimals uint8
 	symbol   string
 	name     string
 }
+
+var BlankToken Token = &token{}
 
 func (t *token) Native() bool {
 	return true
@@ -38,7 +40,7 @@ func (t *token) ChainId() chain.ChainId {
 	return t.chainId
 }
 
-func (t *token) Decimals() uint {
+func (t *token) Decimals() uint8 {
 	return t.decimals
 }
 
@@ -69,7 +71,7 @@ func (t *token) Wrapped() Token {
 	return nil
 }
 
-func NewToken(chainId chain.ChainId, address common.Address, decimals uint, symbol string, name string) Token {
+func NewToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {
 	return &token{
 		chainId:  chainId,
 		address:  address,
@@ -79,13 +81,13 @@ func NewToken(chainId chain.ChainId, address common.Address, decimals uint, symb
 	}
 }
 
-func NewPartialToken(chainId chain.ChainId, address common.Address, decimals uint) Token {
+func NewPartialToken(chainId chain.ChainId, address common.Address, decimals uint8) Token {
 	return NewToken(chainId, address, decimals, "", "")
 }
 
 var tokenCache sync.Map
 
-func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint, symbol string, name string) Token {
+func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {
 	key := fmt.Sprintf("%d-%s", chainId, address.String())
 	if cached, ok := tokenCache.Load(key); ok {
 		return cached.(*token)
