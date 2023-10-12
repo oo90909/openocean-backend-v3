@@ -8,6 +8,7 @@ import (
 
 type StateAware[S any] interface {
 	NormalizeState(raw any) *S
+
 	SetState(state *S, blockNumber uint64)
 }
 

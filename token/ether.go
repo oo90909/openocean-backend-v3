@@ -44,7 +44,15 @@ func (e *ether) Equals(other Token) bool {
 }
 
 func (e *ether) Wrapped() Token {
-	return nil // TODO
+	return nativeWrappers[e.chainId]
+}
+
+func (e *ether) Blank() bool {
+	return false
+}
+
+func (e *ether) Stable() bool {
+	return false
 }
 
 var etherCache sync.Map

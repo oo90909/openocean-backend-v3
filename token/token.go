@@ -20,6 +20,9 @@ type Token interface {
 	SortsBefore(Token) bool
 	Equals(Token) bool
 	Wrapped() Token
+
+	Blank() bool
+	Stable() bool
 }
 
 type token struct {
@@ -30,7 +33,7 @@ type token struct {
 	name     string
 }
 
-var BlankToken Token = &token{}
+var blankToken Token = &token{}
 
 func (t *token) Native() bool {
 	return true
@@ -61,6 +64,9 @@ func (t *token) SortsBefore(other Token) bool {
 }
 
 func (t *token) Equals(other Token) bool {
+	if other == nil {
+		return false
+	}
 	if t == other {
 		return true
 	}
@@ -69,6 +75,14 @@ func (t *token) Equals(other Token) bool {
 
 func (t *token) Wrapped() Token {
 	return nil
+}
+
+func (t *token) Blank() bool {
+	return t.Equals(blankToken)
+}
+
+func (t *token) Stable() bool {
+	return false // TODO
 }
 
 func NewToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {
