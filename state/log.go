@@ -6,7 +6,6 @@ import (
 )
 
 type LogSubscriber interface {
-	Name() string
 	SetTracking(bool)
 	Restart(blockNumber uint64) error
 	Update(logs []types.Log, blockHeaders map[uint64]*types.Header) error

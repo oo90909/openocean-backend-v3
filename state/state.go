@@ -16,9 +16,9 @@ type StatefulLogSubscriber[S any] struct {
 
 	stateHistory *StateHistroy[*S]
 
-	SubAddrs []common.Address // addresses for subscription
-
-	// abstract methods
+	// Mandatory
+	Manager              LogSubscriberManager
+	SubAddrs             []common.Address // addresses for subscription
 	GenerateState        func(uint64, chan *S) chan error
 	ProcessLogFunc       func(*S, types.Log, *types.Header) (*S, error)
 	ProcessBlockLogsFunc func(*S, []types.Log, *types.Header) (*S, error)
@@ -105,6 +105,7 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 			sls.SetState(state, blockNumber)
 		}
 	}
+	sls.Manager.SubscribeToLogs(sls, sls.SubAddrs, blockNumber)
 	return nil
 }
 

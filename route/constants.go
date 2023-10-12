@@ -7,11 +7,11 @@ import (
 
 var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.EthChainId: {
-		token.EtherOnChain(chain.EthChainId),
-		token.EtherOnChain(chain.EthChainId).Wrapped(),
+		token.EtherOnChain(chain.EthChainId),           // ETH
+		token.EtherOnChain(chain.EthChainId).Wrapped(), // WETH
 	},
 	chain.BscChainId: {
-		token.EtherOnChain(chain.BscChainId),
-		token.EtherOnChain(chain.BscChainId).Wrapped(),
+		token.EtherOnChain(chain.BscChainId),           // BNB
+		token.EtherOnChain(chain.BscChainId).Wrapped(), // WBNB
 	},
 }
