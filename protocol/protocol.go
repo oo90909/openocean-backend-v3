@@ -4,6 +4,8 @@ import (
 	"math/big"
 
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/set"
+	pm "backend.v3/protocol/name"
 	"backend.v3/route"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -15,6 +17,8 @@ type ProtocolRegistry interface {
 	GetProtocol(id string) Protocol[any]
 
 	DeleteProtocol(id string) bool
+
+	FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName]) []Protocol[any]
 }
 
 type ProtocolFlags struct {

@@ -23,6 +23,8 @@ type ProtocolFactory[S any] interface {
 	GetProtocols(from token.Token, to token.Token) []Protocol[S]
 
 	Wrapping() bool
+
+	AfterRegistered(ProtocolFactoryRegistry)
 }
 
 type WrappingProtocolFactory[S any] interface {
@@ -62,6 +64,8 @@ func (f *BaseProtocolFactory) Name() string {
 func (f *BaseProtocolFactory) Wrapping() bool {
 	return false
 }
+
+func (f *BaseProtocolFactory) AfterRegistered(registry ProtocolFactoryRegistry) {}
 
 type BaseWrappingProtocolFactory struct {
 	wrapping map[string]token.Token
