@@ -17,10 +17,10 @@ type LogSubscriber interface {
 	Invalidate()
 }
 
-type LogSubscriberManager interface {
+type BlockManager interface {
 	LatestBlockNumber() uint64
 
-	ActiveChainHeader() *types.Header
+	ActiveBlockHeader() *types.Header
 
 	SubscribeToLogs(subscriber LogSubscriber, address common.Address, blockNumber uint64) (LogSubscriber, error)
 

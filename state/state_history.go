@@ -7,7 +7,7 @@ import (
 const maxStateHistoryBlocks = 7
 
 type StateHistroy[S any] struct {
-	blockNumbers []uint64
+	blockNumbers []uint64 // TODO may use linked list?
 	states       map[uint64]S
 }
 

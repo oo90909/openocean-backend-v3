@@ -17,7 +17,7 @@ type StatefulLogSubscriber[S any] struct {
 	stateHistory *StateHistroy[*S]
 
 	// Mandatory
-	Manager              LogSubscriberManager
+	Manager              BlockManager
 	SubAddress           common.Address // addresses for subscription
 	GenerateState        func(uint64, chan *S) chan error
 	ProcessLogFunc       func(*S, types.Log, *types.Header) (*S, error)
