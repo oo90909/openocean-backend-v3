@@ -2,6 +2,7 @@ package state
 
 import (
 	"cmp"
+	"container/list"
 	"context"
 	"fmt"
 	"math/big"
@@ -76,13 +77,49 @@ func (m *DispatchBlockManager) SubscribeHeader(ctx context.Context) error {
 }
 
 func (m *DispatchBlockManager) dispatch() {
+	headerBuf := list.New() // if header gap occurred, push skipped headers into this buffer
+	headersChan := make(chan []*types.Header)
+	gapped := false
+
 	for {
 		select {
 		case header := <-m.headerChan:
-			// TODO handle block gap
-			m.header.Store(header)
-			for _, d := range m.dispatchers {
-				d.headerChan <- header
+			if gapped {
+				// TODO limit the buffer length
+				headerBuf.PushBack(header)
+				continue
+			}
+			gap := m.setHeader(header)
+			if gap > 1 {
+				// header gap occured
+				headerBuf.PushBack(header)
+				if !gapped {
+					from := m.header.Load().Number.Uint64() + 1
+					to := header.Number.Uint64() - 1
+					go m.fetchBlockHeaders(from, to, headersChan)
+					gapped = true
+				}
+			}
+
+		case headers := <-headersChan:
+			gapped = false // clear the gap flag
+			for _, header := range headers {
+				m.header.Store(header)
+				for _, d := range m.dispatchers {
+					d.headerChan <- header
+				}
+			}
+			for e := headerBuf.Front(); e != nil; e = headerBuf.Front() {
+				header := headerBuf.Remove(e).(*types.Header)
+				gap := m.setHeader(header)
+				if gap > 1 {
+					headerBuf.PushFront(header) // restore the unstored header
+					from := m.header.Load().Number.Uint64() + 1
+					to := header.Number.Uint64() - 1
+					go m.fetchBlockHeaders(from, to, headersChan)
+					gapped = true
+					continue
+				}
 			}
 
 		case err := <-m.errChan:
@@ -90,10 +127,11 @@ func (m *DispatchBlockManager) dispatch() {
 				// quit normally e.g unsubscribed
 				return
 			}
+			fmt.Println(err) // TODO log error
 			err = m.SubscribeHeader(context.Background())
 			if err != nil {
-				// TODO reschedule?
-				continue
+				// TODO reschedule
+				panic(err)
 			}
 		}
 	}
@@ -103,6 +141,44 @@ func (m *DispatchBlockManager) getDispatcher(address common.Address) *logSubscri
 	mod := address.Big()
 	mod = mod.Mod(mod, m.capacity)
 	return m.dispatchers[mod.Int64()]
+}
+
+func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan []*types.Header) ([]*types.Header, error) {
+	blockNumbers := make([]*types.Header, to-from+1)
+	defer func() {
+		if ch != nil {
+			ch <- blockNumbers
+		}
+	}()
+
+	for height := from; height <= to; height++ {
+		header, err := m.c.HeaderByNumber(context.Background(), new(big.Int).SetUint64(height))
+		if err != nil {
+			// TODO logging error
+			return blockNumbers, err
+		}
+		blockNumbers[height-from] = header
+	}
+	return blockNumbers, nil
+}
+
+func (m *DispatchBlockManager) setHeader(header *types.Header) uint64 {
+	var gap uint64 = 1
+	h := m.header.Load()
+	if h != nil {
+		gap = header.Number.Uint64() - h.Number.Uint64()
+		if gap > header.Number.Uint64() {
+			// overflow
+			gap = 0
+		}
+	}
+	if gap == 1 {
+		m.header.Store(header)
+		for _, d := range m.dispatchers {
+			d.headerChan <- header
+		}
+	}
+	return gap
 }
 
 type logSubscriberDispatcher struct {
@@ -214,7 +290,8 @@ type subscription struct {
 }
 
 func (s *subscription) handleError(client *ethclient.Client, ch chan<- types.Log) {
-	for err := range s.errChan {
+	for {
+		err := <-s.errChan
 		if err == nil {
 			break
 		}
@@ -222,10 +299,10 @@ func (s *subscription) handleError(client *ethclient.Client, ch chan<- types.Log
 			Addresses: []common.Address{common.HexToAddress(s.address)},
 			FromBlock: new(big.Int).SetUint64(s.blockNumber.Load()),
 		}
-		sub, err := client.SubscribeFilterLogs(context.Background(), query, ch)
+		sub, err := client.SubscribeFilterLogs(context.Background(), query, ch) // TODO
 		if err != nil {
 			// TODO reschedule?
-			continue
+			break
 		}
 		s.errChan = sub.Err()
 	}

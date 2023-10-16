@@ -1,30 +1,54 @@
 package state
 
 import (
-	"golang.org/x/exp/slices"
+	"container/list"
 )
 
 const maxStateHistoryBlocks = 7
 
 type StateHistroy[S any] struct {
-	blockNumbers []uint64 // TODO may use linked list?
+	blockNumbers list.List
 	states       map[uint64]S
 }
 
 func NewStateHistory[S any]() *StateHistroy[S] {
-	return &StateHistroy[S]{blockNumbers: make([]uint64, 0), states: make(map[uint64]S)}
+	return &StateHistroy[S]{states: make(map[uint64]S)}
 }
 
-func NewStateHistoryWithCapacity[S any](capacity int) *StateHistroy[S] {
-	return &StateHistroy[S]{blockNumbers: make([]uint64, 0, capacity), states: make(map[uint64]S, capacity)}
+func (sh *StateHistroy[S]) BlockNumbers() []uint64 {
+	blockNumbers := make([]uint64, 0)
+	for e := sh.blockNumbers.Front(); e != nil; e = e.Next() {
+		blockNumbers = append(blockNumbers, e.Value.(uint64))
+	}
+	return blockNumbers
 }
 
 func (sh *StateHistroy[S]) Append(blockNumber uint64, state S) bool {
 	if _, ok := sh.states[blockNumber]; !ok {
 		sh.states[blockNumber] = state
-		sh.blockNumbers = append(sh.blockNumbers, blockNumber)
-		if idx, found := slices.BinarySearch(sh.blockNumbers, blockNumber); !found {
-			slices.Insert(sh.blockNumbers, idx, blockNumber)
+
+		if sh.blockNumbers.Len() > 0 {
+			bn := sh.blockNumbers.Back().Value.(uint64)
+			if bn < blockNumber {
+				sh.blockNumbers.PushBack(blockNumber)
+				return true
+			}
+		}
+
+		e := sh.blockNumbers.Front()
+		for {
+			if e == nil {
+				sh.blockNumbers.PushBack(blockNumber)
+				break
+			} else {
+				bn := e.Value.(uint64)
+				if bn > blockNumber {
+					sh.blockNumbers.InsertBefore(blockNumber, e)
+					break
+				} else {
+					e = e.Next()
+				}
+			}
 		}
 		return true
 	}
@@ -37,7 +61,8 @@ func (sh *StateHistroy[S]) Get(blockNumber uint64) (S, bool) {
 }
 
 func (sh *StateHistroy[S]) GetBefore(blockNumber uint64) (state S, ok bool) {
-	for _, bn := range sh.blockNumbers {
+	for e := sh.blockNumbers.Front(); e != nil; e = e.Next() {
+		bn := e.Value.(uint64)
 		if bn >= blockNumber {
 			break
 		}
@@ -48,23 +73,27 @@ func (sh *StateHistroy[S]) GetBefore(blockNumber uint64) (state S, ok bool) {
 }
 
 func (sh *StateHistroy[S]) Size() int {
-	return len(sh.blockNumbers)
+	return sh.blockNumbers.Len()
 }
 
 func (sh *StateHistroy[S]) Delete(blockNumber uint64) bool {
 	if _, ok := sh.states[blockNumber]; ok {
-		sh.delete(blockNumber)
+		sh.DeleteIf(func(bn uint64) bool { return bn == blockNumber })
 		return true
 	}
 	return false
 }
 
 func (sh *StateHistroy[S]) DeleteIf(precondition func(uint64) bool) {
-	blockNumbers := make([]uint64, len(sh.blockNumbers))
-	copy(blockNumbers, sh.blockNumbers)
-	for _, blockNumber := range blockNumbers {
-		if precondition(blockNumber) {
-			sh.delete(blockNumber)
+	for e := sh.blockNumbers.Front(); e != nil; {
+		bn := e.Value.(uint64)
+		if precondition(bn) {
+			delete(sh.states, bn)
+			remove := e
+			e = e.Next()
+			sh.blockNumbers.Remove(remove)
+		} else {
+			e = e.Next()
 		}
 	}
 }
@@ -73,13 +102,9 @@ func (sh *StateHistroy[S]) DeleteBefore(blockNumber uint64, inclusive bool) uint
 	if inclusive {
 		blockNumber++
 	}
-	idx, _ := slices.BinarySearch(sh.blockNumbers, blockNumber)
-	for _, bn := range sh.blockNumbers[0:idx] {
-		delete(sh.states, bn)
-	}
-	sh.blockNumbers = sh.blockNumbers[idx:]
-	if len(sh.blockNumbers) > 0 {
-		return sh.blockNumbers[0]
+	sh.DeleteIf(func(bn uint64) bool { return bn < blockNumber })
+	if sh.blockNumbers.Len() > 0 {
+		return sh.blockNumbers.Front().Value.(uint64)
 	}
 	return 0
 }
@@ -88,25 +113,9 @@ func (sh *StateHistroy[S]) DeleteAfter(blockNumber uint64, inclusive bool) uint6
 	if inclusive && blockNumber > 0 {
 		blockNumber--
 	}
-	idx, found := slices.BinarySearch(sh.blockNumbers, blockNumber)
-	if idx < len(sh.blockNumbers) {
-		if found {
-			idx++
-		}
-		for _, bn := range sh.blockNumbers[idx:] {
-			delete(sh.states, bn)
-		}
-		sh.blockNumbers = sh.blockNumbers[0:idx]
-	}
-	if len(sh.blockNumbers) > 0 {
-		return sh.blockNumbers[len(sh.blockNumbers)-1]
+	sh.DeleteIf(func(bn uint64) bool { return bn > blockNumber })
+	if sh.blockNumbers.Len() > 0 {
+		return sh.blockNumbers.Back().Value.(uint64)
 	}
 	return 0
-}
-
-func (sh *StateHistroy[S]) delete(blockNumber uint64) {
-	delete(sh.states, blockNumber)
-	if idx, found := slices.BinarySearch(sh.blockNumbers, blockNumber); found {
-		sh.blockNumbers = slices.Delete(sh.blockNumbers, idx, idx+1)
-	}
 }

@@ -1,6 +1,6 @@
 module backend.v3
 
-go 1.21.1
+go 1.21.3
 
 require (
 	github.com/ethereum/go-ethereum v1.13.1

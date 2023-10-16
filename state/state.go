@@ -114,7 +114,7 @@ func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
 }
 
 func (sls *StatefulLogSubscriber[S]) Restart(blockNumber uint64) error {
-	sls.stateHistory.DeleteAfter(blockNumber, false)
+	sls.stateHistory.DeleteBefore(blockNumber, false)
 	if sls.state.Load() != nil && sls.stateBlockNumber.Load() < blockNumber {
 		sls.setState(nil, blockNumber)
 	}
