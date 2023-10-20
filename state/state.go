@@ -14,18 +14,18 @@ type StatefulLogSubscriber[S any] struct {
 	invalid          atomic.Bool
 	tracking         atomic.Bool
 
-	stateHistory *StateHistroy[*S]
-
 	// Mandatory
 	Manager              BlockManager
-	SubAddress           common.Address // addresses for subscription
+	Addresses            []common.Address // addresses for subscription
+	StateHistory         *Histroy[*S]
 	GenerateState        func(uint64, chan *S) chan error
-	ProcessLogFunc       func(*S, types.Log, *types.Header) (*S, error)
-	ProcessBlockLogsFunc func(*S, []types.Log, *types.Header) (*S, error)
+	ProcessLogFunc       func(*S, *types.Log, *types.Header) (*S, error)
+	ProcessBlockLogsFunc func(*S, []*types.Log, *types.Header) (*S, error)
 }
 
 type StatefulInitialization[S any] struct {
 	State         *S
+	Nillable      bool
 	ForceGenerate bool
 }
 
@@ -47,12 +47,8 @@ func (sls *StatefulLogSubscriber[S]) StateBlockNumber() uint64 {
 	return sls.stateBlockNumber.Load()
 }
 
-func (sls *StatefulLogSubscriber[S]) Invalid() bool {
-	return sls.invalid.Load()
-}
-
 func (sls *StatefulLogSubscriber[S]) SetState(state *S, blockNumber uint64) {
-	sls.stateHistory.Append(blockNumber, state)
+	sls.StateHistory.Append(blockNumber, state)
 	if sls.state.Load() == nil || blockNumber >= sls.stateBlockNumber.Load() {
 		sls.setState(state, blockNumber)
 		sls.invalid.Store(false)
@@ -61,10 +57,10 @@ func (sls *StatefulLogSubscriber[S]) SetState(state *S, blockNumber uint64) {
 	if minBlockNumber > maxStateHistoryBlocks {
 		minBlockNumber = minBlockNumber - maxStateHistoryBlocks
 	}
-	sls.stateHistory.DeleteBefore(minBlockNumber, false)
+	sls.StateHistory.DeleteBefore(minBlockNumber, false)
 }
 
-func (sls *StatefulLogSubscriber[S]) ProcessBlockLogs(state *S, logs []types.Log, blockHeader *types.Header) (*S, error) {
+func (sls *StatefulLogSubscriber[S]) ProcessBlockLogs(state *S, logs []*types.Log, blockHeader *types.Header) (*S, error) {
 	if sls.ProcessBlockLogsFunc != nil {
 		return sls.ProcessBlockLogsFunc(state, logs, blockHeader)
 	}
@@ -87,7 +83,7 @@ func (sls *StatefulLogSubscriber[S]) ProcessBlockLogs(state *S, logs []types.Log
 	return next, nil
 }
 
-func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log types.Log, blockHeader *types.Header) (*S, error) {
+func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockHeader *types.Header) (*S, error) {
 	if sls.ProcessLogFunc != nil {
 		return sls.ProcessLogFunc(state, log, blockHeader)
 	}
@@ -96,7 +92,7 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log types.Log, blockHe
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
-	if option.State != nil {
+	if option.State != nil || option.Nillable {
 		sls.SetState(option.State, blockNumber)
 	} else if option.ForceGenerate {
 		if state, err := sls.generateState(blockNumber); err != nil {
@@ -105,7 +101,7 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 			sls.SetState(state, blockNumber)
 		}
 	}
-	sls.Manager.SubscribeToLogs(sls, sls.SubAddress, blockNumber)
+	sls.Manager.SubscribeToLogs(sls, sls.Addresses, blockNumber)
 	return nil
 }
 
@@ -114,7 +110,7 @@ func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
 }
 
 func (sls *StatefulLogSubscriber[S]) Restart(blockNumber uint64) error {
-	sls.stateHistory.DeleteBefore(blockNumber, false)
+	sls.StateHistory.DeleteBefore(blockNumber, false)
 	if sls.state.Load() != nil && sls.stateBlockNumber.Load() < blockNumber {
 		sls.setState(nil, blockNumber)
 	}
@@ -122,8 +118,9 @@ func (sls *StatefulLogSubscriber[S]) Restart(blockNumber uint64) error {
 }
 
 // *** may block ***
-func (sls *StatefulLogSubscriber[S]) Update(logs []types.Log, blockHeaders map[uint64]*types.Header) error {
-	for i, blockNumber := 0, logs[0].BlockNumber; i < len(logs); blockNumber = logs[i].BlockNumber {
+func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) error {
+	for i := 0; i < len(logs); {
+		blockNumber := logs[i].BlockNumber
 		if logs[i].BlockNumber < blockNumber {
 			return errors.New("received blocks out of order")
 		}
@@ -142,18 +139,19 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []types.Log, blockHeaders map[u
 			j++
 		}
 
-		if sls.state.Load() == nil {
+		if sls.state.Load() == nil && sls.stateBlockNumber.Load() == 0 { // nil state is valid state
 			if state, err := sls.generateState(blockNumber); err != nil {
-				return nil
+				return err
 			} else {
 				sls.SetState(state, blockNumber)
 			}
 		}
 
-		if state, ok := sls.stateHistory.GetBefore(blockNumber); ok {
+		if state, ok := sls.StateHistory.GetBefore(blockNumber); ok {
 			next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
 			if err != nil {
-				return nil
+				// TODO log error
+				return err
 			}
 			if next != nil {
 				sls.SetState(next, blockNumber)
@@ -169,16 +167,16 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []types.Log, blockHeaders map[u
 
 func (sls *StatefulLogSubscriber[S]) Rollback(blockNumber uint64) error {
 	if sls.invalid.Load() {
-		bn := sls.stateHistory.DeleteAfter(blockNumber, false)
+		bn := sls.StateHistory.DeleteAfter(blockNumber, false)
 		if bn > 0 {
-			state, _ := sls.stateHistory.Get(bn)
+			state, _ := sls.StateHistory.Get(bn)
 			sls.setState(state, bn)
 		} else {
 			sls.setState(nil, blockNumber)
 		}
 	} else {
 		stateBlockNumber := sls.stateBlockNumber.Load()
-		sls.stateHistory.DeleteIf(func(bn uint64) bool {
+		sls.StateHistory.DeleteIf(func(bn uint64) bool {
 			return bn > blockNumber && bn != stateBlockNumber
 		})
 	}

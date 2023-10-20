@@ -6,16 +6,36 @@ import (
 
 const maxStateHistoryBlocks = 7
 
-type StateHistroy[S any] struct {
+type Histroy[S any] struct {
 	blockNumbers list.List
 	states       map[uint64]S
 }
 
-func NewStateHistory[S any]() *StateHistroy[S] {
-	return &StateHistroy[S]{states: make(map[uint64]S)}
+func NewHistory[S any]() *Histroy[S] {
+	return &Histroy[S]{states: make(map[uint64]S)}
 }
 
-func (sh *StateHistroy[S]) BlockNumbers() []uint64 {
+func (sh *Histroy[S]) First() (uint64, S) {
+	first := sh.blockNumbers.Front()
+	if first == nil {
+		var s S
+		return 0, s
+	}
+	bn := first.Value.(uint64)
+	return bn, sh.states[bn]
+}
+
+func (sh *Histroy[S]) Last() (uint64, S) {
+	last := sh.blockNumbers.Back()
+	if last == nil {
+		var s S
+		return 0, s
+	}
+	bn := last.Value.(uint64)
+	return bn, sh.states[bn]
+}
+
+func (sh *Histroy[S]) BlockNumbers() []uint64 {
 	blockNumbers := make([]uint64, 0)
 	for e := sh.blockNumbers.Front(); e != nil; e = e.Next() {
 		blockNumbers = append(blockNumbers, e.Value.(uint64))
@@ -23,7 +43,7 @@ func (sh *StateHistroy[S]) BlockNumbers() []uint64 {
 	return blockNumbers
 }
 
-func (sh *StateHistroy[S]) Append(blockNumber uint64, state S) bool {
+func (sh *Histroy[S]) Append(blockNumber uint64, state S) bool {
 	if _, ok := sh.states[blockNumber]; !ok {
 		sh.states[blockNumber] = state
 
@@ -55,12 +75,12 @@ func (sh *StateHistroy[S]) Append(blockNumber uint64, state S) bool {
 	return false
 }
 
-func (sh *StateHistroy[S]) Get(blockNumber uint64) (S, bool) {
+func (sh *Histroy[S]) Get(blockNumber uint64) (S, bool) {
 	state, ok := sh.states[blockNumber]
 	return state, ok
 }
 
-func (sh *StateHistroy[S]) GetBefore(blockNumber uint64) (state S, ok bool) {
+func (sh *Histroy[S]) GetBefore(blockNumber uint64) (state S, ok bool) {
 	for e := sh.blockNumbers.Front(); e != nil; e = e.Next() {
 		bn := e.Value.(uint64)
 		if bn >= blockNumber {
@@ -72,11 +92,11 @@ func (sh *StateHistroy[S]) GetBefore(blockNumber uint64) (state S, ok bool) {
 	return
 }
 
-func (sh *StateHistroy[S]) Size() int {
+func (sh *Histroy[S]) Size() int {
 	return sh.blockNumbers.Len()
 }
 
-func (sh *StateHistroy[S]) Delete(blockNumber uint64) bool {
+func (sh *Histroy[S]) Delete(blockNumber uint64) bool {
 	if _, ok := sh.states[blockNumber]; ok {
 		sh.DeleteIf(func(bn uint64) bool { return bn == blockNumber })
 		return true
@@ -84,7 +104,7 @@ func (sh *StateHistroy[S]) Delete(blockNumber uint64) bool {
 	return false
 }
 
-func (sh *StateHistroy[S]) DeleteIf(precondition func(uint64) bool) {
+func (sh *Histroy[S]) DeleteIf(precondition func(uint64) bool) {
 	for e := sh.blockNumbers.Front(); e != nil; {
 		bn := e.Value.(uint64)
 		if precondition(bn) {
@@ -98,7 +118,7 @@ func (sh *StateHistroy[S]) DeleteIf(precondition func(uint64) bool) {
 	}
 }
 
-func (sh *StateHistroy[S]) DeleteBefore(blockNumber uint64, inclusive bool) uint64 {
+func (sh *Histroy[S]) DeleteBefore(blockNumber uint64, inclusive bool) uint64 {
 	if inclusive {
 		blockNumber++
 	}
@@ -109,7 +129,7 @@ func (sh *StateHistroy[S]) DeleteBefore(blockNumber uint64, inclusive bool) uint
 	return 0
 }
 
-func (sh *StateHistroy[S]) DeleteAfter(blockNumber uint64, inclusive bool) uint64 {
+func (sh *Histroy[S]) DeleteAfter(blockNumber uint64, inclusive bool) uint64 {
 	if inclusive && blockNumber > 0 {
 		blockNumber--
 	}

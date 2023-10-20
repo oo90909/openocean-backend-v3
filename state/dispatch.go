@@ -1,41 +1,43 @@
 package state
 
 import (
-	"cmp"
 	"container/list"
 	"context"
+	"errors"
 	"fmt"
 	"math/big"
 	"sync/atomic"
 
+	"backend.v3/pkg/set"
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"golang.org/x/exp/slices"
 )
 
 type DispatchBlockManager struct {
 	c           *ethclient.Client
 	dispatchers []*logSubscriberDispatcher
-	capacity    *big.Int
 	header      atomic.Pointer[types.Header]
 
 	// for dispatch
+	segments   *big.Int
 	headerChan chan *types.Header
+	logChan    chan types.Log
 	errChan    chan error
 }
 
 func NewDispatchBlockManager(client *ethclient.Client) *DispatchBlockManager {
-	return NewDispatchBlockManagerWithCapacity(client, 1)
+	return NewDispatchBlockManagerWithSegments(client, 1)
 }
 
-func NewDispatchBlockManagerWithCapacity(client *ethclient.Client, capacity int64) *DispatchBlockManager {
+func NewDispatchBlockManagerWithSegments(client *ethclient.Client, segments uint64) *DispatchBlockManager {
 	m := &DispatchBlockManager{
 		c:           client,
-		dispatchers: make([]*logSubscriberDispatcher, capacity),
-		capacity:    big.NewInt(capacity),
+		dispatchers: make([]*logSubscriberDispatcher, segments),
+		segments:    new(big.Int).SetUint64(segments),
 		headerChan:  make(chan *types.Header),
+		logChan:     make(chan types.Log),
 		errChan:     make(chan error),
 	}
 	for i := range m.dispatchers {
@@ -56,22 +58,40 @@ func (m *DispatchBlockManager) ActiveBlockHeader() *types.Header {
 	return m.header.Load()
 }
 
-func (m *DispatchBlockManager) SubscribeToLogs(subscriber LogSubscriber, address common.Address, blockNumber uint64) (LogSubscriber, error) {
-	return m.getDispatcher(address).subscribeToLogs(subscriber, address, blockNumber)
-}
-
-func (m *DispatchBlockManager) GetSubscriber(address common.Address) LogSubscriber {
+func (m *DispatchBlockManager) SubscribeToLogs(subscriber LogSubscriber, addresses []common.Address, blockNumber uint64) error {
+	for _, address := range addresses {
+		err := m.getDispatcher(address).subscribeToLogs(subscriber, address, blockNumber)
+		if err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
-func (m *DispatchBlockManager) SubscribeHeader(ctx context.Context) error {
-	sub, err := m.c.SubscribeNewHead(ctx, m.headerChan)
+func (m *DispatchBlockManager) GetSubscriber(address common.Address) LogSubscriber {
+	return m.getDispatcher(address).getSubscriber(address)
+}
+
+func (m *DispatchBlockManager) Subscribe() error {
+	sub, err := m.c.SubscribeNewHead(context.Background(), m.headerChan)
 	if err != nil {
 		return err
 	}
+	headerErr := sub.Err()
+
+	sub, err = m.c.SubscribeFilterLogs(context.Background(), ethereum.FilterQuery{}, m.logChan)
+	if err != nil {
+		return err
+	}
+	logErr := sub.Err()
+
 	go func() {
-		err := <-sub.Err()
-		m.errChan <- err
+		select {
+		case err := <-headerErr:
+			m.errChan <- err
+		case err := <-logErr:
+			m.errChan <- err
+		}
 	}()
 	return nil
 }
@@ -118,17 +138,24 @@ func (m *DispatchBlockManager) dispatch() {
 					to := header.Number.Uint64() - 1
 					go m.fetchBlockHeaders(from, to, headersChan)
 					gapped = true
-					continue
+					break
 				}
 			}
+
+		case log := <-m.logChan:
+			d := m.getDispatcher(log.Address)
+			d.logChan <- &log
 
 		case err := <-m.errChan:
 			if err == nil {
 				// quit normally e.g unsubscribed
 				return
 			}
-			fmt.Println(err) // TODO log error
-			err = m.SubscribeHeader(context.Background())
+			fmt.Println("DispatchBlockManager.dispatch", err) // TODO log error
+			for _, d := range m.dispatchers {
+				d.logChan <- nil // send nil value to notify dispatchers for subscription error
+			}
+			err = m.Subscribe()
 			if err != nil {
 				// TODO reschedule
 				panic(err)
@@ -138,9 +165,9 @@ func (m *DispatchBlockManager) dispatch() {
 }
 
 func (m *DispatchBlockManager) getDispatcher(address common.Address) *logSubscriberDispatcher {
-	mod := address.Big()
-	mod = mod.Mod(mod, m.capacity)
-	return m.dispatchers[mod.Int64()]
+	mod := new(big.Int).Set(address.Big())
+	mod = mod.Mod(mod, m.segments)
+	return m.dispatchers[mod.Uint64()]
 }
 
 func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan []*types.Header) ([]*types.Header, error) {
@@ -155,6 +182,7 @@ func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan
 		header, err := m.c.HeaderByNumber(context.Background(), new(big.Int).SetUint64(height))
 		if err != nil {
 			// TODO logging error
+			fmt.Println("DispatchBlockManager.fetchBlockHeaders", err)
 			return blockNumbers, err
 		}
 		blockNumbers[height-from] = header
@@ -181,6 +209,11 @@ func (m *DispatchBlockManager) setHeader(header *types.Header) uint64 {
 	return gap
 }
 
+var (
+	ErrDuplicateSubscriber = errors.New("duplicate subscriber")
+	ErrOverdueSubscriber   = errors.New("overdue subscriber")
+)
+
 type logSubscriberDispatcher struct {
 	c    *ethclient.Client
 	subs map[string]*subscription
@@ -189,7 +222,7 @@ type logSubscriberDispatcher struct {
 	headerChan chan *types.Header
 	subOpChan  chan *subscribeOp
 	subReqChan chan *subscriberReq
-	logChan    chan types.Log // this channel will have multiple writers but only one reader
+	logChan    chan *types.Log // this channel will have multiple writers but only one reader
 }
 
 func initDispatcher(client *ethclient.Client) *logSubscriberDispatcher {
@@ -199,58 +232,64 @@ func initDispatcher(client *ethclient.Client) *logSubscriberDispatcher {
 		headerChan: make(chan *types.Header, 1),
 		subOpChan:  make(chan *subscribeOp),
 		subReqChan: make(chan *subscriberReq),
-		logChan:    make(chan types.Log),
+		logChan:    make(chan *types.Log),
 	}
 	go d.dispatch()
 	return d
 }
 
 func (d *logSubscriberDispatcher) dispatch() {
-	headers := make([]*types.Header, 0)
+	headers := NewHistory[*types.Header]()
+	updated := set.NewMapSet[string]()
 
 	for {
 		select {
 		case header := <-d.headerChan:
-			fmt.Println(header.Number.Uint64())
-			headers = append(headers, header)
+			headers.Append(header.Number.Uint64(), header)
+			d.flush(headers, updated)
 
 		case op := <-d.subOpChan:
-			exist, ok := d.subs[op.address]
+			sub, ok := d.subs[op.address]
 			if ok {
-				op.subChan <- exist.subscriber
+				if sub.subscriber != op.subcriber {
+					op.errChan <- ErrDuplicateSubscriber
+				} else if sub.blockNumber > op.blockNumber {
+					op.errChan <- ErrOverdueSubscriber
+				}
+				sub.blockNumber = op.blockNumber
+				sub.invalid = false
 				continue
 			}
-			query := ethereum.FilterQuery{
-				Addresses: []common.Address{common.HexToAddress(op.address)},
-				FromBlock: new(big.Int).SetUint64(op.blockNumber),
+
+			sub = &subscription{
+				subscriber:  op.subcriber,
+				address:     op.address,
+				blockNumber: op.blockNumber,
+				logs:        make(map[uint64][]*types.Log),
 			}
-			sub, err := d.c.SubscribeFilterLogs(context.Background(), query, d.logChan) // TODO
-			if err != nil {
-				op.errChan <- err
-				continue
+			d.subs[op.address] = sub
+
+		case req := <-d.subReqChan:
+			sub := d.subs[req.address]
+			if sub != nil {
+				req.subChan <- sub.subscriber
 			}
-			dsub := &subscription{
-				subscriber: op.subcriber,
-				address:    op.address,
-				logs:       make([]types.Log, 0),
-				errChan:    sub.Err(),
-			}
-			dsub.blockNumber.Store(op.blockNumber)
-			d.subs[op.address] = dsub
-			go dsub.handleError(d.c, d.logChan)
+			close(req.subChan)
 
 		case log := <-d.logChan:
-			address := log.Address.String()
-			sub, ok := d.subs[address]
-			if !ok {
-				// panic?
+			if log == nil {
+				for _, s := range d.subs {
+					s.invalidate()
+				}
 				continue
 			}
-			blockNumber := sub.blockNumber.Load()
-			if blockNumber == log.BlockNumber {
-				sub.logs = append(sub.logs, log)
-			} else if blockNumber > log.BlockNumber {
-				sub.flush(headers)
+			if log.Removed {
+				continue
+			}
+			// fmt.Printf("log: %d-%d: %s\n", log.BlockNumber, log.Index, log.TxHash)
+			address := log.Address.String()
+			if sub, ok := d.subs[address]; ok && !sub.invalid && sub.deliver(log) {
+				updated.Add(address)
 			}
 		}
 	}
@@ -260,68 +299,101 @@ type subscribeOp struct {
 	subcriber   LogSubscriber
 	address     string
 	blockNumber uint64
-	subChan     chan LogSubscriber
 	errChan     chan error
 }
 
-func (d *logSubscriberDispatcher) subscribeToLogs(subscriber LogSubscriber, address common.Address, blockNumber uint64) (LogSubscriber, error) {
+func (d *logSubscriberDispatcher) subscribeToLogs(subscriber LogSubscriber, address common.Address, blockNumber uint64) error {
 	op := &subscribeOp{
 		subcriber:   subscriber,
 		address:     address.String(),
 		blockNumber: blockNumber,
-		subChan:     make(chan LogSubscriber, 1),
 		errChan:     make(chan error, 1),
 	}
 	d.subOpChan <- op
-	select {
-	case sub := <-op.subChan:
-		return sub, nil
-	case err := <-op.errChan:
-		return nil, err
-	}
-}
-
-type subscription struct {
-	subscriber  LogSubscriber
-	address     string
-	blockNumber atomic.Uint64
-	logs        []types.Log
-	errChan     <-chan error
-}
-
-func (s *subscription) handleError(client *ethclient.Client, ch chan<- types.Log) {
-	for {
-		err := <-s.errChan
-		if err == nil {
-			break
-		}
-		query := ethereum.FilterQuery{
-			Addresses: []common.Address{common.HexToAddress(s.address)},
-			FromBlock: new(big.Int).SetUint64(s.blockNumber.Load()),
-		}
-		sub, err := client.SubscribeFilterLogs(context.Background(), query, ch) // TODO
-		if err != nil {
-			// TODO reschedule?
-			break
-		}
-		s.errChan = sub.Err()
-	}
-}
-
-func (s *subscription) flush(headers []*types.Header) {
-	if len(s.logs) != 0 {
-		idx, ok := slices.BinarySearchFunc(headers, s.blockNumber.Load(), func(h *types.Header, bn uint64) int {
-			return cmp.Compare(h.Nonce.Uint64(), bn)
-		})
-		if ok {
-			header := headers[idx]
-			blockNumber := header.Number.Uint64()
-			s.subscriber.Update(s.logs, map[uint64]*types.Header{blockNumber: header})
-		}
-	}
+	return <-op.errChan
 }
 
 type subscriberReq struct {
 	address string
 	subChan chan LogSubscriber
+}
+
+func (d *logSubscriberDispatcher) getSubscriber(address common.Address) LogSubscriber {
+	req := &subscriberReq{address: address.String(), subChan: make(chan LogSubscriber, 1)}
+	d.subReqChan <- req
+	return <-req.subChan
+}
+
+func (d *logSubscriberDispatcher) flush(headers *Histroy[*types.Header], updated set.Set[string]) {
+	confirm := 1 // TODO
+	if headers.Size() <= confirm {
+		return
+	}
+	first, _ := headers.First()
+	last, _ := headers.Last()
+	last = last - uint64(confirm)
+
+	for address, sub := range d.subs {
+		if !sub.invalid {
+			if updated.Has(address) {
+				sub.flush(headers, first, last)
+			} else {
+				sub.blockNumber = last
+			}
+		}
+	}
+
+	headers.DeleteBefore(last-100, true)
+}
+
+type subscription struct {
+	subscriber  LogSubscriber
+	address     string
+	blockNumber uint64 // currently updating block
+	invalid     bool
+	logs        map[uint64][]*types.Log
+}
+
+func (s *subscription) invalidate() {
+	s.subscriber.Invalidate()
+	s.invalid = true
+	s.logs = make(map[uint64][]*types.Log)
+}
+
+func (s *subscription) deliver(log *types.Log) bool {
+	bn := log.BlockNumber
+	if bn < s.blockNumber {
+		// TODO old log arrived after flushed?
+		s.invalidate()
+		return false
+	} else if bn > s.blockNumber {
+		logs, ok := s.logs[bn]
+		if ok {
+			logs = append(logs, log)
+		} else {
+			logs = make([]*types.Log, 0, 4)
+			logs = append(logs, log)
+		}
+		s.logs[bn] = logs
+		return true
+	}
+	return false
+}
+
+func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to uint64) {
+	logs := make([]*types.Log, 0)
+	blockHeaders := make(map[uint64]*types.Header)
+	for bn := from; bn <= to; bn++ {
+		if v, ok := s.logs[bn]; ok {
+			logs = append(logs, v...)
+			blockHeaders[bn], _ = headers.Get(bn)
+		}
+	}
+	s.subscriber.Update(logs, blockHeaders)
+	s.blockNumber = to
+	for bn := range s.logs {
+		if bn <= to {
+			delete(s.logs, bn)
+		}
+	}
 }

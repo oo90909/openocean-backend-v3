@@ -4,16 +4,19 @@ import (
 	"backend.v3/constants/chain"
 	pm "backend.v3/protocol/name"
 	"backend.v3/token"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 type ProtocolFactoryRegistry interface {
-	RegisterFactory(ProtocolFactory[any]) error
+	RegisterFactory(ProtocolFactory[any, any]) error
 
-	GetFactory(id string) ProtocolFactory[any]
+	GetFactory(id string) ProtocolFactory[any, any]
 }
 
-type ProtocolFactory[S any] interface {
+type ProtocolFactoryRegistryCallback interface {
+	AfterRegistered(ProtocolFactoryRegistry)
+}
+
+type ProtocolFactory[P any, S any] interface {
 	ChainId() chain.ChainId
 
 	Id() string
@@ -23,38 +26,30 @@ type ProtocolFactory[S any] interface {
 	GetProtocols(from token.Token, to token.Token) []Protocol[S]
 
 	Wrapping() bool
-
-	AfterRegistered(ProtocolFactoryRegistry)
 }
 
-type WrappingProtocolFactory[S any] interface {
-	ProtocolFactory[S]
+type WrappingProtocolFactory[P any] interface {
+	ProtocolFactory[P, any]
 
 	UnderlyingOf(wrapper string) token.Token
 }
 
 type ProtocolFactoryWithBackends[B any] interface {
-	Backends() []ProtocolFactory[B]
+	Backends() []ProtocolFactory[B, any]
 }
 
 type BaseProtocolFactory struct {
 	chainId chain.ChainId
 	name    pm.ProtocolName
-	address common.Address
 }
 
-func (f *BaseProtocolFactory) SetFields(chainId chain.ChainId, name pm.ProtocolName, address common.Address) {
+func (f *BaseProtocolFactory) SetFields(chainId chain.ChainId, name pm.ProtocolName) {
 	f.chainId = chainId
 	f.name = name
-	f.address = address
 }
 
 func (f *BaseProtocolFactory) ChainId() chain.ChainId {
 	return f.chainId
-}
-
-func (f *BaseProtocolFactory) Id() string {
-	return f.address.String()
 }
 
 func (f *BaseProtocolFactory) Name() string {
@@ -64,8 +59,6 @@ func (f *BaseProtocolFactory) Name() string {
 func (f *BaseProtocolFactory) Wrapping() bool {
 	return false
 }
-
-func (f *BaseProtocolFactory) AfterRegistered(registry ProtocolFactoryRegistry) {}
 
 type BaseWrappingProtocolFactory struct {
 	wrapping map[string]token.Token

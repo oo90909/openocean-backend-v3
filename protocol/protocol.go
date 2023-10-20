@@ -38,11 +38,13 @@ type Protocol[S any] interface {
 
 	Name() string
 
-	Factory() ProtocolFactory[S]
+	Factory() ProtocolFactory[any, S]
 
 	Supports(token.Token) bool
 
 	Flags() ProtocolFlags
+
+	Stale() bool
 
 	ComputeOutputs(from token.Token, to token.Token, input *big.Int) route.ComputationOutputs[Protocol[S]]
 }
@@ -65,7 +67,7 @@ type ProtocolWithDelegates[D any] interface {
 	Delegates() []Protocol[D]
 }
 
-type BaseProtocol[S any, F ProtocolFactory[S]] struct {
+type BaseProtocol[S any, F ProtocolFactory[any, S]] struct {
 	Flgs ProtocolFlags
 
 	factory F
