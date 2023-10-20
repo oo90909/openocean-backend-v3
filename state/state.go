@@ -8,6 +8,8 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+const maxStateHistoryBlocks = 7
+
 type StatefulLogSubscriber[S any] struct {
 	state            atomic.Pointer[S]
 	stateBlockNumber atomic.Uint64
@@ -150,7 +152,6 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 		if state, ok := sls.StateHistory.GetBefore(blockNumber); ok {
 			next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
 			if err != nil {
-				// TODO log error
 				return err
 			}
 			if next != nil {
@@ -181,6 +182,10 @@ func (sls *StatefulLogSubscriber[S]) Rollback(blockNumber uint64) error {
 		})
 	}
 	return nil
+}
+
+func (sls *StatefulLogSubscriber[S]) Invalid() bool {
+	return sls.invalid.Load()
 }
 
 func (sls *StatefulLogSubscriber[S]) Invalidate() {

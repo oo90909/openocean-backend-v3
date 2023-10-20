@@ -21,7 +21,7 @@ func (tl *TokenLocator) Locate(address common.Address) (Token, error) {
 	if bytes.Equal(tl.chainId.NativeAddress().Bytes(), address[:]) {
 		return EtherOnChain(tl.chainId), nil
 	}
-	return tl.cache.Get(address.String())
+	return tl.cache.Get(address.Hex())
 }
 
 func (tl *TokenLocator) locate(address string) (Token, error) {

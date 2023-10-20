@@ -28,7 +28,7 @@ type DispatchBlockManager struct {
 }
 
 func NewDispatchBlockManager(client *ethclient.Client) *DispatchBlockManager {
-	return NewDispatchBlockManagerWithSegments(client, 1)
+	return NewDispatchBlockManagerWithSegments(client, 1) // TODO default segments
 }
 
 func NewDispatchBlockManagerWithSegments(client *ethclient.Client, segments uint64) *DispatchBlockManager {
@@ -267,6 +267,7 @@ func (d *logSubscriberDispatcher) dispatch() {
 				blockNumber: op.blockNumber,
 				logs:        make(map[uint64][]*types.Log),
 			}
+			sub.subscriber.SetTracking(true)
 			d.subs[op.address] = sub
 
 		case req := <-d.subReqChan:
@@ -286,8 +287,7 @@ func (d *logSubscriberDispatcher) dispatch() {
 			if log.Removed {
 				continue
 			}
-			// fmt.Printf("log: %d-%d: %s\n", log.BlockNumber, log.Index, log.TxHash)
-			address := log.Address.String()
+			address := log.Address.Hex()
 			if sub, ok := d.subs[address]; ok && !sub.invalid && sub.deliver(log) {
 				updated.Add(address)
 			}
@@ -305,7 +305,7 @@ type subscribeOp struct {
 func (d *logSubscriberDispatcher) subscribeToLogs(subscriber LogSubscriber, address common.Address, blockNumber uint64) error {
 	op := &subscribeOp{
 		subcriber:   subscriber,
-		address:     address.String(),
+		address:     address.Hex(),
 		blockNumber: blockNumber,
 		errChan:     make(chan error, 1),
 	}
@@ -319,13 +319,13 @@ type subscriberReq struct {
 }
 
 func (d *logSubscriberDispatcher) getSubscriber(address common.Address) LogSubscriber {
-	req := &subscriberReq{address: address.String(), subChan: make(chan LogSubscriber, 1)}
+	req := &subscriberReq{address: address.Hex(), subChan: make(chan LogSubscriber, 1)}
 	d.subReqChan <- req
 	return <-req.subChan
 }
 
 func (d *logSubscriberDispatcher) flush(headers *Histroy[*types.Header], updated set.Set[string]) {
-	confirm := 1 // TODO
+	confirm := 1 // TODO configurable confirm threshold
 	if headers.Size() <= confirm {
 		return
 	}
@@ -389,7 +389,12 @@ func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to ui
 			blockHeaders[bn], _ = headers.Get(bn)
 		}
 	}
-	s.subscriber.Update(logs, blockHeaders)
+	err := s.subscriber.Update(logs, blockHeaders)
+	if err != nil {
+		// TODO logging error
+		s.invalidate()
+		return
+	}
 	s.blockNumber = to
 	for bn := range s.logs {
 		if bn <= to {

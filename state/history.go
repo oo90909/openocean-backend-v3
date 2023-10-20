@@ -4,8 +4,6 @@ import (
 	"container/list"
 )
 
-const maxStateHistoryBlocks = 7
-
 type Histroy[S any] struct {
 	blockNumbers list.List
 	states       map[uint64]S

@@ -4,70 +4,73 @@ import (
 	"backend.v3/constants/chain"
 	pm "backend.v3/protocol/name"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
 )
 
-type ProtocolFactoryRegistry interface {
-	RegisterFactory(ProtocolFactory[any, any]) error
+type FactoryRegistry interface {
+	RegisterFactory(Factory[any]) error
 
-	GetFactory(id string) ProtocolFactory[any, any]
+	GetFactory(id string) (Factory[any], bool)
 }
 
-type ProtocolFactoryRegistryCallback interface {
-	AfterRegistered(ProtocolFactoryRegistry)
+type FactoryRegistryCallback interface {
+	AfterRegistered(FactoryRegistry)
 }
 
-type ProtocolFactory[P any, S any] interface {
+type Factory[S any] interface {
+	Context() Context
+
 	ChainId() chain.ChainId
 
 	Id() string
 
-	Name() string
+	ProtocolName() string
 
 	GetProtocols(from token.Token, to token.Token) []Protocol[S]
 
 	Wrapping() bool
 }
 
-type WrappingProtocolFactory[P any] interface {
-	ProtocolFactory[P, any]
+type WrappingFactory[S any] interface {
+	Factory[S]
 
 	UnderlyingOf(wrapper string) token.Token
 }
 
-type ProtocolFactoryWithBackends[B any] interface {
-	Backends() []ProtocolFactory[B, any]
+type FactoryWithBackends[B any] interface {
+	Backends() []Factory[B]
 }
 
-type BaseProtocolFactory struct {
-	chainId chain.ChainId
-	name    pm.ProtocolName
+type BaseFactory[S any] struct {
+	Ctx     Context
+	Address common.Address
+	Name    pm.ProtocolName
 }
 
-func (f *BaseProtocolFactory) SetFields(chainId chain.ChainId, name pm.ProtocolName) {
-	f.chainId = chainId
-	f.name = name
+func (f *BaseFactory[S]) ChainId() chain.ChainId {
+	return f.Ctx.ChainId()
 }
 
-func (f *BaseProtocolFactory) ChainId() chain.ChainId {
-	return f.chainId
+func (f *BaseFactory[S]) Id() string {
+	return f.Address.Hex()
 }
 
-func (f *BaseProtocolFactory) Name() string {
-	return string(f.name)
+func (f *BaseFactory[S]) ProtocolName() string {
+	return string(f.Name)
 }
 
-func (f *BaseProtocolFactory) Wrapping() bool {
+func (f *BaseFactory[S]) Wrapping() bool {
 	return false
 }
 
-type BaseWrappingProtocolFactory struct {
-	wrapping map[string]token.Token
+type BaseWrappingFactory struct {
+	Wrappings map[string]token.Token
 }
 
-func (f *BaseWrappingProtocolFactory) Wrapping() bool {
+func (f *BaseWrappingFactory) Wrapping() bool {
 	return true
 }
 
-func (f *BaseWrappingProtocolFactory) UnderlyingOf(wrapper string) token.Token {
-	return f.wrapping[wrapper]
+func (f *BaseWrappingFactory) UnderlyingOf(wrapper string) token.Token {
+	return f.Wrappings[wrapper]
 }

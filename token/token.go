@@ -102,7 +102,7 @@ func NewPartialToken(chainId chain.ChainId, address common.Address, decimals uin
 var tokenCache sync.Map
 
 func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {
-	key := fmt.Sprintf("%d-%s", chainId, address.String())
+	key := fmt.Sprintf("%d-%s", chainId, address.Hex())
 	if cached, ok := tokenCache.Load(key); ok {
 		return cached.(*token)
 	}

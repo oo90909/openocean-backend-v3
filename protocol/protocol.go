@@ -11,17 +11,17 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-type ProtocolRegistry interface {
+type Registry interface {
 	RegisterProtocol(Protocol[any]) error
 
-	GetProtocol(id string) Protocol[any]
+	GetProtocol(id string) (Protocol[any], bool)
 
 	DeleteProtocol(id string) bool
 
 	FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName]) []Protocol[any]
 }
 
-type ProtocolFlags struct {
+type Flags struct {
 	WrapNative         bool
 	Rfq                bool
 	Recievable         bool
@@ -38,15 +38,13 @@ type Protocol[S any] interface {
 
 	Name() string
 
-	Factory() ProtocolFactory[any, S]
+	Factory() Factory[S]
+
+	Flags() Flags
 
 	Supports(token.Token) bool
 
-	Flags() ProtocolFlags
-
-	Stale() bool
-
-	ComputeOutputs(from token.Token, to token.Token, input *big.Int) route.ComputationOutputs[Protocol[S]]
+	ComputeOutputs(from token.Token, to token.Token, input *big.Int, blockNumber uint64) route.ComputationOutputs[Protocol[S]]
 }
 
 type WrappingProtocol[S any] interface {
@@ -67,34 +65,28 @@ type ProtocolWithDelegates[D any] interface {
 	Delegates() []Protocol[D]
 }
 
-type BaseProtocol[S any, F ProtocolFactory[any, S]] struct {
-	Flgs ProtocolFlags
-
-	factory F
-	address common.Address
+type BaseProtocol[S any] struct {
+	F       Factory[S]
+	Address common.Address
+	Flgs    Flags
 }
 
-func (p *BaseProtocol[S, F]) SetFields(factory F, address common.Address) {
-	p.factory = factory
-	p.address = address
+func (p *BaseProtocol[S]) ChainId() chain.ChainId {
+	return p.F.ChainId()
 }
 
-func (p *BaseProtocol[S, F]) ChainId() chain.ChainId {
-	return p.factory.ChainId()
+func (p *BaseProtocol[S]) Id() string {
+	return p.Address.Hex()
 }
 
-func (p *BaseProtocol[S, F]) Id() string {
-	return p.address.String()
+func (p *BaseProtocol[S]) Name() string {
+	return p.F.ProtocolName()
 }
 
-func (p *BaseProtocol[S, F]) Name() string {
-	return p.factory.Name()
+func (p *BaseProtocol[S]) Factory() Factory[S] {
+	return p.F
 }
 
-func (p *BaseProtocol[S, F]) Factory() F {
-	return p.factory
-}
-
-func (p *BaseProtocol[S, F]) Flags() ProtocolFlags {
+func (p *BaseProtocol[S]) Flags() Flags {
 	return p.Flgs
 }

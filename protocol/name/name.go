@@ -4,7 +4,7 @@ type ProtocolName string
 
 // ETH
 const (
-	WETH       ProtocolName = "WETH"
-	UNISWAP_V2 ProtocolName = "UniswapV2"
-	SUSHISWAP  ProtocolName = "SushiSwap"
+	WETH      ProtocolName = "WETH"
+	UniswapV2 ProtocolName = "UniswapV2"
+	SushiSwap ProtocolName = "SushiSwap"
 )
