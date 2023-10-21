@@ -76,7 +76,7 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 	return w.native.Equals(t) || w.wrapper.Equals(t)
 }
 
-func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, input *big.Int, blockNumber uint64) route.ComputationOutputs[protocol.Protocol[any]] {
+func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) route.ComputationOutputs[protocol.Protocol[any]] {
 	return nil
 }
 

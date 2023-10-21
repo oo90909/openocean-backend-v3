@@ -11,6 +11,26 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
+type Predicate func(Protocol[any]) bool
+
+func (p Predicate) And(other Predicate) Predicate {
+	if other == nil {
+		return p
+	}
+	return func(protocol Protocol[any]) bool {
+		return p(protocol) && other(protocol)
+	}
+}
+
+func (p Predicate) Or(other Predicate) Predicate {
+	if other == nil {
+		return p
+	}
+	return func(protocol Protocol[any]) bool {
+		return p(protocol) || other(protocol)
+	}
+}
+
 type Registry interface {
 	RegisterProtocol(Protocol[any]) error
 
@@ -18,12 +38,10 @@ type Registry interface {
 
 	DeleteProtocol(id string) bool
 
-	FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName]) []Protocol[any]
+	FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol[any]
 }
 
 type Flags struct {
-	WrapNative         bool
-	Rfq                bool
 	Recievable         bool
 	Sendable           bool
 	Multiple           bool
@@ -44,7 +62,7 @@ type Protocol[S any] interface {
 
 	Supports(token.Token) bool
 
-	ComputeOutputs(from token.Token, to token.Token, input *big.Int, blockNumber uint64) route.ComputationOutputs[Protocol[S]]
+	ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) route.ComputationOutputs[Protocol[S]]
 }
 
 type WrappingProtocol[S any] interface {

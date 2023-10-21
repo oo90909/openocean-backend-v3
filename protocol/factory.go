@@ -17,6 +17,12 @@ type FactoryRegistryCallback interface {
 	AfterRegistered(FactoryRegistry)
 }
 
+// TODO
+type FactoryFlags struct {
+	WrapNative bool
+	Rfq        bool
+}
+
 type Factory[S any] interface {
 	Context() Context
 

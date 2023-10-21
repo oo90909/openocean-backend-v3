@@ -5,9 +5,13 @@ import (
 	"sync"
 
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/set"
+	pm "backend.v3/protocol/name"
 	"backend.v3/state"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/ethclient"
 )
 
 type Context interface {
@@ -15,11 +19,28 @@ type Context interface {
 	FactoryRegistry
 	Registry
 
+	RpcClient() *ethclient.Client
+
 	ChainId() chain.ChainId
+}
+
+var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
+	client := chainId.RpcClient()
+	return &protocolContext{
+		m:         state.NewDispatchBlockManager(client),
+		c:         client,
+		chainId:   chainId,
+		factories: make(map[string]Factory[any]),
+	}, nil
+})
+
+func ContentOfChain(chainId chain.ChainId) Context {
+	return contextInstances.InstanceOf(chainId)
 }
 
 type protocolContext struct {
 	m         *state.DispatchBlockManager
+	c         *ethclient.Client
 	chainId   chain.ChainId
 	factories map[string]Factory[any]
 	protocols sync.Map
@@ -92,7 +113,39 @@ func (ctx *protocolContext) GetProtocol(id string) (Protocol[any], bool) {
 }
 
 func (ctx *protocolContext) DeleteProtocol(id string) bool {
-	// TODO
+	// TODO remove from subscription?
 	_, ok := ctx.protocols.LoadAndDelete(id)
 	return ok
+}
+
+func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol[any] {
+	factories := make([]Factory[any], 0)
+	for _, f := range ctx.factories {
+		if !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
+			factories = append(factories, f)
+		}
+	}
+	// TODO wrapNative?
+
+	found := make([]Protocol[any], 0)
+	for _, f := range factories {
+		protocols := f.GetProtocols(from, to)
+		if len(protocols) > 0 {
+			for _, p := range protocols {
+				if predicate == nil || predicate(p) {
+					ctx.RegisterProtocol(p)
+					found = append(found, p)
+				}
+			}
+		}
+	}
+	return found
+}
+
+func (ctx *protocolContext) RpcClient() *ethclient.Client {
+	return ctx.c
+}
+
+func (ctx *protocolContext) ChainId() chain.ChainId {
+	return ctx.chainId
 }
