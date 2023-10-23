@@ -36,10 +36,14 @@ func (m *Multicall) Aggregate(ctx context.Context, calls ...*ContractCall) (uint
 	return m.aggregate(ctx, nil, calls...)
 }
 
+func (m *Multicall) AggregateWithBlock(ctx context.Context, blockNumber uint64, calls ...*ContractCall) (uint64, []any, error) {
+	return m.aggregate(ctx, new(big.Int).SetUint64(blockNumber), calls...)
+}
+
 func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
-	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
-	for _, call := range calls {
-		aggregateCalls = append(aggregateCalls, call.mutlicall())
+	aggregateCalls := make([]multicall2.Multicall2Call, len(calls))
+	for i, call := range calls {
+		aggregateCalls[i] = call.mutlicall()
 	}
 
 	calldata, err := m.abi.Pack("aggregate", aggregateCalls)
@@ -67,10 +71,14 @@ func (m *Multicall) TryAggregate(ctx context.Context, calls ...*ContractCall) (r
 	return m.tryAggregate(ctx, nil, calls...)
 }
 
+func (m *Multicall) TryAggregateWithBlock(ctx context.Context, blockNumber uint64, calls ...*ContractCall) (results []Result, err error) {
+	return m.tryAggregate(ctx, new(big.Int).SetUint64(blockNumber), calls...)
+}
+
 func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (results []Result, err error) {
-	aggregateCalls := make([]multicall2.Multicall2Call, 0, len(calls))
-	for _, call := range calls {
-		aggregateCalls = append(aggregateCalls, call.mutlicall())
+	aggregateCalls := make([]multicall2.Multicall2Call, len(calls))
+	for i, call := range calls {
+		aggregateCalls[i] = call.mutlicall()
 	}
 
 	calldata, err := m.abi.Pack("tryAggregate", false, aggregateCalls)

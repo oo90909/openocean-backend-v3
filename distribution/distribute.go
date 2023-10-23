@@ -1,4 +1,4 @@
-package route
+package distribution
 
 import (
 	"math/big"
@@ -23,18 +23,18 @@ type output struct {
 type LazyComputationOutputs[B any] struct {
 	backend   B
 	inputs    []*big.Int
-	compute   func(input *big.Int) (*big.Int, *big.Int, error)
 	exclusive bool
+	compute   func(input *big.Int) (*big.Int, *big.Int, error)
 	outputs   []*output
 }
 
-func NewLazyComputationOutputs[B any](backend B, inputs []*big.Int, compute func(input *big.Int) (*big.Int, *big.Int, error), exclusive bool) ComputationOutputs[B] {
+func NewLazyComputationOutputs[B any](backend B, inputs []*big.Int, exclusive bool, compute func(input *big.Int) (*big.Int, *big.Int, error)) ComputationOutputs[B] {
 	return &LazyComputationOutputs[B]{
 		backend:   backend,
 		inputs:    inputs,
-		compute:   compute,
 		exclusive: exclusive,
-		outputs:   make([]*output, 0, len(inputs)),
+		compute:   compute,
+		outputs:   make([]*output, len(inputs)),
 	}
 }
 
@@ -88,4 +88,50 @@ func Interpolation(value *big.Int, partition uint8) []*big.Int {
 		results[i] = r
 	}
 	return results
+}
+
+type Distribution interface {
+	Output() *big.Int
+
+	Outputs() []*big.Int
+
+	EstimateGas() *big.Int
+
+	Distribution() []uint8
+
+	Compute() Distribution
+}
+
+type computationOutputsDistribution struct {
+	outs      []ComputationOutputs[any]
+	partition uint8
+
+	output       *big.Int
+	outputs      []*big.Int
+	estimateGas  *big.Int
+	distribution []uint8
+}
+
+func NewComputationOutputsDistribution(outputs []ComputationOutputs[any], partition uint8) Distribution {
+	return &computationOutputsDistribution{outs: outputs, partition: partition}
+}
+
+func (d *computationOutputsDistribution) Output() *big.Int {
+	return d.output
+}
+
+func (d *computationOutputsDistribution) Outputs() []*big.Int {
+	return d.outputs
+}
+
+func (d *computationOutputsDistribution) EstimateGas() *big.Int {
+	return d.estimateGas
+}
+
+func (d *computationOutputsDistribution) Distribution() []uint8 {
+	return d.distribution
+}
+
+func (d *computationOutputsDistribution) Compute() Distribution {
+	return d // TODO
 }

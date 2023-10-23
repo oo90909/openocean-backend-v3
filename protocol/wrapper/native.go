@@ -3,10 +3,11 @@ package wrapper
 import (
 	"math/big"
 
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
+	"backend.v3/distribution"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
-	"backend.v3/route"
 	"backend.v3/token"
 )
 
@@ -76,8 +77,11 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 	return w.native.Equals(t) || w.wrapper.Equals(t)
 }
 
-func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) route.ComputationOutputs[protocol.Protocol[any]] {
-	return nil
+func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[any] {
+	gas := constants.BigZero // TODO
+	return distribution.NewLazyComputationOutputs[any](w, inputs, false, func(input *big.Int) (*big.Int, *big.Int, error) {
+		return input, gas, nil
+	})
 }
 
 func (w *NativeWrapper) Underlying() token.Token {

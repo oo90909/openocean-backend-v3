@@ -4,9 +4,9 @@ import (
 	"math/big"
 
 	"backend.v3/constants/chain"
+	"backend.v3/distribution"
 	"backend.v3/pkg/set"
 	pm "backend.v3/protocol/name"
-	"backend.v3/route"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -62,7 +62,7 @@ type Protocol[S any] interface {
 
 	Supports(token.Token) bool
 
-	ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) route.ComputationOutputs[Protocol[S]]
+	ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[any]
 }
 
 type WrappingProtocol[S any] interface {

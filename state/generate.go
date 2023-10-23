@@ -36,12 +36,12 @@ func (gen *MulticallStateGenerator) Generate() error {
 }
 
 func (gen *MulticallStateGenerator) GenerateSlice(slice int) error {
-	callCounts := make([]int, len(gen.awares))
+	callCounts := make([]int, 0, len(gen.awares))
 	calls := make([]*multicall.ContractCall, 0)
 	for _, aware := range gen.awares {
 		awareCalls := aware.Calls()
 		if len(awareCalls) == 0 {
-			return errors.New("cannot implements MulticallStateAware.Calls returning zero length slice")
+			return errors.New("cannot implement MulticallStateAware.Calls returning zero length slice")
 		}
 		callCounts = append(callCounts, len(awareCalls))
 		calls = append(calls, awareCalls...)
@@ -76,7 +76,7 @@ func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware[any],
 		go func() {
 			defer wg.Done()
 
-			blockNumber, results, err := gen.m.Aggregate(context.Background(), calls...)
+			blockNumber, results, err := gen.m.Aggregate(context.Background(), calls...) // TODO context
 			if err != nil {
 				// TODO logging error
 				if len(awares) > 1 {
@@ -108,7 +108,7 @@ func (gen *MulticallStateGenerator) slice(callCounts []int, slice int) int {
 	for i, count := range callCounts {
 		size += count
 		if size > slice {
-			return i
+			return i + 1
 		}
 		idx = i + 1
 	}
