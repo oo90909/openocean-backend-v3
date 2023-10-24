@@ -8,27 +8,27 @@ import (
 	"backend.v3/pkg/multicall"
 )
 
-type StateAware[S any] interface {
+type StateAware interface {
 	Stale() bool
 
-	NormalizeState(raw any) *S
+	NormalizeState(raw any) any
 
-	SetState(state *S, blockNumber uint64)
+	SetStateAny(state any, blockNumber uint64)
 }
 
-type MulticallStateAware[S any] interface {
-	StateAware[S]
+type MulticallStateAware interface {
+	StateAware
 
 	Calls() []*multicall.ContractCall
 }
 
 type MulticallStateGenerator struct {
-	awares []MulticallStateAware[any]
 	m      *multicall.Multicall
+	awares []MulticallStateAware
 }
 
-func NewMulticallStateGenerator(m *multicall.Multicall, awares ...MulticallStateAware[any]) *MulticallStateGenerator {
-	return &MulticallStateGenerator{awares, m}
+func NewMulticallStateGenerator(m *multicall.Multicall, awares ...MulticallStateAware) *MulticallStateGenerator {
+	return &MulticallStateGenerator{m, awares}
 }
 
 func (gen *MulticallStateGenerator) Generate() error {
@@ -52,8 +52,8 @@ func (gen *MulticallStateGenerator) GenerateSlice(slice int) error {
 	return nil
 }
 
-func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware[any], callCounts []int, calls []*multicall.ContractCall, slice int) {
-	sliceAwares := make([][]MulticallStateAware[any], 0)
+func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware, callCounts []int, calls []*multicall.ContractCall, slice int) {
+	sliceAwares := make([][]MulticallStateAware, 0)
 	sliceCallCounts := make([][]int, 0)
 	sliceCalls := make([][]*multicall.ContractCall, 0)
 
@@ -90,7 +90,7 @@ func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware[any],
 					aware := awares[i]
 					raw := results[split : split+count]
 					state := aware.NormalizeState(raw)
-					aware.SetState(state, blockNumber)
+					aware.SetStateAny(state, blockNumber)
 					split = split + count
 				}
 			}

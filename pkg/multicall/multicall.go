@@ -41,6 +41,9 @@ func (m *Multicall) AggregateWithBlock(ctx context.Context, blockNumber uint64, 
 }
 
 func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
+	if len(calls) == 0 {
+		return 0, []any{}, nil
+	}
 	aggregateCalls := make([]multicall2.Multicall2Call, len(calls))
 	for i, call := range calls {
 		aggregateCalls[i] = call.mutlicall()
@@ -62,7 +65,15 @@ func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*Contra
 	blockNumber = unpacked[0].(*big.Int).Uint64()
 	results = make([]any, len(calls))
 	for i, resp := range unpacked[1].([][]byte) {
-		results[i], err = calls[i].method.Outputs.Unpack(resp)
+		result, err := calls[i].method.Outputs.Unpack(resp)
+		if err != nil {
+			return blockNumber, results, err
+		}
+		if len(result) == 1 {
+			results[i] = result[0] // flatten if only one field returned
+		} else {
+			results[i] = result
+		}
 	}
 	return
 }
@@ -76,6 +87,9 @@ func (m *Multicall) TryAggregateWithBlock(ctx context.Context, blockNumber uint6
 }
 
 func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (results []Result, err error) {
+	if len(calls) == 0 {
+		return []Result{}, nil
+	}
 	aggregateCalls := make([]multicall2.Multicall2Call, len(calls))
 	for i, call := range calls {
 		aggregateCalls[i] = call.mutlicall()

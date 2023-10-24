@@ -1,7 +1,5 @@
 package set
 
-var v struct{}
-
 type mapSet[V comparable] struct {
 	values map[V]struct{}
 }

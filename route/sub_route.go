@@ -14,7 +14,7 @@ type SubRoute struct {
 	from      token.Token
 	to        token.Token
 	partition uint8
-	protocols []protocol.Protocol[any]
+	protocols []protocol.Protocol
 	parent    *Route
 	dists     []distribution.Distribution
 
@@ -54,7 +54,7 @@ func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *Sub
 	dist := sr.dists[idx]
 	if dist == nil {
 		inputs := distribution.Interpolation(amount, sr.partition)
-		outputs := make([]distribution.ComputationOutputs[any], len(sr.protocols))
+		outputs := make([]distribution.ComputationOutputs[protocol.Protocol], len(sr.protocols))
 		for i, p := range sr.protocols {
 			outputs[i] = p.ComputeOutputs(sr.from, sr.to, inputs, blockNumber)
 		}

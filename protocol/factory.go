@@ -8,9 +8,9 @@ import (
 )
 
 type FactoryRegistry interface {
-	RegisterFactory(Factory[any]) error
+	RegisterFactory(Factory) error
 
-	GetFactory(id string) (Factory[any], bool)
+	GetFactory(id string) (Factory, bool)
 }
 
 type FactoryRegistryCallback interface {
@@ -23,7 +23,7 @@ type FactoryFlags struct {
 	Rfq        bool
 }
 
-type Factory[S any] interface {
+type Factory interface {
 	Context() Context
 
 	ChainId() chain.ChainId
@@ -32,40 +32,50 @@ type Factory[S any] interface {
 
 	ProtocolName() string
 
-	GetProtocols(from token.Token, to token.Token) []Protocol[S]
+	GetProtocols(from token.Token, to token.Token) []Protocol
 
 	Wrapping() bool
 }
 
-type WrappingFactory[S any] interface {
-	Factory[S]
+type WrappingFactory interface {
+	Factory
 
 	UnderlyingOf(wrapper string) token.Token
 }
 
-type FactoryWithBackends[B any] interface {
-	Backends() []Factory[B]
+type FactoryWithBackends interface {
+	Backends() []Factory
 }
 
-type BaseFactory[S any] struct {
-	Ctx     Context
+type BaseFactory struct {
+	ctx     Context
 	Address common.Address
-	Name    pm.ProtocolName
+	name    pm.ProtocolName
 }
 
-func (f *BaseFactory[S]) ChainId() chain.ChainId {
-	return f.Ctx.ChainId()
+func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name pm.ProtocolName) {
+	f.ctx = ctx
+	f.Address = address
+	f.name = name
 }
 
-func (f *BaseFactory[S]) Id() string {
+func (f *BaseFactory) Context() Context {
+	return f.ctx
+}
+
+func (f *BaseFactory) ChainId() chain.ChainId {
+	return f.ctx.ChainId()
+}
+
+func (f *BaseFactory) Id() string {
 	return f.Address.Hex()
 }
 
-func (f *BaseFactory[S]) ProtocolName() string {
-	return string(f.Name)
+func (f *BaseFactory) ProtocolName() string {
+	return string(f.name)
 }
 
-func (f *BaseFactory[S]) Wrapping() bool {
+func (f *BaseFactory) Wrapping() bool {
 	return false
 }
 

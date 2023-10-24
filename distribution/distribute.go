@@ -102,8 +102,8 @@ type Distribution interface {
 	Compute() Distribution
 }
 
-type computationOutputsDistribution struct {
-	outs      []ComputationOutputs[any]
+type computationOutputsDistribution[B any] struct {
+	outs      []ComputationOutputs[B]
 	partition uint8
 
 	output       *big.Int
@@ -112,26 +112,26 @@ type computationOutputsDistribution struct {
 	distribution []uint8
 }
 
-func NewComputationOutputsDistribution(outputs []ComputationOutputs[any], partition uint8) Distribution {
-	return &computationOutputsDistribution{outs: outputs, partition: partition}
+func NewComputationOutputsDistribution[B any](outputs []ComputationOutputs[B], partition uint8) Distribution {
+	return &computationOutputsDistribution[B]{outs: outputs, partition: partition}
 }
 
-func (d *computationOutputsDistribution) Output() *big.Int {
+func (d *computationOutputsDistribution[B]) Output() *big.Int {
 	return d.output
 }
 
-func (d *computationOutputsDistribution) Outputs() []*big.Int {
+func (d *computationOutputsDistribution[B]) Outputs() []*big.Int {
 	return d.outputs
 }
 
-func (d *computationOutputsDistribution) EstimateGas() *big.Int {
+func (d *computationOutputsDistribution[B]) EstimateGas() *big.Int {
 	return d.estimateGas
 }
 
-func (d *computationOutputsDistribution) Distribution() []uint8 {
+func (d *computationOutputsDistribution[B]) Distribution() []uint8 {
 	return d.distribution
 }
 
-func (d *computationOutputsDistribution) Compute() Distribution {
+func (d *computationOutputsDistribution[B]) Compute() Distribution {
 	return d // TODO
 }

@@ -11,20 +11,24 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 )
 
-type TokenLocator struct {
+type TokenLocator interface {
+	Locate(address common.Address) (Token, error)
+}
+
+type tokenLocator struct {
 	chainId chain.ChainId
 	cache   *cache.LoadableSimpleCache[string, Token]
 	c       *ethclient.Client
 }
 
-func (tl *TokenLocator) Locate(address common.Address) (Token, error) {
+func (tl *tokenLocator) Locate(address common.Address) (Token, error) {
 	if bytes.Equal(tl.chainId.NativeAddress().Bytes(), address[:]) {
 		return EtherOnChain(tl.chainId), nil
 	}
 	return tl.cache.Get(address.Hex())
 }
 
-func (tl *TokenLocator) locate(address string) (Token, error) {
+func (tl *tokenLocator) locate(address string) (Token, error) {
 	token, err := tl.findInDatabase(address)
 	if err != nil {
 		// TODO log(err)
@@ -35,11 +39,11 @@ func (tl *TokenLocator) locate(address string) (Token, error) {
 	return tl.findOnChain(address)
 }
 
-func (tl *TokenLocator) findInDatabase(address string) (Token, error) {
+func (tl *tokenLocator) findInDatabase(address string) (Token, error) {
 	return nil, nil // TODO
 }
 
-func (tl *TokenLocator) findOnChain(addr string) (Token, error) {
+func (tl *tokenLocator) findOnChain(addr string) (Token, error) {
 	address := common.HexToAddress(addr)
 	caller, err := erc20.NewERC20Caller(address, tl.c)
 	if err != nil {
@@ -61,12 +65,12 @@ func (tl *TokenLocator) findOnChain(addr string) (Token, error) {
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
 
-var tokenLocatorInstances = chain.NewChainInstances[*TokenLocator](func(chainId chain.ChainId) (*TokenLocator, error) {
-	tl := &TokenLocator{chainId: chainId, c: chainId.RpcClient()}
+var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
+	tl := &tokenLocator{chainId: chainId, c: chainId.RpcClient()}
 	tl.cache = cache.NewLoadableSimpleCache[string, Token](tl.locate)
 	return tl, nil
 })
 
-func TokenLocatorOfChain(chainId chain.ChainId) *TokenLocator {
+func TokenLocatorOfChain(chainId chain.ChainId) TokenLocator {
 	return tokenLocatorInstances.InstanceOf(chainId)
 }

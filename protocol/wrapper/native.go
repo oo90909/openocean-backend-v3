@@ -21,7 +21,7 @@ type NativeWrapperFactory struct {
 	protocol *NativeWrapper
 }
 
-func NewNativeWrapperFactory(ctx protocol.Context, name name.ProtocolName, wrapper token.Token) protocol.Factory[any] {
+func NewNativeWrapperFactory(ctx protocol.Context, name name.ProtocolName, wrapper token.Token) protocol.Factory {
 	native := token.EtherOnChain(ctx.ChainId())
 	if wrapper == nil {
 		wrapper = native.Wrapped()
@@ -53,12 +53,12 @@ func (f *NativeWrapperFactory) ProtocolName() string {
 	return string(f.name)
 }
 
-func (f *NativeWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol[any] {
-	return []protocol.Protocol[any]{f.protocol}
+func (f *NativeWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	return []protocol.Protocol{f.protocol}
 }
 
 type NativeWrapper struct {
-	protocol.BaseProtocol[any]
+	protocol.BaseProtocol
 
 	native  token.Token
 	wrapper token.Token
@@ -69,7 +69,7 @@ func newNativeWrapper(factory *NativeWrapperFactory) *NativeWrapper {
 		native:  factory.native,
 		wrapper: factory.wrapper,
 	}
-	w.F = factory
+	w.EnsureBaseProtocol(factory, constants.ZeroAddress)
 	return w
 }
 
@@ -77,9 +77,9 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 	return w.native.Equals(t) || w.wrapper.Equals(t)
 }
 
-func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[any] {
+func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[protocol.Protocol] {
 	gas := constants.BigZero // TODO
-	return distribution.NewLazyComputationOutputs[any](w, inputs, false, func(input *big.Int) (*big.Int, *big.Int, error) {
+	return distribution.NewLazyComputationOutputs[protocol.Protocol](w, inputs, false, func(input *big.Int) (*big.Int, *big.Int, error) {
 		return input, gas, nil
 	})
 }

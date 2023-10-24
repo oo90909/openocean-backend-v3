@@ -2,13 +2,12 @@ package cache
 
 import (
 	"errors"
-	"fmt"
 	"sync/atomic"
 )
 
 // Entry status constants
 const (
-	invalid int32 = iota
+	invalid uint32 = iota
 	loading
 	active
 )
@@ -20,7 +19,7 @@ type Remover[K any] interface {
 type entry[K any, V any] struct {
 	key    K
 	value  V
-	status atomic.Int32
+	status atomic.Uint32
 	signal chan struct{}
 	err    error
 }
@@ -40,7 +39,7 @@ func (e *entry[K, V]) getOrLoad(r Remover[K], loader Loader[K, V]) (V, error) {
 			// nil value is not allowed because it will cause the
 			// data inconsistency with the persistence layer.
 			if err == ErrCanNotLoadValue {
-				err = fmt.Errorf("can't load value of key: [%v]", e.key)
+				// err = fmt.Errorf("can't load value of key: [%v]", e.key) TODO
 				e.value = zero
 			} else {
 				e.value = value

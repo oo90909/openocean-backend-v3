@@ -30,11 +30,11 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 		m:         state.NewDispatchBlockManager(client),
 		c:         client,
 		chainId:   chainId,
-		factories: make(map[string]Factory[any]),
+		factories: make(map[string]Factory),
 	}, nil
 })
 
-func ContentOfChain(chainId chain.ChainId) Context {
+func ContextOfChain(chainId chain.ChainId) Context {
 	return contextInstances.InstanceOf(chainId)
 }
 
@@ -42,7 +42,7 @@ type protocolContext struct {
 	m         *state.DispatchBlockManager
 	c         *ethclient.Client
 	chainId   chain.ChainId
-	factories map[string]Factory[any]
+	factories map[string]Factory
 	protocols sync.Map
 }
 
@@ -62,7 +62,7 @@ func (ctx *protocolContext) GetSubscriber(address common.Address) state.LogSubsc
 	return ctx.m.GetSubscriber(address)
 }
 
-func (ctx *protocolContext) RegisterFactory(f Factory[any]) error {
+func (ctx *protocolContext) RegisterFactory(f Factory) error {
 	id := f.Id()
 	if ctx.chainId != f.ChainId() {
 		return fmt.Errorf("factory %s has different chainId", id)
@@ -75,18 +75,18 @@ func (ctx *protocolContext) RegisterFactory(f Factory[any]) error {
 	return nil
 }
 
-func (ctx *protocolContext) GetFactory(id string) (f Factory[any], ok bool) {
+func (ctx *protocolContext) GetFactory(id string) (f Factory, ok bool) {
 	f, ok = ctx.factories[id]
 	return
 }
 
-func (ctx *protocolContext) RegisterProtocol(p Protocol[any]) error {
-	if bp, ok := p.(ProtocolWithBackends[any]); ok {
+func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
+	if bp, ok := p.(ProtocolWithBackends); ok {
 		for _, b := range bp.Backends() {
 			ctx.registerProtocol(b)
 		}
 	}
-	if dp, ok := p.(ProtocolWithDelegates[any]); ok {
+	if dp, ok := p.(ProtocolWithDelegates); ok {
 		for _, d := range dp.Delegates() {
 			ctx.registerProtocol(d)
 		}
@@ -95,7 +95,7 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol[any]) error {
 	return nil
 }
 
-func (ctx *protocolContext) registerProtocol(p Protocol[any]) {
+func (ctx *protocolContext) registerProtocol(p Protocol) {
 	id := p.Id()
 	if exist, ok := ctx.protocols.Load(id); ok {
 		if exist != p {
@@ -107,9 +107,9 @@ func (ctx *protocolContext) registerProtocol(p Protocol[any]) {
 	}
 }
 
-func (ctx *protocolContext) GetProtocol(id string) (Protocol[any], bool) {
+func (ctx *protocolContext) GetProtocol(id string) (Protocol, bool) {
 	value, ok := ctx.protocols.Load(id)
-	return value.(Protocol[any]), ok
+	return value.(Protocol), ok
 }
 
 func (ctx *protocolContext) DeleteProtocol(id string) bool {
@@ -118,8 +118,8 @@ func (ctx *protocolContext) DeleteProtocol(id string) bool {
 	return ok
 }
 
-func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol[any] {
-	factories := make([]Factory[any], 0)
+func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol {
+	factories := make([]Factory, 0)
 	for _, f := range ctx.factories {
 		if !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
 			factories = append(factories, f)
@@ -127,7 +127,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	}
 	// TODO wrapNative?
 
-	found := make([]Protocol[any], 0)
+	found := make([]Protocol, 0)
 	for _, f := range factories {
 		protocols := f.GetProtocols(from, to)
 		if len(protocols) > 0 {

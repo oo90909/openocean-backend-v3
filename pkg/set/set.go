@@ -9,3 +9,5 @@ type Set[V any] interface {
 
 	Clear()
 }
+
+var v struct{}

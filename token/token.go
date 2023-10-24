@@ -36,7 +36,7 @@ type token struct {
 var blankToken Token = &token{}
 
 func (t *token) Native() bool {
-	return true
+	return false
 }
 
 func (t *token) ChainId() chain.ChainId {
