@@ -1,8 +1,6 @@
 package token
 
 import (
-	"bytes"
-
 	"backend.v3/abi/generated/erc20"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
@@ -15,36 +13,15 @@ type TokenLocator interface {
 	Locate(address common.Address) (Token, error)
 }
 
-type tokenLocator struct {
+type onchainTokenLocator struct {
 	chainId chain.ChainId
-	cache   *cache.LoadableSimpleCache[string, Token]
 	c       *ethclient.Client
 }
 
-func (tl *tokenLocator) Locate(address common.Address) (Token, error) {
-	if bytes.Equal(tl.chainId.NativeAddress().Bytes(), address[:]) {
+func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
+	if tl.chainId.NativeAddress().Cmp(address) == 0 {
 		return EtherOnChain(tl.chainId), nil
 	}
-	return tl.cache.Get(address.Hex())
-}
-
-func (tl *tokenLocator) locate(address string) (Token, error) {
-	token, err := tl.findInDatabase(address)
-	if err != nil {
-		// TODO log(err)
-	}
-	if token != nil {
-		return token, nil
-	}
-	return tl.findOnChain(address)
-}
-
-func (tl *tokenLocator) findInDatabase(address string) (Token, error) {
-	return nil, nil // TODO
-}
-
-func (tl *tokenLocator) findOnChain(addr string) (Token, error) {
-	address := common.HexToAddress(addr)
 	caller, err := erc20.NewERC20Caller(address, tl.c)
 	if err != nil {
 		return nil, err
@@ -65,8 +42,21 @@ func (tl *tokenLocator) findOnChain(addr string) (Token, error) {
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
 
+type cachedTokenLocator struct {
+	cache *cache.LoadableSimpleCache[string, Token]
+	tl    TokenLocator
+}
+
+func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
+	return tl.cache.Get(address.Hex())
+}
+
+func (tl *cachedTokenLocator) locate(address string) (Token, error) {
+	return tl.tl.Locate(common.HexToAddress(address))
+}
+
 var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
-	tl := &tokenLocator{chainId: chainId, c: chainId.RpcClient()}
+	tl := &cachedTokenLocator{tl: &onchainTokenLocator{chainId: chainId, c: chainId.RpcClient()}}
 	tl.cache = cache.NewLoadableSimpleCache[string, Token](tl.locate)
 	return tl, nil
 })

@@ -85,13 +85,13 @@ type ProtocolWithDelegates interface {
 
 type BaseProtocol struct {
 	factory Factory
-	address common.Address
+	Address common.Address
 	F       Flags
 }
 
 func (p *BaseProtocol) EnsureBaseProtocol(factory Factory, address common.Address) {
 	p.factory = factory
-	p.address = address
+	p.Address = address
 }
 
 func (p *BaseProtocol) ChainId() chain.ChainId {
@@ -99,7 +99,7 @@ func (p *BaseProtocol) ChainId() chain.ChainId {
 }
 
 func (p *BaseProtocol) Id() string {
-	return p.address.Hex()
+	return p.Address.Hex()
 }
 
 func (p *BaseProtocol) Name() string {

@@ -3,6 +3,7 @@ package state
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 
 	"backend.v3/pkg/multicall"
@@ -46,9 +47,7 @@ func (gen *MulticallStateGenerator) GenerateSlice(slice int) error {
 		callCounts = append(callCounts, len(awareCalls))
 		calls = append(calls, awareCalls...)
 	}
-
 	gen.callSlice(gen.awares, callCounts, calls, slice)
-
 	return nil
 }
 
@@ -79,6 +78,7 @@ func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware, call
 			blockNumber, results, err := gen.m.Aggregate(context.Background(), calls...) // TODO context
 			if err != nil {
 				// TODO logging error
+				fmt.Println(err)
 				if len(awares) > 1 {
 					gen.callSlice(awares, callCounts, calls, len(calls)/2) // recursive call
 					return

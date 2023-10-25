@@ -269,6 +269,7 @@ func (d *logSubscriberDispatcher) dispatch() {
 			}
 			sub.subscriber.SetTracking(true)
 			d.subs[op.address] = sub
+			close(op.errChan)
 
 		case req := <-d.subReqChan:
 			sub := d.subs[req.address]

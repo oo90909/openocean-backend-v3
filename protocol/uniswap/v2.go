@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"strings"
 
+	abis "backend.v3/abi"
 	"backend.v3/abi/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/distribution"
@@ -36,7 +37,7 @@ type UniswapV2LikeProtocolFactory struct {
 
 	fee       *Fee
 	abi       *abi.ABI
-	nils      set.Set[string]
+	nils      set.Set[string] // TODO ttl?
 	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
 }
 
@@ -55,7 +56,11 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 	if from.Native() || to.Native() || from.Equals(to) {
 		return nil
 	}
-	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 	if f.nils.Has(pair) {
 		return nil
 	}
@@ -74,15 +79,9 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 	}
 
 	tokens := strings.Split(pair, constants.PairSep)
-	l := token.TokenLocatorOfChain(f.ChainId())
-	token0, err := l.Locate(common.HexToAddress(tokens[0]))
-	if err != nil {
-		return nil, err
-	}
-	token1, err := l.Locate(common.HexToAddress(tokens[1]))
-	if err != nil {
-		return nil, err
-	}
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, _ := tl.Locate(common.HexToAddress(tokens[0]))
+	token1, _ := tl.Locate(common.HexToAddress(tokens[1]))
 	address, err := factory.GetPair(&bind.CallOpts{}, token0.Address(), token1.Address())
 	if err != nil {
 		return nil, err
@@ -96,10 +95,11 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 		token1: token1,
 		fee:    f.fee,
 	}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.F.Sendable = true
 	p.F.Recievable = true
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
 
 	return p, nil
 }
@@ -115,11 +115,17 @@ type uniswapV2LikeProtocol struct {
 /// implements state.MulticallStateAware
 
 func (p *uniswapV2LikeProtocol) NormalizeState(raw any) any {
-	return nil
+	result := raw.([]any)[0].([]any)
+	return &reserves{Reserve0: result[0].(*big.Int), Reserve1: result[1].(*big.Int)}
 }
 
 func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
-	return nil
+	mc := multicall.NewContract(p.Address, p.Abi)
+	calls := []*multicall.ContractCall{mc.Call("getReserves")}
+	if p.fee.NumeratorCall != nil {
+		calls = append(calls, p.fee.NumeratorCall(p.Address))
+	}
+	return calls
 }
 
 func (p *uniswapV2LikeProtocol) Supports(t token.Token) bool {
@@ -127,7 +133,25 @@ func (p *uniswapV2LikeProtocol) Supports(t token.Token) bool {
 }
 
 func (p *uniswapV2LikeProtocol) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[protocol.Protocol] {
-	return nil
+	r := p.State(blockNumber)
+	inReserve, outReserve := r.Reserve0, r.Reserve1
+	if from.Equals(p.token1) {
+		inReserve, outReserve = outReserve, inReserve
+	}
+	fn := new(big.Int).SetUint64(p.fee.Numerator)
+	fd := new(big.Int).SetUint64(p.fee.Denominator)
+	gas := constants.BigZero // TODO
+
+	return distribution.NewLazyComputationOutputs[protocol.Protocol](p, inputs, false, func(input *big.Int) (*big.Int, *big.Int, error) {
+		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
+		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
+		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
+		output := new(big.Int)
+		if denominator.Cmp(output) > 0 {
+			output = output.Div(numerator, denominator)
+		}
+		return output, gas, nil
+	})
 }
 
 func (p *uniswapV2LikeProtocol) processLog(state *reserves, log *types.Log, header *types.Header) (*reserves, error) {

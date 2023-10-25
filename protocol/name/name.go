@@ -12,5 +12,7 @@ const (
 // BSC
 const (
 	WBNB      ProtocolName = "WBNB"
+	Pancake   ProtocolName = "Pancake"
 	PancakeV2 ProtocolName = "PancakeV2"
+	Bakery    ProtocolName = "Bakery"
 )

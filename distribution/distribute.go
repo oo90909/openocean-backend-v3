@@ -82,8 +82,7 @@ func (o *emptyComputationOutputs[B]) Output(uint8) (*big.Int, *big.Int, error) {
 func Interpolation(value *big.Int, partition uint8) []*big.Int {
 	results := make([]*big.Int, partition)
 	for i := 0; i < int(partition); i++ {
-		r := big.NewInt(0).Set(value)
-		r = r.Mul(r, big.NewInt(int64(i+1)))
+		r := new(big.Int).Mul(value, big.NewInt(int64(i+1)))
 		r = r.Div(r, big.NewInt(int64(partition)))
 		results[i] = r
 	}

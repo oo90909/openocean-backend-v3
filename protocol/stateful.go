@@ -12,11 +12,11 @@ type baseStatefulStateAware[S any] struct {
 
 func (aware *baseStatefulStateAware[S]) SetStateAny(s any, blockNumber uint64) {
 	cast := s.(*S) // this should be safe
-	if !aware.initialized || aware.Invalid() {
+	if !aware.initialized {
 		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, Nillable: true})
 		aware.initialized = true
 	} else {
-		aware.StatefulLogSubscriber.SetState(cast, blockNumber)
+		aware.SetState(cast, blockNumber)
 	}
 }
 
