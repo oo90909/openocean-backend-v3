@@ -73,17 +73,18 @@ func (m *DispatchBlockManager) GetSubscriber(address common.Address) LogSubscrib
 }
 
 func (m *DispatchBlockManager) Subscribe() error {
-	sub, err := m.c.SubscribeNewHead(context.Background(), m.headerChan)
+	headerSub, err := m.c.SubscribeNewHead(context.Background(), m.headerChan)
 	if err != nil {
 		return err
 	}
-	headerErr := sub.Err()
+	headerErr := headerSub.Err()
 
-	sub, err = m.c.SubscribeFilterLogs(context.Background(), ethereum.FilterQuery{}, m.logChan)
+	logSub, err := m.c.SubscribeFilterLogs(context.Background(), ethereum.FilterQuery{}, m.logChan)
 	if err != nil {
+		headerSub.Unsubscribe()
 		return err
 	}
-	logErr := sub.Err()
+	logErr := logSub.Err()
 
 	go func() {
 		select {
@@ -365,9 +366,10 @@ func (s *subscription) deliver(log *types.Log) bool {
 	bn := log.BlockNumber
 	if bn < s.blockNumber {
 		// TODO old log arrived after flushed?
-		s.invalidate()
+		// s.invalidate()
 		return false
-	} else if bn > s.blockNumber {
+	}
+	if bn > s.blockNumber {
 		logs, ok := s.logs[bn]
 		if ok {
 			logs = append(logs, log)

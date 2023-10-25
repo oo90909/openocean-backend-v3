@@ -71,6 +71,9 @@ func (ctx *protocolContext) RegisterFactory(f Factory) error {
 		return fmt.Errorf("factory %s already registered", id)
 	}
 	ctx.factories[id] = f
+	if cb, ok := f.(FactoryRegistryCallback); ok {
+		cb.AfterRegistered(ctx)
+	}
 	// TODO wrapping/rfq
 	return nil
 }

@@ -99,6 +99,10 @@ func NewPartialToken(chainId chain.ChainId, address common.Address, decimals uin
 	return NewToken(chainId, address, decimals, "", "")
 }
 
+func BlankToken() Token {
+	return blankToken
+}
+
 var tokenCache sync.Map
 
 func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {

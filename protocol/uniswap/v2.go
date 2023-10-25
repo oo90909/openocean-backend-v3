@@ -21,7 +21,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type reserves struct {
+type uniswapV2State struct {
 	Reserve0 *big.Int `json:"rsv0"`
 	Reserve1 *big.Int `json:"rsv1"`
 }
@@ -105,7 +105,7 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 }
 
 type uniswapV2LikeProtocol struct {
-	protocol.BaseStatefulProtocol[reserves]
+	protocol.BaseStatefulProtocol[uniswapV2State]
 
 	token0 token.Token
 	token1 token.Token
@@ -116,7 +116,7 @@ type uniswapV2LikeProtocol struct {
 
 func (p *uniswapV2LikeProtocol) NormalizeState(raw any) any {
 	result := raw.([]any)[0].([]any)
-	return &reserves{Reserve0: result[0].(*big.Int), Reserve1: result[1].(*big.Int)}
+	return &uniswapV2State{Reserve0: result[0].(*big.Int), Reserve1: result[1].(*big.Int)}
 }
 
 func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
@@ -154,6 +154,6 @@ func (p *uniswapV2LikeProtocol) ComputeOutputs(from token.Token, to token.Token,
 	})
 }
 
-func (p *uniswapV2LikeProtocol) processLog(state *reserves, log *types.Log, header *types.Header) (*reserves, error) {
+func (p *uniswapV2LikeProtocol) processLog(state *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {
 	return nil, nil
 }
