@@ -132,7 +132,7 @@ func (p *uniswapV2LikeProtocol) Supports(t token.Token) bool {
 	return p.token0.Equals(t) || p.token1.Equals(t)
 }
 
-func (p *uniswapV2LikeProtocol) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[protocol.Protocol] {
+func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
 	r := p.State(blockNumber)
 	inReserve, outReserve := r.Reserve0, r.Reserve1
 	if from.Equals(p.token1) {
@@ -142,7 +142,7 @@ func (p *uniswapV2LikeProtocol) ComputeOutputs(from token.Token, to token.Token,
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
 	gas := constants.BigZero // TODO
 
-	return distribution.NewLazyComputationOutputs[protocol.Protocol](p, inputs, false, func(input *big.Int) (*big.Int, *big.Int, error) {
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
@@ -151,7 +151,7 @@ func (p *uniswapV2LikeProtocol) ComputeOutputs(from token.Token, to token.Token,
 			output = output.Div(numerator, denominator)
 		}
 		return output, gas, nil
-	})
+	}
 }
 
 func (p *uniswapV2LikeProtocol) processLog(state *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {

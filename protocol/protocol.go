@@ -18,7 +18,7 @@ func (p Predicate) And(other Predicate) Predicate {
 		return p
 	}
 	return func(protocol Protocol) bool {
-		return p(protocol) && other(protocol)
+		return other(protocol) && p(protocol)
 	}
 }
 
@@ -27,7 +27,7 @@ func (p Predicate) Or(other Predicate) Predicate {
 		return p
 	}
 	return func(protocol Protocol) bool {
-		return p(protocol) || other(protocol)
+		return other(protocol) || p(protocol)
 	}
 }
 
@@ -42,11 +42,12 @@ type Registry interface {
 }
 
 type Flags struct {
-	Recievable         bool
-	Sendable           bool
-	Multiple           bool
+	Recievable         bool // if this protocol can swap after direct transfer in instead of specify input amount
+	Sendable           bool // if this protocol can specify token receiver when swapping
+	Multiple           bool // if this protocol can participate in the same route multiple times even involved tokens overlap, e.g. many RFQ protocols
 	SupportExactOutput bool
 	RequireExactInput  bool
+	Exclusive          bool
 }
 
 type Protocol interface {
@@ -62,7 +63,7 @@ type Protocol interface {
 
 	Supports(token.Token) bool
 
-	ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[Protocol]
+	Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute
 }
 
 type WrappingProtocol interface {
@@ -79,12 +80,13 @@ type ProtocolWithBackends interface {
 	Backends() []Protocol
 }
 
-type ProtocolWithDelegates interface {
+type DelegateProtocol interface {
 	Delegates() []Protocol
 }
 
 type BaseProtocol struct {
 	factory Factory
+
 	Address common.Address
 	F       Flags
 }
@@ -112,4 +114,22 @@ func (p *BaseProtocol) Factory() Factory {
 
 func (p *BaseProtocol) Flags() Flags {
 	return p.F
+}
+
+func RealProtocols(p Protocol) []Protocol {
+	protocols := make([]Protocol, 0, 1)
+	if dp, ok := p.(DelegateProtocol); ok {
+		for _, d := range dp.Delegates() {
+			protocols = append(protocols, d)
+			if bp, ok := d.(ProtocolWithBackends); ok {
+				protocols = append(protocols, bp.Backends()...)
+			}
+		}
+	} else {
+		protocols = append(protocols, p)
+		if bp, ok := p.(ProtocolWithBackends); ok {
+			protocols = append(protocols, bp.Backends()...)
+		}
+	}
+	return protocols
 }

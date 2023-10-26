@@ -32,6 +32,7 @@ func NewNativeWrapperFactory(ctx protocol.Context, name name.ProtocolName, wrapp
 		native:  native,
 		wrapper: wrapper,
 	}
+	f.Flgs.Wrapping = true
 	f.Wrappings = map[string]token.Token{wrapper.Address().Hex(): native}
 	f.protocol = newNativeWrapper(f)
 	return f
@@ -77,11 +78,9 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 	return w.native.Equals(t) || w.wrapper.Equals(t)
 }
 
-func (w *NativeWrapper) ComputeOutputs(from token.Token, to token.Token, inputs []*big.Int, blockNumber uint64) distribution.ComputationOutputs[protocol.Protocol] {
+func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
 	gas := constants.BigZero // TODO
-	return distribution.NewLazyComputationOutputs[protocol.Protocol](w, inputs, false, func(input *big.Int) (*big.Int, *big.Int, error) {
-		return input, gas, nil
-	})
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return input, gas, nil }
 }
 
 func (w *NativeWrapper) Underlying() token.Token {

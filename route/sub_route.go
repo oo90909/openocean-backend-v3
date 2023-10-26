@@ -6,6 +6,7 @@ import (
 	"math/big"
 
 	"backend.v3/distribution"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/token"
 )
@@ -53,13 +54,37 @@ func (sr *SubRoute) estimateGas(idx uint8) *big.Int {
 func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *SubRoute {
 	dist := sr.dists[idx]
 	if dist == nil {
-		inputs := distribution.Interpolation(amount, sr.partition)
 		outputs := make([]distribution.ComputationOutputs[protocol.Protocol], len(sr.protocols))
 		for i, p := range sr.protocols {
-			outputs[i] = p.ComputeOutputs(sr.from, sr.to, inputs, blockNumber)
+			outputs[i] = distribution.NewLazyComputationOutputs(
+				p,
+				amount,
+				sr.partition,
+				p.Flags().Exclusive,
+				p.Compute(sr.from, sr.to, blockNumber),
+			)
 		}
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition).Compute()
 		sr.dists[idx] = dist
 	}
 	return sr
+}
+
+func (sr *SubRoute) conflicts(other *SubRoute) bool {
+	if sr.from.Equals(other.from) && sr.to.Equals(other.to) {
+		return true
+	}
+	if sr.from.Equals(other.to) && sr.to.Equals(other.from) {
+		if slices.Every(sr.protocols, func(e protocol.Protocol) bool {
+			f := e.Factory().Flags()
+			return !f.Wrapping && !f.Rfq
+		}) && slices.Every(other.protocols, func(e protocol.Protocol) bool {
+			f := e.Factory().Flags()
+			return !f.Wrapping && !f.Rfq
+		}) {
+			return false
+		}
+		return true
+	}
+	return false
 }

@@ -84,29 +84,39 @@ func (ctx *protocolContext) GetFactory(id string) (f Factory, ok bool) {
 }
 
 func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
-	if bp, ok := p.(ProtocolWithBackends); ok {
-		for _, b := range bp.Backends() {
-			ctx.registerProtocol(b)
-		}
-	}
-	if dp, ok := p.(ProtocolWithDelegates); ok {
+	if dp, ok := p.(DelegateProtocol); ok {
 		for _, d := range dp.Delegates() {
-			ctx.registerProtocol(d)
+			if ctx.registerProtocol(d) {
+				if bp, ok := d.(ProtocolWithBackends); ok {
+					for _, b := range bp.Backends() {
+						ctx.registerProtocol(b)
+					}
+				}
+			}
+		}
+	} else if ctx.registerProtocol(p) {
+		if bp, ok := p.(ProtocolWithBackends); ok {
+			for _, b := range bp.Backends() {
+				ctx.registerProtocol(b)
+			}
 		}
 	}
-	ctx.registerProtocol(p)
+
 	return nil
 }
 
-func (ctx *protocolContext) registerProtocol(p Protocol) {
+func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 	id := p.Id()
 	if exist, ok := ctx.protocols.Load(id); ok {
 		if exist != p {
 			ctx.DeleteProtocol(id)
 			ctx.protocols.Store(id, p)
+			return true
 		}
+		return false
 	} else {
 		ctx.protocols.Store(id, p)
+		return true
 	}
 }
 

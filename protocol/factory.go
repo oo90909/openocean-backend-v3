@@ -19,6 +19,7 @@ type FactoryRegistryCallback interface {
 
 // TODO
 type FactoryFlags struct {
+	Wrapping   bool
 	WrapNative bool
 	Rfq        bool
 }
@@ -34,7 +35,7 @@ type Factory interface {
 
 	GetProtocols(from token.Token, to token.Token) []Protocol
 
-	Wrapping() bool
+	Flags() FactoryFlags
 }
 
 type WrappingFactory interface {
@@ -48,9 +49,11 @@ type FactoryWithBackends interface {
 }
 
 type BaseFactory struct {
-	ctx     Context
+	ctx  Context
+	name pm.ProtocolName
+
 	Address common.Address
-	name    pm.ProtocolName
+	Flgs    FactoryFlags
 }
 
 func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name pm.ProtocolName) {
@@ -75,16 +78,17 @@ func (f *BaseFactory) ProtocolName() string {
 	return string(f.name)
 }
 
-func (f *BaseFactory) Wrapping() bool {
-	return false
+func (f *BaseFactory) Flags() FactoryFlags {
+	return f.Flgs
 }
 
 type BaseWrappingFactory struct {
+	Flgs      FactoryFlags
 	Wrappings map[string]token.Token
 }
 
-func (f *BaseWrappingFactory) Wrapping() bool {
-	return true
+func (f *BaseWrappingFactory) Flags() FactoryFlags {
+	return f.Flgs
 }
 
 func (f *BaseWrappingFactory) UnderlyingOf(wrapper string) token.Token {
