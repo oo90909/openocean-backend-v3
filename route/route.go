@@ -241,11 +241,7 @@ func overlap(reg protocol.Registry, first *Route, second *Route) bool {
 			// } else {
 			// 	return true
 			// }
-			if intersection.Size() == 0 || p.Flags().Multiple {
-				continue
-			} else {
-				return true
-			}
+			return intersection.Size() > 0 && !p.Flags().Multiple
 		}
 	}
 	return false
@@ -274,7 +270,12 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 			}
 		}
 	}
-	result := make([]*Route, len(routes)-removed.Size())
-	copy(result, slices.DeleteFunc(routes, func(r *Route) bool { return removed.Has(r) })) // help the gc
-	return result
+	reduced := make([]*Route, 0, len(routes)-removed.Size())
+	for _, r := range routes {
+		if !removed.Has(r) {
+			r.involved = nil // help gc
+			reduced = append(reduced, r)
+		}
+	}
+	return reduced
 }

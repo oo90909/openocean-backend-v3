@@ -34,6 +34,7 @@ func (s *mapSet[V]) Has(value V) bool {
 
 func (s *mapSet[V]) Clear() {
 	s.values = make(map[V]struct{})
+	s.size = 0
 }
 
 func (s *mapSet[V]) Intersect(other Set[V]) Set[V] {

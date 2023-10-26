@@ -48,6 +48,7 @@ func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolNam
 		nils: set.NewSyncMapSet[string](),
 	}
 	f.EnsureBaseFactory(ctx, address, name)
+	f.Flgs.WrapNative = true
 	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
 	return f
 }
