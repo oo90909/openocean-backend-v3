@@ -23,23 +23,23 @@ type MulticallStateAware interface {
 	Calls() []*multicall.ContractCall
 }
 
-type MulticallStateGenerator struct {
+type MulticallStateFetcher struct {
 	m      *multicall.Multicall
 	awares []MulticallStateAware
 }
 
-func NewMulticallStateGenerator(m *multicall.Multicall, awares ...MulticallStateAware) *MulticallStateGenerator {
-	return &MulticallStateGenerator{m, awares}
+func NewMulticallStateFetcher(m *multicall.Multicall, awares ...MulticallStateAware) *MulticallStateFetcher {
+	return &MulticallStateFetcher{m, awares}
 }
 
-func (gen *MulticallStateGenerator) Generate() error {
-	return gen.GenerateSlice(0)
+func (f *MulticallStateFetcher) Fetch() error {
+	return f.FetchSlice(0)
 }
 
-func (gen *MulticallStateGenerator) GenerateSlice(slice int) error {
-	callCounts := make([]int, 0, len(gen.awares))
+func (f *MulticallStateFetcher) FetchSlice(slice int) error {
+	callCounts := make([]int, 0, len(f.awares))
 	calls := make([]*multicall.ContractCall, 0)
-	for _, aware := range gen.awares {
+	for _, aware := range f.awares {
 		awareCalls := aware.Calls()
 		if len(awareCalls) == 0 {
 			return errors.New("cannot implement MulticallStateAware.Calls returning zero length slice")
@@ -47,16 +47,16 @@ func (gen *MulticallStateGenerator) GenerateSlice(slice int) error {
 		callCounts = append(callCounts, len(awareCalls))
 		calls = append(calls, awareCalls...)
 	}
-	gen.callSlice(gen.awares, callCounts, calls, slice)
+	f.fetch(f.awares, callCounts, calls, slice)
 	return nil
 }
 
-func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware, callCounts []int, calls []*multicall.ContractCall, slice int) {
+func (f *MulticallStateFetcher) fetch(awares []MulticallStateAware, callCounts []int, calls []*multicall.ContractCall, slice int) {
 	sliceAwares := make([][]MulticallStateAware, 0)
 	sliceCallCounts := make([][]int, 0)
 	sliceCalls := make([][]*multicall.ContractCall, 0)
 
-	for idx := gen.slice(callCounts, slice); len(callCounts) > 0; idx = gen.slice(callCounts, slice) {
+	for idx := f.slice(callCounts, slice); len(callCounts) > 0; idx = f.slice(callCounts, slice) {
 		sliceAwares = append(sliceAwares, awares[:idx])
 		sliceCallCounts = append(sliceCallCounts, callCounts[:idx])
 		sliceCalls = append(sliceCalls, calls[:idx])
@@ -75,12 +75,12 @@ func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware, call
 		go func() {
 			defer wg.Done()
 
-			blockNumber, results, err := gen.m.Aggregate(context.Background(), calls...) // TODO context
+			blockNumber, results, err := f.m.Aggregate(context.Background(), calls...) // TODO context
 			if err != nil {
 				// TODO logging error
 				fmt.Println(err)
 				if len(awares) > 1 {
-					gen.callSlice(awares, callCounts, calls, len(calls)/2) // recursive call
+					f.fetch(awares, callCounts, calls, len(calls)/2) // recursive call
 					return
 				}
 			}
@@ -99,7 +99,7 @@ func (gen *MulticallStateGenerator) callSlice(awares []MulticallStateAware, call
 	wg.Wait()
 }
 
-func (gen *MulticallStateGenerator) slice(callCounts []int, slice int) int {
+func (f *MulticallStateFetcher) slice(callCounts []int, slice int) int {
 	if slice == 0 {
 		return len(callCounts)
 	}

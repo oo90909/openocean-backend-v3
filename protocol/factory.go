@@ -105,5 +105,5 @@ type FactoryWithBackends interface {
 type CallableFactory interface {
 	GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall
 
-	AfterCalled(result any) []Protocol
+	AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result any) []Protocol
 }

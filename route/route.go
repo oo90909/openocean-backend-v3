@@ -141,21 +141,21 @@ func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative 
 	}
 }
 
-func (r *Route) EnsureOrDispose(reg protocol.Registry, c Connectors, partition uint8, disabled set.Set[name.ProtocolName], predicate protocol.Predicate, re *Builder) *Route {
+func (r *Route) EnsureOrDispose(reg protocol.Registry, c Connectors, partition uint8, b *Builder) *Route {
 	from := r.from
 	for _, connector := range c {
-		protocols := re.findProtocols(reg, from, connector, r.involved)
+		protocols := b.findProtocols(reg, from, connector, r.involved)
 		if len(protocols) == 0 {
 			return nil
 		}
-		r.subRoutes = append(r.subRoutes, re.buildSubRoute(from, connector, partition, protocols, r))
+		r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, connector, partition, protocols, r))
 		from = connector
 	}
-	protocols := re.findProtocols(reg, from, r.to, r.involved)
+	protocols := b.findProtocols(reg, from, r.to, r.involved)
 	if len(protocols) == 0 {
 		return nil
 	}
-	r.subRoutes = append(r.subRoutes, re.buildSubRoute(from, r.to, partition, protocols, r))
+	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, partition, protocols, r))
 	return r
 }
 

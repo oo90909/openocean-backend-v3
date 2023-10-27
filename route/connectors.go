@@ -14,7 +14,7 @@ func (c Connectors) Contains(t token.Token) bool {
 	return slices.ContainsFunc[[]token.Token](c, func(v token.Token) bool { return v.Equals(t) })
 }
 
-func (c Connectors) Append(tokens ...token.Token) (Connectors, bool) {
+func (c Connectors) AddLast(tokens ...token.Token) (Connectors, bool) {
 	r := c[:]
 	ok := false
 	for _, token := range tokens {
@@ -26,16 +26,14 @@ func (c Connectors) Append(tokens ...token.Token) (Connectors, bool) {
 	return r, ok
 }
 
-func (c Connectors) Prepend(tokens ...token.Token) (Connectors, bool) {
-	r := Connectors(tokens[:])
-	ok := false
-	for _, token := range c {
-		if token != nil && !token.Blank() && !r.Contains(token) {
+func (c Connectors) AddFirst(tokens ...token.Token) (Connectors, bool) {
+	r := make(Connectors, 0)
+	for _, token := range tokens {
+		if !c.Contains(token) {
 			r = append(r, token)
-			ok = true
 		}
 	}
-	return r, ok
+	return append(r, c...), len(r) > 0
 }
 
 func (c Connectors) Exclude(tokens ...token.Token) Connectors {
