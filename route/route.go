@@ -16,29 +16,38 @@ import (
 	"golang.org/x/exp/slices"
 )
 
-type Reusable struct {
-	Protocols map[string][]protocol.Protocol
-	SubRoutes map[string]map[string]*SubRoute
+type Builder struct {
+	disabled  set.Set[name.ProtocolName]
+	predicate protocol.Predicate
+	protocols map[string][]protocol.Protocol
+	subRoutes map[string]map[string]*SubRoute
 }
 
-func (re *Reusable) findProtocols(
+func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) *Builder {
+	if predicate == nil {
+		predicate = func(p protocol.Protocol) bool { return true }
+	}
+	return &Builder{
+		disabled:  disabled,
+		predicate: predicate,
+		protocols: make(map[string][]protocol.Protocol),
+		subRoutes: make(map[string]map[string]*SubRoute),
+	}
+}
+
+func (b *Builder) findProtocols(
 	reg protocol.Registry,
 	from token.Token,
 	to token.Token,
-	disabled set.Set[name.ProtocolName],
-	predicate protocol.Predicate,
 	involved map[string]set.Set[token.Token],
 ) []protocol.Protocol {
 	pair := fmt.Sprintf("%s_%s", from.Address(), to.Address())
-	protocols, ok := re.Protocols[pair]
+	protocols, ok := b.protocols[pair]
 	if ok {
 		return protocols
 	}
 
-	if predicate == nil {
-		predicate = func(p protocol.Protocol) bool { return true }
-	}
-	predicate = predicate.And(func(p protocol.Protocol) bool {
+	predicate := b.predicate.And(func(p protocol.Protocol) bool {
 		for _, rp := range protocol.RealProtocols(p) {
 			tokens, ok := involved[rp.Id()]
 			if !ok {
@@ -64,16 +73,16 @@ func (re *Reusable) findProtocols(
 		return true
 	})
 
-	protocols = reg.FindProtocols(from, to, disabled, predicate)
+	protocols = reg.FindProtocols(from, to, b.disabled, predicate)
 	slices.SortFunc(protocols, func(a, b protocol.Protocol) int {
 		return strings.Compare(a.Id(), b.Id())
 	})
 
-	re.Protocols[pair] = protocols
+	b.protocols[pair] = protocols
 	return protocols
 }
 
-func (re *Reusable) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *SubRoute {
+func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *SubRoute {
 	sr := &SubRoute{
 		from:      from,
 		to:        to,
@@ -92,7 +101,7 @@ func (re *Reusable) buildSubRoute(from token.Token, to token.Token, partition ui
 		prev = hex.EncodeToString(h.Sum(nil))
 	}
 	hash := sr.hash()
-	if curr, ok := re.SubRoutes[prev]; ok {
+	if curr, ok := re.subRoutes[prev]; ok {
 		if exist, ok := curr[hash]; ok {
 			return exist
 		} else {
@@ -101,7 +110,7 @@ func (re *Reusable) buildSubRoute(from token.Token, to token.Token, partition ui
 	} else {
 		curr = make(map[string]*SubRoute)
 		curr[hash] = sr
-		re.SubRoutes[prev] = curr
+		re.subRoutes[prev] = curr
 	}
 
 	return sr
@@ -132,17 +141,17 @@ func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative 
 	}
 }
 
-func (r *Route) EnsureOrDispose(reg protocol.Registry, c Connectors, partition uint8, disabled set.Set[name.ProtocolName], predicate protocol.Predicate, re *Reusable) *Route {
+func (r *Route) EnsureOrDispose(reg protocol.Registry, c Connectors, partition uint8, disabled set.Set[name.ProtocolName], predicate protocol.Predicate, re *Builder) *Route {
 	from := r.from
 	for _, connector := range c {
-		protocols := re.findProtocols(reg, from, connector, disabled, predicate, r.involved)
+		protocols := re.findProtocols(reg, from, connector, r.involved)
 		if len(protocols) == 0 {
 			return nil
 		}
 		r.subRoutes = append(r.subRoutes, re.buildSubRoute(from, connector, partition, protocols, r))
 		from = connector
 	}
-	protocols := re.findProtocols(reg, from, r.to, disabled, predicate, r.involved)
+	protocols := re.findProtocols(reg, from, r.to, r.involved)
 	if len(protocols) == 0 {
 		return nil
 	}
@@ -207,7 +216,7 @@ func (r *Route) maxOutput() *big.Int {
 	gasFactor = gasFactor.Mul(gasFactor, gasPrice)
 	gasFactor = gasFactor.Div(gasFactor, distribution.GasFactor)
 	if output.Cmp(constants.BigZero) == 0 {
-		output = new(big.Int).Set(distribution.MinValue)
+		return new(big.Int).Set(distribution.MinValue)
 	}
 	return output.Sub(output, gasFactor)
 }

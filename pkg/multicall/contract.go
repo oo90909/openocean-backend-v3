@@ -1,6 +1,8 @@
 package multicall
 
 import (
+	"fmt"
+
 	"backend.v3/abi/generated/multicall2"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
@@ -34,4 +36,8 @@ func (cc *ContractCall) mutlicall() multicall2.Multicall2Call {
 	} else {
 		return multicall2.Multicall2Call{Target: cc.address, CallData: append(cc.method.ID, calldata...)}
 	}
+}
+
+func (cc *ContractCall) String() string {
+	return fmt.Sprintf("call %s of contract %s with %v", cc.method.RawName, cc.address, cc.args)
 }

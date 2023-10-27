@@ -1,6 +1,7 @@
 package protocol
 
 import (
+	"fmt"
 	"math/big"
 
 	"backend.v3/constants/chain"
@@ -114,6 +115,10 @@ func (p *BaseProtocol) Factory() Factory {
 
 func (p *BaseProtocol) Flags() Flags {
 	return p.F
+}
+
+func (p *BaseProtocol) String() string {
+	return fmt.Sprintf("%s protocol %s on chain %d", p.Name(), p.Id(), p.ChainId())
 }
 
 func RealProtocols(p Protocol) []Protocol {

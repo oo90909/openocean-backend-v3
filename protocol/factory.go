@@ -1,7 +1,10 @@
 package protocol
 
 import (
+	"fmt"
+
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
 	pm "backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -41,11 +44,7 @@ type Factory interface {
 type WrappingFactory interface {
 	Factory
 
-	UnderlyingOf(wrapper string) token.Token
-}
-
-type FactoryWithBackends interface {
-	Backends() []Factory
+	UnderlyingOf(wrapper token.Token) token.Token
 }
 
 type BaseFactory struct {
@@ -82,6 +81,10 @@ func (f *BaseFactory) Flags() FactoryFlags {
 	return f.Flgs
 }
 
+func (f *BaseFactory) String() string {
+	return fmt.Sprintf("%s factory on chain %d", f.name, f.ChainId())
+}
+
 type BaseWrappingFactory struct {
 	Flgs      FactoryFlags
 	Wrappings map[string]token.Token
@@ -91,6 +94,16 @@ func (f *BaseWrappingFactory) Flags() FactoryFlags {
 	return f.Flgs
 }
 
-func (f *BaseWrappingFactory) UnderlyingOf(wrapper string) token.Token {
-	return f.Wrappings[wrapper]
+func (f *BaseWrappingFactory) UnderlyingOf(wrapper token.Token) token.Token {
+	return f.Wrappings[wrapper.Address().Hex()]
+}
+
+type FactoryWithBackends interface {
+	Backends() []Factory
+}
+
+type CallableFactory interface {
+	GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall
+
+	AfterCalled(result any) []Protocol
 }

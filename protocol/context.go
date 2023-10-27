@@ -22,6 +22,8 @@ type Context interface {
 	RpcClient() *ethclient.Client
 
 	ChainId() chain.ChainId
+
+	Oracle() token.Oracle
 }
 
 var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
@@ -42,6 +44,7 @@ type protocolContext struct {
 	m         *state.DispatchBlockManager
 	c         *ethclient.Client
 	chainId   chain.ChainId
+	oracle    token.Oracle
 	factories map[string]Factory
 	protocols sync.Map
 }
@@ -161,4 +164,8 @@ func (ctx *protocolContext) RpcClient() *ethclient.Client {
 
 func (ctx *protocolContext) ChainId() chain.ChainId {
 	return ctx.chainId
+}
+
+func (ctx *protocolContext) Oracle() token.Oracle {
+	return ctx.oracle
 }

@@ -48,14 +48,7 @@ func (c Connectors) Exclude(tokens ...token.Token) Connectors {
 	return r
 }
 
-func (c Connectors) Partition(deepLevel uint8, excludes ...token.Token) []Connectors {
-	stables := 0
-	for _, exclude := range excludes {
-		if exclude.Stable() {
-			stables += 1
-		}
-	}
-
+func (c Connectors) Partition(deepLevel uint8, stables int) []Connectors {
 	r := make([]Connectors, 0)
 	switch deepLevel {
 	case 0:
@@ -116,6 +109,16 @@ func (c Connectors) Partition(deepLevel uint8, excludes ...token.Token) []Connec
 		panic(fmt.Sprintf("deep level %d too large", deepLevel))
 	}
 	return r
+}
+
+func (c Connectors) StableCount() int {
+	stables := 0
+	for _, t := range c {
+		if t.Stable() {
+			stables += 1
+		}
+	}
+	return stables
 }
 
 func DefaultConnectorsOfChain(chainId chain.ChainId) Connectors {
