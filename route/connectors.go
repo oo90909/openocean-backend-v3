@@ -119,6 +119,14 @@ func (c Connectors) StableCount() int {
 	return stables
 }
 
+func (c Connectors) Hash() string {
+	h := []byte("")
+	for _, t := range c {
+		h = append(h, t.Address().Bytes()...)
+	}
+	return string(h)
+}
+
 func DefaultConnectorsOfChain(chainId chain.ChainId) Connectors {
 	return defaultConnectors[chainId]
 }

@@ -18,11 +18,11 @@ var (
 
 var (
 	BigZero = big.NewInt(0)
-	BigPows = make(map[int]*big.Int)
+	BigPows = make(map[uint8]*big.Int)
 )
 
 func init() {
-	for i := 1; i <= 36; i++ {
+	for i := uint8(1); i <= 36; i++ {
 		BigPows[i] = new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(i)), nil)
 	}
 }

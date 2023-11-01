@@ -55,7 +55,10 @@ func (f *NativeWrapperFactory) ProtocolName() string {
 }
 
 func (f *NativeWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	return []protocol.Protocol{f.protocol}
+	if (from.Native() && from.Wrapped().Equals(to)) || (to.Native() && to.Wrapped().Equals(from)) {
+		return []protocol.Protocol{f.protocol}
+	}
+	return nil
 }
 
 type NativeWrapper struct {

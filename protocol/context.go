@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
 	pm "backend.v3/protocol/name"
 	"backend.v3/state"
@@ -24,15 +25,19 @@ type Context interface {
 	ChainId() chain.ChainId
 
 	Oracle() token.Oracle
+
+	UnderlyingOf(wrapper token.Token) token.Token
 }
 
 var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
 	client := chainId.RpcClient()
 	return &protocolContext{
-		m:         state.NewDispatchBlockManager(client),
-		c:         client,
-		chainId:   chainId,
-		factories: make(map[string]Factory),
+		m:                 state.NewDispatchBlockManager(client),
+		c:                 client,
+		mc:                multicall.MulticallOfChain(chainId),
+		chainId:           chainId,
+		factories:         make(map[string]Factory),
+		wrappingFactories: make([]WrappingFactory, 0),
 	}, nil
 })
 
@@ -41,12 +46,17 @@ func ContextOfChain(chainId chain.ChainId) Context {
 }
 
 type protocolContext struct {
-	m         *state.DispatchBlockManager
-	c         *ethclient.Client
-	chainId   chain.ChainId
-	oracle    token.Oracle
-	factories map[string]Factory
+	m                 *state.DispatchBlockManager
+	c                 *ethclient.Client
+	mc                *multicall.Multicall
+	chainId           chain.ChainId
+	oracle            token.Oracle
+	factories         map[string]Factory
+	wrappingFactories []WrappingFactory
+
 	protocols sync.Map
+	// protocolMutex multicall.MulticallMutex
+	callableMutex multicall.MulticallMutex
 }
 
 func (ctx *protocolContext) LatestBlockNumber() uint64 {
@@ -77,7 +87,10 @@ func (ctx *protocolContext) RegisterFactory(f Factory) error {
 	if cb, ok := f.(FactoryRegistryCallback); ok {
 		cb.AfterRegistered(ctx)
 	}
-	// TODO wrapping/rfq
+	// TODO rfq
+	if wf, ok := f.(WrappingFactory); ok {
+		ctx.wrappingFactories = append(ctx.wrappingFactories, wf)
+	}
 	return nil
 }
 
@@ -104,7 +117,6 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 			}
 		}
 	}
-
 	return nil
 }
 
@@ -135,26 +147,41 @@ func (ctx *protocolContext) DeleteProtocol(id string) bool {
 }
 
 func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol {
-	factories := make([]Factory, 0)
-	for _, f := range ctx.factories {
-		if !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
-			factories = append(factories, f)
-		}
-	}
-	// TODO wrapNative?
-
 	found := make([]Protocol, 0)
-	for _, f := range factories {
-		protocols := f.GetProtocols(from, to)
-		if len(protocols) > 0 {
-			for _, p := range protocols {
-				if predicate == nil || predicate(p) {
-					ctx.RegisterProtocol(p)
-					found = append(found, p)
+	callables := make([]CallableFactory, 0)
+
+	for _, f := range ctx.factories {
+		if disabled == nil || !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
+			protocols := f.GetProtocols(from, to)
+			if len(protocols) > 0 {
+				for _, p := range protocols {
+					if predicate == nil || predicate(p) {
+						found = append(found, p)
+						ctx.RegisterProtocol(p)
+					}
 				}
+			}
+
+			if cf, ok := f.(CallableFactory); ok && ctx.callableMutex.TryLock(cf.Id()) {
+				callables = append(callables, cf)
 			}
 		}
 	}
+
+	if len(callables) > 0 {
+		defer func() {
+			for _, cf := range callables {
+				ctx.callableMutex.Unlock(cf.Id())
+			}
+		}()
+
+		fetcher := &MulticallProtocolFetcher{m: ctx.mc, from: from, to: to, callables: callables}
+		protocols := fetcher.Fetch()
+		if len(protocols) > 0 {
+			found = append(found, protocols...)
+		}
+	}
+
 	return found
 }
 
@@ -168,4 +195,13 @@ func (ctx *protocolContext) ChainId() chain.ChainId {
 
 func (ctx *protocolContext) Oracle() token.Oracle {
 	return ctx.oracle
+}
+
+func (ctx *protocolContext) UnderlyingOf(wrapper token.Token) token.Token {
+	for _, wf := range ctx.wrappingFactories {
+		if underlying := wf.UnderlyingOf(wrapper); underlying != nil {
+			return underlying
+		}
+	}
+	return nil
 }

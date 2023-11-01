@@ -20,11 +20,9 @@ type FactoryRegistryCallback interface {
 	AfterRegistered(FactoryRegistry)
 }
 
-// TODO
 type FactoryFlags struct {
-	Wrapping   bool
-	WrapNative bool
-	Rfq        bool
+	Wrapping bool
+	Rfq      bool
 }
 
 type Factory interface {
@@ -103,7 +101,9 @@ type FactoryWithBackends interface {
 }
 
 type CallableFactory interface {
+	Factory
+
 	GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall
 
-	AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result any) []Protocol
+	AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result []any) []Protocol
 }

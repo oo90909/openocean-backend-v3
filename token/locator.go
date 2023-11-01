@@ -26,6 +26,7 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	if err != nil {
 		return nil, err
 	}
+	// TODO using multicall
 	opts := &bind.CallOpts{}
 	decimals, err := caller.Decimals(opts)
 	if err != nil {
