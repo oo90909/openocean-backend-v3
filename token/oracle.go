@@ -3,6 +3,8 @@ package token
 import (
 	"math/big"
 
+	"backend.v3/abis"
+	"backend.v3/abis/generated/oracle"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
@@ -24,10 +26,10 @@ type offchainOracle struct {
 
 func (o *offchainOracle) PricesToNative(tokens ...Token) []*big.Int {
 	native := EtherOnChain(o.chainId)
-	wrapped := native.Wrapped()
+	wrapper := native.Wrapped()
 	calls := make([]*multicall.ContractCall, 0, len(tokens))
 	for _, t := range tokens {
-		if !t.Equals(native) && !t.Equals(wrapped) {
+		if !t.Equals(native) && !t.Equals(wrapper) {
 			calls = append(calls, o.mc.Call("getRateToEth", t.Address(), false))
 		}
 	}
@@ -36,7 +38,7 @@ func (o *offchainOracle) PricesToNative(tokens ...Token) []*big.Int {
 	idx := 0
 	results := make([]*big.Int, len(tokens))
 	for i, t := range tokens {
-		if t.Equals(native) || t.Equals(wrapped) {
+		if t.Equals(native) || t.Equals(wrapper) {
 			results[i] = new(big.Int).Set(constants.BigPows[18])
 		} else {
 			price := prices[idx].(*big.Int) // should be safe
@@ -89,4 +91,12 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 		return results
 	}
 	return make([]float64, len(tokens))
+}
+
+func NewOffchainOracle(chainId chain.ChainId, m *multicall.Multicall) Oracle {
+	return &offchainOracle{
+		chainId: chainId,
+		m:       m,
+		mc:      multicall.NewContract(common.HexToAddress("0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"), abis.Get(oracle.OffchainOracleABI)),
+	}
 }

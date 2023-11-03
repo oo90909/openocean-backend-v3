@@ -2,6 +2,7 @@ package chain
 
 import (
 	"fmt"
+	"strconv"
 
 	"backend.v3/config"
 	"backend.v3/constants"
@@ -41,6 +42,10 @@ var (
 		Polygon: "0x275617327c958bD06b5D6b871E7f491D76113dd8",
 	}
 )
+
+func (c ChainId) String() string {
+	return strconv.Itoa(int(c))
+}
 
 func (c ChainId) ConfigPrefix() string {
 	if prefix, ok := configPrefixes[c]; ok {

@@ -1,8 +1,8 @@
 package registrar
 
 import (
-	abis "backend.v3/abi"
-	uni "backend.v3/abi/generated/uniswap"
+	"backend.v3/abis"
+	uni "backend.v3/abis/generated/uniswap"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"

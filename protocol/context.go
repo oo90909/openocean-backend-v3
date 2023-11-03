@@ -26,15 +26,18 @@ type Context interface {
 
 	Oracle() token.Oracle
 
-	UnderlyingOf(wrapper token.Token) token.Token
+	UpdateStates(protocols ...Protocol)
 }
 
 var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
 	client := chainId.RpcClient()
+	m := multicall.MulticallOfChain(chainId)
+	oracle := token.NewOffchainOracle(chainId, m)
 	return &protocolContext{
-		m:                 state.NewDispatchBlockManager(client),
+		bm:                state.NewDispatchBlockManager(client),
 		c:                 client,
-		mc:                multicall.MulticallOfChain(chainId),
+		m:                 m,
+		oracle:            oracle,
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
@@ -46,33 +49,33 @@ func ContextOfChain(chainId chain.ChainId) Context {
 }
 
 type protocolContext struct {
-	m                 *state.DispatchBlockManager
+	bm                *state.DispatchBlockManager
 	c                 *ethclient.Client
-	mc                *multicall.Multicall
-	chainId           chain.ChainId
+	m                 *multicall.Multicall
 	oracle            token.Oracle
+	chainId           chain.ChainId
 	factories         map[string]Factory
 	wrappingFactories []WrappingFactory
 
-	protocols sync.Map
-	// protocolMutex multicall.MulticallMutex
+	protocols     sync.Map
+	protocolMutex multicall.MulticallMutex
 	callableMutex multicall.MulticallMutex
 }
 
 func (ctx *protocolContext) LatestBlockNumber() uint64 {
-	return ctx.m.LatestBlockNumber()
+	return ctx.bm.LatestBlockNumber()
 }
 
 func (ctx *protocolContext) ActiveBlockHeader() *types.Header {
-	return ctx.m.ActiveBlockHeader()
+	return ctx.bm.ActiveBlockHeader()
 }
 
 func (ctx *protocolContext) SubscribeToLogs(subscriber state.LogSubscriber, addresses []common.Address, blockNumber uint64) error {
-	return ctx.m.SubscribeToLogs(subscriber, addresses, blockNumber)
+	return ctx.bm.SubscribeToLogs(subscriber, addresses, blockNumber)
 }
 
 func (ctx *protocolContext) GetSubscriber(address common.Address) state.LogSubscriber {
-	return ctx.m.GetSubscriber(address)
+	return ctx.bm.GetSubscriber(address)
 }
 
 func (ctx *protocolContext) RegisterFactory(f Factory) error {
@@ -97,6 +100,15 @@ func (ctx *protocolContext) RegisterFactory(f Factory) error {
 func (ctx *protocolContext) GetFactory(id string) (f Factory, ok bool) {
 	f, ok = ctx.factories[id]
 	return
+}
+
+func (ctx *protocolContext) UnderlyingOf(wrapper token.Token) token.Token {
+	for _, wf := range ctx.wrappingFactories {
+		if underlying := wf.UnderlyingOf(wrapper); underlying != nil {
+			return underlying
+		}
+	}
+	return nil
 }
 
 func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
@@ -149,6 +161,11 @@ func (ctx *protocolContext) DeleteProtocol(id string) bool {
 func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol {
 	found := make([]Protocol, 0)
 	callables := make([]CallableFactory, 0)
+	defer func() {
+		for _, cf := range callables {
+			ctx.callableMutex.Unlock(cf.Id())
+		}
+	}()
 
 	for _, f := range ctx.factories {
 		if disabled == nil || !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
@@ -169,13 +186,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	}
 
 	if len(callables) > 0 {
-		defer func() {
-			for _, cf := range callables {
-				ctx.callableMutex.Unlock(cf.Id())
-			}
-		}()
-
-		fetcher := &MulticallProtocolFetcher{m: ctx.mc, from: from, to: to, callables: callables}
+		fetcher := &MulticallProtocolFetcher{m: ctx.m, from: from, to: to, callables: callables}
 		protocols := fetcher.Fetch()
 		if len(protocols) > 0 {
 			found = append(found, protocols...)
@@ -197,11 +208,22 @@ func (ctx *protocolContext) Oracle() token.Oracle {
 	return ctx.oracle
 }
 
-func (ctx *protocolContext) UnderlyingOf(wrapper token.Token) token.Token {
-	for _, wf := range ctx.wrappingFactories {
-		if underlying := wf.UnderlyingOf(wrapper); underlying != nil {
-			return underlying
+func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
+	awares := make([]state.MulticallStateAware, 0, len(protocols))
+	defer func() {
+		for _, aware := range awares {
+			ctx.protocolMutex.Unlock(aware.(Protocol).Id())
+		}
+	}()
+
+	for _, p := range protocols {
+		if aware, ok := p.(state.MulticallStateAware); ok && ctx.protocolMutex.TryLock(p.Id()) {
+			awares = append(awares, aware)
 		}
 	}
-	return nil
+
+	if len(awares) > 0 {
+		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
+		fetcher.Fetch() // TODO fetch slice?
+	}
 }

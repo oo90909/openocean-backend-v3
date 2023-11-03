@@ -1,0 +1,130 @@
+package route
+
+import (
+	"crypto/sha1"
+	"encoding/hex"
+	"fmt"
+	"strings"
+
+	"backend.v3/constants"
+	"backend.v3/distribution"
+	"backend.v3/pkg/set"
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/token"
+	"golang.org/x/exp/slices"
+)
+
+type Builder struct {
+	disabled  set.Set[name.ProtocolName]
+	predicate protocol.Predicate
+	protocols map[string][]protocol.Protocol
+	subRoutes map[string]map[string]*SubRoute
+}
+
+func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) *Builder {
+	if predicate == nil {
+		predicate = func(p protocol.Protocol) bool { return true }
+	}
+	return &Builder{
+		disabled:  disabled,
+		predicate: predicate,
+		protocols: make(map[string][]protocol.Protocol),
+		subRoutes: make(map[string]map[string]*SubRoute),
+	}
+}
+
+func (b *Builder) Protocols(predicate protocol.Predicate) []protocol.Protocol {
+	protocols := make([]protocol.Protocol, 0)
+	for _, ps := range b.protocols {
+		for _, p := range ps {
+			for _, rp := range protocol.RealProtocols(p) {
+				if predicate(rp) {
+					protocols = append(protocols, rp)
+				}
+			}
+		}
+	}
+	return protocols
+}
+
+func (b *Builder) findProtocols(
+	reg protocol.Registry,
+	from token.Token,
+	to token.Token,
+	involved map[string]set.Set[token.Token],
+) []protocol.Protocol {
+	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
+	protocols, ok := b.protocols[pair]
+	if ok {
+		return protocols
+	}
+
+	predicate := b.predicate.And(func(p protocol.Protocol) bool {
+		for _, rp := range protocol.RealProtocols(p) {
+			tokens, ok := involved[rp.Id()]
+			if !ok {
+				tokens = set.NewMapSet[token.Token]()
+			}
+			// if tokens.Has(from) && tokens.Has(to) {
+			// 	return false
+			// }
+			// if !rp.Flags().Multiple && (tokens.Has(from) || tokens.Has(to)) {
+			// 	return false
+			// }
+			if rp.Flags().Multiple {
+				return true
+			} else if tokens.Has(from) || tokens.Has(to) {
+				return false
+			}
+			tokens.Add(from)
+			tokens.Add(to)
+			if !ok {
+				involved[rp.Id()] = tokens
+			}
+		}
+		return true
+	})
+
+	protocols = reg.FindProtocols(from, to, b.disabled, predicate)
+	slices.SortFunc(protocols, func(a, b protocol.Protocol) int {
+		return strings.Compare(a.Id(), b.Id())
+	})
+
+	b.protocols[pair] = protocols
+	return protocols
+}
+
+func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *SubRoute {
+	sr := &SubRoute{
+		from:      from,
+		to:        to,
+		partition: partition,
+		protocols: protocols,
+		parent:    r,
+		dists:     make([]distribution.Distribution, r.partition),
+	}
+
+	prev := ""
+	if len(r.subRoutes) > 0 {
+		h := sha1.New()
+		for _, sr := range r.subRoutes {
+			h.Write([]byte(sr.hash()))
+		}
+		prev = hex.EncodeToString(h.Sum(nil))
+	}
+	hash := sr.hash()
+	if curr, ok := re.subRoutes[prev]; ok {
+		if exist, ok := curr[hash]; ok {
+			return exist
+		} else {
+			curr[hash] = sr
+		}
+	} else {
+		curr = make(map[string]*SubRoute)
+		curr[hash] = sr
+		re.subRoutes[prev] = curr
+	}
+
+	return sr
+}

@@ -60,7 +60,7 @@ type Protocol interface {
 
 	Factory() Factory
 
-	Flags() Flags
+	Flags() *Flags
 
 	Supports(token.Token) bool
 
@@ -83,6 +83,10 @@ type ProtocolWithBackends interface {
 
 type DelegateProtocol interface {
 	Delegates() []Protocol
+}
+
+type Identifiable interface {
+	Identifier() string
 }
 
 type BaseProtocol struct {
@@ -113,8 +117,8 @@ func (p *BaseProtocol) Factory() Factory {
 	return p.factory
 }
 
-func (p *BaseProtocol) Flags() Flags {
-	return p.F
+func (p *BaseProtocol) Flags() *Flags {
+	return &p.F
 }
 
 func (p *BaseProtocol) String() string {

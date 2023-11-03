@@ -1,4 +1,4 @@
-package abi
+package abis
 
 import (
 	"strings"

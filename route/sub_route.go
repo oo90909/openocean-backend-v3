@@ -47,8 +47,8 @@ func (sr *SubRoute) distribution(idx uint8) []uint8 {
 	return sr.dists[idx].Distribution()
 }
 
-func (sr *SubRoute) estimateGas(idx uint8) *big.Int {
-	return sr.dists[idx].EstimateGas()
+func (sr *SubRoute) estimatedGas(idx uint8) *big.Int {
+	return sr.dists[idx].EstimatedGas()
 }
 
 func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *SubRoute {
@@ -56,13 +56,19 @@ func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *Sub
 	if dist == nil {
 		outputs := make([]distribution.ComputationOutputs[protocol.Protocol], len(sr.protocols))
 		for i, p := range sr.protocols {
-			outputs[i] = distribution.NewLazyComputationOutputs(
-				p,
-				amount,
-				sr.partition,
-				p.Flags().Exclusive,
-				p.Compute(sr.from, sr.to, blockNumber),
-			)
+			compute := p.Compute(sr.from, sr.to, blockNumber)
+			if compute == nil {
+				outputs[i] = distribution.NewEmptyComputationOutputs(p)
+			} else {
+				outputs[i] = distribution.NewLazyComputationOutputs(
+					p,
+					amount,
+					sr.partition,
+					p.Flags().Exclusive,
+					compute,
+				)
+			}
+
 		}
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)
 		sr.dists[idx] = dist.Compute(sr.parent.pricesToNative[sr.to.Address().Hex()], sr.parent.gasPrice)

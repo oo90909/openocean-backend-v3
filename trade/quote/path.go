@@ -1,13 +1,15 @@
-package trade
+package quote
 
 import (
 	"math/big"
 
+	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/route"
+	"backend.v3/state"
 	"backend.v3/token"
 )
 
@@ -32,7 +34,6 @@ func newPathFinder(
 	ctx protocol.Context,
 	from token.Token,
 	to token.Token,
-	amount *big.Int,
 	connectors route.Connectors,
 	deepLevel uint8,
 	gasPrice *big.Int,
@@ -50,10 +51,29 @@ func newPathFinder(
 	}
 }
 
+func (pf *pathFinder) output() *big.Int {
+	if pf.distribution == nil {
+		return constants.BigZero
+	}
+	return pf.distribution.Output()
+}
+
+func (pf *pathFinder) estimatedGas() *big.Int {
+	if pf.distribution == nil {
+		return constants.BigZero
+	}
+	return pf.distribution.EstimatedGas()
+}
+
+func (pf *pathFinder) protocolOutput(name name.ProtocolName) *big.Int {
+	return constants.BigZero // TODO
+}
+
 func (pf *pathFinder) ensure() *pathFinder {
 	pf.ensureConnectors()
 	pf.ensurePricesToNative()
 	pf.ensureRoutes()
+	pf.ensureStates()
 	return pf
 }
 
@@ -113,4 +133,37 @@ func (pf *pathFinder) ensureRoutes() {
 
 		pf.routes = routes
 	}
+}
+
+func (pf *pathFinder) ensureStates() {
+	ids := set.NewMapSet[string]()
+	protocols := pf.builder.Protocols(func(p protocol.Protocol) bool {
+		id := p.Id()
+		if ids.Has(id) {
+			return false
+		}
+		if aware, ok := p.(state.StateAware); ok && aware.Stale() {
+			return ids.Add(id)
+		}
+		return false
+	})
+	pf.ctx.UpdateStates(protocols...)
+}
+
+func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
+	if len(pf.routes) > 0 {
+		routes := pf.routes
+		for _, r := range routes {
+			r.Compute(amount, blockNumber)
+		}
+		routes = route.Reduce(pf.ctx, routes)
+		outputs := make([]distribution.ComputationOutputs[*route.Route], len(routes))
+		for i, r := range routes {
+			outputs[i] = r.Outputs()
+		}
+		dist := distribution.NewComputationOutputsDistribution(outputs, 10) // TODO not fixed
+		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address().Hex()], pf.gasPrice)
+		pf.routes = routes
+	}
+	return pf
 }

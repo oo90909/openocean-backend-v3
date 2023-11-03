@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	abis "backend.v3/abi"
-	"backend.v3/abi/generated/uniswap"
+	"backend.v3/abis"
+	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/cache"
@@ -19,6 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/crypto"
 )
 
 type uniswapV2State struct {
@@ -82,6 +83,9 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 	tl := token.TokenLocatorOfChain(f.ChainId())
 	token0, _ := tl.Locate(common.HexToAddress(tokens[0]))
 	token1, _ := tl.Locate(common.HexToAddress(tokens[1]))
+	if token0 == nil || token1 == nil {
+		return nil, cache.ErrCanNotLoadValue
+	}
 	address, err := factory.GetPair(&bind.CallOpts{}, token0.Address(), token1.Address())
 	if err != nil {
 		return nil, err
@@ -102,6 +106,17 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
 
 	return p, nil
+}
+
+func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	arg := abi.Argument{Type: abis.AddressType}
+	args := abi.Arguments{arg, arg}
+	data, _ := args.Pack(token0.Address(), token1.Address())
+
+	args = abi.Arguments{abi.Argument{Type: abis.BytesType}}
+	data, _ = args.Pack(data)
+
+	return crypto.Keccak256Hash(data).Hex()
 }
 
 type uniswapV2LikeProtocol struct {
@@ -133,8 +148,12 @@ func (p *uniswapV2LikeProtocol) Supports(t token.Token) bool {
 }
 
 func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
-	r := p.State(blockNumber)
-	inReserve, outReserve := r.Reserve0, r.Reserve1
+	state := p.State(blockNumber)
+	if state == nil {
+		return nil
+	}
+
+	inReserve, outReserve := state.Reserve0, state.Reserve1
 	if from.Equals(p.token1) {
 		inReserve, outReserve = outReserve, inReserve
 	}
@@ -152,6 +171,10 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		}
 		return output, gas, nil
 	}
+}
+
+func (p *uniswapV2LikeProtocol) Identifier() string {
+	return p.Factory().(*UniswapV2LikeProtocolFactory).identifier(p.token0, p.token1)
 }
 
 func (p *uniswapV2LikeProtocol) processLog(state *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {

@@ -1,12 +1,15 @@
 package token
 
 import (
-	"backend.v3/abi/generated/erc20"
+	"context"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/erc20"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
-	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/set"
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/ethclient"
 )
 
 type TokenLocator interface {
@@ -15,41 +18,49 @@ type TokenLocator interface {
 
 type onchainTokenLocator struct {
 	chainId chain.ChainId
-	c       *ethclient.Client
+	m       *multicall.Multicall
 }
 
 func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	if tl.chainId.NativeAddress().Cmp(address) == 0 {
 		return EtherOnChain(tl.chainId), nil
 	}
-	caller, err := erc20.NewERC20Caller(address, tl.c)
+
+	c := multicall.NewContract(address, abis.Get(erc20.ERC20ABI))
+	calls := []*multicall.ContractCall{
+		c.Call("decimals"),
+		c.Call("symbol"),
+		c.Call("name"),
+	}
+	_, results, err := tl.m.Aggregate(context.Background(), calls...)
 	if err != nil {
+		// TODO logging error
 		return nil, err
 	}
-	// TODO using multicall
-	opts := &bind.CallOpts{}
-	decimals, err := caller.Decimals(opts)
-	if err != nil {
-		return nil, err
-	}
-	symbol, err := caller.Symbol(opts)
-	if err != nil {
-		return nil, err
-	}
-	name, err := caller.Name(opts)
-	if err != nil {
-		return nil, err
-	}
+	decimals := results[0].(uint8)
+	symbol := results[1].(string)
+	name := results[2].(string)
+
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
 
 type cachedTokenLocator struct {
-	cache *cache.LoadableSimpleCache[string, Token]
 	tl    TokenLocator
+	nils  set.Set[string]
+	cache *cache.LoadableSimpleCache[string, Token]
 }
 
 func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
-	return tl.cache.Get(address.Hex())
+	addr := address.Hex()
+	if tl.nils.Has(addr) {
+		return nil, nil
+	}
+	token, _ := tl.cache.Get(addr)
+	if token == nil {
+		tl.nils.Add(addr)
+		return nil, nil
+	}
+	return token, nil
 }
 
 func (tl *cachedTokenLocator) locate(address string) (Token, error) {
@@ -57,7 +68,10 @@ func (tl *cachedTokenLocator) locate(address string) (Token, error) {
 }
 
 var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
-	tl := &cachedTokenLocator{tl: &onchainTokenLocator{chainId: chainId, c: chainId.RpcClient()}}
+	tl := &cachedTokenLocator{
+		tl:   &onchainTokenLocator{chainId: chainId, m: multicall.MulticallOfChain(chainId)},
+		nils: set.NewSyncMapSet[string](),
+	}
 	tl.cache = cache.NewLoadableSimpleCache[string, Token](tl.locate)
 	return tl, nil
 })

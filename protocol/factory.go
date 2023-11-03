@@ -14,6 +14,8 @@ type FactoryRegistry interface {
 	RegisterFactory(Factory) error
 
 	GetFactory(id string) (Factory, bool)
+
+	UnderlyingOf(wrapper token.Token) token.Token
 }
 
 type FactoryRegistryCallback interface {
@@ -36,7 +38,7 @@ type Factory interface {
 
 	GetProtocols(from token.Token, to token.Token) []Protocol
 
-	Flags() FactoryFlags
+	Flags() *FactoryFlags
 }
 
 type WrappingFactory interface {
@@ -75,8 +77,8 @@ func (f *BaseFactory) ProtocolName() string {
 	return string(f.name)
 }
 
-func (f *BaseFactory) Flags() FactoryFlags {
-	return f.Flgs
+func (f *BaseFactory) Flags() *FactoryFlags {
+	return &f.Flgs
 }
 
 func (f *BaseFactory) String() string {
@@ -88,8 +90,8 @@ type BaseWrappingFactory struct {
 	Wrappings map[string]token.Token
 }
 
-func (f *BaseWrappingFactory) Flags() FactoryFlags {
-	return f.Flgs
+func (f *BaseWrappingFactory) Flags() *FactoryFlags {
+	return &f.Flgs
 }
 
 func (f *BaseWrappingFactory) UnderlyingOf(wrapper token.Token) token.Token {

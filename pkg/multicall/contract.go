@@ -3,7 +3,7 @@ package multicall
 import (
 	"fmt"
 
-	"backend.v3/abi/generated/multicall2"
+	"backend.v3/abis/generated/multicall2"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 )

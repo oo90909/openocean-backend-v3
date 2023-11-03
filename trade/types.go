@@ -26,7 +26,7 @@ type QuoteRequest struct {
 	ReferrerFee      uint64
 	ReferrerFeeShare uint64
 	Connectors       route.Connectors
-	Flags            uint64
+	Flags            SwapFlags
 }
 
 type SwapRequest struct {
@@ -38,14 +38,18 @@ type SwapRequest struct {
 	PriorityProtocols   set.Set[name.ProtocolName]
 }
 
-type swapFlags uint64
+type SwapFlags uint64
 
 const (
-	DisableSlippageCollection swapFlags = 1 << iota
+	DisableSlippageCollection SwapFlags = 1 << iota
 	DisableGasOptimization
 	DisableTradingFee
 )
 
-func (sf swapFlags) IsSet(f swapFlags) bool {
+func (sf SwapFlags) IsSet(f SwapFlags) bool {
 	return sf&f > 0
+}
+
+func (sf SwapFlags) Set(f SwapFlags) SwapFlags {
+	return sf | f
 }

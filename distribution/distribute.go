@@ -27,7 +27,7 @@ type Distribution interface {
 
 	Outputs() []*big.Int
 
-	EstimateGas() *big.Int
+	EstimatedGas() *big.Int
 
 	Distribution() []uint8
 
@@ -40,7 +40,7 @@ type computationOutputsDistribution[B any] struct {
 
 	output       *big.Int
 	outputs      []*big.Int
-	estimateGas  *big.Int
+	estimatedGas *big.Int
 	distribution []uint8
 }
 
@@ -56,8 +56,8 @@ func (d *computationOutputsDistribution[B]) Outputs() []*big.Int {
 	return d.outputs
 }
 
-func (d *computationOutputsDistribution[B]) EstimateGas() *big.Int {
-	return d.estimateGas
+func (d *computationOutputsDistribution[B]) EstimatedGas() *big.Int {
+	return d.estimatedGas
 }
 
 func (d *computationOutputsDistribution[B]) Distribution() []uint8 {
@@ -124,7 +124,7 @@ func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasP
 
 	d.output = new(big.Int)
 	d.outputs = make([]*big.Int, len(particpants))
-	d.estimateGas = new(big.Int)
+	d.estimatedGas = new(big.Int)
 	d.distribution = make([]uint8, len(particpants))
 	for i, c := range candidates {
 		if c == nil {
@@ -132,7 +132,7 @@ func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasP
 		} else {
 			d.output = d.output.Add(d.output, c.output)
 			d.outputs[i] = c.output
-			d.estimateGas = d.estimateGas.Add(d.estimateGas, c.gas)
+			d.estimatedGas = d.estimatedGas.Add(d.estimatedGas, c.gas)
 			d.distribution[i] = c.parts
 		}
 	}

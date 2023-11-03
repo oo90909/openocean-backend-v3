@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"strings"
 
-	"backend.v3/abi/generated/multicall2"
+	"backend.v3/abis/generated/multicall2"
 	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/accounts/abi"

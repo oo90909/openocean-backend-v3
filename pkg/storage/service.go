@@ -1,1 +1,65 @@
 package storage
+
+import (
+	"bytes"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/url"
+
+	"backend.v3/constants/chain"
+	"backend.v3/protocol/name"
+)
+
+type serviceStorage struct {
+	chainId chain.ChainId
+	c       *http.Client
+	base    *url.URL
+}
+
+func (s *serviceStorage) FetchProtocols(n name.ProtocolName, identifier string) ([]*StoredProtocol, error) {
+	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-protocol")
+	q := u.Query()
+	q.Set("name", string(n))
+	q.Set("identifier", identifier)
+	u.RawQuery = q.Encode()
+	res, err := s.c.Get(u.String()) // TODO timeout
+	if err != nil {
+		return nil, err
+	}
+
+	defer res.Body.Close()
+	data, err := io.ReadAll(res.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var p []*StoredProtocol
+	err = json.Unmarshal(data, &p)
+	if err != nil {
+		return nil, err
+	}
+
+	return p, nil
+}
+
+func (s *serviceStorage) PersistProtocols(n name.ProtocolName, identifier string, protocols LoadedProtocols) error {
+	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-protocol")
+	q := u.Query()
+	q.Set("name", string(n))
+	q.Set("identifier", identifier)
+	u.RawQuery = q.Encode()
+	data, _ := json.Marshal(protocols)
+	_, err := s.c.Post(u.String(), "application/json", bytes.NewReader(data)) // TODO timeout
+	return err
+}
+
+var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*serviceStorage, error) {
+	transport := &http.Transport{MaxConnsPerHost: 4}
+	client := &http.Client{Transport: transport}
+	return &serviceStorage{chainId: chainId, c: client}, nil
+})
+
+func ServiceStorageOfChain(chainId chain.ChainId) Storage {
+	return serviceStorageInstances.InstanceOf(chainId)
+}
