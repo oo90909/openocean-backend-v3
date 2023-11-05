@@ -10,6 +10,38 @@ type LoadableSimpleCache[K comparable, V any] struct {
 	loader Loader[K, V]
 }
 
+// Get returns the value associated with the key if it exists,
+// otherwise try to load/cache/return the value through the loading
+// function provided when creating the instance of the implementation.
+// The function will return the value if it's loaded successfully,
+// or the nil value and an error if the value couldn't be loaded.
+func (c *LoadableSimpleCache[K, V]) Get(key K) (V, error) {
+	e := c.getEntry(key)
+	return e.getOrLoad(c, c.loader)
+}
+
+func (c *LoadableSimpleCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, error) {
+	if loader == nil {
+		loader = c.loader
+	}
+	e := c.getEntry(key)
+	return e.getOrLoad(c, loader)
+}
+
+func (c *LoadableSimpleCache[K, V]) Has(key K) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	_, ok := c.data[key]
+	return ok
+}
+
+// Remove deletes the cached value associated with the key from the cache.
+func (c *LoadableSimpleCache[K, V]) Remove(key K) {
+	c.mu.Lock()
+	delete(c.data, key)
+	c.mu.Unlock()
+}
+
 // Retrieve or create entry instance. Use double reference check
 // to handle concurrent access.
 func (c *LoadableSimpleCache[K, V]) getEntry(key K) *entry[K, V] {
@@ -28,23 +60,6 @@ func (c *LoadableSimpleCache[K, V]) getEntry(key K) *entry[K, V] {
 		c.mu.RUnlock()
 	}
 	return e
-}
-
-// Get returns the value associated with the key if it exists,
-// otherwise try to load/cache/return the value through the loading
-// function provided when creating the instance of the implementation.
-// The function will return the value if it's loaded successfully,
-// or the nil value and an error if the value couldn't be loaded.
-func (c *LoadableSimpleCache[K, V]) Get(key K) (V, error) {
-	e := c.getEntry(key)
-	return e.getOrLoad(c, c.loader)
-}
-
-// Remove deletes the cached value associated with the key from the cache.
-func (c *LoadableSimpleCache[K, V]) Remove(key K) {
-	c.mu.Lock()
-	delete(c.data, key)
-	c.mu.Unlock()
 }
 
 // NewLoadableSimpleCache creates a new LoadableLRUCache.

@@ -1,19 +1,17 @@
 package storage
 
 import (
-	"time"
-
 	"backend.v3/protocol/name"
 )
 
 type LoadedProtocols struct {
-	Ids     []string      `json:"protocolIds"`
-	Timeout time.Duration `json:"timeout"`
+	Ids     []string `json:"protocolIds"`
+	Timeout int64    `json:"timeout"`
 }
 
 type StoredProtocol struct {
-	Id      string        `json:"protocolId"`
-	Timeout time.Duration `json:"timeout"`
+	Id      string `json:"protocolId"`
+	Timeout int64  `json:"timeout"`
 }
 
 type Storage interface {

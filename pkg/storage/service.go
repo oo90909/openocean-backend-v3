@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/protocol/name"
 )
@@ -55,9 +56,9 @@ func (s *serviceStorage) PersistProtocols(n name.ProtocolName, identifier string
 }
 
 var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*serviceStorage, error) {
-	transport := &http.Transport{MaxConnsPerHost: 4}
+	transport := &http.Transport{MaxConnsPerHost: 8}
 	client := &http.Client{Transport: transport}
-	return &serviceStorage{chainId: chainId, c: client}, nil
+	return &serviceStorage{chainId: chainId, c: client, base: config.StorageServer()}, nil
 })
 
 func ServiceStorageOfChain(chainId chain.ChainId) Storage {

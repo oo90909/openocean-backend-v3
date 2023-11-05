@@ -25,6 +25,21 @@ func (c *LoadableLRUCache[K, V]) Get(key K) (V, error) {
 	return e.getOrLoad(c, c.loader)
 }
 
+func (c *LoadableLRUCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, error) {
+	if loader == nil {
+		loader = c.loader
+	}
+	e := c.getEntry(key)
+	return e.getOrLoad(c, loader)
+}
+
+func (c *LoadableLRUCache[K, V]) Has(key K) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	_, ok := c.data.Get(key)
+	return ok
+}
+
 // Remove deletes the cached value associated with the key from the cache.
 func (c *LoadableLRUCache[K, V]) Remove(key K) {
 	c.mu.Lock()

@@ -2,7 +2,9 @@ package config
 
 import (
 	"io"
+	"net/url"
 	"os"
+	"path/filepath"
 
 	"gopkg.in/yaml.v3"
 )
@@ -29,7 +31,8 @@ type config struct {
 		Password string `yaml:"password"`
 		Database string `yaml:"database"`
 	} `yaml:"mysql"`
-	Chains map[string]ChainConfig `yaml:",inline"`
+	StorageServer string                 `yaml:"storageServer"`
+	Chains        map[string]ChainConfig `yaml:",inline"`
 }
 
 var (
@@ -47,5 +50,25 @@ func LoadGlobalConfig(location string) error {
 		return err
 	} else {
 		return yaml.Unmarshal(data, &globalConfig)
+	}
+}
+
+func StorageServer() *url.URL {
+	conf := GetGlobalConfig()
+	if u, err := url.Parse(conf.StorageServer); err != nil {
+		panic(err)
+	} else {
+		return u
+	}
+}
+
+func init() {
+	p, err := filepath.Abs("../../development.yaml") // TODO only for test
+	if err != nil {
+		panic(err)
+	}
+	err = LoadGlobalConfig(p)
+	if err != nil {
+		panic(err)
 	}
 }
