@@ -75,23 +75,26 @@ func (f *MulticallStateFetcher) fetch(awares []MulticallStateAware, callCounts [
 		go func() {
 			defer wg.Done()
 
-			blockNumber, results, err := f.m.Aggregate(context.Background(), calls...) // TODO context
-			if err != nil {
-				// TODO logging error
-				fmt.Println(err)
-				if len(awares) > 1 {
-					f.fetch(awares, callCounts, calls, len(calls)/2) // recursive call
-					return
+			if len(calls) > 0 {
+				blockNumber, results, err := f.m.Aggregate(context.Background(), calls...) // TODO context
+				if err != nil {
+					if len(awares) > 1 {
+						f.fetch(awares, callCounts, calls, len(calls)/2) // recursive call
+						return
+					} else {
+						// TODO logging error
+						fmt.Println(err)
+					}
 				}
-			}
-			split := 0
-			for i, count := range callCounts {
-				if count > 0 {
-					aware := awares[i]
-					raw := results[split : split+count]
-					state := aware.NormalizeState(raw)
-					aware.SetStateAny(state, blockNumber)
-					split = split + count
+				split := 0
+				for i, count := range callCounts {
+					if count > 0 {
+						aware := awares[i]
+						raw := results[split : split+count]
+						state := aware.NormalizeState(raw)
+						aware.SetStateAny(state, blockNumber)
+						split = split + count
+					}
 				}
 			}
 		}()

@@ -1,6 +1,7 @@
 package uniswap
 
 import (
+	"bytes"
 	"fmt"
 	"math/big"
 	"strings"
@@ -12,11 +13,11 @@ import (
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/accounts/abi"
-	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
@@ -74,11 +75,6 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 }
 
 func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protocol, error) {
-	factory, err := uniswap.NewUniswapV2FactoryCaller(f.Address, f.Context().RpcClient())
-	if err != nil {
-		return nil, err
-	}
-
 	tokens := strings.Split(pair, constants.PairSep)
 	tl := token.TokenLocatorOfChain(f.ChainId())
 	token0, _ := tl.Locate(common.HexToAddress(tokens[0]))
@@ -86,14 +82,16 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 	if token0 == nil || token1 == nil {
 		return nil, cache.ErrCanNotLoadValue
 	}
-	address, err := factory.GetPair(&bind.CallOpts{}, token0.Address(), token1.Address())
+
+	s := storage.ServiceStorageOfChain(f.ChainId())
+	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
-	} else if constants.ZeroAddress.Cmp(address) == 0 {
-		f.nils.Add(pair)
+	} else if len(stored) == 0 || stored[0].Id == constants.ZeroAddress.Hex() {
 		return nil, cache.ErrCanNotLoadValue
 	}
 
+	address := common.HexToAddress(stored[0].Id)
 	p := &uniswapV2LikeProtocol{
 		token0: token0,
 		token1: token1,
@@ -109,14 +107,53 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 }
 
 func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	arg := abi.Argument{Type: abis.AddressType}
-	args := abi.Arguments{arg, arg}
-	data, _ := args.Pack(token0.Address(), token1.Address())
-
-	args = abi.Arguments{abi.Argument{Type: abis.BytesType}}
-	data, _ = args.Pack(data)
-
+	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
 	return crypto.Keccak256Hash(data).Hex()
+}
+
+func (f *UniswapV2LikeProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
+	if from.Native() || to.Native() || from.Equals(to) {
+		return nil
+	}
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	if f.protocols.Has(pair) || f.nils.Has(pair) {
+		return nil
+	}
+	c := multicall.NewContract(f.Address, f.abi)
+	return []*multicall.ContractCall{c.Call("getPair", from.Address(), to.Address())}
+}
+
+func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result []any) []protocol.Protocol {
+	if len(result) == 1 && result[0] != nil {
+		token0, token1 := from, to
+		if to.SortsBefore(from) {
+			token0, token1 = token1, token0
+		}
+		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		address := result[0].(common.Address)
+		if address.Cmp(constants.ZeroAddress) == 0 {
+			f.nils.Add(pair)
+			return nil
+		} else {
+			p := &uniswapV2LikeProtocol{
+				token0: token0,
+				token1: token1,
+				fee:    f.fee,
+			}
+			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+			p.EnsureBaseProtocol(f, address)
+			p.F.Sendable = true
+			p.F.Recievable = true
+			p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
+			f.protocols.Set(pair, p)
+			return []protocol.Protocol{p}
+		}
+	}
+	return nil
 }
 
 type uniswapV2LikeProtocol struct {

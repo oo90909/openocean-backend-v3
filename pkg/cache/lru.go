@@ -40,6 +40,22 @@ func (c *LoadableLRUCache[K, V]) Has(key K) bool {
 	return ok
 }
 
+func (c *LoadableLRUCache[K, V]) Set(key K, value V) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if _, ok := c.data.Get(key); !ok {
+		e := &entry[K, V]{
+			key:   key,
+			value: value,
+		}
+		e.status.Store(active)
+		c.data.Add(key, e)
+		return true
+	}
+	return false
+}
+
 // Remove deletes the cached value associated with the key from the cache.
 func (c *LoadableLRUCache[K, V]) Remove(key K) {
 	c.mu.Lock()

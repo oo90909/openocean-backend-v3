@@ -9,7 +9,6 @@ import (
 
 	"backend.v3/config"
 	"backend.v3/constants/chain"
-	"backend.v3/protocol/name"
 )
 
 type serviceStorage struct {
@@ -18,10 +17,10 @@ type serviceStorage struct {
 	base    *url.URL
 }
 
-func (s *serviceStorage) FetchProtocols(n name.ProtocolName, identifier string) ([]*StoredProtocol, error) {
+func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*StoredProtocol, error) {
 	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-protocol")
 	q := u.Query()
-	q.Set("name", string(n))
+	q.Set("name", name)
 	q.Set("identifier", identifier)
 	u.RawQuery = q.Encode()
 	res, err := s.c.Get(u.String()) // TODO timeout
@@ -44,10 +43,10 @@ func (s *serviceStorage) FetchProtocols(n name.ProtocolName, identifier string) 
 	return p, nil
 }
 
-func (s *serviceStorage) PersistProtocols(n name.ProtocolName, identifier string, protocols LoadedProtocols) error {
+func (s *serviceStorage) PersistProtocols(name string, identifier string, protocols LoadedProtocols) error {
 	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-protocol")
 	q := u.Query()
-	q.Set("name", string(n))
+	q.Set("name", name)
 	q.Set("identifier", identifier)
 	u.RawQuery = q.Encode()
 	data, _ := json.Marshal(protocols)

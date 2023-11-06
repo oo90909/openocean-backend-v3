@@ -25,19 +25,21 @@ func (f *MulticallProtocolFetcher) Fetch() []Protocol {
 		}
 	}
 
-	results := multicall.Aggregate(f.m, calls...)
-
-	split := 0
-	protocols := make([]Protocol, 0, len(f.callables))
-	for i, count := range callCounts {
-		if count > 0 {
-			c := f.callables[i]
-			p := c.AfterCalled(f.from, f.to, calls[split:split+count], results[split:split+count])
-			if len(p) > 0 {
-				protocols = append(protocols, p...)
+	if len(calls) > 0 {
+		results := multicall.Aggregate(f.m, calls...)
+		split := 0
+		protocols := make([]Protocol, 0, len(f.callables))
+		for i, count := range callCounts {
+			if count > 0 {
+				c := f.callables[i]
+				p := c.AfterCalled(f.from, f.to, calls[split:split+count], results[split:split+count])
+				if len(p) > 0 {
+					protocols = append(protocols, p...)
+				}
+				split = split + count
 			}
-			split = split + count
 		}
+		return protocols
 	}
-	return protocols
+	return nil
 }

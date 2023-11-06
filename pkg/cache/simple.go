@@ -35,6 +35,22 @@ func (c *LoadableSimpleCache[K, V]) Has(key K) bool {
 	return ok
 }
 
+func (c *LoadableSimpleCache[K, V]) Set(key K, value V) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if _, ok := c.data[key]; !ok {
+		e := &entry[K, V]{
+			key:   key,
+			value: value,
+		}
+		e.status.Store(active)
+		c.data[key] = e
+		return true
+	}
+	return false
+}
+
 // Remove deletes the cached value associated with the key from the cache.
 func (c *LoadableSimpleCache[K, V]) Remove(key K) {
 	c.mu.Lock()

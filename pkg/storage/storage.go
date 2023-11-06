@@ -1,9 +1,5 @@
 package storage
 
-import (
-	"backend.v3/protocol/name"
-)
-
 type LoadedProtocols struct {
 	Ids     []string `json:"protocolIds"`
 	Timeout int64    `json:"timeout"`
@@ -15,7 +11,7 @@ type StoredProtocol struct {
 }
 
 type Storage interface {
-	FetchProtocols(n name.ProtocolName, identifier string) ([]*StoredProtocol, error)
+	FetchProtocols(name string, identifier string) ([]*StoredProtocol, error)
 
-	PersistProtocols(n name.ProtocolName, identifier string, protocols LoadedProtocols) error
+	PersistProtocols(name string, identifier string, protocols LoadedProtocols) error
 }
