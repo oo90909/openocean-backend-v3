@@ -51,7 +51,7 @@ func (s *syncMapSet[V]) Intersect(other Set[V]) Set[V] {
 }
 
 func (s *syncMapSet[V]) Range(f func(value V) bool) {
-	s.values.Range(func(key, value any) bool {
+	s.values.Range(func(key, _ any) bool {
 		return f(key.(V))
 	})
 }

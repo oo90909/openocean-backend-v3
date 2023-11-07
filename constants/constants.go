@@ -17,8 +17,9 @@ var (
 )
 
 var (
-	BigZero = big.NewInt(0)
-	BigPows = make(map[uint8]*big.Int)
+	BigNegOne = big.NewInt(-1)
+	BigZero   = big.NewInt(0)
+	BigPows   = make(map[uint8]*big.Int)
 )
 
 func init() {

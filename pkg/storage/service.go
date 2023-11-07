@@ -43,7 +43,7 @@ func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*Stor
 	return p, nil
 }
 
-func (s *serviceStorage) PersistProtocols(name string, identifier string, protocols LoadedProtocols) error {
+func (s *serviceStorage) PersistProtocols(name string, identifier string, protocols *LoadedProtocols) error {
 	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-protocol")
 	q := u.Query()
 	q.Set("name", name)

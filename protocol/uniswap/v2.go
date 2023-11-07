@@ -35,21 +35,21 @@ type Fee struct {
 }
 
 type UniswapV2LikeProtocolFactory struct {
-	protocol.BaseFactory
+	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
 	fee       *Fee
-	abi       *abi.ABI
-	nils      set.Set[string] // TODO ttl?
+	nils      set.Set[string]
 	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
 }
 
 func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
 	f := &UniswapV2LikeProtocolFactory{
 		fee:  fee,
-		abi:  abi,
 		nils: set.NewSyncMapSet[string](),
 	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{address}, f.processLog)
 	f.EnsureBaseFactory(ctx, address, name)
+	f.Abi = abi
 	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
 	return f
 }
@@ -91,7 +91,15 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	address := common.HexToAddress(stored[0].Id)
+	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, false), nil
+}
+
+func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
+	return crypto.Keccak256Hash(data).Hex()
+}
+
+func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *uniswapV2LikeProtocol {
 	p := &uniswapV2LikeProtocol{
 		token0: token0,
 		token1: token1,
@@ -99,16 +107,22 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
-	p.F.Sendable = true
-	p.F.Recievable = true
+	p.Flgs.Sendable = true
+	p.Flgs.Recievable = true
 	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
 
-	return p, nil
+	if persist {
+		go func() {
+			s := storage.ServiceStorageOfChain(f.ChainId())
+			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+		}()
+	}
+
+	return p
 }
 
-func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+func (f *UniswapV2LikeProtocolFactory) processLog(state *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	return nil, nil
 }
 
 func (f *UniswapV2LikeProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
@@ -123,7 +137,7 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocolCalls(from token.Token, to tok
 	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
-	c := multicall.NewContract(f.Address, f.abi)
+	c := multicall.NewContract(f.Address, f.Abi)
 	return []*multicall.ContractCall{c.Call("getPair", from.Address(), to.Address())}
 }
 
@@ -135,20 +149,11 @@ func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.To
 		}
 		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 		address := result[0].(common.Address)
-		if address.Cmp(constants.ZeroAddress) == 0 {
+		if address == constants.ZeroAddress {
 			f.nils.Add(pair)
 			return nil
 		} else {
-			p := &uniswapV2LikeProtocol{
-				token0: token0,
-				token1: token1,
-				fee:    f.fee,
-			}
-			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-			p.EnsureBaseProtocol(f, address)
-			p.F.Sendable = true
-			p.F.Recievable = true
-			p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
+			p := f.createProtocol(address, token0, token1, true)
 			f.protocols.Set(pair, p)
 			return []protocol.Protocol{p}
 		}
@@ -215,5 +220,6 @@ func (p *uniswapV2LikeProtocol) Identifier() string {
 }
 
 func (p *uniswapV2LikeProtocol) processLog(state *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {
+	fmt.Println(log.Address)
 	return nil, nil
 }

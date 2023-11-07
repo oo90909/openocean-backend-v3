@@ -8,7 +8,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-const maxStateHistoryBlocks = 7
+const maxStateHistoryBlocks = 7 // TODO
 
 type StatefulLogSubscriber[S any] struct {
 	state            atomic.Pointer[S]

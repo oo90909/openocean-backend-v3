@@ -10,12 +10,12 @@ func NewMapSet[V comparable]() Set[V] {
 }
 
 func (s *mapSet[V]) Add(value V) bool {
-	if _, ok := s.values[value]; ok {
-		return false
+	if _, ok := s.values[value]; !ok {
+		s.values[value] = v
+		s.size++
+		return true
 	}
-	s.values[value] = v
-	s.size++
-	return true
+	return false
 }
 
 func (s *mapSet[V]) Remove(value V) bool {

@@ -51,6 +51,13 @@ type Flags struct {
 	Exclusive          bool
 }
 
+type ComputeArguments struct {
+	Prev             []Protocol
+	PrevOutputs      []*big.Int
+	PrevDistribution []uint8
+	Next             []Protocol
+}
+
 type Protocol interface {
 	ChainId() chain.ChainId
 
@@ -61,6 +68,8 @@ type Protocol interface {
 	Factory() Factory
 
 	Flags() *Flags
+
+	Exclusive() bool
 
 	Supports(token.Token) bool
 
@@ -93,7 +102,7 @@ type BaseProtocol struct {
 	factory Factory
 
 	Address common.Address
-	F       Flags
+	Flgs    Flags
 }
 
 func (p *BaseProtocol) EnsureBaseProtocol(factory Factory, address common.Address) {
@@ -118,7 +127,11 @@ func (p *BaseProtocol) Factory() Factory {
 }
 
 func (p *BaseProtocol) Flags() *Flags {
-	return &p.F
+	return &p.Flgs
+}
+
+func (p *BaseProtocol) Exclusive() bool {
+	return p.Flgs.Exclusive
 }
 
 func (p *BaseProtocol) String() string {

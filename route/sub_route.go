@@ -60,13 +60,7 @@ func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *Sub
 			if compute == nil {
 				outputs[i] = distribution.NewEmptyComputationOutputs(p)
 			} else {
-				outputs[i] = distribution.NewLazyComputationOutputs(
-					p,
-					amount,
-					sr.partition,
-					p.Flags().Exclusive,
-					compute,
-				)
+				outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
 			}
 
 		}

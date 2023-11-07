@@ -2,12 +2,14 @@ package token
 
 import (
 	"math/big"
+	"sync"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/oracle"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/set"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -99,4 +101,74 @@ func NewOffchainOracle(chainId chain.ChainId, m *multicall.Multicall) Oracle {
 		m:       m,
 		mc:      multicall.NewContract(common.HexToAddress("0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"), abis.Get(oracle.OffchainOracleABI)),
 	}
+}
+
+type cachedOracle struct {
+	pricesToNative sync.Map
+	pricesToUsd    sync.Map
+	oracle         Oracle
+}
+
+func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
+	uncached := make([]Token, 0)
+	uncachedSet := set.NewMapSet[Token]()
+	for _, t := range tokens {
+		if _, loaded := o.pricesToNative.LoadOrStore(t.Address().Hex(), constants.BigNegOne); !loaded {
+			uncached = append(uncached, t)
+			uncachedSet.Add(t)
+		}
+	}
+	prices := o.oracle.PricesToNative(uncached...)
+	idx := 0
+	results := make([]*big.Int, len(tokens))
+	for i, t := range tokens {
+		if uncachedSet.Has(t) {
+			price := prices[idx]
+			o.pricesToNative.CompareAndSwap(t.Address().Hex(), constants.BigNegOne, price)
+			results[i] = price
+			idx++
+		} else {
+			cached, _ := o.pricesToNative.Load(t.Address().Hex())
+			price := cached.(*big.Int)
+			if constants.BigNegOne.Cmp(price) == 0 {
+				price = constants.BigZero
+			}
+			results[i] = price
+		}
+	}
+	return results
+}
+
+func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
+	uncached := make([]Token, 0)
+	uncachedSet := set.NewMapSet[Token]()
+	for _, t := range tokens {
+		if _, loaded := o.pricesToUsd.LoadOrStore(t.Address().Hex(), -1); !loaded {
+			uncached = append(uncached, t)
+			uncachedSet.Add(t)
+		}
+	}
+	prices := o.oracle.PricesToUsd(uncached...)
+	idx := 0
+	results := make([]float64, len(tokens))
+	for i, t := range tokens {
+		if uncachedSet.Has(t) {
+			price := prices[idx]
+			o.pricesToUsd.CompareAndSwap(t.Address().Hex(), -1, price)
+			results[i] = price
+			idx++
+		} else {
+			cached, _ := o.pricesToUsd.Load(t.Address().Hex())
+			price := cached.(float64)
+			if price == -1 {
+				price = 0
+			}
+			results[i] = price
+		}
+	}
+	return results
+}
+
+func NewCachedOracle(oracle Oracle) Oracle {
+	return &cachedOracle{oracle: oracle}
 }

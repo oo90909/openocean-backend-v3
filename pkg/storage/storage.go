@@ -7,11 +7,11 @@ type LoadedProtocols struct {
 
 type StoredProtocol struct {
 	Id      string `json:"protocolId"`
-	Timeout int64  `json:"timeout"`
+	Timeout int64  `json:"timeout,omitempty"`
 }
 
 type Storage interface {
 	FetchProtocols(name string, identifier string) ([]*StoredProtocol, error)
 
-	PersistProtocols(name string, identifier string, protocols LoadedProtocols) error
+	PersistProtocols(name string, identifier string, protocols *LoadedProtocols) error
 }

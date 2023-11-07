@@ -6,6 +6,10 @@ import (
 	"backend.v3/constants"
 )
 
+type Backend interface {
+	Exclusive() bool
+}
+
 type ComputationOutputs[B any] interface {
 	Backend() B
 
@@ -24,21 +28,19 @@ type output struct {
 	err    error
 }
 
-type LazyComputationOutputs[B any] struct {
+type LazyComputationOutputs[B Backend] struct {
 	backend   B
 	inputs    []*big.Int
 	partition uint8
-	exclusive bool
 	compute   Compute
 	outputs   []*output
 }
 
-func NewLazyComputationOutputs[B any](backend B, input *big.Int, partition uint8, exclusive bool, compute Compute) ComputationOutputs[B] {
+func NewLazyComputationOutputs[B Backend](backend B, input *big.Int, partition uint8, compute Compute) ComputationOutputs[B] {
 	return &LazyComputationOutputs[B]{
 		backend:   backend,
 		inputs:    Interpolation(input, partition),
 		partition: partition,
-		exclusive: exclusive,
 		compute:   compute,
 		outputs:   make([]*output, partition),
 	}
@@ -53,7 +55,7 @@ func (o *LazyComputationOutputs[B]) Partition() uint8 {
 }
 
 func (o *LazyComputationOutputs[B]) Exclusive() bool {
-	return o.exclusive
+	return o.backend.Exclusive()
 }
 
 func (o *LazyComputationOutputs[B]) Output(i uint8) (*big.Int, *big.Int, error) {

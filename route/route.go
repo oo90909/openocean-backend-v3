@@ -59,7 +59,6 @@ func (r *Route) Compute(amount *big.Int, blockNumber uint64) *Route {
 			r,
 			amount,
 			r.partition,
-			false,
 			func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
 				output := new(big.Int).Set(input)
 				gas := new(big.Int)
@@ -95,6 +94,10 @@ func (r *Route) Partition() uint8 {
 // 	}
 // 	return r.h
 // }
+
+func (r *Route) Exclusive() bool {
+	return false // TODO changeable
+}
 
 func (r *Route) maxOutput() *big.Int {
 	output, gas, _ := r.outputs.Output(r.partition - 1)

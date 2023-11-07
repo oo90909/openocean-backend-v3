@@ -70,7 +70,7 @@ func (t *token) Equals(other Token) bool {
 	if t == other {
 		return true
 	}
-	return t.chainId == other.ChainId() && t.address.Cmp(other.Address()) == 0
+	return t.chainId == other.ChainId() && t.address == other.Address()
 }
 
 func (t *token) Wrapped() Token {

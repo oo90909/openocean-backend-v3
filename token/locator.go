@@ -22,7 +22,7 @@ type onchainTokenLocator struct {
 }
 
 func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
-	if tl.chainId.NativeAddress().Cmp(address) == 0 {
+	if tl.chainId.NativeAddress() == address {
 		return EtherOnChain(tl.chainId), nil
 	}
 
