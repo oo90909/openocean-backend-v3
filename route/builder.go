@@ -39,7 +39,7 @@ func (b *Builder) Protocols(predicate protocol.Predicate) []protocol.Protocol {
 	for _, ps := range b.protocols {
 		for _, p := range ps {
 			for _, rp := range protocol.RealProtocols(p) {
-				if predicate(rp) {
+				if predicate == nil || predicate(rp) {
 					protocols = append(protocols, rp)
 				}
 			}

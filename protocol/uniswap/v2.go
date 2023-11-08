@@ -16,6 +16,7 @@ import (
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
@@ -219,7 +220,13 @@ func (p *uniswapV2LikeProtocol) Identifier() string {
 	return p.Factory().(*UniswapV2LikeProtocolFactory).identifier(p.token0, p.token1)
 }
 
-func (p *uniswapV2LikeProtocol) processLog(state *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {
-	fmt.Println(log.Address)
+func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {
+	if log.Topics[0] == p.Abi.Events["Sync"].ID {
+		sync := new(uniswap.UniswapV2PoolSync)
+		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return &uniswapV2State{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}, nil
+	}
 	return nil, nil
 }

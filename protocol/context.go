@@ -32,8 +32,8 @@ type Context interface {
 var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
 	client := chainId.RpcClient()
 	m := multicall.MulticallOfChain(chainId)
-	oracle := token.NewOffchainOracle(chainId, m)
-	return &protocolContext{
+	oracle := token.NewCachedOracle(token.NewOffchainOracle(chainId, m))
+	ctx := &protocolContext{
 		bm:                state.NewDispatchBlockManager(client),
 		c:                 client,
 		m:                 m,
@@ -41,7 +41,8 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
-	}, nil
+	}
+	return ctx, ctx.bm.Subscribe()
 })
 
 func ContextOfChain(chainId chain.ChainId) Context {
@@ -134,15 +135,16 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 
 func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 	id := p.Id()
-	if exist, ok := ctx.protocols.Load(id); ok {
+	if exist, loaded := ctx.protocols.LoadOrStore(id, p); loaded {
 		if exist != p {
-			ctx.DeleteProtocol(id)
-			ctx.protocols.Store(id, p)
-			return true
+			// TODO remove from subscription
+			return ctx.protocols.CompareAndSwap(id, exist, p)
 		}
 		return false
 	} else {
-		ctx.protocols.Store(id, p)
+		if aware, ok := p.(state.StateAware); ok {
+			aware.InitializeState(nil, ctx.LatestBlockNumber())
+		}
 		return true
 	}
 }

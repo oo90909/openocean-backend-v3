@@ -172,10 +172,10 @@ func (m *DispatchBlockManager) getDispatcher(address common.Address) *logSubscri
 }
 
 func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan []*types.Header) ([]*types.Header, error) {
-	blockNumbers := make([]*types.Header, to-from+1)
+	headers := make([]*types.Header, 0, to-from+1)
 	defer func() {
 		if ch != nil {
-			ch <- blockNumbers
+			ch <- headers
 		}
 	}()
 
@@ -184,11 +184,11 @@ func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan
 		if err != nil {
 			// TODO logging error
 			fmt.Println("DispatchBlockManager.fetchBlockHeaders", err)
-			return blockNumbers, err
+			return headers, err
 		}
-		blockNumbers[height-from] = header
+		headers = append(headers, header)
 	}
-	return blockNumbers, nil
+	return headers, nil
 }
 
 func (m *DispatchBlockManager) setHeader(header *types.Header) uint64 {
@@ -242,12 +242,13 @@ func initDispatcher(client *ethclient.Client) *logSubscriberDispatcher {
 func (d *logSubscriberDispatcher) dispatch() {
 	headers := NewHistory[*types.Header]()
 	updated := set.NewMapSet[string]()
+	blockNumber := uint64(0)
 
 	for {
 		select {
 		case header := <-d.headerChan:
 			headers.Append(header.Number.Uint64(), header)
-			d.flush(headers, updated)
+			d.flush(blockNumber-1, headers, updated)
 
 		case op := <-d.subOpChan:
 			sub, ok := d.subs[op.address]
@@ -258,7 +259,6 @@ func (d *logSubscriberDispatcher) dispatch() {
 					op.errChan <- ErrOverdueSubscriber
 				}
 				sub.blockNumber = op.blockNumber
-				sub.invalid = false
 				continue
 			}
 
@@ -289,8 +289,11 @@ func (d *logSubscriberDispatcher) dispatch() {
 			if log.Removed {
 				continue
 			}
+			if log.BlockNumber > blockNumber {
+				blockNumber = log.BlockNumber
+			}
 			address := log.Address.Hex()
-			if sub, ok := d.subs[address]; ok && !sub.invalid && sub.deliver(log) {
+			if sub, ok := d.subs[address]; ok && sub.deliver(log) {
 				updated.Add(address)
 			}
 		}
@@ -326,39 +329,40 @@ func (d *logSubscriberDispatcher) getSubscriber(address common.Address) LogSubsc
 	return <-req.subChan
 }
 
-func (d *logSubscriberDispatcher) flush(headers *Histroy[*types.Header], updated set.Set[string]) {
-	confirm := 1 // TODO configurable confirm threshold
-	if headers.Size() <= confirm {
+func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*types.Header], updated set.Set[string]) {
+	if headers.Size() == 0 {
 		return
 	}
 	first, _ := headers.First()
 	last, _ := headers.Last()
-	last = last - uint64(confirm)
+	if last > blockNumber {
+		last = blockNumber
+	}
+	if first > last {
+		return
+	}
+	fmt.Printf("flushing from %d to %d\n", first, last) // TODO debug log
 
 	for address, sub := range d.subs {
-		if !sub.invalid {
-			if updated.Has(address) {
-				sub.flush(headers, first, last)
-			} else {
-				sub.blockNumber = last
-			}
+		if updated.Has(address) {
+			sub.flush(headers, first, last)
+		} else {
+			sub.blockNumber = last
 		}
 	}
 
-	headers.DeleteBefore(last-100, true)
+	headers.DeleteBefore(last, true)
 }
 
 type subscription struct {
 	subscriber  LogSubscriber
 	address     string
 	blockNumber uint64 // currently updating block
-	invalid     bool
 	logs        map[uint64][]*types.Log
 }
 
 func (s *subscription) invalidate() {
 	s.subscriber.Invalidate()
-	s.invalid = true
 	s.logs = make(map[uint64][]*types.Log)
 }
 

@@ -79,6 +79,10 @@ func (c ChainId) RpcUrl() string {
 	panic(UnsupportedChainError(c))
 }
 
+func (c ChainId) WsClient() *ethclient.Client {
+	return c.RpcClient() // TODO seperate websocket client and rpc client
+}
+
 var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
 	return ethclient.Dial(chainId.RpcUrl())
 })

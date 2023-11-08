@@ -17,4 +17,6 @@ const (
 	Bakery     ProtocolName = "Bakery"
 	HyperJump  ProtocolName = "HyperJump"
 	Impossible ProtocolName = "Impossible"
+	Julswap    ProtocolName = "Julswap"
+	Apeswap    ProtocolName = "Apeswap"
 )
