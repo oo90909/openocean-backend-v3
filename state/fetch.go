@@ -58,14 +58,14 @@ func (f *MulticallStateFetcher) fetch(awares []MulticallStateAware, callCounts [
 	sliceCallCounts := make([][]int, 0)
 	sliceCalls := make([][]*multicall.ContractCall, 0)
 
-	for idx := f.slice(callCounts, slice); len(callCounts) > 0; idx = f.slice(callCounts, slice) {
+	for idx, size := f.slice(callCounts, calls, slice); len(callCounts) > 0; idx, size = f.slice(callCounts, calls, slice) {
 		sliceAwares = append(sliceAwares, awares[:idx])
 		sliceCallCounts = append(sliceCallCounts, callCounts[:idx])
-		sliceCalls = append(sliceCalls, calls[:idx])
+		sliceCalls = append(sliceCalls, calls[:size])
 
 		awares = awares[idx:]
 		callCounts = callCounts[idx:]
-		calls = calls[idx:]
+		calls = calls[size:]
 	}
 
 	var wg sync.WaitGroup
@@ -104,18 +104,18 @@ func (f *MulticallStateFetcher) fetch(awares []MulticallStateAware, callCounts [
 	wg.Wait()
 }
 
-func (f *MulticallStateFetcher) slice(callCounts []int, slice int) int {
+func (f *MulticallStateFetcher) slice(callCounts []int, calls []*multicall.ContractCall, slice int) (int, int) {
 	if slice == 0 {
-		return len(callCounts)
+		return len(callCounts), len(calls)
 	}
 	idx := 0
 	size := 0
 	for i, count := range callCounts {
 		size += count
 		if size > slice {
-			return i + 1
+			return i + 1, size
 		}
 		idx = i + 1
 	}
-	return idx
+	return idx, size
 }
