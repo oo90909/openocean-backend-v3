@@ -11,12 +11,18 @@ const (
 
 // BSC
 const (
-	WBNB       ProtocolName = "WBNB"
-	Pancake    ProtocolName = "Pancake"
-	PancakeV2  ProtocolName = "PancakeV2"
-	Bakery     ProtocolName = "Bakery"
-	HyperJump  ProtocolName = "HyperJump"
-	Impossible ProtocolName = "Impossible"
-	Julswap    ProtocolName = "Julswap"
-	Apeswap    ProtocolName = "Apeswap"
+	WBNB        ProtocolName = "WBNB"
+	Pancake     ProtocolName = "Pancake"
+	PancakeV2   ProtocolName = "PancakeV2"
+	Bakery      ProtocolName = "Bakery"
+	HyperJump   ProtocolName = "HyperJump"
+	Impossible  ProtocolName = "Impossible"
+	Julswap     ProtocolName = "Julswap"
+	Apeswap     ProtocolName = "Apeswap"
+	MDexBsc     ProtocolName = "MDex"
+	Cafeswap    ProtocolName = "Cafeswap"
+	PantherSwap ProtocolName = "PantherSwap"
+	Waultswap   ProtocolName = "Waultswap"
+	Babyswap    ProtocolName = "Babyswap"
+	Biswap      ProtocolName = "Biswap"
 )

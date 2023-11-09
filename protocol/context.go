@@ -98,6 +98,12 @@ func (ctx *protocolContext) RegisterFactory(f Factory) error {
 	return nil
 }
 
+func (ctx *protocolContext) MustRegisterFactory(f Factory) {
+	if err := ctx.RegisterFactory(f); err != nil {
+		panic(err)
+	}
+}
+
 func (ctx *protocolContext) GetFactory(id string) (f Factory, ok bool) {
 	f, ok = ctx.factories[id]
 	return

@@ -3,6 +3,7 @@ package registrar
 import (
 	"backend.v3/abis"
 	uni "backend.v3/abis/generated/uniswap"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
@@ -12,10 +13,10 @@ import (
 
 func registerBscFactories(ctx protocol.Context) {
 	// WBNB
-	ctx.RegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WBNB, nil))
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WBNB, nil))
 
 	// Pancake
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.Pancake,
 		common.HexToAddress("0xBCfCcbde45cE874adCB698cC183deBcF17952812"),
@@ -24,7 +25,7 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// PancakeV2
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.PancakeV2,
 		common.HexToAddress("0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73"),
@@ -33,7 +34,7 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// Bakery
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.Bakery,
 		common.HexToAddress("0x01bF7C66c6BD861915CdaaE475042d3c4BaE16A7"),
@@ -42,7 +43,7 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// HyperJump
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.HyperJump,
 		common.HexToAddress("0xaC653cE27E04C6ac565FD87F18128aD33ca03Ba2"),
@@ -51,7 +52,7 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// Impossible
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.Impossible,
 		common.HexToAddress("0x918d7e714243F7d9d463C37e106235dCde294ffC"),
@@ -60,7 +61,7 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// Julswap
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.Julswap,
 		common.HexToAddress("0x553990F2CBA90272390f62C5BDb1681fFc899675"),
@@ -69,11 +70,71 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// Apeswap
-	ctx.RegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.Apeswap,
 		common.HexToAddress("0x0841BD0B734E4F5853f0dD8d7Ea041c241fb0Da6"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		abis.Get(uni.UniswapV2FactoryABI),
+	))
+
+	// MDex
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MDexBsc,
+		common.HexToAddress("0x3CD1C46068dAEa5Ebb0d3f55F6915B10648062B8"),
+		&uniswap.Fee{Numerator: 30, Denominator: 10000, NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+			c := multicall.NewContract(common.HexToAddress("0x3CD1C46068dAEa5Ebb0d3f55F6915B10648062B8"), abis.Get(uni.FeeFactoryABI))
+			return c.Call("getPairFees", pool)
+		}},
+		abis.Get(uni.UniswapV2FactoryABI),
+	))
+
+	// Cafeswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Cafeswap,
+		common.HexToAddress("0x3e708FdbE3ADA63fc94F8F61811196f1302137AD"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		abis.Get(uni.UniswapV2FactoryABI),
+	))
+
+	// PantherSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PantherSwap,
+		common.HexToAddress("0x670f55c6284c629c23baE99F585e3f17E8b9FC31"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		abis.Get(uni.UniswapV2FactoryABI),
+	))
+
+	// Waultswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Waultswap,
+		common.HexToAddress("0xB42E3FE71b7E0673335b3331B3e1053BD9822570"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		abis.Get(uni.UniswapV2FactoryABI),
+	))
+
+	// Babyswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Babyswap,
+		common.HexToAddress("0x86407bEa2078ea5f5EB5A52B2caA963bC1F889Da"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		abis.Get(uni.UniswapV2FactoryABI),
+	))
+
+	// Biswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Biswap,
+		common.HexToAddress("0x858E3312ed3A876947EA49d572A7C42DE08af7EE"),
+		&uniswap.Fee{Numerator: 1, Denominator: 1000, NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+			c := multicall.NewContract(pool, abis.Get(uni.FeePoolABI))
+			return c.Call("swapFee")
+		}},
 		abis.Get(uni.UniswapV2FactoryABI),
 	))
 }

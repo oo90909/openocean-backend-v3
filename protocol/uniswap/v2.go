@@ -27,12 +27,13 @@ import (
 type uniswapV2State struct {
 	Reserve0 *big.Int `json:"rsv0"`
 	Reserve1 *big.Int `json:"rsv1"`
+	Fee      *big.Int `json:"fee,omitempty"`
 }
 
 type Fee struct {
 	Numerator     uint64
 	Denominator   uint64
-	NumeratorCall func(common.Address) *multicall.ContractCall
+	NumeratorCall func(pool common.Address) *multicall.ContractCall
 }
 
 type UniswapV2LikeProtocolFactory struct {
@@ -154,8 +155,9 @@ func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.To
 			f.nils.Add(pair)
 			return nil
 		} else {
-			p := f.createProtocol(address, token0, token1, true)
-			f.protocols.Set(pair, p)
+			p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+				return f.createProtocol(address, token0, token1, true), nil
+			})
 			return []protocol.Protocol{p}
 		}
 	}
@@ -173,8 +175,17 @@ type uniswapV2LikeProtocol struct {
 /// implements state.MulticallStateAware
 
 func (p *uniswapV2LikeProtocol) NormalizeState(raw any) any {
-	result := raw.([]any)[0].([]any)
-	return &uniswapV2State{Reserve0: result[0].(*big.Int), Reserve1: result[1].(*big.Int)}
+	rawArray := raw.([]any)
+	reserves := rawArray[0].([]any)
+	state := &uniswapV2State{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
+	if len(rawArray) > 1 {
+		if u32, ok := rawArray[1].(uint32); ok {
+			state.Fee = big.NewInt(int64(u32))
+		} else {
+			state.Fee = rawArray[1].(*big.Int)
+		}
+	}
+	return state
 }
 
 func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
@@ -200,7 +211,10 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 	if from.Equals(p.token1) {
 		inReserve, outReserve = outReserve, inReserve
 	}
-	fn := new(big.Int).SetUint64(p.fee.Numerator)
+	fn := state.Fee
+	if fn == nil {
+		fn = new(big.Int).SetUint64(p.fee.Numerator)
+	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
 	gas := constants.BigZero // TODO
 
@@ -226,7 +240,11 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
 			return nil, err
 		}
-		return &uniswapV2State{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}, nil
+		result := &uniswapV2State{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
+		if s != nil {
+			result.Fee = s.Fee
+		}
+		return result, nil
 	}
 	return nil, nil
 }

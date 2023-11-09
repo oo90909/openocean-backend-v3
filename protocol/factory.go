@@ -13,6 +13,8 @@ import (
 type FactoryRegistry interface {
 	RegisterFactory(Factory) error
 
+	MustRegisterFactory(Factory)
+
 	GetFactory(id string) (Factory, bool)
 
 	UnderlyingOf(wrapper token.Token) token.Token
