@@ -1,0 +1,200 @@
+package curve
+
+import (
+	"math/big"
+
+	"backend.v3/constants"
+	"backend.v3/token"
+)
+
+type CurveV1Constants struct {
+	Tokens           []token.Token
+	NCoins           *big.Int
+	FeeDenominator   *big.Int
+	Precision        *big.Int
+	PrecisionMul     []*big.Int
+	UseLending       []bool
+	LendingPrecision *big.Int
+	APrecision       *big.Int
+	Rates            []*big.Int
+}
+
+func newConstants(tokens []token.Token) *CurveV1Constants {
+	c := new(CurveV1Constants)
+	c.Tokens = tokens
+	c.NCoins = big.NewInt(int64(len(tokens)))
+	c.FeeDenominator = constants.BigPows[10]
+	c.Precision = constants.BigPows[18]
+	c.PrecisionMul = make([]*big.Int, len(tokens))
+	for i, t := range tokens {
+		c.PrecisionMul[i] = constants.BigPows[18-t.Decimals()]
+	}
+	c.UseLending = make([]bool, len(tokens))
+	c.LendingPrecision = constants.BigPows[18]
+	c.APrecision = big.NewInt(100)
+	c.Rates = make([]*big.Int, len(tokens))
+	for i := range tokens {
+		c.Rates[i] = new(big.Int).Mul(c.PrecisionMul[i], c.LendingPrecision)
+	}
+	return c
+}
+
+type curveV1State struct {
+	A           *big.Int
+	Fee         *big.Int
+	AdminFee    *big.Int
+	TotalSupply *big.Int
+	Balances    []*big.Int
+	Constants   *CurveV1Constants
+}
+
+func (s *curveV1State) clone() *curveV1State {
+	c := new(curveV1State)
+	c.A = s.A
+	c.Fee = s.Fee
+	c.AdminFee = s.AdminFee
+	c.TotalSupply = s.TotalSupply
+	c.Balances = make([]*big.Int, len(s.Balances))
+	for i, b := range s.Balances {
+		c.Balances[i] = new(big.Int).Set(b)
+	}
+	c.Constants = s.Constants
+	return c
+}
+
+func (s *curveV1State) getDy(i int, j int, dx *big.Int) *big.Int {
+	rates := s.rates()
+	xp := s.xp(s.Balances)
+
+	x := new(big.Int).Set(dx)
+	x = x.Mul(x, rates[i])
+	x = x.Div(x, s.Constants.Precision)
+	x = x.Add(xp[i], x)
+
+	y := s.getY(i, j, xp, s.A, x)
+	dy := new(big.Int).Set(xp[j])
+	dy = dy.Sub(dy, y)
+	dy = dy.Sub(dy, constants.BigOne)
+	dy = dy.Mul(dy, s.Constants.Precision)
+	dy = dy.Div(dy, rates[j])
+
+	// TODO dynamic fee
+	fee := new(big.Int).Set(s.Fee)
+	fee = fee.Mul(fee, dy)
+	fee = fee.Div(fee, s.Constants.FeeDenominator)
+
+	return dy.Sub(dy, fee)
+}
+
+func (s *curveV1State) rates() []*big.Int {
+	return s.Constants.Rates
+}
+
+func (s *curveV1State) xp(balances []*big.Int) []*big.Int {
+	rates := s.rates()
+	xp := make([]*big.Int, len(rates))
+	for i := range rates {
+		v := new(big.Int).Mul(rates[i], balances[i])
+		v = v.Div(v, s.Constants.Precision)
+		xp[i] = v
+	}
+	return xp
+}
+
+func (st *curveV1State) getD(xp []*big.Int, amp *big.Int) *big.Int {
+	nCoins := st.Constants.NCoins
+	s := new(big.Int)
+	for _, x := range xp {
+		if x.Cmp(constants.BigZero) == 0 {
+			break
+		}
+		s = s.Add(s, x)
+	}
+	if s.Cmp(constants.BigZero) == 0 {
+		return s
+	}
+
+	prevD := new(big.Int)
+	d := new(big.Int).Set(s)
+	a := new(big.Int).Mul(amp, nCoins)
+
+	// constants to reduce caculation in loops
+	as := new(big.Int).Mul(a, s)
+	nextA := new(big.Int).Sub(a, constants.BigOne)
+	nextN := new(big.Int).Add(nCoins, constants.BigOne)
+	for i := 0; i < 255; i++ {
+		dp := new(big.Int).Set(d)
+		for _, x := range xp {
+			if x.Cmp(constants.BigZero) == 0 {
+				break
+			}
+			dp = dp.Mul(dp, d)
+			dp = dp.Div(dp, new(big.Int).Mul(x, nCoins))
+		}
+		prevD.Set(d)
+
+		f := new(big.Int).Mul(as, new(big.Int).Mul(dp, nCoins))
+		f = f.Div(f, new(big.Int).Add(new(big.Int).Mul(nextA, d), new(big.Int).Mul(dp, nextN)))
+		d = d.Mul(d, f)
+
+		if d.Cmp(prevD) > 0 {
+			if new(big.Int).Sub(d, prevD).Cmp(constants.BigOne) <= 0 {
+				break
+			}
+		} else if new(big.Int).Sub(prevD, d).Cmp(constants.BigOne) <= 0 {
+			break
+		}
+	}
+
+	return d
+}
+
+func (st *curveV1State) getY(i int, j int, xp []*big.Int, amp *big.Int, x *big.Int) *big.Int {
+	d := st.getD(xp, amp)
+	nCoins := st.Constants.NCoins
+	a := new(big.Int).Mul(amp, nCoins)
+
+	s := new(big.Int)
+	c := new(big.Int).Set(d)
+	for k := 0; k < int(nCoins.Uint64()); k++ {
+		v := new(big.Int)
+		if k == i {
+			v.Set(x)
+		} else if k != j {
+			v.Set(xp[i])
+		} else {
+			continue
+		}
+
+		s = s.Add(s, v)
+		c = c.Mul(c, d)
+		c = c.Div(c, v.Mul(v, nCoins))
+	}
+	c = c.Mul(c, d)
+	c = c.Div(c, new(big.Int).Mul(a, nCoins))
+
+	b := new(big.Int).Add(s, new(big.Int).Div(d, a))
+	prevY := new(big.Int)
+	y := new(big.Int).Set(d)
+	for k := 0; k < 255; k++ {
+		prevY.Set(y)
+
+		// y * 2 + b - d
+		f := new(big.Int).Mul(y, constants.BigTwo)
+		f = f.Add(f, b)
+		f = f.Sub(f, d)
+		// y * y + c
+		y = y.Add(y.Mul(y, y), c)
+		y = y.Div(y, f)
+
+		if y.Cmp(prevY) > 0 {
+			if new(big.Int).Sub(y, prevY).Cmp(constants.BigOne) <= 0 {
+				break
+			}
+		} else if new(big.Int).Sub(prevY, y).Cmp(constants.BigOne) <= 0 {
+			break
+		}
+	}
+
+	return y
+}

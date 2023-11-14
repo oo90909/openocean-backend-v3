@@ -19,6 +19,8 @@ var (
 var (
 	BigNegOne = big.NewInt(-1)
 	BigZero   = big.NewInt(0)
+	BigOne    = big.NewInt(1)
+	BigTwo    = big.NewInt(2)
 	BigPows   = make(map[uint8]*big.Int)
 )
 
