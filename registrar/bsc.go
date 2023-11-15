@@ -1,19 +1,31 @@
 package registrar
 
 import (
+	"math/big"
+
 	"backend.v3/abis"
 	uni "backend.v3/abis/generated/uniswap"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
+var bscTokens = map[string]token.Token{
+	"busd": token.NewPartialToken(chain.Bsc, common.HexToAddress("0xe9e7cea3dedca5984780bafc599bd69add087d56"), 18),
+	"usdt": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x55d398326f99059fF775485246999027B3197955"), 18),
+	"dai":  token.NewPartialToken(chain.Bsc, common.HexToAddress("0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3"), 18),
+	"usdc": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"), 18),
+}
+
 func registerBscFactories(ctx protocol.Context) {
 	// WBNB
-	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WBNB, nil))
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wbnb, nil))
 
 	// Pancake
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -131,10 +143,25 @@ func registerBscFactories(ctx protocol.Context) {
 		ctx,
 		name.Biswap,
 		common.HexToAddress("0x858E3312ed3A876947EA49d572A7C42DE08af7EE"),
-		&uniswap.Fee{Numerator: 1, Denominator: 1000, NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-			c := multicall.NewContract(pool, abis.Get(uni.FeePoolABI))
-			return c.Call("swapFee")
-		}},
+		&uniswap.Fee{
+			Numerator:   1,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, abis.Get(uni.FeePoolABI))
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
 		abis.Get(uni.UniswapV2FactoryABI),
 	))
+
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.Acryptos,
+			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
+		).Add(
+			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"), bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"],
+		),
+	)
 }

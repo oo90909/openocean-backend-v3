@@ -67,21 +67,15 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) *big.Int {
 	xp := s.xp(s.Balances)
 
 	x := new(big.Int).Set(dx)
-	x = x.Mul(x, rates[i])
-	x = x.Div(x, s.Constants.Precision)
-	x = x.Add(xp[i], x)
+	x = x.Mul(x, rates[i]).Div(x, s.Constants.Precision).Add(xp[i], x)
 
 	y := s.getY(i, j, xp, s.A, x)
 	dy := new(big.Int).Set(xp[j])
-	dy = dy.Sub(dy, y)
-	dy = dy.Sub(dy, constants.BigOne)
-	dy = dy.Mul(dy, s.Constants.Precision)
-	dy = dy.Div(dy, rates[j])
+	dy = dy.Sub(dy, y).Sub(dy, constants.BigOne).Mul(dy, s.Constants.Precision).Div(dy, rates[j])
 
 	// TODO dynamic fee
 	fee := new(big.Int).Set(s.Fee)
-	fee = fee.Mul(fee, dy)
-	fee = fee.Div(fee, s.Constants.FeeDenominator)
+	fee = fee.Mul(fee, dy).Div(fee, s.Constants.FeeDenominator)
 
 	return dy.Sub(dy, fee)
 }
@@ -128,14 +122,12 @@ func (st *curveV1State) getD(xp []*big.Int, amp *big.Int) *big.Int {
 			if x.Cmp(constants.BigZero) == 0 {
 				break
 			}
-			dp = dp.Mul(dp, d)
-			dp = dp.Div(dp, new(big.Int).Mul(x, nCoins))
+			dp = dp.Mul(dp, d).Div(dp, new(big.Int).Mul(x, nCoins))
 		}
 		prevD.Set(d)
 
-		f := new(big.Int).Mul(as, new(big.Int).Mul(dp, nCoins))
-		f = f.Div(f, new(big.Int).Add(new(big.Int).Mul(nextA, d), new(big.Int).Mul(dp, nextN)))
-		d = d.Mul(d, f)
+		f := new(big.Int).Mul(new(big.Int).Add(as, new(big.Int).Mul(dp, nCoins)), d)
+		d = f.Div(f, new(big.Int).Add(new(big.Int).Mul(nextA, d), new(big.Int).Mul(dp, nextN)))
 
 		if d.Cmp(prevD) > 0 {
 			if new(big.Int).Sub(d, prevD).Cmp(constants.BigOne) <= 0 {
@@ -161,17 +153,15 @@ func (st *curveV1State) getY(i int, j int, xp []*big.Int, amp *big.Int, x *big.I
 		if k == i {
 			v.Set(x)
 		} else if k != j {
-			v.Set(xp[i])
+			v.Set(xp[k])
 		} else {
 			continue
 		}
 
 		s = s.Add(s, v)
-		c = c.Mul(c, d)
-		c = c.Div(c, v.Mul(v, nCoins))
+		c = c.Mul(c, d).Div(c, v.Mul(v, nCoins))
 	}
-	c = c.Mul(c, d)
-	c = c.Div(c, new(big.Int).Mul(a, nCoins))
+	c = c.Mul(c, d).Div(c, new(big.Int).Mul(a, nCoins))
 
 	b := new(big.Int).Add(s, new(big.Int).Div(d, a))
 	prevY := new(big.Int)
@@ -181,11 +171,9 @@ func (st *curveV1State) getY(i int, j int, xp []*big.Int, amp *big.Int, x *big.I
 
 		// y * 2 + b - d
 		f := new(big.Int).Mul(y, constants.BigTwo)
-		f = f.Add(f, b)
-		f = f.Sub(f, d)
+		f = f.Add(f, b).Sub(f, d)
 		// y * y + c
-		y = y.Add(y.Mul(y, y), c)
-		y = y.Div(y, f)
+		y = y.Add(y.Mul(y, y), c).Div(y, f)
 
 		if y.Cmp(prevY) > 0 {
 			if new(big.Int).Sub(y, prevY).Cmp(constants.BigOne) <= 0 {

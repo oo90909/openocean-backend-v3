@@ -14,15 +14,17 @@ import (
 type ChainId uint
 
 const (
-	Eth     ChainId = 1
-	Bsc     ChainId = 56
-	Polygon ChainId = 137
+	Eth      ChainId = 1
+	Bsc      ChainId = 56
+	Polygon  ChainId = 137
+	Arbitrum ChainId = 42161
 )
 
 var all = []ChainId{
 	Eth,
 	Bsc,
 	Polygon,
+	Arbitrum,
 }
 var All set.Set[ChainId]
 
@@ -32,14 +34,16 @@ func UnsupportedChainError(chainId ChainId) error {
 
 var (
 	configPrefixes = map[ChainId]string{
-		Eth:     "eth",
-		Bsc:     "bsc",
-		Polygon: "polygon",
+		Eth:      "eth",
+		Bsc:      "bsc",
+		Polygon:  "polygon",
+		Arbitrum: "arbitrum",
 	}
 	multicallContracts = map[ChainId]string{
-		Eth:     "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
-		Bsc:     "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
-		Polygon: "0x275617327c958bD06b5D6b871E7f491D76113dd8",
+		Eth:      "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
+		Bsc:      "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
+		Polygon:  "0x275617327c958bD06b5D6b871E7f491D76113dd8",
+		Arbitrum: "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
 	}
 )
 
@@ -72,15 +76,26 @@ func (c ChainId) NativeAddress() common.Address {
 	}
 }
 
+func (c ChainId) WsUrl() string {
+	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
+		return chain.WsUrl
+	}
+	panic(UnsupportedChainError(c))
+}
+
 func (c ChainId) RpcUrl() string {
-	if chain, ok := config.GetGlobalConfig().Chains[c.ConfigPrefix()]; ok {
+	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
 		return chain.RpcUrl
 	}
 	panic(UnsupportedChainError(c))
 }
 
+var wsClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
+	return ethclient.Dial(chainId.WsUrl())
+})
+
 func (c ChainId) WsClient() *ethclient.Client {
-	return c.RpcClient() // TODO seperate websocket client and rpc client
+	return wsClientInstances.InstanceOf(c)
 }
 
 var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {

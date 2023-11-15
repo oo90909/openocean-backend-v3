@@ -30,19 +30,21 @@ type Context interface {
 }
 
 var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
-	client := chainId.RpcClient()
+	ws := chainId.WsClient()
+	c := chainId.RpcClient()
 	m := multicall.MulticallOfChain(chainId)
-	oracle := token.NewCachedOracle(token.NewOffchainOracle(chainId, m))
+	oracle := token.NewCachedOracle(token.NewOffchainOracle(chainId, m)) // TODO do not hold oracle?
 	ctx := &protocolContext{
-		bm:                state.NewDispatchBlockManager(client),
-		c:                 client,
+		bm:                state.NewDispatchBlockManager(ws, c),
+		c:                 c,
 		m:                 m,
 		oracle:            oracle,
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
 	}
-	return ctx, ctx.bm.Subscribe()
+	// return ctx, ctx.bm.Subscribe()
+	return ctx, nil
 })
 
 func ContextOfChain(chainId chain.ChainId) Context {
@@ -171,7 +173,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	callables := make([]CallableFactory, 0)
 	defer func() {
 		for _, cf := range callables {
-			ctx.callableMutex.Unlock(cf.Id())
+			ctx.callableMutex.Unlock(fmt.Sprint(cf.Id(), from.Address(), to.Address()))
 		}
 	}()
 
@@ -187,7 +189,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 				}
 			}
 
-			if cf, ok := f.(CallableFactory); ok && ctx.callableMutex.TryLock(cf.Id()) {
+			if cf, ok := f.(CallableFactory); ok && ctx.callableMutex.TryLock(fmt.Sprint(cf.Id(), from.Address(), to.Address())) {
 				callables = append(callables, cf)
 			}
 		}

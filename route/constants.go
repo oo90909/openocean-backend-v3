@@ -10,6 +10,17 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Eth: {
 		token.EtherOnChain(chain.Eth),           // ETH
 		token.EtherOnChain(chain.Eth).Wrapped(), // WETH
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x7d1afa7b718fb893db30a3abc0cfc608aacfebb0"), 18, "MATIC", "Matic Token"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8, "WBTC", "Wrapped BTC"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x5e74c9036fb86bd7ecdcb084a0673efc32ea31cb"), 18, "sETH", "Synth sETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x57ab1ec28d129707052df4df418d58a2d46d5f51"), 18, "sUSD", "Synth sUSD"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xD01ef7C0A5d8c432fc2d1a85c66cF2327362E5C6"), 18, "aETHb", "Ankr Reward Earning ETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18, "stETH", "Liquid staked Ether 2.0"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18, "crvUSD", "Curve.Fi USD Stablecoin"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
@@ -22,5 +33,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x2170ed0880ac9a755fd29b2688956bd959f933f8"), 18, "ETH", "Ethereum Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82"), 18, "CAKE", "PancakeSwap Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xCC42724C6683B7E57334c4E856f4c9965ED682bD"), 18, "MATIC", "Matic Token"),
+	},
+	chain.Arbitrum: {
+		token.EtherOnChain(chain.Arbitrum),
+		token.EtherOnChain(chain.Arbitrum).Wrapped(),
 	},
 }

@@ -29,7 +29,7 @@ func (c Connectors) AddLast(tokens ...token.Token) (Connectors, bool) {
 func (c Connectors) AddFirst(tokens ...token.Token) (Connectors, bool) {
 	r := make(Connectors, 0)
 	for _, token := range tokens {
-		if !c.Contains(token) {
+		if token != nil && !token.Blank() && !c.Contains(token) {
 			r = append(r, token)
 		}
 	}

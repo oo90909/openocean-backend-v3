@@ -25,7 +25,7 @@ var (
 )
 
 func init() {
-	for i := uint8(1); i <= 36; i++ {
+	for i := uint8(0); i <= 36; i++ {
 		BigPows[i] = new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(i)), nil)
 	}
 }

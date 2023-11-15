@@ -4,14 +4,15 @@ type ProtocolName string
 
 // ETH
 const (
-	WETH      ProtocolName = "WETH"
+	Weth      ProtocolName = "WETH"
 	UniswapV2 ProtocolName = "UniswapV2"
 	SushiSwap ProtocolName = "SushiSwap"
+	ShibaSwap ProtocolName = "ShibaSwap"
 )
 
 // BSC
 const (
-	WBNB        ProtocolName = "WBNB"
+	Wbnb        ProtocolName = "WBNB"
 	Pancake     ProtocolName = "Pancake"
 	PancakeV2   ProtocolName = "PancakeV2"
 	Bakery      ProtocolName = "Bakery"
@@ -25,4 +26,11 @@ const (
 	Waultswap   ProtocolName = "Waultswap"
 	Babyswap    ProtocolName = "Babyswap"
 	Biswap      ProtocolName = "Biswap"
+	Acryptos    ProtocolName = "Acryptos"
+)
+
+// Arbitrum
+const (
+	WethArb      ProtocolName = "WETH"
+	SushiSwapArb ProtocolName = "SushiSwap"
 )

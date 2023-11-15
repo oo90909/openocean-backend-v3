@@ -31,7 +31,7 @@ var (
 
 // FeePoolMetaData contains all meta data concerning the FeePool contract.
 var FeePoolMetaData = &bind.MetaData{
-	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeePoolABI is the input ABI used to generate the binding from.
@@ -209,4 +209,35 @@ func (_FeePool *FeePoolSession) SwapFee() (uint32, error) {
 // Solidity: function swapFee() view returns(uint32)
 func (_FeePool *FeePoolCallerSession) SwapFee() (uint32, error) {
 	return _FeePool.Contract.SwapFee(&_FeePool.CallOpts)
+}
+
+// TotalFee is a free data retrieval call binding the contract method 0x1df4ccfc.
+//
+// Solidity: function totalFee() view returns(uint256)
+func (_FeePool *FeePoolCaller) TotalFee(opts *bind.CallOpts) (*big.Int, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "totalFee")
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// TotalFee is a free data retrieval call binding the contract method 0x1df4ccfc.
+//
+// Solidity: function totalFee() view returns(uint256)
+func (_FeePool *FeePoolSession) TotalFee() (*big.Int, error) {
+	return _FeePool.Contract.TotalFee(&_FeePool.CallOpts)
+}
+
+// TotalFee is a free data retrieval call binding the contract method 0x1df4ccfc.
+//
+// Solidity: function totalFee() view returns(uint256)
+func (_FeePool *FeePoolCallerSession) TotalFee() (*big.Int, error) {
+	return _FeePool.Contract.TotalFee(&_FeePool.CallOpts)
 }

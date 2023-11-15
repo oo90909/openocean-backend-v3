@@ -15,7 +15,9 @@ type register struct {
 }
 
 var registers = map[chain.ChainId]*register{
-	chain.Bsc: {f: registerBscFactories},
+	chain.Eth:      {f: registerEthFactories},
+	chain.Bsc:      {f: registerBscFactories},
+	chain.Arbitrum: {f: registerArbitrumFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

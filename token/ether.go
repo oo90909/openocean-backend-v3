@@ -35,8 +35,8 @@ func (e *ether) Address() common.Address {
 	return e.chainId.NativeAddress()
 }
 
-func (e *ether) SortsBefore(Token) bool {
-	panic("native token can't sort")
+func (e *ether) SortsBefore(other Token) bool {
+	return e.Address().Cmp(other.Address()) < 0
 }
 
 func (e *ether) Equals(other Token) bool {

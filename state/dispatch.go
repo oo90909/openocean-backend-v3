@@ -16,6 +16,7 @@ import (
 )
 
 type DispatchBlockManager struct {
+	ws          *ethclient.Client
 	c           *ethclient.Client
 	dispatchers []*logSubscriberDispatcher
 	header      atomic.Pointer[types.Header]
@@ -27,13 +28,14 @@ type DispatchBlockManager struct {
 	errChan    chan error
 }
 
-func NewDispatchBlockManager(client *ethclient.Client) *DispatchBlockManager {
-	return NewDispatchBlockManagerWithSegments(client, 1) // TODO default segments
+func NewDispatchBlockManager(ws *ethclient.Client, c *ethclient.Client) *DispatchBlockManager {
+	return NewDispatchBlockManagerWithSegments(ws, c, 1) // TODO default segments
 }
 
-func NewDispatchBlockManagerWithSegments(client *ethclient.Client, segments uint64) *DispatchBlockManager {
+func NewDispatchBlockManagerWithSegments(ws *ethclient.Client, c *ethclient.Client, segments uint64) *DispatchBlockManager {
 	m := &DispatchBlockManager{
-		c:           client,
+		ws:          ws,
+		c:           c,
 		dispatchers: make([]*logSubscriberDispatcher, segments),
 		segments:    new(big.Int).SetUint64(segments),
 		headerChan:  make(chan *types.Header),
@@ -41,7 +43,7 @@ func NewDispatchBlockManagerWithSegments(client *ethclient.Client, segments uint
 		errChan:     make(chan error),
 	}
 	for i := range m.dispatchers {
-		m.dispatchers[i] = initDispatcher(m.c)
+		m.dispatchers[i] = initDispatcher()
 	}
 	go m.dispatch()
 	return m
@@ -73,13 +75,13 @@ func (m *DispatchBlockManager) GetSubscriber(address common.Address) LogSubscrib
 }
 
 func (m *DispatchBlockManager) Subscribe() error {
-	headerSub, err := m.c.SubscribeNewHead(context.Background(), m.headerChan)
+	headerSub, err := m.ws.SubscribeNewHead(context.Background(), m.headerChan)
 	if err != nil {
 		return err
 	}
 	headerErr := headerSub.Err()
 
-	logSub, err := m.c.SubscribeFilterLogs(context.Background(), ethereum.FilterQuery{}, m.logChan)
+	logSub, err := m.ws.SubscribeFilterLogs(context.Background(), ethereum.FilterQuery{}, m.logChan)
 	if err != nil {
 		headerSub.Unsubscribe()
 		return err
@@ -216,7 +218,6 @@ var (
 )
 
 type logSubscriberDispatcher struct {
-	c    *ethclient.Client
 	subs map[string]*subscription
 
 	// for dispatch
@@ -226,9 +227,8 @@ type logSubscriberDispatcher struct {
 	logChan    chan *types.Log // this channel will have multiple writers but only one reader
 }
 
-func initDispatcher(client *ethclient.Client) *logSubscriberDispatcher {
+func initDispatcher() *logSubscriberDispatcher {
 	d := &logSubscriberDispatcher{
-		c:          client,
 		subs:       make(map[string]*subscription),
 		headerChan: make(chan *types.Header, 1),
 		subOpChan:  make(chan *subscribeOp),
@@ -390,7 +390,7 @@ func (s *subscription) deliver(log *types.Log) bool {
 func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to uint64) {
 	logs := make([]*types.Log, 0)
 	blockHeaders := make(map[uint64]*types.Header)
-	for bn := from; bn <= to; bn++ {
+	for bn := from; bn >= s.blockNumber && bn <= to; bn++ {
 		if v, ok := s.logs[bn]; ok {
 			logs = append(logs, v...)
 			blockHeaders[bn], _ = headers.Get(bn)

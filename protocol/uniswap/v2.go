@@ -34,6 +34,7 @@ type Fee struct {
 	Numerator     uint64
 	Denominator   uint64
 	NumeratorCall func(pool common.Address) *multicall.ContractCall
+	Normalizer    func(fee any) *big.Int
 }
 
 type UniswapV2LikeProtocolFactory struct {
@@ -174,15 +175,16 @@ type uniswapV2LikeProtocol struct {
 
 /// implements state.MulticallStateAware
 
-func (p *uniswapV2LikeProtocol) NormalizeState(raw any) any {
+func (p *uniswapV2LikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	rawArray := raw.([]any)
 	reserves := rawArray[0].([]any)
 	state := &uniswapV2State{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
 	if len(rawArray) > 1 {
-		if u32, ok := rawArray[1].(uint32); ok {
-			state.Fee = big.NewInt(int64(u32))
+		fee := rawArray[1]
+		if p.fee.Normalizer != nil {
+			state.Fee = p.fee.Normalizer(fee)
 		} else {
-			state.Fee = rawArray[1].(*big.Int)
+			state.Fee = fee.(*big.Int)
 		}
 	}
 	return state
@@ -216,7 +218,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		fn = new(big.Int).SetUint64(p.fee.Numerator)
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	gas := constants.BigZero // TODO
+	gas := big.NewInt(140_000) // TODO
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)

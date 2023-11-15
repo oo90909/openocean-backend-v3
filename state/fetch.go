@@ -14,7 +14,7 @@ type StateAware interface {
 
 	InitializeState(state any, blockNumber uint64)
 
-	NormalizeState(raw any) any
+	NormalizeState(raw any, blockNumber uint64) any
 
 	SetState(state any, blockNumber uint64)
 }
@@ -93,7 +93,7 @@ func (f *MulticallStateFetcher) fetch(awares []MulticallStateAware, callCounts [
 					if count > 0 {
 						aware := awares[i]
 						raw := results[split : split+count]
-						state := aware.NormalizeState(raw)
+						state := aware.NormalizeState(raw, blockNumber)
 						aware.SetState(state, blockNumber)
 						split = split + count
 					}

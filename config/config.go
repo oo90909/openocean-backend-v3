@@ -19,6 +19,7 @@ type ChainConfigV2 struct {
 }
 
 type ChainConfig struct {
+	WsUrl                  string        `yaml:"websocketUrl"`
 	RpcUrl                 string        `yaml:"jsonRpcUrl"`
 	OffchainOracleContract string        `yaml:"offchainOracleContract"`
 	V2                     ChainConfigV2 `yaml:"v2"`
@@ -60,6 +61,11 @@ func StorageServer() *url.URL {
 	} else {
 		return u
 	}
+}
+
+func Chain(name string) (conf ChainConfig, ok bool) {
+	conf, ok = GetGlobalConfig().Chains[name]
+	return
 }
 
 func init() {
