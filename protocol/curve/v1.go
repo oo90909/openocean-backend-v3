@@ -59,14 +59,14 @@ func (f *StaticCurveV1ProtocolFactory) addProtocol(p protocol.Protocol, tokens [
 				token1 := tokens[j]
 				if token1.SortsBefore(token0) {
 					token0, token1 = token1, token0
-					pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-					ps, ok := f.protocols[pair]
-					if !ok {
-						ps = make([]protocol.Protocol, 0)
-					}
-					ps = append(ps, p)
-					f.protocols[pair] = ps
 				}
+				pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+				ps, ok := f.protocols[pair]
+				if !ok {
+					ps = make([]protocol.Protocol, 0)
+				}
+				ps = append(ps, p)
+				f.protocols[pair] = ps
 			}
 		}
 	}
