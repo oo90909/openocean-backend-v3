@@ -60,9 +60,8 @@ type protocolContext struct {
 	factories         map[string]Factory
 	wrappingFactories []WrappingFactory
 
-	protocols     sync.Map
-	protocolMutex multicall.MulticallMutex
-	callableMutex multicall.MulticallMutex
+	protocols sync.Map
+	mutex     multicall.MulticallMutex
 }
 
 func (ctx *protocolContext) LatestBlockNumber() uint64 {
@@ -173,7 +172,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	callables := make([]CallableFactory, 0)
 	defer func() {
 		for _, cf := range callables {
-			ctx.callableMutex.Unlock(fmt.Sprint(cf.Id(), from.Address(), to.Address()))
+			ctx.mutex.Unlock(fmt.Sprint(cf.Id(), from.Address(), to.Address()))
 		}
 	}()
 
@@ -189,7 +188,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 				}
 			}
 
-			if cf, ok := f.(CallableFactory); ok && ctx.callableMutex.TryLock(fmt.Sprint(cf.Id(), from.Address(), to.Address())) {
+			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(cf.Id(), from.Address(), to.Address())) {
 				callables = append(callables, cf)
 			}
 		}
@@ -219,15 +218,17 @@ func (ctx *protocolContext) Oracle() token.Oracle {
 }
 
 func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
+	ctx.preflight(protocols)
+
 	awares := make([]state.MulticallStateAware, 0, len(protocols))
 	defer func() {
 		for _, aware := range awares {
-			ctx.protocolMutex.Unlock(aware.(Protocol).Id())
+			ctx.mutex.Unlock(aware.(Protocol).Id())
 		}
 	}()
 
 	for _, p := range protocols {
-		if aware, ok := p.(state.MulticallStateAware); ok && ctx.protocolMutex.TryLock(p.Id()) {
+		if aware, ok := p.(state.MulticallStateAware); ok && ctx.mutex.TryLock(p.Id()) {
 			awares = append(awares, aware)
 		}
 	}
@@ -235,5 +236,25 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 	if len(awares) > 0 {
 		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
 		fetcher.Fetch() // TODO fetch slice?
+	}
+}
+
+func (ctx *protocolContext) preflight(protocols []Protocol) {
+	preflights := make([]state.MulticallStatePreflight, 0)
+	defer func() {
+		for _, preflight := range preflights {
+			ctx.mutex.Unlock(fmt.Sprint("preflight", preflight.(Protocol).Id()))
+		}
+	}()
+
+	for _, p := range protocols {
+		if preflight, ok := p.(state.MulticallStatePreflight); ok && preflight.Preflight() && ctx.mutex.TryLock(fmt.Sprint("preflight", p.Id())) {
+			preflights = append(preflights, preflight)
+		}
+	}
+
+	if len(preflights) > 0 {
+		fetcher := state.NewMulticallPreflightFetcher(ctx.m, preflights...)
+		fetcher.Fetch()
 	}
 }

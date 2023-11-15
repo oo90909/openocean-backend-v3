@@ -1,0 +1,54 @@
+package state
+
+import (
+	"backend.v3/pkg/multicall"
+)
+
+type StateAware interface {
+	Stale() bool
+
+	InitializeState(state any, blockNumber uint64)
+
+	NormalizeState(raw any, blockNumber uint64) any
+
+	SetState(state any, blockNumber uint64)
+}
+
+type MulticallStateAware interface {
+	StateAware
+
+	Calls() []*multicall.ContractCall
+}
+
+type MulticallStateFetcher struct {
+	m      *multicall.Multicall
+	awares []MulticallStateAware
+}
+
+func NewMulticallStateFetcher(m *multicall.Multicall, awares ...MulticallStateAware) *MulticallStateFetcher {
+	return &MulticallStateFetcher{m, awares}
+}
+
+func (f *MulticallStateFetcher) Fetch() error {
+	return f.FetchSlice(0)
+}
+
+func (f *MulticallStateFetcher) FetchSlice(slice int) error {
+	callCounts := make([]int, 0, len(f.awares))
+	calls := make([]*multicall.ContractCall, 0)
+	for _, aware := range f.awares {
+		awareCalls := aware.Calls()
+		if len(awareCalls) == 0 {
+			// return errors.New("cannot implement MulticallStateAware.Calls returning zero length slice")
+			callCounts = append(callCounts, 0)
+		} else {
+			callCounts = append(callCounts, len(awareCalls))
+			calls = append(calls, awareCalls...)
+		}
+	}
+	fetch(f.m, f.awares, callCounts, calls, slice, func(aware MulticallStateAware, raw any, blockNumber uint64) {
+		state := aware.NormalizeState(raw, blockNumber)
+		aware.SetState(state, blockNumber)
+	})
+	return nil
+}
