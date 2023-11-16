@@ -7,8 +7,7 @@ import (
 	"backend.v3/token"
 )
 
-type CurveV1Constants struct {
-	Tokens           []token.Token
+type curveV1Constants struct {
 	NCoins           *big.Int
 	FeeDenominator   *big.Int
 	Precision        *big.Int
@@ -19,9 +18,8 @@ type CurveV1Constants struct {
 	Rates            []*big.Int
 }
 
-func newConstants(tokens []token.Token) *CurveV1Constants {
-	c := new(CurveV1Constants)
-	c.Tokens = tokens
+func newConstants(tokens []token.Token) *curveV1Constants {
+	c := new(curveV1Constants)
 	c.NCoins = big.NewInt(int64(len(tokens)))
 	c.FeeDenominator = constants.BigPows[10]
 	c.Precision = constants.BigPows[18]
@@ -40,12 +38,15 @@ func newConstants(tokens []token.Token) *CurveV1Constants {
 }
 
 type curveV1State struct {
-	A           *big.Int
-	Fee         *big.Int
-	AdminFee    *big.Int
-	TotalSupply *big.Int
-	Balances    []*big.Int
-	Constants   *CurveV1Constants
+	A        *big.Int   `json:"amp"`
+	Fee      *big.Int   `json:"fee"`
+	AdminFee *big.Int   `json:"adminFee"`
+	Balances []*big.Int `json:"balances"`
+
+	TotalSupply     *big.Int `json:"supply,omitempty"`
+	TotalSupplyFunc func() *big.Int
+
+	Constants *curveV1Constants
 }
 
 func (s *curveV1State) clone() *curveV1State {
@@ -53,11 +54,12 @@ func (s *curveV1State) clone() *curveV1State {
 	c.A = s.A
 	c.Fee = s.Fee
 	c.AdminFee = s.AdminFee
-	c.TotalSupply = s.TotalSupply
 	c.Balances = make([]*big.Int, len(s.Balances))
 	for i, b := range s.Balances {
 		c.Balances[i] = new(big.Int).Set(b)
 	}
+	c.TotalSupply = s.TotalSupply
+	c.TotalSupplyFunc = s.TotalSupplyFunc
 	c.Constants = s.Constants
 	return c
 }
@@ -71,6 +73,7 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) *big.Int {
 
 	y := s.getY(i, j, xp, s.A, x)
 	dy := new(big.Int).Set(xp[j])
+	// (xp[j] - y - 1) * PRECISION / rates[j]
 	dy = dy.Sub(dy, y).Sub(dy, constants.BigOne).Mul(dy, s.Constants.Precision).Div(dy, rates[j])
 
 	// TODO dynamic fee
@@ -148,7 +151,7 @@ func (st *curveV1State) getY(i int, j int, xp []*big.Int, amp *big.Int, x *big.I
 
 	s := new(big.Int)
 	c := new(big.Int).Set(d)
-	for k := 0; k < int(nCoins.Uint64()); k++ {
+	for k := 0; k < int(nCoins.Int64()); k++ {
 		v := new(big.Int)
 		if k == i {
 			v.Set(x)
@@ -159,6 +162,7 @@ func (st *curveV1State) getY(i int, j int, xp []*big.Int, amp *big.Int, x *big.I
 		}
 
 		s = s.Add(s, v)
+		// c * d / (v * nCoins)
 		c = c.Mul(c, d).Div(c, v.Mul(v, nCoins))
 	}
 	c = c.Mul(c, d).Div(c, new(big.Int).Mul(a, nCoins))

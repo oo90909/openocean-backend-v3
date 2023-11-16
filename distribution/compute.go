@@ -64,7 +64,7 @@ func (o *LazyComputationOutputs[B]) Output(i uint8) (*big.Int, *big.Int, error) 
 		if out != nil {
 			return out.output, out.gas, out.err
 		}
-		value, gas, err := o.compute(i, o.inputs[i])
+		value, gas, err := o.compute(i, new(big.Int).Set(o.inputs[i])) // prevent override
 		o.outputs[i] = &output{output: value, gas: gas, err: err}
 		return value, gas, err
 	}

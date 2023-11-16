@@ -3,13 +3,12 @@ package registrar
 import (
 	"math/big"
 
-	"backend.v3/abis"
-	uni "backend.v3/abis/generated/uniswap"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -21,6 +20,7 @@ var bscTokens = map[string]token.Token{
 	"usdt": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x55d398326f99059fF775485246999027B3197955"), 18),
 	"dai":  token.NewPartialToken(chain.Bsc, common.HexToAddress("0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3"), 18),
 	"usdc": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"), 18),
+	"nUsd": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x23b891e5C62E0955ae2bD185990103928Ab817b3"), 18),
 }
 
 func registerBscFactories(ctx protocol.Context) {
@@ -33,7 +33,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Pancake,
 		common.HexToAddress("0xBCfCcbde45cE874adCB698cC183deBcF17952812"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// PancakeV2
@@ -42,7 +42,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.PancakeV2,
 		common.HexToAddress("0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73"),
 		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Bakery
@@ -51,7 +51,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Bakery,
 		common.HexToAddress("0x01bF7C66c6BD861915CdaaE475042d3c4BaE16A7"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// HyperJump
@@ -60,7 +60,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.HyperJump,
 		common.HexToAddress("0xaC653cE27E04C6ac565FD87F18128aD33ca03Ba2"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Impossible
@@ -69,7 +69,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Impossible,
 		common.HexToAddress("0x918d7e714243F7d9d463C37e106235dCde294ffC"),
 		&uniswap.Fee{Numerator: 6, Denominator: 10000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Julswap
@@ -78,7 +78,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Julswap,
 		common.HexToAddress("0x553990F2CBA90272390f62C5BDb1681fFc899675"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Apeswap
@@ -87,7 +87,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Apeswap,
 		common.HexToAddress("0x0841BD0B734E4F5853f0dD8d7Ea041c241fb0Da6"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// MDex
@@ -96,10 +96,10 @@ func registerBscFactories(ctx protocol.Context) {
 		name.MDexBsc,
 		common.HexToAddress("0x3CD1C46068dAEa5Ebb0d3f55F6915B10648062B8"),
 		&uniswap.Fee{Numerator: 30, Denominator: 10000, NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-			c := multicall.NewContract(common.HexToAddress("0x3CD1C46068dAEa5Ebb0d3f55F6915B10648062B8"), abis.Get(uni.FeeFactoryABI))
+			c := multicall.NewContract(common.HexToAddress("0x3CD1C46068dAEa5Ebb0d3f55F6915B10648062B8"), uniswap.FeeFactoryAbi)
 			return c.Call("getPairFees", pool)
 		}},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Cafeswap
@@ -108,7 +108,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Cafeswap,
 		common.HexToAddress("0x3e708FdbE3ADA63fc94F8F61811196f1302137AD"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// PantherSwap
@@ -117,7 +117,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.PantherSwap,
 		common.HexToAddress("0x670f55c6284c629c23baE99F585e3f17E8b9FC31"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Waultswap
@@ -126,7 +126,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Waultswap,
 		common.HexToAddress("0xB42E3FE71b7E0673335b3331B3e1053BD9822570"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Babyswap
@@ -135,7 +135,7 @@ func registerBscFactories(ctx protocol.Context) {
 		name.Babyswap,
 		common.HexToAddress("0x86407bEa2078ea5f5EB5A52B2caA963bC1F889Da"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	// Biswap
@@ -147,12 +147,21 @@ func registerBscFactories(ctx protocol.Context) {
 			Numerator:   1,
 			Denominator: 1000,
 			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-				c := multicall.NewContract(pool, abis.Get(uni.FeePoolABI))
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
 				return c.Call("swapFee")
 			},
 			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
 		},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// OpenOcean
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Innoswap,
+		common.HexToAddress("0xd76d8C2A7CA0a1609Aea0b9b5017B3F7782891bf"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	ctx.MustRegisterFactory(
@@ -162,6 +171,28 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
 		).Add(
 			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"), bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"],
+		),
+	)
+
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.Nerve,
+			common.HexToAddress("0x2EBe8CDbCB5fB8564bC45999DAb8DA264E31f24E"),
+			nerve.NerveAbi,
+		).Add(
+			common.HexToAddress("0x1B3771a66ee31180906972580adE9b81AFc5fCDc"), bscTokens["busd"], bscTokens["usdt"], bscTokens["usdc"],
+		),
+	)
+
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.Synapse,
+			common.HexToAddress("0x0AF91FA049A7e1894F480bFE5bBa20142C6c29a9"),
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nUsd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
 		),
 	)
 }

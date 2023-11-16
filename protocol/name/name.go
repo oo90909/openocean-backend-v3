@@ -27,6 +27,9 @@ const (
 	Babyswap    ProtocolName = "Babyswap"
 	Biswap      ProtocolName = "Biswap"
 	Acryptos    ProtocolName = "Acryptos"
+	Innoswap    ProtocolName = "OpenOcean"
+	Nerve       ProtocolName = "Nerve"
+	Synapse     ProtocolName = "Synapse"
 )
 
 // Arbitrum

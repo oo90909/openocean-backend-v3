@@ -24,6 +24,12 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
+var (
+	UniswapV2FactoryAbi = abis.Get(uniswap.UniswapV2FactoryABI)
+	FeeFactoryAbi       = abis.Get(uniswap.FeeFactoryABI)
+	FeePoolAbi          = abis.Get(uniswap.FeePoolABI)
+)
+
 type uniswapV2State struct {
 	Reserve0 *big.Int `json:"rsv0"`
 	Reserve1 *big.Int `json:"rsv1"`

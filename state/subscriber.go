@@ -104,12 +104,12 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockH
 }
 
 // *** may block ***
-func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) {
+func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
 	sls.SetState(option.State, blockNumber)
 	if option.State == nil && !option.Nillable {
 		sls.invalid.Store(true)
 	}
-	sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
+	return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
 }
 
 // *** may block ***

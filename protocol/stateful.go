@@ -18,7 +18,7 @@ func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint6
 		cast = s.(*S)
 	}
 	if !aware.initialized {
-		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast}) // TODO
+		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast}) // TODO handle error
 		aware.initialized = true
 	}
 }
