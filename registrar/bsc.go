@@ -164,16 +164,20 @@ func registerBscFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// Acryptos
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
 			ctx,
 			name.Acryptos,
 			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
 		).Add(
-			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"), bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"],
+			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
+			[]token.Token{bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"]},
+			common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"),
 		),
 	)
 
+	// Nerve
 	ctx.MustRegisterFactory(
 		nerve.NewNerveProtocolFactory(
 			ctx,
@@ -185,6 +189,7 @@ func registerBscFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Synapse
 	ctx.MustRegisterFactory(
 		nerve.NewNerveProtocolFactory(
 			ctx,

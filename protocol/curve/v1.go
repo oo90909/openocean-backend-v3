@@ -4,21 +4,20 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
-	"sync"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/curve"
+	"backend.v3/abis/generated/erc20"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
-
-var allV1Protocols sync.Map // TODO
 
 type StaticCurveV1ProtocolFactory struct {
 	protocol.BaseFactory
@@ -41,8 +40,11 @@ func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.T
 	return f.protocols[pair]
 }
 
-func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
-	p := &curveV1Protocol{tokens: tokens}
+func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
+	if poolToken == constants.ZeroAddress {
+		poolToken = address
+	}
+	p := &curveV1Protocol{tokens: tokens, poolToken: poolToken}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
@@ -52,42 +54,43 @@ func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...tok
 }
 
 func (f *StaticCurveV1ProtocolFactory) addProtocol(p protocol.Protocol, tokens []token.Token) {
-	if _, loaded := allV1Protocols.LoadOrStore(p.Id(), p); !loaded {
-		for i := 0; i < len(tokens); i++ {
-			for j := i + 1; j < len(tokens); j++ {
-				token0 := tokens[i]
-				token1 := tokens[j]
-				if token1.SortsBefore(token0) {
-					token0, token1 = token1, token0
-				}
-				pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-				ps, ok := f.protocols[pair]
-				if !ok {
-					ps = make([]protocol.Protocol, 0)
-				}
-				ps = append(ps, p)
-				f.protocols[pair] = ps
+	for i := 0; i < len(tokens); i++ {
+		for j := i + 1; j < len(tokens); j++ {
+			token0 := tokens[i]
+			token1 := tokens[j]
+			if token1.SortsBefore(token0) {
+				token0, token1 = token1, token0
 			}
+			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			ps, ok := f.protocols[pair]
+			if !ok {
+				ps = make([]protocol.Protocol, 0)
+			}
+			ps = append(ps, p)
+			f.protocols[pair] = ps
 		}
 	}
+	f.Context().RegisterProtocol(p)
 }
 
 type curveV1Protocol struct {
 	protocol.BaseStatefulProtocol[curveV1State]
 
-	tokens []token.Token
+	tokens    []token.Token
+	poolToken common.Address
 }
 
 func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	rawArray := raw.([]any)
 	s := &curveV1State{
-		A:         rawArray[0].(*big.Int),
-		Fee:       rawArray[1].(*big.Int),
-		AdminFee:  rawArray[2].(*big.Int),
-		Constants: newConstants(p.tokens),
+		A:           rawArray[0].(*big.Int),
+		Fee:         rawArray[1].(*big.Int),
+		AdminFee:    rawArray[2].(*big.Int),
+		TotalSupply: rawArray[3].(*big.Int),
+		Constants:   newConstants(p.tokens),
 	}
-	s.Balances = make([]*big.Int, len(rawArray)-3)
-	for i, v := range rawArray[3:] {
+	s.Balances = make([]*big.Int, len(p.tokens))
+	for i, v := range rawArray[4 : 4+len(p.tokens)] {
 		s.Balances[i] = v.(*big.Int)
 	}
 	return s
@@ -100,6 +103,10 @@ func (p *curveV1Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("fee"),
 		mc.Call("admin_fee"),
 	}
+
+	erc := multicall.NewContract(p.poolToken, abis.Get(erc20.ERC20ABI))
+	calls = append(calls, erc.Call("totalSupply"))
+
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))
 	}
@@ -121,10 +128,100 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 	gas := big.NewInt(140_000) // TODO
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.getDy(i, j, input), gas, nil
+		dy, _ := state.getDy(i, j, input)
+		return dy, gas, nil
 	}
 }
 
 func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
+	if log.Topics[0] == p.Abi.Events["NewParameters"].ID {
+		event := new(curve.CurveV1PoolNewParameters)
+		if err := state.Unpack(event, "NewParameters", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onNewParameters(event)
+	}
+	if log.Topics[0] == p.Abi.Events["NewFee"].ID {
+		event := new(curve.CurveV1PoolNewFee)
+		if err := state.Unpack(event, "NewFee", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onNewFee(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["AddLiquidity"].ID {
+		event := new(curve.CurveV1PoolAddLiquidity)
+		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onAddLiquidity(event)
+	}
+	if log.Topics[0] == p.Abi.Events["AddLiquidity0"].ID {
+		event := new(curve.CurveV1PoolAddLiquidity0)
+		if err := state.Unpack(event, "AddLiquidity0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onAddLiquidity0(event)
+	}
+	if log.Topics[0] == p.Abi.Events["AddLiquidity1"].ID {
+		event := new(curve.CurveV1PoolAddLiquidity1)
+		if err := state.Unpack(event, "AddLiquidity1", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onAddLiquidity1(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidity"].ID {
+		event := new(curve.CurveV1PoolRemoveLiquidity)
+		if err := state.Unpack(event, "RemoveLiquidity", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidity(event)
+	}
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidity0"].ID {
+		event := new(curve.CurveV1PoolRemoveLiquidity0)
+		if err := state.Unpack(event, "RemoveLiquidity0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidity0(event)
+	}
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidity1"].ID {
+		event := new(curve.CurveV1PoolRemoveLiquidity1)
+		if err := state.Unpack(event, "RemoveLiquidity1", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidity1(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityImbalance"].ID {
+		event := new(curve.CurveV1PoolRemoveLiquidityImbalance)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityImbalance(event)
+	}
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityImbalance0"].ID {
+		event := new(curve.CurveV1PoolRemoveLiquidityImbalance0)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityImbalance0(event)
+	}
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityImbalance1"].ID {
+		event := new(curve.CurveV1PoolRemoveLiquidityImbalance1)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance1", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityImbalance1(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["TokenExchange"].ID {
+		event := new(curve.CurveV1PoolTokenExchange)
+		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onTokenExchange(event)
+	}
+
 	return nil, nil
 }

@@ -1,5 +1,27 @@
 [
     {
+        "name": "NewParameters",
+        "inputs": [
+            {
+                "type": "uint256",
+                "name": "A",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "fee",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "admin_fee",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
         "name": "TokenExchange",
         "inputs": [
             {
@@ -96,6 +118,70 @@
         "type": "event"
     },
     {
+        "name": "AddLiquidity",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[3]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[3]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "invariant",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
+        "name": "AddLiquidity",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[4]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[4]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "invariant",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
         "name": "RemoveLiquidity",
         "inputs": [
             {
@@ -116,6 +202,60 @@
             {
                 "name": "token_supply",
                 "type": "uint256",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
+        "name": "RemoveLiquidity",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[3]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[3]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
+        "name": "RemoveLiquidity",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[4]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[4]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
                 "indexed": false
             }
         ],
@@ -170,6 +310,70 @@
             {
                 "name": "token_supply",
                 "type": "uint256",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
+        "name": "RemoveLiquidityImbalance",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[3]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[3]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "invariant",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
+        "name": "RemoveLiquidityImbalance",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[4]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[4]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "invariant",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
                 "indexed": false
             }
         ],

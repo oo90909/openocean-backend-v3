@@ -41,6 +41,22 @@ type nerveState struct {
 	Constants *nerveConstants
 }
 
+func (s *nerveState) clone() *nerveState {
+	c := &nerveState{}
+	c.InitialA = s.InitialA
+	c.FutureA = s.FutureA
+	c.InitialATime = s.InitialATime
+	c.FutureATime = s.FutureATime
+	c.SwapFee = s.SwapFee
+	c.LpToken = s.LpToken
+	c.Balances = make([]*big.Int, len(s.Balances))
+	for i, b := range s.Balances {
+		c.Balances[i] = new(big.Int).Set(b)
+	}
+	c.Constants = s.Constants
+	return c
+}
+
 func (s *nerveState) calculateSwap(fromIndex int, toIndex int, dx *big.Int) *big.Int {
 	xp := s.xp(s.Balances)
 	x := new(big.Int).Set(dx)
