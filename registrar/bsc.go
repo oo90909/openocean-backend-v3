@@ -200,4 +200,22 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nUsd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
 		),
 	)
+
+	// Ellipsis
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.Ellipsis,
+			common.HexToAddress("0xABc00210a691cE0F3D7D0602d7d84aEa4D91cdfd"),
+		).Add(
+			common.HexToAddress("0x160CAed03795365F3A589f10C379FfA7d75d4E76"),
+			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
+			common.HexToAddress("0xaF4dE8E872131AE328Ce21D909C74705d3Aaf452"),
+		).AddWithConfig(
+			common.HexToAddress("0x19EC9e3F7B21dd27598E7ad5aAe7dC0Db00A806d"),
+			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
+			common.HexToAddress("0x5b5bD8913D766D005859CE002533D4838B0Ebbb5"),
+			curve.CurveV1Config{DynamicFee: true},
+		),
+	)
 }

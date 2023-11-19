@@ -19,6 +19,11 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+type CurveV1Config struct {
+	Underlying bool
+	DynamicFee bool
+}
+
 type StaticCurveV1ProtocolFactory struct {
 	protocol.BaseFactory
 
@@ -53,6 +58,19 @@ func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []toke
 	return f
 }
 
+func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, poolToken common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
+	if poolToken == constants.ZeroAddress {
+		poolToken = address
+	}
+	p := &curveV1Protocol{tokens: tokens, poolToken: poolToken, config: config}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.EnsureBaseProtocol(f, address)
+	p.Abi = abis.Get(curve.CurveV1PoolABI)
+
+	f.addProtocol(p, tokens)
+	return f
+}
+
 func (f *StaticCurveV1ProtocolFactory) addProtocol(p protocol.Protocol, tokens []token.Token) {
 	for i := 0; i < len(tokens); i++ {
 		for j := i + 1; j < len(tokens); j++ {
@@ -78,6 +96,7 @@ type curveV1Protocol struct {
 
 	tokens    []token.Token
 	poolToken common.Address
+	config    CurveV1Config
 }
 
 func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -92,6 +111,9 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	s.Balances = make([]*big.Int, len(p.tokens))
 	for i, v := range rawArray[4 : 4+len(p.tokens)] {
 		s.Balances[i] = v.(*big.Int)
+	}
+	if p.config.DynamicFee {
+		s.OffpegFeeMultiplier = rawArray[4+len(p.tokens)].(*big.Int)
 	}
 	return s
 }
@@ -109,6 +131,10 @@ func (p *curveV1Protocol) Calls() []*multicall.ContractCall {
 
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))
+	}
+
+	if p.config.DynamicFee {
+		calls = append(calls, mc.Call("offpeg_fee_multiplier"))
 	}
 	return calls
 }

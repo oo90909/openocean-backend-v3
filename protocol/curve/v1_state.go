@@ -42,7 +42,7 @@ type curveV1State struct {
 	A                   *big.Int   `json:"amp"`
 	Fee                 *big.Int   `json:"fee"`
 	AdminFee            *big.Int   `json:"adminFee"`
-	TotalSupply         *big.Int   `json:"supply,omitempty"`
+	TotalSupply         *big.Int   `json:"supply"`
 	Balances            []*big.Int `json:"balances"`
 	OffpegFeeMultiplier *big.Int
 
@@ -50,8 +50,8 @@ type curveV1State struct {
 
 	// for meta pools
 	VirtualPrice     *big.Int `json:"vp,omitempty"` // TODO precomputed virtual price
-	BaseVirtualPrice *big.Int
-	BaseCacheUpdated *big.Int
+	BaseVirtualPrice *big.Int `json:"bvp,omitempty"`
+	BaseCacheUpdated *big.Int `json:"bcu,omitempty"`
 }
 
 func (s *curveV1State) clone() *curveV1State {
@@ -64,7 +64,14 @@ func (s *curveV1State) clone() *curveV1State {
 	for i, b := range s.Balances {
 		c.Balances[i] = new(big.Int).Set(b)
 	}
+	c.OffpegFeeMultiplier = s.OffpegFeeMultiplier
+
 	c.Constants = s.Constants
+
+	// for meta pools
+	c.VirtualPrice = s.VirtualPrice
+	c.BaseVirtualPrice = s.BaseVirtualPrice
+	c.BaseCacheUpdated = s.BaseCacheUpdated
 	return c
 }
 
@@ -78,14 +85,18 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
 	y := s.getY(i, j, xp, s.A, x)
 	dy := new(big.Int).Set(xp[j])
 	// xp[j] - y - 1
+	// some legacy pools have (xp[j] - y) here
 	dy = dy.Sub(dy, y).Sub(dy, constants.BigOne)
 
-	// TODO dynamic fee
 	fee := new(big.Int).Set(s.Fee)
+	if s.OffpegFeeMultiplier != nil {
+		xpi := xp[i].Add(xp[i], x).Div(xp[i], big.NewInt(2))
+		xpj := xp[j].Add(xp[j], y).Div(xp[j], big.NewInt(2))
+		fee = s.dynamicFee(xpi, xpj, s.Fee, s.OffpegFeeMultiplier)
+	}
+
 	fee = fee.Mul(fee, dy).Div(fee, s.Constants.FeeDenominator)
-
 	dy = dy.Sub(dy, fee).Mul(dy, s.Constants.Precision).Div(dy, rates[j])
-
 	return dy, fee
 }
 
@@ -98,6 +109,17 @@ func (s *curveV1State) virtualPrice() *big.Int {
 	amp := s.A
 	d := s.getD(xp, amp)
 	return d.Mul(d, s.Constants.Precision).Div(d, s.TotalSupply)
+}
+
+func (s *curveV1State) dynamicFee(xpi *big.Int, xpj *big.Int, fee *big.Int, feeMul *big.Int) *big.Int {
+	d := new(big.Int).Set(s.Constants.FeeDenominator)
+	if feeMul.Cmp(d) <= 0 {
+		return fee
+	}
+	xps := new(big.Int).Add(xpi, xpj)
+	xps = xps.Mul(xps, xps)
+	d = d.Sub(feeMul, d).Mul(d, big.NewInt(4)).Mul(d, xpi).Mul(d, xpj).Div(d, xps).Add(d, s.Constants.FeeDenominator)
+	return xps.Mul(fee, feeMul).Div(xps, d)
 }
 
 func (s *curveV1State) xp(balances []*big.Int) []*big.Int {
@@ -204,10 +226,10 @@ func (st *curveV1State) getY(i int, j int, xp []*big.Int, amp *big.Int, x *big.I
 	return y
 }
 
-// func (s *curveV1State) getBalancesD(balances []*big.Int, amp *big.Int) *big.Int {
-// 	xp := s.xp(balances)
-// 	return s.getD(xp, amp)
-// }
+func (s *curveV1State) getBalancesD(balances []*big.Int, amp *big.Int) *big.Int {
+	xp := s.xp(balances)
+	return s.getD(xp, amp)
+}
 
 // / event handlers
 func (s *curveV1State) onNewParameters(event *curve.CurveV1PoolNewParameters) (*curveV1State, error) {
@@ -222,6 +244,7 @@ func (s *curveV1State) onNewFee(event *curve.CurveV1PoolNewFee) (*curveV1State, 
 	c := s.clone()
 	c.Fee = event.Fee
 	c.AdminFee = event.Fee
+	c.OffpegFeeMultiplier = event.OffpegFeeMultiplier
 	return c, nil
 }
 

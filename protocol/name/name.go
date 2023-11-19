@@ -30,6 +30,7 @@ const (
 	Innoswap    ProtocolName = "OpenOcean"
 	Nerve       ProtocolName = "Nerve"
 	Synapse     ProtocolName = "Synapse"
+	Ellipsis    ProtocolName = "Ellipsis"
 )
 
 // Arbitrum
