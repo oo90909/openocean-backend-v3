@@ -15,18 +15,16 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	if poolToken == constants.ZeroAddress {
-		poolToken = address
-	}
+func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address) *StaticCurveV1ProtocolFactory {
 	b, ok := f.Context().GetProtocol(base.Hex())
 	if !ok {
-		panic(fmt.Errorf("please register base pool %s first", base))
+		panic(fmt.Errorf("must register base pool %s first", base))
+	}
+	if b.(*curveV1Protocol).poolToken == constants.ZeroAddress {
+		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
 	}
 	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
-	bp := token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)
-	p.tokens = []token.Token{t, bp}
-	p.poolToken = poolToken
+	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
@@ -41,11 +39,13 @@ func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address,
 	}
 	b, ok := f.Context().GetProtocol(base.Hex())
 	if !ok {
-		panic(fmt.Errorf("please register base pool %s first", base))
+		panic(fmt.Errorf("must register base pool %s first", base))
+	}
+	if b.(*curveV1Protocol).poolToken == constants.ZeroAddress {
+		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
 	}
 	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
-	bp := token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)
-	p.tokens = []token.Token{t, bp}
+	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)}
 	p.poolToken = poolToken
 	p.config = config
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
@@ -86,7 +86,8 @@ func (p *curveV1MetaProtocol) Backends() []protocol.Protocol {
 func (p *curveV1MetaProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	s := p.curveV1Protocol.NormalizeState(raw, blockNumber).(*curveV1State)
 	if p.config.CacheVirtualPrice {
-		rawArray := raw.([]any)[4+len(p.tokens):]
+		rawArray := raw.([]any)
+		rawArray = rawArray[len(rawArray)-2:] // slice to the last two fields
 		s.BaseVirtualPrice = rawArray[0].(*big.Int)
 		s.BaseCacheUpdated = rawArray[1].(*big.Int)
 	}

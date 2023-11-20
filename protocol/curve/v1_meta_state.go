@@ -25,7 +25,7 @@ func (s *curveV1State) baseVirtualPrice(base *curveV1State) *big.Int {
 
 func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.Int {
 	amp := s.A
-	rates := s.rates()
+	rates := s.Constants.Rates
 	d0 := s.getD(s.xp(s.Balances, rates), amp)
 	balances := make([]*big.Int, len(amounts))
 	for i, b := range amounts {
@@ -42,7 +42,7 @@ func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.In
 func (s *curveV1State) calcWithdrawOneCoin(amount *big.Int, i int) (*big.Int, *big.Int) {
 	nCoins := s.Constants.NCoins
 	amp := s.A
-	xp := s.xp(s.Balances, s.rates())
+	xp := s.xp(s.Balances, s.Constants.Rates)
 	d0 := s.getD(xp, amp)
 
 	// d0 - amount * d0 / totalSupply

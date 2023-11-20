@@ -16,11 +16,14 @@ import (
 )
 
 var bscTokens = map[string]token.Token{
-	"busd": token.NewPartialToken(chain.Bsc, common.HexToAddress("0xe9e7cea3dedca5984780bafc599bd69add087d56"), 18),
-	"usdt": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x55d398326f99059fF775485246999027B3197955"), 18),
-	"dai":  token.NewPartialToken(chain.Bsc, common.HexToAddress("0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3"), 18),
-	"usdc": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"), 18),
-	"nUsd": token.NewPartialToken(chain.Bsc, common.HexToAddress("0x23b891e5C62E0955ae2bD185990103928Ab817b3"), 18),
+	"busd":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0xe9e7cea3dedca5984780bafc599bd69add087d56"), 18),
+	"usdt":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0x55d398326f99059fF775485246999027B3197955"), 18),
+	"dai":    token.NewPartialToken(chain.Bsc, common.HexToAddress("0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3"), 18),
+	"usdc":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"), 18),
+	"nusd":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0x23b891e5C62E0955ae2bD185990103928Ab817b3"), 18),
+	"btcb":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c"), 18),
+	"renbtc": token.NewPartialToken(chain.Bsc, common.HexToAddress("0xfce146bf3146100cfe5db4129cf6c82b0ef4ad8c"), 8),
+	"pbtc":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0xeD28A457A5A76596ac48d87C0f577020F6Ea1c4C"), 18),
 }
 
 func registerBscFactories(ctx protocol.Context) {
@@ -170,10 +173,13 @@ func registerBscFactories(ctx protocol.Context) {
 			ctx,
 			name.Acryptos,
 			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
-		).Add(
+		).AddWithConfig(
 			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
 			[]token.Token{bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"]},
 			common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"),
+			curve.CurveV1Config{},
+		).Add(
+			common.HexToAddress("0xbE7CAa236544d1B9A0E7F91e94B9f5Bfd3B5ca81"), bscTokens["btcb"], bscTokens["renbtc"], bscTokens["pbtc"],
 		),
 	)
 
@@ -197,7 +203,7 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0x0AF91FA049A7e1894F480bFE5bBa20142C6c29a9"),
 			nerve.SynapseAbi,
 		).Add(
-			common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nUsd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
+			common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nusd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
 		),
 	)
 
@@ -207,10 +213,11 @@ func registerBscFactories(ctx protocol.Context) {
 			ctx,
 			name.Ellipsis,
 			common.HexToAddress("0xABc00210a691cE0F3D7D0602d7d84aEa4D91cdfd"),
-		).Add(
+		).AddWithConfig(
 			common.HexToAddress("0x160CAed03795365F3A589f10C379FfA7d75d4E76"),
 			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
 			common.HexToAddress("0xaF4dE8E872131AE328Ce21D909C74705d3Aaf452"),
+			curve.CurveV1Config{},
 		).AddWithConfig(
 			common.HexToAddress("0x19EC9e3F7B21dd27598E7ad5aAe7dC0Db00A806d"),
 			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},

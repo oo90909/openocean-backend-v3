@@ -76,7 +76,7 @@ func (s *curveV1State) clone() *curveV1State {
 }
 
 func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
-	rates := s.rates()
+	rates := s.Constants.Rates
 	xp := s.xp(s.Balances, rates)
 
 	x := new(big.Int).Set(dx)
@@ -100,12 +100,8 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
 	return dy, fee
 }
 
-func (s *curveV1State) rates() []*big.Int {
-	return s.Constants.Rates
-}
-
 func (s *curveV1State) virtualPrice() *big.Int {
-	xp := s.xp(s.Balances, s.rates())
+	xp := s.xp(s.Balances, s.Constants.Rates)
 	amp := s.A
 	d := s.getD(xp, amp)
 	return d.Mul(d, s.Constants.Precision).Div(d, s.TotalSupply)
@@ -247,29 +243,26 @@ func (s *curveV1State) onNewFee0(event *curve.CurveV1PoolNewFee0) (*curveV1State
 
 func (s *curveV1State) onAddLiquidity(event *curve.CurveV1PoolAddLiquidity) (*curveV1State, error) {
 	c := s.clone()
-	c.addLiquidity(event.TokenAmounts[:], event.Fees[:])
-	c.TotalSupply = event.TokenSupply
+	c.addLiquidity(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
 func (s *curveV1State) onAddLiquidity0(event *curve.CurveV1PoolAddLiquidity0) (*curveV1State, error) {
 	c := s.clone()
-	c.addLiquidity(event.TokenAmounts[:], event.Fees[:])
-	c.TotalSupply = event.TokenSupply
+	c.addLiquidity(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
 func (s *curveV1State) onAddLiquidity1(event *curve.CurveV1PoolAddLiquidity1) (*curveV1State, error) {
 	c := s.clone()
-	c.addLiquidity(event.TokenAmounts[:], event.Fees[:])
-	c.TotalSupply = event.TokenSupply
+	c.addLiquidity(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
-func (c *curveV1State) addLiquidity(amounts []*big.Int, fees []*big.Int) {
+func (c *curveV1State) addLiquidity(amounts []*big.Int, fees []*big.Int, totalSupply *big.Int) {
 	balances := make([]*big.Int, len(amounts))
 	for i, b := range amounts {
 		balances[i] = new(big.Int).Add(c.Balances[i], b)
@@ -285,63 +278,60 @@ func (c *curveV1State) addLiquidity(amounts []*big.Int, fees []*big.Int) {
 	} else {
 		c.Balances = balances
 	}
+
+	c.TotalSupply = totalSupply
 }
 
 func (s *curveV1State) onRemoveLiquidity(event *curve.CurveV1PoolRemoveLiquidity) (*curveV1State, error) {
 	c := s.clone()
-	for i, b := range event.TokenAmounts {
-		c.Balances[i] = c.Balances[i].Sub(c.Balances[i], b)
-	}
-	c.TotalSupply = event.TokenSupply
+	c.removeLiquidity(event.TokenAmounts[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
 func (s *curveV1State) onRemoveLiquidity0(event *curve.CurveV1PoolRemoveLiquidity0) (*curveV1State, error) {
 	c := s.clone()
-	for i, b := range event.TokenAmounts {
-		c.Balances[i] = c.Balances[i].Sub(c.Balances[i], b)
-	}
-	c.TotalSupply = event.TokenSupply
+	c.removeLiquidity(event.TokenAmounts[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
 func (s *curveV1State) onRemoveLiquidity1(event *curve.CurveV1PoolRemoveLiquidity1) (*curveV1State, error) {
 	c := s.clone()
-	for i, b := range event.TokenAmounts {
-		c.Balances[i] = c.Balances[i].Sub(c.Balances[i], b)
-	}
-	c.TotalSupply = event.TokenSupply
+	c.removeLiquidity(event.TokenAmounts[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
+func (c *curveV1State) removeLiquidity(amounts []*big.Int, totalSupply *big.Int) {
+	for i, b := range amounts {
+		c.Balances[i] = c.Balances[i].Sub(c.Balances[i], b)
+	}
+	c.TotalSupply = totalSupply
+}
+
 func (s *curveV1State) onRemoveLiquidityImbalance(event *curve.CurveV1PoolRemoveLiquidityImbalance) (*curveV1State, error) {
 	c := s.clone()
-	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:])
-	c.TotalSupply = event.TokenSupply
+	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
 func (s *curveV1State) onRemoveLiquidityImbalance0(event *curve.CurveV1PoolRemoveLiquidityImbalance0) (*curveV1State, error) {
 	c := s.clone()
-	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:])
-	c.TotalSupply = event.TokenSupply
+	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
 func (s *curveV1State) onRemoveLiquidityImbalance1(event *curve.CurveV1PoolRemoveLiquidityImbalance1) (*curveV1State, error) {
 	c := s.clone()
-	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:])
-	c.TotalSupply = event.TokenSupply
+	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
 	return c, nil
 }
 
-func (c *curveV1State) removeLiquidityImbalance(amounts []*big.Int, fees []*big.Int) {
+func (c *curveV1State) removeLiquidityImbalance(amounts []*big.Int, fees []*big.Int, totalSupply *big.Int) {
 	balances := make([]*big.Int, len(amounts))
 	for i, b := range amounts {
 		balances[i] = new(big.Int).Sub(c.Balances[i], b)
@@ -357,10 +347,8 @@ func (c *curveV1State) removeLiquidityImbalance(amounts []*big.Int, fees []*big.
 	} else {
 		c.Balances = balances
 	}
-}
 
-func (s *curveV1State) onRemoveLiquidityOne(event *curve.CurveV1PoolRemoveLiquidityOne) (*curveV1State, error) {
-	return nil, nil // TODO
+	c.TotalSupply = totalSupply
 }
 
 func (s *curveV1State) onTokenExchange(event *curve.CurveV1PoolTokenExchange) (*curveV1State, error) {
@@ -371,8 +359,8 @@ func (s *curveV1State) onTokenExchange(event *curve.CurveV1PoolTokenExchange) (*
 	dy, fee := c.getDy(i, j, dx)
 	// TODO check dy vs event.TokensBought
 
-	rates := c.rates()
 	// calculate the admin fee
+	rates := c.Constants.Rates
 	fee = fee.Mul(fee, c.AdminFee).Div(fee, c.Constants.FeeDenominator).Mul(fee, c.Constants.Precision).Div(fee, rates[j])
 	c.Balances[i] = c.Balances[i].Add(c.Balances[i], dx)
 	c.Balances[j] = c.Balances[j].Sub(c.Balances[j], dy).Sub(c.Balances[j], fee)

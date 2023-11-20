@@ -46,11 +46,8 @@ func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.T
 	return f.protocols[pair]
 }
 
-func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	if poolToken == constants.ZeroAddress {
-		poolToken = address
-	}
-	p := &curveV1Protocol{tokens: tokens, poolToken: poolToken}
+func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
+	p := &curveV1Protocol{tokens: tokens}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
@@ -103,18 +100,25 @@ type curveV1Protocol struct {
 func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	rawArray := raw.([]any)
 	s := &curveV1State{
-		A:           rawArray[0].(*big.Int),
-		Fee:         rawArray[1].(*big.Int),
-		AdminFee:    rawArray[2].(*big.Int),
-		TotalSupply: rawArray[3].(*big.Int),
-		Constants:   newConstants(p.tokens),
+		A:         rawArray[0].(*big.Int),
+		Fee:       rawArray[1].(*big.Int),
+		AdminFee:  rawArray[2].(*big.Int),
+		Constants: newConstants(p.tokens),
 	}
+
+	bias := 3
+	if p.poolToken != constants.ZeroAddress {
+		s.TotalSupply = rawArray[bias].(*big.Int)
+		s.VirtualPrice = s.virtualPrice() // precompute and cache the virtual price
+		bias++
+	}
+
 	s.Balances = make([]*big.Int, len(p.tokens))
-	for i, v := range rawArray[4 : 4+len(p.tokens)] {
+	for i, v := range rawArray[bias : bias+len(p.tokens)] {
 		s.Balances[i] = v.(*big.Int)
 	}
 	if p.config.DynamicFee {
-		s.OffpegFeeMultiplier = rawArray[4+len(p.tokens)].(*big.Int)
+		s.OffpegFeeMultiplier = rawArray[bias+len(p.tokens)].(*big.Int)
 	}
 	return s
 }
@@ -127,8 +131,10 @@ func (p *curveV1Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("admin_fee"),
 	}
 
-	erc := multicall.NewContract(p.poolToken, abis.Get(erc20.ERC20ABI))
-	calls = append(calls, erc.Call("totalSupply"))
+	if p.poolToken != constants.ZeroAddress {
+		erc := multicall.NewContract(p.poolToken, abis.Get(erc20.ERC20ABI))
+		calls = append(calls, erc.Call("totalSupply"))
+	}
 
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))
@@ -248,6 +254,11 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidityImbalance1(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityOne"].ID {
+		p.Invalidate()
+		return nil, nil // TODO
 	}
 
 	if log.Topics[0] == p.Abi.Events["TokenExchange"].ID {
