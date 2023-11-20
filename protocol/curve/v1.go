@@ -20,8 +20,9 @@ import (
 )
 
 type CurveV1Config struct {
-	Underlying bool
-	DynamicFee bool
+	Underlying        bool
+	DynamicFee        bool
+	CacheVirtualPrice bool
 }
 
 type StaticCurveV1ProtocolFactory struct {
@@ -71,7 +72,7 @@ func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tok
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) addProtocol(p protocol.Protocol, tokens []token.Token) {
+func (f *StaticCurveV1ProtocolFactory) addProtocol(p *curveV1Protocol, tokens []token.Token) {
 	for i := 0; i < len(tokens); i++ {
 		for j := i + 1; j < len(tokens); j++ {
 			token0 := tokens[i]
@@ -167,12 +168,20 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		return s.onNewParameters(event)
 	}
+
 	if log.Topics[0] == p.Abi.Events["NewFee"].ID {
 		event := new(curve.CurveV1PoolNewFee)
 		if err := state.Unpack(event, "NewFee", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onNewFee(event)
+	}
+	if log.Topics[0] == p.Abi.Events["NewFee0"].ID {
+		event := new(curve.CurveV1PoolNewFee0)
+		if err := state.Unpack(event, "NewFee0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onNewFee0(event)
 	}
 
 	if log.Topics[0] == p.Abi.Events["AddLiquidity"].ID {
@@ -247,6 +256,11 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onTokenExchange(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RampA"].ID {
+		p.Invalidate()
+		return nil, nil
 	}
 
 	return nil, nil

@@ -1,4 +1,114 @@
 package curve
 
+import (
+	"fmt"
+	"math/big"
+	"slices"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/curve"
+	"backend.v3/constants"
+	"backend.v3/pkg/multicall"
+	"backend.v3/protocol"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
+)
+
+func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
+	if poolToken == constants.ZeroAddress {
+		poolToken = address
+	}
+	b, ok := f.Context().GetProtocol(base.Hex())
+	if !ok {
+		panic(fmt.Errorf("please register base pool %s first", base))
+	}
+	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
+	bp := token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)
+	p.tokens = []token.Token{t, bp}
+	p.poolToken = poolToken
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.EnsureBaseProtocol(f, address)
+	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
+
+	f.addMetaProtocol(p, t)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, poolToken common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
+	if poolToken == constants.ZeroAddress {
+		poolToken = address
+	}
+	b, ok := f.Context().GetProtocol(base.Hex())
+	if !ok {
+		panic(fmt.Errorf("please register base pool %s first", base))
+	}
+	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
+	bp := token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)
+	p.tokens = []token.Token{t, bp}
+	p.poolToken = poolToken
+	p.config = config
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.EnsureBaseProtocol(f, address)
+	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
+
+	f.addMetaProtocol(p, t)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) addMetaProtocol(p *curveV1MetaProtocol, t token.Token) {
+	for i := range p.base.tokens {
+		token0 := t
+		token1 := p.base.tokens[i]
+		if token1.SortsBefore(token0) {
+			token0, token1 = token1, token0
+		}
+		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		ps, ok := f.protocols[pair]
+		if !ok {
+			ps = make([]protocol.Protocol, 0)
+		}
+		ps = append(ps, p)
+		f.protocols[pair] = ps
+	}
+}
+
 type curveV1MetaProtocol struct {
+	curveV1Protocol
+
+	base *curveV1Protocol
+}
+
+func (p *curveV1MetaProtocol) Backends() []protocol.Protocol {
+	return []protocol.Protocol{p.base}
+}
+
+func (p *curveV1MetaProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	s := p.curveV1Protocol.NormalizeState(raw, blockNumber).(*curveV1State)
+	if p.config.CacheVirtualPrice {
+		rawArray := raw.([]any)[4+len(p.tokens):]
+		s.BaseVirtualPrice = rawArray[0].(*big.Int)
+		s.BaseCacheUpdated = rawArray[1].(*big.Int)
+	}
+	return s
+}
+
+func (p *curveV1MetaProtocol) Calls() []*multicall.ContractCall {
+	calls := p.curveV1Protocol.Calls()
+	if p.config.CacheVirtualPrice {
+		mc := multicall.NewContract(p.Address, p.Abi)
+		calls = append(calls, mc.Call("base_virtual_price"), mc.Call("base_cache_updated"))
+	}
+	return calls
+}
+
+func (p *curveV1MetaProtocol) Supports(t token.Token) bool {
+	if slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(t) }) >= 0 {
+		return p.base.poolToken != t.Address()
+	}
+	return slices.IndexFunc(p.base.tokens, func(v token.Token) bool { return v.Equals(t) }) >= 0
+}
+
+func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
+	return p.curveV1Protocol.processLog(s, log, header)
 }
