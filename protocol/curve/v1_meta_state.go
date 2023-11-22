@@ -188,6 +188,27 @@ func (s *curveV1State) onMetaRemoveLiquidityImbalance(event *curve.CurveV1MetaPo
 	return c, nil
 }
 
+func (s *curveV1State) onMetaTokenExchange(base *curveV1State, event *curve.CurveV1MetaPoolTokenExchange) (*curveV1State, error) {
+	c := s.clone()
+	i := int(event.SoldId.Int64())
+	j := int(event.BoughtId.Int64())
+	dx := event.TokensSold
+
+	maxCoins := int(s.Constants.NCoins.Uint64() - 1)
+	vp := s.baseVirtualPrice(base)
+	rates := s.Constants.Rates[:]
+	rates[maxCoins] = vp
+	dy := new(big.Int).Set(event.TokensBought)
+	dy = dy.Mul(dy, rates[j]).Div(dy, s.Constants.Precision)
+	dy = dy.Mul(dy, s.Constants.FeeDenominator).Div(dy, new(big.Int).Sub(s.Constants.FeeDenominator, s.Fee))
+	fee := dy.Mul(dy, s.Fee).Div(dy, s.Constants.FeeDenominator)
+	adminFee := fee.Mul(fee, s.AdminFee).Div(fee, s.Constants.FeeDenominator).Mul(fee, s.Constants.Precision).Div(fee, rates[j])
+
+	c.Balances[i] = c.Balances[i].Add(c.Balances[i], dx)
+	c.Balances[j] = c.Balances[j].Sub(c.Balances[j], event.TokensBought).Sub(c.Balances[j], adminFee)
+	return c, nil
+}
+
 func (s *curveV1State) onMetaTokenExchangeUnderlying(base *curveV1State, event *curve.CurveV1MetaPoolTokenExchangeUnderlying) (*curveV1State, error) {
 	c := s.clone()
 	i := int(event.SoldId.Int64())

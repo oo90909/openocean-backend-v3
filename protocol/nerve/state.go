@@ -63,6 +63,7 @@ func (s *nerveState) calculateSwap(fromIndex int, toIndex int, dx *big.Int) *big
 	x = x.Mul(x, s.Constants.PrecisionMul[fromIndex]).Add(x, xp[fromIndex])
 	y, err := s.getY(fromIndex, toIndex, x, xp)
 	if err != nil {
+		// TODO logging error
 		return constants.BigZero
 	}
 	dy := new(big.Int).Set(xp[toIndex])

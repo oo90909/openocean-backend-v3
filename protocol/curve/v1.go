@@ -11,6 +11,7 @@ import (
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/state"
@@ -48,26 +49,28 @@ func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.T
 }
 
 func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
-	p := &curveV1Protocol{tokens: tokens}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Abi = abis.Get(curve.CurveV1PoolABI)
-
-	f.addProtocol(p, tokens)
+	p := f.create(address, tokens)
+	f.add(p, tokens)
 	return f
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config CurveV1Config) *StaticCurveV1ProtocolFactory {
-	p := &curveV1Protocol{tokens: tokens, config: config}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Abi = abis.Get(curve.CurveV1PoolABI)
-
-	f.addProtocol(p, tokens)
+	p := f.create(address, tokens)
+	p.config = config
+	f.add(p, tokens)
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) addProtocol(p *curveV1Protocol, tokens []token.Token) {
+func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token) *curveV1Protocol {
+	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address]()}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.LogSubscriberConfig.Serialized = true
+	p.EnsureBaseProtocol(f, address)
+	p.Abi = abis.Get(curve.CurveV1PoolABI)
+	return p
+}
+
+func (f *StaticCurveV1ProtocolFactory) add(p *curveV1Protocol, tokens []token.Token) {
 	for i := 0; i < len(tokens); i++ {
 		for j := i + 1; j < len(tokens); j++ {
 			token0 := tokens[i]
@@ -91,6 +94,7 @@ type curveV1Protocol struct {
 	protocol.BaseStatefulProtocol[curveV1State]
 
 	tokens []token.Token
+	metas  set.Set[common.Address]
 	config CurveV1Config
 }
 
@@ -200,21 +204,27 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
 			return nil, err
 		}
-		return s.onAddLiquidity(event)
+		if !p.ignore(event.Provider) {
+			return s.onAddLiquidity(event)
+		}
 	}
 	if log.Topics[0] == p.Abi.Events["AddLiquidity0"].ID {
 		event := new(curve.CurveV1PoolAddLiquidity0)
 		if err := state.Unpack(event, "AddLiquidity0", p.Abi, log); err != nil {
 			return nil, err
 		}
-		return s.onAddLiquidity0(event)
+		if !p.ignore(event.Provider) {
+			return s.onAddLiquidity0(event)
+		}
 	}
 	if log.Topics[0] == p.Abi.Events["AddLiquidity1"].ID {
 		event := new(curve.CurveV1PoolAddLiquidity1)
 		if err := state.Unpack(event, "AddLiquidity1", p.Abi, log); err != nil {
 			return nil, err
 		}
-		return s.onAddLiquidity1(event)
+		if !p.ignore(event.Provider) {
+			return s.onAddLiquidity1(event)
+		}
 	}
 
 	if log.Topics[0] == p.Abi.Events["RemoveLiquidity"].ID {
@@ -271,7 +281,9 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
 			return nil, err
 		}
-		return s.onTokenExchange(event)
+		if !p.ignore(event.Buyer) {
+			return s.onTokenExchange(event)
+		}
 	}
 
 	if log.Topics[0] == p.Abi.Events["RampA"].ID {
@@ -280,4 +292,13 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	}
 
 	return nil, nil
+}
+
+func (p *curveV1Protocol) ignore(address common.Address) bool {
+	if p.metas.Has(address) {
+		if meta, ok := p.Factory().Context().GetProtocol(address.Hex()); ok {
+			return !meta.(*curveV1MetaProtocol).Invalid()
+		}
+	}
+	return false
 }

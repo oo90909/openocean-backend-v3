@@ -24,7 +24,7 @@ type StatefulLogSubscriber[S any] struct {
 
 	// optional
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
-	ShardingFunc         ShardingFunc
+	LogSubscriberConfig  LogSubscriberConfig
 }
 
 type StatefulInitialization[S any] struct {
@@ -164,8 +164,8 @@ func (sls *StatefulLogSubscriber[S]) Invalid() bool {
 	return sls.invalid.Load()
 }
 
-func (sls *StatefulLogSubscriber[S]) Sharding() ShardingFunc {
-	return sls.ShardingFunc
+func (sls *StatefulLogSubscriber[S]) Config() *LogSubscriberConfig {
+	return &sls.LogSubscriberConfig
 }
 
 func (sls *StatefulLogSubscriber[S]) setState(state *S, blockNumber uint64) {

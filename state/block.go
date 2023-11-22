@@ -27,8 +27,13 @@ type BlockManager interface {
 
 type ShardingFunc func() int
 
+type LogSubscriberConfig struct {
+	Serialized   bool // if the log processing should be serialized
+	ShardingFunc ShardingFunc
+}
+
 type ConfigurableLogSubscriber interface {
 	LogSubscriber
 
-	Sharding() ShardingFunc
+	Config() *LogSubscriberConfig
 }

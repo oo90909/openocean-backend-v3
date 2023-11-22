@@ -17,26 +17,19 @@ import (
 )
 
 func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address) *StaticCurveV1ProtocolFactory {
-	b, ok := f.Context().GetProtocol(base.Hex())
-	if !ok {
-		panic(fmt.Errorf("must register base pool %s first", base))
-	}
-	if b.(*curveV1Protocol).poolToken() == constants.ZeroAddress {
-		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
-	}
-	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
-	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
-	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
-	p.EnsureBaseProtocol(f, address)
-	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
-
-	f.addMetaProtocol(p, t)
+	p := f.createMeta(address, t, base)
+	f.addMeta(p, t)
 	return f
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
+	p := f.createMeta(address, t, base)
+	p.config = config
+	f.addMeta(p, t)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t token.Token, base common.Address) *curveV1MetaProtocol {
 	b, ok := f.Context().GetProtocol(base.Hex())
 	if !ok {
 		panic(fmt.Errorf("must register base pool %s first", base))
@@ -47,17 +40,15 @@ func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address,
 	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
 	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
 	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
-	p.config = config
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
+	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
-
-	f.addMetaProtocol(p, t)
-	return f
+	return p
 }
 
-func (f *StaticCurveV1ProtocolFactory) addMetaProtocol(p *curveV1MetaProtocol, t token.Token) {
+func (f *StaticCurveV1ProtocolFactory) addMeta(p *curveV1MetaProtocol, t token.Token) {
 	for i := range p.base.tokens {
 		token0 := t
 		token1 := p.base.tokens[i]
@@ -72,6 +63,7 @@ func (f *StaticCurveV1ProtocolFactory) addMetaProtocol(p *curveV1MetaProtocol, t
 		ps = append(ps, p)
 		f.protocols[pair] = ps
 	}
+	p.base.metas.Add(p.Address)
 }
 
 type curveV1MetaProtocol struct {

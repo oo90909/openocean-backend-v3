@@ -2,6 +2,7 @@ package state
 
 import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -18,4 +19,13 @@ func Unpack(out interface{}, event string, a *abi.ABI, log *types.Log) error {
 		}
 	}
 	return abi.ParseTopics(out, indexed, log.Topics[1:])
+}
+
+func UnpackTokenTransfer(a *abi.ABI, log *types.Log) (ok bool, from common.Address, to common.Address) {
+	if log.Topics[0] == a.Events["Transfer"].ID {
+		ok = true
+		from = common.BytesToAddress(log.Topics[1][:])
+		to = common.BytesToAddress(log.Topics[2][:])
+	}
+	return
 }

@@ -1,6 +1,8 @@
 package abis
 
-import "github.com/ethereum/go-ethereum/accounts/abi"
+import (
+	"github.com/ethereum/go-ethereum/accounts/abi"
+)
 
 var (
 	AddressType, _ = abi.NewType("address", "", nil)
