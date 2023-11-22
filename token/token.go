@@ -106,7 +106,7 @@ func BlankToken() Token {
 var tokenCache sync.Map
 
 func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {
-	key := fmt.Sprintf("%d-%s", chainId, address.Hex())
+	key := fmt.Sprintf("%d-%s", chainId, address)
 	if cached, ok := tokenCache.Load(key); ok {
 		return cached.(*token)
 	}

@@ -35,7 +35,7 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 	m := multicall.MulticallOfChain(chainId)
 	oracle := token.NewCachedOracle(token.NewOffchainOracle(chainId, m)) // TODO do not hold oracle?
 	ctx := &protocolContext{
-		bm:                state.NewDispatchBlockManager(ws, c),
+		bm:                state.NewShardingBlockManager(ws, c),
 		c:                 c,
 		m:                 m,
 		oracle:            oracle,
@@ -52,7 +52,7 @@ func ContextOfChain(chainId chain.ChainId) Context {
 }
 
 type protocolContext struct {
-	bm                *state.DispatchBlockManager
+	bm                *state.ShardingBlockManager
 	c                 *ethclient.Client
 	m                 *multicall.Multicall
 	oracle            token.Oracle
@@ -78,6 +78,10 @@ func (ctx *protocolContext) SubscribeToLogs(subscriber state.LogSubscriber, addr
 
 func (ctx *protocolContext) GetSubscriber(address common.Address) state.LogSubscriber {
 	return ctx.bm.GetSubscriber(address)
+}
+
+func (ctx *protocolContext) GetSubscriberShardingFunc(address common.Address, shardingFunc state.ShardingFunc) state.LogSubscriber {
+	return ctx.bm.GetSubscriberShardingFunc(address, shardingFunc)
 }
 
 func (ctx *protocolContext) RegisterFactory(f Factory) error {

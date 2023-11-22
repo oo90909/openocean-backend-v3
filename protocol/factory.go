@@ -89,7 +89,7 @@ func (f *BaseFactory) String() string {
 
 type BaseWrappingFactory struct {
 	Flgs      FactoryFlags
-	Wrappings map[string]token.Token
+	Wrappings map[common.Address]token.Token
 }
 
 func (f *BaseWrappingFactory) Flags() *FactoryFlags {
@@ -97,7 +97,7 @@ func (f *BaseWrappingFactory) Flags() *FactoryFlags {
 }
 
 func (f *BaseWrappingFactory) UnderlyingOf(wrapper token.Token) token.Token {
-	return f.Wrappings[wrapper.Address().Hex()]
+	return f.Wrappings[wrapper.Address()]
 }
 
 type FactoryWithBackends interface {

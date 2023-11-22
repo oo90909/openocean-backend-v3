@@ -20,6 +20,7 @@ import (
 )
 
 type CurveV1Config struct {
+	PoolToken         common.Address
 	Underlying        bool
 	DynamicFee        bool
 	CacheVirtualPrice bool
@@ -56,11 +57,8 @@ func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...tok
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, poolToken common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
-	if poolToken == constants.ZeroAddress {
-		poolToken = address
-	}
-	p := &curveV1Protocol{tokens: tokens, poolToken: poolToken, config: config}
+func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config CurveV1Config) *StaticCurveV1ProtocolFactory {
+	p := &curveV1Protocol{tokens: tokens, config: config}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
@@ -92,9 +90,8 @@ func (f *StaticCurveV1ProtocolFactory) addProtocol(p *curveV1Protocol, tokens []
 type curveV1Protocol struct {
 	protocol.BaseStatefulProtocol[curveV1State]
 
-	tokens    []token.Token
-	poolToken common.Address
-	config    CurveV1Config
+	tokens []token.Token
+	config CurveV1Config
 }
 
 func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -107,9 +104,8 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 
 	bias := 3
-	if p.poolToken != constants.ZeroAddress {
+	if p.poolToken() != constants.ZeroAddress {
 		s.TotalSupply = rawArray[bias].(*big.Int)
-		s.VirtualPrice = s.virtualPrice() // precompute and cache the virtual price
 		bias++
 	}
 
@@ -117,6 +113,11 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	for i, v := range rawArray[bias : bias+len(p.tokens)] {
 		s.Balances[i] = v.(*big.Int)
 	}
+
+	if p.poolToken() != constants.ZeroAddress {
+		s.VirtualPrice = s.virtualPrice() // precompute and cache the virtual price, requires balances
+	}
+
 	if p.config.DynamicFee {
 		s.OffpegFeeMultiplier = rawArray[bias+len(p.tokens)].(*big.Int)
 	}
@@ -131,8 +132,8 @@ func (p *curveV1Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("admin_fee"),
 	}
 
-	if p.poolToken != constants.ZeroAddress {
-		erc := multicall.NewContract(p.poolToken, abis.Get(erc20.ERC20ABI))
+	if p.poolToken() != constants.ZeroAddress {
+		erc := multicall.NewContract(p.poolToken(), abis.Get(erc20.ERC20ABI))
 		calls = append(calls, erc.Call("totalSupply"))
 	}
 
@@ -164,6 +165,10 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 		dy, _ := state.getDy(i, j, input)
 		return dy, gas, nil
 	}
+}
+
+func (p *curveV1Protocol) poolToken() common.Address {
+	return p.config.PoolToken
 }
 
 func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {

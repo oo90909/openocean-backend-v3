@@ -11,6 +11,7 @@ import (
 	"backend.v3/route"
 	"backend.v3/state"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
 )
 
 type pathFinder struct {
@@ -24,7 +25,7 @@ type pathFinder struct {
 
 	fromConnector  token.Token
 	toConnector    token.Token
-	pricesToNative map[string]*big.Int
+	pricesToNative map[common.Address]*big.Int
 	routes         []*route.Route
 
 	distribution distribution.Distribution
@@ -88,9 +89,9 @@ func (pf *pathFinder) ensurePricesToNative() {
 	if pf.pricesToNative == nil {
 		connectors, _ := pf.connectors.AddLast(pf.to, pf.fromConnector, pf.toConnector)
 		prices := pf.ctx.Oracle().PricesToNative(connectors...)
-		pricesToNative := make(map[string]*big.Int, 0)
+		pricesToNative := make(map[common.Address]*big.Int, 0)
 		for i, p := range prices {
-			pricesToNative[connectors[i].Address().Hex()] = p
+			pricesToNative[connectors[i].Address()] = p
 		}
 		pf.pricesToNative = pricesToNative
 	}
@@ -162,7 +163,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 			outputs[i] = r.Outputs()
 		}
 		dist := distribution.NewComputationOutputsDistribution(outputs, 10) // TODO not fixed
-		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address().Hex()], pf.gasPrice)
+		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}
 	return pf

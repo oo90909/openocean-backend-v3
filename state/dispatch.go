@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"sync"
 	"sync/atomic"
 
 	"backend.v3/pkg/set"
@@ -15,29 +16,28 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 )
 
-type DispatchBlockManager struct {
+type ShardingBlockManager struct {
 	ws          *ethclient.Client
 	c           *ethclient.Client
 	dispatchers []*logSubscriberDispatcher
 	header      atomic.Pointer[types.Header]
 
 	// for dispatch
-	segments   *big.Int
-	headerChan chan *types.Header
-	logChan    chan types.Log
-	errChan    chan error
+	shardingFuncs sync.Map
+	headerChan    chan *types.Header
+	logChan       chan types.Log
+	errChan       chan error
 }
 
-func NewDispatchBlockManager(ws *ethclient.Client, c *ethclient.Client) *DispatchBlockManager {
-	return NewDispatchBlockManagerWithSegments(ws, c, 1) // TODO default segments
+func NewShardingBlockManager(ws *ethclient.Client, c *ethclient.Client) *ShardingBlockManager {
+	return NewShardingBlockManagerWithSize(ws, c, 1)
 }
 
-func NewDispatchBlockManagerWithSegments(ws *ethclient.Client, c *ethclient.Client, segments uint64) *DispatchBlockManager {
-	m := &DispatchBlockManager{
+func NewShardingBlockManagerWithSize(ws *ethclient.Client, c *ethclient.Client, size uint64) *ShardingBlockManager {
+	m := &ShardingBlockManager{
 		ws:          ws,
 		c:           c,
-		dispatchers: make([]*logSubscriberDispatcher, segments),
-		segments:    new(big.Int).SetUint64(segments),
+		dispatchers: make([]*logSubscriberDispatcher, size),
 		headerChan:  make(chan *types.Header),
 		logChan:     make(chan types.Log),
 		errChan:     make(chan error),
@@ -49,32 +49,50 @@ func NewDispatchBlockManagerWithSegments(ws *ethclient.Client, c *ethclient.Clie
 	return m
 }
 
-func (m *DispatchBlockManager) LatestBlockNumber() uint64 {
+func (m *ShardingBlockManager) LatestBlockNumber() uint64 {
 	if m.header.Load() == nil {
 		return 0
 	}
 	return m.header.Load().Number.Uint64()
 }
 
-func (m *DispatchBlockManager) ActiveBlockHeader() *types.Header {
+func (m *ShardingBlockManager) ActiveBlockHeader() *types.Header {
 	return m.header.Load()
 }
 
-func (m *DispatchBlockManager) SubscribeToLogs(subscriber LogSubscriber, addresses []common.Address, blockNumber uint64) error {
+func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, addresses []common.Address, blockNumber uint64) error {
 	for _, address := range addresses {
-		err := m.getDispatcher(address).subscribeToLogs(subscriber, address, blockNumber)
+		var sf ShardingFunc
+		var cache bool
+		cls, ok := subscriber.(ConfigurableLogSubscriber)
+		if ok {
+			sf = cls.Sharding()
+			cache = sf != nil
+		}
+		if sf == nil {
+			sf = func() int { return int(address.Big().Int64()) }
+		}
+		err := m.getDispatcher(sf).subscribeToLogs(subscriber, address, blockNumber)
 		if err != nil {
 			return err
+		}
+		if cache {
+			m.shardingFuncs.Store(address, sf)
 		}
 	}
 	return nil
 }
 
-func (m *DispatchBlockManager) GetSubscriber(address common.Address) LogSubscriber {
-	return m.getDispatcher(address).getSubscriber(address)
+func (m *ShardingBlockManager) GetSubscriber(address common.Address) LogSubscriber {
+	sf := func() int { return int(address.Big().Int64()) }
+	return m.getDispatcher(sf).getSubscriber(address)
 }
 
-func (m *DispatchBlockManager) Subscribe() error {
+func (m *ShardingBlockManager) GetSubscriberShardingFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber {
+	return m.getDispatcher(shardingFunc).getSubscriber(address)
+}
+
+func (m *ShardingBlockManager) Subscribe() error {
 	headerSub, err := m.ws.SubscribeNewHead(context.Background(), m.headerChan)
 	if err != nil {
 		return err
@@ -99,7 +117,7 @@ func (m *DispatchBlockManager) Subscribe() error {
 	return nil
 }
 
-func (m *DispatchBlockManager) dispatch() {
+func (m *ShardingBlockManager) dispatch() {
 	headerBuf := list.New() // if header gap occurred, push skipped headers into this buffer
 	headersChan := make(chan []*types.Header)
 	gapped := false
@@ -146,7 +164,11 @@ func (m *DispatchBlockManager) dispatch() {
 			}
 
 		case log := <-m.logChan:
-			d := m.getDispatcher(log.Address)
+			sf, ok := m.shardingFuncs.Load(log.Address)
+			if !ok {
+				sf = func() int { return int(log.Address.Big().Int64()) }
+			}
+			d := m.getDispatcher(sf.(ShardingFunc))
 			d.logChan <- &log
 
 		case err := <-m.errChan:
@@ -167,13 +189,11 @@ func (m *DispatchBlockManager) dispatch() {
 	}
 }
 
-func (m *DispatchBlockManager) getDispatcher(address common.Address) *logSubscriberDispatcher {
-	mod := new(big.Int).Set(address.Big())
-	mod = mod.Mod(mod, m.segments)
-	return m.dispatchers[mod.Uint64()]
+func (m *ShardingBlockManager) getDispatcher(shardingFunc ShardingFunc) *logSubscriberDispatcher {
+	return m.dispatchers[shardingFunc()%len(m.dispatchers)]
 }
 
-func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan []*types.Header) ([]*types.Header, error) {
+func (m *ShardingBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan []*types.Header) ([]*types.Header, error) {
 	headers := make([]*types.Header, 0, to-from+1)
 	defer func() {
 		if ch != nil {
@@ -193,7 +213,7 @@ func (m *DispatchBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan
 	return headers, nil
 }
 
-func (m *DispatchBlockManager) setHeader(header *types.Header) uint64 {
+func (m *ShardingBlockManager) setHeader(header *types.Header) uint64 {
 	var gap uint64 = 1
 	h := m.header.Load()
 	if h != nil {
@@ -218,7 +238,7 @@ var (
 )
 
 type logSubscriberDispatcher struct {
-	subs map[string]*subscription
+	subs map[common.Address]*subscription
 
 	// for dispatch
 	headerChan chan *types.Header
@@ -229,7 +249,7 @@ type logSubscriberDispatcher struct {
 
 func initDispatcher() *logSubscriberDispatcher {
 	d := &logSubscriberDispatcher{
-		subs:       make(map[string]*subscription),
+		subs:       make(map[common.Address]*subscription),
 		headerChan: make(chan *types.Header, 1),
 		subOpChan:  make(chan *subscribeOp),
 		subReqChan: make(chan *subscriberReq),
@@ -241,7 +261,7 @@ func initDispatcher() *logSubscriberDispatcher {
 
 func (d *logSubscriberDispatcher) dispatch() {
 	headers := NewHistory[*types.Header]()
-	updated := set.NewMapSet[string]()
+	updated := set.NewMapSet[common.Address]()
 	blockNumber := uint64(0)
 
 	for {
@@ -292,9 +312,8 @@ func (d *logSubscriberDispatcher) dispatch() {
 			if log.BlockNumber > blockNumber {
 				blockNumber = log.BlockNumber
 			}
-			address := log.Address.Hex()
-			if sub, ok := d.subs[address]; ok && sub.deliver(log) {
-				updated.Add(address)
+			if sub, ok := d.subs[log.Address]; ok && sub.deliver(log) {
+				updated.Add(log.Address)
 			}
 		}
 	}
@@ -302,7 +321,7 @@ func (d *logSubscriberDispatcher) dispatch() {
 
 type subscribeOp struct {
 	subcriber   LogSubscriber
-	address     string
+	address     common.Address
 	blockNumber uint64
 	errChan     chan error
 }
@@ -310,7 +329,7 @@ type subscribeOp struct {
 func (d *logSubscriberDispatcher) subscribeToLogs(subscriber LogSubscriber, address common.Address, blockNumber uint64) error {
 	op := &subscribeOp{
 		subcriber:   subscriber,
-		address:     address.Hex(),
+		address:     address,
 		blockNumber: blockNumber,
 		errChan:     make(chan error, 1),
 	}
@@ -319,17 +338,17 @@ func (d *logSubscriberDispatcher) subscribeToLogs(subscriber LogSubscriber, addr
 }
 
 type subscriberReq struct {
-	address string
+	address common.Address
 	subChan chan LogSubscriber
 }
 
 func (d *logSubscriberDispatcher) getSubscriber(address common.Address) LogSubscriber {
-	req := &subscriberReq{address: address.Hex(), subChan: make(chan LogSubscriber, 1)}
+	req := &subscriberReq{address: address, subChan: make(chan LogSubscriber, 1)}
 	d.subReqChan <- req
 	return <-req.subChan
 }
 
-func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*types.Header], updated set.Set[string]) {
+func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*types.Header], updated set.Set[common.Address]) {
 	if headers.Size() == 0 {
 		return
 	}
@@ -356,7 +375,7 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 
 type subscription struct {
 	subscriber  LogSubscriber
-	address     string
+	address     common.Address
 	blockNumber uint64 // currently updating block
 	logs        map[uint64][]*types.Log
 }

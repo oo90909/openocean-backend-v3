@@ -8,6 +8,7 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/curve"
 	"backend.v3/constants"
+	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/token"
@@ -20,12 +21,14 @@ func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.T
 	if !ok {
 		panic(fmt.Errorf("must register base pool %s first", base))
 	}
-	if b.(*curveV1Protocol).poolToken == constants.ZeroAddress {
+	if b.(*curveV1Protocol).poolToken() == constants.ZeroAddress {
 		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
 	}
 	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
-	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)}
+	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
+	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
 
@@ -33,22 +36,20 @@ func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.T
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, poolToken common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
-	if poolToken == constants.ZeroAddress {
-		poolToken = address
-	}
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
 	b, ok := f.Context().GetProtocol(base.Hex())
 	if !ok {
 		panic(fmt.Errorf("must register base pool %s first", base))
 	}
-	if b.(*curveV1Protocol).poolToken == constants.ZeroAddress {
+	if b.(*curveV1Protocol).poolToken() == constants.ZeroAddress {
 		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
 	}
 	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
-	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken, 18)}
-	p.poolToken = poolToken
+	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
+	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
 	p.config = config
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
 
@@ -76,7 +77,8 @@ func (f *StaticCurveV1ProtocolFactory) addMetaProtocol(p *curveV1MetaProtocol, t
 type curveV1MetaProtocol struct {
 	curveV1Protocol
 
-	base *curveV1Protocol
+	base       *curveV1Protocol
+	metaTokens []token.Token
 }
 
 func (p *curveV1MetaProtocol) Backends() []protocol.Protocol {
@@ -104,10 +106,24 @@ func (p *curveV1MetaProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *curveV1MetaProtocol) Supports(t token.Token) bool {
-	if slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(t) }) >= 0 {
-		return p.base.poolToken != t.Address()
+	return slices.IndexFunc(p.metaTokens, func(v token.Token) bool { return v.Equals(t) }) >= 0
+}
+
+func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
+	base := p.base.State(blockNumber)
+	state := p.State(blockNumber)
+	if base == nil || state == nil {
+		return nil
 	}
-	return slices.IndexFunc(p.base.tokens, func(v token.Token) bool { return v.Equals(t) }) >= 0
+
+	i := slices.IndexFunc(p.metaTokens, func(v token.Token) bool { return v.Equals(from) })
+	j := slices.IndexFunc(p.metaTokens, func(v token.Token) bool { return v.Equals(to) })
+	gas := big.NewInt(140_000) // TODO
+
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		dy, _ := state.getDyUnderlying(base, i, j, input)
+		return dy, gas, nil
+	}
 }
 
 func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {

@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"time"
 
+	"backend.v3/abis/generated/curve"
 	"backend.v3/constants"
 )
 
@@ -11,8 +12,48 @@ var (
 	baseCacheExpires = big.NewInt(10 * 60) // 10 minutes
 )
 
-func (s *curveV1State) getDyUnderlying(base *curveV1State, i int, j int, dx *big.Int) *big.Int {
-	return nil
+func (s *curveV1State) getDyUnderlying(base *curveV1State, i int, j int, dx *big.Int) (*big.Int, *big.Int) {
+	maxCoins := int(s.Constants.NCoins.Uint64() - 1)
+	vp := s.baseVirtualPrice(base)
+	rates := s.Constants.Rates[:]
+	rates[maxCoins] = vp
+	xp := s.xp(s.Balances, rates)
+
+	iBase, jBase, iMeta, jMeta := i-maxCoins, j-maxCoins, maxCoins, maxCoins
+	if iBase < 0 {
+		iMeta = i
+	}
+	if jBase < 0 {
+		jMeta = j
+	}
+
+	x := new(big.Int)
+	if iBase < 0 {
+		x = x.Set(dx).Mul(x, s.Constants.PrecisionMul[i]).Add(x, xp[i])
+	} else {
+		if jBase < 0 {
+			baseInputs := make([]*big.Int, len(base.Constants.Rates))
+			baseInputs[iBase] = dx
+			x = x.Set(base.calcTokenAmount(baseInputs, true)).Mul(x, vp).Div(x, s.Constants.Precision)
+			sub := new(big.Int).Mul(x, base.Fee)
+			sub = sub.Div(sub, new(big.Int).Mul(big.NewInt(2), s.Constants.FeeDenominator))
+			x = x.Sub(x, sub).Add(x, xp[maxCoins])
+		} else {
+			return base.getDy(iBase, jBase, dx)
+		}
+	}
+
+	y := s.getY(iMeta, jMeta, xp, s.A, x)
+	dy := y.Sub(xp[jMeta], y).Sub(y, constants.BigOne)
+	fee := new(big.Int).Set(s.Fee)
+	fee = fee.Mul(dy, fee).Div(fee, s.Constants.FeeDenominator)
+	dy = dy.Sub(dy, fee).Mul(dy, s.Constants.Precision).Div(dy, rates[jMeta])
+
+	if jBase >= 0 {
+		dy, _ = base.calcWithdrawOneCoin(dy, jBase)
+	}
+
+	return dy, fee.Mul(fee, s.AdminFee).Div(fee, s.Constants.FeeDenominator).Mul(fee, s.Constants.Precision).Div(fee, rates[jMeta])
 }
 
 func (s *curveV1State) baseVirtualPrice(base *curveV1State) *big.Int {
@@ -29,6 +70,9 @@ func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.In
 	d0 := s.getD(s.xp(s.Balances, rates), amp)
 	balances := make([]*big.Int, len(amounts))
 	for i, b := range amounts {
+		if b == nil {
+			b = constants.BigZero
+		}
 		if !deposit {
 			b = b.Neg(b)
 		}
@@ -47,8 +91,7 @@ func (s *curveV1State) calcWithdrawOneCoin(amount *big.Int, i int) (*big.Int, *b
 
 	// d0 - amount * d0 / totalSupply
 	d1 := new(big.Int).Set(amount)
-	d1 = d1.Mul(d1, d0).Div(d1, s.TotalSupply)
-	d1 = d1.Sub(d0, d1)
+	d1 = d1.Mul(d1, d0).Div(d1, s.TotalSupply).Sub(d0, d1)
 	newY := s.getYD(amp, i, xp, d1)
 
 	xpr := make([]*big.Int, len(xp))
@@ -96,8 +139,9 @@ func (st *curveV1State) getYD(amp *big.Int, i int, xp []*big.Int, d *big.Int) *b
 		}
 	}
 	c = c.Mul(c, d).Div(c, new(big.Int).Mul(a, nCoins))
-	b := new(big.Int).Set(s)
-	b = b.Add(b, d).Div(b, a)
+	// b = s + d / a
+	b := new(big.Int).Set(d)
+	b = b.Div(b, a).Add(s, b)
 
 	prevY := new(big.Int)
 	y := new(big.Int).Set(d)
@@ -116,4 +160,43 @@ func (st *curveV1State) getYD(amp *big.Int, i int, xp []*big.Int, d *big.Int) *b
 	}
 
 	return y
+}
+
+// meta event handlers
+func (s *curveV1State) onMetaNewFee(event *curve.CurveV1MetaPoolNewFee) (*curveV1State, error) {
+	c := s.clone()
+	c.Fee = event.Fee
+	c.AdminFee = event.Fee
+	return c, nil
+}
+
+func (s *curveV1State) onMetaAddLiquidity(event *curve.CurveV1MetaPoolAddLiquidity) (*curveV1State, error) {
+	c := s.clone()
+	c.addLiquidity(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
+	return c, nil
+}
+
+func (s *curveV1State) onMetaRemoveLiquidity(event *curve.CurveV1MetaPoolRemoveLiquidity) (*curveV1State, error) {
+	c := s.clone()
+	c.removeLiquidity(event.TokenAmounts[:], event.TokenSupply)
+	return c, nil
+}
+
+func (s *curveV1State) onMetaRemoveLiquidityImbalance(event *curve.CurveV1MetaPoolRemoveLiquidityImbalance) (*curveV1State, error) {
+	c := s.clone()
+	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
+	return c, nil
+}
+
+func (s *curveV1State) onMetaTokenExchangeUnderlying(base *curveV1State, event *curve.CurveV1MetaPoolTokenExchangeUnderlying) (*curveV1State, error) {
+	c := s.clone()
+	i := int(event.SoldId.Int64())
+	j := int(event.BoughtId.Int64())
+	dx := event.TokensSold
+	dy, fee := c.getDyUnderlying(base, i, j, dx)
+
+	// TODO calculate the admin fee
+	c.Balances[i] = c.Balances[i].Add(c.Balances[i], dx)
+	c.Balances[j] = c.Balances[j].Sub(c.Balances[j], dy).Sub(c.Balances[j], fee)
+	return c, nil
 }

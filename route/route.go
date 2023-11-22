@@ -8,13 +8,14 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
 )
 
 type Route struct {
 	from           token.Token
 	to             token.Token
 	partition      uint8
-	pricesToNative map[string]*big.Int
+	pricesToNative map[common.Address]*big.Int
 	gasPrice       *big.Int
 
 	subRoutes []*SubRoute
@@ -23,7 +24,7 @@ type Route struct {
 	// h         string
 }
 
-func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative map[string]*big.Int, gasPrice *big.Int) *Route {
+func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative map[common.Address]*big.Int, gasPrice *big.Int) *Route {
 	return &Route{
 		from:           from,
 		to:             to,
@@ -101,7 +102,7 @@ func (r *Route) Exclusive() bool {
 
 func (r *Route) maxOutput() *big.Int {
 	output, gas, _ := r.outputs.Output(r.partition - 1)
-	priceToNative, ok := r.pricesToNative[r.to.Address().Hex()]
+	priceToNative, ok := r.pricesToNative[r.to.Address()]
 	if !ok {
 		priceToNative = constants.BigZero
 	}

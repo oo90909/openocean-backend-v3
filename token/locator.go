@@ -46,33 +46,32 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 
 type cachedTokenLocator struct {
 	tl    TokenLocator
-	nils  set.Set[string]
-	cache *cache.LoadableSimpleCache[string, Token]
+	nils  set.Set[common.Address]
+	cache *cache.LoadableSimpleCache[common.Address, Token]
 }
 
 func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
-	addr := address.Hex()
-	if tl.nils.Has(addr) {
+	if tl.nils.Has(address) {
 		return nil, nil
 	}
-	token, _ := tl.cache.Get(addr)
+	token, _ := tl.cache.Get(address)
 	if token == nil {
-		tl.nils.Add(addr)
+		tl.nils.Add(address)
 		return nil, nil
 	}
 	return token, nil
 }
 
-func (tl *cachedTokenLocator) locate(address string) (Token, error) {
-	return tl.tl.Locate(common.HexToAddress(address))
+func (tl *cachedTokenLocator) locate(address common.Address) (Token, error) {
+	return tl.tl.Locate(address)
 }
 
 var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
 	tl := &cachedTokenLocator{
 		tl:   &onchainTokenLocator{chainId: chainId, m: multicall.MulticallOfChain(chainId)},
-		nils: set.NewSyncMapSet[string](),
+		nils: set.NewSyncMapSet[common.Address](),
 	}
-	tl.cache = cache.NewLoadableSimpleCache[string, Token](tl.locate)
+	tl.cache = cache.NewLoadableSimpleCache[common.Address, Token](tl.locate)
 	return tl, nil
 })
 

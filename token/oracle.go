@@ -113,7 +113,7 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 	uncached := make([]Token, 0)
 	uncachedSet := set.NewMapSet[Token]()
 	for _, t := range tokens {
-		if _, loaded := o.pricesToNative.LoadOrStore(t.Address().Hex(), constants.BigNegOne); !loaded {
+		if _, loaded := o.pricesToNative.LoadOrStore(t.Address(), constants.BigNegOne); !loaded {
 			uncached = append(uncached, t)
 			uncachedSet.Add(t)
 		}
@@ -124,11 +124,11 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 	for i, t := range tokens {
 		if uncachedSet.Has(t) {
 			price := prices[idx]
-			o.pricesToNative.CompareAndSwap(t.Address().Hex(), constants.BigNegOne, price)
+			o.pricesToNative.CompareAndSwap(t.Address(), constants.BigNegOne, price)
 			results[i] = price
 			idx++
 		} else {
-			cached, _ := o.pricesToNative.Load(t.Address().Hex())
+			cached, _ := o.pricesToNative.Load(t.Address())
 			price := cached.(*big.Int)
 			if constants.BigNegOne.Cmp(price) == 0 {
 				price = constants.BigZero
@@ -143,7 +143,7 @@ func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 	uncached := make([]Token, 0)
 	uncachedSet := set.NewMapSet[Token]()
 	for _, t := range tokens {
-		if _, loaded := o.pricesToUsd.LoadOrStore(t.Address().Hex(), -1); !loaded {
+		if _, loaded := o.pricesToUsd.LoadOrStore(t.Address(), -1); !loaded {
 			uncached = append(uncached, t)
 			uncachedSet.Add(t)
 		}
@@ -154,11 +154,11 @@ func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 	for i, t := range tokens {
 		if uncachedSet.Has(t) {
 			price := prices[idx]
-			o.pricesToUsd.CompareAndSwap(t.Address().Hex(), -1, price)
+			o.pricesToUsd.CompareAndSwap(t.Address(), -1, price)
 			results[i] = price
 			idx++
 		} else {
-			cached, _ := o.pricesToUsd.Load(t.Address().Hex())
+			cached, _ := o.pricesToUsd.Load(t.Address())
 			price := cached.(float64)
 			if price == -1 {
 				price = 0

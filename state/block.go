@@ -21,4 +21,14 @@ type BlockManager interface {
 	SubscribeToLogs(subscriber LogSubscriber, addresses []common.Address, blockNumber uint64) error
 
 	GetSubscriber(address common.Address) LogSubscriber
+
+	GetSubscriberShardingFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber
+}
+
+type ShardingFunc func() int
+
+type ConfigurableLogSubscriber interface {
+	LogSubscriber
+
+	Sharding() ShardingFunc
 }

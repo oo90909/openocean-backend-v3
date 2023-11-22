@@ -65,7 +65,7 @@ func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *Sub
 
 		}
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)
-		sr.dists[idx] = dist.Compute(sr.parent.pricesToNative[sr.to.Address().Hex()], sr.parent.gasPrice)
+		sr.dists[idx] = dist.Compute(sr.parent.pricesToNative[sr.to.Address()], sr.parent.gasPrice)
 	}
 	return sr
 }
