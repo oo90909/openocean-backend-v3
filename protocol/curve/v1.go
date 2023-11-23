@@ -48,8 +48,9 @@ func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.T
 	return f.protocols[pair]
 }
 
-func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
+func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
 	p := f.create(address, tokens)
+	p.config.PoolToken = poolToken
 	f.add(p, tokens)
 	return f
 }
@@ -65,6 +66,7 @@ func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []t
 	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address]()}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.Transfers = tokens
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
 	return p
@@ -96,6 +98,10 @@ type curveV1Protocol struct {
 	tokens []token.Token
 	metas  set.Set[common.Address]
 	config CurveV1Config
+
+	// these fields will only be accessed in processLog(), so no lock is required
+	lastTransfer    common.Address
+	lastBlockNumber uint64
 }
 
 func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -176,6 +182,17 @@ func (p *curveV1Protocol) poolToken() common.Address {
 }
 
 func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
+	if log.Address != p.Address {
+		// token transfer logs
+		if ok, from, _ := state.UnpackTokenTransfer(log); ok && from == p.Address {
+			p.lastTransfer = log.Address
+		}
+		return nil, nil
+	} else if log.BlockNumber > p.lastBlockNumber {
+		p.lastTransfer = p.ChainId().NativeAddress()
+		p.lastBlockNumber = log.BlockNumber
+	}
+
 	if log.Topics[0] == p.Abi.Events["NewParameters"].ID {
 		event := new(curve.CurveV1PoolNewParameters)
 		if err := state.Unpack(event, "NewParameters", p.Abi, log); err != nil {
@@ -272,8 +289,29 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	}
 
 	if log.Topics[0] == p.Abi.Events["RemoveLiquidityOne"].ID {
-		p.Invalidate()
-		return nil, nil // TODO
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		if i < 0 {
+			// TODO logging error
+			return nil, nil
+		}
+		event := new(curve.CurveV1PoolRemoveLiquidityOne)
+		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityOne(event, i)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityOne0"].ID {
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		if i < 0 {
+			// TODO logging error
+			return nil, nil
+		}
+		event := new(curve.CurveV1PoolRemoveLiquidityOne0)
+		if err := state.Unpack(event, "RemoveLiquidityOne0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityOne0(event, i)
 	}
 
 	if log.Topics[0] == p.Abi.Events["TokenExchange"].ID {

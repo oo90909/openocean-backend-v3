@@ -5,6 +5,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -35,14 +36,14 @@ func registerBscFactories(ctx protocol.Context) {
 	// 	uniswap.UniswapV2FactoryAbi,
 	// ))
 
-	// // PancakeV2
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.PancakeV2,
-	// 	common.HexToAddress("0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73"),
-	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
+	// PancakeV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PancakeV2,
+		common.HexToAddress("0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 
 	// // Bakery
 	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -169,12 +170,14 @@ func registerBscFactories(ctx protocol.Context) {
 			ctx,
 			name.Acryptos,
 			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
-		).AddWithConfig(
+		).Add(
 			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
 			[]token.Token{bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"]},
-			curve.CurveV1Config{PoolToken: common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b")},
+			common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"),
 		).Add(
-			common.HexToAddress("0xbE7CAa236544d1B9A0E7F91e94B9f5Bfd3B5ca81"), bscTokens["btcb"], bscTokens["renbtc"], bscTokens["pbtc"],
+			common.HexToAddress("0xbE7CAa236544d1B9A0E7F91e94B9f5Bfd3B5ca81"),
+			[]token.Token{bscTokens["btcb"], bscTokens["renbtc"], bscTokens["pbtc"]},
+			common.HexToAddress("0x2d00C55b93a03830D19eb97A5e48F77aCaac2D63"),
 		).AddMetaWithConfig(
 			common.HexToAddress("0x99c92765EfC472a9709Ced86310D64C4573c4b77"),
 			bscTokens["ust"],

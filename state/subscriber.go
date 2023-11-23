@@ -136,7 +136,7 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 				j++
 			}
 
-			if state, ok := sls.stateHistory.GetBefore(blockNumber); ok {
+			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.LogSubscriberConfig.Serialized); ok {
 				next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
 				if err != nil {
 					return err

@@ -3,13 +3,22 @@ package registrar
 import (
 	"backend.v3/abis"
 	uni "backend.v3/abis/generated/uniswap"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var ethTokens = map[string]token.Token{
+	"dai":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
+	"usdc": token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
+	"usdt": token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
+}
 
 func registerEthFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Weth, nil))
@@ -43,4 +52,18 @@ func registerEthFactories(ctx protocol.Context) {
 		}},
 		abis.Get(uni.UniswapV2FactoryABI),
 	))
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.Curve,
+			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
+		).AddWithConfig(
+			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
+			[]token.Token{ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"]},
+			curve.CurveV1Config{PoolToken: common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490")},
+		),
+	)
+
 }

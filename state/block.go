@@ -1,6 +1,7 @@
 package state
 
 import (
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -30,6 +31,7 @@ type ShardingFunc func() int
 type LogSubscriberConfig struct {
 	Serialized   bool // if the log processing should be serialized
 	ShardingFunc ShardingFunc
+	Transfers    []token.Token
 }
 
 type ConfigurableLogSubscriber interface {

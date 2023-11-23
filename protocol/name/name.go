@@ -8,6 +8,7 @@ const (
 	UniswapV2 ProtocolName = "UniswapV2"
 	SushiSwap ProtocolName = "SushiSwap"
 	ShibaSwap ProtocolName = "ShibaSwap"
+	Curve     ProtocolName = "Curve"
 )
 
 // BSC

@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 
 	"backend.v3/pkg/set"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -24,6 +25,7 @@ type ShardingBlockManager struct {
 
 	// for dispatch
 	shardingFuncs sync.Map
+	transfers     sync.Map
 	headerChan    chan *types.Header
 	logChan       chan types.Log
 	errChan       chan error
@@ -64,7 +66,8 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 	for _, address := range addresses {
 		var sf ShardingFunc
 		var cache bool
-		if cls, ok := subscriber.(ConfigurableLogSubscriber); ok {
+		cls, ok := subscriber.(ConfigurableLogSubscriber)
+		if ok {
 			sf = cls.Config().ShardingFunc
 			cache = sf != nil
 		}
@@ -77,13 +80,17 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 		if cache {
 			m.shardingFuncs.Store(address, sf)
 		}
+
+		// register token transfer notifications
+		if ok && len(cls.Config().Transfers) > 0 {
+			m.registerTransfers(address, cls.Config().Transfers)
+		}
 	}
 	return nil
 }
 
 func (m *ShardingBlockManager) GetSubscriber(address common.Address) LogSubscriber {
-	sf := func() int { return int(address.Big().Int64()) }
-	return m.getDispatcher(sf).getSubscriber(address)
+	return m.getDispatcher(func() int { return int(address.Big().Int64()) }).getSubscriber(address)
 }
 
 func (m *ShardingBlockManager) GetSubscriberShardingFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber {
@@ -162,14 +169,7 @@ func (m *ShardingBlockManager) dispatch() {
 			}
 
 		case log := <-m.logChan:
-			var sf ShardingFunc
-			if cached, ok := m.shardingFuncs.Load(log.Address); ok {
-				sf = cached.(ShardingFunc)
-			} else {
-				sf = func() int { return int(log.Address.Big().Int64()) }
-			}
-			d := m.getDispatcher(sf)
-			d.logChan <- &log
+			m.dispatchLog(&log)
 
 		case err := <-m.errChan:
 			if err == nil {
@@ -191,6 +191,47 @@ func (m *ShardingBlockManager) dispatch() {
 
 func (m *ShardingBlockManager) getDispatcher(shardingFunc ShardingFunc) *logSubscriberDispatcher {
 	return m.dispatchers[shardingFunc()%len(m.dispatchers)]
+}
+
+func (m *ShardingBlockManager) registerTransfers(address common.Address, transfers []token.Token) {
+	for _, t := range transfers {
+		value, ok := m.transfers.Load(t.Address())
+		if !ok {
+			value, _ = m.transfers.LoadOrStore(t.Address(), set.NewSyncMapSet[common.Address]())
+		}
+		value.(set.Set[common.Address]).Add(address)
+	}
+}
+
+func (m *ShardingBlockManager) dispatchLog(log *types.Log) {
+	addresses := set.NewMapSet[common.Address]()
+	addresses.Add(log.Address)
+	if value, ok := m.transfers.Load(log.Address); ok {
+		if ok, from, to := UnpackTokenTransfer(log); ok {
+			transfers := value.(set.Set[common.Address])
+			if transfers.Has(from) {
+				addresses.Add(from)
+			}
+			if transfers.Has(to) {
+				addresses.Add(to)
+			}
+		}
+	}
+	addresses.Range(func(address common.Address) bool {
+		d := m.getDispatcher(m.getShardingFunc(address))
+		d.logChan <- &subscriberLog{address: address, raw: log}
+		return true
+	})
+}
+
+func (m *ShardingBlockManager) getShardingFunc(address common.Address) ShardingFunc {
+	var sf ShardingFunc
+	if cached, ok := m.shardingFuncs.Load(address); ok {
+		sf = cached.(ShardingFunc)
+	} else {
+		sf = func() int { return int(address.Big().Int64()) }
+	}
+	return sf
 }
 
 func (m *ShardingBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan []*types.Header) ([]*types.Header, error) {
@@ -244,7 +285,7 @@ type logSubscriberDispatcher struct {
 	headerChan chan *types.Header
 	subOpChan  chan *subscribeOp
 	subReqChan chan *subscriberReq
-	logChan    chan *types.Log // this channel will have multiple writers but only one reader
+	logChan    chan *subscriberLog // this channel will have multiple writers but only one reader
 }
 
 func initDispatcher() *logSubscriberDispatcher {
@@ -253,7 +294,7 @@ func initDispatcher() *logSubscriberDispatcher {
 		headerChan: make(chan *types.Header, 1),
 		subOpChan:  make(chan *subscribeOp),
 		subReqChan: make(chan *subscriberReq),
-		logChan:    make(chan *types.Log),
+		logChan:    make(chan *subscriberLog),
 	}
 	go d.dispatch()
 	return d
@@ -313,20 +354,25 @@ func (d *logSubscriberDispatcher) dispatch() {
 				}
 				continue
 			}
-			if log.Removed {
+			if log.raw.Removed {
 				continue
 			}
-			if log.BlockNumber > blockNumber {
-				blockNumber = log.BlockNumber
+			if log.raw.BlockNumber > blockNumber {
+				blockNumber = log.raw.BlockNumber
 			}
-			if sub, ok := d.subs[log.Address]; ok && sub.deliver(log) {
-				updated.Add(log.Address)
+			if sub, ok := d.subs[log.address]; ok && sub.deliver(log.raw) {
+				updated.Add(log.address)
 				if sub.serialized {
 					logs.PushBack(log)
 				}
 			}
 		}
 	}
+}
+
+type subscriberLog struct {
+	address common.Address
+	raw     *types.Log
 }
 
 type subscribeOp struct {
@@ -445,14 +491,14 @@ func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to ui
 func flushSerialized(subs map[common.Address]*subscription, logs *list.List, headers *Histroy[*types.Header], to uint64) {
 	blockHeaders := make(map[uint64]*types.Header)
 	for e := logs.Front(); e != nil; {
-		log := e.Value.(*types.Log)
-		bn := log.BlockNumber
+		log := e.Value.(*subscriberLog)
+		bn := log.raw.BlockNumber
 		if bn > to {
 			break
 		}
-		if sub, ok := subs[log.Address]; ok {
+		if sub, ok := subs[log.address]; ok {
 			blockHeaders[bn], _ = headers.Get(bn)
-			if err := sub.subscriber.Update([]*types.Log{log}, blockHeaders); err != nil {
+			if err := sub.subscriber.Update([]*types.Log{log.raw}, blockHeaders); err != nil {
 				// TODO logging error
 				sub.invalidate()
 			}

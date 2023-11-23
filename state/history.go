@@ -41,7 +41,7 @@ func (sh *Histroy[S]) BlockNumbers() []uint64 {
 	return blockNumbers
 }
 
-func (sh *Histroy[S]) Append(blockNumber uint64, state S) bool {
+func (sh *Histroy[S]) Append(blockNumber uint64, state S) {
 	if _, ok := sh.states[blockNumber]; !ok {
 		sh.states[blockNumber] = state
 
@@ -49,7 +49,7 @@ func (sh *Histroy[S]) Append(blockNumber uint64, state S) bool {
 			bn := sh.blockNumbers.Back().Value.(uint64)
 			if bn < blockNumber {
 				sh.blockNumbers.PushBack(blockNumber)
-				return true
+				return
 			}
 		}
 
@@ -68,9 +68,9 @@ func (sh *Histroy[S]) Append(blockNumber uint64, state S) bool {
 				}
 			}
 		}
-		return true
+		return
 	}
-	return false
+	sh.states[blockNumber] = state
 }
 
 func (sh *Histroy[S]) Get(blockNumber uint64) (S, bool) {
@@ -78,14 +78,14 @@ func (sh *Histroy[S]) Get(blockNumber uint64) (S, bool) {
 	return state, ok
 }
 
-func (sh *Histroy[S]) GetBefore(blockNumber uint64) (state S, ok bool) {
-	for e := sh.blockNumbers.Front(); e != nil; e = e.Next() {
+func (sh *Histroy[S]) GetBefore(blockNumber uint64, inclusive bool) (state S, ok bool) {
+	for e := sh.blockNumbers.Back(); e != nil; e = e.Prev() {
 		bn := e.Value.(uint64)
-		if bn >= blockNumber {
+		if (inclusive && bn <= blockNumber) || (!inclusive && bn < blockNumber) {
+			state = sh.states[bn]
+			ok = true
 			break
 		}
-		state = sh.states[bn]
-		ok = true
 	}
 	return
 }
