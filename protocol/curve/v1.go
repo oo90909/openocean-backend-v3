@@ -48,11 +48,12 @@ func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.T
 	return f.protocols[pair]
 }
 
-func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	p := f.create(address, tokens)
-	p.config.PoolToken = poolToken
-	f.add(p, tokens)
-	return f
+func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token) *StaticCurveV1ProtocolFactory {
+	return f.AddWithPoolToken(address, tokens, address)
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
+	return f.AddWithConfig(address, tokens, CurveV1Config{PoolToken: poolToken})
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config CurveV1Config) *StaticCurveV1ProtocolFactory {

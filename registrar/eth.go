@@ -2,9 +2,11 @@ package registrar
 
 import (
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -20,35 +22,35 @@ var ethTokens = map[string]token.Token{
 func registerEthFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Weth, nil))
 
-	// // UniswapV2
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.UniswapV2,
-	// 	common.HexToAddress("0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
-	// 	abis.Get(uni.UniswapV2FactoryABI),
-	// ))
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2,
+		common.HexToAddress("0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 
-	// // SushiSwap
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.SushiSwap,
-	// 	common.HexToAddress("0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
-	// 	abis.Get(uni.UniswapV2FactoryABI),
-	// ))
+	// SushiSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SushiSwap,
+		common.HexToAddress("0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 
-	// // ShibaSwap
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.ShibaSwap,
-	// 	common.HexToAddress("0x115934131916C8b277DD010Ee02de363c09d037c"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000, NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 		c := multicall.NewContract(pool, abis.Get(uni.FeePoolABI))
-	// 		return c.Call("totalFee")
-	// 	}},
-	// 	abis.Get(uni.UniswapV2FactoryABI),
-	// ))
+	// ShibaSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ShibaSwap,
+		common.HexToAddress("0x115934131916C8b277DD010Ee02de363c09d037c"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000, NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+			c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+			return c.Call("totalFee")
+		}},
+		uniswap.UniswapV2FactoryAbi,
+	))
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -56,7 +58,7 @@ func registerEthFactories(ctx protocol.Context) {
 			ctx,
 			name.Curve,
 			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
-		).Add(
+		).AddWithPoolToken(
 			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
 			[]token.Token{ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"]},
 			common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"),

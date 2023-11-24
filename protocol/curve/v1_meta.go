@@ -22,10 +22,7 @@ func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.T
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	p := f.createMeta(address, t, base)
-	p.config.PoolToken = poolToken
-	f.addMeta(p, t)
-	return f
+	return f.AddMetaWithConfig(address, t, base, CurveV1Config{PoolToken: poolToken})
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
