@@ -23,7 +23,7 @@ type BlockManager interface {
 
 	GetSubscriber(address common.Address) LogSubscriber
 
-	GetSubscriberShardingFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber
+	GetSubscriberFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber
 }
 
 type ShardingFunc func() int

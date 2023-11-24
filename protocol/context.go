@@ -20,9 +20,11 @@ type Context interface {
 	FactoryRegistry
 	Registry
 
-	RpcClient() *ethclient.Client
-
 	ChainId() chain.ChainId
+
+	BlockManger() state.BlockManager
+
+	RpcClient() *ethclient.Client
 
 	Oracle() token.Oracle
 
@@ -52,7 +54,7 @@ func ContextOfChain(chainId chain.ChainId) Context {
 }
 
 type protocolContext struct {
-	bm                *state.ShardingBlockManager
+	bm                state.BlockManager
 	c                 *ethclient.Client
 	m                 *multicall.Multicall
 	oracle            token.Oracle
@@ -80,8 +82,8 @@ func (ctx *protocolContext) GetSubscriber(address common.Address) state.LogSubsc
 	return ctx.bm.GetSubscriber(address)
 }
 
-func (ctx *protocolContext) GetSubscriberShardingFunc(address common.Address, shardingFunc state.ShardingFunc) state.LogSubscriber {
-	return ctx.bm.GetSubscriberShardingFunc(address, shardingFunc)
+func (ctx *protocolContext) GetSubscriberFunc(address common.Address, shardingFunc state.ShardingFunc) state.LogSubscriber {
+	return ctx.bm.GetSubscriberFunc(address, shardingFunc)
 }
 
 func (ctx *protocolContext) RegisterFactory(f Factory) error {
@@ -209,12 +211,16 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	return found
 }
 
-func (ctx *protocolContext) RpcClient() *ethclient.Client {
-	return ctx.c
-}
-
 func (ctx *protocolContext) ChainId() chain.ChainId {
 	return ctx.chainId
+}
+
+func (ctx *protocolContext) BlockManger() state.BlockManager {
+	return ctx.bm
+}
+
+func (ctx *protocolContext) RpcClient() *ethclient.Client {
+	return ctx.c
 }
 
 func (ctx *protocolContext) Oracle() token.Oracle {

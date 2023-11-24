@@ -21,12 +21,17 @@ type MulticallStateAware interface {
 }
 
 type MulticallStateFetcher struct {
-	m      *multicall.Multicall
-	awares []MulticallStateAware
+	m           *multicall.Multicall
+	awares      []MulticallStateAware
+	blockNumber uint64
 }
 
 func NewMulticallStateFetcher(m *multicall.Multicall, awares ...MulticallStateAware) *MulticallStateFetcher {
-	return &MulticallStateFetcher{m, awares}
+	return &MulticallStateFetcher{m: m, awares: awares}
+}
+
+func NewMulticallStateFetcherWithBlock(m *multicall.Multicall, blockNumber uint64, awares ...MulticallStateAware) *MulticallStateFetcher {
+	return &MulticallStateFetcher{m, awares, blockNumber}
 }
 
 func (f *MulticallStateFetcher) Fetch() error {
@@ -49,6 +54,6 @@ func (f *MulticallStateFetcher) FetchSlice(slice int) error {
 	fetch(f.m, f.awares, callCounts, calls, slice, func(aware MulticallStateAware, raw any, blockNumber uint64) {
 		state := aware.NormalizeState(raw, blockNumber)
 		aware.SetState(state, blockNumber)
-	})
+	}, f.blockNumber)
 	return nil
 }

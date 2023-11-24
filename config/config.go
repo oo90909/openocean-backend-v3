@@ -69,7 +69,7 @@ func Chain(name string) (conf ChainConfig, ok bool) {
 }
 
 func init() {
-	p, err := filepath.Abs("../../development.yaml") // TODO only for test
+	p, err := filepath.Abs("../development.yaml") // TODO only for test
 	if err != nil {
 		panic(err)
 	}

@@ -17,12 +17,17 @@ type MulticallStatePreflight interface {
 }
 
 type MulticallPreflightFetcher struct {
-	m          *multicall.Multicall
-	preflights []MulticallStatePreflight
+	m           *multicall.Multicall
+	preflights  []MulticallStatePreflight
+	blockNumber uint64
 }
 
 func NewMulticallPreflightFetcher(m *multicall.Multicall, preflights ...MulticallStatePreflight) *MulticallPreflightFetcher {
-	return &MulticallPreflightFetcher{m, preflights}
+	return &MulticallPreflightFetcher{m: m, preflights: preflights}
+}
+
+func NewMulticallPreflightFetcherWithBlock(m *multicall.Multicall, blockNumber uint64, preflights ...MulticallStatePreflight) *MulticallPreflightFetcher {
+	return &MulticallPreflightFetcher{m, preflights, blockNumber}
 }
 
 func (f *MulticallPreflightFetcher) Fetch() error {
@@ -40,6 +45,6 @@ func (f *MulticallPreflightFetcher) Fetch() error {
 	}
 	fetch(f.m, f.preflights, callCounts, calls, 0, func(preflight MulticallStatePreflight, raw any, blockNumber uint64) {
 		preflight.SetPreflight(raw, blockNumber)
-	})
+	}, f.blockNumber)
 	return nil
 }

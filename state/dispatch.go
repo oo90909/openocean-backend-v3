@@ -93,7 +93,7 @@ func (m *ShardingBlockManager) GetSubscriber(address common.Address) LogSubscrib
 	return m.getDispatcher(func() int { return int(address.Big().Int64()) }).getSubscriber(address)
 }
 
-func (m *ShardingBlockManager) GetSubscriberShardingFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber {
+func (m *ShardingBlockManager) GetSubscriberFunc(address common.Address, shardingFunc ShardingFunc) LogSubscriber {
 	return m.getDispatcher(shardingFunc).getSubscriber(address)
 }
 
@@ -120,6 +120,15 @@ func (m *ShardingBlockManager) Subscribe() error {
 		}
 	}()
 	return nil
+}
+
+func (m *ShardingBlockManager) Deliver(logs []types.Log, headers []*types.Header) {
+	for _, log := range logs {
+		m.logChan <- log
+	}
+	for _, header := range headers {
+		m.headerChan <- header
+	}
 }
 
 func (m *ShardingBlockManager) dispatch() {
@@ -195,6 +204,9 @@ func (m *ShardingBlockManager) getDispatcher(shardingFunc ShardingFunc) *logSubs
 
 func (m *ShardingBlockManager) registerTransfers(address common.Address, transfers []token.Token) {
 	for _, t := range transfers {
+		if t.Native() {
+			continue
+		}
 		value, ok := m.transfers.Load(t.Address())
 		if !ok {
 			value, _ = m.transfers.LoadOrStore(t.Address(), set.NewSyncMapSet[common.Address]())

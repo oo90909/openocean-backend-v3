@@ -63,10 +63,12 @@ func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tok
 }
 
 func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token) *curveV1Protocol {
-	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address]()}
+	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
+
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.LogSubscriberConfig.Serialized = true
 	p.LogSubscriberConfig.Transfers = tokens
+
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
 	return p
@@ -99,9 +101,8 @@ type curveV1Protocol struct {
 	metas  set.Set[common.Address]
 	config CurveV1Config
 
-	// these fields will only be accessed in processLog(), so no lock is required
-	lastTransfer    common.Address
-	lastBlockNumber uint64
+	// this will only be accessed in processLog(), so no lock is required
+	lastTransfer common.Address
 }
 
 func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -188,9 +189,6 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			p.lastTransfer = log.Address
 		}
 		return nil, nil
-	} else if log.BlockNumber > p.lastBlockNumber {
-		p.lastTransfer = p.ChainId().NativeAddress()
-		p.lastBlockNumber = log.BlockNumber
 	}
 
 	if log.Topics[0] == p.Abi.Events["NewParameters"].ID {
@@ -221,27 +219,24 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
 			return nil, err
 		}
-		if !p.ignore(event.Provider) {
-			return s.onAddLiquidity(event)
-		}
+		p.processInMeta(s, log, event.Provider)
+		return s.onAddLiquidity(event)
 	}
 	if log.Topics[0] == p.Abi.Events["AddLiquidity0"].ID {
 		event := new(curve.CurveV1PoolAddLiquidity0)
 		if err := state.Unpack(event, "AddLiquidity0", p.Abi, log); err != nil {
 			return nil, err
 		}
-		if !p.ignore(event.Provider) {
-			return s.onAddLiquidity0(event)
-		}
+		p.processInMeta(s, log, event.Provider)
+		return s.onAddLiquidity0(event)
 	}
 	if log.Topics[0] == p.Abi.Events["AddLiquidity1"].ID {
 		event := new(curve.CurveV1PoolAddLiquidity1)
 		if err := state.Unpack(event, "AddLiquidity1", p.Abi, log); err != nil {
 			return nil, err
 		}
-		if !p.ignore(event.Provider) {
-			return s.onAddLiquidity1(event)
-		}
+		p.processInMeta(s, log, event.Provider)
+		return s.onAddLiquidity1(event)
 	}
 
 	if log.Topics[0] == p.Abi.Events["RemoveLiquidity"].ID {
@@ -298,6 +293,10 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
 			return nil, err
 		}
+		p.processInMeta(s, log, event.Provider)
+		defer func() {
+			p.lastTransfer = p.Factory().ChainId().NativeAddress()
+		}()
 		return s.onRemoveLiquidityOne(event, i)
 	}
 
@@ -311,6 +310,10 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		if err := state.Unpack(event, "RemoveLiquidityOne0", p.Abi, log); err != nil {
 			return nil, err
 		}
+		p.processInMeta(s, log, event.Provider)
+		defer func() {
+			p.lastTransfer = p.Factory().ChainId().NativeAddress()
+		}()
 		return s.onRemoveLiquidityOne0(event, i)
 	}
 
@@ -319,9 +322,8 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
 			return nil, err
 		}
-		if !p.ignore(event.Buyer) {
-			return s.onTokenExchange(event)
-		}
+		p.processInMeta(s, log, event.Buyer)
+		return s.onTokenExchange(event)
 	}
 
 	if log.Topics[0] == p.Abi.Events["RampA"].ID {
@@ -332,11 +334,13 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	return nil, nil
 }
 
-func (p *curveV1Protocol) ignore(address common.Address) bool {
+func (p *curveV1Protocol) processInMeta(s *curveV1State, log *types.Log, address common.Address) {
 	if p.metas.Has(address) {
-		if meta, ok := p.Factory().Context().GetProtocol(address.Hex()); ok {
-			return !meta.(*curveV1MetaProtocol).Invalid()
+		if value, ok := p.Factory().Context().GetProtocol(address.Hex()); ok {
+			meta := value.(*curveV1MetaProtocol)
+			if !meta.Invalid() && meta.StateBlockNumber() <= log.BlockNumber {
+				meta.baseState = s
+			}
 		}
 	}
-	return false
 }

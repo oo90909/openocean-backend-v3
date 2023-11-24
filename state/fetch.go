@@ -24,7 +24,7 @@ func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (i
 	return idx, size
 }
 
-func fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int, calls []*multicall.ContractCall, slice int, consume func(C, any, uint64)) {
+func fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int, calls []*multicall.ContractCall, slice int, consume func(C, any, uint64), bn uint64) {
 	sliceConsumers := make([][]C, 0)
 	sliceCallCounts := make([][]int, 0)
 	sliceCalls := make([][]*multicall.ContractCall, 0)
@@ -49,10 +49,18 @@ func fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 			defer wg.Done()
 
 			if len(calls) > 0 {
-				blockNumber, results, err := m.Aggregate(context.Background(), calls...) // TODO context
+				var blockNumber uint64
+				var results []any
+				var err error
+				if bn > 0 {
+					blockNumber, results, err = m.AggregateWithBlock(context.Background(), bn, calls...) // TODO context
+				} else {
+					blockNumber, results, err = m.Aggregate(context.Background(), calls...) // TODO context
+				}
+
 				if err != nil {
 					if len(consumers) > 1 {
-						fetch(m, consumers, callCounts, calls, len(calls)/2, consume) // recursive call
+						fetch(m, consumers, callCounts, calls, len(calls)/2, consume, bn) // recursive call
 						return
 					} else {
 						// TODO logging error

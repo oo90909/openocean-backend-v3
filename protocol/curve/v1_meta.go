@@ -11,13 +11,19 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
 func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address) *StaticCurveV1ProtocolFactory {
+	return f.AddMetaWithPoolToken(address, t, base, address)
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
 	p := f.createMeta(address, t, base)
+	p.config.PoolToken = poolToken
 	f.addMeta(p, t)
 	return f
 }
@@ -40,10 +46,13 @@ func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t toke
 	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
 	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
 	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
+	p.lastTransfer = f.ChainId().NativeAddress()
+
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.LogSubscriberConfig.Serialized = true
 	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
 	p.LogSubscriberConfig.Transfers = p.tokens
+
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
 	return p
@@ -72,6 +81,9 @@ type curveV1MetaProtocol struct {
 
 	base       *curveV1Protocol
 	metaTokens []token.Token
+
+	// this will only be accessed in processLog(), so no lock is required
+	baseState *curveV1State
 }
 
 func (p *curveV1MetaProtocol) Backends() []protocol.Protocol {
@@ -114,11 +126,89 @@ func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNum
 	gas := big.NewInt(140_000) // TODO
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		dy, _ := state.getDyUnderlying(base, i, j, input)
+		dy, _ := state.getDyUnderlying(base, i, j, input, nil)
 		return dy, gas, nil
 	}
 }
 
 func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
-	return p.curveV1Protocol.processLog(s, log, header)
+	if log.Address != p.Address {
+		// token transfer logs
+		if ok, from, _ := state.UnpackTokenTransfer(log); ok && from == p.Address {
+			p.lastTransfer = log.Address
+		}
+		return nil, nil
+	}
+
+	if log.Topics[0] == p.Abi.Events["NewFee"].ID {
+		event := new(curve.CurveV1MetaPoolNewFee)
+		if err := state.Unpack(event, "NewFee", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMetaNewFee(event)
+	}
+
+	base := p.baseState
+	if base == nil {
+		base = p.base.State(log.BlockNumber)
+	}
+
+	if log.Topics[0] == p.Abi.Events["AddLiquidity"].ID {
+		event := new(curve.CurveV1MetaPoolAddLiquidity)
+		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMetaAddLiquidity(event, base, header)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidity"].ID {
+		event := new(curve.CurveV1MetaPoolRemoveLiquidity)
+		if err := state.Unpack(event, "RemoveLiquidity", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMetaRemoveLiquidity(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityImbalance"].ID {
+		event := new(curve.CurveV1MetaPoolRemoveLiquidityImbalance)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMetaRemoveLiquidityImbalance(event, base, header)
+	}
+
+	if log.Topics[0] == p.Abi.Events["RemoveLiquidityOne"].ID {
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		if i < 0 {
+			// TODO logging error
+			return nil, nil
+		}
+		defer func() {
+			p.lastTransfer = p.Factory().ChainId().NativeAddress()
+		}()
+		event := new(curve.CurveV1MetaPoolRemoveLiquidityOne)
+		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMetaRemoveLiquidityOne(event, i, base, header)
+	}
+
+	if log.Topics[0] == p.Abi.Events["TokenExchange"].ID {
+		event := new(curve.CurveV1MetaPoolTokenExchange)
+		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMetaTokenExchange(event, base, header)
+	}
+
+	if log.Topics[0] == p.Abi.Events["TokenExchangeUnderlying"].ID {
+		event := new(curve.CurveV1MetaPoolTokenExchangeUnderlying)
+		if err := state.Unpack(event, "TokenExchangeUnderlying", p.Abi, log); err != nil {
+			return nil, err
+		}
+		defer func() { p.baseState = nil }()
+		return s.onMetaTokenExchangeUnderlying(event, base, header)
+	}
+
+	return nil, nil
 }
