@@ -37,10 +37,10 @@ func (c Connectors) AddFirst(tokens ...token.Token) (Connectors, bool) {
 }
 
 func (c Connectors) Exclude(tokens ...token.Token) Connectors {
-	r := c[:]
-	for _, t := range tokens {
-		if i := slices.IndexFunc[[]token.Token](r, func(v token.Token) bool { return v.Equals(t) }); i >= 0 {
-			r = slices.Delete[[]token.Token](r, i, i+1)
+	r := make(Connectors, 0, len(c))
+	for _, t := range c {
+		if i := slices.IndexFunc(tokens, func(v token.Token) bool { return t.Equals(v) }); i < 0 {
+			r = append(r, t)
 		}
 	}
 	return r

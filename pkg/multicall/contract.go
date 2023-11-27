@@ -30,6 +30,10 @@ type ContractCall struct {
 	args    []any
 }
 
+func (cc *ContractCall) Args() []any {
+	return cc.args
+}
+
 func (cc *ContractCall) mutlicall() multicall2.Multicall2Call {
 	if calldata, err := cc.method.Inputs.Pack(cc.args...); err != nil {
 		panic(err)

@@ -20,7 +20,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type CurveV1Config struct {
+type V1Config struct {
 	PoolToken         common.Address
 	Underlying        bool
 	DynamicFee        bool
@@ -53,10 +53,10 @@ func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []toke
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	return f.AddWithConfig(address, tokens, CurveV1Config{PoolToken: poolToken})
+	return f.AddWithConfig(address, tokens, V1Config{PoolToken: poolToken})
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config CurveV1Config) *StaticCurveV1ProtocolFactory {
+func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
 	p := f.create(address, tokens)
 	p.config = config
 	f.add(p, tokens)
@@ -67,8 +67,8 @@ func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []t
 	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.LogSubscriberConfig.Serialized = true
-	p.LogSubscriberConfig.Transfers = tokens
+	p.Config.Serialized = true
+	p.Config.Transfers = tokens
 
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
@@ -100,7 +100,7 @@ type curveV1Protocol struct {
 
 	tokens []token.Token
 	metas  set.Set[common.Address]
-	config CurveV1Config
+	config V1Config
 
 	// this will only be accessed in processLog(), so no lock is required
 	lastTransfer common.Address

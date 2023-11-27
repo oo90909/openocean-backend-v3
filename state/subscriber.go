@@ -24,7 +24,7 @@ type StatefulLogSubscriber[S any] struct {
 
 	// optional
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
-	LogSubscriberConfig  LogSubscriberConfig
+	Config               LogSubscriberConfig
 }
 
 type StatefulInitialization[S any] struct {
@@ -136,7 +136,7 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 				j++
 			}
 
-			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.LogSubscriberConfig.Serialized); ok {
+			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.Config.Serialized); ok {
 				next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
 				if err != nil {
 					return err
@@ -164,8 +164,8 @@ func (sls *StatefulLogSubscriber[S]) Invalid() bool {
 	return sls.invalid.Load()
 }
 
-func (sls *StatefulLogSubscriber[S]) Config() *LogSubscriberConfig {
-	return &sls.LogSubscriberConfig
+func (sls *StatefulLogSubscriber[S]) LogSubscriberConfig() *LogSubscriberConfig {
+	return &sls.Config
 }
 
 func (sls *StatefulLogSubscriber[S]) setState(state *S, blockNumber uint64) {

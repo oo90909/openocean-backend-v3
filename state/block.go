@@ -37,5 +37,5 @@ type LogSubscriberConfig struct {
 type ConfigurableLogSubscriber interface {
 	LogSubscriber
 
-	Config() *LogSubscriberConfig
+	LogSubscriberConfig() *LogSubscriberConfig
 }

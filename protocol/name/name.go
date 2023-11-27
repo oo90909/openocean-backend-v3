@@ -32,6 +32,8 @@ const (
 	Nerve       ProtocolName = "Nerve"
 	Synapse     ProtocolName = "Synapse"
 	Ellipsis    ProtocolName = "Ellipsis"
+	Thena       ProtocolName = "Thena"
+	Usdfi       ProtocolName = "Usdfi"
 )
 
 // Arbitrum

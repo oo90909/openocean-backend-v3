@@ -45,7 +45,7 @@ func newPathFinder(
 		ctx:        ctx,
 		from:       from,
 		to:         to,
-		connectors: connectors,
+		connectors: connectors.Exclude(from, to),
 		deepLevel:  deepLevel,
 		gasPrice:   gasPrice,
 		builder:    route.NewBuilder(disabled, predicate),

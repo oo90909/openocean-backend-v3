@@ -22,10 +22,10 @@ func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.T
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	return f.AddMetaWithConfig(address, t, base, CurveV1Config{PoolToken: poolToken})
+	return f.AddMetaWithConfig(address, t, base, V1Config{PoolToken: poolToken})
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config CurveV1Config) *StaticCurveV1ProtocolFactory {
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config V1Config) *StaticCurveV1ProtocolFactory {
 	p := f.createMeta(address, t, base)
 	p.config = config
 	f.addMeta(p, t)
@@ -46,9 +46,9 @@ func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t toke
 	p.lastTransfer = f.ChainId().NativeAddress()
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.LogSubscriberConfig.Serialized = true
-	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
-	p.LogSubscriberConfig.Transfers = p.tokens
+	p.Config.Serialized = true
+	p.Config.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
+	p.Config.Transfers = p.tokens
 
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)

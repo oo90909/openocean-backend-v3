@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -186,7 +187,7 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0x99c92765EfC472a9709Ced86310D64C4573c4b77"),
 			bscTokens["ust"],
 			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
-			curve.CurveV1Config{CacheVirtualPrice: true},
+			curve.V1Config{CacheVirtualPrice: true},
 		),
 	)
 
@@ -227,7 +228,49 @@ func registerBscFactories(ctx protocol.Context) {
 		).AddWithConfig(
 			common.HexToAddress("0x19EC9e3F7B21dd27598E7ad5aAe7dC0Db00A806d"),
 			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
-			curve.CurveV1Config{PoolToken: common.HexToAddress("0x5b5bD8913D766D005859CE002533D4838B0Ebbb5"), DynamicFee: true},
+			curve.V1Config{PoolToken: common.HexToAddress("0x5b5bD8913D766D005859CE002533D4838B0Ebbb5"), DynamicFee: true},
+		),
+	)
+
+	// Thena
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Thena,
+			common.HexToAddress("0xafd89d21bdb66d00817d4153e055830b1c2b3970"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xafd89d21bdb66d00817d4153e055830b1c2b3970"), solidly.FeeFactoryAbi)
+					if stable {
+						return []*multicall.ContractCall{mc.Call("stableFee")}
+					} else {
+						return []*multicall.ContractCall{mc.Call("volatileFee")}
+					}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// Usdfi
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Usdfi,
+			common.HexToAddress("0xB3863573d9f25e6a84895d4685a408db7a488416"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("fee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{solidly.DefaultFeeNumerator}, result[0].(*big.Int)
+				},
+			},
+			solidly.SolidlyFactoryAbi,
 		),
 	)
 }
