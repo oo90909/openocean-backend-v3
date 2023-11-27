@@ -31,7 +31,7 @@ var (
 
 // FeePoolMetaData contains all meta data concerning the FeePool contract.
 var FeePoolMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"newFee\",\"type\":\"uint256\"}],\"name\":\"SetFee\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeRatio\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeePoolABI is the input ABI used to generate the binding from.
@@ -209,4 +209,169 @@ func (_FeePool *FeePoolSession) Fee() (*big.Int, error) {
 // Solidity: function fee() view returns(uint256)
 func (_FeePool *FeePoolCallerSession) Fee() (*big.Int, error) {
 	return _FeePool.Contract.Fee(&_FeePool.CallOpts)
+}
+
+// FeeRatio is a free data retrieval call binding the contract method 0x41744dd4.
+//
+// Solidity: function feeRatio() view returns(uint256)
+func (_FeePool *FeePoolCaller) FeeRatio(opts *bind.CallOpts) (*big.Int, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "feeRatio")
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// FeeRatio is a free data retrieval call binding the contract method 0x41744dd4.
+//
+// Solidity: function feeRatio() view returns(uint256)
+func (_FeePool *FeePoolSession) FeeRatio() (*big.Int, error) {
+	return _FeePool.Contract.FeeRatio(&_FeePool.CallOpts)
+}
+
+// FeeRatio is a free data retrieval call binding the contract method 0x41744dd4.
+//
+// Solidity: function feeRatio() view returns(uint256)
+func (_FeePool *FeePoolCallerSession) FeeRatio() (*big.Int, error) {
+	return _FeePool.Contract.FeeRatio(&_FeePool.CallOpts)
+}
+
+// FeePoolSetFeeIterator is returned from FilterSetFee and is used to iterate over the raw logs and unpacked data for SetFee events raised by the FeePool contract.
+type FeePoolSetFeeIterator struct {
+	Event *FeePoolSetFee // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *FeePoolSetFeeIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(FeePoolSetFee)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(FeePoolSetFee)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *FeePoolSetFeeIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *FeePoolSetFeeIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// FeePoolSetFee represents a SetFee event raised by the FeePool contract.
+type FeePoolSetFee struct {
+	NewFee *big.Int
+	Raw    types.Log // Blockchain specific contextual infos
+}
+
+// FilterSetFee is a free log retrieval operation binding the contract event 0x00172ddfc5ae88d08b3de01a5a187667c37a5a53989e8c175055cb6c993792a7.
+//
+// Solidity: event SetFee(uint256 newFee)
+func (_FeePool *FeePoolFilterer) FilterSetFee(opts *bind.FilterOpts) (*FeePoolSetFeeIterator, error) {
+
+	logs, sub, err := _FeePool.contract.FilterLogs(opts, "SetFee")
+	if err != nil {
+		return nil, err
+	}
+	return &FeePoolSetFeeIterator{contract: _FeePool.contract, event: "SetFee", logs: logs, sub: sub}, nil
+}
+
+// WatchSetFee is a free log subscription operation binding the contract event 0x00172ddfc5ae88d08b3de01a5a187667c37a5a53989e8c175055cb6c993792a7.
+//
+// Solidity: event SetFee(uint256 newFee)
+func (_FeePool *FeePoolFilterer) WatchSetFee(opts *bind.WatchOpts, sink chan<- *FeePoolSetFee) (event.Subscription, error) {
+
+	logs, sub, err := _FeePool.contract.WatchLogs(opts, "SetFee")
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(FeePoolSetFee)
+				if err := _FeePool.contract.UnpackLog(event, "SetFee", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParseSetFee is a log parse operation binding the contract event 0x00172ddfc5ae88d08b3de01a5a187667c37a5a53989e8c175055cb6c993792a7.
+//
+// Solidity: event SetFee(uint256 newFee)
+func (_FeePool *FeePoolFilterer) ParseSetFee(log types.Log) (*FeePoolSetFee, error) {
+	event := new(FeePoolSetFee)
+	if err := _FeePool.contract.UnpackLog(event, "SetFee", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
 }

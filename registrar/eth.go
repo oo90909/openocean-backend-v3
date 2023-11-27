@@ -1,11 +1,14 @@
 package registrar
 
 import (
+	"math/big"
+
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -66,6 +69,26 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0xd632f22692fac7611d2aa1c0d552930d43caed3b"),
 			ethTokens["frax"],
 			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
+		),
+	)
+
+	// Solidly
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Thena,
+			common.HexToAddress("0x777de5Fe8117cAAA7B44f396E93a401Cf5c9D4d6"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("feeRatio")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					fn := result[0].(*big.Int)
+					return []*big.Int{fn.Div(fn, big.NewInt(100))}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
 		),
 	)
 

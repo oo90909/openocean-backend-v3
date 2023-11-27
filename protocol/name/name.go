@@ -9,6 +9,7 @@ const (
 	SushiSwap ProtocolName = "SushiSwap"
 	ShibaSwap ProtocolName = "ShibaSwap"
 	Curve     ProtocolName = "Curve"
+	Solidly   ProtocolName = "Solidly"
 )
 
 // BSC

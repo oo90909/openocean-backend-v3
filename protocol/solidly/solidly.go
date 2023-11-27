@@ -271,5 +271,20 @@ func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header
 		}
 		return result, nil
 	}
+
+	if log.Topics[0] == FeePoolAbi.Events["SetFee"].ID {
+		event := new(solidly.FeePoolSetFee)
+		if err := state.Unpack(event, "SetFee", FeePoolAbi, log); err != nil {
+			return nil, err
+		}
+		c := &solidlyState{
+			Reserve0:       s.Reserve0,
+			Reserve1:       s.Reserve1,
+			FeeNumerators:  []*big.Int{event.NewFee},
+			FeeDenominator: s.FeeDenominator,
+			Stable:         s.Stable,
+		}
+		return c, nil
+	}
 	return nil, nil
 }
