@@ -44,7 +44,7 @@ type curveV1State struct {
 	AdminFee            *big.Int   `json:"adminFee"`
 	TotalSupply         *big.Int   `json:"supply"`
 	Balances            []*big.Int `json:"balances"`
-	OffpegFeeMultiplier *big.Int
+	OffpegFeeMultiplier *big.Int   `json:"feeMul,omitempty"`
 
 	Constants *curveV1Constants `json:"_"`
 

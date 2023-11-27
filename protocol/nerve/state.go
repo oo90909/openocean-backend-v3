@@ -30,15 +30,15 @@ func newConstants(tokens []token.Token) *nerveConstants {
 }
 
 type nerveState struct {
-	InitialA     *big.Int
-	FutureA      *big.Int
-	InitialATime *big.Int
-	FutureATime  *big.Int
-	SwapFee      *big.Int
-	LpToken      common.Address
-	Balances     []*big.Int
+	InitialA     *big.Int       `json:"iA"`
+	FutureA      *big.Int       `json:"fA"`
+	InitialATime *big.Int       `json:"iATime"`
+	FutureATime  *big.Int       `json:"fATime"`
+	SwapFee      *big.Int       `json:"fee"`
+	LpToken      common.Address `json:"lp"`
+	Balances     []*big.Int     `json:"balances"`
 
-	Constants *nerveConstants
+	Constants *nerveConstants `json:"_"`
 }
 
 func (s *nerveState) clone() *nerveState {
