@@ -26,6 +26,7 @@ var (
 
 func mulShift(val *big.Int, mulBy *big.Int) *big.Int {
 	// return new(big.Int).Rsh(new(big.Int).Mul(val, mulBy), 128)
+	val = new(big.Int).Set(val)
 	return val.Mul(val, mulBy).Rsh(val, 128)
 }
 

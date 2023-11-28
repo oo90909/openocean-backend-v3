@@ -17,6 +17,7 @@ func MostSignificantBit(x *big.Int) (int64, error) {
 	if x.Cmp(abi.MaxUint256) > 0 {
 		return 0, ErrInvalidInput
 	}
+	x = new(big.Int).Set(x)
 	var msb int64
 	for _, power := range []int64{128, 64, 32, 16, 8, 4, 2, 1} {
 		min := new(big.Int).Exp(big.NewInt(2), big.NewInt(power), nil)
