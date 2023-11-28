@@ -10,6 +10,7 @@ const (
 	ShibaSwap ProtocolName = "ShibaSwap"
 	Curve     ProtocolName = "Curve"
 	Solidly   ProtocolName = "Solidly"
+	UniswapV3 ProtocolName = "UniswapV3"
 )
 
 // BSC

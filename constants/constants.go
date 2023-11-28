@@ -24,6 +24,11 @@ var (
 	BigPows   = make(map[uint8]*big.Int)
 )
 
+var (
+	Q96  = new(big.Int).Exp(big.NewInt(2), big.NewInt(96), nil)
+	Q192 = new(big.Int).Exp(Q96, big.NewInt(2), nil)
+)
+
 func init() {
 	for i := uint8(0); i <= 36; i++ {
 		BigPows[i] = new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(i)), nil)

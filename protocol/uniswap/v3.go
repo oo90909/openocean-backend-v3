@@ -1,1 +1,245 @@
 package uniswap
+
+import (
+	"fmt"
+	"math/big"
+	"strconv"
+	"strings"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/uniswap"
+	"backend.v3/constants"
+	"backend.v3/distribution"
+	"backend.v3/pkg/cache"
+	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/set"
+	"backend.v3/pkg/storage"
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/entities"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/crypto"
+)
+
+var (
+	UniswapV3FactoryAbi = abis.Get(uniswap.UniswapV3FactoryABI)
+	UniswapV3PoolAbi    = abis.Get(uniswap.UniswapV3PoolABI)
+)
+
+var (
+	LowestFee uint64 = 100
+	LowFee    uint64 = 500
+	MediumFee uint64 = 3000
+	HighFee   uint64 = 10000
+)
+
+var (
+	DefaultV3Fees = []uint64{LowestFee, LowFee, MediumFee, HighFee}
+)
+
+type V3Config struct {
+	Variant        variant.UniswapV3Variant
+	StateMulticall common.Address
+}
+
+type UniswapV3ProtocolFactory struct {
+	protocol.BaseStatefulProtocolFactory[protocol.NilState]
+
+	fees      []uint64
+	nils      set.Set[string]
+	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
+	config    V3Config
+}
+
+func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
+	f := &UniswapV3ProtocolFactory{
+		fees:   fees,
+		nils:   set.NewSyncMapSet[string](),
+		config: config,
+	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{address}, f.processLog)
+	f.EnsureBaseFactory(ctx, address, name)
+	f.Abi = abi
+	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
+	return f
+}
+
+func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	if from.Native() || to.Native() || from.Equals(to) {
+		return nil
+	}
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+
+	ps := make([]protocol.Protocol, 0, len(f.fees))
+	for _, fee := range f.fees {
+		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
+		if f.nils.Has(pair) {
+			continue
+		}
+		if p, err := f.protocols.Get(pair); err == nil {
+			ps = append(ps, p)
+		}
+		// TODO logging error
+	}
+
+	return ps
+}
+
+func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, error) {
+	parts := strings.Split(pair, constants.PairSep)
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, _ := tl.Locate(common.HexToAddress(parts[0]))
+	token1, _ := tl.Locate(common.HexToAddress(parts[1]))
+	if token0 == nil || token1 == nil {
+		return nil, cache.ErrCanNotLoadValue
+	}
+	fee, _ := strconv.Atoi(parts[2])
+
+	s := storage.ServiceStorageOfChain(f.ChainId())
+	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1, uint64(fee)))
+	if err != nil {
+		return nil, err
+	} else if len(stored) == 0 || stored[0].Id == constants.ZeroAddress.Hex() {
+		return nil, cache.ErrCanNotLoadValue
+	}
+
+	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, uint64(fee), false), nil
+}
+
+func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
+	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
+}
+
+func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, fee uint64, persist bool) *uniswapV3Protocol {
+	p := &uniswapV3Protocol{
+		token0:         token0,
+		token1:         token1,
+		fee:            fee,
+		variant:        f.config.Variant,
+		stateMulticall: f.config.StateMulticall,
+	}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.EnsureBaseProtocol(f, address)
+	p.Flgs.Sendable = true
+	p.Flgs.SupportExactOutput = true // TODO solidilyV3
+
+	if persist {
+		go func() {
+			s := storage.ServiceStorageOfChain(f.ChainId())
+			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1, fee), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+		}()
+	}
+
+	return p
+}
+
+func (f *UniswapV3ProtocolFactory) processLog(state *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	return nil, nil
+}
+
+func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
+	if from.Native() || to.Native() || from.Equals(to) {
+		return nil
+	}
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+
+	calls := make([]*multicall.ContractCall, 0, len(f.fees))
+	c := multicall.NewContract(f.Address, f.Abi)
+	for _, fee := range f.fees {
+		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
+		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
+			calls = append(calls, c.Call("getPool", token0.Address(), token1.Address(), new(big.Int).SetUint64(fee)))
+		}
+	}
+	return calls
+}
+
+func (f *UniswapV3ProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result []any) []protocol.Protocol {
+	if len(result) == len(calls) {
+		token0, token1 := from, to
+		if to.SortsBefore(from) {
+			token0, token1 = token1, token0
+		}
+
+		ps := make([]protocol.Protocol, 0, len(calls))
+		for i, call := range calls {
+			fee := call.Args()[2].(*big.Int)
+			pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee.Uint64())
+			address := result[i].(common.Address)
+			if address == constants.ZeroAddress {
+				f.nils.Add(pair)
+			} else {
+				p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+					return f.createProtocol(address, token0, token1, fee.Uint64(), true), nil
+				})
+				ps = append(ps, p)
+			}
+		}
+		return ps
+	}
+	return nil
+}
+
+type uniswapV3Protocol struct {
+	protocol.BaseStatefulProtocol[uniswapV3State]
+
+	token0         token.Token
+	token1         token.Token
+	fee            uint64
+	variant        variant.UniswapV3Variant
+	stateMulticall common.Address
+}
+
+func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
+	rawArray := raw.([]any)
+	pool := new(entities.PoolState)
+	return &uniswapV3State{
+		Pool:     abi.ConvertType(rawArray[0], pool).(*entities.PoolState),
+		Balance0: rawArray[1].(*big.Int),
+		Balance1: rawArray[2].(*big.Int),
+	}
+}
+
+func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
+	mc := multicall.NewContract(p.stateMulticall, abis.Get(uniswap.V3StateMulticallABI))
+	return []*multicall.ContractCall{
+		mc.Call(
+			"getFullStateWithRelativeBitmaps",
+			p.Factory().(*UniswapV3ProtocolFactory).Address,
+			p.token0.Address(),
+			p.token1.Address(),
+			new(big.Int).SetUint64(p.fee),
+			int16(12),
+			int16(12),
+		),
+		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address),
+		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address),
+	}
+}
+
+func (p *uniswapV3Protocol) Supports(t token.Token) bool {
+	return p.token0.Equals(t) || p.token1.Equals(t)
+}
+
+func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
+	return nil
+}
+
+func (p *uniswapV3Protocol) Identifier() string {
+	return p.Factory().(*UniswapV3ProtocolFactory).identifier(p.token0, p.token1, p.fee)
+}
+
+func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header *types.Header) (*uniswapV3State, error) {
+	return nil, nil
+}

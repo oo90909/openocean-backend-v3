@@ -175,7 +175,7 @@ func (f *SolidlyLikeProtocolFactory) AfterCalled(from token.Token, to token.Toke
 			token0, token1 = token1, token0
 		}
 
-		ps := make([]protocol.Protocol, 0, 2)
+		ps := make([]protocol.Protocol, 0, len(calls))
 		for i, call := range calls {
 			stable := "0"
 			if len(call.Args()) > 2 && call.Args()[2].(bool) {
