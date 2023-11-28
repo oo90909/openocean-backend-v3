@@ -51,13 +51,13 @@ type SolidlyLikeProtocolFactory struct {
 	config    Config
 }
 
-func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
+func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
 	f := &SolidlyLikeProtocolFactory{
 		fee:  fee,
 		nils: set.NewSyncMapSet[string](),
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{address}, f.processLog)
-	f.EnsureBaseFactory(ctx, address, name)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
 	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
 	return f

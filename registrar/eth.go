@@ -56,6 +56,42 @@ func registerEthFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// DeFiSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.DeFiSwap,
+		common.HexToAddress("0x9DEB29c9a4c7A88a3C0257393b7f3335338D9A9D"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Verse
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Verse,
+		common.HexToAddress("0xee3E9E46E34a27dC755a63e2849C9913Ee1A06E2"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// PancakeV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PancakeV2Eth,
+		common.HexToAddress("0x1097053Fd2ea711dad45caCcc45EfF7548fCB362"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Apeswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ApeswapEth,
+		common.HexToAddress("0xBAe5dc9B19004883d0377419FeF3c2C8832d7d7B"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	// Curve
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(

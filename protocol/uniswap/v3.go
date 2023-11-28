@@ -56,14 +56,14 @@ type UniswapV3ProtocolFactory struct {
 	config    V3Config
 }
 
-func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
+func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
 	f := &UniswapV3ProtocolFactory{
 		fees:   fees,
 		nils:   set.NewSyncMapSet[string](),
 		config: config,
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{address}, f.processLog)
-	f.EnsureBaseFactory(ctx, address, name)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
 	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
 	return f
