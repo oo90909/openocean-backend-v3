@@ -77,7 +77,7 @@ func registerEthFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(
 		solidly.NewSolidlyLikeProtocolFactory(
 			ctx,
-			name.Thena,
+			name.Solidly,
 			common.HexToAddress("0x777de5Fe8117cAAA7B44f396E93a401Cf5c9D4d6"),
 			&solidly.Fee{
 				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
