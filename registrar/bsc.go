@@ -11,6 +11,7 @@ import (
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -271,6 +272,53 @@ func registerBscFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Bsc,
+			common.HexToAddress("0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x593F39A4Ba26A9c8ed2128ac95D109E8e403C485"),
+			},
+		),
+	)
+
+	// PancakeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PancakeV3,
+			common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.PancakeV3,
+				StateMulticall:      common.HexToAddress("0x9DAd2ED7ADc6eaacf81589Cd043579c9684E5C81"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
+	// ApeswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ApeswapV3,
+			common.HexToAddress("0x7Bc382DdC5928964D7af60e7e2f6299A1eA6F48d"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x593F39A4Ba26A9c8ed2128ac95D109E8e403C485"),
+			},
 		),
 	)
 }

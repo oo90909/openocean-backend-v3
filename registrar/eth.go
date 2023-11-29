@@ -144,4 +144,21 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// PancakeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PancakeV3Eth,
+			common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.PancakeV3,
+				StateMulticall:      common.HexToAddress("0x80898f80cFA3Fa3AbF410d90e69aDc432AE5D4c2"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
 }

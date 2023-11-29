@@ -27,8 +27,9 @@ import (
 )
 
 var (
-	UniswapV3FactoryAbi = abis.Get(uniswap.UniswapV3FactoryABI)
-	UniswapV3PoolAbi    = abis.Get(uniswap.UniswapV3PoolABI)
+	UniswapV3FactoryAbi        = abis.Get(uniswap.UniswapV3FactoryABI)
+	UniswapV3PoolAbi           = abis.Get(uniswap.UniswapV3PoolABI)
+	PancakeV3StateMulticallAbi = abis.Get(uniswap.PancakeV3StateMulticallABI)
 )
 
 var (
@@ -39,13 +40,96 @@ var (
 )
 
 var (
-	DefaultV3Fees = []uint64{LowestFee, LowFee, MediumFee, HighFee}
+	DefaultV3Fees        = []uint64{LowestFee, LowFee, MediumFee, HighFee}
+	DefaultPancakeV3Fees = []uint64{LowestFee, LowFee, 2500, HighFee}
 )
 
 type V3Config struct {
-	Variant        variant.UniswapV3Variant
-	StateMulticall common.Address
+	Variant             variant.UniswapV3Variant
+	StateMulticall      common.Address
+	StateMulticallAbi   *abi.ABI
+	StatePoolNormalizer func(result any) *entities.PoolState
 }
+
+type pivot struct {
+	Observation entities.Observation
+	TickBitmap  entities.TickBitmap
+	Ticks       entities.Ticks
+}
+
+var (
+	UniswapV3StatePoolNormalizer = func(result any) *entities.PoolState {
+		pool := new(uniswap.IUniswapV3StateMulticallStateResult)
+		pool = abi.ConvertType(result, pool).(*uniswap.IUniswapV3StateMulticallStateResult)
+
+		p := new(pivot)
+		p = abi.ConvertType(struct {
+			Observation uniswap.IUniswapV3StateMulticallObservation
+			TickBitmap  []uniswap.IUniswapV3StateMulticallTickBitMapMappings
+			Ticks       []uniswap.IUniswapV3StateMulticallTickInfoMappings
+		}{
+			Observation: pool.Observation,
+			TickBitmap:  pool.TickBitmap,
+			Ticks:       pool.Ticks,
+		}, p).(*pivot)
+
+		state := &entities.PoolState{
+			Pool:                pool.Pool,
+			BlockTimestamp:      pool.BlockTimestamp,
+			Liquidity:           pool.Liquidity,
+			TickSpacing:         pool.TickSpacing,
+			MaxLiquidityPerTick: pool.MaxLiquidityPerTick,
+			Observation:         p.Observation,
+			TickBitmap:          p.TickBitmap,
+			Ticks:               p.Ticks,
+		}
+		state.Slot0.SqrtPriceX96 = pool.Slot0.SqrtPriceX96
+		state.Slot0.Tick = pool.Slot0.Tick
+		state.Slot0.ObservationIndex = pool.Slot0.ObservationIndex
+		state.Slot0.ObservationCardinality = pool.Slot0.ObservationCardinality
+		state.Slot0.ObservationCardinalityNext = pool.Slot0.ObservationCardinalityNext
+		state.Slot0.FeeProtocol = uint32(pool.Slot0.FeeProtocol)
+		state.Slot0.Unlocked = pool.Slot0.Unlocked
+
+		return state
+	}
+
+	PancakeV3StatePoolNormalizer = func(result any) *entities.PoolState {
+		pool := new(uniswap.IPancakeV3StateMulticallStateResult)
+		pool = abi.ConvertType(result, pool).(*uniswap.IPancakeV3StateMulticallStateResult)
+
+		p := new(pivot)
+		p = abi.ConvertType(struct {
+			Observation uniswap.IPancakeV3StateMulticallObservation
+			TickBitmap  []uniswap.IPancakeV3StateMulticallTickBitMapMappings
+			Ticks       []uniswap.IPancakeV3StateMulticallTickInfoMappings
+		}{
+			Observation: pool.Observation,
+			TickBitmap:  pool.TickBitmap,
+			Ticks:       pool.Ticks,
+		}, p).(*pivot)
+
+		state := &entities.PoolState{
+			Pool:                pool.Pool,
+			BlockTimestamp:      pool.BlockTimestamp,
+			Liquidity:           pool.Liquidity,
+			TickSpacing:         pool.TickSpacing,
+			MaxLiquidityPerTick: pool.MaxLiquidityPerTick,
+			Observation:         p.Observation,
+			TickBitmap:          p.TickBitmap,
+			Ticks:               p.Ticks,
+		}
+		state.Slot0.SqrtPriceX96 = pool.Slot0.SqrtPriceX96
+		state.Slot0.Tick = pool.Slot0.Tick
+		state.Slot0.ObservationIndex = pool.Slot0.ObservationIndex
+		state.Slot0.ObservationCardinality = pool.Slot0.ObservationCardinality
+		state.Slot0.ObservationCardinalityNext = pool.Slot0.ObservationCardinalityNext
+		state.Slot0.FeeProtocol = pool.Slot0.FeeProtocol
+		state.Slot0.Unlocked = pool.Slot0.Unlocked
+
+		return state
+	}
+)
 
 type UniswapV3ProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
@@ -120,11 +204,10 @@ func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.T
 
 func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, fee uint64, persist bool) *uniswapV3Protocol {
 	p := &uniswapV3Protocol{
-		token0:         token0,
-		token1:         token1,
-		fee:            fee,
-		variant:        f.config.Variant,
-		stateMulticall: f.config.StateMulticall,
+		token0: token0,
+		token1: token1,
+		fee:    fee,
+		config: &f.config,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
@@ -200,25 +283,31 @@ type uniswapV3State struct {
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
-	token0         token.Token
-	token1         token.Token
-	fee            uint64
-	variant        variant.UniswapV3Variant
-	stateMulticall common.Address
+	token0 token.Token
+	token1 token.Token
+	fee    uint64
+	config *V3Config
 }
 
 func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	rawArray := raw.([]any)
-	pool := new(entities.PoolState)
+	normalizer := p.config.StatePoolNormalizer
+	if normalizer == nil {
+		normalizer = UniswapV3StatePoolNormalizer
+	}
 	return &uniswapV3State{
-		Pool:     abi.ConvertType(rawArray[0], pool).(*entities.PoolState),
+		Pool:     normalizer(rawArray[0]),
 		Balance0: rawArray[1].(*big.Int),
 		Balance1: rawArray[2].(*big.Int),
 	}
 }
 
 func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.stateMulticall, abis.Get(uniswap.V3StateMulticallABI))
+	abi := p.config.StateMulticallAbi
+	if abi == nil {
+		abi = abis.Get(uniswap.V3StateMulticallABI)
+	}
+	mc := multicall.NewContract(p.config.StateMulticall, abi)
 	return []*multicall.ContractCall{
 		mc.Call(
 			"getFullStateWithRelativeBitmaps",

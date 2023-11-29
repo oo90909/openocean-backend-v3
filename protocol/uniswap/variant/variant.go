@@ -5,4 +5,32 @@ type UniswapV3Variant int
 const (
 	NoVariant UniswapV3Variant = iota
 	UniswapV3
+	QuickswapV3
+	PancakeV3
+	ZyberswapV3
+	MMFinanceV3
+	ThenaFusion
+	ArbiDexV3
+	DoveSwapV3
+	CamelotV3
+	Horizon // KyberElastic clone
+	Retro
+	SushiSwapV3
+	Skeleton
+	ChronosV3
+	ApeswapV3
+	SwapBasedV3
+	RamsesV2
+	SynthSwapV3
+	Agni
+	FusionX
+	KinetixV3
+	DackieV3
+	Lynex
+	Aperture
+	BaseSwapV3
+	SwapSicle
+	QuickSwap // not algebra
+	Hercules
+	Metavault
 )

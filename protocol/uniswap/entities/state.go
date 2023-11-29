@@ -13,7 +13,7 @@ type Slot0 struct {
 	ObservationIndex           uint16   `json:"obIdx"`
 	ObservationCardinality     uint16   `json:"obCard"`
 	ObservationCardinalityNext uint16   `json:"obCardNext"`
-	FeeProtocol                uint8    `json:"fee"`
+	FeeProtocol                uint32   `json:"fee"` // big enough to hold all variants
 	Unlocked                   bool     `json:"unlocked"`
 }
 

@@ -242,7 +242,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 
 	if len(awares) > 0 {
 		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
-		fetcher.Fetch() // TODO fetch slice?
+		fetcher.FetchSlice(100) // TODO fetch slice?
 	}
 }
 
