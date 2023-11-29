@@ -84,7 +84,7 @@ func (f *BaseFactory) Flags() *FactoryFlags {
 }
 
 func (f *BaseFactory) String() string {
-	return fmt.Sprintf("%s factory on chain %d", f.name, f.ChainId())
+	return fmt.Sprintf("%s factory %s on chain %d", f.ProtocolName(), f.Id(), f.ChainId())
 }
 
 type BaseWrappingFactory struct {

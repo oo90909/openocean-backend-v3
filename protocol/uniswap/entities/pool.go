@@ -1,36 +1,225 @@
 package entities
 
 import (
+	"errors"
 	"math/big"
 
-	"github.com/ethereum/go-ethereum/common"
+	"backend.v3/constants"
+	"backend.v3/protocol/uniswap/math"
+	"backend.v3/token"
 )
 
-type Slot0 struct {
-	SqrtPriceX96               *big.Int `json:"sqrtX96"`
-	Tick                       *big.Int `json:"tick"`
-	ObservationIndex           uint16   `json:"obIdx"`
-	ObservationCardinality     uint16   `json:"obCard"`
-	ObservationCardinalityNext uint16   `json:"obCardNext"`
-	FeeProtocol                uint8    `json:"fee"`
-	Unlocked                   bool     `json:"unlocked"`
+var (
+	ErrSqrtPriceLimitX96TooLow  = errors.New("sqrtPriceLimitX96 too low")
+	ErrSqrtPriceLimitX96TooHigh = errors.New("sqrtPriceLimitX96 too high")
+	ErrTickNotFound             = errors.New("tick not found")
+)
+
+type StepComputations struct {
+	sqrtPriceStartX96 *big.Int
+	tickNext          int
+	initialized       bool
+	sqrtPriceNextX96  *big.Int
+	amountIn          *big.Int
+	amountOut         *big.Int
+	feeAmount         *big.Int
 }
 
-type Observation struct {
-	BlockTimestamp                    uint32   `json:"blockTs"`
-	TickCumulative                    *big.Int `json:"tickCum"`
-	SecondsPerLiquidityCumulativeX128 *big.Int `json:"secPerLiqCum"`
-	Initialized                       bool     `json:"initialized"`
+type SwapState struct {
+	amountCalculated *big.Int
+	sqrtPriceX96     *big.Int
+	tick             int
+	liquidity        *big.Int
 }
 
-type PoolState struct {
-	Pool                common.Address `json:"pool"`
-	BlockTimestamp      *big.Int       `json:"blockTs"`
-	Slot0               Slot0          `json:"slot0"`
-	Liquidity           *big.Int       `json:"liq"`
-	TickSpacing         *big.Int       `json:"tickSpacing"`
-	MaxLiquidityPerTick *big.Int       `json:"maxLiqPerTick"`
-	Observation         Observation    `json:"ob"`
-	TickBitmap          TickBitmap     `json:"tickBitmap"`
-	Ticks               Ticks          `json:"ticks"`
+// Represents a V3 pool
+type Pool struct {
+	token0       token.Token
+	token1       token.Token
+	fee          uint64
+	sqrtRatioX96 *big.Int
+	liquidity    *big.Int
+	tickCurrent  int
+	tickSpacing  int
+	ticks        Ticks
+	tickBitmap   TickBitmap
+}
+
+/**
+ * Construct a pool
+ * @param tokenA One of the tokens in the pool
+ * @param tokenB The other token in the pool
+ * @param fee The fee in hundredths of a bips of the input amount of every swap that is collected by the pool
+ * @param sqrtRatioX96 The sqrt of the current ratio of amounts of token1 to token0
+ * @param liquidity The current value of in range liquidity
+ * @param tickCurrent The current tick of the pool
+ * @param ticks The current state of the pool ticks or a data provider that can return tick data
+ */
+func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96 *big.Int, liquidity *big.Int, tickCurrent, tickSpacing int, ticks Ticks, tickBitmap TickBitmap) *Pool {
+	return &Pool{
+		token0:       token0,
+		token1:       token1,
+		fee:          fee,
+		sqrtRatioX96: sqrtRatioX96,
+		liquidity:    liquidity,
+		tickCurrent:  tickCurrent,
+		tickSpacing:  tickSpacing,
+		ticks:        ticks,
+		tickBitmap:   tickBitmap,
+	}
+}
+
+/**
+ * Given an input amount of a token, return the computed output amount, and a pool with state updated after the trade
+ * @param inputAmount The input amount for which to quote the output amount
+ * @param sqrtPriceLimitX96 The Q64.96 sqrt price limit
+ * @returns The output amount and the pool with updated state
+ */
+func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimitX96 *big.Int) (*big.Int, error) {
+	if len(p.ticks) == 0 {
+		return constants.BigZero, nil
+	}
+	zeroForOne := from.Equals(p.token0)
+	state, err := p.swap(zeroForOne, amount, sqrtPriceLimitX96)
+	if err != nil {
+		return nil, err
+	}
+	return state.amountCalculated.Neg(state.amountCalculated), nil
+}
+
+/**
+ * Executes a swap
+ * @param zeroForOne Whether the amount in is token0 or token1
+ * @param amountSpecified The amount of the swap, which implicitly configures the swap as exact input (positive), or exact output (negative)
+ * @param sqrtPriceLimitX96 The Q64.96 sqrt price limit. If zero for one, the price cannot be less than this value after the swap. If one for zero, the price cannot be greater than this value after the swap
+ * @returns amountCalculated
+ * @returns sqrtRatioX96
+ * @returns liquidity
+ * @returns tickCurrent
+ */
+func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
+	// if sqrtPriceLimitX96 == nil {
+	// 	if zeroForOne {
+	// 		sqrtPriceLimitX96 = new(big.Int).Add(math.MinSqrtRatio, constants.BigOne)
+	// 	} else {
+	// 		sqrtPriceLimitX96 = new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne)
+	// 	}
+	// }
+	if sqrtPriceLimitX96 == nil {
+		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
+			return
+		}
+	}
+
+	if zeroForOne {
+		if sqrtPriceLimitX96.Cmp(math.MinSqrtRatio) <= 0 {
+			err = ErrSqrtPriceLimitX96TooLow
+			return
+		}
+		if sqrtPriceLimitX96.Cmp(p.sqrtRatioX96) >= 0 {
+			err = ErrSqrtPriceLimitX96TooHigh
+			return
+		}
+	} else {
+		if sqrtPriceLimitX96.Cmp(math.MaxSqrtRatio) >= 0 {
+			err = ErrSqrtPriceLimitX96TooHigh
+			return
+		}
+		if sqrtPriceLimitX96.Cmp(p.sqrtRatioX96) <= 0 {
+			err = ErrSqrtPriceLimitX96TooLow
+			return
+		}
+	}
+
+	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
+
+	// keep track of swap state
+	amountRemaining := new(big.Int).Set(amountSpecified)
+	state.amountCalculated = new(big.Int)
+	state.sqrtPriceX96 = new(big.Int).Set(p.sqrtRatioX96)
+	state.tick = p.tickCurrent
+	state.liquidity = new(big.Int).Set(p.liquidity)
+
+	// start swap while loop
+	for amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
+		var step StepComputations
+		step.sqrtPriceStartX96 = state.sqrtPriceX96
+
+		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)
+		// by simply traversing to the next available tick, we instead need to exactly replicate
+		// tickBitmap.nextInitializedTickWithinOneWord
+		step.tickNext, step.initialized, err = p.tickBitmap.NextInitializedTickWithinOneWord(state.tick, p.tickSpacing, zeroForOne)
+		if err != nil {
+			return
+		}
+
+		if step.tickNext < math.MinTick {
+			step.tickNext = math.MinTick
+		} else if step.tickNext > math.MaxTick {
+			step.tickNext = math.MaxTick
+		}
+
+		step.sqrtPriceNextX96, err = math.GetSqrtRatioAtTick(step.tickNext)
+		if err != nil {
+			return
+		}
+		var targetValue *big.Int
+		if zeroForOne {
+			if step.sqrtPriceNextX96.Cmp(sqrtPriceLimitX96) < 0 {
+				targetValue = sqrtPriceLimitX96
+			} else {
+				targetValue = step.sqrtPriceNextX96
+			}
+		} else {
+			if step.sqrtPriceNextX96.Cmp(sqrtPriceLimitX96) > 0 {
+				targetValue = sqrtPriceLimitX96
+			} else {
+				targetValue = step.sqrtPriceNextX96
+			}
+		}
+
+		state.sqrtPriceX96, step.amountIn, step.amountOut, step.feeAmount, err = math.ComputeSwapStep(state.sqrtPriceX96, targetValue, state.liquidity, amountRemaining, p.fee)
+		if err != nil {
+			return
+		}
+
+		if exactInput {
+			amountRemaining = amountRemaining.Sub(amountRemaining, new(big.Int).Add(step.amountIn, step.feeAmount))
+			state.amountCalculated = state.amountCalculated.Sub(state.amountCalculated, step.amountOut)
+		} else {
+			amountRemaining = amountRemaining.Add(amountRemaining, step.amountOut)
+			state.amountCalculated = state.amountCalculated.Add(state.amountCalculated, new(big.Int).Add(step.amountIn, step.feeAmount))
+		}
+
+		// TODO
+		if state.sqrtPriceX96.Cmp(step.sqrtPriceNextX96) == 0 {
+			// if the tick is initialized, run the tick transition
+			if step.initialized {
+				tick, ok := p.ticks.GetTick(step.tickNext)
+				if !ok {
+					err = ErrTickNotFound
+					return
+				}
+				liquidityNet := tick.LiquidityNet
+				// if we're moving leftward, we interpret liquidityNet as the opposite sign
+				// safe because liquidityNet cannot be type(int128).min
+				if zeroForOne {
+					liquidityNet = new(big.Int).Mul(liquidityNet, constants.BigNegOne)
+				}
+				state.liquidity = state.liquidity.Add(state.liquidity, liquidityNet)
+			}
+			if zeroForOne {
+				state.tick = step.tickNext - 1
+			} else {
+				state.tick = step.tickNext
+			}
+		} else if state.sqrtPriceX96.Cmp(step.sqrtPriceStartX96) != 0 {
+			// recompute unless we're on a lower tick boundary (i.e. already transitioned ticks), and haven't moved
+			state.tick, err = math.GetTickAtSqrtRatio(state.sqrtPriceX96)
+			if err != nil {
+				return
+			}
+		}
+	}
+	return
 }

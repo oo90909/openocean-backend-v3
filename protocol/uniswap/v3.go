@@ -191,6 +191,12 @@ func (f *UniswapV3ProtocolFactory) AfterCalled(from token.Token, to token.Token,
 	return nil
 }
 
+type uniswapV3State struct {
+	Pool     *entities.PoolState `json:"pool"`
+	Balance0 *big.Int            `json:"b0"`
+	Balance1 *big.Int            `json:"b1"`
+}
+
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
@@ -233,7 +239,17 @@ func (p *uniswapV3Protocol) Supports(t token.Token) bool {
 }
 
 func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
-	return nil
+	state := p.State(blockNumber)
+	if state == nil {
+		return nil
+	}
+	gas := big.NewInt(140_000) // TODO
+	pool := state.Pool.NewPool(p.token0, p.token1, p.fee)
+
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		output, err := pool.GetOutputAmount(from, input, nil)
+		return output, gas, err
+	}
 }
 
 func (p *uniswapV3Protocol) Identifier() string {

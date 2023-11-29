@@ -17,13 +17,11 @@ var MaxUint160 = new(big.Int).Sub(new(big.Int).Exp(big.NewInt(2), big.NewInt(160
 
 func multiplyIn256(x, y *big.Int) *big.Int {
 	product := new(big.Int).Mul(x, y)
-	// return new(big.Int).And(product, abi.MaxUint256)
 	return product.And(product, abi.MaxUint256)
 }
 
 func addIn256(x, y *big.Int) *big.Int {
 	sum := new(big.Int).Add(x, y)
-	// return new(big.Int).And(sum, abi.MaxUint256)
 	return sum.And(sum, abi.MaxUint256)
 }
 
@@ -38,7 +36,6 @@ func GetAmount0Delta(sqrtRatioAX96, sqrtRatioBX96, liquidity *big.Int, roundUp b
 	if roundUp {
 		return MulDivRoundingUp(MulDivRoundingUp(numerator1, numerator2, sqrtRatioBX96), constants.BigOne, sqrtRatioAX96)
 	}
-	// return new(big.Int).Div(new(big.Int).Div(new(big.Int).Mul(numerator1, numerator2), sqrtRatioBX96), sqrtRatioAX96)
 	return numerator1.Mul(numerator1, numerator2).Div(numerator1, sqrtRatioBX96).Div(numerator1, sqrtRatioAX96)
 }
 
@@ -50,7 +47,6 @@ func GetAmount1Delta(sqrtRatioAX96, sqrtRatioBX96, liquidity *big.Int, roundUp b
 	if roundUp {
 		return MulDivRoundingUp(liquidity, new(big.Int).Sub(sqrtRatioBX96, sqrtRatioAX96), constants.Q96)
 	}
-	// return new(big.Int).Div(new(big.Int).Mul(liquidity, new(big.Int).Sub(sqrtRatioBX96, sqrtRatioAX96)), constants.Q96)
 	delta := new(big.Int).Sub(sqrtRatioBX96, sqrtRatioAX96)
 	return delta.Mul(liquidity, delta).Div(delta, constants.Q96)
 }
@@ -113,13 +109,10 @@ func getNextSqrtPriceFromAmount1RoundingDown(sqrtPX96, liquidity, amount *big.In
 	if add {
 		quotient := new(big.Int)
 		if amount.Cmp(MaxUint160) <= 0 {
-			// quotient = new(big.Int).Div(new(big.Int).Lsh(amount, 96), liquidity)
 			quotient = quotient.Lsh(amount, 96).Div(quotient, liquidity)
 		} else {
-			// quotient = new(big.Int).Div(new(big.Int).Mul(amount, constants.Q96), liquidity)
 			quotient = quotient.Mul(amount, constants.Q96).Div(quotient, liquidity)
 		}
-		// return new(big.Int).Add(sqrtPX96, quotient), nil
 		return quotient.Add(sqrtPX96, quotient), nil
 	}
 
@@ -127,15 +120,13 @@ func getNextSqrtPriceFromAmount1RoundingDown(sqrtPX96, liquidity, amount *big.In
 	if sqrtPX96.Cmp(quotient) <= 0 {
 		return nil, ErrInvariant
 	}
-	// return new(big.Int).Sub(sqrtPX96, quotient), nil
 	return quotient.Sub(sqrtPX96, quotient), nil
 }
 
 func MulDivRoundingUp(a, b, denominator *big.Int) *big.Int {
 	product := new(big.Int).Mul(a, b)
-	result := new(big.Int).Div(product, denominator)
-	// if new(big.Int).Rem(product, denominator).Cmp(constants.BigZero) != 0 {
-	if product.Rem(product, denominator).Cmp(constants.BigZero) != 0 {
+	result, remainder := product.QuoRem(product, denominator, new(big.Int))
+	if remainder.Cmp(constants.BigZero) != 0 {
 		result = result.Add(result, constants.BigOne)
 	}
 	return result

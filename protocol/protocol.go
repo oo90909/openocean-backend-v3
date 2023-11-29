@@ -91,6 +91,8 @@ type ProtocolWithBackends interface {
 }
 
 type DelegateProtocol interface {
+	Protocol
+
 	Delegates() []Protocol
 }
 

@@ -88,11 +88,8 @@ func (ctx *protocolContext) GetSubscriberFunc(address common.Address, shardingFu
 
 func (ctx *protocolContext) RegisterFactory(f Factory) error {
 	id := f.Id()
-	if ctx.chainId != f.ChainId() {
-		return fmt.Errorf("factory %s has different chainId", id)
-	}
 	if _, ok := ctx.factories[id]; ok {
-		return fmt.Errorf("factory %s already registered", id)
+		return fmt.Errorf("factory %s on chain %d already registered", id, ctx.chainId)
 	}
 	ctx.factories[id] = f
 	if cb, ok := f.(FactoryRegistryCallback); ok {

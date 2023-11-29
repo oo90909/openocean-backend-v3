@@ -32,9 +32,9 @@ func (f *MulticallProtocolFetcher) Fetch() []Protocol {
 		for i, count := range callCounts {
 			if count > 0 {
 				c := f.callables[i]
-				p := c.AfterCalled(f.from, f.to, calls[split:split+count], results[split:split+count])
-				if len(p) > 0 {
-					protocols = append(protocols, p...)
+				ps := c.AfterCalled(f.from, f.to, calls[split:split+count], results[split:split+count])
+				if len(ps) > 0 {
+					protocols = append(protocols, ps...)
 				}
 				split = split + count
 			}

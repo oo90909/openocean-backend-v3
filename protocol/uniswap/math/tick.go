@@ -25,8 +25,6 @@ var (
 )
 
 func mulShift(val *big.Int, mulBy *big.Int) *big.Int {
-	// return new(big.Int).Rsh(new(big.Int).Mul(val, mulBy), 128)
-	val = new(big.Int).Set(val)
 	return val.Mul(val, mulBy).Rsh(val, 128)
 }
 
@@ -130,16 +128,13 @@ func GetSqrtRatioAtTick(tick int) (*big.Int, error) {
 		ratio = mulShift(ratio, sqrtConst21)
 	}
 	if tick > 0 {
-		// ratio = new(big.Int).Div(abi.MaxUint256, ratio)
 		ratio = ratio.Div(abi.MaxUint256, ratio)
 	}
 
 	// back to Q96
 	if new(big.Int).Rem(ratio, Q32).Cmp(constants.BigZero) > 0 {
-		// return new(big.Int).Add((new(big.Int).Div(ratio, Q32)), constants.BigOne), nil
 		return ratio.Div(ratio, Q32).Add(ratio, constants.BigOne), nil
 	} else {
-		// return new(big.Int).Div(ratio, Q32), nil
 		return ratio.Div(ratio, Q32), nil
 	}
 }
@@ -165,19 +160,19 @@ func GetTickAtSqrtRatio(sqrtRatioX96 *big.Int) (int, error) {
 		return 0, err
 	}
 	var r *big.Int
-	if big.NewInt(msb).Cmp(big.NewInt(128)) >= 0 {
-		r = new(big.Int).Rsh(sqrtRatioX128, uint(msb-127))
+	if msb >= 128 {
+		r = sqrtRatioX128.Rsh(sqrtRatioX128, uint(msb-127))
 	} else {
-		r = new(big.Int).Lsh(sqrtRatioX128, uint(127-msb))
+		r = sqrtRatioX128.Lsh(sqrtRatioX128, uint(127-msb))
 	}
 
-	log2 := new(big.Int).Lsh(new(big.Int).Sub(big.NewInt(msb), big.NewInt(128)), 64)
+	log2 := new(big.Int).Lsh(big.NewInt(msb-128), 64)
 
 	for i := 0; i < 14; i++ {
-		r = new(big.Int).Rsh(new(big.Int).Mul(r, r), 127)
+		r = r.Mul(r, r).Rsh(r, 127)
 		f := new(big.Int).Rsh(r, 128)
-		log2 = new(big.Int).Or(log2, new(big.Int).Lsh(f, uint(63-i)))
-		r = new(big.Int).Rsh(r, uint(f.Int64()))
+		log2 = log2.Or(log2, new(big.Int).Lsh(f, uint(63-i)))
+		r = r.Rsh(r, uint(f.Int64()))
 	}
 
 	logSqrt10001 := new(big.Int).Mul(log2, magicSqrt10001)
