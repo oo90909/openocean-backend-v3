@@ -16,6 +16,8 @@ const (
 	PancakeV2Eth ProtocolName = "PancakeV2"
 	ApeswapEth   ProtocolName = "Apeswap"
 	PancakeV3Eth ProtocolName = "PancakeV3"
+	Swapr        ProtocolName = "Swapr"
+	InnoswapEth  ProtocolName = "OpenOcean"
 )
 
 // BSC

@@ -92,6 +92,32 @@ func registerEthFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// Swapr
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Swapr,
+		common.HexToAddress("0xd34971BaB6E5E356fd250715F5dE0492BB070452"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Innoswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.InnoswapEth,
+		common.HexToAddress("0x1F8c25f8DA3990Ecd3632eE4F02C2eA37755C3c6"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	// Curve
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
