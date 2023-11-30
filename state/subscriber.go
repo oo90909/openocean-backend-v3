@@ -10,6 +10,10 @@ import (
 
 const maxStateHistoryBlocks = 7 // TODO
 
+var (
+	ErrInvalidLogReceived = errors.New("invalid log received")
+)
+
 type StatefulLogSubscriber[S any] struct {
 	state            atomic.Pointer[S]
 	stateBlockNumber atomic.Uint64

@@ -12,10 +12,10 @@ import (
 type Tick struct {
 	LiquidityGross                 *big.Int `json:"liqGross"`
 	LiquidityNet                   *big.Int `json:"liqNet"`
-	TickCumulativeOutside          *big.Int `json:"tickCumOut"`
-	SecondsPerLiquidityOutsideX128 *big.Int `json:"secPerLiqOut"`
-	SecondsOutside                 uint32   `json:"secOut"`
-	Initialized                    bool     `json:"initialized"`
+	TickCumulativeOutside          *big.Int `json:"-"`
+	SecondsPerLiquidityOutsideX128 *big.Int `json:"-"`
+	SecondsOutside                 uint32   `json:"-"`
+	Initialized                    bool     `json:"-"`
 }
 
 type TickBitmapMapping struct {
@@ -23,9 +23,9 @@ type TickBitmapMapping struct {
 	Value *big.Int `json:"v"`
 }
 
-type TickBitmap []TickBitmapMapping
+type TickBitmap []TickBitmapMapping // TODO struct vs pointer?
 
-func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
+func (bitmap TickBitmap) nextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
 	compressed := tick / tickSpacing
 	if tick < 0 && tick%tickSpacing != 0 {
 		compressed--
@@ -85,23 +85,51 @@ func (bitmap TickBitmap) value(wordPos int16) *big.Int {
 	return constants.BigZero
 }
 
+func (bitmap TickBitmap) flipTick(tick int, tickSpacing int) TickBitmap {
+	wordPos, bitPos := bitmap.position(tick / tickSpacing)
+	i, ok := slices.BinarySearchFunc(bitmap, wordPos, func(m TickBitmapMapping, v int16) int {
+		return int(m.Index - v)
+	})
+
+	var cloned TickBitmap
+	if ok {
+		cloned = append(make(TickBitmap, 0, len(bitmap)), bitmap...)
+	} else {
+		cloned = make(TickBitmap, 0, len(bitmap)+1)
+		for j := range bitmap {
+			if j == i {
+				cloned = append(cloned, TickBitmapMapping{Index: wordPos, Value: new(big.Int)}, bitmap[j])
+			} else {
+				cloned = append(cloned, bitmap[j])
+			}
+		}
+		if i == len(bitmap) {
+			cloned = append(cloned, TickBitmapMapping{Index: wordPos, Value: new(big.Int)})
+		}
+	}
+
+	mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
+	cloned[i].Value = cloned[i].Value.Xor(cloned[i].Value, mask)
+	return cloned
+}
+
 type TickMapping struct {
 	Index *big.Int `json:"idx"`
 	Value Tick     `json:"v"`
 }
 
-type Ticks []TickMapping
+type Ticks []TickMapping // TODO struct vs pointer?
 
-func (ticks Ticks) GetTick(tick int) (Tick, bool) {
-	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, i int) int {
-		return int(tm.Index.Int64()) - i
+func (ticks Ticks) getTick(tick int) (Tick, bool) {
+	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
+		return int(tm.Index.Int64()) - index
 	}); ok {
 		return ticks[i].Value, true
 	}
 	return Tick{}, false
 }
 
-func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks Ticks) sqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 	var tick int
 	if zeroForOne {
 		tick = int(ticks[0].Index.Int64())
@@ -118,5 +146,64 @@ func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 		return new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne), nil
 	} else {
 		return ratio, nil
+	}
+}
+
+func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks, bool) {
+	i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
+		return int(tm.Index.Int64()) - index
+	})
+
+	var cloned Ticks
+	if ok {
+		cloned = append(make(Ticks, 0, len(ticks)), ticks...)
+	} else {
+		cloned = make(Ticks, 0, len(ticks)+1)
+		for j := range ticks {
+			if j == i {
+				cloned = append(cloned, TickMapping{Index: big.NewInt(int64(tick))}, ticks[j])
+			} else {
+				cloned = append(cloned, ticks[j])
+			}
+		}
+		if i == len(ticks) {
+			cloned = append(cloned, TickMapping{Index: big.NewInt(int64(tick))})
+		}
+	}
+
+	current := &cloned[i]
+	if !ok {
+		current.Value.LiquidityGross = constants.BigZero
+		current.Value.LiquidityNet = constants.BigZero
+	}
+
+	liquidityGrossBefore := current.Value.LiquidityGross
+	liquidityGrossAfter := new(big.Int).Add(liquidityGrossBefore, liquidityDelta)
+	flipped := (liquidityGrossAfter.Cmp(constants.BigZero) == 0) != (liquidityGrossBefore.Cmp(constants.BigZero) == 0)
+
+	if liquidityGrossBefore.Cmp(constants.BigZero) == 0 {
+		current.Value.Initialized = true
+	}
+	current.Value.LiquidityGross = liquidityGrossAfter
+	if upper {
+		current.Value.LiquidityNet = current.Value.LiquidityNet.Sub(current.Value.LiquidityNet, liquidityDelta)
+	} else {
+		current.Value.LiquidityNet = current.Value.LiquidityNet.Add(current.Value.LiquidityNet, liquidityDelta)
+	}
+
+	return cloned, flipped
+}
+
+func (ticks Ticks) clear(tick int) {
+	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
+		return int(tm.Index.Int64()) - index
+	}); ok {
+		v := &ticks[i]
+		v.Value.LiquidityGross = constants.BigZero
+		v.Value.LiquidityNet = constants.BigZero
+		v.Value.TickCumulativeOutside = constants.BigZero
+		v.Value.SecondsPerLiquidityOutsideX128 = constants.BigZero
+		v.Value.SecondsOutside = 0
+		v.Value.Initialized = false
 	}
 }

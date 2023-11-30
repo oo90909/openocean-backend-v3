@@ -153,7 +153,7 @@ func (d *computationOutputsDistribution[B]) participant(index int, parts uint8, 
 	output, gas, err := out.Output(parts - 1)
 	if err != nil {
 		// TODO loggin error
-		output = constants.BigZero
+		output, gas = constants.BigZero, constants.BigZero
 	}
 	gasFactor := new(big.Int).Mul(gas, priceToNative)
 	gasFactor = gasFactor.Mul(gasFactor, gasPrice)

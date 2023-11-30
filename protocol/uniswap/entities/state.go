@@ -3,39 +3,93 @@ package entities
 import (
 	"math/big"
 
+	"backend.v3/constants"
 	"backend.v3/token"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 type Slot0 struct {
-	SqrtPriceX96               *big.Int `json:"sqrtX96"`
-	Tick                       *big.Int `json:"tick"`
-	ObservationIndex           uint16   `json:"obIdx"`
-	ObservationCardinality     uint16   `json:"obCard"`
-	ObservationCardinalityNext uint16   `json:"obCardNext"`
-	FeeProtocol                uint32   `json:"fee"` // big enough to hold all variants
-	Unlocked                   bool     `json:"unlocked"`
-}
-
-type Observation struct {
-	BlockTimestamp                    uint32   `json:"blockTs"`
-	TickCumulative                    *big.Int `json:"tickCum"`
-	SecondsPerLiquidityCumulativeX128 *big.Int `json:"secPerLiqCum"`
-	Initialized                       bool     `json:"initialized"`
+	SqrtPriceX96 *big.Int `json:"sqrtX96"`
+	Tick         *big.Int `json:"tick"`
 }
 
 type PoolState struct {
-	Pool                common.Address `json:"pool"`
-	BlockTimestamp      *big.Int       `json:"blockTs"`
-	Slot0               Slot0          `json:"slot0"`
-	Liquidity           *big.Int       `json:"liq"`
-	TickSpacing         *big.Int       `json:"tickSpacing"`
-	MaxLiquidityPerTick *big.Int       `json:"maxLiqPerTick"`
-	Observation         Observation    `json:"ob"`
-	TickBitmap          TickBitmap     `json:"tickBitmap"`
-	Ticks               Ticks          `json:"ticks"`
+	Slot0       Slot0      `json:"slot0"`
+	Liquidity   *big.Int   `json:"liq"`
+	TickSpacing *big.Int   `json:"tickSpacing"`
+	TickBitmap  TickBitmap `json:"tickBitmap"`
+	Ticks       Ticks      `json:"ticks"`
+
+	lowestTick  int
+	highestTick int
 }
 
-func (p *PoolState) NewPool(token0, token1 token.Token, fee uint64) *Pool {
-	return NewPool(token0, token1, fee, p.Slot0.SqrtPriceX96, p.Liquidity, int(p.Slot0.Tick.Int64()), int(p.TickSpacing.Int64()), p.Ticks, p.TickBitmap)
+func (ps *PoolState) Ensure(bitmapQueryRange int16) *PoolState {
+	tick := int(ps.Slot0.Tick.Int64())
+	tickSpacing := int(ps.TickSpacing.Int64())
+	startBitmap, _ := ps.TickBitmap.position(tick / tickSpacing)
+
+	ps.lowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
+	ps.highestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
+	return ps
+}
+
+func (ps *PoolState) NewPool(token0, token1 token.Token, fee uint64) *Pool {
+	return NewPool(token0, token1, fee, ps.Slot0.SqrtPriceX96, ps.Liquidity, int(ps.Slot0.Tick.Int64()), int(ps.TickSpacing.Int64()), ps.Ticks, ps.TickBitmap)
+}
+
+func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) *PoolState {
+	c := ps.clone()
+	c.updatePosition(tickLower, tickUpper, liquidityDelta)
+	return c
+}
+
+func (ps *PoolState) Swap(sqrtPriceX96, tick, liquidity *big.Int) *PoolState {
+	c := ps.clone()
+	c.Slot0.SqrtPriceX96 = sqrtPriceX96
+	c.Slot0.Tick = tick
+	c.Liquidity = liquidity
+	return c
+}
+
+func (ps *PoolState) clone() *PoolState {
+	return &PoolState{
+		Slot0:       ps.Slot0,
+		Liquidity:   new(big.Int).Set(ps.Liquidity),
+		TickSpacing: ps.TickSpacing,
+		TickBitmap:  ps.TickBitmap,
+		Ticks:       ps.Ticks,
+		lowestTick:  ps.lowestTick,
+		highestTick: ps.highestTick,
+	}
+}
+
+func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *big.Int) {
+	var flippedLower bool
+	var flipperUpper bool
+
+	if liquidityDelta.Cmp(constants.BigZero) != 0 {
+		if tickLower >= ps.lowestTick && tickLower <= ps.highestTick {
+			ps.Ticks, flippedLower = ps.Ticks.update(tickLower, liquidityDelta, false)
+		}
+		if tickUpper >= ps.lowestTick && tickUpper <= ps.highestTick {
+			ps.Ticks, flipperUpper = ps.Ticks.update(tickUpper, liquidityDelta, true)
+		}
+
+		tickSpacing := int(ps.TickSpacing.Int64())
+		if flippedLower {
+			ps.TickBitmap = ps.TickBitmap.flipTick(tickLower, tickSpacing)
+		}
+		if flipperUpper {
+			ps.TickBitmap = ps.TickBitmap.flipTick(tickUpper, tickSpacing)
+		}
+	}
+
+	if liquidityDelta.Cmp(constants.BigZero) < 0 {
+		if flippedLower {
+			ps.Ticks.clear(tickLower)
+		}
+		if flipperUpper {
+			ps.Ticks.clear(tickUpper)
+		}
+	}
 }

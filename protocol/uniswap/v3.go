@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
@@ -52,9 +53,14 @@ type V3Config struct {
 }
 
 type pivot struct {
-	Observation entities.Observation
-	TickBitmap  entities.TickBitmap
-	Ticks       entities.Ticks
+	Observation struct {
+		BlockTimestamp                    uint32
+		TickCumulative                    *big.Int
+		SecondsPerLiquidityCumulativeX128 *big.Int
+		Initialized                       bool `json:"initialized"`
+	}
+	TickBitmap entities.TickBitmap
+	Ticks      entities.Ticks
 }
 
 var (
@@ -74,22 +80,13 @@ var (
 		}, p).(*pivot)
 
 		state := &entities.PoolState{
-			Pool:                pool.Pool,
-			BlockTimestamp:      pool.BlockTimestamp,
-			Liquidity:           pool.Liquidity,
-			TickSpacing:         pool.TickSpacing,
-			MaxLiquidityPerTick: pool.MaxLiquidityPerTick,
-			Observation:         p.Observation,
-			TickBitmap:          p.TickBitmap,
-			Ticks:               p.Ticks,
+			Liquidity:   pool.Liquidity,
+			TickSpacing: pool.TickSpacing,
+			TickBitmap:  p.TickBitmap,
+			Ticks:       p.Ticks,
 		}
 		state.Slot0.SqrtPriceX96 = pool.Slot0.SqrtPriceX96
 		state.Slot0.Tick = pool.Slot0.Tick
-		state.Slot0.ObservationIndex = pool.Slot0.ObservationIndex
-		state.Slot0.ObservationCardinality = pool.Slot0.ObservationCardinality
-		state.Slot0.ObservationCardinalityNext = pool.Slot0.ObservationCardinalityNext
-		state.Slot0.FeeProtocol = uint32(pool.Slot0.FeeProtocol)
-		state.Slot0.Unlocked = pool.Slot0.Unlocked
 
 		return state
 	}
@@ -110,22 +107,13 @@ var (
 		}, p).(*pivot)
 
 		state := &entities.PoolState{
-			Pool:                pool.Pool,
-			BlockTimestamp:      pool.BlockTimestamp,
-			Liquidity:           pool.Liquidity,
-			TickSpacing:         pool.TickSpacing,
-			MaxLiquidityPerTick: pool.MaxLiquidityPerTick,
-			Observation:         p.Observation,
-			TickBitmap:          p.TickBitmap,
-			Ticks:               p.Ticks,
+			Liquidity:   pool.Liquidity,
+			TickSpacing: pool.TickSpacing,
+			TickBitmap:  p.TickBitmap,
+			Ticks:       p.Ticks,
 		}
 		state.Slot0.SqrtPriceX96 = pool.Slot0.SqrtPriceX96
 		state.Slot0.Tick = pool.Slot0.Tick
-		state.Slot0.ObservationIndex = pool.Slot0.ObservationIndex
-		state.Slot0.ObservationCardinality = pool.Slot0.ObservationCardinality
-		state.Slot0.ObservationCardinalityNext = pool.Slot0.ObservationCardinalityNext
-		state.Slot0.FeeProtocol = pool.Slot0.FeeProtocol
-		state.Slot0.Unlocked = pool.Slot0.Unlocked
 
 		return state
 	}
@@ -213,6 +201,7 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	p.Flgs.SupportExactOutput = true // TODO solidilyV3
+	p.Abi = abis.Get(uniswap.UniswapV3PoolABI)
 
 	if persist {
 		go func() {
@@ -274,12 +263,6 @@ func (f *UniswapV3ProtocolFactory) AfterCalled(from token.Token, to token.Token,
 	return nil
 }
 
-type uniswapV3State struct {
-	Pool     *entities.PoolState `json:"pool"`
-	Balance0 *big.Int            `json:"b0"`
-	Balance1 *big.Int            `json:"b1"`
-}
-
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
@@ -296,7 +279,7 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		normalizer = UniswapV3StatePoolNormalizer
 	}
 	return &uniswapV3State{
-		Pool:     normalizer(rawArray[0]),
+		Pool:     normalizer(rawArray[0]).Ensure(p.bitmapQueryRange()),
 		Balance0: rawArray[1].(*big.Int),
 		Balance1: rawArray[2].(*big.Int),
 	}
@@ -315,12 +298,21 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 			p.token0.Address(),
 			p.token1.Address(),
 			new(big.Int).SetUint64(p.fee),
-			int16(12),
-			int16(12),
+			p.bitmapQueryRange(),
+			p.bitmapQueryRange(),
 		),
 		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address),
 		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address),
 	}
+}
+
+func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
+	if p.fee <= 100 {
+		return 20 // TODO smallest fee/tickSpacing
+	} else if p.fee <= 500 {
+		return 20
+	}
+	return 12 // should be adequate for large tickSpacing
 }
 
 func (p *uniswapV3Protocol) Supports(t token.Token) bool {
@@ -334,10 +326,22 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 	}
 	gas := big.NewInt(140_000) // TODO
 	pool := state.Pool.NewPool(p.token0, p.token1, p.fee)
+	var targetBalance *big.Int
+	if from.SortsBefore(to) {
+		targetBalance = state.Balance1
+	} else {
+		targetBalance = state.Balance0
+	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		return output, gas, err
+		if err != nil {
+			return nil, nil, err
+		}
+		if output.Cmp(targetBalance) >= 0 {
+			output = constants.BigZero
+		}
+		return output, gas, nil
 	}
 }
 
@@ -346,5 +350,53 @@ func (p *uniswapV3Protocol) Identifier() string {
 }
 
 func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header *types.Header) (*uniswapV3State, error) {
+	if log.Topics[0] == p.Abi.Events["Mint"].ID {
+		event := new(uniswap.UniswapV3PoolMint)
+		if err := state.Unpack(event, "Mint", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onMint(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["Burn"].ID {
+		event := new(uniswap.UniswapV3PoolBurn)
+		if err := state.Unpack(event, "Burn", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onBurn(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["Flash"].ID {
+		event := new(uniswap.UniswapV3PoolFlash)
+		if err := state.Unpack(event, "Flash", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onFlash(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["Collect"].ID {
+		event := new(uniswap.UniswapV3PoolCollect)
+		if err := state.Unpack(event, "Collect", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onCollect(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["CollectProtocol"].ID {
+		event := new(uniswap.UniswapV3PoolCollectProtocol)
+		if err := state.Unpack(event, "CollectProtocol", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onCollectProtocol(event)
+	}
+
+	if log.Topics[0] == p.Abi.Events["Swap"].ID {
+		event := new(uniswap.UniswapV3PoolSwap)
+		if err := state.Unpack(event, "Swap", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onSwap(event)
+	}
+
 	return nil, nil
 }

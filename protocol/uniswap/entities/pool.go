@@ -106,7 +106,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 	// 	}
 	// }
 	if sqrtPriceLimitX96 == nil {
-		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
+		if sqrtPriceLimitX96, err = p.ticks.sqrtPriceX96Limit(zeroForOne); err != nil {
 			return
 		}
 	}
@@ -148,7 +148,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)
 		// by simply traversing to the next available tick, we instead need to exactly replicate
 		// tickBitmap.nextInitializedTickWithinOneWord
-		step.tickNext, step.initialized, err = p.tickBitmap.NextInitializedTickWithinOneWord(state.tick, p.tickSpacing, zeroForOne)
+		step.tickNext, step.initialized, err = p.tickBitmap.nextInitializedTickWithinOneWord(state.tick, p.tickSpacing, zeroForOne)
 		if err != nil {
 			return
 		}
@@ -195,7 +195,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		if state.sqrtPriceX96.Cmp(step.sqrtPriceNextX96) == 0 {
 			// if the tick is initialized, run the tick transition
 			if step.initialized {
-				tick, ok := p.ticks.GetTick(step.tickNext)
+				tick, ok := p.ticks.getTick(step.tickNext)
 				if !ok {
 					err = ErrTickNotFound
 					return
@@ -204,9 +204,10 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 				// if we're moving leftward, we interpret liquidityNet as the opposite sign
 				// safe because liquidityNet cannot be type(int128).min
 				if zeroForOne {
-					liquidityNet = new(big.Int).Mul(liquidityNet, constants.BigNegOne)
+					state.liquidity = state.liquidity.Sub(state.liquidity, liquidityNet)
+				} else {
+					state.liquidity = state.liquidity.Add(state.liquidity, liquidityNet)
 				}
-				state.liquidity = state.liquidity.Add(state.liquidity, liquidityNet)
 			}
 			if zeroForOne {
 				state.tick = step.tickNext - 1

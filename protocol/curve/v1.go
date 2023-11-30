@@ -328,8 +328,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	}
 
 	if log.Topics[0] == p.Abi.Events["RampA"].ID {
-		p.Invalidate()
-		return nil, nil
+		return nil, state.ErrInvalidLogReceived
 	}
 
 	return nil, nil

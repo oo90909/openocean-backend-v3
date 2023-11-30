@@ -46,7 +46,7 @@ type curveV1State struct {
 	Balances            []*big.Int `json:"balances"`
 	OffpegFeeMultiplier *big.Int   `json:"feeMul,omitempty"`
 
-	Constants *curveV1Constants `json:"_"`
+	Constants *curveV1Constants `json:"-"`
 
 	// for meta pools
 	VirtualPrice     *big.Int `json:"vp,omitempty"` // TODO precomputed virtual price

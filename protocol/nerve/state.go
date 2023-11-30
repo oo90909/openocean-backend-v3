@@ -38,7 +38,7 @@ type nerveState struct {
 	LpToken      common.Address `json:"lp"`
 	Balances     []*big.Int     `json:"balances"`
 
-	Constants *nerveConstants `json:"_"`
+	Constants *nerveConstants `json:"-"`
 }
 
 func (s *nerveState) clone() *nerveState {
