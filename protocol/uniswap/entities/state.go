@@ -4,6 +4,7 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
 )
 
@@ -37,18 +38,29 @@ func (ps *PoolState) NewPool(token0, token1 token.Token, fee uint64) *Pool {
 	return NewPool(token0, token1, fee, ps.Slot0.SqrtPriceX96, ps.Liquidity, int(ps.Slot0.Tick.Int64()), int(ps.TickSpacing.Int64()), ps.Ticks, ps.TickBitmap)
 }
 
-func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) *PoolState {
+func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) (*PoolState, error) {
+	if tickLower < ps.lowestTick || tickLower > ps.highestTick || tickUpper < ps.lowestTick || tickUpper > ps.highestTick {
+		return nil, math.ErrInvalidTick
+	}
 	c := ps.clone()
 	c.updatePosition(tickLower, tickUpper, liquidityDelta)
-	return c
+	tick := int(c.Slot0.Tick.Int64())
+	if tick > tickLower && tick < tickUpper {
+		c.Liquidity = c.Liquidity.Add(c.Liquidity, liquidityDelta)
+	}
+	return c, nil
 }
 
-func (ps *PoolState) Swap(sqrtPriceX96, tick, liquidity *big.Int) *PoolState {
+func (ps *PoolState) Swap(sqrtPriceX96, tick, liquidity *big.Int) (*PoolState, error) {
+	newTick := int(tick.Int64())
+	if newTick <= ps.lowestTick || newTick >= ps.highestTick {
+		return nil, math.ErrInvalidTick
+	}
 	c := ps.clone()
 	c.Slot0.SqrtPriceX96 = sqrtPriceX96
 	c.Slot0.Tick = tick
 	c.Liquidity = liquidity
-	return c
+	return c, nil
 }
 
 func (ps *PoolState) clone() *PoolState {
@@ -68,13 +80,8 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 	var flipperUpper bool
 
 	if liquidityDelta.Cmp(constants.BigZero) != 0 {
-		if tickLower >= ps.lowestTick && tickLower <= ps.highestTick {
-			ps.Ticks, flippedLower = ps.Ticks.update(tickLower, liquidityDelta, false)
-		}
-		if tickUpper >= ps.lowestTick && tickUpper <= ps.highestTick {
-			ps.Ticks, flipperUpper = ps.Ticks.update(tickUpper, liquidityDelta, true)
-		}
-
+		ps.Ticks, flippedLower = ps.Ticks.update(tickLower, liquidityDelta, false)
+		ps.Ticks, flipperUpper = ps.Ticks.update(tickUpper, liquidityDelta, true)
 		tickSpacing := int(ps.TickSpacing.Int64())
 		if flippedLower {
 			ps.TickBitmap = ps.TickBitmap.flipTick(tickLower, tickSpacing)

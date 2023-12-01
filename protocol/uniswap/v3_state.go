@@ -19,8 +19,12 @@ func (s *uniswapV3State) onMint(event *uniswap.UniswapV3PoolMint) (*uniswapV3Sta
 	tickLower := event.TickLower.Int64()
 	tickUpper := event.TickUpper.Int64()
 	liquidityDelta := event.Amount
+	pool, err := s.Pool.ModifyPosition(int(tickLower), int(tickUpper), liquidityDelta)
+	if err != nil {
+		return nil, err
+	}
 	return &uniswapV3State{
-		Pool:     s.Pool.ModifyPosition(int(tickLower), int(tickUpper), liquidityDelta),
+		Pool:     pool,
 		Balance0: new(big.Int).Add(s.Balance0, event.Amount0),
 		Balance1: new(big.Int).Add(s.Balance1, event.Amount1),
 	}, nil
@@ -30,8 +34,12 @@ func (s *uniswapV3State) onBurn(event *uniswap.UniswapV3PoolBurn) (*uniswapV3Sta
 	tickLower := event.TickLower.Int64()
 	tickUpper := event.TickUpper.Int64()
 	liquidityDelta := new(big.Int).Set(event.Amount)
+	pool, err := s.Pool.ModifyPosition(int(tickLower), int(tickUpper), liquidityDelta)
+	if err != nil {
+		return nil, err
+	}
 	return &uniswapV3State{
-		Pool:     s.Pool.ModifyPosition(int(tickLower), int(tickUpper), liquidityDelta.Neg(liquidityDelta)),
+		Pool:     pool,
 		Balance0: s.Balance0,
 		Balance1: s.Balance1,
 	}, nil
@@ -67,8 +75,12 @@ func (s *uniswapV3State) onSwap(event *uniswap.UniswapV3PoolSwap) (*uniswapV3Sta
 	if amount0.Cmp(constants.BigZero) < 0 && amount1.Cmp(constants.BigZero) < 0 { // could be possible?
 		return nil, state.ErrInvalidLogReceived
 	}
+	pool, err := s.Pool.Swap(event.SqrtPriceX96, event.Tick, event.Liquidity)
+	if err != nil {
+		return nil, err
+	}
 	return &uniswapV3State{
-		Pool:     s.Pool.Swap(event.SqrtPriceX96, event.Tick, event.Liquidity),
+		Pool:     pool,
 		Balance0: new(big.Int).Add(s.Balance0, amount0),
 		Balance1: new(big.Int).Add(s.Balance1, amount1),
 	}, nil
