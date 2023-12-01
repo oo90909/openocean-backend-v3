@@ -18,7 +18,7 @@ type Route struct {
 	pricesToNative map[common.Address]*big.Int
 	gasPrice       *big.Int
 
-	subRoutes []*SubRoute
+	subRoutes []*subRoute
 	involved  map[string]set.Set[token.Token]
 	outputs   distribution.ComputationOutputs[*Route]
 	// h         string
@@ -31,7 +31,7 @@ func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative 
 		partition:      partition,
 		pricesToNative: pricesToNative,
 		gasPrice:       gasPrice,
-		subRoutes:      make([]*SubRoute, 0),
+		subRoutes:      make([]*subRoute, 0),
 		involved:       make(map[string]set.Set[token.Token]),
 	}
 }
@@ -63,10 +63,16 @@ func (r *Route) Compute(amount *big.Int, blockNumber uint64) *Route {
 			func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
 				output := new(big.Int).Set(input)
 				gas := new(big.Int)
-				for _, sr := range r.subRoutes {
-					sr = sr.compute(i, output, blockNumber)
+				var prev *subRoute
+				for j, sr := range r.subRoutes {
+					var next *subRoute
+					if j < len(r.subRoutes)-1 {
+						next = r.subRoutes[j+1]
+					}
+					sr = sr.compute(i, output, blockNumber, prev, next)
 					output = sr.output(i)
 					gas = gas.Add(gas, sr.estimatedGas(i))
+					prev = sr
 				}
 				return output, gas, nil
 			},
@@ -185,4 +191,9 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 		}
 	}
 	return reduced
+}
+
+func DirectOutputs(routes []*Route, from token.Token, to token.Token) []distribution.ComputationOutputs[protocol.Protocol] {
+	// TODO
+	return nil
 }

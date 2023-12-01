@@ -11,7 +11,7 @@ import (
 	"backend.v3/token"
 )
 
-type SubRoute struct {
+type subRoute struct {
 	from      token.Token
 	to        token.Token
 	partition uint8
@@ -22,7 +22,7 @@ type SubRoute struct {
 	h string
 }
 
-func (sr *SubRoute) hash() string {
+func (sr *subRoute) hash() string {
 	if sr.h == "" {
 		h := sha1.New()
 		h.Write(sr.from.Address().Bytes())
@@ -35,23 +35,23 @@ func (sr *SubRoute) hash() string {
 	return sr.h
 }
 
-func (sr *SubRoute) output(idx uint8) *big.Int {
+func (sr *subRoute) output(idx uint8) *big.Int {
 	return sr.dists[idx].Output()
 }
 
-func (sr *SubRoute) outputs(idx uint8) []*big.Int {
+func (sr *subRoute) outputs(idx uint8) []*big.Int {
 	return sr.dists[idx].Outputs()
 }
 
-func (sr *SubRoute) distribution(idx uint8) []uint8 {
+func (sr *subRoute) distribution(idx uint8) []uint8 {
 	return sr.dists[idx].Distribution()
 }
 
-func (sr *SubRoute) estimatedGas(idx uint8) *big.Int {
+func (sr *subRoute) estimatedGas(idx uint8) *big.Int {
 	return sr.dists[idx].EstimatedGas()
 }
 
-func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *SubRoute {
+func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev *subRoute, next *subRoute) *subRoute {
 	dist := sr.dists[idx]
 	if dist == nil {
 		outputs := make([]distribution.ComputationOutputs[protocol.Protocol], len(sr.protocols))
@@ -70,21 +70,22 @@ func (sr *SubRoute) compute(idx uint8, amount *big.Int, blockNumber uint64) *Sub
 	return sr
 }
 
-func (sr *SubRoute) conflicts(other *SubRoute) bool {
+func (sr *subRoute) conflicts(other *subRoute) bool {
 	if sr.from.Equals(other.from) && sr.to.Equals(other.to) {
-		return true
+		return !slices.Every(sr.protocols, func(e protocol.Protocol) bool {
+			return e.Factory().Flags().Wrapping
+		}) || !slices.Every(other.protocols, func(e protocol.Protocol) bool {
+			return e.Factory().Flags().Wrapping
+		})
 	}
 	if sr.from.Equals(other.to) && sr.to.Equals(other.from) {
-		if slices.Every(sr.protocols, func(e protocol.Protocol) bool {
+		return !slices.Every(sr.protocols, func(e protocol.Protocol) bool {
 			f := e.Factory().Flags()
-			return !f.Wrapping && !f.Rfq
-		}) && slices.Every(other.protocols, func(e protocol.Protocol) bool {
+			return f.Wrapping || f.Rfq
+		}) || !slices.Every(other.protocols, func(e protocol.Protocol) bool {
 			f := e.Factory().Flags()
-			return !f.Wrapping && !f.Rfq
-		}) {
-			return false
-		}
-		return true
+			return f.Wrapping || f.Rfq
+		})
 	}
 	return false
 }

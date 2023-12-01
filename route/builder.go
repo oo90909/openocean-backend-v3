@@ -19,7 +19,7 @@ type Builder struct {
 	disabled  set.Set[name.ProtocolName]
 	predicate protocol.Predicate
 	protocols map[string][]protocol.Protocol
-	subRoutes map[string]map[string]*SubRoute
+	subRoutes map[string]map[string]*subRoute
 }
 
 func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) *Builder {
@@ -30,7 +30,7 @@ func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicat
 		disabled:  disabled,
 		predicate: predicate,
 		protocols: make(map[string][]protocol.Protocol),
-		subRoutes: make(map[string]map[string]*SubRoute),
+		subRoutes: make(map[string]map[string]*subRoute),
 	}
 }
 
@@ -95,8 +95,8 @@ func (b *Builder) findProtocols(
 	return protocols
 }
 
-func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *SubRoute {
-	sr := &SubRoute{
+func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *subRoute {
+	sr := &subRoute{
 		from:      from,
 		to:        to,
 		partition: partition,
@@ -121,7 +121,7 @@ func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uin
 			curr[hash] = sr
 		}
 	} else {
-		curr = make(map[string]*SubRoute)
+		curr = make(map[string]*subRoute)
 		curr[hash] = sr
 		re.subRoutes[prev] = curr
 	}
