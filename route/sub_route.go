@@ -18,6 +18,8 @@ type subRoute struct {
 	protocols []protocol.Protocol
 	parent    *Route
 	dists     []distribution.Distribution
+	values    []map[string]any
+	maximums  []distribution.ComputationOutputs[protocol.Protocol]
 
 	h string
 }
@@ -51,21 +53,50 @@ func (sr *subRoute) estimatedGas(idx uint8) *big.Int {
 	return sr.dists[idx].EstimatedGas()
 }
 
+func (sr *subRoute) vals(idx uint8) map[string]any {
+	values := sr.values[idx]
+	if values == nil {
+		values = make(map[string]any)
+		sr.values[idx] = values
+	}
+	return values
+}
+
 func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev *subRoute, next *subRoute) *subRoute {
 	dist := sr.dists[idx]
 	if dist == nil {
+		args := protocol.ComputeArguments{
+			Values: func() map[string]any { return sr.vals(idx) },
+			PrevValues: func() map[string]any {
+				if prev == nil {
+					return nil
+				}
+				return prev.vals(idx)
+			},
+		}
+		if prev != nil {
+			args.Prev = prev.protocols
+			args.PrevDistribution = prev.distribution(idx)
+			args.PrevOutputs = prev.outputs(idx)
+		}
+		if next != nil {
+			args.Next = next.protocols
+		}
+
 		outputs := make([]distribution.ComputationOutputs[protocol.Protocol], len(sr.protocols))
 		for i, p := range sr.protocols {
-			compute := p.Compute(sr.from, sr.to, blockNumber)
+			compute := p.Compute(sr.from, sr.to, blockNumber, args)
 			if compute == nil {
 				outputs[i] = distribution.NewEmptyComputationOutputs(p)
 			} else {
 				outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
 			}
-
 		}
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)
 		sr.dists[idx] = dist.Compute(sr.parent.pricesToNative[sr.to.Address()], sr.parent.gasPrice)
+		if idx == sr.parent.partition-1 {
+			sr.maximums = outputs // this case should always meet
+		}
 	}
 	return sr
 }

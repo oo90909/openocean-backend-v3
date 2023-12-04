@@ -46,6 +46,11 @@ const (
 	DisableTradingFee
 )
 
+const (
+	DisableUniswapV2Caller SwapFlags = 1 << 63
+	DisableUniswapV3Caller SwapFlags = 1 << 62
+)
+
 func (sf SwapFlags) IsSet(f SwapFlags) bool {
 	return sf&f > 0
 }

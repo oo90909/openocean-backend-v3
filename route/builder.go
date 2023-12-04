@@ -87,7 +87,7 @@ func (b *Builder) findProtocols(
 	})
 
 	protocols = reg.FindProtocols(from, to, b.disabled, predicate)
-	slices.SortFunc(protocols, func(a, b protocol.Protocol) int {
+	slices.SortStableFunc(protocols, func(a, b protocol.Protocol) int {
 		return strings.Compare(a.Id(), b.Id())
 	})
 
@@ -103,6 +103,7 @@ func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uin
 		protocols: protocols,
 		parent:    r,
 		dists:     make([]distribution.Distribution, r.partition),
+		values:    make([]map[string]any, r.partition),
 	}
 
 	prev := ""

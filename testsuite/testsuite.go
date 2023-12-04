@@ -49,7 +49,7 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 	if err != nil {
 		return err
 	}
-	c := p.Compute(po.from, po.to, startBlock)
+	c := p.Compute(po.from, po.to, startBlock, protocol.ComputeArguments{})
 	amount, _, _ := c(0, po.amount)
 	t.Logf("offchain result on block %d is %s", startBlock, amount)
 
@@ -88,7 +88,7 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 
 	time.Sleep(wait)
 
-	c = p.Compute(po.from, po.to, endBlock)
+	c = p.Compute(po.from, po.to, endBlock, protocol.ComputeArguments{})
 	amount, _, _ = c(0, po.amount)
 	t.Logf("offchain result on block %d is %s", endBlock, amount)
 

@@ -84,7 +84,7 @@ func (o *emptyComputationOutputs[B]) Backend() B {
 }
 
 func (o *emptyComputationOutputs[B]) Partition() uint8 {
-	return 0
+	return 1
 }
 
 func (o *emptyComputationOutputs[B]) Exclusive() bool {

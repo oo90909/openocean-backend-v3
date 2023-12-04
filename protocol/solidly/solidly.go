@@ -243,7 +243,7 @@ func (p *solidlyLikeProtocol) Supports(t token.Token) bool {
 	return p.token0.Equals(t) || p.token1.Equals(t)
 }
 
-func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
+func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil

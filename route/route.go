@@ -194,6 +194,17 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 }
 
 func DirectOutputs(routes []*Route, from token.Token, to token.Token) []distribution.ComputationOutputs[protocol.Protocol] {
-	// TODO
-	return nil
+	outputs := make([]distribution.ComputationOutputs[protocol.Protocol], 0)
+	subRoutes := set.NewMapSet[*subRoute]()
+	for _, r := range routes {
+		if len(r.subRoutes) <= 2 {
+			for _, sr := range r.subRoutes {
+				if (from.Equals(sr.from) || from.Equals(sr.from.Wrapped())) && (to.Equals(sr.to) || to.Equals(sr.to.Wrapped())) && !subRoutes.Has(sr) {
+					outputs = append(outputs, sr.maximums...)
+					subRoutes.Add(sr)
+				}
+			}
+		}
+	}
+	return outputs
 }

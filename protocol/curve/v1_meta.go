@@ -111,7 +111,7 @@ func (p *curveV1MetaProtocol) Supports(t token.Token) bool {
 	return slices.IndexFunc(p.metaTokens, func(v token.Token) bool { return v.Equals(t) }) >= 0
 }
 
-func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
+func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	base := p.base.State(blockNumber)
 	state := p.State(blockNumber)
 	if base == nil || state == nil {

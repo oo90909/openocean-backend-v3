@@ -51,13 +51,6 @@ type Flags struct {
 	Exclusive          bool
 }
 
-type ComputeArguments struct {
-	Prev             []Protocol
-	PrevOutputs      []*big.Int
-	PrevDistribution []uint8
-	Next             []Protocol
-}
-
 type Protocol interface {
 	ChainId() chain.ChainId
 
@@ -73,7 +66,7 @@ type Protocol interface {
 
 	Supports(token.Token) bool
 
-	Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute
+	Compute(from token.Token, to token.Token, blockNumber uint64, args ComputeArguments) distribution.Compute
 }
 
 type WrappingProtocol interface {

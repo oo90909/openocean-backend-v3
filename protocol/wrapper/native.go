@@ -82,7 +82,7 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 	return w.native.Equals(t) || w.wrapper.Equals(t)
 }
 
-func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64) distribution.Compute {
+func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	gas := constants.BigZero // TODO
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return input, gas, nil }
 }
