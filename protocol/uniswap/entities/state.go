@@ -20,17 +20,16 @@ type PoolState struct {
 	TickBitmap  TickBitmap `json:"tickBitmap"`
 	Ticks       Ticks      `json:"ticks"`
 
-	lowestTick  int
-	highestTick int
+	LowestTick  int `json:"lt"`
+	HighestTick int `json:"ht"`
 }
 
 func (ps *PoolState) Ensure(bitmapQueryRange int16) *PoolState {
 	tick := int(ps.Slot0.Tick.Int64())
 	tickSpacing := int(ps.TickSpacing.Int64())
 	startBitmap, _ := ps.TickBitmap.position(tick / tickSpacing)
-
-	ps.lowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
-	ps.highestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
+	ps.LowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
+	ps.HighestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
 	return ps
 }
 
@@ -39,7 +38,7 @@ func (ps *PoolState) NewPool(token0, token1 token.Token, fee uint64) *Pool {
 }
 
 func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) (*PoolState, error) {
-	if tickLower < ps.lowestTick || tickLower > ps.highestTick || tickUpper < ps.lowestTick || tickUpper > ps.highestTick {
+	if tickLower < ps.LowestTick || tickLower > ps.HighestTick || tickUpper < ps.LowestTick || tickUpper > ps.HighestTick {
 		return nil, math.ErrInvalidTick
 	}
 	c := ps.clone()
@@ -53,7 +52,7 @@ func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *bi
 
 func (ps *PoolState) Swap(sqrtPriceX96, tick, liquidity *big.Int) (*PoolState, error) {
 	newTick := int(tick.Int64())
-	if newTick <= ps.lowestTick || newTick >= ps.highestTick {
+	if newTick <= ps.LowestTick || newTick >= ps.HighestTick {
 		return nil, math.ErrInvalidTick
 	}
 	c := ps.clone()
@@ -70,8 +69,8 @@ func (ps *PoolState) clone() *PoolState {
 		TickSpacing: ps.TickSpacing,
 		TickBitmap:  ps.TickBitmap,
 		Ticks:       ps.Ticks,
-		lowestTick:  ps.lowestTick,
-		highestTick: ps.highestTick,
+		LowestTick:  ps.LowestTick,
+		HighestTick: ps.HighestTick,
 	}
 }
 

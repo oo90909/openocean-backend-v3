@@ -37,6 +37,7 @@ type StatefulInitialization[S any] struct {
 }
 
 func (sls *StatefulLogSubscriber[S]) EnsureStatefulLogSubscriber(manager BlockManager, addresses []common.Address, processLog func(state *S, log *types.Log, header *types.Header) (*S, error)) {
+	sls.invalid.Store(true)
 	sls.manager = manager
 	sls.addresses = addresses
 	sls.stateHistory = NewHistory[*S]()
@@ -110,9 +111,8 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockH
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
-	sls.SetState(option.State, blockNumber)
-	if option.State == nil && !option.Nillable {
-		sls.invalid.Store(true)
+	if option.State != nil || option.Nillable {
+		sls.SetState(option.State, blockNumber)
 	}
 	return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
 }
