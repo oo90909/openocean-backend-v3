@@ -1,20 +1,19 @@
 package trade
 
 import (
-	"go/token"
 	"math/big"
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol/name"
 	"backend.v3/route"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 type QuoteRequest struct {
 	Id       string
 	ChainId  chain.ChainId
-	Caller   common.Address
 	In       token.Token
 	Out      token.Token
 	Amount   *big.Int
@@ -32,6 +31,7 @@ type QuoteRequest struct {
 type SwapRequest struct {
 	QuoteRequest
 
+	Caller              common.Address
 	Account             common.Address
 	Slippage            uint16
 	PriorityReferrerFee uint64
@@ -55,6 +55,31 @@ func (sf SwapFlags) IsSet(f SwapFlags) bool {
 	return sf&f > 0
 }
 
-func (sf SwapFlags) Set(f SwapFlags) SwapFlags {
-	return sf | f
+func (sf SwapFlags) Set(flags ...SwapFlags) SwapFlags {
+	for _, f := range flags {
+		sf = sf | f
+	}
+	return sf
+}
+
+type Token struct {
+	Address  string `json:"address"`
+	Decimals uint8  `json:"decimals"`
+	Symbol   string `json:"symbol,omitempty"`
+	Name     string `json:"name,omitempty"`
+}
+
+type DexOutput struct {
+	Index  int    `json:"dexIndex"`
+	Code   string `json:"dexCode"`
+	Amount string `json:"swapAmount"`
+}
+
+type Quote struct {
+	In           Token       `json:"inToken"`
+	Out          Token       `json:"outToken"`
+	Input        string      `json:"inAmount"`
+	Output       string      `json:"outAmount"`
+	EstimatedGas string      `json:"estimatedGas"`
+	DexOutputs   []DexOutput `json:"dexes"`
 }

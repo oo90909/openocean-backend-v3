@@ -182,12 +182,10 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	for _, f := range ctx.factories {
 		if disabled == nil || !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
 			protocols := f.GetProtocols(from, to)
-			if len(protocols) > 0 {
-				for _, p := range protocols {
-					if predicate == nil || predicate(p) {
-						found = append(found, p)
-						ctx.RegisterProtocol(p)
-					}
+			for _, p := range protocols {
+				if predicate == nil || predicate(p) {
+					found = append(found, p)
+					ctx.RegisterProtocol(p)
 				}
 			}
 
@@ -200,8 +198,11 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	if len(callables) > 0 {
 		fetcher := &MulticallProtocolFetcher{m: ctx.m, from: from, to: to, callables: callables}
 		protocols := fetcher.Fetch()
-		if len(protocols) > 0 {
-			found = append(found, protocols...)
+		for _, p := range protocols {
+			if predicate == nil || predicate(p) {
+				found = append(found, p)
+				ctx.RegisterProtocol(p)
+			}
 		}
 	}
 

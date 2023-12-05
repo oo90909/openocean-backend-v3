@@ -122,7 +122,7 @@ func (r *Route) maxOutput() *big.Int {
 	if output.Cmp(constants.BigZero) == 0 {
 		return new(big.Int).Set(distribution.MinValue)
 	}
-	return output.Sub(output, gasFactor)
+	return new(big.Int).Sub(output, gasFactor)
 }
 
 func overlap(reg protocol.Registry, first *Route, second *Route) bool {
@@ -199,7 +199,7 @@ func DirectOutputs(routes []*Route, from token.Token, to token.Token) []distribu
 	for _, r := range routes {
 		if len(r.subRoutes) <= 2 {
 			for _, sr := range r.subRoutes {
-				if (from.Equals(sr.from) || from.Equals(sr.from.Wrapped())) && (to.Equals(sr.to) || to.Equals(sr.to.Wrapped())) && !subRoutes.Has(sr) {
+				if (sr.from.Equals(from) || sr.from.Equals(from.Wrapped())) && (sr.to.Equals(to) || sr.to.Equals(to.Wrapped())) && !subRoutes.Has(sr) {
 					outputs = append(outputs, sr.maximums...)
 					subRoutes.Add(sr)
 				}

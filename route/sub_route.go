@@ -95,7 +95,7 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)
 		sr.dists[idx] = dist.Compute(sr.parent.pricesToNative[sr.to.Address()], sr.parent.gasPrice)
 		if idx == sr.parent.partition-1 {
-			sr.maximums = outputs // this case should always meet
+			sr.maximums = outputs // this case will always meet
 		}
 	}
 	return sr

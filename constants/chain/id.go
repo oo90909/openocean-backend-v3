@@ -47,6 +47,18 @@ var (
 	}
 )
 
+func ParseChainId(value string) (ChainId, error) {
+	parsed, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, err
+	}
+	chainId := ChainId(parsed)
+	if !All.Has(chainId) {
+		return 0, UnsupportedChainError(chainId)
+	}
+	return chainId, nil
+}
+
 func (c ChainId) String() string {
 	return strconv.Itoa(int(c))
 }

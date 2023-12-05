@@ -126,14 +126,12 @@ func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasP
 	d.outputs = make([]*big.Int, len(particpants))
 	d.estimatedGas = new(big.Int)
 	d.distribution = make([]uint8, len(particpants))
-	for i, c := range candidates {
-		if c == nil {
-			d.outputs[i] = constants.BigZero
-		} else {
+	for _, c := range candidates {
+		if c != nil {
 			d.output = d.output.Add(d.output, c.output)
-			d.outputs[i] = c.output
+			d.outputs[c.index] = c.output
 			d.estimatedGas = d.estimatedGas.Add(d.estimatedGas, c.gas)
-			d.distribution[i] = c.parts
+			d.distribution[c.index] = c.parts
 		}
 	}
 	return d

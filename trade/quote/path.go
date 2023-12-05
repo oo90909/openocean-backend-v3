@@ -66,8 +66,8 @@ func (pf *pathFinder) estimatedGas() *big.Int {
 	return pf.distribution.EstimatedGas()
 }
 
-func (pf *pathFinder) protocolOutput(name name.ProtocolName) *big.Int {
-	return constants.BigZero // TODO
+func (pf *pathFinder) protocolOutputs() []distribution.ComputationOutputs[protocol.Protocol] {
+	return route.DirectOutputs(pf.routes, pf.from, pf.to)
 }
 
 func (pf *pathFinder) ensure() *pathFinder {
@@ -80,8 +80,16 @@ func (pf *pathFinder) ensure() *pathFinder {
 
 func (pf *pathFinder) ensureConnectors() {
 	if pf.fromConnector == nil && pf.toConnector == nil {
-		pf.fromConnector = pf.ctx.UnderlyingOf(pf.from)
-		pf.toConnector = pf.ctx.UnderlyingOf(pf.to)
+		if pf.from.Native() {
+			pf.fromConnector = pf.from.Wrapped()
+		} else {
+			pf.fromConnector = pf.ctx.UnderlyingOf(pf.from)
+		}
+		if pf.to.Native() {
+			pf.toConnector = pf.to.Wrapped()
+		} else {
+			pf.toConnector = pf.ctx.UnderlyingOf(pf.to)
+		}
 	}
 }
 

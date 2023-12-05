@@ -21,12 +21,12 @@ var registers = map[chain.ChainId]*register{
 }
 
 func RegisterFactories(chainId chain.ChainId) {
-	ctx := protocol.ContextOfChain(chainId)
 	if register, ok := registers[chainId]; ok {
+		ctx := protocol.ContextOfChain(chainId)
 		if !register.done.Load() {
 			register.once.Do(func() {
 				register.f(ctx)
-				register.done.Store(true) // TODO
+				register.done.Store(true)
 			})
 		}
 	} else {
