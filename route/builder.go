@@ -12,6 +12,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
 	"golang.org/x/exp/slices"
 )
 
@@ -52,7 +53,7 @@ func (b *Builder) findProtocols(
 	reg protocol.Registry,
 	from token.Token,
 	to token.Token,
-	involved map[string]set.Set[token.Token],
+	involved map[string]set.Set[common.Address],
 ) []protocol.Protocol {
 	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
 	protocols, ok := b.protocols[pair]
@@ -64,7 +65,7 @@ func (b *Builder) findProtocols(
 		for _, rp := range protocol.RealProtocols(p) {
 			tokens, ok := involved[rp.Id()]
 			if !ok {
-				tokens = set.NewMapSet[token.Token]()
+				tokens = set.NewMapSet[common.Address]()
 			}
 			// if tokens.Has(from) && tokens.Has(to) {
 			// 	return false
@@ -74,11 +75,11 @@ func (b *Builder) findProtocols(
 			// }
 			if rp.Flags().Multiple {
 				return true
-			} else if tokens.Has(from) || tokens.Has(to) {
+			} else if tokens.Has(from.Address()) || tokens.Has(to.Address()) {
 				return false
 			}
-			tokens.Add(from)
-			tokens.Add(to)
+			tokens.Add(from.Address())
+			tokens.Add(to.Address())
 			if !ok {
 				involved[rp.Id()] = tokens
 			}

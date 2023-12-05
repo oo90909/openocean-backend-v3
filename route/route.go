@@ -19,7 +19,7 @@ type Route struct {
 	gasPrice       *big.Int
 
 	subRoutes []*subRoute
-	involved  map[string]set.Set[token.Token]
+	involved  map[string]set.Set[common.Address]
 	outputs   distribution.ComputationOutputs[*Route]
 	// h         string
 }
@@ -32,7 +32,7 @@ func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative 
 		pricesToNative: pricesToNative,
 		gasPrice:       gasPrice,
 		subRoutes:      make([]*subRoute, 0),
-		involved:       make(map[string]set.Set[token.Token]),
+		involved:       make(map[string]set.Set[common.Address]),
 	}
 }
 
