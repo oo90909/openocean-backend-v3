@@ -9,6 +9,7 @@ import (
 	"backend.v3/pkg/set"
 	pm "backend.v3/protocol/name"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -54,6 +55,8 @@ type Flags struct {
 type Protocol interface {
 	ChainId() chain.ChainId
 
+	AddressId() common.Address
+
 	Id() string
 
 	Name() string
@@ -67,6 +70,8 @@ type Protocol interface {
 	Supports(token.Token) bool
 
 	Compute(from token.Token, to token.Token, blockNumber uint64, args ComputeArguments) distribution.Compute
+
+	BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args SwapArguments)
 }
 
 type WrappingProtocol interface {
@@ -107,6 +112,10 @@ func (p *BaseProtocol) EnsureBaseProtocol(factory Factory, address common.Addres
 
 func (p *BaseProtocol) ChainId() chain.ChainId {
 	return p.factory.ChainId()
+}
+
+func (p *BaseProtocol) AddressId() common.Address {
+	return p.Address
 }
 
 func (p *BaseProtocol) Id() string {

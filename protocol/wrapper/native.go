@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -85,6 +86,10 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	gas := constants.BigZero // TODO
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return input, gas, nil }
+}
+
+func (w *NativeWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+
 }
 
 func (w *NativeWrapper) Underlying() token.Token {

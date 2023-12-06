@@ -6,7 +6,6 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol/name"
-	"backend.v3/route"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -24,7 +23,7 @@ type QuoteRequest struct {
 	Referrer         string
 	ReferrerFee      uint64
 	ReferrerFeeShare uint64
-	Connectors       route.Connectors
+	Connectors       []token.Token
 	Flags            SwapFlags
 }
 
@@ -38,6 +37,10 @@ type SwapRequest struct {
 	PriorityProtocols   set.Set[name.ProtocolName]
 }
 
+func (r *SwapRequest) amountWithoutFee() *big.Int {
+	return new(big.Int).Set(r.Amount) // TODO
+}
+
 type SwapFlags uint64
 
 const (
@@ -49,6 +52,7 @@ const (
 const (
 	DisableUniswapV2Caller SwapFlags = 1 << 63
 	DisableUniswapV3Caller SwapFlags = 1 << 62
+	DisableDirectRoute     SwapFlags = 1 << 61
 )
 
 func (sf SwapFlags) IsSet(f SwapFlags) bool {

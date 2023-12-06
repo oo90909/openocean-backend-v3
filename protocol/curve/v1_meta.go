@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -126,6 +127,10 @@ func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNum
 		dy, _ := state.getDyUnderlying(base, i, j, input, nil)
 		return dy, gas, nil
 	}
+}
+
+func (p *curveV1MetaProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+
 }
 
 func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {

@@ -3,15 +3,279 @@ package trade
 import (
 	"math/big"
 
+	"backend.v3/abis"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
 )
-
-type CallDistribution *big.Int
 
 var (
-	CallDistributionAll    CallDistribution = constants.BigZero
-	CallDistributionDirect CallDistribution = new(big.Int).Add(new(big.Int).Lsh(constants.BigOne, 128), constants.BigOne) // (1<<128)+1
+	CallDistributionAll    = CallDistribution{}
+	CallDistributionSingle = CallDistribution{1, 1}
 )
 
+type CallDistribution struct {
+	Numerator   uint64
+	Denominator uint64
+}
+
+func (cd CallDistribution) Encode() *big.Int {
+	if cd.Single() {
+		r := big.NewInt(1)
+		return r.Lsh(r, 128).Add(r, big.NewInt(1))
+	}
+	r := new(big.Int).SetUint64(cd.Numerator)
+	return r.Lsh(r, 128).Add(r, new(big.Int).SetUint64(cd.Denominator))
+}
+
+func (cd CallDistribution) All() bool {
+	return cd.Numerator == 0 && cd.Denominator == 0
+}
+
+func (cd CallDistribution) Single() bool {
+	return cd.Numerator == cd.Denominator
+}
+
+func (cd CallDistribution) mul(other CallDistribution) CallDistribution {
+	numerator := cd.Numerator * other.Numerator
+	denominator := cd.Denominator * other.Denominator
+	d := gcd(denominator, numerator)
+	return CallDistribution{Numerator: numerator / d, Denominator: denominator / d}
+}
+
+func (cd CallDistribution) sub(other CallDistribution) CallDistribution {
+	numerator := cd.Numerator*other.Denominator - other.Numerator*cd.Denominator
+	denominator := cd.Denominator * (other.Denominator - other.Numerator)
+	d := gcd(denominator, numerator)
+	return CallDistribution{Numerator: numerator / d, Denominator: denominator / d}
+}
+
+func gcd(x, y uint64) uint64 {
+	if y == 0 {
+		return x
+	}
+	return gcd(y, x%y)
+}
+
+type DistributedValue[V any] struct {
+	Index int
+	Part  uint8
+	Value V
+}
+
+type Distributed[V any] []DistributedValue[V]
+
+func (d Distributed[V]) Distribution() []uint8 {
+	result := make([]uint8, len(d))
+	for i := range d {
+		result[i] = d[i].Part
+	}
+	return result
+}
+
+func (d Distributed[V]) Values() []V {
+	values := make([]V, len(d))
+	for i := range d {
+		values[i] = d[i].Value
+	}
+	return values
+}
+
+func (d Distributed[V]) Range(cb func(index int, part uint8, value V, cd CallDistribution)) {
+	for i := range d {
+		cd := CallDistributionAll
+		if len(d) > 1 {
+			cd = d.callDistribution(i)
+		}
+		cb(d[i].Index, d[i].Part, d[i].Value, cd)
+	}
+}
+
+func (d Distributed[V]) callDistribution(index int) CallDistribution {
+	numerator := d[index].Part
+	var denominator uint8
+	for i := index; i < len(d); i++ {
+		denominator += d[i].Part
+	}
+	return CallDistribution{Numerator: uint64(numerator), Denominator: uint64(denominator)}
+}
+
 type CallsBuilder struct {
+	Request SwapRequest
+
+	// volatile field updated through calls building process
+	RouteAmount *big.Int
+	Flags       SwapFlags
+	SrcReceiver common.Address
+
+	FirstInRoute      bool
+	amount            *big.Int
+	routeDistribution CallDistribution
+	distribution      CallDistribution
+
+	calls   []openocean.IOpenOceanCallerCallDescription
+	settled bool
+}
+
+func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
+	if b.amount == nil {
+		b.amount = b.Request.amountWithoutFee()
+	}
+	b.routeDistribution = cd
+	if cd.Single() {
+		b.RouteAmount = b.amount
+		b.amount = constants.BigZero
+	} else {
+		amount := new(big.Int).Set(b.amount)
+		b.RouteAmount = amount.Mul(amount, new(big.Int).SetUint64(cd.Numerator)).Div(amount, new(big.Int).SetUint64(cd.Denominator))
+		b.amount = new(big.Int).Sub(b.amount, amount)
+	}
+}
+
+func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
+	if b.FirstInRoute {
+		if b.routeDistribution.All() {
+			b.distribution = cd
+			return
+		}
+		if cd.All() {
+			b.distribution = b.routeDistribution
+			return
+		}
+		b.distribution = b.routeDistribution.mul(cd)
+		b.routeDistribution = b.routeDistribution.sub(b.distribution)
+	} else {
+		b.distribution = cd
+	}
+}
+
+func (b *CallsBuilder) Receiver() common.Address {
+	return b.Request.Account // TODO handle caller
+}
+
+func (b *CallsBuilder) DstReceiver() common.Address {
+	return b.Request.Account
+}
+
+func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute bool) {
+	singleRoute = b.routeDistribution.All()
+	directRoute = b.directRoute()
+	return
+}
+
+func (b *CallsBuilder) directRoute() bool {
+	return b.FirstInRoute && b.distribution.All() // TODO
+}
+
+func (b *CallsBuilder) Settled() {
+	if b.settled {
+		panic("already settled")
+	}
+	b.settled = true // TODO gmxV2
+}
+
+func (b *CallsBuilder) Append(calls ...openocean.IOpenOceanCallerCallDescription) *CallsBuilder {
+	if b.calls == nil {
+		b.calls = make([]openocean.IOpenOceanCallerCallDescription, 0, 1)
+	}
+	b.calls = append(b.calls, calls...)
+	return b
+}
+
+func (b *CallsBuilder) BuildCall(data []byte) openocean.IOpenOceanCallerCallDescription {
+	return openocean.IOpenOceanCallerCallDescription{
+		Target:   constants.BigZero,
+		GasLimit: constants.BigZero,
+		Value:    constants.BigZero,
+		Data:     data,
+	}
+}
+
+func (b *CallsBuilder) BuildCallWithTarget(data []byte, target common.Address) openocean.IOpenOceanCallerCallDescription {
+	return openocean.IOpenOceanCallerCallDescription{
+		Target:   target.Big(),
+		GasLimit: constants.BigZero,
+		Value:    constants.BigZero,
+		Data:     data,
+	}
+}
+
+func (b *CallsBuilder) BuildCallWithTargetAndValue(data []byte, target common.Address, value *big.Int) openocean.IOpenOceanCallerCallDescription {
+	return openocean.IOpenOceanCallerCallDescription{
+		Target:   target.Big(),
+		GasLimit: constants.BigZero,
+		Value:    value,
+		Data:     data,
+	}
+}
+
+func (b *CallsBuilder) SafeTransferCall(t token.Token, receiver common.Address, amount *big.Int) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	data, _ := abis.CallerAbi.Pack("safeTransfer", t.Address(), receiver, amount)
+	return b.BuildCall(data), big.NewInt(4 + 32 + 32)
+}
+
+func (b *CallsBuilder) SafeApproveCall(t token.Token, spender common.Address, amount *big.Int) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	data, _ := abis.CallerAbi.Pack("safeApprove", t.Address(), spender, amount)
+	return b.BuildCall(data), big.NewInt(4 + 32 + 32)
+}
+
+func (b *CallsBuilder) SingleDistributionCall(t token.Token, call openocean.IOpenOceanCallerCallDescription, bias *big.Int) *CallsBuilder {
+	data, _ := abis.CallerAbi.Pack("singleDistributionCall", t.Address(), b.distribution.Encode(), call, bias)
+	return b.Append(b.BuildCall(data))
+}
+
+func (b *CallsBuilder) MultiDistributionCall(t token.Token, calls []openocean.IOpenOceanCallerCallDescription, biases []*big.Int) *CallsBuilder {
+	data, _ := abis.CallerAbi.Pack("multiDistributionCall", t.Address(), b.distribution.Encode(), calls, biases)
+	return b.Append(b.BuildCall(data))
+}
+
+type UniswapV2CallOption struct {
+	Frax           bool
+	Unwrap         bool
+	NoCalldata     bool
+	SimpleReserves bool
+}
+
+type UniswapV2Fee struct {
+	Numerator   *big.Int
+	Denominator *big.Int
+}
+
+func (b *CallsBuilder) UniswapV2Call(pair common.Address, from token.Token, to token.Token, fee UniswapV2Fee, reciever common.Address, option UniswapV2CallOption) openocean.IOpenOceanCallerCallDescription {
+	pool := encodeUniswapV2Pool(pair, from, to, fee, option)
+	var data []byte
+	if option.Frax {
+		data, _ = abis.CallerAbi.Pack("fraxSwap", pool, from.Address(), reciever)
+	} else {
+		data, _ = abis.CallerAbi.Pack("uniswapV2Swap", pool, from.Address(), reciever)
+	}
+	return b.BuildCall(data)
+}
+
+func encodeUniswapV2Pool(pair common.Address, from token.Token, to token.Token, fee UniswapV2Fee, option UniswapV2CallOption) *big.Int {
+	pool := pair.Big()
+
+	if to.SortsBefore(from) {
+		// mask 0x8000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 255))
+	}
+	if option.Unwrap {
+		// mask 0x4000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 254))
+	}
+	if option.NoCalldata {
+		// mask 0x2000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 253))
+	}
+	if option.SimpleReserves {
+		// mask 0x1000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 252))
+	}
+
+	f := new(big.Int)
+	f = f.Sub(fee.Denominator, fee.Numerator).Mul(f, big.NewInt(1000000000)).Div(f, fee.Denominator)
+	pool = pool.Add(pool, f.Lsh(f, 160))
+
+	return pool
 }

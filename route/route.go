@@ -6,8 +6,11 @@ import (
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -104,6 +107,25 @@ func (r *Route) Partition() uint8 {
 
 func (r *Route) Exclusive() bool {
 	return false // TODO changeable
+}
+
+func (r *Route) WithinProtocols(names set.Set[name.ProtocolName], part uint8) bool {
+	return slices.Every(r.subRoutes, func(_ int, e *subRoute) bool {
+		return e.withinProtocols(names, part-1)
+	})
+}
+
+func (r *Route) BuildCalls(b *trade.CallsBuilder, part uint8) {
+	for i, sr := range r.subRoutes {
+		var prev, next *subRoute
+		if i > 0 {
+			prev = r.subRoutes[i-1]
+		}
+		if i < len(r.subRoutes)-1 {
+			next = r.subRoutes[i+1]
+		}
+		sr.buildCalls(b, part-1, prev, next)
+	}
 }
 
 func (r *Route) maxOutput() *big.Int {

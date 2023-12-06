@@ -28,7 +28,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 	amount := b.Request.Amount
 
 	if b.pf == nil {
-		b.pf = newPathFinder(
+		b.pf = NewPathFinder(
 			ctx,
 			b.Request.In,
 			b.Request.Out,
@@ -36,7 +36,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
 			b.Request.Disabled,
-			nil,
+			nil, // TODO
 		)
 	}
 	b.pf = b.pf.ensure()

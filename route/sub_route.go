@@ -4,11 +4,16 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"math/big"
+	goslices "slices"
 
 	"backend.v3/distribution"
+	"backend.v3/pkg/set"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
+	"backend.v3/trade"
 )
 
 type subRoute struct {
@@ -103,20 +108,105 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 
 func (sr *subRoute) conflicts(other *subRoute) bool {
 	if sr.from.Equals(other.from) && sr.to.Equals(other.to) {
-		return !slices.Every(sr.protocols, func(e protocol.Protocol) bool {
+		return !slices.Every(sr.protocols, func(_ int, e protocol.Protocol) bool {
 			return e.Factory().Flags().Wrapping
-		}) || !slices.Every(other.protocols, func(e protocol.Protocol) bool {
+		}) || !slices.Every(other.protocols, func(_ int, e protocol.Protocol) bool {
 			return e.Factory().Flags().Wrapping
 		})
 	}
 	if sr.from.Equals(other.to) && sr.to.Equals(other.from) {
-		return !slices.Every(sr.protocols, func(e protocol.Protocol) bool {
+		return !slices.Every(sr.protocols, func(_ int, e protocol.Protocol) bool {
 			f := e.Factory().Flags()
 			return f.Wrapping || f.Rfq
-		}) || !slices.Every(other.protocols, func(e protocol.Protocol) bool {
+		}) || !slices.Every(other.protocols, func(_ int, e protocol.Protocol) bool {
 			f := e.Factory().Flags()
 			return f.Wrapping || f.Rfq
 		})
 	}
 	return false
+}
+
+func (sr *subRoute) withinProtocols(names set.Set[name.ProtocolName], idx uint8) bool {
+	return slices.Every(sr.distribution(idx), func(i int, e uint8) bool {
+		return e == 0 || names.Has(name.ProtocolName(sr.protocols[i].Name()))
+	})
+}
+
+func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute, next *subRoute) {
+	var prevDistributed, nextDistribution trade.Distributed[protocol.Protocol]
+	if prev != nil {
+		prevDistributed = prev.distributed(idx)
+	}
+	if next != nil {
+		nextDistribution = next.distributed(idx)
+	}
+	outputs := sr.outputs(idx)
+	distributed := sr.distributed(idx)
+
+	distributed.Range(func(index int, part uint8, value protocol.Protocol, cd trade.CallDistribution) {
+		args := protocol.SwapArguments{
+			Siblings: goslices.DeleteFunc(distributed.Values(), func(p protocol.Protocol) bool {
+				return p == value
+			}),
+			Part:   protocol.StaticPart{Part: part, Partition: sr.partition},
+			Output: outputs[index],
+			Values: func() map[string]any { return sr.vals(idx) },
+			PrevValues: func() map[string]any {
+				if prev == nil {
+					return nil
+				}
+				return prev.vals(idx)
+			},
+		}
+		if prevDistributed != nil {
+			args.Prev = prevDistributed.Values()
+			args.PrevOutput = prev.output(idx)
+		} else {
+			args.PrevOutput = b.RouteAmount // TODO should initialize
+		}
+		if nextDistribution != nil {
+			args.Next = nextDistribution.Values()
+			args.NextDistribution = nextDistribution.Distribution()
+		}
+
+		b = sr.preBuild(b, value, cd, args.Prev, args.Next)
+		value.BuildCalls(sr.from, sr.to, b, args)
+	})
+}
+
+func (sr *subRoute) preBuild(
+	b *trade.CallsBuilder,
+	p protocol.Protocol,
+	cd trade.CallDistribution,
+	prev []protocol.Protocol,
+	next []protocol.Protocol,
+) *trade.CallsBuilder {
+	if !cd.All() {
+		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
+	} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {
+		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
+	}
+	b.FirstInRoute = prev == nil
+	b.SetDistribution(cd)
+	return b
+}
+
+func (sr *subRoute) distributed(idx uint8) trade.Distributed[protocol.Protocol] {
+	d := make(trade.Distributed[protocol.Protocol], 0, 1)
+	for i, part := range sr.distribution(idx) {
+		d = append(d, trade.DistributedValue[protocol.Protocol]{Index: i, Part: part, Value: sr.protocols[i]})
+	}
+	// make sure protocols which require exact input reside at front positions
+	goslices.SortStableFunc(d, func(a, b trade.DistributedValue[protocol.Protocol]) int {
+		first := a.Value.Flags().RequireExactInput
+		second := b.Value.Flags().RequireExactInput
+		if first && !second {
+			return -1
+		}
+		if !first && second {
+			return 1
+		}
+		return 0
+	})
+	return d
 }

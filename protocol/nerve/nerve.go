@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -134,6 +135,10 @@ func (p *nerveProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.calculateSwap(fromIndex, toIndex, input), gas, nil
 	}
+}
+
+func (p *nerveProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+
 }
 
 func (p *nerveProtocol) processLog(s *nerveState, log *types.Log, header *types.Header) (*nerveState, error) {

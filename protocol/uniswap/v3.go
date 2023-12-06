@@ -20,6 +20,7 @@ import (
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/math"
@@ -343,6 +344,10 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 		}
 		return output, gas, nil
 	}
+}
+
+func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+
 }
 
 func (p *uniswapV3Protocol) Identifier() string {

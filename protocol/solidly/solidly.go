@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -253,6 +254,10 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil
 	}
+}
+
+func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+
 }
 
 func (p *solidlyLikeProtocol) Identifier() string {

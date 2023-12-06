@@ -16,6 +16,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -177,6 +178,10 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 		dy, _ := state.getDy(i, j, input)
 		return dy, gas, nil
 	}
+}
+
+func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+
 }
 
 func (p *curveV1Protocol) poolToken() common.Address {

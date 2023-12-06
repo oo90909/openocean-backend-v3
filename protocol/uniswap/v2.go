@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -235,6 +236,38 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 			output = output.Div(numerator, denominator)
 		}
 		return output, gas, nil
+	}
+}
+
+func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	singleRoute, directRoute := b.SingleAndDirectRoute()
+	if directRoute {
+		b.SrcReceiver = p.Address
+	}
+
+	receiver := b.Request.Caller
+	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
+	if singleRoute && sendable && args.Next == nil {
+		receiver = b.Receiver()
+		b.Settled()
+	} else if sendable && args.SingleReceivable() {
+		receiver = args.Next[0].AddressId()
+	}
+
+	state := p.StaleState() // should never be nil if the BuildCalls() is called
+	fn := state.Fee
+	if fn == nil {
+		fn = new(big.Int).SetUint64(p.fee.Numerator)
+	}
+	fd := new(big.Int).SetUint64(p.fee.Denominator)
+	call := b.UniswapV2Call(p.Address, from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{}) // TODO handle options
+
+	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
+		// already transferred into this pool
+		b.Append(call)
+	} else {
+		transfer, bias := b.SafeTransferCall(from, p.Address, constants.BigOne)
+		b.SingleDistributionCall(from, transfer, bias).Append(call)
 	}
 }
 

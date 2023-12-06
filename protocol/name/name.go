@@ -18,6 +18,7 @@ const (
 	PancakeV3Eth ProtocolName = "PancakeV3"
 	Swapr        ProtocolName = "Swapr"
 	InnoswapEth  ProtocolName = "OpenOcean"
+	Frax         ProtocolName = "FraxFinance"
 )
 
 // BSC
