@@ -68,7 +68,7 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 		var cache bool
 		cls, ok := subscriber.(ConfigurableLogSubscriber)
 		if ok {
-			sf = cls.LogSubscriberConfig().ShardingFunc
+			sf = cls.Config().ShardingFunc
 			cache = sf != nil
 		}
 		if sf == nil {
@@ -82,8 +82,8 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 		}
 
 		// register token transfer notifications
-		if ok && len(cls.LogSubscriberConfig().Transfers) > 0 {
-			m.registerTransfers(address, cls.LogSubscriberConfig().Transfers)
+		if ok && len(cls.Config().Transfers) > 0 {
+			m.registerTransfers(address, cls.Config().Transfers)
 		}
 	}
 	return nil
@@ -343,7 +343,7 @@ func (d *logSubscriberDispatcher) dispatch() {
 				logs:        make(map[uint64][]*types.Log),
 			}
 			if cls, ok := op.subcriber.(ConfigurableLogSubscriber); ok {
-				sub.serialized = cls.LogSubscriberConfig().Serialized
+				sub.serialized = cls.Config().Serialized
 				if sub.serialized {
 					sub.logs = nil
 				}

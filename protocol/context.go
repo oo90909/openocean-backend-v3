@@ -6,6 +6,7 @@ import (
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/rdb"
 	"backend.v3/pkg/set"
 	pm "backend.v3/protocol/name"
 	"backend.v3/state"
@@ -44,7 +45,11 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
+		callablesChan:     make(chan callablesTask),
+		awaresChan:        make(chan []state.MulticallStateAware),
 	}
+	go ctx.handleCallables()
+	go ctx.handleAwares()
 	// return ctx, ctx.bm.Subscribe()
 	return ctx, nil
 })
@@ -54,13 +59,15 @@ func ContextOfChain(chainId chain.ChainId) Context {
 }
 
 type protocolContext struct {
-	bm                state.BlockManager
+	bm                *state.ShardingBlockManager
 	c                 *ethclient.Client
 	m                 *multicall.Multicall
 	oracle            token.Oracle
 	chainId           chain.ChainId
 	factories         map[string]Factory
 	wrappingFactories []WrappingFactory
+	callablesChan     chan callablesTask
+	awaresChan        chan []state.MulticallStateAware
 
 	protocols sync.Map
 	mutex     multicall.MulticallMutex
@@ -152,8 +159,10 @@ func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 		}
 		return false
 	} else {
-		if aware, ok := p.(state.StateAware); ok {
-			aware.InitializeState(nil, ctx.LatestBlockNumber())
+		if _, ok := p.(state.RedisStateAware); !ok {
+			if aware, ok := p.(state.StateAware); ok {
+				aware.InitializeState(nil, ctx.LatestBlockNumber())
+			}
 		}
 		return true
 	}
@@ -171,13 +180,8 @@ func (ctx *protocolContext) DeleteProtocol(id string) bool {
 }
 
 func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol {
-	found := make([]Protocol, 0)
-	callables := make([]CallableFactory, 0)
-	defer func() {
-		for _, cf := range callables {
-			ctx.mutex.Unlock(fmt.Sprint(cf.Id(), from.Address(), to.Address()))
-		}
-	}()
+	found := make([]Protocol, 0, 16)
+	callables := make([]CallableFactory, 0, 16)
 
 	for _, f := range ctx.factories {
 		if disabled == nil || !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
@@ -189,24 +193,49 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 				}
 			}
 
-			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(cf.Id(), from.Address(), to.Address())) {
+			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(from.Address(), to.Address(), cf.Id())) {
 				callables = append(callables, cf)
 			}
 		}
 	}
 
 	if len(callables) > 0 {
-		fetcher := &MulticallProtocolFetcher{m: ctx.m, from: from, to: to, callables: callables}
-		protocols := fetcher.Fetch()
-		for _, p := range protocols {
-			if predicate == nil || predicate(p) {
-				found = append(found, p)
-				ctx.RegisterProtocol(p)
-			}
-		}
+		go func() {
+			ctx.callablesChan <- callablesTask{from, to, callables, predicate}
+		}()
 	}
 
 	return found
+}
+
+type callablesTask struct {
+	from      token.Token
+	to        token.Token
+	callables []CallableFactory
+	predicate Predicate
+}
+
+func (ctx *protocolContext) handleCallables() {
+	for task := range ctx.callablesChan {
+		func() {
+			from, to, callables, predicate := task.from, task.to, task.callables, task.predicate
+			// wrap in a anonymous function so the defer logic will always be called
+			defer func() {
+				recover() // TODO logging the panic reason?
+				for _, cf := range callables {
+					ctx.mutex.Unlock(fmt.Sprint(from.Address(), to.Address(), cf.Id()))
+				}
+			}()
+
+			fetcher := &MulticallProtocolFetcher{m: ctx.m, from: from, to: to, callables: callables}
+			protocols := fetcher.Fetch()
+			for _, p := range protocols {
+				if predicate == nil || predicate(p) {
+					ctx.RegisterProtocol(p)
+				}
+			}
+		}()
+	}
 }
 
 func (ctx *protocolContext) ChainId() chain.ChainId {
@@ -229,22 +258,83 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 	ctx.preflight(protocols)
 
 	awares := make([]state.MulticallStateAware, 0, len(protocols))
-	defer func() {
-		for _, aware := range awares {
-			ctx.mutex.Unlock(aware.(Protocol).Id())
-		}
-	}()
-
+	redisAwares := make([]state.RedisStateAware, 0, len(protocols))
+	cached := set.NewMapSet[string]()
 	for _, p := range protocols {
 		if aware, ok := p.(state.MulticallStateAware); ok && ctx.mutex.TryLock(p.Id()) {
 			awares = append(awares, aware)
 		}
+		if aware, ok := p.(state.RedisStateAware); ok && ctx.mutex.Locked(p.Id()) {
+			if aware.Uninitialized() {
+				redisAwares = append(redisAwares, aware)
+			} else {
+				cached.Add(p.Id())
+			}
+		}
 	}
+	cached = ctx.fetchStateInRedis(redisAwares, cached)
 
 	if len(awares) > 0 {
-		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
-		fetcher.FetchSlice(100) // TODO fetch slice?
+		eagerAwares := make([]state.MulticallStateAware, 0, len(awares)-cached.Size())
+		lazyAwares := make([]state.MulticallStateAware, 0, cached.Size())
+		for _, aware := range awares {
+			if cached.Has(aware.(Protocol).Id()) {
+				lazyAwares = append(lazyAwares, aware)
+			} else {
+				eagerAwares = append(eagerAwares, aware)
+			}
+		}
+
+		defer func() {
+			for _, aware := range eagerAwares {
+				ctx.mutex.Unlock(aware.(Protocol).Id())
+			}
+		}()
+		fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
+		fetcher.Fetch() // TODO fetch slice?
+
+		go func() {
+			ctx.awaresChan <- lazyAwares
+		}()
 	}
+}
+
+func (ctx *protocolContext) handleAwares() {
+	for awares := range ctx.awaresChan {
+		func() {
+			defer func() {
+				recover()
+				for _, aware := range awares {
+					ctx.mutex.Unlock(aware.(Protocol).Id())
+				}
+			}()
+			fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
+			fetcher.Fetch() // TODO fetch slice?
+		}()
+	}
+}
+
+func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, cached set.Set[string]) set.Set[string] {
+	if len(awares) > 0 {
+		fields := make([]string, len(awares))
+		for i, aware := range awares {
+			fields[i] = aware.(Protocol).Id()
+		}
+		values, _ := rdb.GetMultiFromHash(fmt.Sprintf("protocol:%d:states", ctx.chainId), fields...)
+		for i, value := range values {
+			s, ok := value.(string)
+			if !ok || s == "" {
+				awares[i].InitializeState(nil, 0) // fallback logic in the ctx.registerProtocol()
+			} else {
+				state, blockNumber, err := awares[i].UnmarshalStateInRedis(s) // TODO logging error
+				awares[i].InitializeState(state, blockNumber)
+				if err == nil {
+					cached.Add(fields[i])
+				}
+			}
+		}
+	}
+	return cached
 }
 
 func (ctx *protocolContext) preflight(protocols []Protocol) {

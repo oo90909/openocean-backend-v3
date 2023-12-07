@@ -68,8 +68,8 @@ func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []t
 	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.Config.Serialized = true
-	p.Config.Transfers = tokens
+	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.Transfers = tokens
 
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
@@ -182,6 +182,14 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 
 func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 
+}
+
+func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if state != nil {
+		state.(*curveV1State).Constants = newConstants(p.tokens)
+	}
+	return state, blockNumber, err
 }
 
 func (p *curveV1Protocol) poolToken() common.Address {

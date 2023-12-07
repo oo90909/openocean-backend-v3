@@ -12,6 +12,11 @@ func (mm *MulticallMutex) TryLock(id string) bool {
 	return !loaded
 }
 
+func (mm *MulticallMutex) Locked(id string) bool {
+	_, ok := mm.m.Load(id)
+	return ok
+}
+
 func (mm *MulticallMutex) Unlock(id string) {
 	mm.m.Delete(id)
 }

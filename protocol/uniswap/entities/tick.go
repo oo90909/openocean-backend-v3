@@ -10,8 +10,8 @@ import (
 )
 
 type Tick struct {
-	LiquidityGross                 *big.Int `json:"liqGross"`
-	LiquidityNet                   *big.Int `json:"liqNet"`
+	LiquidityGross                 *big.Int `json:"liqG"`
+	LiquidityNet                   *big.Int `json:"liqN"`
 	TickCumulativeOutside          *big.Int `json:"-"`
 	SecondsPerLiquidityOutsideX128 *big.Int `json:"-"`
 	SecondsOutside                 uint32   `json:"-"`

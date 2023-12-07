@@ -47,9 +47,9 @@ func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t toke
 	p.lastTransfer = f.ChainId().NativeAddress()
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.Config.Serialized = true
-	p.Config.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
-	p.Config.Transfers = p.tokens
+	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
+	p.LogSubscriberConfig.Transfers = p.tokens
 
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)

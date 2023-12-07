@@ -57,3 +57,16 @@ func (f *MulticallStateFetcher) FetchSlice(slice int) error {
 	}, f.blockNumber)
 	return nil
 }
+
+type StateInRedis[S any] struct {
+	State       *S     `json:"s"`
+	BlockNumber uint64 `json:"bn"`
+}
+
+type RedisStateAware interface {
+	StateAware
+
+	Uninitialized() bool
+
+	UnmarshalStateInRedis(string) (any, uint64, error)
+}

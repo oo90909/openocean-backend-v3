@@ -141,6 +141,14 @@ func (p *nerveProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 
 }
 
+func (p *nerveProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if state != nil {
+		state.(*nerveState).Constants = newConstants(p.tokens)
+	}
+	return state, blockNumber, err
+}
+
 func (p *nerveProtocol) processLog(s *nerveState, log *types.Log, header *types.Header) (*nerveState, error) {
 	return nil, nil
 }

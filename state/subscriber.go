@@ -8,7 +8,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-const maxStateHistoryBlocks = 7 // TODO
+const maxStateHistoryBlocks = 3
 
 var (
 	ErrInvalidLogReceived = errors.New("invalid log received")
@@ -28,12 +28,14 @@ type StatefulLogSubscriber[S any] struct {
 
 	// optional
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
-	Config               LogSubscriberConfig
+	AfterStateSet        func(state *S, blockNumber uint64)
+	LogSubscriberConfig  LogSubscriberConfig
 }
 
 type StatefulInitialization[S any] struct {
-	State    *S
-	Nillable bool
+	State       *S
+	Nillable    bool
+	CacheLoaded bool // whether the state is loaded from cache, e.g. redis
 }
 
 func (sls *StatefulLogSubscriber[S]) EnsureStatefulLogSubscriber(manager BlockManager, addresses []common.Address, processLog func(state *S, log *types.Log, header *types.Header) (*S, error)) {
@@ -63,19 +65,13 @@ func (sls *StatefulLogSubscriber[S]) StateBlockNumber() uint64 {
 }
 
 func (sls *StatefulLogSubscriber[S]) SetState(state *S, blockNumber uint64) {
-	sls.stateHistory.Append(blockNumber, state)
-	updated := false
+	sls.setStateHistory(state, blockNumber)
 	if sls.state.Load() == nil || blockNumber >= sls.stateBlockNumber.Load() {
 		sls.setState(state, blockNumber)
-		updated = true
-	}
-	minBlockNumber := sls.stateBlockNumber.Load()
-	if minBlockNumber > maxStateHistoryBlocks {
-		minBlockNumber = minBlockNumber - maxStateHistoryBlocks
-	}
-	sls.stateHistory.DeleteBefore(minBlockNumber, false)
-	if updated {
 		sls.invalid.Store(false)
+		if sls.AfterStateSet != nil {
+			sls.AfterStateSet(state, blockNumber)
+		}
 	}
 }
 
@@ -111,7 +107,11 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockH
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
-	if option.State != nil || option.Nillable {
+	if option.State != nil && option.CacheLoaded {
+		// not clearing the invalid flag and not calling state set callback
+		sls.setStateHistory(option.State, blockNumber)
+		sls.setState(option.State, blockNumber)
+	} else if option.State != nil || option.Nillable {
 		sls.SetState(option.State, blockNumber)
 	}
 	return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
@@ -140,7 +140,7 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 				j++
 			}
 
-			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.Config.Serialized); ok {
+			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.LogSubscriberConfig.Serialized); ok {
 				next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
 				if err != nil {
 					return err
@@ -168,8 +168,17 @@ func (sls *StatefulLogSubscriber[S]) Invalid() bool {
 	return sls.invalid.Load()
 }
 
-func (sls *StatefulLogSubscriber[S]) LogSubscriberConfig() *LogSubscriberConfig {
-	return &sls.Config
+func (sls *StatefulLogSubscriber[S]) Config() *LogSubscriberConfig {
+	return &sls.LogSubscriberConfig
+}
+
+func (sls *StatefulLogSubscriber[S]) setStateHistory(state *S, blockNumber uint64) {
+	sls.stateHistory.Append(blockNumber, state)
+	minBlockNumber := sls.stateBlockNumber.Load()
+	if minBlockNumber > maxStateHistoryBlocks {
+		minBlockNumber = minBlockNumber - maxStateHistoryBlocks
+	}
+	sls.stateHistory.DeleteBefore(minBlockNumber, false)
 }
 
 func (sls *StatefulLogSubscriber[S]) setState(state *S, blockNumber uint64) {
