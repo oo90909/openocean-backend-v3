@@ -2,6 +2,7 @@ package token
 
 import (
 	"context"
+	"fmt"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/erc20"
@@ -23,7 +24,13 @@ type onchainTokenLocator struct {
 
 func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	if tl.chainId.NativeAddress() == address {
+		// TODO handle all valid native addresses
 		return EtherOnChain(tl.chainId), nil
+	}
+
+	key := fmt.Sprintf("%d-%s", tl.chainId, address)
+	if cached, ok := tokenCache.Load(key); ok {
+		return cached.(*token), nil
 	}
 
 	c := multicall.NewContract(address, abis.Get(erc20.ERC20ABI))

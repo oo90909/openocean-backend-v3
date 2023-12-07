@@ -1,4 +1,4 @@
-package quote
+package swap
 
 import (
 	"math/big"
@@ -33,7 +33,7 @@ type pathFinder struct {
 	distribution distribution.Distribution
 }
 
-func NewPathFinder(
+func newPathFinder(
 	ctx protocol.Context,
 	from token.Token,
 	to token.Token,

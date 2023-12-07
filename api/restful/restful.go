@@ -18,7 +18,7 @@ import (
 	"backend.v3/route"
 	"backend.v3/token"
 	"backend.v3/trade"
-	q "backend.v3/trade/quote"
+	"backend.v3/trade/swap"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gin-gonic/gin"
 )
@@ -49,7 +49,7 @@ func quote(c *gin.Context) {
 	}
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)
-	b := &q.QuoteBuilder{Request: request}
+	b := &swap.QuoteBuilder{Request: request}
 	b.Build(protocol.ContextOfChain(request.ChainId))
 
 	quote := trade.Quote{

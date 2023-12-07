@@ -1,4 +1,4 @@
-package quote
+package swap
 
 import (
 	"math/big"
@@ -28,7 +28,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 	amount := b.Request.Amount
 
 	if b.pf == nil {
-		b.pf = NewPathFinder(
+		b.pf = newPathFinder(
 			ctx,
 			b.Request.In,
 			b.Request.Out,

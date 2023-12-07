@@ -32,6 +32,10 @@ type config struct {
 		Password string `yaml:"password"`
 		Database string `yaml:"database"`
 	} `yaml:"mysql"`
+	Redis struct {
+		Host     string `yaml:"host"`
+		Password string `yaml:"password"`
+	} `yaml:"redis"`
 	StorageServer string                 `yaml:"storageServer"`
 	Chains        map[string]ChainConfig `yaml:",inline"`
 }
@@ -68,8 +72,14 @@ func Chain(name string) (conf ChainConfig, ok bool) {
 	return
 }
 
+func Redis() (host string, password string) {
+	conf := GetGlobalConfig()
+	host, password = conf.Redis.Host, conf.Redis.Password
+	return
+}
+
 func init() {
-	p, err := filepath.Abs("./development.yaml") // TODO only for test
+	p, err := filepath.Abs("../../development.yaml") // TODO only for test
 	if err != nil {
 		panic(err)
 	}
