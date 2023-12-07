@@ -316,7 +316,7 @@ func registerBscFactories(ctx protocol.Context) {
 			uniswap.DefaultV3Fees,
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:        variant.UniswapV3,
+				Variant:        variant.ApeswapV3,
 				StateMulticall: common.HexToAddress("0x593F39A4Ba26A9c8ed2128ac95D109E8e403C485"),
 			},
 		),

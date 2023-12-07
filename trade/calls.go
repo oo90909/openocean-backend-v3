@@ -165,7 +165,7 @@ func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute boo
 }
 
 func (b *CallsBuilder) directRoute() bool {
-	return b.FirstInRoute && b.distribution.All() // TODO
+	return b.FirstInRoute && (b.distribution.All() || b.distribution == b.routeDistribution) // TODO
 }
 
 func (b *CallsBuilder) Settled() {
@@ -242,18 +242,29 @@ type UniswapV2Fee struct {
 	Denominator *big.Int
 }
 
-func (b *CallsBuilder) UniswapV2Call(pair common.Address, from token.Token, to token.Token, fee UniswapV2Fee, reciever common.Address, option UniswapV2CallOption) openocean.IOpenOceanCallerCallDescription {
+func (b *CallsBuilder) UniswapV2Call(
+	pair common.Address,
+	from, to token.Token,
+	fee UniswapV2Fee,
+	receiver common.Address,
+	option UniswapV2CallOption,
+) openocean.IOpenOceanCallerCallDescription {
 	pool := encodeUniswapV2Pool(pair, from, to, fee, option)
 	var data []byte
 	if option.Frax {
-		data, _ = abis.CallerAbi.Pack("fraxSwap", pool, from.Address(), reciever)
+		data, _ = abis.CallerAbi.Pack("fraxSwap", pool, from.Address(), receiver)
 	} else {
-		data, _ = abis.CallerAbi.Pack("uniswapV2Swap", pool, from.Address(), reciever)
+		data, _ = abis.CallerAbi.Pack("uniswapV2Swap", pool, from.Address(), receiver)
 	}
 	return b.BuildCall(data)
 }
 
-func encodeUniswapV2Pool(pair common.Address, from token.Token, to token.Token, fee UniswapV2Fee, option UniswapV2CallOption) *big.Int {
+func encodeUniswapV2Pool(
+	pair common.Address,
+	from, to token.Token,
+	fee UniswapV2Fee,
+	option UniswapV2CallOption,
+) *big.Int {
 	pool := pair.Big()
 
 	if to.SortsBefore(from) {
@@ -276,6 +287,38 @@ func encodeUniswapV2Pool(pair common.Address, from token.Token, to token.Token, 
 	f := new(big.Int)
 	f = f.Sub(fee.Denominator, fee.Numerator).Mul(f, big.NewInt(1000000000)).Div(f, fee.Denominator)
 	pool = pool.Add(pool, f.Lsh(f, 160))
+
+	return pool
+}
+
+func (b *CallsBuilder) SolidlyCall(
+	pair common.Address,
+	from, to token.Token,
+	receiver common.Address,
+	fee *big.Int,
+	simpleReserves bool,
+) openocean.IOpenOceanCallerCallDescription {
+	pool := encodeSolidlyPool(pair, from, to, fee, simpleReserves)
+	data, _ := abis.CallerAbi.Pack("solidlySwap", pool, from.Address(), receiver)
+	return b.BuildCall(data)
+}
+
+func encodeSolidlyPool(
+	pair common.Address,
+	from, to token.Token,
+	fee *big.Int,
+	simpleReserves bool,
+) *big.Int {
+	pool := pair.Big()
+
+	if to.SortsBefore(from) {
+		// mask 0x8000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 255))
+	}
+	if simpleReserves {
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 248))
+	}
+	pool = pool.Add(pool, new(big.Int).Lsh(fee, 160))
 
 	return pool
 }

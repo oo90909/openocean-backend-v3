@@ -40,7 +40,8 @@ type Fee struct {
 }
 
 type Config struct {
-	PoolAbi *abi.ABI
+	PoolAbi        *abi.ABI
+	SimpleReserves bool
 }
 
 type SolidlyLikeProtocolFactory struct {
@@ -206,6 +207,10 @@ type solidlyState struct {
 	Stable         bool       `json:"stable"` // some pool has dynamic stable flag, e.g. Camelot
 }
 
+func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
+	return nil
+}
+
 type solidlyLikeProtocol struct {
 	protocol.BaseStatefulProtocol[solidlyState]
 
@@ -257,7 +262,30 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 }
 
 func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	singleRoute, directRoute := b.SingleAndDirectRoute()
+	if directRoute {
+		b.SrcReceiver = p.Address
+	}
 
+	receiver := b.Request.Caller
+	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
+	if singleRoute && sendable && args.Next == nil {
+		receiver = b.Receiver()
+		b.Settled()
+	} else if sendable && args.SingleNextReceivable() {
+		receiver = args.Next[0].AddressId()
+	}
+	state := p.StaleState()
+	simpleReserves := p.Factory().(*SolidlyLikeProtocolFactory).config.SimpleReserves
+	call := b.SolidlyCall(p.Address, from, to, receiver, state.encodedFee(from.SortsBefore(to)), simpleReserves)
+
+	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
+		// already transferred into this pool
+		b.Append(call)
+	} else {
+		transfer, bias := b.SafeTransferCall(from, p.Address, constants.BigOne)
+		b.SingleDistributionCall(from, transfer, bias).Append(call)
+	}
 }
 
 func (p *solidlyLikeProtocol) Identifier() string {

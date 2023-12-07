@@ -250,7 +250,7 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 	if singleRoute && sendable && args.Next == nil {
 		receiver = b.Receiver()
 		b.Settled()
-	} else if sendable && args.SingleReceivable() {
+	} else if sendable && args.SingleNextReceivable() {
 		receiver = args.Next[0].AddressId()
 	}
 
