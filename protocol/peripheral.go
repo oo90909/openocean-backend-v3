@@ -6,6 +6,10 @@ import (
 	"backend.v3/pkg/slices"
 )
 
+const (
+	InvalidateExactOutput = "InvalidateExactOutput"
+)
+
 type ComputeArguments struct {
 	Prev             []Protocol
 	PrevOutputs      []*big.Int
@@ -15,21 +19,25 @@ type ComputeArguments struct {
 	PrevValues       func() map[string]any
 }
 
-type StaticPart struct {
-	Part      uint8
-	Partition uint8
+func (args *ComputeArguments) PrevSupportExactOutput() bool {
+	if len(args.Prev) == 0 {
+		return true
+	}
+	if _, ok := args.PrevValues()[InvalidateExactOutput]; ok {
+		return false
+	}
+	return slices.Every(args.PrevDistribution, func(i int, e uint8) bool {
+		return e == 0 || args.Prev[i].Flags().SupportExactOutput
+	})
 }
 
 type SwapArguments struct {
-	Prev             []Protocol
-	PrevOutput       *big.Int
-	Next             []Protocol
-	NextDistribution []uint8
-	Siblings         []Protocol
-	Part             StaticPart
-	Output           *big.Int // expected output
-	Values           func() map[string]any
-	PrevValues       func() map[string]any
+	Prev       []Protocol
+	Next       []Protocol
+	Siblings   []Protocol
+	Output     *big.Int // expected output
+	Values     func() map[string]any
+	PrevValues func() map[string]any
 }
 
 func (args *SwapArguments) EverySiblings(predicate Predicate) bool {
@@ -46,11 +54,6 @@ func (args *SwapArguments) PrevSendable() bool {
 	return len(args.Prev) > 0 && slices.Every(args.Prev, func(_ int, e Protocol) bool { return e.Flags().Sendable })
 }
 
-func (args *SwapArguments) RequireExactInput() bool {
-	for i, part := range args.NextDistribution {
-		if part > 0 && args.Next[i].Flags().RequireExactInput {
-			return true
-		}
-	}
-	return false
+func (args *SwapArguments) NextRequireExactInput() bool {
+	return slices.Some(args.Next, func(_ int, e Protocol) bool { return e.Flags().RequireExactInput })
 }

@@ -14,6 +14,7 @@ var (
 )
 
 var (
-	Erc20Abi  = Get(erc20.ERC20ABI)
-	CallerAbi = Get(openocean.OpenOceanCallerABI)
+	Erc20Abi    = Get(erc20.ERC20ABI)
+	CallerAbi   = Get(openocean.OpenOceanCallerABI)
+	ExchangeAbi = Get(openocean.OpenOceanExchangeABI)
 )

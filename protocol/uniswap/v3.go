@@ -347,7 +347,33 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 }
 
 func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	singleRoute, _ := b.SingleAndDirectRoute()
+	amount := constants.BigOne
+	exactOuput := args.NextRequireExactInput()
+	if exactOuput {
+		amount = new(big.Int).Neg(args.Output)
+	} else if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
 
+	receiver := b.Request.Caller
+	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
+	if singleRoute && sendable && args.Next == nil {
+		receiver = b.Receiver()
+		if b.Distribution().Single() {
+			// last protocol in the current phase
+			b.Settled()
+		}
+	} else if sendable && args.SingleNextReceivable() {
+		receiver = args.Next[0].AddressId()
+	}
+
+	call, bias := b.UniswapV3Call(p.Address, from, to, p.fee, amount, receiver, int(p.config.Variant))
+	if exactOuput || b.FirstInRoute {
+		b.Append(call)
+	} else {
+		b.SingleDistributionCall(from, call, bias)
+	}
 }
 
 func (p *uniswapV3Protocol) Identifier() string {

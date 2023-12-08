@@ -249,7 +249,10 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
 	if singleRoute && sendable && args.Next == nil {
 		receiver = b.Receiver()
-		b.Settled()
+		if b.Distribution().Single() {
+			// last protocol in the current phase
+			b.Settled()
+		}
 	} else if sendable && args.SingleNextReceivable() {
 		receiver = args.Next[0].AddressId()
 	}

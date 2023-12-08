@@ -58,7 +58,6 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 	}
 
 	b.built = true
-
 	return b
 }
 
@@ -80,4 +79,8 @@ func (b *QuoteBuilder) EstimatedGas() *big.Int {
 
 func (b *QuoteBuilder) ProtocolOutputs() map[string]*big.Int {
 	return b.po
+}
+
+func (b *QuoteBuilder) Path() trade.Path {
+	return b.pf.description()
 }

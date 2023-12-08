@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/storage"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -20,7 +21,7 @@ type QuoteRequest struct {
 
 	Disabled         set.Set[name.ProtocolName]
 	DeepLevel        uint8
-	Referrer         string
+	Referrer         common.Address
 	ReferrerFee      uint64
 	ReferrerFeeShare uint64
 	Connectors       []token.Token
@@ -32,8 +33,8 @@ type SwapRequest struct {
 
 	Caller              common.Address
 	Account             common.Address
-	Slippage            uint16
-	PriorityReferrerFee uint64
+	Slippage            int
+	PriorityReferrerFee int64
 	PriorityProtocols   set.Set[name.ProtocolName]
 }
 
@@ -66,24 +67,58 @@ func (sf SwapFlags) Set(flags ...SwapFlags) SwapFlags {
 	return sf
 }
 
-type Token struct {
-	Address  string `json:"address"`
-	Decimals uint8  `json:"decimals"`
-	Symbol   string `json:"symbol,omitempty"`
-	Name     string `json:"name,omitempty"`
-}
-
 type DexOutput struct {
 	Index  int    `json:"dexIndex"`
 	Code   string `json:"dexCode"`
 	Amount string `json:"swapAmount"`
 }
 
+type Path struct {
+	From   string  `json:"from"`
+	To     string  `json:"to"`
+	Parts  uint8   `json:"parts"`
+	Routes []Route `json:"routes"`
+}
+
+type Route struct {
+	Parts      uint8      `json:"parts"`
+	Percentage float32    `json:"percentage"`
+	SubRoutes  []SubRoute `json:"subRoutes"`
+}
+
+type SubRoute struct {
+	From  string `json:"from"`
+	To    string `json:"to"`
+	Parts uint8  `json:"parts"`
+	Dexes []Dex  `json:"dexes"`
+}
+
+type Dex struct {
+	Name       string  `json:"dex"`
+	Id         string  `json:"id"`
+	Parts      uint8   `json:"parts"`
+	Percentage float32 `json:"percentage"`
+	Native     bool    `json:"-"`
+}
+
 type Quote struct {
-	In           Token       `json:"inToken"`
-	Out          Token       `json:"outToken"`
-	Input        string      `json:"inAmount"`
-	Output       string      `json:"outAmount"`
-	EstimatedGas string      `json:"estimatedGas"`
-	DexOutputs   []DexOutput `json:"dexes"`
+	In           storage.Token `json:"inToken"`
+	Out          storage.Token `json:"outToken"`
+	Input        string        `json:"inAmount"`
+	Output       string        `json:"outAmount"`
+	EstimatedGas string        `json:"estimatedGas"`
+	DexOutputs   []DexOutput   `json:"dexes,omitempty"`
+	Path         Path          `json:"path,omitempty"`
+}
+
+type Swap struct {
+	Quote
+
+	MinOutput string        `json:"minOutAmount"`
+	From      string        `json:"from"`
+	To        string        `json:"to"`
+	Value     string        `json:"value"`
+	GasPrice  string        `json:"gasPrice"`
+	Data      string        `json:"data"`
+	ChainId   chain.ChainId `json:"chainId"`
 }

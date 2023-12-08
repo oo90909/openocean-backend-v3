@@ -8,6 +8,7 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/curve"
 	"backend.v3/abis/generated/erc20"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
@@ -23,6 +24,7 @@ import (
 
 type V1Config struct {
 	PoolToken         common.Address
+	Native            bool
 	Underlying        bool
 	DynamicFee        bool
 	CacheVirtualPrice bool
@@ -59,7 +61,7 @@ func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, 
 
 func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
 	p := f.create(address, tokens)
-	p.config = config
+	p.config = &config
 	f.add(p, tokens)
 	return f
 }
@@ -101,7 +103,7 @@ type curveV1Protocol struct {
 
 	tokens []token.Token
 	metas  set.Set[common.Address]
-	config V1Config
+	config *V1Config
 
 	// this will only be accessed in processLog(), so no lock is required
 	lastTransfer common.Address
@@ -181,7 +183,40 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 }
 
 func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
 
+	i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(from) })
+	j := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(to) })
+	method := "exchange"
+	if p.config.Native {
+		method = "exchange0"
+	}
+	data, _ := p.Abi.Pack(method, big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+
+	value := constants.BigZero
+	if p.config.Native {
+		value = amount
+	}
+	call := b.BuildCallWithTargetAndValue(data, p.Address, value)
+	bias := big.NewInt(4 + 32 + 32)
+
+	if from.Native() {
+		if b.FirstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
+		}
+	} else {
+		approve, approveBias := b.SafeApproveCall(from, p.Address, amount)
+		if b.FirstInRoute {
+			b.Append(approve, call)
+		} else {
+			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
+	}
 }
 
 func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {

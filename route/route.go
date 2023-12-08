@@ -128,6 +128,44 @@ func (r *Route) BuildCalls(b *trade.CallsBuilder, part uint8) {
 	}
 }
 
+func (r *Route) Description(parts uint8) trade.Route {
+	subRoutes := make([]trade.SubRoute, 0, len(r.subRoutes))
+	idx := parts - 1
+
+	for i := 0; i < len(r.subRoutes); i++ {
+		sr := r.subRoutes[i]
+		desc := sr.description(idx)
+		var prev, next *subRoute
+		if i > 0 {
+			prev = r.subRoutes[i-1]
+		}
+		if i < len(r.subRoutes)-1 {
+			next = r.subRoutes[i+1]
+		}
+
+		if prev == nil && next == nil {
+			subRoutes = append(subRoutes, desc)
+		} else if len(desc.Dexes) == 1 && desc.Dexes[0].Native {
+			if prev == nil {
+				sibling := next.description(idx)
+				sibling.From = desc.From
+				subRoutes = append(subRoutes, sibling)
+				i++
+			} else {
+				subRoutes[len(subRoutes)-1].To = desc.To
+			}
+		} else {
+			subRoutes = append(subRoutes, desc)
+		}
+	}
+
+	return trade.Route{
+		Parts:      parts,
+		Percentage: float32(parts) * 100 / float32(r.partition),
+		SubRoutes:  subRoutes,
+	}
+}
+
 func (r *Route) maxOutput() *big.Int {
 	output, gas, _ := r.outputs.Output(r.partition - 1)
 	priceToNative, ok := r.pricesToNative[r.to.Address()]

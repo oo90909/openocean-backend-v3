@@ -3,6 +3,8 @@ package wrapper
 import (
 	"math/big"
 
+	"backend.v3/abis"
+	"backend.v3/abis/generated/erc20"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/distribution"
@@ -10,6 +12,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -68,14 +71,17 @@ type NativeWrapper struct {
 
 	native  token.Token
 	wrapper token.Token
+	abi     *abi.ABI
 }
 
 func newNativeWrapper(factory *NativeWrapperFactory) *NativeWrapper {
 	w := &NativeWrapper{
 		native:  factory.native,
 		wrapper: factory.wrapper,
+		abi:     abis.Get(erc20.WethABI),
 	}
-	w.EnsureBaseProtocol(factory, constants.ZeroAddress)
+	w.EnsureBaseProtocol(factory, factory.wrapper.Address())
+	w.Flgs.SupportExactOutput = true
 	return w
 }
 
@@ -85,11 +91,41 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 
 func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	gas := constants.BigZero // TODO
+	if !args.PrevSupportExactOutput() {
+		var v struct{}
+		args.Values()[protocol.InvalidateExactOutput] = v
+	}
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return input, gas, nil }
 }
 
 func (w *NativeWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
+	deposit := from.Native()
 
+	var data []byte
+	if deposit {
+		data, _ = w.abi.Pack("deposit")
+	} else {
+		data, _ = w.abi.Pack("withdraw", amount)
+	}
+	value := constants.BigZero
+	if deposit {
+		value = amount
+	}
+	call := b.BuildCallWithTargetAndValue(data, w.wrapper.Address(), value)
+
+	if b.FirstInRoute {
+		b.Append(call)
+	} else {
+		var bias int64
+		if !deposit {
+			bias = 4
+		}
+		b.SingleDistributionCall(from, call, big.NewInt(bias))
+	}
 }
 
 func (w *NativeWrapper) Underlying() token.Token {

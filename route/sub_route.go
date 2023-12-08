@@ -136,6 +136,7 @@ func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute,
 	var prevDistributed, nextDistribution trade.Distributed[protocol.Protocol]
 	if prev != nil {
 		prevDistributed = prev.distributed(idx)
+		b.RouteAmount = prev.output(idx)
 	}
 	if next != nil {
 		nextDistribution = next.distributed(idx)
@@ -148,7 +149,6 @@ func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute,
 			Siblings: goslices.DeleteFunc(distributed.Values(), func(p protocol.Protocol) bool {
 				return p == value
 			}),
-			Part:   protocol.StaticPart{Part: part, Partition: sr.partition},
 			Output: outputs[index],
 			Values: func() map[string]any { return sr.vals(idx) },
 			PrevValues: func() map[string]any {
@@ -160,13 +160,9 @@ func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute,
 		}
 		if prevDistributed != nil {
 			args.Prev = prevDistributed.Values()
-			args.PrevOutput = prev.output(idx)
-		} else {
-			args.PrevOutput = b.RouteAmount // TODO should initialize
 		}
 		if nextDistribution != nil {
 			args.Next = nextDistribution.Values()
-			args.NextDistribution = nextDistribution.Distribution()
 		}
 
 		b = sr.preBuild(b, value, cd, args.Prev, args.Next)
@@ -186,7 +182,7 @@ func (sr *subRoute) preBuild(
 	} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {
 		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
 	}
-	b.FirstInRoute = prev == nil
+	b.FirstInRoute = len(prev) == 0
 	b.SetDistribution(cd)
 	return b
 }
@@ -194,7 +190,9 @@ func (sr *subRoute) preBuild(
 func (sr *subRoute) distributed(idx uint8) trade.Distributed[protocol.Protocol] {
 	d := make(trade.Distributed[protocol.Protocol], 0, 1)
 	for i, part := range sr.distribution(idx) {
-		d = append(d, trade.DistributedValue[protocol.Protocol]{Index: i, Part: part, Value: sr.protocols[i]})
+		if part > 0 {
+			d = append(d, trade.DistributedValue[protocol.Protocol]{Index: i, Part: part, Value: sr.protocols[i]})
+		}
 	}
 	// make sure protocols which require exact input reside at front positions
 	goslices.SortStableFunc(d, func(a, b trade.DistributedValue[protocol.Protocol]) int {
@@ -209,4 +207,27 @@ func (sr *subRoute) distributed(idx uint8) trade.Distributed[protocol.Protocol] 
 		return 0
 	})
 	return d
+}
+
+func (sr *subRoute) description(idx uint8) trade.SubRoute {
+	dexes := make([]trade.Dex, 0, 1)
+	for i, parts := range sr.distribution(idx) {
+		if parts > 0 {
+			p := sr.protocols[i]
+			_, ok := p.(*wrapper.NativeWrapper)
+			dexes = append(dexes, trade.Dex{
+				Name:       p.Name(),
+				Id:         p.Id(),
+				Parts:      parts,
+				Percentage: float32(parts) * 100 / float32(sr.partition), // TODO format
+				Native:     ok && parts == sr.partition,
+			})
+		}
+	}
+	return trade.SubRoute{
+		From:  sr.from.Address().Hex(),
+		To:    sr.to.Address().Hex(),
+		Parts: sr.partition,
+		Dexes: dexes,
+	}
 }

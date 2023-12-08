@@ -1,0 +1,113 @@
+package swap
+
+import (
+	"math/big"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/openocean"
+	"backend.v3/constants"
+	"backend.v3/protocol"
+	"backend.v3/trade"
+)
+
+type SwapBuilder struct {
+	Request trade.SwapRequest
+
+	pf    *pathFinder
+	data  []byte
+	built bool
+}
+
+func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
+	if b.built {
+		return b
+	}
+
+	// TODO handle referrer fee
+	// referrer := b.Request.Referrer
+	// referrerFee := b.Request.ReferrerFee
+	// referrerFeeShare := b.Request.ReferrerFeeShare
+	amount := b.Request.Amount
+
+	if b.pf == nil {
+		b.pf = newPathFinder(
+			ctx,
+			b.Request.In,
+			b.Request.Out,
+			b.Request.Connectors,
+			b.Request.DeepLevel,
+			b.Request.GasPrice,
+			b.Request.Disabled,
+			nil, // TODO
+		)
+	}
+	b.pf = b.pf.ensure()
+	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
+
+	if b.Output().Cmp(constants.BigZero) > 0 {
+		cb := &trade.CallsBuilder{
+			Request:     b.Request,
+			Flags:       b.Request.Flags,
+			SrcReceiver: b.Request.Caller,
+		}
+		b.pf.BuildCalls(cb)
+
+		flags := new(big.Int)
+		if !b.Request.In.Native() {
+			flags.SetInt64(2) // TODO more flags?
+		}
+		desc := openocean.OpenOceanExchangeSwapDescription{
+			SrcToken:         b.Request.In.Address(),
+			DstToken:         b.Request.Out.Address(),
+			SrcReceiver:      cb.SrcReceiver,
+			DstReceiver:      cb.DstReceiver(),
+			Amount:           b.Request.Amount,
+			MinReturnAmount:  b.MinOutput(),
+			GuaranteedAmount: b.Output(),
+			Flags:            flags,
+			Referrer:         b.Request.Referrer,
+			Permit:           []byte{}, // TODO
+		}
+		b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+	}
+
+	b.built = true
+	return b
+}
+
+func (b *SwapBuilder) Output() *big.Int {
+	// TODO trading fee
+	output := b.pf.output()
+	if output == nil {
+		output = constants.BigZero
+	}
+	return output
+}
+
+func (b *SwapBuilder) MinOutput() *big.Int {
+	output := new(big.Int).Set(b.Output())
+	return output.Mul(output, big.NewInt(int64(b.Request.Slippage))).Div(output, big.NewInt(10000))
+}
+
+func (b *SwapBuilder) Value() *big.Int {
+	value := new(big.Int)
+	if b.Request.In.Native() {
+		value.Set(b.Request.Amount)
+	}
+	return value
+}
+
+func (b *SwapBuilder) EstimatedGas() *big.Int {
+	gas := b.pf.estimatedGas()
+	if gas == nil {
+		gas = constants.BigZero
+	}
+	return gas
+}
+
+func (b *SwapBuilder) Data() []byte {
+	if b.data == nil {
+		return []byte{}
+	}
+	return b.data
+}

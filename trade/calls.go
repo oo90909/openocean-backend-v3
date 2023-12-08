@@ -1,6 +1,7 @@
 package trade
 
 import (
+	"bytes"
 	"math/big"
 
 	"backend.v3/abis"
@@ -8,6 +9,7 @@ import (
 	"backend.v3/constants"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
 )
 
 var (
@@ -35,6 +37,14 @@ func (cd CallDistribution) All() bool {
 
 func (cd CallDistribution) Single() bool {
 	return cd.Numerator == cd.Denominator
+}
+
+func (cd CallDistribution) Amount(amount *big.Int) *big.Int {
+	result := new(big.Int).Set(amount)
+	if cd.Single() {
+		return result
+	}
+	return result.Mul(result, new(big.Int).SetUint64(cd.Numerator)).Div(result, new(big.Int).SetUint64(cd.Denominator))
 }
 
 func (cd CallDistribution) mul(other CallDistribution) CallDistribution {
@@ -111,6 +121,7 @@ type CallsBuilder struct {
 
 	FirstInRoute      bool
 	amount            *big.Int
+	effectiveInput    *big.Int
 	routeDistribution CallDistribution
 	distribution      CallDistribution
 
@@ -123,31 +134,35 @@ func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
 		b.amount = b.Request.amountWithoutFee()
 	}
 	b.routeDistribution = cd
-	if cd.Single() {
-		b.RouteAmount = b.amount
-		b.amount = constants.BigZero
-	} else {
-		amount := new(big.Int).Set(b.amount)
-		b.RouteAmount = amount.Mul(amount, new(big.Int).SetUint64(cd.Numerator)).Div(amount, new(big.Int).SetUint64(cd.Denominator))
-		b.amount = new(big.Int).Sub(b.amount, amount)
-	}
+	amount := cd.Amount(b.amount)
+	b.RouteAmount = amount
+	b.amount = new(big.Int).Sub(b.amount, amount)
 }
 
 func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
 	if b.FirstInRoute {
 		if b.routeDistribution.All() {
 			b.distribution = cd
-			return
-		}
-		if cd.All() {
+		} else if cd.All() {
 			b.distribution = b.routeDistribution
-			return
+		} else {
+			b.distribution = b.routeDistribution.mul(cd)
+			b.routeDistribution = b.routeDistribution.sub(b.distribution)
 		}
-		b.distribution = b.routeDistribution.mul(cd)
-		b.routeDistribution = b.routeDistribution.sub(b.distribution)
 	} else {
 		b.distribution = cd
 	}
+	b.effectiveInput = cd.Amount(b.RouteAmount)
+	b.RouteAmount = new(big.Int).Sub(b.RouteAmount, b.effectiveInput)
+}
+
+func (b *CallsBuilder) Distribution() CallDistribution {
+	return b.distribution
+}
+
+// Effective input of the current building phase, could be deterministic or estimated
+func (b *CallsBuilder) EffectiveInput() *big.Int {
+	return b.effectiveInput
 }
 
 func (b *CallsBuilder) Receiver() common.Address {
@@ -165,7 +180,7 @@ func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute boo
 }
 
 func (b *CallsBuilder) directRoute() bool {
-	return b.FirstInRoute && (b.distribution.All() || b.distribution == b.routeDistribution) // TODO
+	return b.FirstInRoute && b.distribution.All() // TODO
 }
 
 func (b *CallsBuilder) Settled() {
@@ -173,6 +188,19 @@ func (b *CallsBuilder) Settled() {
 		panic("already settled")
 	}
 	b.settled = true // TODO gmxV2
+}
+
+func (b *CallsBuilder) Settle() *CallsBuilder {
+	if !b.settled {
+		transfer, bias := b.SafeTransferCall(b.Request.Out, b.DstReceiver(), constants.BigOne)
+		b.SingleDistributionCall(b.Request.Out, transfer, bias)
+	}
+	b.settled = true
+	return b
+}
+
+func (b *CallsBuilder) Calls() []openocean.IOpenOceanCallerCallDescription {
+	return b.calls
 }
 
 func (b *CallsBuilder) Append(calls ...openocean.IOpenOceanCallerCallDescription) *CallsBuilder {
@@ -321,4 +349,30 @@ func encodeSolidlyPool(
 	pool = pool.Add(pool, new(big.Int).Lsh(fee, 160))
 
 	return pool
+}
+
+func (b *CallsBuilder) UniswapV3Call(
+	pool common.Address,
+	from, to token.Token,
+	fee uint64,
+	amount *big.Int,
+	receiver common.Address,
+	variant int,
+) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	zeroForOne := from.SortsBefore(to)
+	zero, one := from.Address(), to.Address()
+	if amount.Cmp(constants.BigZero) < 0 { // exact output
+		zero, one = one, zero
+	}
+
+	// encode path
+	path := [][]byte{
+		zero.Bytes(),
+		math.PaddedBigBytes(big.NewInt(int64(fee)), 3),
+		one.Bytes(),
+		math.PaddedBigBytes(big.NewInt(int64(variant)), 3),
+	}
+
+	data, _ := abis.CallerAbi.Pack("uniswapV3Swap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
+	return b.BuildCall(data), big.NewInt(4 + 32*2)
 }

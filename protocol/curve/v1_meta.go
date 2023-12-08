@@ -7,6 +7,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/curve"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
@@ -28,7 +29,7 @@ func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Addre
 
 func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config V1Config) *StaticCurveV1ProtocolFactory {
 	p := f.createMeta(address, t, base)
-	p.config = config
+	p.config = &config
 	f.addMeta(p, t)
 	return f
 }
@@ -130,7 +131,23 @@ func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNum
 }
 
 func (p *curveV1MetaProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
 
+	i := slices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(from) })
+	j := slices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(to) })
+	data, _ := p.Abi.Pack("exchange_underlying", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+	call := b.BuildCallWithTarget(data, p.Address)
+	bias := big.NewInt(4 + 32 + 32)
+
+	approve, approveBias := b.SafeApproveCall(from, p.Address, amount)
+	if b.FirstInRoute {
+		b.Append(approve, call)
+	} else {
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+	}
 }
 
 func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {

@@ -208,7 +208,12 @@ type solidlyState struct {
 }
 
 func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
-	return nil
+	fn := s.FeeNumerators[0]
+	if len(s.FeeNumerators) > 1 && !zeroForOne {
+		fn = s.FeeNumerators[1]
+	}
+	fee := new(big.Int).Set(s.FeeDenominator)
+	return fee.Lsh(fee, 12).Add(fee, fn)
 }
 
 type solidlyLikeProtocol struct {
@@ -271,7 +276,10 @@ func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
 	if singleRoute && sendable && args.Next == nil {
 		receiver = b.Receiver()
-		b.Settled()
+		if b.Distribution().Single() {
+			// last protocol in the current phase
+			b.Settled()
+		}
 	} else if sendable && args.SingleNextReceivable() {
 		receiver = args.Next[0].AddressId()
 	}

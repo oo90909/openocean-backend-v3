@@ -180,19 +180,41 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 }
 
 func (pf *pathFinder) WithinProtocols(names set.Set[name.ProtocolName]) bool {
-	return slices.Every(pf.distribution.Distribution(), func(i int, e uint8) bool {
-		return e == 0 || pf.routes[i].WithinProtocols(names, e)
-	})
+	if pf.distribution != nil {
+		return slices.Every(pf.distribution.Distribution(), func(i int, e uint8) bool {
+			return e == 0 || pf.routes[i].WithinProtocols(names, e)
+		})
+	}
+	return false
 }
 
 func (pf *pathFinder) BuildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 	d := make(trade.Distributed[*route.Route], 0, 1)
 	for i, part := range pf.distribution.Distribution() {
-		d = append(d, trade.DistributedValue[*route.Route]{Index: i, Part: part, Value: pf.routes[i]})
+		if part > 0 {
+			d = append(d, trade.DistributedValue[*route.Route]{Index: i, Part: part, Value: pf.routes[i]})
+		}
 	}
 	d.Range(func(index int, part uint8, value *route.Route, cd trade.CallDistribution) {
 		b.SetRouteDistribution(cd)
 		value.BuildCalls(b, part)
 	})
-	return b
+	return b.Settle()
+}
+
+func (pf *pathFinder) description() trade.Path {
+	routes := make([]trade.Route, 0, 1)
+	if pf.distribution != nil {
+		for i, parts := range pf.distribution.Distribution() {
+			if parts > 0 {
+				routes = append(routes, pf.routes[i].Description(parts))
+			}
+		}
+	}
+	return trade.Path{
+		From:   pf.from.Address().Hex(),
+		To:     pf.to.Address().Hex(),
+		Parts:  10, // TODO fixed for now
+		Routes: routes,
+	}
 }

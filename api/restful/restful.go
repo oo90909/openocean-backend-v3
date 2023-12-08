@@ -9,9 +9,11 @@ import (
 	"strings"
 
 	"backend.v3/api"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/registrar"
@@ -20,6 +22,7 @@ import (
 	"backend.v3/trade"
 	"backend.v3/trade/swap"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/gin-gonic/gin"
 )
 
@@ -27,13 +30,14 @@ func GinEngine() *gin.Engine {
 	r := gin.Default()
 	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version))
 	{
-		version.GET("/dex", dex)
-		version.GET("/quote", quote)
+		version.GET("/dex", dexHandler)
+		version.GET("/quote", quoteHandler)
+		version.GET("/swap", swapHandler)
 	}
 	return r
 }
 
-func dex(c *gin.Context) {
+func dexHandler(c *gin.Context) {
 	chainId, err := chain.ParseChainId(c.Param("chainId"))
 	if err != nil {
 		c.AbortWithStatus(http.StatusBadRequest)
@@ -42,7 +46,7 @@ func dex(c *gin.Context) {
 	}
 }
 
-func quote(c *gin.Context) {
+func quoteHandler(c *gin.Context) {
 	request, err := buildQuoteRequest(c)
 	if err != nil {
 		c.AbortWithStatus(http.StatusBadRequest)
@@ -53,13 +57,13 @@ func quote(c *gin.Context) {
 	b.Build(protocol.ContextOfChain(request.ChainId))
 
 	quote := trade.Quote{
-		In: trade.Token{
+		In: storage.Token{
 			Address:  request.In.Address().Hex(),
 			Decimals: request.In.Decimals(),
 			Symbol:   request.In.Symbol(),
 			Name:     request.In.Name(),
 		},
-		Out: trade.Token{
+		Out: storage.Token{
 			Address:  request.Out.Address().Hex(),
 			Decimals: request.Out.Decimals(),
 			Symbol:   request.Out.Symbol(),
@@ -69,6 +73,7 @@ func quote(c *gin.Context) {
 		Output:       b.Output().String(),
 		EstimatedGas: b.EstimatedGas().String(),
 		DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
+		Path:         b.Path(),
 	}
 	c.JSON(http.StatusOK, quote)
 }
@@ -149,4 +154,70 @@ func parseDexIndices(value string) []int {
 		}
 	}
 	return indices
+}
+
+func swapHandler(c *gin.Context) {
+	request, err := buildSwapRequest(c)
+	if err != nil {
+		c.AbortWithStatus(http.StatusBadRequest)
+	}
+	// lazily register protocol factories
+	registrar.RegisterFactories(request.ChainId)
+	b := &swap.SwapBuilder{Request: request}
+	b.Build(protocol.ContextOfChain(request.ChainId))
+
+	conf, _ := config.Chain(request.ChainId.ConfigPrefix())
+	quote := trade.Swap{
+		Quote: trade.Quote{
+			In: storage.Token{
+				Address:  request.In.Address().Hex(),
+				Decimals: request.In.Decimals(),
+				Symbol:   request.In.Symbol(),
+				Name:     request.In.Name(),
+			},
+			Out: storage.Token{
+				Address:  request.Out.Address().Hex(),
+				Decimals: request.Out.Decimals(),
+				Symbol:   request.Out.Symbol(),
+				Name:     request.Out.Name(),
+			},
+			Input:        request.Amount.String(),
+			Output:       b.Output().String(),
+			EstimatedGas: b.EstimatedGas().String(),
+		},
+		MinOutput: b.MinOutput().String(),
+		From:      request.Account.Hex(),
+		To:        conf.V2.ExchangeContract,
+		Value:     b.Value().String(),
+		GasPrice:  request.GasPrice.String(),
+		Data:      hexutil.Encode(b.Data()),
+		ChainId:   request.ChainId,
+	}
+	c.JSON(http.StatusOK, quote)
+}
+
+func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
+	account := common.HexToAddress(c.Query("account"))
+	if account == constants.ZeroAddress {
+		err = errors.New("invalid account")
+		return
+	}
+	slippage, _ := strconv.Atoi(c.Query("slippage"))
+	if slippage < 1 || slippage > 5000 {
+		err = errors.New("invalid slippage")
+		return
+	}
+
+	quote, err := buildQuoteRequest(c)
+	if err != nil {
+		return
+	}
+	request.QuoteRequest = quote
+	conf, _ := config.Chain(quote.ChainId.ConfigPrefix())
+	request.Caller = common.HexToAddress(conf.V2.CallerContract)
+	request.Account = account
+	request.Slippage = slippage
+	// TODO priority fee
+
+	return
 }
