@@ -30,6 +30,10 @@ type ContractCall struct {
 	args    []any
 }
 
+func (cc *ContractCall) Method() abi.Method {
+	return cc.method
+}
+
 func (cc *ContractCall) Args() []any {
 	return cc.args
 }

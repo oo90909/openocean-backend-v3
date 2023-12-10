@@ -151,22 +151,25 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocolCalls(from token.Token, to tok
 	return []*multicall.ContractCall{c.Call("getPair", from.Address(), to.Address())}
 }
 
-func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result []any) []protocol.Protocol {
-	if len(result) == 1 && result[0] != nil {
+func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
+	if len(results) == 1 && results[0] != nil {
 		token0, token1 := from, to
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
 		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-		address := result[0].(common.Address)
-		if address == constants.ZeroAddress {
-			f.nils.Add(pair)
-			return nil
-		} else {
-			p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-				return f.createProtocol(address, token0, token1, true), nil
-			})
-			return []protocol.Protocol{p}
+		address, ok := results[0].(common.Address)
+		// if not convertible, it means the rpc error occurred so try update the state next round
+		if ok {
+			if address == constants.ZeroAddress {
+				f.nils.Add(pair)
+				return nil
+			} else {
+				p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+					return f.createProtocol(address, token0, token1, true), nil
+				})
+				return []protocol.Protocol{p}
+			}
 		}
 	}
 	return nil

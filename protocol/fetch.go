@@ -2,6 +2,7 @@ package protocol
 
 import (
 	"backend.v3/pkg/multicall"
+	"backend.v3/state"
 	"backend.v3/token"
 )
 
@@ -26,20 +27,19 @@ func (f *MulticallProtocolFetcher) Fetch() []Protocol {
 	}
 
 	if len(calls) > 0 {
-		results := multicall.Aggregate(f.m, calls...)
-		split := 0
 		protocols := make([]Protocol, 0, len(f.callables))
-		for i, count := range callCounts {
-			if count > 0 {
-				c := f.callables[i]
-				ps := c.AfterCalled(f.from, f.to, calls[split:split+count], results[split:split+count])
-				if len(ps) > 0 {
-					protocols = append(protocols, ps...)
-				}
-				split = split + count
+		split := 0
+		state.Fetch(f.m, f.callables, callCounts, calls, 0, func(cf CallableFactory, raw any, _ uint64) {
+			results := (raw.([]any))
+			count := len(raw.([]any))
+			ps := cf.AfterCalled(f.from, f.to, calls[split:split+count], results)
+			if len(ps) > 0 {
+				protocols = append(protocols, ps...)
 			}
-		}
+			split = split + count
+		}, 0)
 		return protocols
 	}
+
 	return nil
 }

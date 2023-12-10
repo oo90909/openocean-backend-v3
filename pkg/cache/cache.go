@@ -8,6 +8,7 @@ import (
 // Entry status constants
 const (
 	invalid uint32 = iota
+	initialized
 	loading
 	active
 )
@@ -64,6 +65,12 @@ func (e *entry[K, V]) getOrLoad(r Remover[K], loader Loader[K, V]) (V, error) {
 	}
 }
 
+func (e *entry[K, V]) initialize() bool {
+	return e.status.CompareAndSwap(invalid, initialized)
+}
+
 // Loader is responsible for loading the cache value if it
 // hasn't been cached yet.
 type Loader[K any, V any] func(K) (V, error)
+
+type Reloader[K any, V any] func(key K, current V) (V, error)

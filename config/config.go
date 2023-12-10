@@ -4,7 +4,6 @@ import (
 	"io"
 	"net/url"
 	"os"
-	"path/filepath"
 
 	"gopkg.in/yaml.v3"
 )
@@ -48,7 +47,7 @@ func GetGlobalConfig() *config {
 	return &globalConfig
 }
 
-func LoadGlobalConfig(location string) error {
+func Load(location string) error {
 	if f, err := os.Open(location); err != nil {
 		return err
 	} else if data, err := io.ReadAll(f); err != nil {
@@ -78,13 +77,13 @@ func Redis() (host string, password string) {
 	return
 }
 
-func init() {
-	p, err := filepath.Abs("../../development.yaml") // TODO only for test
-	if err != nil {
-		panic(err)
-	}
-	err = LoadGlobalConfig(p)
-	if err != nil {
-		panic(err)
-	}
-}
+// func init() {
+// 	p, err := filepath.Abs("../../development.yaml") // TODO only for test
+// 	if err != nil {
+// 		panic(err)
+// 	}
+// 	err = LoadGlobalConfig(p)
+// 	if err != nil {
+// 		panic(err)
+// 	}
+// }

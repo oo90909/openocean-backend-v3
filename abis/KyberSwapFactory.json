@@ -1,0 +1,335 @@
+[
+    {
+        "type": "constructor",
+        "stateMutability": "nonpayable",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_feeToSetter",
+                "internalType": "address"
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "PoolCreated",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "token0",
+                "internalType": "contract IERC20",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "token1",
+                "internalType": "contract IERC20",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "pool",
+                "internalType": "address",
+                "indexed": false
+            },
+            {
+                "type": "uint32",
+                "name": "ampBps",
+                "internalType": "uint32",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "totalPool",
+                "internalType": "uint256",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "SetFeeConfiguration",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "feeTo",
+                "internalType": "address",
+                "indexed": false
+            },
+            {
+                "type": "uint16",
+                "name": "governmentFeeBps",
+                "internalType": "uint16",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "SetFeeToSetter",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "feeToSetter",
+                "internalType": "address",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ],
+        "name": "allPools",
+        "inputs": [
+            {
+                "type": "uint256",
+                "name": "",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "allPoolsLength",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "pool",
+                "internalType": "address"
+            }
+        ],
+        "name": "createPool",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "tokenA",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "tokenB",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "uint32",
+                "name": "ampBps",
+                "internalType": "uint32"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ],
+        "name": "feeToSetter",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "_feeTo",
+                "internalType": "address"
+            },
+            {
+                "type": "uint16",
+                "name": "_governmentFeeBps",
+                "internalType": "uint16"
+            }
+        ],
+        "name": "getFeeConfiguration",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "pool",
+                "internalType": "address"
+            }
+        ],
+        "name": "getPoolAtIndex",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "token0",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "token1",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "uint256",
+                "name": "index",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address[]",
+                "name": "_tokenPools",
+                "internalType": "address[]"
+            }
+        ],
+        "name": "getPools",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "token0",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "token1",
+                "internalType": "contract IERC20"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "getPoolsLength",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "token0",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "token1",
+                "internalType": "contract IERC20"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ],
+        "name": "getUnamplifiedPool",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "contract IERC20"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bool",
+                "name": "",
+                "internalType": "bool"
+            }
+        ],
+        "name": "isPool",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "token0",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "token1",
+                "internalType": "contract IERC20"
+            },
+            {
+                "type": "address",
+                "name": "pool",
+                "internalType": "address"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [],
+        "name": "setFeeConfiguration",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_feeTo",
+                "internalType": "address"
+            },
+            {
+                "type": "uint16",
+                "name": "_governmentFeeBps",
+                "internalType": "uint16"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [],
+        "name": "setFeeToSetter",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_feeToSetter",
+                "internalType": "address"
+            }
+        ]
+    }
+]

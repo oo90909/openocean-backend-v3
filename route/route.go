@@ -214,7 +214,7 @@ func overlap(reg protocol.Registry, first *Route, second *Route) bool {
 			// } else {
 			// 	return true
 			// }
-			return intersection.Size() > 0 && !p.Flags().Multiple
+			return intersection.Size() > 0
 		}
 	}
 	return false

@@ -43,7 +43,7 @@ func (f *MulticallPreflightFetcher) Fetch() error {
 			calls = append(calls, awareCalls...)
 		}
 	}
-	fetch(f.m, f.preflights, callCounts, calls, 0, func(preflight MulticallStatePreflight, raw any, blockNumber uint64) {
+	Fetch(f.m, f.preflights, callCounts, calls, 0, func(preflight MulticallStatePreflight, raw any, blockNumber uint64) {
 		preflight.SetPreflight(raw, blockNumber)
 	}, f.blockNumber)
 	return nil

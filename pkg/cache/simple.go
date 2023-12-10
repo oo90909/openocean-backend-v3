@@ -6,7 +6,7 @@ import (
 
 type LoadableSimpleCache[K comparable, V any] struct {
 	mu     sync.RWMutex
-	data   map[K]*entry[K, V] // Use LRU Cache to store the entries.
+	data   map[K]*entry[K, V]
 	loader Loader[K, V]
 }
 
@@ -26,6 +26,22 @@ func (c *LoadableSimpleCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, er
 	}
 	e := c.getEntry(key)
 	return e.getOrLoad(c, loader)
+}
+
+func (c *LoadableSimpleCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, error) {
+	var current V
+	c.mu.Lock()
+	e, ok := c.data[key]
+	if ok {
+		current = e.value
+	}
+	delete(c.data, key)
+	e = newEntry[K, V](key)
+	c.data[key] = e
+	c.mu.Unlock()
+	return e.getOrLoad(c, func(key K) (V, error) {
+		return reloader(key, current)
+	})
 }
 
 func (c *LoadableSimpleCache[K, V]) Has(key K) bool {

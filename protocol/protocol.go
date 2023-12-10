@@ -46,7 +46,6 @@ type Registry interface {
 type Flags struct {
 	Recievable         bool // if this protocol can swap after direct transfer in instead of specify input amount
 	Sendable           bool // if this protocol can specify token receiver when swapping
-	Multiple           bool // if this protocol can participate in the same route multiple times even involved tokens overlap, e.g. many RFQ protocols
 	SupportExactOutput bool
 	RequireExactInput  bool
 	Exclusive          bool

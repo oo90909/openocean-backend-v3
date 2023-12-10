@@ -66,23 +66,23 @@ func (b *Builder) findProtocols(
 			tokens, ok := involved[rp.Id()]
 			if !ok {
 				tokens = set.NewMapSet[common.Address]()
+				involved[rp.Id()] = tokens
 			}
-			// if tokens.Has(from) && tokens.Has(to) {
-			// 	return false
-			// }
-			// if !rp.Flags().Multiple && (tokens.Has(from) || tokens.Has(to)) {
-			// 	return false
-			// }
-			if rp.Flags().Multiple {
-				return true
+			f := rp.Factory().Flags()
+			if f.Rfq {
+				if tokens.Has(from.Address()) && tokens.Has(to.Address()) {
+					return false
+				}
 			} else if tokens.Has(from.Address()) || tokens.Has(to.Address()) {
 				return false
 			}
+			// if rp.Flags().Multiple {
+			// 	return true
+			// } else if tokens.Has(from.Address()) || tokens.Has(to.Address()) {
+			// 	return false
+			// }
 			tokens.Add(from.Address())
 			tokens.Add(to.Address())
-			if !ok {
-				involved[rp.Id()] = tokens
-			}
 		}
 		return true
 	})

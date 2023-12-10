@@ -1,0 +1,20 @@
+package name
+
+// ETH
+const (
+	Weth         ProtocolName = "WETH"
+	UniswapV2    ProtocolName = "UniswapV2"
+	SushiSwap    ProtocolName = "SushiSwap"
+	ShibaSwap    ProtocolName = "ShibaSwap"
+	Curve        ProtocolName = "Curve"
+	Solidly      ProtocolName = "Solidly"
+	UniswapV3    ProtocolName = "UniswapV3"
+	DeFiSwap     ProtocolName = "DeFiSwap"
+	Verse        ProtocolName = "Verse"
+	PancakeV2Eth ProtocolName = "PancakeV2"
+	ApeswapEth   ProtocolName = "Apeswap"
+	PancakeV3Eth ProtocolName = "PancakeV3"
+	Swapr        ProtocolName = "Swapr"
+	InnoswapEth  ProtocolName = "OpenOcean"
+	Frax         ProtocolName = "FraxFinance"
+)

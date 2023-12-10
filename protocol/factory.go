@@ -27,6 +27,7 @@ type FactoryRegistryCallback interface {
 type FactoryFlags struct {
 	Wrapping bool
 	Rfq      bool
+	// Multiple bool // if this protocol can participate in the same route multiple times even involved tokens overlap
 }
 
 type Factory interface {
@@ -109,5 +110,5 @@ type CallableFactory interface {
 
 	GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall
 
-	AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, result []any) []Protocol
+	AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []Protocol
 }

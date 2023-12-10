@@ -54,7 +54,7 @@ func (o *offchainOracle) PricesToNative(tokens ...Token) []*big.Int {
 			if t.Equals(native) || t.Equals(wrapper) {
 				results[i] = new(big.Int).Set(constants.BigPows[18])
 			} else {
-				price := prices[idx].(*big.Int) // should be safe
+				price, _ := prices[idx].(*big.Int) // should be safe
 				if price == nil || price.Uint64() == 0 {
 					results[i] = constants.BigZero
 				} else {
@@ -91,7 +91,7 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 			if t.Equals(o.usd) {
 				results[i] = 1
 			} else {
-				price := prices[idx].(*big.Int)
+				price, _ := prices[idx].(*big.Int)
 				if price == nil || price.Uint64() == 0 {
 					results[i] = 0
 				} else {

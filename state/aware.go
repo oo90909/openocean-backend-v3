@@ -51,7 +51,7 @@ func (f *MulticallStateFetcher) FetchSlice(slice int) error {
 			calls = append(calls, awareCalls...)
 		}
 	}
-	fetch(f.m, f.awares, callCounts, calls, slice, func(aware MulticallStateAware, raw any, blockNumber uint64) {
+	Fetch(f.m, f.awares, callCounts, calls, slice, func(aware MulticallStateAware, raw any, blockNumber uint64) {
 		state := aware.NormalizeState(raw, blockNumber)
 		aware.SetState(state, blockNumber)
 	}, f.blockNumber)

@@ -106,8 +106,5 @@ func (b *SwapBuilder) EstimatedGas() *big.Int {
 }
 
 func (b *SwapBuilder) Data() []byte {
-	if b.data == nil {
-		return []byte{}
-	}
 	return b.data
 }

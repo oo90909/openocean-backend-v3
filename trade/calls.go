@@ -376,3 +376,8 @@ func (b *CallsBuilder) UniswapV3Call(
 	data, _ := abis.CallerAbi.Pack("uniswapV3Swap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
 	return b.BuildCall(data), big.NewInt(4 + 32*2)
 }
+
+func (b *CallsBuilder) KyberSwapCall(pool common.Address, from, to token.Token, receiver common.Address) openocean.IOpenOceanCallerCallDescription {
+	data, _ := abis.CallerAbi.Pack("dmmSwap", pool, from.Address(), to.Address(), receiver)
+	return b.BuildCall(data)
+}
