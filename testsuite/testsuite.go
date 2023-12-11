@@ -41,6 +41,7 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 	awares := make([]state.MulticallStateAware, 0)
 	for _, rp := range protocol.RealProtocols(p) {
 		if aware, ok := rp.(state.MulticallStateAware); ok {
+			aware.InitializeState(nil, po.ctx.LatestBlockNumber())
 			awares = append(awares, aware)
 		}
 	}

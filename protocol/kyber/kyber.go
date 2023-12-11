@@ -3,7 +3,9 @@ package kyber
 import (
 	"fmt"
 	"math/big"
+	goslices "slices"
 	"strings"
+	"sync"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/kyber"
@@ -16,6 +18,7 @@ import (
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
@@ -23,22 +26,26 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
+const bps uint32 = 10000
+
 type kyberSwapState struct {
 	Reserve0  *big.Int `json:"rsv0"`
 	Reserve1  *big.Int `json:"rsv1"`
 	VReserve0 *big.Int `json:"vrsv0"`
 	VReserve1 *big.Int `json:"vrsv1"`
 	Fee       *big.Int `json:"fee"`
+	AmpBps    uint32   `json:"amp"`
 }
 
 type KyberSwapProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
-	nils      set.Set[string]
-	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
+	nils           set.Set[string]
+	countInStorage sync.Map
+	protocols      *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
-func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address) protocol.Factory {
+func NewKyberSwapProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address) protocol.Factory {
 	f := &KyberSwapProtocolFactory{
 		nils: set.NewSyncMapSet[string](),
 	}
@@ -59,6 +66,8 @@ func (f *KyberSwapProtocolFactory) GetProtocols(from token.Token, to token.Token
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 	if f.nils.Has(pair) {
+		return nil
+	} else if count, ok := f.countInStorage.Load(pair); ok && count.(int) == 0 {
 		return nil
 	}
 	ps, err := f.protocols.Get(pair)
@@ -85,6 +94,7 @@ func (f *KyberSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
 		return e.Id == constants.ZeroAddress.Hex()
 	}) {
+		f.countInStorage.Store(pair, 0)
 		return nil, cache.ErrCanNotLoadValue
 	}
 
@@ -95,6 +105,7 @@ func (f *KyberSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 			addresses = append(addresses, address)
 		}
 	}
+	f.countInStorage.Store(pair, len(addresses))
 	return f.createProtocols(addresses, token0, token1, false), nil
 }
 
@@ -144,9 +155,6 @@ func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 	}
 
 	c := multicall.NewContract(f.Address, f.Abi)
-	if f.protocols.Has(pair) {
-		return []*multicall.ContractCall{c.Call("getPoolsLength", from.Address(), to.Address())} // check the stored id length
-	}
 	return []*multicall.ContractCall{c.Call("getPools", from.Address(), to.Address())}
 }
 
@@ -163,19 +171,35 @@ func (f *KyberSwapProtocolFactory) AfterCalled(from token.Token, to token.Token,
 			addresses, ok := results[0].([]common.Address)
 			// if not convertible, it means the rpc error occurred so try update the state next round
 			if ok {
+				defer f.countInStorage.Delete(pair)
 				if len(addresses) == 0 {
 					f.nils.Add(pair)
 					return nil
 				} else {
-					ps, _ := f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
-						return f.createProtocols(addresses, token0, token1, true), nil
-					})
-					return ps
+					value, ok := f.countInStorage.Load(pair)
+					if !ok || value.(int) == 0 {
+						ps, _ := f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
+							return f.createProtocols(addresses, token0, token1, true), nil
+						})
+						return ps
+					} else {
+						count := value.(int)
+						ps, _ := f.protocols.Get(pair)
+						if count > len(ps) {
+							ps, _ = f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+								missed := make([]common.Address, 0, count-len(ps))
+								for _, address := range addresses {
+									if goslices.IndexFunc(current, func(p protocol.Protocol) bool { return p.(*kyberSwapProtocol).Address == address }) < 0 {
+										missed = append(missed, address)
+									}
+								}
+								return append(current, f.createProtocols(missed, token0, token1, true)...), nil
+							})
+						}
+						return ps
+					}
 				}
 			}
-		}
-		if call.Method().Name == "getPoolsLength" {
-			// TODO maybe update the cached protocols
 		}
 	}
 	return nil
@@ -199,13 +223,14 @@ func (p *kyberSwapProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		VReserve0: reserves[2].(*big.Int),
 		VReserve1: reserves[3].(*big.Int),
 		Fee:       reserves[4].(*big.Int),
+		AmpBps:    rawArray[1].(uint32),
 	}
 	return state
 }
 
 func (p *kyberSwapProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address, p.Abi)
-	calls := []*multicall.ContractCall{mc.Call("getTradeInfo")}
+	calls := []*multicall.ContractCall{mc.Call("getTradeInfo"), mc.Call("ampBps")}
 	return calls
 }
 
@@ -218,29 +243,32 @@ func (p *kyberSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	if state == nil {
 		return nil
 	}
+	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
+		return nil
+	}
 
-	// inReserve, outReserve := state.Reserve0, state.Reserve1
-	// if from.Equals(p.token1) {
-	// 	inReserve, outReserve = outReserve, inReserve
-	// }
-	// fn := state.Fee
-	// if fn == nil {
-	// 	fn = new(big.Int).SetUint64(p.fee.Numerator)
-	// }
-	// fd := new(big.Int).SetUint64(p.fee.Denominator)
-	// gas := big.NewInt(140_000) // TODO
+	inVReserve, outVReserve, outReserve := state.VReserve0, state.VReserve1, state.Reserve0
+	if from.Equals(p.token1) {
+		inVReserve, outVReserve, outReserve = outVReserve, inVReserve, state.Reserve1
+	}
+	fn := state.Fee
+	fd := constants.BigPows[18]
+	gas := big.NewInt(140_000) // TODO
 
-	// return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-	// 	inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
-	// 	numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
-	// 	denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-	// 	output := new(big.Int)
-	// 	if denominator.Cmp(output) > 0 {
-	// 		output = output.Div(numerator, denominator)
-	// 	}
-	// 	return output, gas, nil
-	// }
-	return nil
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))
+		inAmountWithFee = inAmountWithFee.Div(inAmountWithFee, fd)
+		numerator := new(big.Int).Mul(inAmountWithFee, outVReserve)
+		denominator := new(big.Int).Add(inAmountWithFee, inVReserve)
+		output := new(big.Int)
+		if denominator.Cmp(output) > 0 {
+			output = output.Div(numerator, denominator)
+		}
+		if output.Cmp(outReserve) > 0 {
+			output = constants.BigZero
+		}
+		return output, gas, nil
+	}
 }
 
 func (p *kyberSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
@@ -276,16 +304,37 @@ func (p *kyberSwapProtocol) Identifier() string {
 }
 
 func (p *kyberSwapProtocol) processLog(s *kyberSwapState, log *types.Log, header *types.Header) (*kyberSwapState, error) {
-	// if log.Topics[0] == p.Abi.Events["Sync"].ID {
-	// 	sync := new(uniswap.UniswapV2PoolSync)
-	// 	if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
-	// 		return nil, err
-	// 	}
-	// 	result := &kyberSwapState{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
-	// 	if s != nil {
-	// 		result.Fee = s.Fee
-	// 	}
-	// 	return result, nil
-	// }
+	if log.Topics[0] == p.Abi.Events["Sync"].ID {
+		sync := new(kyber.KyberSwapPoolSync)
+		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
+			return nil, err
+		}
+		result := &kyberSwapState{
+			Reserve0: sync.Reserve0,
+			Reserve1: sync.Reserve1,
+			Fee:      s.Fee,
+		}
+		if s.AmpBps != bps {
+			result.VReserve0, result.VReserve1 = sync.VReserve0, sync.VReserve1
+		} else {
+			result.VReserve0, result.VReserve1 = sync.Reserve0, sync.Reserve1
+		}
+		return result, nil
+	}
+
+	if log.Topics[0] == p.Abi.Events["Swap"].ID {
+		swap := new(kyber.KyberSwapPoolSwap)
+		if err := state.Unpack(swap, "Swap", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return &kyberSwapState{
+			Reserve0:  s.Reserve0,
+			Reserve1:  s.Reserve1,
+			VReserve0: s.VReserve0,
+			VReserve1: s.VReserve1,
+			Fee:       swap.FeeInPrecision,
+		}, nil
+	}
+
 	return nil, nil
 }

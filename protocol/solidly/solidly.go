@@ -13,6 +13,7 @@ import (
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/slices"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -47,16 +48,18 @@ type Config struct {
 type SolidlyLikeProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
-	fee       *Fee
-	nils      set.Set[string]
-	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
-	config    Config
+	fee           *Fee
+	nils          set.Set[string]
+	nilsInStorage set.Set[string]
+	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	config        Config
 }
 
 func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
 	f := &SolidlyLikeProtocolFactory{
-		fee:  fee,
-		nils: set.NewSyncMapSet[string](),
+		fee:           fee,
+		nils:          set.NewSyncMapSet[string](),
+		nilsInStorage: set.NewSyncMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -77,7 +80,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 	ps := make([]protocol.Protocol, 0, 2)
 	for _, stable := range []string{"0", "1"} {
 		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
-		if f.nils.Has(pair) {
+		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
@@ -103,7 +106,10 @@ func (f *SolidlyLikeProtocolFactory) getProtocol(pair string) (protocol.Protocol
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1, stable))
 	if err != nil {
 		return nil, err
-	} else if len(stored) == 0 || stored[0].Id == constants.ZeroAddress.Hex() {
+	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
+		return e.Id == constants.ZeroAddress.Hex()
+	}) {
+		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
 	}
 
@@ -195,6 +201,7 @@ func (f *SolidlyLikeProtocolFactory) AfterCalled(from token.Token, to token.Toke
 					})
 					ps = append(ps, p)
 				}
+				f.nilsInStorage.Remove(pair)
 			}
 		}
 		return ps

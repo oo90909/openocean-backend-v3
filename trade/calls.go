@@ -141,9 +141,9 @@ func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
 
 func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
 	if b.FirstInRoute {
-		if b.routeDistribution.All() {
+		if b.routeDistribution.Single() {
 			b.distribution = cd
-		} else if cd.All() {
+		} else if cd.Single() {
 			b.distribution = b.routeDistribution
 		} else {
 			b.distribution = b.routeDistribution.mul(cd)

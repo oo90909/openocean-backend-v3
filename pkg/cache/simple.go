@@ -16,16 +16,16 @@ type LoadableSimpleCache[K comparable, V any] struct {
 // The function will return the value if it's loaded successfully,
 // or the nil value and an error if the value couldn't be loaded.
 func (c *LoadableSimpleCache[K, V]) Get(key K) (V, error) {
-	e := c.getEntry(key)
-	return e.getOrLoad(c, c.loader)
+	e := c.getEntry(key, c.loader)
+	return e.getOrLoad(c)
 }
 
 func (c *LoadableSimpleCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, error) {
 	if loader == nil {
 		loader = c.loader
 	}
-	e := c.getEntry(key)
-	return e.getOrLoad(c, loader)
+	e := c.getEntry(key, loader)
+	return e.getOrLoad(c)
 }
 
 func (c *LoadableSimpleCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, error) {
@@ -34,14 +34,14 @@ func (c *LoadableSimpleCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, e
 	e, ok := c.data[key]
 	if ok {
 		current = e.value
+		delete(c.data, key)
 	}
-	delete(c.data, key)
-	e = newEntry[K, V](key)
-	c.data[key] = e
-	c.mu.Unlock()
-	return e.getOrLoad(c, func(key K) (V, error) {
+	e = newEntry[K, V](key, func(key K) (V, error) {
 		return reloader(key, current)
 	})
+	c.data[key] = e
+	c.mu.Unlock()
+	return e.getOrLoad(c)
 }
 
 func (c *LoadableSimpleCache[K, V]) Has(key K) bool {
@@ -76,7 +76,7 @@ func (c *LoadableSimpleCache[K, V]) Remove(key K) {
 
 // Retrieve or create entry instance. Use double reference check
 // to handle concurrent access.
-func (c *LoadableSimpleCache[K, V]) getEntry(key K) *entry[K, V] {
+func (c *LoadableSimpleCache[K, V]) getEntry(key K, loader Loader[K, V]) *entry[K, V] {
 	c.mu.RLock()
 	e, ok := c.data[key]
 	if !ok {
@@ -84,7 +84,10 @@ func (c *LoadableSimpleCache[K, V]) getEntry(key K) *entry[K, V] {
 		c.mu.Lock()
 		e, ok = c.data[key]
 		if !ok {
-			e = newEntry[K, V](key)
+			if loader == nil {
+				loader = c.loader
+			}
+			e = newEntry[K, V](key, loader)
 			c.data[key] = e
 		}
 		c.mu.Unlock()

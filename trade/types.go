@@ -108,7 +108,7 @@ type Quote struct {
 	Output       string        `json:"outAmount"`
 	EstimatedGas string        `json:"estimatedGas"`
 	DexOutputs   []DexOutput   `json:"dexes,omitempty"`
-	Path         Path          `json:"path,omitempty"`
+	Path         *Path         `json:"path,omitempty"`
 }
 
 type Swap struct {

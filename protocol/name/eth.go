@@ -17,4 +17,5 @@ const (
 	Swapr        ProtocolName = "Swapr"
 	InnoswapEth  ProtocolName = "OpenOcean"
 	Frax         ProtocolName = "FraxFinance"
+	KyberSwap    ProtocolName = "KyberSwap"
 )

@@ -21,16 +21,32 @@ type LoadableLRUCache[K any, V any] struct {
 // The function will return the value if it's loaded successfully,
 // or the nil value and an error if the value couldn't be loaded.
 func (c *LoadableLRUCache[K, V]) Get(key K) (V, error) {
-	e := c.getEntry(key)
-	return e.getOrLoad(c, c.loader)
+	e := c.getEntry(key, c.loader)
+	return e.getOrLoad(c)
 }
 
 func (c *LoadableLRUCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, error) {
 	if loader == nil {
 		loader = c.loader
 	}
-	e := c.getEntry(key)
-	return e.getOrLoad(c, loader)
+	e := c.getEntry(key, loader)
+	return e.getOrLoad(c)
+}
+
+func (c *LoadableLRUCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, error) {
+	var current V
+	c.mu.Lock()
+	e, ok := c.data.Get(key)
+	if ok {
+		current = e.(*entry[K, V]).value
+		c.data.Remove(key)
+	}
+	e = newEntry[K, V](key, func(key K) (V, error) {
+		return reloader(key, current)
+	})
+	c.data.Add(key, e)
+	c.mu.Unlock()
+	return e.(*entry[K, V]).getOrLoad(c)
 }
 
 func (c *LoadableLRUCache[K, V]) Has(key K) bool {
@@ -88,7 +104,7 @@ func (c *LoadableLRUCache[K, V]) Clear() {
 
 // Retrieve or create entry instance. Use double reference check
 // to handle concurrent access.
-func (c *LoadableLRUCache[K, V]) getEntry(key K) *entry[K, V] {
+func (c *LoadableLRUCache[K, V]) getEntry(key K, loader Loader[K, V]) *entry[K, V] {
 	c.mu.RLock()
 	e, ok := c.data.Get(key)
 	if !ok {
@@ -96,7 +112,10 @@ func (c *LoadableLRUCache[K, V]) getEntry(key K) *entry[K, V] {
 		c.mu.Lock()
 		e, ok = c.data.Get(key)
 		if !ok {
-			e = newEntry[K, V](key)
+			if loader == nil {
+				loader = c.loader
+			}
+			e = newEntry[K, V](key, loader)
 			c.data.Add(key, e)
 		}
 		c.mu.Unlock()

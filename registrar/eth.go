@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
@@ -184,6 +185,15 @@ func registerEthFactories(ctx protocol.Context) {
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
+		),
+	)
+
+	// KyberSwap
+	ctx.MustRegisterFactory(
+		kyber.NewKyberSwapProtocolFactory(
+			ctx,
+			name.KyberSwap,
+			common.HexToAddress("0x833e4083B7ae46CeA85695c4f7ed25CDAd8886dE"),
 		),
 	)
 

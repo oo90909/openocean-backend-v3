@@ -31,8 +31,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // AaveV2
 		{code: name.UniswapV3, showable: true},
 		{code: name.Curve, showable: true},
-		{}, // BalancerV2
-		{}, // KyberSwap
+		{},                                     // BalancerV2
+		{code: name.KyberSwap, showable: true}, // KyberSwap
 		{code: name.ShibaSwap, showable: true},
 		{},
 		{},

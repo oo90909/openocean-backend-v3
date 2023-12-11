@@ -8,7 +8,6 @@ import (
 // Entry status constants
 const (
 	invalid uint32 = iota
-	initialized
 	loading
 	active
 )
@@ -20,6 +19,7 @@ type Remover[K any] interface {
 type entry[K any, V any] struct {
 	key    K
 	value  V
+	loader Loader[K, V]
 	status atomic.Uint32
 	signal chan struct{}
 	err    error
@@ -27,16 +27,16 @@ type entry[K any, V any] struct {
 
 var ErrCanNotLoadValue = errors.New("can't load value")
 
-func newEntry[K any, V any](key K) *entry[K, V] {
-	return &entry[K, V]{key: key, signal: make(chan struct{})}
+func newEntry[K any, V any](key K, loader Loader[K, V]) *entry[K, V] {
+	return &entry[K, V]{key: key, loader: loader, signal: make(chan struct{})}
 }
 
-func (e *entry[K, V]) getOrLoad(r Remover[K], loader Loader[K, V]) (V, error) {
+func (e *entry[K, V]) getOrLoad(r Remover[K]) (V, error) {
 	var zero V
 	switch e.status.Load() {
 	case invalid:
 		if e.status.CompareAndSwap(invalid, loading) {
-			value, err := loader(e.key)
+			value, err := e.loader(e.key)
 			// nil value is not allowed because it will cause the
 			// data inconsistency with the persistence layer.
 			if err == ErrCanNotLoadValue {
@@ -51,6 +51,8 @@ func (e *entry[K, V]) getOrLoad(r Remover[K], loader Loader[K, V]) (V, error) {
 			} else {
 				r.Remove(e.key)
 			}
+			// optimize for gc
+			e.loader = nil
 			// close the signal chan to wake up all blocking goroutines
 			close(e.signal)
 			return value, err
@@ -63,10 +65,6 @@ func (e *entry[K, V]) getOrLoad(r Remover[K], loader Loader[K, V]) (V, error) {
 	default:
 		return e.value, e.err
 	}
-}
-
-func (e *entry[K, V]) initialize() bool {
-	return e.status.CompareAndSwap(invalid, initialized)
 }
 
 // Loader is responsible for loading the cache value if it

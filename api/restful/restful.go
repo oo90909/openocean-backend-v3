@@ -56,6 +56,7 @@ func quoteHandler(c *gin.Context) {
 	b := &swap.QuoteBuilder{Request: request}
 	b.Build(protocol.ContextOfChain(request.ChainId))
 
+	path := b.Path()
 	quote := trade.Quote{
 		In: storage.Token{
 			Address:  request.In.Address().Hex(),
@@ -73,7 +74,7 @@ func quoteHandler(c *gin.Context) {
 		Output:       b.Output().String(),
 		EstimatedGas: b.EstimatedGas().String(),
 		DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
-		Path:         b.Path(),
+		Path:         &path,
 	}
 	c.JSON(http.StatusOK, quote)
 }

@@ -13,6 +13,7 @@ import (
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/slices"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -123,17 +124,19 @@ var (
 type UniswapV3ProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
-	fees      []uint64
-	nils      set.Set[string]
-	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
-	config    V3Config
+	fees          []uint64
+	nils          set.Set[string]
+	nilsInStorage set.Set[string]
+	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	config        V3Config
 }
 
 func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
 	f := &UniswapV3ProtocolFactory{
-		fees:   fees,
-		nils:   set.NewSyncMapSet[string](),
-		config: config,
+		fees:          fees,
+		nils:          set.NewSyncMapSet[string](),
+		nilsInStorage: set.NewSyncMapSet[string](),
+		config:        config,
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -154,7 +157,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 	ps := make([]protocol.Protocol, 0, len(f.fees))
 	for _, fee := range f.fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
-		if f.nils.Has(pair) {
+		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
@@ -180,7 +183,10 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1, uint64(fee)))
 	if err != nil {
 		return nil, err
-	} else if len(stored) == 0 || stored[0].Id == constants.ZeroAddress.Hex() {
+	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
+		return e.Id == constants.ZeroAddress.Hex()
+	}) {
+		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
 	}
 
@@ -260,6 +266,7 @@ func (f *UniswapV3ProtocolFactory) AfterCalled(from token.Token, to token.Token,
 					})
 					ps = append(ps, p)
 				}
+				f.nilsInStorage.Remove(pair)
 			}
 		}
 		return ps
