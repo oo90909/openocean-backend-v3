@@ -263,12 +263,12 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 	for _, p := range protocols {
 		if aware, ok := p.(state.MulticallStateAware); ok && ctx.mutex.TryLock(p.Id()) {
 			awares = append(awares, aware)
-		}
-		if aware, ok := p.(state.RedisStateAware); ok && ctx.mutex.Locked(p.Id()) {
-			if aware.Uninitialized() {
-				redisAwares = append(redisAwares, aware)
-			} else {
-				cached.Add(p.Id())
+			if aware, ok := p.(state.RedisStateAware); ok {
+				if aware.Uninitialized() {
+					redisAwares = append(redisAwares, aware)
+				} else {
+					cached.Add(p.Id())
+				}
 			}
 		}
 	}
@@ -291,7 +291,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 			}
 		}()
 		fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
-		fetcher.Fetch() // TODO fetch slice?
+		fetcher.FetchSlice(50) // TODO fetch slice?
 
 		go func() {
 			ctx.awaresChan <- lazyAwares
@@ -309,7 +309,7 @@ func (ctx *protocolContext) handleAwares() {
 				}
 			}()
 			fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
-			fetcher.Fetch() // TODO fetch slice?
+			fetcher.FetchSlice(50) // TODO fetch slice?
 		}()
 	}
 }

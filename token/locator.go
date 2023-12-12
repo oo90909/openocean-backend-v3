@@ -1,15 +1,16 @@
 package token
 
 import (
-	"context"
 	"fmt"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/erc20"
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/storage"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -19,6 +20,7 @@ type TokenLocator interface {
 
 type onchainTokenLocator struct {
 	chainId chain.ChainId
+	s       storage.Storage
 	m       *multicall.Multicall
 }
 
@@ -33,13 +35,20 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 		return cached.(*token), nil
 	}
 
+	if t, err := tl.s.FetchToken(address); err == nil && !t.Blank() {
+		return NewToken(tl.chainId, common.HexToAddress(t.Address), t.Decimals, t.Symbol, t.Name), nil
+	}
+
 	c := multicall.NewContract(address, abis.Get(erc20.ERC20ABI))
 	calls := []*multicall.ContractCall{
 		c.Call("decimals"),
 		c.Call("symbol"),
 		c.Call("name"),
 	}
-	_, results, err := tl.m.Aggregate(context.Background(), calls...)
+
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	_, results, err := tl.m.Aggregate(ctx, calls...)
 	if err != nil {
 		// TODO logging error
 		return nil, err
@@ -47,6 +56,8 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	decimals := results[0].(uint8)
 	symbol := results[1].(string)
 	name := results[2].(string)
+
+	go tl.s.PersistToken(&storage.Token{Address: address.Hex(), Decimals: decimals, Symbol: symbol, Name: name})
 
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
@@ -75,7 +86,11 @@ func (tl *cachedTokenLocator) locate(address common.Address) (Token, error) {
 
 var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
 	tl := &cachedTokenLocator{
-		tl:   &onchainTokenLocator{chainId: chainId, m: multicall.MulticallOfChain(chainId)},
+		tl: &onchainTokenLocator{
+			chainId: chainId,
+			s:       storage.ServiceStorageOfChain(chainId),
+			m:       multicall.MulticallOfChain(chainId),
+		},
 		nils: set.NewSyncMapSet[common.Address](),
 	}
 	tl.cache = cache.NewLoadableSimpleCache[common.Address, Token](tl.locate)

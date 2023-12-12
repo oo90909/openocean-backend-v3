@@ -1,12 +1,16 @@
 package multicall
 
 import (
-	"context"
 	"sync"
+
+	"backend.v3/config"
 )
 
 func Aggregate(m *Multicall, calls ...*ContractCall) []any {
-	_, results, err := m.Aggregate(context.Background(), calls...)
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+
+	_, results, err := m.Aggregate(ctx, calls...)
 	if err == nil {
 		return results
 	}

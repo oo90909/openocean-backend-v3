@@ -1,10 +1,10 @@
 package state
 
 import (
-	"context"
 	"fmt"
 	"sync"
 
+	"backend.v3/config"
 	"backend.v3/pkg/multicall"
 )
 
@@ -52,10 +52,12 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 				var blockNumber uint64
 				var results []any
 				var err error
+				ctx, cancel := config.RpcContext()
+				defer cancel()
 				if bn > 0 {
-					blockNumber, results, err = m.AggregateWithBlock(context.Background(), bn, calls...) // TODO context
+					blockNumber, results, err = m.AggregateWithBlock(ctx, bn, calls...)
 				} else {
-					blockNumber, results, err = m.Aggregate(context.Background(), calls...) // TODO context
+					blockNumber, results, err = m.Aggregate(ctx, calls...)
 				}
 
 				if err != nil {
@@ -63,8 +65,9 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 						Fetch(m, consumers, callCounts, calls, len(calls)/2, consume, bn) // recursive call
 						return
 					} else {
-						// TODO logging error
-						fmt.Println(err)
+						// TODO loggin error
+						fmt.Printf("multicall %s failed: %s", calls, err)
+						return
 					}
 				}
 				split := 0

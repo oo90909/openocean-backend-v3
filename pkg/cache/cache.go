@@ -2,6 +2,7 @@ package cache
 
 import (
 	"errors"
+	"fmt"
 	"sync/atomic"
 )
 
@@ -32,29 +33,31 @@ func newEntry[K any, V any](key K, loader Loader[K, V]) *entry[K, V] {
 }
 
 func (e *entry[K, V]) getOrLoad(r Remover[K]) (V, error) {
-	var zero V
 	switch e.status.Load() {
 	case invalid:
 		if e.status.CompareAndSwap(invalid, loading) {
+			defer func() {
+				if r := recover(); r != nil {
+					if err, ok := r.(error); ok {
+						e.err = err
+					} else {
+						e.err = fmt.Errorf("%v", r)
+					}
+				}
+				if e.err == nil {
+					e.status.CompareAndSwap(loading, active)
+				} else {
+					r.Remove(e.key)
+				}
+				// optimize for gc
+				e.loader = nil
+				// close the signal chan to wake up all blocking goroutines
+				close(e.signal)
+			}()
+
 			value, err := e.loader(e.key)
-			// nil value is not allowed because it will cause the
-			// data inconsistency with the persistence layer.
-			if err == ErrCanNotLoadValue {
-				// err = fmt.Errorf("can't load value of key: [%v]", e.key) TODO
-				e.value = zero
-			} else {
-				e.value = value
-			}
+			e.value = value
 			e.err = err
-			if err == nil {
-				e.status.CompareAndSwap(loading, active)
-			} else {
-				r.Remove(e.key)
-			}
-			// optimize for gc
-			e.loader = nil
-			// close the signal chan to wake up all blocking goroutines
-			close(e.signal)
 			return value, err
 		}
 		<-e.signal

@@ -193,39 +193,29 @@ func (f *KyberSwapProtocolFactory) AfterCalled(from token.Token, to token.Token,
 		}
 		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 
-		call := calls[0]
-		if call.Method().Name == "getPools" {
-			addresses, ok := results[0].([]common.Address)
-			// if not convertible, it means the rpc error occurred so try update the state next round
-			if ok {
-				defer f.countInStorage.Delete(pair)
-				if len(addresses) == 0 {
-					f.nils.Add(pair)
-					return nil
-				} else {
-					value, ok := f.countInStorage.Load(pair)
-					if !ok || value.(int) == 0 {
-						ps, _ := f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
-							return f.createProtocols(addresses, token0, token1, true), nil
-						})
-						return ps
-					} else {
-						count := value.(int)
-						ps, _ := f.protocols.Get(pair)
-						if count > len(ps) {
-							ps, _ = f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-								missed := make([]common.Address, 0, count-len(ps))
-								for _, address := range addresses {
-									if goslices.IndexFunc(current, func(p protocol.Protocol) bool { return p.(*kyberSwapProtocol).Address == address }) < 0 {
-										missed = append(missed, address)
-									}
-								}
-								return append(current, f.createProtocols(missed, token0, token1, true)...), nil
-							})
+		addresses, ok := results[0].([]common.Address)
+		// if not convertible, it means the rpc error occurred so try update the state next round
+		if ok {
+			defer f.countInStorage.Delete(pair)
+			if len(addresses) == 0 {
+				f.nils.Add(pair)
+				return nil
+			} else if value, ok := f.countInStorage.Load(pair); !ok || value.(int) == 0 {
+				ps, _ := f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
+					return f.createProtocols(addresses, token0, token1, true), nil
+				})
+				return ps
+			} else if value.(int) < len(addresses) {
+				ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+					missed := make([]common.Address, 0, len(addresses)-value.(int))
+					for _, address := range addresses {
+						if goslices.IndexFunc(current, func(p protocol.Protocol) bool { return p.(*kyberSwapProtocol).Address == address }) < 0 {
+							missed = append(missed, address)
 						}
-						return ps
 					}
-				}
+					return append(current, f.createProtocols(missed, token0, token1, true)...), nil
+				})
+				return ps
 			}
 		}
 	}

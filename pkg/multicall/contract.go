@@ -47,5 +47,5 @@ func (cc *ContractCall) mutlicall() multicall2.Multicall2Call {
 }
 
 func (cc *ContractCall) String() string {
-	return fmt.Sprintf("call %s of contract %s with %v", cc.method.RawName, cc.address, cc.args)
+	return fmt.Sprintf("call %s of contract %s with %s", cc.method.RawName, cc.address, cc.args)
 }

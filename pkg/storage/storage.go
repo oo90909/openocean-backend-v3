@@ -1,6 +1,8 @@
 package storage
 
-import "github.com/ethereum/go-ethereum/common"
+import (
+	"github.com/ethereum/go-ethereum/common"
+)
 
 type LoadedProtocols struct {
 	Ids     []string `json:"protocolIds"`
@@ -19,10 +21,16 @@ type Token struct {
 	Name     string `json:"name,omitempty"`
 }
 
+func (t *Token) Blank() bool {
+	return t.Address == "" && t.Decimals == 0
+}
+
 type Storage interface {
 	FetchProtocols(name string, identifier string) ([]*StoredProtocol, error)
 
 	PersistProtocols(name string, identifier string, protocols *LoadedProtocols) error
 
 	FetchToken(address common.Address) (*Token, error)
+
+	PersistToken(t *Token) error
 }

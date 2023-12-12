@@ -29,7 +29,7 @@ func (f *MulticallProtocolFetcher) Fetch() []Protocol {
 	if len(calls) > 0 {
 		protocols := make([]Protocol, 0, len(f.callables))
 		split := 0
-		state.Fetch(f.m, f.callables, callCounts, calls, 0, func(cf CallableFactory, raw any, _ uint64) {
+		state.Fetch(f.m, f.callables, callCounts, calls, 100, func(cf CallableFactory, raw any, _ uint64) {
 			results := (raw.([]any))
 			count := len(raw.([]any))
 			ps := cf.AfterCalled(f.from, f.to, calls[split:split+count], results)

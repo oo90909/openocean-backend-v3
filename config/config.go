@@ -1,9 +1,12 @@
 package config
 
 import (
+	"context"
 	"io"
 	"net/url"
 	"os"
+	"path/filepath"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -43,7 +46,7 @@ var (
 	globalConfig config
 )
 
-func GetGlobalConfig() *config {
+func global() *config {
 	return &globalConfig
 }
 
@@ -58,7 +61,7 @@ func Load(location string) error {
 }
 
 func StorageServer() *url.URL {
-	conf := GetGlobalConfig()
+	conf := global()
 	if u, err := url.Parse(conf.StorageServer); err != nil {
 		panic(err)
 	} else {
@@ -67,23 +70,27 @@ func StorageServer() *url.URL {
 }
 
 func Chain(name string) (conf ChainConfig, ok bool) {
-	conf, ok = GetGlobalConfig().Chains[name]
+	conf, ok = global().Chains[name]
 	return
 }
 
 func Redis() (host string, password string) {
-	conf := GetGlobalConfig()
+	conf := global()
 	host, password = conf.Redis.Host, conf.Redis.Password
 	return
 }
 
-// func init() {
-// 	p, err := filepath.Abs("../../development.yaml") // TODO only for test
-// 	if err != nil {
-// 		panic(err)
-// 	}
-// 	err = LoadGlobalConfig(p)
-// 	if err != nil {
-// 		panic(err)
-// 	}
-// }
+func RpcContext() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), 5*time.Second) // TODO default timeout is 5 seconds
+}
+
+func init() {
+	p, err := filepath.Abs("../../development.yaml") // TODO only for test
+	if err != nil {
+		panic(err)
+	}
+	err = Load(p)
+	if err != nil {
+		panic(err)
+	}
+}
