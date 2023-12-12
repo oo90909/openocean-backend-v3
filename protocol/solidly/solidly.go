@@ -152,7 +152,36 @@ func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, toke
 	return p
 }
 
-func (f *SolidlyLikeProtocolFactory) processLog(state *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+func (f *SolidlyLikeProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	if log.Topics[0] == SolidlyFactoryAbi.Events["PairCreated"].ID {
+		event := new(solidly.SolidlyFactoryPairCreated)
+		if err := state.Unpack(event, "PairCreated", SolidlyFactoryAbi, log); err != nil {
+			return nil, err
+		}
+		stable := "0"
+		if event.Stable {
+			stable = "1"
+		}
+		pair := strings.Join([]string{event.Token0.Hex(), event.Token1.Hex(), stable}, constants.PairSep)
+		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+			defer f.nils.Remove(pair)
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, err := tl.Locate(event.Token0)
+			if err != nil {
+				return nil, err
+			}
+			token1, err := tl.Locate(event.Token1)
+			if err != nil {
+				return nil, err
+			}
+			p := f.createProtocol(event.Pair, token0, token1, event.Stable, true)
+			return p, nil
+		})
+	}
+
+	// TODO handle camolot PairCreated
+
 	return nil, nil
 }
 
@@ -267,6 +296,9 @@ func (p *solidlyLikeProtocol) Supports(t token.Token) bool {
 func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
+		return nil
+	}
+	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
 		return nil
 	}
 	gas := big.NewInt(140_000) // TODO

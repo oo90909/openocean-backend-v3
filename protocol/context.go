@@ -45,8 +45,8 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
-		callablesChan:     make(chan callablesTask),
-		awaresChan:        make(chan []state.MulticallStateAware),
+		callablesChan:     make(chan callablesTask, 4),
+		awaresChan:        make(chan []state.MulticallStateAware, 4),
 	}
 	go ctx.handleCallables()
 	go ctx.handleAwares()
@@ -152,11 +152,11 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 
 func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 	id := p.Id()
-	if exist, loaded := ctx.protocols.LoadOrStore(id, p); loaded {
-		if exist != p {
-			// TODO remove from subscription
-			return ctx.protocols.CompareAndSwap(id, exist, p)
-		}
+	if _, loaded := ctx.protocols.LoadOrStore(id, p); loaded {
+		// TODO replace exist protocol?
+		// if exist != p {
+		// 	return ctx.protocols.CompareAndSwap(id, exist, p)
+		// }
 		return false
 	} else {
 		if _, ok := p.(state.RedisStateAware); !ok {

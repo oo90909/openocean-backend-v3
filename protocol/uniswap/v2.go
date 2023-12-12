@@ -28,6 +28,7 @@ import (
 
 var (
 	UniswapV2FactoryAbi = abis.Get(uniswap.UniswapV2FactoryABI)
+	UniswapV2PoolAbi    = abis.Get(uniswap.UniswapV2PoolABI)
 	FeeFactoryAbi       = abis.Get(uniswap.FeeFactoryABI)
 	FeePoolAbi          = abis.Get(uniswap.FeePoolABI)
 )
@@ -137,7 +138,30 @@ func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, to
 	return p
 }
 
-func (f *UniswapV2LikeProtocolFactory) processLog(state *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+func (f *UniswapV2LikeProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	if log.Topics[0] == f.Abi.Events["PairCreated"].ID {
+		event := new(uniswap.UniswapV2FactoryPairCreated)
+		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
+			return nil, err
+		}
+		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
+		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+			defer f.nils.Remove(pair)
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, err := tl.Locate(event.Token0)
+			if err != nil {
+				return nil, err
+			}
+			token1, err := tl.Locate(event.Token1)
+			if err != nil {
+				return nil, err
+			}
+			p := f.createProtocol(event.Pair, token0, token1, true)
+			return p, nil
+		})
+	}
+
 	return nil, nil
 }
 

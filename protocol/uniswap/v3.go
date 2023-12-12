@@ -3,8 +3,10 @@ package uniswap
 import (
 	"fmt"
 	"math/big"
+	goslices "slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
@@ -121,10 +123,14 @@ var (
 	}
 )
 
+type uniswapV3Fees struct {
+	fees []uint64
+}
+
 type UniswapV3ProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
-	fees          []uint64
+	fees          atomic.Pointer[uniswapV3Fees]
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
@@ -133,11 +139,11 @@ type UniswapV3ProtocolFactory struct {
 
 func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
 	f := &UniswapV3ProtocolFactory{
-		fees:          fees,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 		config:        config,
 	}
+	f.fees.Store(&uniswapV3Fees{fees})
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
@@ -154,8 +160,9 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		token0, token1 = token1, token0
 	}
 
-	ps := make([]protocol.Protocol, 0, len(f.fees))
-	for _, fee := range f.fees {
+	fees := f.fees.Load().fees
+	ps := make([]protocol.Protocol, 0, len(fees))
+	for _, fee := range fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
@@ -220,8 +227,51 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 	return p
 }
 
-func (f *UniswapV3ProtocolFactory) processLog(state *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+func (f *UniswapV3ProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	if log.Topics[0] == f.Abi.Events["FeeAmountEnabled"].ID {
+		event := new(uniswap.UniswapV3FactoryFeeAmountEnabled)
+		if err := state.Unpack(event, "FeeAmountEnabled", f.Abi, log); err != nil {
+			return nil, err
+		}
+		fee := event.Fee.Uint64()
+		f.addFee(fee)
+	}
+
+	if log.Topics[0] == f.Abi.Events["PoolCreated"].ID {
+		event := new(uniswap.UniswapV3FactoryPoolCreated)
+		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
+			return nil, err
+		}
+
+		fee := event.Fee.Uint64()
+		pair := fmt.Sprintf("%s%s%s%s%d", event.Token0, constants.PairSep, event.Token1, constants.PairSep, fee)
+		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+			defer f.addFee(fee)
+			defer f.nils.Remove(pair)
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, err := tl.Locate(event.Token0)
+			if err != nil {
+				return nil, err
+			}
+			token1, err := tl.Locate(event.Token1)
+			if err != nil {
+				return nil, err
+			}
+			p := f.createProtocol(event.Pool, token0, token1, fee, true)
+			return p, nil
+		})
+	}
+
 	return nil, nil
+}
+
+func (f *UniswapV3ProtocolFactory) addFee(fee uint64) {
+	fees := f.fees.Load().fees
+	if !goslices.Contains(fees, fee) {
+		fees = append(fees, fee)
+		f.fees.Store(&uniswapV3Fees{fees})
+	}
 }
 
 func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
@@ -233,9 +283,10 @@ func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 
-	calls := make([]*multicall.ContractCall, 0, len(f.fees))
+	fees := f.fees.Load().fees
+	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
-	for _, fee := range f.fees {
+	for _, fee := range fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			calls = append(calls, c.Call("getPool", token0.Address(), token1.Address(), new(big.Int).SetUint64(fee)))

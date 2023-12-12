@@ -137,7 +137,34 @@ func (f *KyberSwapProtocolFactory) createProtocols(addresses []common.Address, t
 	return protocols
 }
 
-func (f *KyberSwapProtocolFactory) processLog(state *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	if log.Topics[0] == f.Abi.Events["PoolCreated"].ID {
+		event := new(kyber.KyberSwapFactoryPoolCreated)
+		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
+			return nil, err
+		}
+		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
+		f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+			defer f.nils.Remove(pair)
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, err := tl.Locate(event.Token0)
+			if err != nil {
+				return nil, err
+			}
+			token1, err := tl.Locate(event.Token1)
+			if err != nil {
+				return nil, err
+			}
+
+			if current == nil {
+				current = make([]protocol.Protocol, 0, 1)
+			}
+			ps := f.createProtocols([]common.Address{event.Pool}, token0, token1, true)
+			return append(current, ps...), nil
+		})
+	}
+
 	return nil, nil
 }
 

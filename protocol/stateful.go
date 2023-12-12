@@ -44,6 +44,10 @@ type BaseStatefulProtocolFactory[S any] struct {
 	Abi *abi.ABI
 }
 
+func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
+	f.InitializeState(nil, f.ctx.LatestBlockNumber())
+}
+
 type BaseStatefulProtocol[S any] struct {
 	baseStatefulStateAware[S]
 	BaseProtocol
