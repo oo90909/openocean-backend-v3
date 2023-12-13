@@ -17,7 +17,7 @@ var (
 type StatefulLogSubscriber[S any] struct {
 	state            atomic.Pointer[S]
 	stateBlockNumber atomic.Uint64
-	invalid          atomic.Bool
+	valid            atomic.Bool
 	tracking         atomic.Bool
 
 	// mandatory
@@ -28,18 +28,18 @@ type StatefulLogSubscriber[S any] struct {
 
 	// optional
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
-	AfterStateSet        func(state *S, blockNumber uint64)
+	AfterStateSet        func(state *S, blockNumber uint64) // state set callback
 	LogSubscriberConfig  LogSubscriberConfig
 }
 
 type StatefulInitialization[S any] struct {
-	State       *S
-	Nillable    bool
-	CacheLoaded bool // whether the state is loaded from cache, e.g. redis
+	State         *S
+	Nillable      bool
+	CacheLoaded   bool // whether the state is loaded from cache, e.g. redis
+	SkipSubscribe bool
 }
 
 func (sls *StatefulLogSubscriber[S]) EnsureStatefulLogSubscriber(manager BlockManager, addresses []common.Address, processLog func(state *S, log *types.Log, header *types.Header) (*S, error)) {
-	sls.invalid.Store(true)
 	sls.manager = manager
 	sls.addresses = addresses
 	sls.stateHistory = NewHistory[*S]()
@@ -51,7 +51,7 @@ func (sls *StatefulLogSubscriber[S]) StaleState() *S {
 }
 
 func (sls *StatefulLogSubscriber[S]) State(minBlockNumber uint64) *S {
-	if sls.invalid.Load() {
+	if !sls.valid.Load() {
 		return nil
 	}
 	if sls.tracking.Load() || sls.stateBlockNumber.Load() >= minBlockNumber {
@@ -68,7 +68,7 @@ func (sls *StatefulLogSubscriber[S]) SetState(state *S, blockNumber uint64) {
 	sls.setStateHistory(state, blockNumber)
 	if sls.state.Load() == nil || blockNumber >= sls.stateBlockNumber.Load() {
 		sls.setState(state, blockNumber)
-		sls.invalid.Store(false)
+		sls.valid.Store(true)
 		if sls.AfterStateSet != nil {
 			sls.AfterStateSet(state, blockNumber)
 		}
@@ -114,12 +114,15 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 	} else if option.State != nil || option.Nillable {
 		sls.SetState(option.State, blockNumber)
 	}
-	return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
+	if !option.SkipSubscribe {
+		return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
+	}
+	return nil
 }
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) error {
-	if !sls.invalid.Load() {
+	if sls.valid.Load() {
 		for i := 0; i < len(logs); {
 			blockNumber := logs[i].BlockNumber
 			if logs[i].BlockNumber < blockNumber {
@@ -161,11 +164,11 @@ func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
 }
 
 func (sls *StatefulLogSubscriber[S]) Invalidate() {
-	sls.invalid.Store(true)
+	sls.valid.Store(false)
 }
 
 func (sls *StatefulLogSubscriber[S]) Invalid() bool {
-	return sls.invalid.Load()
+	return !sls.valid.Load()
 }
 
 func (sls *StatefulLogSubscriber[S]) Config() *LogSubscriberConfig {

@@ -18,4 +18,5 @@ const (
 	InnoswapEth  ProtocolName = "OpenOcean"
 	Frax         ProtocolName = "FraxFinance"
 	KyberSwap    ProtocolName = "KyberSwap"
+	BancorCarbon ProtocolName = "BancorCarbon"
 )

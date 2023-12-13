@@ -32,7 +32,7 @@ func (c *RedisCache) handleUpdate() {
 }
 
 var redisCacheInstances = chain.NewChainInstances[*RedisCache](func(chainId chain.ChainId) (*RedisCache, error) {
-	cache := &RedisCache{chainId: chainId, updateChan: make(chan update, 10)}
+	cache := &RedisCache{chainId: chainId, updateChan: make(chan update, 16)}
 	go cache.handleUpdate()
 	return cache, nil
 })

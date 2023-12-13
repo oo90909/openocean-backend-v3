@@ -6,6 +6,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
@@ -194,6 +195,15 @@ func registerEthFactories(ctx protocol.Context) {
 			ctx,
 			name.KyberSwap,
 			common.HexToAddress("0x833e4083B7ae46CeA85695c4f7ed25CDAd8886dE"),
+		),
+	)
+
+	// BancorCarbon
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.BancorCarbon,
+			common.HexToAddress("0xC537e898CD774e2dCBa3B14Ea6f34C93d5eA45e1"),
 		),
 	)
 

@@ -12,7 +12,8 @@ type NilState struct{}
 
 type baseStatefulStateAware[S any] struct {
 	state.StatefulLogSubscriber[S]
-	initialized bool
+	initialized   bool
+	SkipSubscribe bool
 }
 
 func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint64) {
@@ -21,7 +22,7 @@ func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint6
 		cast = s.(*S)
 	}
 	if !aware.initialized {
-		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast}) // TODO handle error
+		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.SkipSubscribe}) // TODO handle error
 		aware.initialized = true
 	}
 }
@@ -39,13 +40,13 @@ func (aware *baseStatefulStateAware[S]) Stale() bool {
 }
 
 type BaseStatefulProtocolFactory[S any] struct {
-	baseStatefulStateAware[S]
+	state.StatefulLogSubscriber[S]
 	BaseFactory
 	Abi *abi.ABI
 }
 
 func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
-	f.InitializeState(nil, f.ctx.LatestBlockNumber())
+	f.Initialize(f.ctx.LatestBlockNumber(), state.StatefulInitialization[S]{Nillable: true})
 }
 
 type BaseStatefulProtocol[S any] struct {
@@ -81,7 +82,7 @@ func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 	if !p.initialized {
 		cast := s.(*S)
 		p.fallback.Store(cast)
-		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: true})
+		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: true, SkipSubscribe: p.SkipSubscribe})
 		p.initialized = true
 	}
 }

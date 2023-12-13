@@ -92,8 +92,8 @@ func (s *serviceStorage) PersistToken(t *Token) error {
 
 var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*serviceStorage, error) {
 	transport := &http.Transport{
-		MaxConnsPerHost:     64,
-		MaxIdleConnsPerHost: 32,
+		MaxConnsPerHost:     32,
+		MaxIdleConnsPerHost: 16,
 	}
 	client := &http.Client{
 		Transport: transport,
