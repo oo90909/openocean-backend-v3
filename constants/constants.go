@@ -31,6 +31,6 @@ var (
 
 func init() {
 	for i := uint8(0); i <= 36; i++ {
-		BigPows[i] = new(big.Int).Lsh(BigOne, uint(i))
+		BigPows[i] = new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(i)), nil)
 	}
 }

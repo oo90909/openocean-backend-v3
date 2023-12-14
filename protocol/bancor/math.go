@@ -107,7 +107,7 @@ func inv256(d *big.Int) *big.Int {
 
 func mulMod(x, y, z *big.Int) *big.Int {
 	r := new(big.Int).Set(x)
-	return u256(r.Mul(r, y)).Mod(r, z)
+	return u256(r.Mul(r, y).Mod(r, z))
 }
 
 func minFactor(x, y *big.Int) *big.Int {

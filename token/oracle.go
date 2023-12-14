@@ -55,7 +55,7 @@ func (o *offchainOracle) PricesToNative(tokens ...Token) []*big.Int {
 				results[i] = new(big.Int).Set(constants.BigPows[18])
 			} else {
 				price, _ := prices[idx].(*big.Int) // should be safe
-				if price == nil || price.Uint64() == 0 {
+				if price == nil || price.Cmp(constants.BigZero) == 0 {
 					results[i] = constants.BigZero
 				} else {
 					results[i] = price.Div(constants.BigPows[36], price)
@@ -172,7 +172,7 @@ func (o *cachedOracle) pricesToNativeUncachedInRedis(key string, tokens ...Token
 	results, _ := rdb.GetMultiFromHash(key, fields...)
 	uncached := make([]Token, 0)
 	for i, result := range results {
-		if s, ok := result.(string); ok && s != "" {
+		if s, ok := result.(string); ok && s != "" && s != "0" {
 			price, _ := new(big.Int).SetString(s, 10)
 			o.pricesToNative.Store(tokens[i].Address(), price)
 		} else {

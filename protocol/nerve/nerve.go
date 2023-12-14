@@ -110,7 +110,7 @@ func (p *nerveProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (p *nerveProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address, p.Abi)
+	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{mc.Call("swapStorage")}
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("getTokenBalance", uint8(i)))

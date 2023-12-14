@@ -29,6 +29,7 @@ type StatefulLogSubscriber[S any] struct {
 	// optional
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
 	AfterStateSet        func(state *S, blockNumber uint64) // state set callback
+	AfterInvalidate      func(valid *atomic.Bool)           // invalidation callback
 	LogSubscriberConfig  LogSubscriberConfig
 }
 
@@ -114,10 +115,11 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 	} else if option.State != nil || option.Nillable {
 		sls.SetState(option.State, blockNumber)
 	}
-	if !option.SkipSubscribe {
-		return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
+	if option.SkipSubscribe {
+		sls.SetTracking(true)
+		return nil
 	}
-	return nil
+	return sls.manager.SubscribeToLogs(sls, sls.addresses, blockNumber)
 }
 
 // *** may block ***
@@ -165,6 +167,9 @@ func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
 
 func (sls *StatefulLogSubscriber[S]) Invalidate() {
 	sls.valid.Store(false)
+	if sls.AfterInvalidate != nil {
+		sls.AfterInvalidate(&sls.valid)
+	}
 }
 
 func (sls *StatefulLogSubscriber[S]) Invalid() bool {

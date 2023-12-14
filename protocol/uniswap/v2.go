@@ -232,10 +232,10 @@ func (p *uniswapV2LikeProtocol) NormalizeState(raw any, blockNumber uint64) any 
 }
 
 func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address, p.Abi)
+	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{mc.Call("getReserves")}
 	if p.fee.NumeratorCall != nil {
-		calls = append(calls, p.fee.NumeratorCall(p.Address))
+		calls = append(calls, p.fee.NumeratorCall(p.Address()))
 	}
 	return calls
 }
@@ -279,7 +279,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	singleRoute, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
-		b.SrcReceiver = p.Address
+		b.SrcReceiver = p.Address()
 	}
 
 	receiver := b.Request.Caller
@@ -291,7 +291,7 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 			b.Settled()
 		}
 	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].AddressId()
+		receiver = args.Next[0].Address()
 	}
 
 	state := p.StaleState() // should never be nil if the BuildCalls() is called
@@ -300,13 +300,13 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 		fn = new(big.Int).SetUint64(p.fee.Numerator)
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	call := b.UniswapV2Call(p.Address, from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{}) // TODO handle options
+	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{}) // TODO handle options
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
 		b.Append(call)
 	} else {
-		transfer, bias := b.SafeTransferCall(from, p.Address, constants.BigOne)
+		transfer, bias := b.SafeTransferCall(from, p.Address(), constants.BigOne)
 		b.SingleDistributionCall(from, transfer, bias).Append(call)
 	}
 }

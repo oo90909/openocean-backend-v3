@@ -54,7 +54,7 @@ type Flags struct {
 type Protocol interface {
 	ChainId() chain.ChainId
 
-	AddressId() common.Address
+	Address() common.Address
 
 	Id() string
 
@@ -99,20 +99,20 @@ type Identifiable interface {
 
 type BaseProtocol struct {
 	factory Factory
-
-	Address common.Address
+	address common.Address
 	id      string
-	Flgs    Flags
+
+	Flgs Flags
 }
 
 func (p *BaseProtocol) EnsureBaseProtocol(factory Factory, address common.Address) {
 	p.factory = factory
-	p.Address = address
+	p.address = address
 }
 
 func (p *BaseProtocol) EnsureBaseProtocolWithId(factory Factory, address common.Address, id string) {
 	p.factory = factory
-	p.Address = address
+	p.address = address
 	p.id = id
 }
 
@@ -120,15 +120,15 @@ func (p *BaseProtocol) ChainId() chain.ChainId {
 	return p.factory.ChainId()
 }
 
-func (p *BaseProtocol) AddressId() common.Address {
-	return p.Address
+func (p *BaseProtocol) Address() common.Address {
+	return p.address
 }
 
 func (p *BaseProtocol) Id() string {
 	if p.id != "" {
 		return p.id
 	}
-	return p.Address.Hex()
+	return p.address.Hex()
 }
 
 func (p *BaseProtocol) Name() string {

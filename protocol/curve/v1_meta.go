@@ -49,7 +49,7 @@ func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t toke
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.LogSubscriberConfig.Serialized = true
-	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address.Big().Int64()) }
+	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address().Big().Int64()) }
 	p.LogSubscriberConfig.Transfers = p.tokens
 
 	p.EnsureBaseProtocol(f, address)
@@ -72,7 +72,7 @@ func (f *StaticCurveV1ProtocolFactory) addMeta(p *curveV1MetaProtocol, t token.T
 		ps = append(ps, p)
 		f.protocols[pair] = ps
 	}
-	p.base.metas.Add(p.Address)
+	p.base.metas.Add(p.Address())
 }
 
 type curveV1MetaProtocol struct {
@@ -103,7 +103,7 @@ func (p *curveV1MetaProtocol) NormalizeState(raw any, blockNumber uint64) any {
 func (p *curveV1MetaProtocol) Calls() []*multicall.ContractCall {
 	calls := p.curveV1Protocol.Calls()
 	if p.config.CacheVirtualPrice {
-		mc := multicall.NewContract(p.Address, p.Abi)
+		mc := multicall.NewContract(p.Address(), p.Abi)
 		calls = append(calls, mc.Call("base_virtual_price"), mc.Call("base_cache_updated"))
 	}
 	return calls
@@ -139,10 +139,10 @@ func (p *curveV1MetaProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	i := slices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(from) })
 	j := slices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(to) })
 	data, _ := p.Abi.Pack("exchange_underlying", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
-	call := b.BuildCallWithTarget(data, p.Address)
+	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4 + 32 + 32)
 
-	approve, approveBias := b.SafeApproveCall(from, p.Address, amount)
+	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {
@@ -151,9 +151,9 @@ func (p *curveV1MetaProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 }
 
 func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
-	if log.Address != p.Address {
+	if log.Address != p.Address() {
 		// token transfer logs
-		if ok, from, _ := state.UnpackTokenTransfer(log); ok && from == p.Address {
+		if ok, from, _ := state.UnpackTokenTransfer(log); ok && from == p.Address() {
 			p.lastTransfer = log.Address
 		}
 		return nil, nil

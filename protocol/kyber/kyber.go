@@ -144,7 +144,8 @@ func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 			return nil, err
 		}
 		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
-		f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+		// TODO async or sync?
+		go f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
@@ -209,7 +210,7 @@ func (f *KyberSwapProtocolFactory) AfterCalled(from token.Token, to token.Token,
 				ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 					missed := make([]common.Address, 0, len(addresses)-value.(int))
 					for _, address := range addresses {
-						if goslices.IndexFunc(current, func(p protocol.Protocol) bool { return p.(*kyberSwapProtocol).Address == address }) < 0 {
+						if goslices.IndexFunc(current, func(p protocol.Protocol) bool { return p.Address() == address }) < 0 {
 							missed = append(missed, address)
 						}
 					}
@@ -246,7 +247,7 @@ func (p *kyberSwapProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (p *kyberSwapProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address, p.Abi)
+	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{mc.Call("getTradeInfo"), mc.Call("ampBps")}
 	return calls
 }
@@ -291,7 +292,7 @@ func (p *kyberSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 func (p *kyberSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	singleRoute, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
-		b.SrcReceiver = p.Address
+		b.SrcReceiver = p.Address()
 	}
 
 	receiver := b.Request.Caller
@@ -303,15 +304,15 @@ func (p *kyberSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 			b.Settled()
 		}
 	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].AddressId()
+		receiver = args.Next[0].Address()
 	}
 
-	call := b.KyberSwapCall(p.Address, from, to, receiver)
+	call := b.KyberSwapCall(p.Address(), from, to, receiver)
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
 		b.Append(call)
 	} else {
-		transfer, bias := b.SafeTransferCall(from, p.Address, constants.BigOne)
+		transfer, bias := b.SafeTransferCall(from, p.Address(), constants.BigOne)
 		b.SingleDistributionCall(from, transfer, bias).Append(call)
 	}
 }

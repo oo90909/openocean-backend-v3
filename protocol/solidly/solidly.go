@@ -281,10 +281,10 @@ func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (p *solidlyLikeProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address, p.Abi)
+	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{mc.Call("getReserves")}
 	if p.fee.FeeCalls != nil {
-		calls = append(calls, p.fee.FeeCalls(p.Address, p.stable)...)
+		calls = append(calls, p.fee.FeeCalls(p.Address(), p.stable)...)
 	}
 	return calls
 }
@@ -311,7 +311,7 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	singleRoute, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
-		b.SrcReceiver = p.Address
+		b.SrcReceiver = p.Address()
 	}
 
 	receiver := b.Request.Caller
@@ -323,17 +323,17 @@ func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 			b.Settled()
 		}
 	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].AddressId()
+		receiver = args.Next[0].Address()
 	}
 	state := p.StaleState()
 	simpleReserves := p.Factory().(*SolidlyLikeProtocolFactory).config.SimpleReserves
-	call := b.SolidlyCall(p.Address, from, to, receiver, state.encodedFee(from.SortsBefore(to)), simpleReserves)
+	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), simpleReserves)
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
 		b.Append(call)
 	} else {
-		transfer, bias := b.SafeTransferCall(from, p.Address, constants.BigOne)
+		transfer, bias := b.SafeTransferCall(from, p.Address(), constants.BigOne)
 		b.SingleDistributionCall(from, transfer, bias).Append(call)
 	}
 }

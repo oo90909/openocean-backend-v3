@@ -363,8 +363,8 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 			p.bitmapQueryRange(),
 			p.bitmapQueryRange(),
 		),
-		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address),
-		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address),
+		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
 }
 
@@ -426,10 +426,10 @@ func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 			b.Settled()
 		}
 	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].AddressId()
+		receiver = args.Next[0].Address()
 	}
 
-	call, bias := b.UniswapV3Call(p.Address, from, to, p.fee, amount, receiver, int(p.config.Variant))
+	call, bias := b.UniswapV3Call(p.Address(), from, to, p.fee, amount, receiver, int(p.config.Variant))
 	if exactOuput || b.FirstInRoute {
 		b.Append(call)
 	} else {

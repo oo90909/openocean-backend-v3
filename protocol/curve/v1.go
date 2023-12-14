@@ -140,7 +140,7 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (p *curveV1Protocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address, p.Abi)
+	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{
 		mc.Call("A"),
 		mc.Call("fee"),
@@ -200,7 +200,7 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	if p.config.Native {
 		value = amount
 	}
-	call := b.BuildCallWithTargetAndValue(data, p.Address, value)
+	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
 	bias := big.NewInt(4 + 32 + 32)
 
 	if from.Native() {
@@ -210,7 +210,7 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 			b.SingleDistributionCall(from, call, bias)
 		}
 	} else {
-		approve, approveBias := b.SafeApproveCall(from, p.Address, amount)
+		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
 		if b.FirstInRoute {
 			b.Append(approve, call)
 		} else {
@@ -232,9 +232,9 @@ func (p *curveV1Protocol) poolToken() common.Address {
 }
 
 func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
-	if log.Address != p.Address {
+	if log.Address != p.Address() {
 		// token transfer logs
-		if ok, from, _ := state.UnpackTokenTransfer(log); ok && from == p.Address {
+		if ok, from, _ := state.UnpackTokenTransfer(log); ok && from == p.Address() {
 			p.lastTransfer = log.Address
 		}
 		return nil, nil
