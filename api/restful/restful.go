@@ -23,16 +23,21 @@ import (
 	"backend.v3/trade/swap"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/gammazero/workerpool"
 	"github.com/gin-gonic/gin"
 )
 
-func GinEngine() *gin.Engine {
+func GinEngine(wp *workerpool.WorkerPool) *gin.Engine {
 	r := gin.Default()
 	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version))
 	{
 		version.GET("/dex", dexHandler)
-		version.GET("/quote", quoteHandler)
-		version.GET("/swap", swapHandler)
+		version.GET("/quote", func(c *gin.Context) {
+			quoteHandler(c, wp)
+		})
+		version.GET("/swap", func(c *gin.Context) {
+			swapHandler(c, wp)
+		})
 	}
 	return r
 }
@@ -46,7 +51,7 @@ func dexHandler(c *gin.Context) {
 	}
 }
 
-func quoteHandler(c *gin.Context) {
+func quoteHandler(c *gin.Context, wp *workerpool.WorkerPool) {
 	request, err := buildQuoteRequest(c)
 	if err != nil {
 		c.AbortWithStatus(http.StatusBadRequest)
@@ -54,29 +59,32 @@ func quoteHandler(c *gin.Context) {
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)
 	b := &swap.QuoteBuilder{Request: request}
-	b.Build(protocol.ContextOfChain(request.ChainId))
-
-	path := b.Path()
-	quote := trade.Quote{
-		In: storage.Token{
-			Address:  request.In.Address().Hex(),
-			Decimals: request.In.Decimals(),
-			Symbol:   request.In.Symbol(),
-			Name:     request.In.Name(),
-		},
-		Out: storage.Token{
-			Address:  request.Out.Address().Hex(),
-			Decimals: request.Out.Decimals(),
-			Symbol:   request.Out.Symbol(),
-			Name:     request.Out.Name(),
-		},
-		Input:        request.Amount.String(),
-		Output:       b.Output().String(),
-		EstimatedGas: b.EstimatedGas().String(),
-		DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
-		Path:         &path,
-	}
-	c.JSON(http.StatusOK, quote)
+	ch := make(chan *trade.Quote)
+	wp.Submit(func() {
+		b.Build(protocol.ContextOfChain(request.ChainId))
+		path := b.Path()
+		quote := trade.Quote{
+			In: storage.Token{
+				Address:  request.In.Address().Hex(),
+				Decimals: request.In.Decimals(),
+				Symbol:   request.In.Symbol(),
+				Name:     request.In.Name(),
+			},
+			Out: storage.Token{
+				Address:  request.Out.Address().Hex(),
+				Decimals: request.Out.Decimals(),
+				Symbol:   request.Out.Symbol(),
+				Name:     request.Out.Name(),
+			},
+			Input:        request.Amount.String(),
+			Output:       b.Output().String(),
+			EstimatedGas: b.EstimatedGas().String(),
+			DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
+			Path:         &path,
+		}
+		ch <- &quote
+	})
+	c.JSON(http.StatusOK, <-ch)
 }
 
 func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
@@ -157,7 +165,7 @@ func parseDexIndices(value string) []int {
 	return indices
 }
 
-func swapHandler(c *gin.Context) {
+func swapHandler(c *gin.Context, wp *workerpool.WorkerPool) {
 	request, err := buildSwapRequest(c)
 	if err != nil {
 		c.AbortWithStatus(http.StatusBadRequest)
@@ -165,36 +173,39 @@ func swapHandler(c *gin.Context) {
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)
 	b := &swap.SwapBuilder{Request: request}
-	b.Build(protocol.ContextOfChain(request.ChainId))
-
-	conf, _ := config.Chain(request.ChainId.ConfigPrefix())
-	quote := trade.Swap{
-		Quote: trade.Quote{
-			In: storage.Token{
-				Address:  request.In.Address().Hex(),
-				Decimals: request.In.Decimals(),
-				Symbol:   request.In.Symbol(),
-				Name:     request.In.Name(),
+	ch := make(chan *trade.Swap)
+	wp.Submit(func() {
+		b.Build(protocol.ContextOfChain(request.ChainId))
+		conf, _ := config.Chain(request.ChainId.ConfigPrefix())
+		swap := trade.Swap{
+			Quote: trade.Quote{
+				In: storage.Token{
+					Address:  request.In.Address().Hex(),
+					Decimals: request.In.Decimals(),
+					Symbol:   request.In.Symbol(),
+					Name:     request.In.Name(),
+				},
+				Out: storage.Token{
+					Address:  request.Out.Address().Hex(),
+					Decimals: request.Out.Decimals(),
+					Symbol:   request.Out.Symbol(),
+					Name:     request.Out.Name(),
+				},
+				Input:        request.Amount.String(),
+				Output:       b.Output().String(),
+				EstimatedGas: b.EstimatedGas().String(),
 			},
-			Out: storage.Token{
-				Address:  request.Out.Address().Hex(),
-				Decimals: request.Out.Decimals(),
-				Symbol:   request.Out.Symbol(),
-				Name:     request.Out.Name(),
-			},
-			Input:        request.Amount.String(),
-			Output:       b.Output().String(),
-			EstimatedGas: b.EstimatedGas().String(),
-		},
-		MinOutput: b.MinOutput().String(),
-		From:      request.Account.Hex(),
-		To:        conf.V2.ExchangeContract,
-		Value:     b.Value().String(),
-		GasPrice:  request.GasPrice.String(),
-		Data:      hexutil.Encode(b.Data()),
-		ChainId:   request.ChainId,
-	}
-	c.JSON(http.StatusOK, quote)
+			MinOutput: b.MinOutput().String(),
+			From:      request.Account.Hex(),
+			To:        conf.V2.ExchangeContract,
+			Value:     b.Value().String(),
+			GasPrice:  request.GasPrice.String(),
+			Data:      hexutil.Encode(b.Data()),
+			ChainId:   request.ChainId,
+		}
+		ch <- &swap
+	})
+	c.JSON(http.StatusOK, <-ch)
 }
 
 func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
