@@ -13,7 +13,6 @@ import (
 	"backend.v3/abis/generated/bancor"
 	"backend.v3/config"
 	"backend.v3/constants"
-	"backend.v3/distribution"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/rdb"
@@ -22,8 +21,6 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
-	"backend.v3/trade"
-	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -40,7 +37,7 @@ type BancorCarbonProtocolFactory struct {
 func NewBancorCarbonProtocolFactory(ctx protocol.Context, name name.ProtocolName, controller common.Address) protocol.Factory {
 	f := &BancorCarbonProtocolFactory{
 		pairs:     set.NewSyncMapSet[string](),
-		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // provided asynchronously
+		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{controller}, f.processLog)
 	f.EnsureBaseFactory(ctx, controller, name)
@@ -309,96 +306,4 @@ func dispatchLog(p *bancorCarbonProtocol, log *types.Log, header *types.Header) 
 	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
 		p.Invalidate()
 	}
-}
-
-type bancorCarbonProtocol struct {
-	protocol.BaseStatefulProtocol[bancorCarbonState]
-
-	strategyId *big.Int
-	token0     token.Token
-	token1     token.Token
-}
-
-func (p *bancorCarbonProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawSlice := raw.([]any)
-	strategy := new(bancor.Strategy)
-	state := &bancorCarbonState{
-		Strategy: fromBancorStrategy(abi.ConvertType(rawSlice[0], strategy).(*bancor.Strategy)),
-		Fee:      new(big.Int).SetUint64(uint64(rawSlice[1].(uint32))),
-	}
-	return state
-}
-
-func (p *bancorCarbonProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address(), p.Abi)
-	calls := []*multicall.ContractCall{
-		mc.Call("strategy", p.strategyId),
-		mc.Call("pairTradingFeePPM", p.token0.Address(), p.token1.Address()),
-	}
-	return calls
-}
-
-func (p *bancorCarbonProtocol) Supports(t token.Token) bool {
-	return p.token0.Equals(t) || p.token1.Equals(t)
-}
-
-func (p *bancorCarbonProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	state := p.State(blockNumber)
-	if state == nil || state.Deleted {
-		return nil
-	}
-	gas := big.NewInt(140_000) // TODO
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(from, to, input), gas, nil
-	}
-}
-
-func (p *bancorCarbonProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-
-}
-
-func (p *bancorCarbonProtocol) processLog(s *bancorCarbonState, log *types.Log, header *types.Header) (*bancorCarbonState, error) {
-	if s == nil {
-		return nil, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["StrategyUpdated"].ID {
-		event := new(bancor.BancorCarbonControllerStrategyUpdated)
-		if err := state.Unpack(event, "StrategyUpdated", p.Abi, log); err != nil {
-			return nil, err
-		}
-		st := s.Strategy
-		return &bancorCarbonState{
-			Strategy: &strategy{
-				Id:       st.Id,
-				Inverted: st.Inverted,
-				Orders: [2]*order{
-					{Y: event.Order0.Y, Z: event.Order0.Z, A: event.Order0.A, B: event.Order0.B},
-					{Y: event.Order1.Y, Z: event.Order1.Z, A: event.Order1.A, B: event.Order1.B},
-				},
-			},
-			Fee: s.Fee,
-		}, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["StrategyDeleted"].ID {
-		return &bancorCarbonState{
-			Strategy: s.Strategy,
-			Fee:      s.Fee,
-			Deleted:  true,
-		}, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["PairTradingFeePPMUpdated"].ID {
-		event := new(bancor.BancorCarbonControllerPairTradingFeePPMUpdated)
-		if err := state.Unpack(event, "PairTradingFeePPMUpdated", p.Abi, log); err != nil {
-			return nil, err
-		}
-		return &bancorCarbonState{
-			Strategy: s.Strategy,
-			Fee:      big.NewInt(int64(event.NewFeePPM)),
-		}, nil
-	}
-
-	return nil, nil
 }

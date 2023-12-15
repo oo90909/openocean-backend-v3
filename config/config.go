@@ -85,7 +85,7 @@ func RpcContext() (context.Context, context.CancelFunc) {
 }
 
 func init() {
-	p, err := filepath.Abs("../../development.yaml") // TODO only for test
+	p, err := filepath.Abs("./development.yaml") // TODO only for test
 	if err != nil {
 		panic(err)
 	}

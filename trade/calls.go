@@ -205,7 +205,7 @@ func (b *CallsBuilder) Calls() []openocean.IOpenOceanCallerCallDescription {
 
 func (b *CallsBuilder) Append(calls ...openocean.IOpenOceanCallerCallDescription) *CallsBuilder {
 	if b.calls == nil {
-		b.calls = make([]openocean.IOpenOceanCallerCallDescription, 0, 1)
+		b.calls = make([]openocean.IOpenOceanCallerCallDescription, 0, len(calls))
 	}
 	b.calls = append(b.calls, calls...)
 	return b

@@ -50,7 +50,7 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 	}
 	go ctx.handleCallables()
 	go ctx.handleAwares()
-	// return ctx, ctx.bm.Subscribe()
+	go ctx.bm.Subscribe()
 	return ctx, nil
 })
 

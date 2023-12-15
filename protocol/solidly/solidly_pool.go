@@ -1,0 +1,150 @@
+package solidly
+
+import (
+	"math/big"
+
+	"backend.v3/abis/generated/solidly"
+	"backend.v3/abis/generated/uniswap"
+	"backend.v3/constants"
+	"backend.v3/distribution"
+	"backend.v3/pkg/multicall"
+	"backend.v3/protocol"
+	"backend.v3/state"
+	"backend.v3/token"
+	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/core/types"
+)
+
+type solidlyState struct {
+	Reserve0       *big.Int   `json:"rsv0"`
+	Reserve1       *big.Int   `json:"rsv1"`
+	FeeNumerators  []*big.Int `json:"feeN,omitempty"`
+	FeeDenominator *big.Int   `json:"feeD,omitempty"`
+	Stable         bool       `json:"stable"` // some pool has dynamic stable flag, e.g. Camelot
+}
+
+func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
+	fn := s.FeeNumerators[0]
+	if len(s.FeeNumerators) > 1 && !zeroForOne {
+		fn = s.FeeNumerators[1]
+	}
+	fee := new(big.Int).Set(s.FeeDenominator)
+	return fee.Lsh(fee, 12).Add(fee, fn)
+}
+
+type solidlyLikeProtocol struct {
+	protocol.BaseStatefulProtocol[solidlyState]
+
+	token0 token.Token
+	token1 token.Token
+	fee    *Fee
+	stable bool
+}
+
+func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	rawArray := raw.([]any)
+	reserves := rawArray[0].([]any)
+	state := &solidlyState{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
+	state.Stable = p.stable // TODO handle Camelot
+
+	if len(rawArray) > 1 {
+		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(rawArray[1:], p.stable)
+	} else {
+		// default fee 1/10000
+		state.FeeNumerators = []*big.Int{DefaultFeeNumerator}
+		state.FeeDenominator = DefaultFeeDenominator
+	}
+	return state
+}
+
+func (p *solidlyLikeProtocol) Calls() []*multicall.ContractCall {
+	mc := multicall.NewContract(p.Address(), p.Abi)
+	calls := []*multicall.ContractCall{mc.Call("getReserves")}
+	if p.fee.FeeCalls != nil {
+		calls = append(calls, p.fee.FeeCalls(p.Address(), p.stable)...)
+	}
+	return calls
+}
+
+func (p *solidlyLikeProtocol) Supports(t token.Token) bool {
+	return p.token0.Equals(t) || p.token1.Equals(t)
+}
+
+func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	state := p.State(blockNumber)
+	if state == nil {
+		return nil
+	}
+	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
+		return nil
+	}
+	gas := big.NewInt(140_000) // TODO
+
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		return state.compute(from, to, input), gas, nil
+	}
+}
+
+func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	singleRoute, directRoute := b.SingleAndDirectRoute()
+	if directRoute {
+		b.SrcReceiver = p.Address()
+	}
+
+	receiver := b.Request.Caller
+	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
+	if singleRoute && sendable && args.Next == nil {
+		receiver = b.Receiver()
+		if b.Distribution().Single() {
+			// last protocol in the current phase
+			b.Settled()
+		}
+	} else if sendable && args.SingleNextReceivable() {
+		receiver = args.Next[0].Address()
+	}
+	state := p.StaleState()
+	simpleReserves := p.Factory().(*SolidlyLikeProtocolFactory).config.SimpleReserves
+	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), simpleReserves)
+
+	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
+		// already transferred into this pool
+		b.Append(call)
+	} else {
+		transfer, bias := b.SafeTransferCall(from, p.Address(), constants.BigOne)
+		b.SingleDistributionCall(from, transfer, bias).Append(call)
+	}
+}
+
+func (p *solidlyLikeProtocol) Identifier() string {
+	return p.Factory().(*SolidlyLikeProtocolFactory).identifier(p.token0, p.token1, p.stable)
+}
+
+func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header *types.Header) (*solidlyState, error) {
+	if log.Topics[0] == p.Abi.Events["Sync"].ID {
+		sync := new(uniswap.UniswapV2PoolSync)
+		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
+			return nil, err
+		}
+		result := &solidlyState{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
+		if s != nil {
+			result.FeeNumerators, result.FeeDenominator, result.Stable = s.FeeNumerators, s.FeeDenominator, s.Stable
+		}
+		return result, nil
+	}
+
+	if log.Topics[0] == FeePoolAbi.Events["SetFee"].ID {
+		event := new(solidly.FeePoolSetFee)
+		if err := state.Unpack(event, "SetFee", FeePoolAbi, log); err != nil {
+			return nil, err
+		}
+		c := &solidlyState{
+			Reserve0:       s.Reserve0,
+			Reserve1:       s.Reserve1,
+			FeeNumerators:  []*big.Int{event.NewFee},
+			FeeDenominator: s.FeeDenominator,
+			Stable:         s.Stable,
+		}
+		return c, nil
+	}
+	return nil, nil
+}

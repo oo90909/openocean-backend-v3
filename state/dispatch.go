@@ -8,7 +8,9 @@ import (
 	"math/big"
 	"sync"
 	"sync/atomic"
+	"time"
 
+	"backend.v3/config"
 	"backend.v3/pkg/set"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum"
@@ -97,17 +99,29 @@ func (m *ShardingBlockManager) GetSubscriberFunc(address common.Address, shardin
 	return m.getDispatcher(shardingFunc).getSubscriber(address)
 }
 
-func (m *ShardingBlockManager) Subscribe() error {
-	headerSub, err := m.ws.SubscribeNewHead(context.Background(), m.headerChan)
+func (m *ShardingBlockManager) Subscribe() (err error) {
+	defer func() {
+		if r := recover(); r != nil || err != nil {
+			fmt.Println("ShardingBlockManager.Subscribe", err)
+			go func() {
+				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				m.Subscribe()
+			}()
+		}
+	}()
+
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	headerSub, err := m.ws.SubscribeNewHead(ctx, m.headerChan)
 	if err != nil {
-		return err
+		return
 	}
 	headerErr := headerSub.Err()
 
-	logSub, err := m.ws.SubscribeFilterLogs(context.Background(), ethereum.FilterQuery{}, m.logChan)
+	logSub, err := m.ws.SubscribeFilterLogs(ctx, ethereum.FilterQuery{}, m.logChan)
 	if err != nil {
 		headerSub.Unsubscribe()
-		return err
+		return
 	}
 	logErr := logSub.Err()
 
@@ -119,7 +133,7 @@ func (m *ShardingBlockManager) Subscribe() error {
 			m.errChan <- err
 		}
 	}()
-	return nil
+	return
 }
 
 func (m *ShardingBlockManager) Deliver(logs []types.Log, headers []*types.Header) {
@@ -189,11 +203,7 @@ func (m *ShardingBlockManager) dispatch() {
 			for _, d := range m.dispatchers {
 				d.logChan <- nil // send nil value to notify dispatchers for subscription error
 			}
-			err = m.Subscribe()
-			if err != nil {
-				// TODO reschedule
-				panic(err)
-			}
+			go m.Subscribe()
 		}
 	}
 }

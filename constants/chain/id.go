@@ -103,7 +103,9 @@ func (c ChainId) RpcUrl() string {
 }
 
 var wsClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
-	return ethclient.Dial(chainId.WsUrl())
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	return ethclient.DialContext(ctx, chainId.WsUrl())
 })
 
 func (c ChainId) WsClient() *ethclient.Client {
@@ -111,7 +113,9 @@ func (c ChainId) WsClient() *ethclient.Client {
 }
 
 var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
-	return ethclient.Dial(chainId.RpcUrl())
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	return ethclient.DialContext(ctx, chainId.RpcUrl())
 })
 
 func (c ChainId) RpcClient() *ethclient.Client {

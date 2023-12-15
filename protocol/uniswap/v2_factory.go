@@ -9,7 +9,6 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
-	"backend.v3/distribution"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
@@ -19,7 +18,6 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
-	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -32,12 +30,6 @@ var (
 	FeeFactoryAbi       = abis.Get(uniswap.FeeFactoryABI)
 	FeePoolAbi          = abis.Get(uniswap.FeePoolABI)
 )
-
-type uniswapV2State struct {
-	Reserve0 *big.Int `json:"rsv0"`
-	Reserve1 *big.Int `json:"rsv1"`
-	Fee      *big.Int `json:"fee,omitempty"`
-}
 
 type Fee struct {
 	Numerator     uint64
@@ -204,128 +196,4 @@ func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.To
 		}
 	}
 	return nil
-}
-
-type uniswapV2LikeProtocol struct {
-	protocol.BaseStatefulProtocol[uniswapV2State]
-
-	token0 token.Token
-	token1 token.Token
-	fee    *Fee
-}
-
-/// implements state.MulticallStateAware
-
-func (p *uniswapV2LikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawArray := raw.([]any)
-	reserves := rawArray[0].([]any)
-	state := &uniswapV2State{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
-	if len(rawArray) > 1 {
-		fee := rawArray[1]
-		if p.fee.Normalizer != nil {
-			state.Fee = p.fee.Normalizer(fee)
-		} else {
-			state.Fee = fee.(*big.Int)
-		}
-	}
-	return state
-}
-
-func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address(), p.Abi)
-	calls := []*multicall.ContractCall{mc.Call("getReserves")}
-	if p.fee.NumeratorCall != nil {
-		calls = append(calls, p.fee.NumeratorCall(p.Address()))
-	}
-	return calls
-}
-
-func (p *uniswapV2LikeProtocol) Supports(t token.Token) bool {
-	return p.token0.Equals(t) || p.token1.Equals(t)
-}
-
-func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	state := p.State(blockNumber)
-	if state == nil {
-		return nil
-	}
-	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
-		return nil
-	}
-
-	inReserve, outReserve := state.Reserve0, state.Reserve1
-	if from.Equals(p.token1) {
-		inReserve, outReserve = outReserve, inReserve
-	}
-	fn := state.Fee
-	if fn == nil {
-		fn = new(big.Int).SetUint64(p.fee.Numerator)
-	}
-	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	gas := big.NewInt(140_000) // TODO
-
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
-		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
-		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-		output := new(big.Int)
-		if denominator.Cmp(output) > 0 {
-			output = output.Div(numerator, denominator)
-		}
-		return output, gas, nil
-	}
-}
-
-func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, directRoute := b.SingleAndDirectRoute()
-	if directRoute {
-		b.SrcReceiver = p.Address()
-	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
-
-	state := p.StaleState() // should never be nil if the BuildCalls() is called
-	fn := state.Fee
-	if fn == nil {
-		fn = new(big.Int).SetUint64(p.fee.Numerator)
-	}
-	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{}) // TODO handle options
-
-	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
-		// already transferred into this pool
-		b.Append(call)
-	} else {
-		transfer, bias := b.SafeTransferCall(from, p.Address(), constants.BigOne)
-		b.SingleDistributionCall(from, transfer, bias).Append(call)
-	}
-}
-
-func (p *uniswapV2LikeProtocol) Identifier() string {
-	return p.Factory().(*UniswapV2LikeProtocolFactory).identifier(p.token0, p.token1)
-}
-
-func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {
-	if log.Topics[0] == p.Abi.Events["Sync"].ID {
-		sync := new(uniswap.UniswapV2PoolSync)
-		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
-			return nil, err
-		}
-		result := &uniswapV2State{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
-		if s != nil {
-			result.Fee = s.Fee
-		}
-		return result, nil
-	}
-	return nil, nil
 }
