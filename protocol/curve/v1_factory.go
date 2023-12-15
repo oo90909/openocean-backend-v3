@@ -1,0 +1,146 @@
+package curve
+
+import (
+	"fmt"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/curve"
+	"backend.v3/constants"
+	"backend.v3/pkg/set"
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+type V1Config struct {
+	PoolToken         common.Address
+	Native            bool
+	Underlying        bool
+	DynamicFee        bool
+	CacheVirtualPrice bool
+}
+
+type StaticCurveV1ProtocolFactory struct {
+	protocol.BaseFactory
+
+	protocols map[string][]protocol.Protocol
+}
+
+func NewStaticCurveV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address) *StaticCurveV1ProtocolFactory {
+	f := &StaticCurveV1ProtocolFactory{protocols: make(map[string][]protocol.Protocol)}
+	f.EnsureBaseFactory(ctx, address, name)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	return f.protocols[pair]
+}
+
+func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token) *StaticCurveV1ProtocolFactory {
+	return f.AddWithPoolToken(address, tokens, address)
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
+	return f.AddWithConfig(address, tokens, V1Config{PoolToken: poolToken})
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
+	p := f.create(address, tokens)
+	p.config = &config
+	f.add(p, tokens)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token) *curveV1Protocol {
+	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
+
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.Transfers = tokens
+
+	p.EnsureBaseProtocol(f, address)
+	p.Abi = abis.Get(curve.CurveV1PoolABI)
+	return p
+}
+
+func (f *StaticCurveV1ProtocolFactory) add(p *curveV1Protocol, tokens []token.Token) {
+	for i := 0; i < len(tokens); i++ {
+		for j := i + 1; j < len(tokens); j++ {
+			token0 := tokens[i]
+			token1 := tokens[j]
+			if token1.SortsBefore(token0) {
+				token0, token1 = token1, token0
+			}
+			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			ps, ok := f.protocols[pair]
+			if !ok {
+				ps = make([]protocol.Protocol, 0)
+			}
+			ps = append(ps, p)
+			f.protocols[pair] = ps
+		}
+	}
+	f.Context().RegisterProtocol(p)
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address) *StaticCurveV1ProtocolFactory {
+	return f.AddMetaWithPoolToken(address, t, base, address)
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
+	return f.AddMetaWithConfig(address, t, base, V1Config{PoolToken: poolToken})
+}
+
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config V1Config) *StaticCurveV1ProtocolFactory {
+	p := f.createMeta(address, t, base)
+	p.config = &config
+	f.addMeta(p, t)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t token.Token, base common.Address) *curveV1MetaProtocol {
+	b, ok := f.Context().GetProtocol(base.Hex())
+	if !ok {
+		panic(fmt.Errorf("must register base pool %s first", base))
+	}
+	if b.(*curveV1Protocol).poolToken() == constants.ZeroAddress {
+		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
+	}
+	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
+	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
+	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
+	p.lastTransfer = f.ChainId().NativeAddress()
+
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address().Big().Int64()) }
+	p.LogSubscriberConfig.Transfers = p.tokens
+
+	p.EnsureBaseProtocol(f, address)
+	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
+	return p
+}
+
+func (f *StaticCurveV1ProtocolFactory) addMeta(p *curveV1MetaProtocol, t token.Token) {
+	for i := range p.base.tokens {
+		token0 := t
+		token1 := p.base.tokens[i]
+		if token1.SortsBefore(token0) {
+			token0, token1 = token1, token0
+		}
+		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		ps, ok := f.protocols[pair]
+		if !ok {
+			ps = make([]protocol.Protocol, 0)
+		}
+		ps = append(ps, p)
+		f.protocols[pair] = ps
+	}
+	p.base.metas.Add(p.Address())
+}

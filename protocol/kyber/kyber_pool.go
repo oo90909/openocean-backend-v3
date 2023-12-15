@@ -35,15 +35,15 @@ type kyberSwapProtocol struct {
 /// implements state.MulticallStateAware
 
 func (p *kyberSwapProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawArray := raw.([]any)
-	reserves := rawArray[0].([]any)
+	raws := raw.([]any)
+	reserves := raws[0].([]any)
 	state := &kyberSwapState{
 		Reserve0:  reserves[0].(*big.Int),
 		Reserve1:  reserves[1].(*big.Int),
 		VReserve0: reserves[2].(*big.Int),
 		VReserve1: reserves[3].(*big.Int),
 		Fee:       reserves[4].(*big.Int),
-		AmpBps:    rawArray[1].(uint32),
+		AmpBps:    raws[1].(uint32),
 	}
 	return state
 }

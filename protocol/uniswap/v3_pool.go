@@ -25,15 +25,15 @@ type uniswapV3Protocol struct {
 }
 
 func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawArray := raw.([]any)
+	raws := raw.([]any)
 	normalizer := p.config.StatePoolNormalizer
 	if normalizer == nil {
 		normalizer = UniswapV3StatePoolNormalizer
 	}
 	return &uniswapV3State{
-		Pool:     normalizer(rawArray[0]).Ensure(p.bitmapQueryRange()),
-		Balance0: rawArray[1].(*big.Int),
-		Balance1: rawArray[2].(*big.Int),
+		Pool:     normalizer(raws[0]).Ensure(p.bitmapQueryRange()),
+		Balance0: raws[1].(*big.Int),
+		Balance1: raws[2].(*big.Int),
 	}
 }
 

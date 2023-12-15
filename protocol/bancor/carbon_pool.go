@@ -25,11 +25,11 @@ type bancorCarbonProtocol struct {
 }
 
 func (p *bancorCarbonProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawSlice := raw.([]any)
+	raws := raw.([]any)
 	strategy := new(bancor.Strategy)
 	state := &bancorCarbonState{
-		Strategy: fromBancorStrategy(abi.ConvertType(rawSlice[0], strategy).(*bancor.Strategy)),
-		Fee:      new(big.Int).SetUint64(uint64(rawSlice[1].(uint32))),
+		Strategy: fromBancorStrategy(abi.ConvertType(raws[0], strategy).(*bancor.Strategy)),
+		Fee:      new(big.Int).SetUint64(uint64(raws[1].(uint32))),
 	}
 	return state
 }
@@ -53,6 +53,7 @@ func (p *bancorCarbonProtocol) Compute(from token.Token, to token.Token, blockNu
 		return nil
 	}
 	gas := big.NewInt(140_000) // TODO
+
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil
 	}

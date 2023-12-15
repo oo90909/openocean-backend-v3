@@ -70,6 +70,7 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 						return
 					}
 				}
+
 				split := 0
 				for i, count := range callCounts {
 					if count > 0 {

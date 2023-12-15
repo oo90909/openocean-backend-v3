@@ -169,8 +169,10 @@ func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 }
 
 func (ctx *protocolContext) GetProtocol(id string) (Protocol, bool) {
-	value, ok := ctx.protocols.Load(id)
-	return value.(Protocol), ok
+	if value, ok := ctx.protocols.Load(id); ok {
+		return value.(Protocol), true
+	}
+	return nil, false
 }
 
 func (ctx *protocolContext) DeleteProtocol(id string) bool {

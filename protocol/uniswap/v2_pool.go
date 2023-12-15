@@ -31,11 +31,11 @@ type uniswapV2LikeProtocol struct {
 /// implements state.MulticallStateAware
 
 func (p *uniswapV2LikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawArray := raw.([]any)
-	reserves := rawArray[0].([]any)
+	raws := raw.([]any)
+	reserves := raws[0].([]any)
 	state := &uniswapV2State{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
-	if len(rawArray) > 1 {
-		fee := rawArray[1]
+	if len(raws) > 1 {
+		fee := raws[1]
 		if p.fee.Normalizer != nil {
 			state.Fee = p.fee.Normalizer(fee)
 		} else {

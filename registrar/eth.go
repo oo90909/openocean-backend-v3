@@ -207,4 +207,14 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// BalancerV1
+	// ctx.MustRegisterFactory(
+	// 	balancer.NewBalancerV1ProtocolFactory(
+	// 		ctx,
+	// 		name.BalancerV1,
+	// 		common.HexToAddress("0x6317c5e82a06e1d8bf200d21f4510ac2c038ac81"),
+	// 		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer",
+	// 	),
+	// )
+
 }

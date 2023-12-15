@@ -42,13 +42,13 @@ type solidlyLikeProtocol struct {
 }
 
 func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	rawArray := raw.([]any)
-	reserves := rawArray[0].([]any)
+	raws := raw.([]any)
+	reserves := raws[0].([]any)
 	state := &solidlyState{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
 	state.Stable = p.stable // TODO handle Camelot
 
-	if len(rawArray) > 1 {
-		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(rawArray[1:], p.stable)
+	if len(raws) > 1 {
+		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(raws[1:], p.stable)
 	} else {
 		// default fee 1/10000
 		state.FeeNumerators = []*big.Int{DefaultFeeNumerator}

@@ -33,10 +33,10 @@ func GinEngine(wp *workerpool.WorkerPool) *gin.Engine {
 	{
 		version.GET("/dex", dexHandler)
 		version.GET("/quote", func(c *gin.Context) {
-			quoteHandler(c, wp)
+			handleQuote(c, wp)
 		})
 		version.GET("/swap", func(c *gin.Context) {
-			swapHandler(c, wp)
+			handleSwap(c, wp)
 		})
 	}
 	return r
@@ -51,16 +51,25 @@ func dexHandler(c *gin.Context) {
 	}
 }
 
-func quoteHandler(c *gin.Context, wp *workerpool.WorkerPool) {
+func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 	request, err := buildQuoteRequest(c)
 	if err != nil {
-		c.AbortWithStatus(http.StatusBadRequest)
+		c.AbortWithError(http.StatusBadRequest, err)
 	}
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)
 	b := &swap.QuoteBuilder{Request: request}
 	ch := make(chan *trade.Quote)
+
 	wp.Submit(func() {
+		defer func() {
+			if r := recover(); r != nil {
+				// TODO logging recover reason
+				fmt.Println("restful.handlQuote", r)
+			}
+			close(ch)
+		}()
+
 		b.Build(protocol.ContextOfChain(request.ChainId))
 		path := b.Path()
 		quote := trade.Quote{
@@ -84,7 +93,13 @@ func quoteHandler(c *gin.Context, wp *workerpool.WorkerPool) {
 		}
 		ch <- &quote
 	})
-	c.JSON(http.StatusOK, <-ch)
+
+	res := <-ch
+	if res == nil {
+		c.AbortWithStatus(http.StatusInternalServerError)
+	} else {
+		c.JSON(http.StatusOK, res)
+	}
 }
 
 func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
@@ -165,16 +180,25 @@ func parseDexIndices(value string) []int {
 	return indices
 }
 
-func swapHandler(c *gin.Context, wp *workerpool.WorkerPool) {
+func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 	request, err := buildSwapRequest(c)
 	if err != nil {
-		c.AbortWithStatus(http.StatusBadRequest)
+		c.AbortWithError(http.StatusBadRequest, err)
 	}
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)
 	b := &swap.SwapBuilder{Request: request}
 	ch := make(chan *trade.Swap)
+
 	wp.Submit(func() {
+		defer func() {
+			if r := recover(); r != nil {
+				// TODO logging recover reason
+				fmt.Println("restful.handleSwap", r)
+			}
+			close(ch)
+		}()
+
 		b.Build(protocol.ContextOfChain(request.ChainId))
 		conf, _ := config.Chain(request.ChainId.ConfigPrefix())
 		swap := trade.Swap{
@@ -197,7 +221,7 @@ func swapHandler(c *gin.Context, wp *workerpool.WorkerPool) {
 			},
 			MinOutput: b.MinOutput().String(),
 			From:      request.Account.Hex(),
-			To:        conf.V2.ExchangeContract,
+			To:        conf.ExchangeContract,
 			Value:     b.Value().String(),
 			GasPrice:  request.GasPrice.String(),
 			Data:      hexutil.Encode(b.Data()),
@@ -205,7 +229,13 @@ func swapHandler(c *gin.Context, wp *workerpool.WorkerPool) {
 		}
 		ch <- &swap
 	})
-	c.JSON(http.StatusOK, <-ch)
+
+	res := <-ch
+	if res == nil {
+		c.AbortWithStatus(http.StatusInternalServerError)
+	} else {
+		c.JSON(http.StatusOK, res)
+	}
 }
 
 func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
@@ -220,13 +250,12 @@ func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
 		return
 	}
 
-	quote, err := buildQuoteRequest(c)
+	request.QuoteRequest, err = buildQuoteRequest(c)
 	if err != nil {
 		return
 	}
-	request.QuoteRequest = quote
-	conf, _ := config.Chain(quote.ChainId.ConfigPrefix())
-	request.Caller = common.HexToAddress(conf.V2.CallerContract)
+	conf, _ := config.Chain(request.ChainId.ConfigPrefix())
+	request.Caller = common.HexToAddress(conf.CallerContract)
 	request.Account = account
 	request.Slippage = slippage
 	// TODO priority fee

@@ -9,6 +9,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/oracle"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
@@ -109,10 +110,11 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 }
 
 func NewOffchainOracle(chainId chain.ChainId, m *multicall.Multicall) Oracle {
+	conf, _ := config.Chain(chainId.ConfigPrefix())
 	return &offchainOracle{
 		chainId: chainId,
 		m:       m,
-		mc:      multicall.NewContract(common.HexToAddress("0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"), abis.Get(oracle.OffchainOracleABI)),
+		mc:      multicall.NewContract(common.HexToAddress(conf.OffchainOracleContract), abis.Get(oracle.OffchainOracleABI)),
 	}
 }
 
@@ -240,6 +242,7 @@ func (o *cachedOracle) pricesToUsdUncachedInRedis(key string, tokens ...Token) [
 
 func (o *cachedOracle) syncPrices() *cachedOracle {
 	go o.syncPricesToNative()
+	go o.syncPricesToUsd()
 	return o
 }
 
@@ -266,6 +269,40 @@ func (o *cachedOracle) syncPricesToNative() {
 
 		tokens := make([]Token, 0, limit)
 		o.pricesToNative.Range(func(key, _ any) bool {
+			if token, err := tl.Locate(key.(common.Address)); err == nil {
+				tokens = append(tokens, token)
+			}
+			if len(tokens) == limit {
+				syncer(tokens)
+				tokens = make([]Token, 0, limit)
+			}
+			return true
+		})
+		syncer(tokens)
+	}
+}
+
+func (o *cachedOracle) syncPricesToUsd() {
+	ticker := time.NewTicker(10 * time.Minute)
+	tl := TokenLocatorOfChain(o.ChainId())
+	limit := 50 // TODO configurable?
+
+	var syncer = func(tokens []Token) {
+		prices := o.oracle.PricesToUsd(tokens...)
+		values := make(map[string]any)
+		for i, t := range tokens {
+			price := prices[i]
+			o.pricesToUsd.Store(t.Address(), price)
+			values[t.Address().Hex()] = price
+		}
+		rdb.AddMultiToHash(fmt.Sprintf("oracle:%d:usd", o.ChainId()), values)
+	}
+
+	for {
+		<-ticker.C
+
+		tokens := make([]Token, 0, limit)
+		o.pricesToUsd.Range(func(key, _ any) bool {
 			if token, err := tl.Locate(key.(common.Address)); err == nil {
 				tokens = append(tokens, token)
 			}

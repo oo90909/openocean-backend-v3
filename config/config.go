@@ -11,20 +11,15 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-type ChainConfigV2 struct {
-	ExchangeContract         string `yaml:"exchangeContract"`
-	CallerContract           string `yaml:"callerContract"`
-	StateContract            string `yaml:"stateContract"`
-	UseOffchainOracle        bool   `yaml:"useOffchainOracle"`
-	Debug                    bool   `yaml:"debug"`
-	EnableSlippageCollection bool   `yaml:"enableSlippageCollection"`
-}
-
 type ChainConfig struct {
-	WsUrl                  string        `yaml:"websocketUrl"`
-	RpcUrl                 string        `yaml:"jsonRpcUrl"`
-	OffchainOracleContract string        `yaml:"offchainOracleContract"`
-	V2                     ChainConfigV2 `yaml:"v2"`
+	WsUrl                  string `yaml:"websocketUrl"`
+	RpcUrl                 string `yaml:"jsonRpcUrl"`
+	ExchangeContract       string `yaml:"exchangeContract"`
+	CallerContract         string `yaml:"callerContract"`
+	StateContract          string `yaml:"stateContract"`
+	UseOffchainOracle      bool   `yaml:"useOffchainOracle"`
+	OffchainOracleContract string `yaml:"offchainOracleContract"`
+	Debug                  bool   `yaml:"debug"`
 }
 
 type config struct {

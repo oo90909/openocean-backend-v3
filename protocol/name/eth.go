@@ -19,4 +19,5 @@ const (
 	Frax         ProtocolName = "FraxFinance"
 	KyberSwap    ProtocolName = "KyberSwap"
 	BancorCarbon ProtocolName = "BancorCarbon"
+	BalancerV1   ProtocolName = "BalancerV1"
 )

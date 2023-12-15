@@ -15,7 +15,7 @@ func NewChainInstances[T any](loader cache.Loader[ChainId, T]) *ChainInstances[T
 func (ci *ChainInstances[T]) InstanceOf(chainId ChainId) T {
 	instance, err := ci.instances.Get(chainId)
 	if err != nil {
-		panic(err) // TODO
+		panic(err) // TODO handle error instead of panic
 	}
 	return instance
 }
