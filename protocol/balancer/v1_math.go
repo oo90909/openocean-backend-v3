@@ -63,8 +63,7 @@ func btoi(a *big.Int) *big.Int {
 }
 
 func bfloor(a *big.Int) *big.Int {
-	c := btoi(a)
-	return c.Mul(c, bone)
+	return new(big.Int).Mul(btoi(a), bone)
 }
 
 func bpow(base, exp *big.Int) *big.Int {
@@ -101,15 +100,25 @@ func bpowApprox(base *big.Int, exp *big.Int, precision *big.Int) *big.Int {
 	a := new(big.Int).Set(exp)
 	x := new(big.Int).Sub(base, bone)
 	xneg := x.Cmp(constants.BigZero) < 0
+	if xneg {
+		x = x.Neg(x)
+	}
 	term, sum, neg := bone, bone, false
 
 	for i := int64(1); term.Cmp(precision) >= 0; i++ {
 		bigK := new(big.Int).Mul(big.NewInt(i), bone)
-		c := bsub(bigK, bone)
-		c = c.Sub(a, c)
+		c := new(big.Int).Sub(a, bsub(bigK, bone))
 		cneg := c.Cmp(constants.BigZero) < 0
+		if cneg {
+			c = c.Neg(c)
+		}
 		term = bmul(term, bmul(c, x))
 		term = bdiv(term, bigK)
+
+		if term.Cmp(constants.BigZero) == 0 {
+			break
+		}
+
 		if xneg {
 			neg = !neg
 		}
