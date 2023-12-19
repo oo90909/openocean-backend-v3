@@ -9,13 +9,13 @@ type StateAware interface {
 
 	InitializeState(state any, blockNumber uint64)
 
-	NormalizeState(raw any, blockNumber uint64) any
-
 	SetState(state any, blockNumber uint64)
 }
 
 type MulticallStateAware interface {
 	StateAware
+
+	NormalizeState(raw any, blockNumber uint64) any
 
 	Calls() []*multicall.ContractCall
 }

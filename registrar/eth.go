@@ -14,16 +14,19 @@ import (
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wombat"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 var ethTokens = map[string]token.Token{
-	"dai":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
-	"usdc": token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
-	"usdt": token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
-	"frax": token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
+	"dai":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
+	"usdc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
+	"usdt":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
+	"frax":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
+	"ageur": token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18),
+	"eure":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -215,6 +218,40 @@ func registerEthFactories(ctx protocol.Context) {
 			name.BalancerV1,
 			common.HexToAddress("0x6317c5e82a06e1d8bf200d21f4510ac2c038ac81"),
 			"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer",
+		),
+	)
+
+	// Frax
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV2LikeProtocolFactory(
+	// 		ctx,
+	// 		name.Frax,
+	// 		common.HexToAddress("0x43eC799eAdd63848443E2347C49f5f52e8Fe0F6f"),
+	// 		&uniswap.Fee{
+	// 			Numerator:   100,
+	// 			Denominator: 10000,
+	// 			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+	// 				mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+	// 				return mc.Call("fee")
+	// 			},
+	// 			Normalizer: func(fee any) *big.Int {
+	// 				return new(big.Int).Sub(big.NewInt(10000), fee.(*big.Int))
+	// 			},
+	// 		},
+	// 		uniswap.UniswapV2FactoryAbi,
+	// 	),
+	// )
+
+	// Wombat
+	ctx.MustRegisterFactory(
+		wombat.NewWombatProtocolFactory(
+			ctx,
+			name.Wombat,
+			common.HexToAddress("0x5781b4fe4fAdB61ea2483eEDD9498388F9b353b1"),
+			common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+		).Add(
+			common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"),
+			ethTokens["ageur"], ethTokens["eure"],
 		),
 	)
 

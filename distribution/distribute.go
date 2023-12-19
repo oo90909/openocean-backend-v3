@@ -154,10 +154,9 @@ func (d *computationOutputsDistribution[B]) participant(index int, parts uint8, 
 		output, gas = constants.BigZero, constants.BigZero
 	}
 	gasFactor := new(big.Int).Mul(gas, priceToNative)
-	gasFactor = gasFactor.Mul(gasFactor, gasPrice)
-	gasFactor = gasFactor.Div(gasFactor, GasFactor)
+	gasFactor = gasFactor.Mul(gasFactor, gasPrice).Div(gasFactor, GasFactor)
 	outputExcludeGas := new(big.Int)
-	if output.Cmp(constants.BigZero) == 0 {
+	if output.Cmp(constants.BigZero) <= 0 {
 		outputExcludeGas = outputExcludeGas.Set(MinValue)
 	} else {
 		outputExcludeGas = outputExcludeGas.Sub(output, gasFactor)

@@ -132,53 +132,44 @@ func (p *uniswapV3Protocol) Identifier() string {
 }
 
 func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header *types.Header) (*uniswapV3State, error) {
-	if log.Topics[0] == p.Abi.Events["Mint"].ID {
+	switch log.Topics[0] {
+	case p.Abi.Events["Mint"].ID:
 		event := new(uniswap.UniswapV3PoolMint)
 		if err := state.Unpack(event, "Mint", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onMint(event)
-	}
-
-	if log.Topics[0] == p.Abi.Events["Burn"].ID {
+	case p.Abi.Events["Burn"].ID:
 		event := new(uniswap.UniswapV3PoolBurn)
 		if err := state.Unpack(event, "Burn", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onBurn(event)
-	}
-
-	if log.Topics[0] == p.Abi.Events["Flash"].ID {
+	case p.Abi.Events["Flash"].ID:
 		event := new(uniswap.UniswapV3PoolFlash)
 		if err := state.Unpack(event, "Flash", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onFlash(event)
-	}
-
-	if log.Topics[0] == p.Abi.Events["Collect"].ID {
+	case p.Abi.Events["Collect"].ID:
 		event := new(uniswap.UniswapV3PoolCollect)
 		if err := state.Unpack(event, "Collect", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onCollect(event)
-	}
-
-	if log.Topics[0] == p.Abi.Events["CollectProtocol"].ID {
+	case p.Abi.Events["CollectProtocol"].ID:
 		event := new(uniswap.UniswapV3PoolCollectProtocol)
 		if err := state.Unpack(event, "CollectProtocol", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onCollectProtocol(event)
-	}
-
-	if log.Topics[0] == p.Abi.Events["Swap"].ID {
+	case p.Abi.Events["Swap"].ID:
 		event := new(uniswap.UniswapV3PoolSwap)
 		if err := state.Unpack(event, "Swap", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onSwap(event)
+	default:
+		return nil, nil
 	}
-
-	return nil, nil
 }

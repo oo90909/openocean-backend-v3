@@ -113,31 +113,26 @@ func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header
 		base = p.base.State(log.BlockNumber)
 	}
 
-	if log.Topics[0] == p.Abi.Events["AddLiquidity"].ID {
+	switch log.Topics[0] {
+	case p.Abi.Events["AddLiquidity"].ID:
 		event := new(curve.CurveV1MetaPoolAddLiquidity)
 		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onMetaAddLiquidity(event, base, header)
-	}
-
-	if log.Topics[0] == p.Abi.Events["RemoveLiquidity"].ID {
+	case p.Abi.Events["RemoveLiquidity"].ID:
 		event := new(curve.CurveV1MetaPoolRemoveLiquidity)
 		if err := state.Unpack(event, "RemoveLiquidity", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onMetaRemoveLiquidity(event)
-	}
-
-	if log.Topics[0] == p.Abi.Events["RemoveLiquidityImbalance"].ID {
+	case p.Abi.Events["RemoveLiquidityImbalance"].ID:
 		event := new(curve.CurveV1MetaPoolRemoveLiquidityImbalance)
 		if err := state.Unpack(event, "RemoveLiquidityImbalance", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onMetaRemoveLiquidityImbalance(event, base, header)
-	}
-
-	if log.Topics[0] == p.Abi.Events["RemoveLiquidityOne"].ID {
+	case p.Abi.Events["RemoveLiquidityOne"].ID:
 		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
 		if i < 0 {
 			// TODO logging error
@@ -151,24 +146,21 @@ func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header
 			return nil, err
 		}
 		return s.onMetaRemoveLiquidityOne(event, i, base, header)
-	}
-
-	if log.Topics[0] == p.Abi.Events["TokenExchange"].ID {
+	case p.Abi.Events["TokenExchange"].ID:
 		event := new(curve.CurveV1MetaPoolTokenExchange)
 		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onMetaTokenExchange(event, base, header)
-	}
 
-	if log.Topics[0] == p.Abi.Events["TokenExchangeUnderlying"].ID {
+	case p.Abi.Events["TokenExchangeUnderlying"].ID:
 		event := new(curve.CurveV1MetaPoolTokenExchangeUnderlying)
 		if err := state.Unpack(event, "TokenExchangeUnderlying", p.Abi, log); err != nil {
 			return nil, err
 		}
 		defer func() { p.baseState = nil }()
 		return s.onMetaTokenExchangeUnderlying(event, base, header)
+	default:
+		return nil, nil
 	}
-
-	return nil, nil
 }

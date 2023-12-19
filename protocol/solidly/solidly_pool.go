@@ -120,7 +120,8 @@ func (p *solidlyLikeProtocol) Identifier() string {
 }
 
 func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header *types.Header) (*solidlyState, error) {
-	if log.Topics[0] == p.Abi.Events["Sync"].ID {
+	switch log.Topics[0] {
+	case p.Abi.Events["Sync"].ID:
 		sync := new(uniswap.UniswapV2PoolSync)
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
 			return nil, err
@@ -130,9 +131,7 @@ func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header
 			result.FeeNumerators, result.FeeDenominator, result.Stable = s.FeeNumerators, s.FeeDenominator, s.Stable
 		}
 		return result, nil
-	}
-
-	if log.Topics[0] == FeePoolAbi.Events["SetFee"].ID {
+	case FeePoolAbi.Events["SetFee"].ID:
 		event := new(solidly.FeePoolSetFee)
 		if err := state.Unpack(event, "SetFee", FeePoolAbi, log); err != nil {
 			return nil, err
@@ -145,6 +144,7 @@ func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header
 			Stable:         s.Stable,
 		}
 		return c, nil
+	default:
+		return nil, nil
 	}
-	return nil, nil
 }

@@ -124,7 +124,8 @@ func (p *kyberSwapProtocol) Identifier() string {
 }
 
 func (p *kyberSwapProtocol) processLog(s *kyberSwapState, log *types.Log, header *types.Header) (*kyberSwapState, error) {
-	if log.Topics[0] == p.Abi.Events["Sync"].ID {
+	switch log.Topics[0] {
+	case p.Abi.Events["Sync"].ID:
 		sync := new(kyber.KyberSwapPoolSync)
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
 			return nil, err
@@ -140,9 +141,7 @@ func (p *kyberSwapProtocol) processLog(s *kyberSwapState, log *types.Log, header
 			result.VReserve0, result.VReserve1 = sync.Reserve0, sync.Reserve1
 		}
 		return result, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["Swap"].ID {
+	case p.Abi.Events["Swap"].ID:
 		swap := new(kyber.KyberSwapPoolSwap)
 		if err := state.Unpack(swap, "Swap", p.Abi, log); err != nil {
 			return nil, err
@@ -154,7 +153,8 @@ func (p *kyberSwapProtocol) processLog(s *kyberSwapState, log *types.Log, header
 			VReserve1: s.VReserve1,
 			Fee:       swap.FeeInPrecision,
 		}, nil
+	default:
+		return nil, nil
 	}
 
-	return nil, nil
 }

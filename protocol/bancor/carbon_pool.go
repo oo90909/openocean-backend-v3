@@ -102,7 +102,8 @@ func (p *bancorCarbonProtocol) processLog(s *bancorCarbonState, log *types.Log, 
 		return nil, nil
 	}
 
-	if log.Topics[0] == p.Abi.Events["StrategyUpdated"].ID {
+	switch log.Topics[0] {
+	case p.Abi.Events["StrategyUpdated"].ID:
 		event := new(bancor.BancorCarbonControllerStrategyUpdated)
 		if err := state.Unpack(event, "StrategyUpdated", p.Abi, log); err != nil {
 			return nil, err
@@ -119,17 +120,13 @@ func (p *bancorCarbonProtocol) processLog(s *bancorCarbonState, log *types.Log, 
 			},
 			Fee: s.Fee,
 		}, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["StrategyDeleted"].ID {
+	case p.Abi.Events["StrategyDeleted"].ID:
 		return &bancorCarbonState{
 			Strategy: s.Strategy,
 			Fee:      s.Fee,
 			Deleted:  true,
 		}, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["PairTradingFeePPMUpdated"].ID {
+	case p.Abi.Events["PairTradingFeePPMUpdated"].ID:
 		event := new(bancor.BancorCarbonControllerPairTradingFeePPMUpdated)
 		if err := state.Unpack(event, "PairTradingFeePPMUpdated", p.Abi, log); err != nil {
 			return nil, err
@@ -138,7 +135,8 @@ func (p *bancorCarbonProtocol) processLog(s *bancorCarbonState, log *types.Log, 
 			Strategy: s.Strategy,
 			Fee:      big.NewInt(int64(event.NewFeePPM)),
 		}, nil
+	default:
+		return nil, nil
 	}
 
-	return nil, nil
 }

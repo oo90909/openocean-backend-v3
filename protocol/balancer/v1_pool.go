@@ -119,7 +119,8 @@ func (p *balancerV1Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 }
 
 func (p *balancerV1Protocol) processLog(s *balancerV1State, log *types.Log, header *types.Header) (*balancerV1State, error) {
-	if log.Topics[0] == p.Abi.Events["LOG_JOIN"].ID {
+	switch log.Topics[0] {
+	case p.Abi.Events["LOG_JOIN"].ID:
 		event := new(balancer.BalancerV1PoolLOGJOIN)
 		if err := state.Unpack(event, "LOG_JOIN", p.Abi, log); err != nil {
 			return nil, err
@@ -138,9 +139,7 @@ func (p *balancerV1Protocol) processLog(s *balancerV1State, log *types.Log, head
 			Weights:  s.Weights,
 			SwapFee:  s.SwapFee,
 		}, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["LOG_EXIT"].ID {
+	case p.Abi.Events["LOG_EXIT"].ID:
 		event := new(balancer.BalancerV1PoolLOGEXIT)
 		if err := state.Unpack(event, "LOG_EXIT", p.Abi, log); err != nil {
 			return nil, err
@@ -159,9 +158,7 @@ func (p *balancerV1Protocol) processLog(s *balancerV1State, log *types.Log, head
 			Weights:  s.Weights,
 			SwapFee:  s.SwapFee,
 		}, nil
-	}
-
-	if log.Topics[0] == p.Abi.Events["LOG_SWAP"].ID {
+	case p.Abi.Events["LOG_SWAP"].ID:
 		event := new(balancer.BalancerV1PoolLOGSWAP)
 		if err := state.Unpack(event, "LOG_SWAP", p.Abi, log); err != nil {
 			return nil, err
@@ -183,7 +180,7 @@ func (p *balancerV1Protocol) processLog(s *balancerV1State, log *types.Log, head
 			Weights:  s.Weights,
 			SwapFee:  s.SwapFee,
 		}, nil
+	default:
+		return nil, nil
 	}
-
-	return nil, nil
 }
