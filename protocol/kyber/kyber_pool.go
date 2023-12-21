@@ -67,9 +67,9 @@ func (p *kyberSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 		return nil
 	}
 
-	inVReserve, outVReserve, outReserve := state.VReserve0, state.VReserve1, state.Reserve0
+	inVReserve, outVReserve, outReserve := state.VReserve0, state.VReserve1, state.Reserve1
 	if from.Equals(p.token1) {
-		inVReserve, outVReserve, outReserve = outVReserve, inVReserve, state.Reserve1
+		inVReserve, outVReserve, outReserve = outVReserve, inVReserve, state.Reserve0
 	}
 	fn := state.Fee
 	fd := constants.BigPows[18]
