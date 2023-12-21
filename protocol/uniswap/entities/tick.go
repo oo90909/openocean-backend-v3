@@ -173,8 +173,8 @@ func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks,
 
 	current := &cloned[i]
 	if !ok {
-		current.Value.LiquidityGross = constants.BigZero
-		current.Value.LiquidityNet = constants.BigZero
+		current.Value.LiquidityGross = new(big.Int)
+		current.Value.LiquidityNet = new(big.Int)
 	}
 
 	liquidityGrossBefore := current.Value.LiquidityGross
