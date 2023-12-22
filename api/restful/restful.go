@@ -55,6 +55,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 	request, err := buildQuoteRequest(c)
 	if err != nil {
 		c.AbortWithError(http.StatusBadRequest, err)
+		return
 	}
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)
@@ -184,6 +185,7 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 	request, err := buildSwapRequest(c)
 	if err != nil {
 		c.AbortWithError(http.StatusBadRequest, err)
+		return
 	}
 	// lazily register protocol factories
 	registrar.RegisterFactories(request.ChainId)

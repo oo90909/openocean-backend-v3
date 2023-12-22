@@ -6,7 +6,6 @@ import (
 	goslices "slices"
 	"strconv"
 	"strings"
-	"sync/atomic"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
@@ -125,23 +124,37 @@ type uniswapV3Fees struct {
 	fees []uint64
 }
 
-type UniswapV3ProtocolFactory struct {
-	protocol.BaseStatefulProtocolFactory[protocol.NilState]
+func (s *uniswapV3Fees) addFee(fee uint64) *uniswapV3Fees {
+	fees := s.fees
+	if !goslices.Contains(fees, fee) {
+		fees = append(fees, fee)
+		return &uniswapV3Fees{fees: fees}
+	}
+	return s
+}
 
-	fees          atomic.Pointer[uniswapV3Fees]
+type UniswapV3ProtocolFactory struct {
+	protocol.BaseStatefulProtocolFactory[uniswapV3Fees]
+
+	fees          []uint64
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 	config        V3Config
 }
 
+func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
+	// TODO update redis cache
+	f.Initialize(f.Context().LatestBlockNumber(), state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{fees: f.fees}, CacheLoaded: true})
+}
+
 func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
 	f := &UniswapV3ProtocolFactory{
+		fees:          fees,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 		config:        config,
 	}
-	f.fees.Store(&uniswapV3Fees{fees})
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
@@ -158,7 +171,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		token0, token1 = token1, token0
 	}
 
-	fees := f.fees.Load().fees
+	fees := f.StaleState().fees
 	ps := make([]protocol.Protocol, 0, len(fees))
 	for _, fee := range fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
@@ -225,26 +238,23 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 	return p
 }
 
-func (f *UniswapV3ProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == f.Abi.Events["FeeAmountEnabled"].ID {
+func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, header *types.Header) (*uniswapV3Fees, error) {
+	switch log.Topics[0] {
+	case f.Abi.Events["FeeAmountEnabled"].ID:
 		event := new(uniswap.UniswapV3FactoryFeeAmountEnabled)
 		if err := state.Unpack(event, "FeeAmountEnabled", f.Abi, log); err != nil {
 			return nil, err
 		}
 		fee := event.Fee.Uint64()
-		f.addFee(fee)
-	}
-
-	if log.Topics[0] == f.Abi.Events["PoolCreated"].ID {
+		return s.addFee(fee), nil
+	case f.Abi.Events["PoolCreated"].ID:
 		event := new(uniswap.UniswapV3FactoryPoolCreated)
 		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
-
 		fee := event.Fee.Uint64()
 		pair := fmt.Sprintf("%s%s%s%s%d", event.Token0, constants.PairSep, event.Token1, constants.PairSep, fee)
 		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-			defer f.addFee(fee)
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
@@ -259,16 +269,9 @@ func (f *UniswapV3ProtocolFactory) processLog(s *protocol.NilState, log *types.L
 			p := f.createProtocol(event.Pool, token0, token1, fee, true)
 			return p, nil
 		})
-	}
-
-	return nil, nil
-}
-
-func (f *UniswapV3ProtocolFactory) addFee(fee uint64) {
-	fees := f.fees.Load().fees
-	if !goslices.Contains(fees, fee) {
-		fees = append(fees, fee)
-		f.fees.Store(&uniswapV3Fees{fees})
+		return s.addFee(fee), nil
+	default:
+		return nil, nil
 	}
 }
 
@@ -281,7 +284,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 
-	fees := f.fees.Load().fees
+	fees := f.StaleState().fees
 	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, fee := range fees {

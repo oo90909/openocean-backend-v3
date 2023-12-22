@@ -88,7 +88,7 @@ func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.In
 			b = constants.BigZero
 		}
 		if !deposit {
-			b = b.Neg(b)
+			b = b.Neg(b) // safe because zero's negative is zero
 		}
 		balances[i] = new(big.Int).Add(s.Balances[i], b)
 	}
