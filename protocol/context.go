@@ -257,8 +257,6 @@ func (ctx *protocolContext) Oracle() token.Oracle {
 }
 
 func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
-	ctx.preflight(protocols)
-
 	awares := make([]state.MulticallStateAware, 0, len(protocols))
 	redisAwares := make([]state.RedisStateAware, 0, len(protocols))
 	cached := set.NewMapSet[string]()
@@ -292,6 +290,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 				ctx.mutex.Unlock(aware.(Protocol).Id())
 			}
 		}()
+		ctx.preflight(eagerAwares)
 		fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
 		fetcher.FetchSlice(50) // TODO fetch slice?
 
@@ -310,6 +309,7 @@ func (ctx *protocolContext) handleAwares() {
 					ctx.mutex.Unlock(aware.(Protocol).Id())
 				}
 			}()
+			ctx.preflight(awares)
 			fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
 			fetcher.FetchSlice(50) // TODO fetch slice?
 		}()
@@ -339,7 +339,7 @@ func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, ca
 	return cached
 }
 
-func (ctx *protocolContext) preflight(protocols []Protocol) {
+func (ctx *protocolContext) preflight(awares []state.MulticallStateAware) {
 	preflights := make([]state.MulticallStatePreflight, 0)
 	defer func() {
 		for _, preflight := range preflights {
@@ -347,8 +347,8 @@ func (ctx *protocolContext) preflight(protocols []Protocol) {
 		}
 	}()
 
-	for _, p := range protocols {
-		if preflight, ok := p.(state.MulticallStatePreflight); ok && preflight.Preflight() && ctx.mutex.TryLock(fmt.Sprint("preflight", p.Id())) {
+	for _, aware := range awares {
+		if preflight, ok := aware.(state.MulticallStatePreflight); ok && preflight.Preflight() && ctx.mutex.TryLock(fmt.Sprint("preflight", aware.(Protocol).Id())) {
 			preflights = append(preflights, preflight)
 		}
 	}

@@ -131,3 +131,13 @@ func MulDivRoundingUp(a, b, denominator *big.Int) *big.Int {
 	}
 	return result
 }
+
+func MulDivRoundingDown(a, b, denominator *big.Int) *big.Int {
+	product := new(big.Int).Mul(a, b)
+	return product.Quo(product, denominator)
+}
+
+func MulDiv(a, b, denominator *big.Int) *big.Int {
+	product := new(big.Int).Mul(a, b)
+	return new(big.Int).Div(product, denominator)
+}

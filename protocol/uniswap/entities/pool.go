@@ -140,9 +140,9 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 	state.tick = p.tickCurrent
 	state.liquidity = new(big.Int).Set(p.liquidity)
 
+	var step StepComputations
 	// start swap while loop
 	for amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
-		var step StepComputations
 		step.sqrtPriceStartX96 = state.sqrtPriceX96
 
 		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)

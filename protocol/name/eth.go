@@ -21,4 +21,5 @@ const (
 	BancorCarbon ProtocolName = "BancorCarbon"
 	BalancerV1   ProtocolName = "BalancerV1"
 	Wombat       ProtocolName = "Wombat"
+	KyberElastic ProtocolName = "KyberElastic"
 )
