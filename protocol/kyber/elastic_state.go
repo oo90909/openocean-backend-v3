@@ -6,6 +6,7 @@ import (
 	"backend.v3/abis/generated/kyber"
 	"backend.v3/constants"
 	"backend.v3/protocol/kyber/entities"
+	ue "backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
 )
@@ -15,6 +16,7 @@ type elasticState struct {
 	CurrentTick       *big.Int       `json:"ctick"`
 	BaseLiquidity     *big.Int       `json:"baseL"`
 	ReinvestLiquidity *big.Int       `json:"reinvestL"`
+	TickDistance      *big.Int       `json:"tickDist"`
 	Ticks             entities.Ticks `json:"ticks"`
 	Balance0          *big.Int       `json:"b0"`
 	Balance1          *big.Int       `json:"b1"`
@@ -23,6 +25,10 @@ type elasticState struct {
 
 func (s *elasticState) NewPool(token0, token1 token.Token, fee uint64) *entities.Pool {
 	return entities.NewPool(token0, token1, fee, s.SqrtP, s.BaseLiquidity, s.ReinvestLiquidity, int(s.CurrentTick.Int64()), s.Ticks)
+}
+
+func (s *elasticState) NewUniswapPool(token0, token1 token.Token, fee uint64) *ue.Pool {
+	return ue.NewPool(token0, token1, fee, s.SqrtP, s.BaseLiquidity, int(s.CurrentTick.Int64()), int(s.TickDistance.Int64()), s.Ticks, s.Ticks)
 }
 
 func (s *elasticState) onMint(event *kyber.KyberElasticPoolMint) (*elasticState, error) {
@@ -48,6 +54,7 @@ func (s *elasticState) onMint(event *kyber.KyberElasticPoolMint) (*elasticState,
 		CurrentTick:       s.CurrentTick,
 		BaseLiquidity:     liquidity,
 		ReinvestLiquidity: s.ReinvestLiquidity,
+		TickDistance:      s.TickDistance,
 		Ticks:             ticks,
 		Balance0:          new(big.Int).Add(s.Balance0, event.Qty0),
 		Balance1:          new(big.Int).Add(s.Balance1, event.Qty1),
@@ -78,6 +85,7 @@ func (s *elasticState) onBurn(event *kyber.KyberElasticPoolBurn) (*elasticState,
 		CurrentTick:       s.CurrentTick,
 		BaseLiquidity:     liquidity,
 		ReinvestLiquidity: s.ReinvestLiquidity,
+		TickDistance:      s.TickDistance,
 		Ticks:             ticks,
 		Balance0:          new(big.Int).Sub(s.Balance0, event.Qty0),
 		Balance1:          new(big.Int).Sub(s.Balance1, event.Qty1),
@@ -97,6 +105,7 @@ func (s *elasticState) onBurnRTokens(event *kyber.KyberElasticPoolBurnRTokens) (
 		CurrentTick:       s.CurrentTick,
 		BaseLiquidity:     s.BaseLiquidity,
 		ReinvestLiquidity: reinvestLiquidity,
+		TickDistance:      s.TickDistance,
 		Ticks:             s.Ticks,
 		Balance0:          new(big.Int).Sub(s.Balance0, event.Qty0),
 		Balance1:          new(big.Int).Sub(s.Balance1, event.Qty1),
@@ -114,6 +123,7 @@ func (s *elasticState) onSwap(event *kyber.KyberElasticPoolSwap) (*elasticState,
 		CurrentTick:       event.CurrentTick,
 		BaseLiquidity:     event.Liquidity,
 		ReinvestLiquidity: s.ReinvestLiquidity,
+		TickDistance:      s.TickDistance,
 		Ticks:             s.Ticks,
 		Balance0:          new(big.Int).Add(s.Balance0, event.DeltaQty0),
 		Balance1:          new(big.Int).Add(s.Balance1, event.DeltaQty1),

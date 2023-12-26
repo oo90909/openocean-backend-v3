@@ -80,7 +80,11 @@ func (ticks Ticks) Update(tick int, liquidityDelta *big.Int, lower bool) Ticks {
 	return cloned
 }
 
-func (ticks Ticks) sqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks Ticks) Empty() bool {
+	return len(ticks) == 0
+}
+
+func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 	var tick int
 	if zeroForOne {
 		tick = int(ticks[0].Index.Int64())
@@ -100,33 +104,60 @@ func (ticks Ticks) sqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 	}
 }
 
-func (ticks Ticks) nextTick(tick int, lte bool) (nextTick int) {
+func (ticks Ticks) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
+	compressed := tick / tickSpacing
+	if tick < 0 && tick%tickSpacing != 0 {
+		compressed--
+	}
+
+	if lte {
+		wordPos := compressed >> 8
+		minimum := (wordPos << 8) * tickSpacing
+		if tick < int(ticks[0].Index.Int64()) {
+			return minimum, false, nil
+		}
+		nextTick := ticks.nextInitializedTick(tick, lte)
+		if nextTick >= minimum {
+			return nextTick, true, nil
+		} else {
+			return minimum, false, nil
+		}
+	} else {
+		wordPos := (compressed + 1) >> 8
+		maximum := ((wordPos+1)<<8)*tickSpacing - 1
+		if tick >= int(ticks[len(ticks)-1].Index.Int64()) {
+			return maximum, false, nil
+		}
+		nextTick := ticks.nextInitializedTick(tick, lte)
+		if nextTick <= maximum {
+			return nextTick, true, nil
+		} else {
+			return maximum, false, nil
+		}
+	}
+}
+
+func (ticks Ticks) GetTick(tick int) (*big.Int, bool) {
+	if i, ok := slices.BinarySearchFunc(ticks, tick, func(t Tick, v int) int { return int(t.Index.Int64()) - v }); ok {
+		return ticks[i].LiquidityNet, true
+	}
+	return nil, false
+}
+
+func (ticks Ticks) nextInitializedTick(tick int, lte bool) (nextTick int) {
 	i, _ := slices.BinarySearchFunc(ticks, tick, func(t Tick, v int) int { return int(t.Index.Int64()) - v })
 	if lte {
 		if i == 0 {
-			nextTick = int(ticks[i].Index.Int64())
+			nextTick = int(ticks[0].Index.Int64())
 		} else {
 			nextTick = int(ticks[i-1].Index.Int64())
 		}
-		if nextTick < math.MinTick {
-			nextTick = math.MinTick
-		}
 	} else {
 		if i >= len(ticks)-1 {
-			nextTick = int(ticks[i].Index.Int64())
+			nextTick = int(ticks[len(ticks)-1].Index.Int64())
 		} else {
 			nextTick = int(ticks[i+1].Index.Int64())
 		}
-		if nextTick > math.MaxTick {
-			nextTick = math.MaxTick
-		}
 	}
 	return
-}
-
-func (ticks Ticks) getTick(tick int) (Tick, bool) {
-	if i, ok := slices.BinarySearchFunc(ticks, tick, func(t Tick, v int) int { return int(t.Index.Int64()) - v }); ok {
-		return ticks[i], true
-	}
-	return Tick{}, false
 }

@@ -9,6 +9,18 @@ import (
 	"backend.v3/protocol/uniswap/math"
 )
 
+type UniswapTickBitmap interface {
+	NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error)
+}
+
+type UniswapTicks interface {
+	Empty() bool
+
+	GetTick(tick int) (*big.Int, bool)
+
+	SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error)
+}
+
 type Tick struct {
 	LiquidityGross                 *big.Int `json:"liqG"`
 	LiquidityNet                   *big.Int `json:"liqN"`
@@ -25,7 +37,7 @@ type TickBitmapMapping struct {
 
 type TickBitmap []TickBitmapMapping // TODO struct vs pointer?
 
-func (bitmap TickBitmap) nextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
+func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
 	compressed := tick / tickSpacing
 	if tick < 0 && tick%tickSpacing != 0 {
 		compressed--
@@ -120,16 +132,20 @@ type TickMapping struct {
 
 type Ticks []TickMapping // TODO struct vs pointer?
 
-func (ticks Ticks) getTick(tick int) (Tick, bool) {
+func (ticks Ticks) Empty() bool {
+	return len(ticks) == 0
+}
+
+func (ticks Ticks) GetTick(tick int) (*big.Int, bool) {
 	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
 		return int(tm.Index.Int64()) - index
 	}); ok {
-		return ticks[i].Value, true
+		return ticks[i].Value.LiquidityNet, true
 	}
-	return Tick{}, false
+	return nil, false
 }
 
-func (ticks Ticks) sqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 	var tick int
 	if zeroForOne {
 		tick = int(ticks[0].Index.Int64())

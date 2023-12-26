@@ -52,7 +52,7 @@ func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96 *big.Int, liqu
 }
 
 func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimitX96 *big.Int) (*big.Int, error) {
-	if len(p.ticks) == 0 {
+	if p.ticks.Empty() {
 		return constants.BigZero, nil
 	}
 	zeroForOne := from.Equals(p.token0)
@@ -65,7 +65,7 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
 
 func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
 	if sqrtPriceLimitX96 == nil {
-		if sqrtPriceLimitX96, err = p.ticks.sqrtPriceX96Limit(zeroForOne); err != nil {
+		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
 			return
 		}
 	}
@@ -108,9 +108,9 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		// we use nextTick to satisfy our assumption with MAX_TICK_DISTANCE is set to be matched this condition
 		if step.startSqrtP == nil {
 			// first loop
-			step.nextTick = p.ticks.nextTick(state.currentTick, zeroForOne)
+			step.nextTick = p.ticks.nextInitializedTick(state.currentTick, zeroForOne)
 		} else {
-			step.nextTick = p.ticks.nextTick(step.nextTick, zeroForOne)
+			step.nextTick = p.ticks.nextInitializedTick(step.nextTick, zeroForOne)
 		}
 
 		nextTick := step.nextTick
@@ -170,8 +170,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			continue
 		}
 
-		if tick, ok := p.ticks.getTick(step.nextTick); ok {
-			liquidityNet := tick.LiquidityNet
+		if liquidityNet, ok := p.ticks.GetTick(step.nextTick); ok {
 			if zeroForOne {
 				state.baseL = state.baseL.Sub(state.baseL, liquidityNet)
 			} else {

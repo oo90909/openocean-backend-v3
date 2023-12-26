@@ -86,17 +86,18 @@ func (p *kyberElasticProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	pool := raws[0].([]any)
 	liquidity := raws[1].([]any)
 	var ticks entities.Ticks
-	abi.ConvertType(raws[2], &ticks)
+	abi.ConvertType(raws[3], &ticks)
 	ticks = ticks.Normalize()
 	return &elasticState{
 		SqrtP:             pool[0].(*big.Int),
 		CurrentTick:       pool[1].(*big.Int),
 		BaseLiquidity:     liquidity[0].(*big.Int),
 		ReinvestLiquidity: liquidity[1].(*big.Int),
+		TickDistance:      raws[2].(*big.Int),
 		Ticks:             ticks,
-		Balance0:          raws[3].(*big.Int),
-		Balance1:          raws[4].(*big.Int),
-		TotalSupply:       raws[5].(*big.Int),
+		Balance0:          raws[4].(*big.Int),
+		Balance1:          raws[5].(*big.Int),
+		TotalSupply:       raws[6].(*big.Int),
 	}
 }
 
@@ -108,6 +109,7 @@ func (p *kyberElasticProtocol) Calls() []*multicall.ContractCall {
 	calls := []*multicall.ContractCall{
 		mc.Call("getPoolState"),
 		mc.Call("getLiquidityState"),
+		mc.Call("tickDistance"),
 		multicall.NewContract(p.Factory().(*KyberElasticProtocolFactory).state, &stateAbi).Call("getTicksInRangeBidirection", p.Address(), p.nearestCurrentTick, uint32(256)),
 		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
@@ -206,6 +208,7 @@ func (p *kyberElasticProtocol) processLog(s *elasticState, log *types.Log, heade
 				CurrentTick:       s.CurrentTick,
 				BaseLiquidity:     s.BaseLiquidity,
 				ReinvestLiquidity: s.ReinvestLiquidity,
+				TickDistance:      s.TickDistance,
 				Ticks:             s.Ticks,
 				Balance0:          s.Balance0,
 				Balance1:          s.Balance1,
