@@ -132,18 +132,18 @@ func sqrt(y, guess *big.Int) *big.Int {
 	two := big.NewInt(2)
 	three := big.NewInt(3)
 	if y.Cmp(three) > 0 {
-		z := zero
+		z := new(big.Int)
 		if guess.Cmp(zero) > 0 && guess.Cmp(y) <= 0 {
-			z = guess
+			z.Set(guess)
 		} else if guess.Cmp(zero) < 0 && neg.Cmp(y) <= 0 {
-			z = neg
+			z.Set(neg)
 		} else {
-			z = y
+			z.Set(y)
 		}
 		x := new(big.Int).Div(y, z)
 		x = x.Add(x, z).Div(x, two)
 		for x.Cmp(z) != 0 {
-			z = new(big.Int).Set(x)
+			z.Set(x)
 			x = x.Add(new(big.Int).Div(y, x), x).Div(x, two)
 		}
 		return z
