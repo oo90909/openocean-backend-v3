@@ -186,9 +186,9 @@ func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks,
 	}
 	current.Value.LiquidityGross = liquidityGrossAfter
 	if upper {
-		current.Value.LiquidityNet = current.Value.LiquidityNet.Sub(current.Value.LiquidityNet, liquidityDelta)
+		current.Value.LiquidityNet = new(big.Int).Sub(current.Value.LiquidityNet, liquidityDelta)
 	} else {
-		current.Value.LiquidityNet = current.Value.LiquidityNet.Add(current.Value.LiquidityNet, liquidityDelta)
+		current.Value.LiquidityNet = new(big.Int).Add(current.Value.LiquidityNet, liquidityDelta)
 	}
 
 	return cloned, flipped

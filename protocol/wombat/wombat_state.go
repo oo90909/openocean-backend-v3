@@ -128,7 +128,7 @@ func sqrt(y, guess *big.Int) *big.Int {
 	//     z = 1;
 	// }
 	neg := new(big.Int).Neg(guess)
-	zero := constants.BigZero
+	zero := new(big.Int)
 	two := big.NewInt(2)
 	three := big.NewInt(3)
 	if y.Cmp(three) > 0 {
@@ -148,7 +148,7 @@ func sqrt(y, guess *big.Int) *big.Int {
 		}
 		return z
 	} else if y.Cmp(zero) != 0 {
-		return constants.BigOne
+		return big.NewInt(1)
 	}
 	return zero
 }

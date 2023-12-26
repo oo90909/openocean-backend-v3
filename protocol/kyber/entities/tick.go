@@ -68,9 +68,9 @@ func (ticks Ticks) Update(tick int, liquidityDelta *big.Int, lower bool) Ticks {
 	liquidityGrossAfter := new(big.Int).Add(liquidityGrossBefore, liquidityDelta)
 	current.LiquidityGross = liquidityGrossAfter
 	if lower {
-		current.LiquidityNet = current.LiquidityNet.Add(current.LiquidityNet, liquidityDelta)
+		current.LiquidityNet = new(big.Int).Add(current.LiquidityNet, liquidityDelta)
 	} else {
-		current.LiquidityNet = current.LiquidityNet.Sub(current.LiquidityNet, liquidityDelta)
+		current.LiquidityNet = new(big.Int).Sub(current.LiquidityNet, liquidityDelta)
 	}
 
 	if liquidityGrossAfter.Cmp(constants.BigZero) == 0 && liquidityGrossBefore.Cmp(constants.BigZero) > 0 {
