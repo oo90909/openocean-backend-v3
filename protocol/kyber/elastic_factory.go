@@ -3,6 +3,7 @@ package kyber
 import (
 	"fmt"
 	"math/big"
+	goslices "slices"
 	"strconv"
 	"strings"
 
@@ -28,6 +29,15 @@ var DefaultKyberElasticFees = []uint64{8, 10, 20, 40, 100, 250, 300, 1000, 2000,
 
 type elasticFees struct {
 	fees []uint64
+}
+
+func (s *elasticFees) addFee(fee uint64) *elasticFees {
+	fees := s.fees
+	if !goslices.Contains(fees, fee) {
+		fees = append(fees, fee)
+		return &elasticFees{fees: fees}
+	}
+	return s
 }
 
 type KyberElasticProtocolFactory struct {
@@ -132,6 +142,7 @@ func (f *KyberElasticProtocolFactory) createProtocol(address common.Address, tok
 	p.Flgs.Sendable = true
 	p.Flgs.SupportExactOutput = true
 	p.Abi = abis.Get(kyber.KyberElasticPoolABI)
+	p.LogSubscriberConfig.Transfers = []token.Token{token.NewPartialToken(f.ChainId(), address, 18)}
 
 	if persist {
 		go func() {
@@ -144,7 +155,40 @@ func (f *KyberElasticProtocolFactory) createProtocol(address common.Address, tok
 }
 
 func (f *KyberElasticProtocolFactory) processLog(s *elasticFees, log *types.Log, header *types.Header) (*elasticFees, error) {
-	return nil, nil
+	switch log.Topics[0] {
+	case f.Abi.Events["SwapFeeEnabled"].ID:
+		event := new(kyber.KyberElasticFactorySwapFeeEnabled)
+		if err := state.Unpack(event, "SwapFeeEnabled", f.Abi, log); err != nil {
+			return nil, err
+		}
+		fee := event.SwapFeeUnits.Uint64()
+		return s.addFee(fee), nil
+	case f.Abi.Events["PoolCreated"].ID:
+		event := new(kyber.KyberElasticFactoryPoolCreated)
+		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
+			return nil, err
+		}
+		fee := event.SwapFeeUnits.Uint64()
+		pair := fmt.Sprintf("%s%s%s%s%d", event.Token0, constants.PairSep, event.Token1, constants.PairSep, fee)
+		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+			defer f.nils.Remove(pair)
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, err := tl.Locate(event.Token0)
+			if err != nil {
+				return nil, err
+			}
+			token1, err := tl.Locate(event.Token1)
+			if err != nil {
+				return nil, err
+			}
+			p := f.createProtocol(event.Pool, token0, token1, fee, true)
+			return p, nil
+		})
+		return s.addFee(fee), nil
+	default:
+		return nil, nil
+	}
 }
 
 func (f *KyberElasticProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {

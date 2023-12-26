@@ -32,6 +32,54 @@ func (ticks Ticks) Normalize() Ticks {
 	return ticks
 }
 
+func (ticks Ticks) OutOfRange(tick int) bool {
+	return tick < int(ticks[0].Index.Int64()) || tick > int(ticks[len(ticks)-1].Index.Int64())
+}
+
+func (ticks Ticks) Update(tick int, liquidityDelta *big.Int, lower bool) Ticks {
+	i, ok := slices.BinarySearchFunc(ticks, tick, func(t Tick, index int) int {
+		return int(t.Index.Int64()) - index
+	})
+
+	var cloned Ticks
+	if ok {
+		cloned = append(make(Ticks, 0, len(ticks)), ticks...)
+	} else {
+		cloned = make(Ticks, 0, len(ticks)+1)
+		for j := range ticks {
+			if j == i {
+				cloned = append(cloned, Tick{Index: big.NewInt(int64(tick))}, ticks[j])
+			} else {
+				cloned = append(cloned, ticks[j])
+			}
+		}
+		if i == len(ticks) {
+			cloned = append(cloned, Tick{Index: big.NewInt(int64(tick))})
+		}
+	}
+
+	current := &cloned[i]
+	if !ok {
+		current.LiquidityGross = new(big.Int)
+		current.LiquidityNet = new(big.Int)
+	}
+
+	liquidityGrossBefore := current.LiquidityGross
+	liquidityGrossAfter := new(big.Int).Add(liquidityGrossBefore, liquidityDelta)
+	current.LiquidityGross = liquidityGrossAfter
+	if lower {
+		current.LiquidityNet = current.LiquidityNet.Add(current.LiquidityNet, liquidityDelta)
+	} else {
+		current.LiquidityNet = current.LiquidityNet.Sub(current.LiquidityNet, liquidityDelta)
+	}
+
+	if liquidityGrossAfter.Cmp(constants.BigZero) == 0 && liquidityGrossBefore.Cmp(constants.BigZero) > 0 {
+		cloned = slices.Delete(cloned, i, i+1)
+	}
+
+	return cloned
+}
+
 func (ticks Ticks) sqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 	var tick int
 	if zeroForOne {

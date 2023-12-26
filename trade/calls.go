@@ -381,3 +381,31 @@ func (b *CallsBuilder) KyberSwapCall(pool common.Address, from, to token.Token, 
 	data, _ := abis.CallerAbi.Pack("dmmSwap", pool, from.Address(), to.Address(), receiver)
 	return b.BuildCall(data)
 }
+
+func (b *CallsBuilder) KyberElasticCall(
+	pool common.Address,
+	from, to token.Token,
+	fee uint64,
+	amount *big.Int,
+	receiver common.Address,
+	variant int,
+) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	zeroForOne := from.SortsBefore(to)
+	zero, one := from.Address(), to.Address()
+	if amount.Cmp(constants.BigZero) < 0 { // exact output
+		zero, one = one, zero
+	}
+
+	// encode path
+	path := [][]byte{
+		zero.Bytes(),
+		math.PaddedBigBytes(big.NewInt(int64(fee)), 3),
+		one.Bytes(),
+	}
+	if variant > 0 {
+		path = append(path, math.PaddedBigBytes(big.NewInt(int64(variant)), 3))
+	}
+
+	data, _ := abis.CallerAbi.Pack("kyberElasticSwap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
+	return b.BuildCall(data), big.NewInt(4 + 32*2)
+}

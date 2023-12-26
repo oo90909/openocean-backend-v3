@@ -38,15 +38,25 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 	}
 	p := ps[i]
 
+	preflights := make([]state.MulticallStatePreflight, 0)
 	awares := make([]state.MulticallStateAware, 0)
 	for _, rp := range protocol.RealProtocols(p) {
+		if preflight, ok := rp.(state.MulticallStatePreflight); ok {
+			preflights = append(preflights, preflight)
+		}
 		if aware, ok := rp.(state.MulticallStateAware); ok {
 			aware.InitializeState(nil, po.ctx.LatestBlockNumber())
 			awares = append(awares, aware)
 		}
 	}
+
+	pf := state.NewMulticallPreflightFetcherWithBlock(multicall.MulticallOfChain(po.ctx.ChainId()), startBlock, preflights...)
+	err := pf.Fetch()
+	if err != nil {
+		return err
+	}
 	fetcher := state.NewMulticallStateFetcherWithBlock(multicall.MulticallOfChain(po.ctx.ChainId()), startBlock, awares...)
-	err := fetcher.Fetch()
+	err = fetcher.Fetch()
 	if err != nil {
 		return err
 	}

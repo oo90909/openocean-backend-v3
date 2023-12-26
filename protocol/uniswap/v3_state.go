@@ -33,7 +33,7 @@ func (s *uniswapV3State) onMint(event *uniswap.UniswapV3PoolMint) (*uniswapV3Sta
 func (s *uniswapV3State) onBurn(event *uniswap.UniswapV3PoolBurn) (*uniswapV3State, error) {
 	tickLower := event.TickLower.Int64()
 	tickUpper := event.TickUpper.Int64()
-	liquidityDelta := new(big.Int).Set(event.Amount)
+	liquidityDelta := new(big.Int).Neg(event.Amount)
 	pool, err := s.Pool.ModifyPosition(int(tickLower), int(tickUpper), liquidityDelta)
 	if err != nil {
 		return nil, err
