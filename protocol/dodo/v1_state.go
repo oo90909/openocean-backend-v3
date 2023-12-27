@@ -4,7 +4,6 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 const (
@@ -14,16 +13,15 @@ const (
 )
 
 type v1State struct {
-	B0          *big.Int       `json:"b0"` // _TARGET_BASE_TOKEN_AMOUNT_
-	Q0          *big.Int       `json:"q0"` // _TARGET_QUOTE_TOKEN_AMOUNT_
-	B           *big.Int       `json:"b"`  // _BASE_BALANCE_
-	Q           *big.Int       `json:"q"`  // _QUOTE_BALANCE_
-	RStatus     uint8          `json:"r"`
-	OraclePrice *big.Int       `json:"oracleP"`
-	K           *big.Int       `json:"k"`
-	LpFeeRate   *big.Int       `json:"lpFee"`
-	MtFeeRate   *big.Int       `json:"mtFee"`
-	Maintainer  common.Address `json:"mt"`
+	B0          *big.Int `json:"b0"` // _TARGET_BASE_TOKEN_AMOUNT_
+	Q0          *big.Int `json:"q0"` // _TARGET_QUOTE_TOKEN_AMOUNT_
+	B           *big.Int `json:"b"`  // _BASE_BALANCE_
+	Q           *big.Int `json:"q"`  // _QUOTE_BALANCE_
+	RStatus     uint8    `json:"r"`
+	OraclePrice *big.Int `json:"oracleP"`
+	K           *big.Int `json:"k"`
+	LpFeeRate   *big.Int `json:"lpFee"`
+	MtFeeRate   *big.Int `json:"mtFee"`
 }
 
 func (s *v1State) clone() *v1State {
@@ -37,11 +35,16 @@ func (s *v1State) clone() *v1State {
 		K:           s.K,
 		LpFeeRate:   s.LpFeeRate,
 		MtFeeRate:   s.MtFeeRate,
-		Maintainer:  s.Maintainer,
 	}
 }
 
 func (s *v1State) querySellBase(amount *big.Int) (output *big.Int, state v1State) {
+	defer func() {
+		if r := recover(); r != nil {
+			output = constants.BigZero
+		}
+	}()
+
 	baseTarget, quoteTarget := s.expectedTargets()
 
 	switch s.RStatus {
@@ -103,6 +106,12 @@ func (s *v1State) queryBuyBase(amount *big.Int) *v1State {
 }
 
 func (s *v1State) querySellQuote(amount *big.Int) (output *big.Int) {
+	defer func() {
+		if r := recover(); r != nil {
+			output = constants.BigZero
+		}
+	}()
+
 	baseTarget, quoteTarget := s.expectedTargets()
 
 	switch s.RStatus {

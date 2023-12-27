@@ -15,7 +15,6 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
-	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -41,7 +40,6 @@ func (p *dodoV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		K:           raws[6].(*big.Int),
 		LpFeeRate:   raws[7].(*big.Int),
 		MtFeeRate:   raws[8].(*big.Int),
-		Maintainer:  raws[9].(common.Address),
 	}
 }
 
@@ -57,7 +55,6 @@ func (p *dodoV1Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("_K_"),
 		mc.Call("_LP_FEE_RATE_"),
 		mc.Call("_MT_FEE_RATE_"),
-		mc.Call("_MAINTAINER_"),
 	}
 }
 
