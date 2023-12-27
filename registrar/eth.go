@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
@@ -263,6 +264,15 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0xC7a590291e07B9fe9E64b86c58fD8fC764308C4A"),
 			common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
 			kyber.DefaultKyberElasticFees,
+		),
+	)
+
+	// DodoV1
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV1ProtocolFactory(
+			ctx,
+			name.DodoV1,
+			common.HexToAddress("0x3A97247DF274a17C59A3bd12735ea3FcDFb49950"),
 		),
 	)
 

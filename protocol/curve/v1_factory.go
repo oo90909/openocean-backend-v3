@@ -34,6 +34,9 @@ func NewStaticCurveV1ProtocolFactory(ctx protocol.Context, name name.ProtocolNam
 }
 
 func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	if from.Equals(to) {
+		return nil
+	}
 	token0, token1 := from, to
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0

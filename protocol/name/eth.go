@@ -22,4 +22,5 @@ const (
 	BalancerV1   ProtocolName = "BalancerV1"
 	Wombat       ProtocolName = "Wombat"
 	KyberElastic ProtocolName = "KyberElastic"
+	DodoV1       ProtocolName = "DODOv1"
 )

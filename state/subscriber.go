@@ -80,8 +80,11 @@ func (sls *StatefulLogSubscriber[S]) ProcessBlockLogs(state *S, logs []*types.Lo
 	if sls.ProcessBlockLogsFunc != nil {
 		return sls.ProcessBlockLogsFunc(state, logs, blockHeader)
 	}
-
 	// default implementation
+	return sls.ProcessLogs(state, logs, blockHeader)
+}
+
+func (sls *StatefulLogSubscriber[S]) ProcessLogs(state *S, logs []*types.Log, blockHeader *types.Header) (*S, error) {
 	var next *S = nil
 	for _, log := range logs {
 		ret := state
