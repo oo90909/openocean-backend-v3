@@ -15,14 +15,16 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
 type dodoV1Protocol struct {
 	protocol.BaseStatefulProtocol[v1State]
 
-	base  token.Token
-	quote token.Token
+	base   token.Token
+	quote  token.Token
+	oracle common.Address
 
 	// this will only be accessed in processLog(), so no lock is required
 	lastTransfer *erc20.ERC20Transfer
@@ -128,7 +130,13 @@ func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, hea
 }
 
 func (p *dodoV1Protocol) processLog(s *v1State, log *types.Log, header *types.Header) (*v1State, error) {
-	if log.Address != p.Address() {
+	if log.Address == p.oracle {
+		if log.Topics[0] == constants.ChainlinkAnswerUpdatedEventId {
+			c := s.clone()
+			c.OraclePrice = new(big.Int).Div(log.Topics[1].Big(), big.NewInt(100))
+			return c, nil
+		}
+	} else if log.Address != p.Address() {
 		// token transfer logs
 		if ok, from, to := state.UnpackTokenTransfer(log); !ok || (from != p.Address() && to != p.Address()) {
 			return nil, nil

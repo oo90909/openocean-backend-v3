@@ -28,6 +28,7 @@ type ShardingBlockManager struct {
 	// for dispatch
 	shardingFuncs sync.Map
 	transfers     sync.Map
+	collaterals   sync.Map
 	headerChan    chan *types.Header
 	logChan       chan types.Log
 	errChan       chan error
@@ -84,8 +85,13 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 		}
 
 		// register token transfer notifications
-		if ok && len(cls.Config().Transfers) > 0 {
-			m.registerTransfers(address, cls.Config().Transfers)
+		if ok {
+			if len(cls.Config().Transfers) > 0 {
+				m.registerTransfers(address, cls.Config().Transfers)
+			}
+			if len(cls.Config().Collaterals) > 0 {
+				m.registerCollaterals(address, cls.Config().Collaterals)
+			}
 		}
 	}
 	return nil
@@ -225,6 +231,16 @@ func (m *ShardingBlockManager) registerTransfers(address common.Address, transfe
 	}
 }
 
+func (m *ShardingBlockManager) registerCollaterals(address common.Address, collaterals []common.Address) {
+	for _, c := range collaterals {
+		value, ok := m.collaterals.Load(c)
+		if !ok {
+			value, _ = m.collaterals.LoadOrStore(c, set.NewSyncMapSet[common.Address]())
+		}
+		value.(set.Set[common.Address]).Add(address)
+	}
+}
+
 func (m *ShardingBlockManager) dispatchLog(log *types.Log) {
 	addresses := set.NewMapSet[common.Address]()
 	addresses.Add(log.Address)
@@ -238,6 +254,13 @@ func (m *ShardingBlockManager) dispatchLog(log *types.Log) {
 				addresses.Add(to)
 			}
 		}
+	}
+	if value, ok := m.collaterals.Load(log.Address); ok {
+		collaterals := value.(set.Set[common.Address])
+		collaterals.Range(func(c common.Address) bool {
+			addresses.Add(c)
+			return true
+		})
 	}
 	addresses.Range(func(address common.Address) bool {
 		d := m.getDispatcher(m.getShardingFunc(address))

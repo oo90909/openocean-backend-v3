@@ -2,6 +2,7 @@ package dodo
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -13,12 +14,41 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 var (
-	v1PoolAbi = abis.Get(dodo.DodoV1PoolABI)
+	v1PoolAbi    = abis.Get(dodo.DodoV1PoolABI)
+	oracleAbi, _ = abi.JSON(strings.NewReader(`[
+        {
+            "inputs": [],
+            "name": "chainlink",
+            "outputs": [
+                {
+                    "internalType": "address",
+                    "name": "",
+                    "type": "address"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        },
+        {
+            "inputs": [],
+            "name": "aggregator",
+            "outputs": [
+                {
+                    "internalType": "address",
+                    "name": "",
+                    "type": "address"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        }
+    ]`))
 )
 
 type DodoV1ProtocolFactory struct {
@@ -27,9 +57,9 @@ type DodoV1ProtocolFactory struct {
 	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
 }
 
-func NewDodoV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address) *DodoV1ProtocolFactory {
+func NewDodoV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, zoo common.Address) *DodoV1ProtocolFactory {
 	f := &DodoV1ProtocolFactory{protocols: cache.NewLoadableSimpleCache[string, protocol.Protocol](nil)} // using GetOrLoad or Reload, Get may panic
-	f.EnsureBaseFactory(ctx, address, name)
+	f.EnsureBaseFactory(ctx, zoo, name)
 	return f
 }
 
@@ -57,23 +87,26 @@ func (f *DodoV1ProtocolFactory) GetProtocols(from token.Token, to token.Token) [
 	return []protocol.Protocol{p}
 }
 
-func (f *DodoV1ProtocolFactory) Add(address common.Address, base, quote token.Token) *DodoV1ProtocolFactory {
+func (f *DodoV1ProtocolFactory) Add(address common.Address, base, quote token.Token, oracle common.Address) *DodoV1ProtocolFactory {
 	token0, token1 := base, quote
 	if quote.SortsBefore(base) {
 		token0, token1 = token1, token0
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 	f.protocols.GetOrLoad(pair, func(s string) (protocol.Protocol, error) {
-		return f.create(address, base, quote), nil
+		return f.create(address, base, quote, oracle), nil
 	})
 	return f
 }
 
-func (f *DodoV1ProtocolFactory) create(address common.Address, base, quote token.Token) *dodoV1Protocol {
-	p := &dodoV1Protocol{base: base, quote: quote}
+func (f *DodoV1ProtocolFactory) create(address common.Address, base, quote token.Token, oracle common.Address) *dodoV1Protocol {
+	p := &dodoV1Protocol{base: base, quote: quote, oracle: oracle}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.ProcessBlockLogsFunc = p.processBlockLogs
 	p.LogSubscriberConfig.Transfers = []token.Token{base, quote}
+	if p.oracle != constants.ZeroAddress {
+		p.LogSubscriberConfig.Collaterals = []common.Address{p.oracle}
+	}
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = v1PoolAbi
 	return p
@@ -103,14 +136,27 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 	calls := make([]*multicall.ContractCall, 0, len(pools)*2)
 	for _, pool := range pools {
 		mc := multicall.NewContract(pool, v1PoolAbi)
-		calls = append(calls, mc.Call("_BASE_TOKEN_"), mc.Call("_QUOTE_TOKEN_"))
+		calls = append(calls, mc.Call("_BASE_TOKEN_"), mc.Call("_QUOTE_TOKEN_"), mc.Call("_ORACLE_"))
 	}
 	tokens := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 
+	oracles := make([]common.Address, len(pools))
+	for i := range pools {
+		oracle := tokens[i*3+2]
+		if oracle == nil {
+			continue // TODO logging error
+		}
+		oracles[i] = oracle.(common.Address)
+	}
+	oracles, err = f.chainlinkOracles(oracles)
+	if err != nil {
+		return
+	}
+
 	tl := token.TokenLocatorOfChain(f.ChainId())
 	for i, pool := range pools {
-		first := tokens[i*2]
-		second := tokens[i*2+1]
+		first := tokens[i*3]
+		second := tokens[i*3+1]
 		if first == nil || second == nil {
 			continue // TODO logging error
 		}
@@ -130,8 +176,49 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 		}
 		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 		f.protocols.GetOrLoad(pair, func(s string) (protocol.Protocol, error) {
-			return f.create(pool, base, quote), nil
+			return f.create(pool, base, quote, oracles[i]), nil
 		})
 	}
 	return
+}
+
+func (f *DodoV1ProtocolFactory) chainlinkOracles(oracles []common.Address) ([]common.Address, error) {
+	calls := make([]*multicall.ContractCall, len(oracles))
+	for i, o := range oracles {
+		calls[i] = multicall.NewContract(o, &oracleAbi).Call("chainlink")
+	}
+
+	m := multicall.MulticallOfChain(f.ChainId())
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	results, err := m.TryAggregate(ctx, calls...)
+	if err != nil {
+		return nil, err
+	}
+
+	chainlinks := make([]common.Address, len(oracles))
+	calls = make([]*multicall.ContractCall, 0)
+	for i, r := range results {
+		if r.Success {
+			chainlinks[i] = r.ReturnData.([]any)[0].(common.Address)
+			calls = append(calls, multicall.NewContract(chainlinks[i], &oracleAbi).Call("aggregator")) // get the underlying oracle aggregator
+		} else {
+			chainlinks[i] = constants.ZeroAddress
+		}
+	}
+
+	ctx, cancel = config.RpcContext()
+	defer cancel()
+	_, aggregators, err := m.Aggregate(ctx, calls...)
+	if err != nil {
+		return nil, err
+	}
+	idx := 0
+	for i, c := range chainlinks {
+		if c != constants.ZeroAddress {
+			chainlinks[i] = aggregators[idx].(common.Address)
+			idx++
+		}
+	}
+	return chainlinks, nil
 }

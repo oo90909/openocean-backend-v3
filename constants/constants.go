@@ -17,6 +17,10 @@ var (
 )
 
 var (
+	ChainlinkAnswerUpdatedEventId = common.HexToHash("0x0559884fd3a460db3073b7fc896cc77986f16e378210ded43186175bf646fc5f")
+)
+
+var (
 	BigNegOne = big.NewInt(-1)
 	BigZero   = big.NewInt(0)
 	BigOne    = big.NewInt(1)

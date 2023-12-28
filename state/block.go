@@ -32,6 +32,7 @@ type LogSubscriberConfig struct {
 	Serialized   bool // if the log processing should be serialized
 	ShardingFunc ShardingFunc
 	Transfers    []token.Token
+	Collaterals  []common.Address
 }
 
 type ConfigurableLogSubscriber interface {
