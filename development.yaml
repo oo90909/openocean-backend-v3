@@ -1,0 +1,22 @@
+eth:
+    websocketUrl: "wss://eth-mainnet.nodereal.io/ws/v1/cd5466eab4dd4692a56a196536e62aed"
+    jsonRpcUrl: "https://eth-mainnet.g.alchemy.com/v2/V9gN1II8Zo8ZkB0UM0XjazyXgCsN3sqf"
+    offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
+    callerContract: "0xa9C0cdEd336699547aaC4f9De5A11Ada979BC59a"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
+    useOffchainOracle: true
+    debug: true
+
+mysql:
+    host: 10.192.102.200
+    user: root
+    password: "test"
+    database: test
+
+redis:
+    host: 10.192.102.200:6379
+    password: openocean321
+
+storageServer: http://localhost:5800
+
