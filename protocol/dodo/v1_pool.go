@@ -133,7 +133,8 @@ func (p *dodoV1Protocol) processLog(s *v1State, log *types.Log, header *types.He
 	if log.Address == p.oracle {
 		if log.Topics[0] == constants.ChainlinkAnswerUpdatedEventId {
 			c := s.clone()
-			c.OraclePrice = new(big.Int).Div(log.Topics[1].Big(), big.NewInt(100))
+			price := log.Topics[1].Big()
+			c.OraclePrice = price.Mul(price, constants.BigPows[18-p.base.Decimals()]).Div(price, big.NewInt(100))
 			return c, nil
 		}
 	} else if log.Address != p.Address() {

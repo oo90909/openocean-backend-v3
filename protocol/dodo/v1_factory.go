@@ -133,7 +133,7 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 	if err != nil {
 		return
 	}
-	calls := make([]*multicall.ContractCall, 0, len(pools)*2)
+	calls := make([]*multicall.ContractCall, 0, len(pools)*3)
 	for _, pool := range pools {
 		mc := multicall.NewContract(pool, v1PoolAbi)
 		calls = append(calls, mc.Call("_BASE_TOKEN_"), mc.Call("_QUOTE_TOKEN_"), mc.Call("_ORACLE_"))
