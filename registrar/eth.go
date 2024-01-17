@@ -276,4 +276,22 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// DodoV2
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2,
+			common.HexToAddress("0x6fdDB76c93299D985f4d3FC7ac468F9A168577A4"), // DSP factory
+			common.HexToAddress("0x2c32DFC4df92DF02AE9d9ad0750A3F209ddCA61A"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2,
+			common.HexToAddress("0x72d220cE168C4f361dD4deE5D826a01AD8598f6C"), // DVM factory
+			common.HexToAddress("0x2c32DFC4df92DF02AE9d9ad0750A3F209ddCA61A"),
+		),
+	)
+
 }

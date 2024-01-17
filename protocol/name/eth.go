@@ -23,4 +23,5 @@ const (
 	Wombat       ProtocolName = "Wombat"
 	KyberElastic ProtocolName = "KyberElastic"
 	DodoV1       ProtocolName = "DODOv1"
+	DodoV2       ProtocolName = "DODOv2"
 )
