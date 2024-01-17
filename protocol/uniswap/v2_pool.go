@@ -8,6 +8,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -114,7 +115,9 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 		fn = new(big.Int).SetUint64(p.fee.Numerator)
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{}) // TODO handle options
+	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{
+		Frax: p.Name() == string(name.Frax),
+	}) // TODO handle options
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool

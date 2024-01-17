@@ -223,25 +223,25 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// Frax
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV2LikeProtocolFactory(
-	// 		ctx,
-	// 		name.Frax,
-	// 		common.HexToAddress("0x43eC799eAdd63848443E2347C49f5f52e8Fe0F6f"),
-	// 		&uniswap.Fee{
-	// 			Numerator:   100,
-	// 			Denominator: 10000,
-	// 			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 				mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
-	// 				return mc.Call("fee")
-	// 			},
-	// 			Normalizer: func(fee any) *big.Int {
-	// 				return new(big.Int).Sub(big.NewInt(10000), fee.(*big.Int))
-	// 			},
-	// 		},
-	// 		uniswap.UniswapV2FactoryAbi,
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.Frax,
+			common.HexToAddress("0x43eC799eAdd63848443E2347C49f5f52e8Fe0F6f"),
+			&uniswap.Fee{
+				Numerator:   100,
+				Denominator: 10000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return mc.Call("fee")
+				},
+				Normalizer: func(fee any) *big.Int {
+					return new(big.Int).Sub(big.NewInt(10000), fee.(*big.Int))
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
 
 	// Wombat
 	ctx.MustRegisterFactory(

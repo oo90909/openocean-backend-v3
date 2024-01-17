@@ -51,7 +51,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{code: name.Frax, showable: false},
+		{code: name.Frax, showable: true},
 		{code: name.Verse, showable: true},
 		{code: name.PancakeV2Eth, showable: true},
 		{},

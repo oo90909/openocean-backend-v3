@@ -28,16 +28,16 @@
         "type": "function"
     },
     {
-        "anonymous": false,
-        "inputs": [
+        "inputs": [],
+        "name": "fee",
+        "outputs": [
             {
-                "indexed": false,
                 "internalType": "uint256",
-                "name": "fee",
+                "name": "",
                 "type": "uint256"
             }
         ],
-        "name": "LpFeeUpdated",
-        "type": "event"
+        "stateMutability": "view",
+        "type": "function"
     }
 ]
