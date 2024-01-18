@@ -2,7 +2,6 @@ package protocol
 
 import (
 	"fmt"
-	"math/big"
 
 	"backend.v3/constants/chain"
 	"backend.v3/distribution"
@@ -79,8 +78,6 @@ type WrappingProtocol interface {
 	Underlying() token.Token
 
 	Wrapper() token.Token
-
-	Rate() *big.Int
 }
 
 type ProtocolWithBackends interface {

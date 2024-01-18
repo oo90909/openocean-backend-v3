@@ -8,6 +8,11 @@ import (
 	"backend.v3/pkg/multicall"
 )
 
+type Consumer interface {
+	// if nil result can be consumed
+	NillableState() bool
+}
+
 func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (int, int) {
 	if slice == 0 {
 		return len(callCounts), len(calls)
@@ -16,7 +21,7 @@ func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (i
 	size := 0
 	for i, count := range callCounts {
 		size += count
-		if size > slice {
+		if size >= slice {
 			return i + 1, size
 		}
 		idx = i + 1
@@ -66,7 +71,10 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 						return
 					} else {
 						// TODO loggin error
-						fmt.Printf("multicall %s failed: %s", calls, err)
+						fmt.Printf("multicall %s failed: %s\n", calls, err)
+						if c, ok := any(consumers[0]).(Consumer); ok && c.NillableState() {
+							consume(consumers[0], nil, 0)
+						}
 						return
 					}
 				}

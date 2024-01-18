@@ -2,6 +2,7 @@ package protocol
 
 import (
 	"fmt"
+	"sync"
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
@@ -90,7 +91,7 @@ func (f *BaseFactory) String() string {
 
 type BaseWrappingFactory struct {
 	Flgs      FactoryFlags
-	Wrappings map[common.Address]token.Token
+	Wrappings sync.Map
 }
 
 func (f *BaseWrappingFactory) Flags() *FactoryFlags {
@@ -98,7 +99,10 @@ func (f *BaseWrappingFactory) Flags() *FactoryFlags {
 }
 
 func (f *BaseWrappingFactory) UnderlyingOf(wrapper token.Token) token.Token {
-	return f.Wrappings[wrapper.Address()]
+	if v, ok := f.Wrappings.Load(wrapper.Address()); ok {
+		return v.(token.Token)
+	}
+	return nil
 }
 
 type FactoryWithBackends interface {

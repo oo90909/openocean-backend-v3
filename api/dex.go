@@ -27,8 +27,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2, showable: true},
 		{code: name.SushiSwap, showable: true},
 		{code: name.Weth, showable: false, fixed: true},
-		{}, // Aave
-		{}, // AaveV2
+		{},                                  // Aave
+		{code: name.AaveV2, showable: true}, // AaveV2
 		{code: name.UniswapV3, showable: true},
 		{code: name.Curve, showable: true},
 		{},                                     // BalancerV2
@@ -62,7 +62,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.DodoV1, showable: true},
 		{},
-		{},
+		{code: name.AaveV3, showable: true},
 		{code: name.Solidly, showable: true},
 		{code: name.PancakeV3Eth, showable: true},
 		{code: name.BalancerV1, showable: true},

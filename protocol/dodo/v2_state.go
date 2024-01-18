@@ -8,16 +8,17 @@ import (
 )
 
 type v2State struct {
-	B0         *big.Int       `json:"b0"`
-	Q0         *big.Int       `json:"q0"`
-	B          *big.Int       `json:"b"`
-	Q          *big.Int       `json:"q"`
-	R          uint8          `json:"r"`
-	I          *big.Int       `json:"i"`
-	K          *big.Int       `json:"k"`
-	LpFeeRate  *big.Int       `json:"lpFee"`
-	Maintainer common.Address `json:"mt"`
-	MtFeeRate  *big.Int       `json:"mtFee"`
+	B0         *big.Int       `json:"b0,omitempty"`
+	Q0         *big.Int       `json:"q0,omitempty"`
+	B          *big.Int       `json:"b,omitempty"`
+	Q          *big.Int       `json:"q,omitempty"`
+	R          uint8          `json:"r,omitempty"`
+	I          *big.Int       `json:"i,omitempty"`
+	K          *big.Int       `json:"k,omitempty"`
+	LpFeeRate  *big.Int       `json:"lpFee,omitempty"`
+	Maintainer common.Address `json:"mt,omitempty"`
+	MtFeeRate  *big.Int       `json:"mtFee,omitempty"`
+	Invalid    bool           `json:"inv,omitempty"`
 }
 
 func (s *v2State) clone() *v2State {
@@ -32,6 +33,7 @@ func (s *v2State) clone() *v2State {
 		LpFeeRate:  s.LpFeeRate,
 		Maintainer: s.Maintainer,
 		MtFeeRate:  s.MtFeeRate,
+		Invalid:    s.Invalid,
 	}
 }
 

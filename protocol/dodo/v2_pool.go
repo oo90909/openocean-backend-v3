@@ -29,6 +29,9 @@ type dodoV2Protocol struct {
 }
 
 func (p *dodoV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		return &v2State{Invalid: true}
+	}
 	raws := raw.([]any)
 	first := raws[0].([]any)
 	return &v2State{
@@ -56,13 +59,18 @@ func (p *dodoV2Protocol) Calls() []*multicall.ContractCall {
 	}
 }
 
+// implements state.Consumer
+func (p *dodoV2Protocol) NillableState() bool {
+	return true
+}
+
 func (p *dodoV2Protocol) Supports(t token.Token) bool {
 	return p.base.Equals(t) || p.quote.Equals(t)
 }
 
 func (p *dodoV2Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.Invalid {
 		return nil
 	}
 	gas := big.NewInt(140_000) // TODO

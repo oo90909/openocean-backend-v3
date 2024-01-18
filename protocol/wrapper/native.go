@@ -13,7 +13,6 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 type NativeWrapperFactory struct {
@@ -38,7 +37,7 @@ func NewNativeWrapperFactory(ctx protocol.Context, name name.ProtocolName, wrapp
 		wrapper: wrapper,
 	}
 	f.Flgs.Wrapping = true
-	f.Wrappings = map[common.Address]token.Token{wrapper.Address(): native}
+	f.Wrappings.Store(wrapper.Address(), native)
 	f.protocol = newNativeWrapper(f)
 	return f
 }
@@ -134,8 +133,4 @@ func (w *NativeWrapper) Underlying() token.Token {
 
 func (w *NativeWrapper) Wrapper() token.Token {
 	return w.wrapper
-}
-
-func (w *NativeWrapper) Rate() *big.Int {
-	return big.NewInt(1)
 }
