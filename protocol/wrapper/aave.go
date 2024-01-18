@@ -215,7 +215,7 @@ func (w *aaveWrapper) Supports(t token.Token) bool {
 }
 
 func (w *aaveWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	gas := constants.BigZero // TODO
+	gas := big.NewInt(270_000) // TODO
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v

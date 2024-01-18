@@ -78,7 +78,7 @@ func (p *balancerV1Protocol) Supports(t token.Token) bool {
 
 func (p *balancerV1Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || p.Id() != "0xC697051d1C6296C24aE3bceF39acA743861D9A81" {
+	if state == nil {
 		return nil
 	}
 	i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(from) })
