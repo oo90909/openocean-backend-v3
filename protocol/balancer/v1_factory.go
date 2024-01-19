@@ -108,6 +108,7 @@ func (f *BalancerV1ProtocolFactory) addProtocols(q *query, protocols map[string]
 					string(pool.Tokens[i].Name),
 				)
 			}
+			p := f.createProtocol(string(pool.Id), tokens)
 			for i := 0; i < len(tokens); i++ {
 				for j := i + 1; j < len(tokens); j++ {
 					token0 := tokens[i]
@@ -120,7 +121,7 @@ func (f *BalancerV1ProtocolFactory) addProtocols(q *query, protocols map[string]
 					if !ok {
 						ps = make([]protocol.Protocol, 0, 1)
 					}
-					protocols[pair] = append(ps, f.createProtocol(string(pool.Id), tokens))
+					protocols[pair] = append(ps, p)
 				}
 			}
 			f.poolIds.Add(string(pool.Id))
