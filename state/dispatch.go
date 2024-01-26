@@ -474,6 +474,7 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 		} else {
 			sub.blockNumber = last
 		}
+		updated.Remove(address)
 	}
 	flushSerialized(subs, logs, headers, last)
 
