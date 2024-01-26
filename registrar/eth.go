@@ -11,6 +11,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/kyber"
+	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
@@ -251,8 +252,7 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0x5781b4fe4fAdB61ea2483eEDD9498388F9b353b1"),
 			common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
 		).Add(
-			common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"),
-			ethTokens["ageur"], ethTokens["eure"],
+			common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"), ethTokens["ageur"], ethTokens["eure"],
 		),
 	)
 
@@ -309,6 +309,17 @@ func registerEthFactories(ctx protocol.Context) {
 			name.AaveV3,
 			common.HexToAddress("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
 			3,
+		),
+	)
+
+	// Maverick
+	ctx.MustRegisterFactory(
+		maverick.NewMaverickV2ProtocolFactory(
+			ctx,
+			name.MaverickV2,
+			common.HexToAddress("0xEb6625D65a0553c9dBc64449e56abFe519bd9c9B"),
+			common.HexToAddress("0xADc6ceD7666779EDe88E82c95E363450aC59bfd3"),
+			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-mainnet",
 		),
 	)
 

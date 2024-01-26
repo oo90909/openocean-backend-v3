@@ -409,3 +409,21 @@ func (b *CallsBuilder) KyberElasticCall(
 	data, _ := abis.CallerAbi.Pack("kyberElasticSwap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
 	return b.BuildCall(data), big.NewInt(4 + 32*2)
 }
+
+func (b *CallsBuilder) MaverickCall(factory, pool common.Address, from, to token.Token, amount *big.Int, receiver common.Address) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	zeroForOne := from.SortsBefore(to)
+	zero, one := from.Address(), to.Address()
+	if amount.Cmp(constants.BigZero) < 0 { // exact output
+		zero, one = one, zero
+	}
+
+	// encode path
+	path := [][]byte{
+		factory.Bytes(),
+		zero.Bytes(),
+		one.Bytes(),
+	}
+
+	data, _ := abis.CallerAbi.Pack("maverickV1Swap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
+	return b.BuildCall(data), big.NewInt(4 + 32*2)
+}

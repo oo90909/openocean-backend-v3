@@ -28,7 +28,7 @@ type BalancerV1ProtocolFactory struct {
 func NewBalancerV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string) protocol.Factory {
 	f := &BalancerV1ProtocolFactory{
 		client:    graphql.NewClient(graphUrl, nil),
-		poolIds:   set.NewSyncMapSet[string](),
+		poolIds:   set.NewMapSet[string](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureBaseFactory(ctx, vault, name)
@@ -92,7 +92,7 @@ func (f *BalancerV1ProtocolFactory) registerProtocols() (err error) {
 			return append(current, ps...), nil
 		})
 	}
-	return nil
+	return
 }
 
 func (f *BalancerV1ProtocolFactory) addProtocols(q *query, protocols map[string][]protocol.Protocol) {

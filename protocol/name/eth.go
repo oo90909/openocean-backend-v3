@@ -26,4 +26,5 @@ const (
 	DodoV2       ProtocolName = "DODOv2"
 	AaveV2       ProtocolName = "AaveV2"
 	AaveV3       ProtocolName = "AaveV3"
+	MaverickV2   ProtocolName = "MaverickV2"
 )
