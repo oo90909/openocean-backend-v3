@@ -308,28 +308,34 @@ func (s *maverickV2State) setBins(raws []maverick.IPoolInformationBinInfo) *mave
 	return s
 }
 
-func (s *maverickV2State) compute(from, to token.Token, input *big.Int) (output *big.Int) {
+func (s *maverickV2State) compute(from, to token.Token, input *big.Int) *big.Int {
+	input = scaleFrom(input, from.Decimals())
+	output := s.getAmountOut(input, from.SortsBefore(to), nil)
+	return scaleTo(output, to.Decimals())
+}
+
+func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, swap *maverick.MaverickPoolSwap) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
-			output = constants.BigZero
+			if swap == nil {
+				output = constants.BigZero
+			} else {
+				// it's weird panic handling events
+				output = constants.BigNegOne
+			}
 		}
 	}()
 
-	input = scaleFrom(input, from.Decimals())
-	output = s.getAmountOut(input, from.SortsBefore(to), nil)
-	output = scaleTo(output, to.Decimals())
-	return
-}
-
-func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, swap *maverick.MaverickPoolSwap) *big.Int {
 	delta := newDelta(amount, tokenAIn)
 	for i := 0; delta.Excess.Cmp(constants.BigZero) > 0 && (swap != nil || i <= MaxSwapIteration); i++ {
 		delta = delta.combine(s.swapTick(delta, swap))
 	}
 	if delta.Excess.Cmp(constants.BigZero) == 0 {
-		return delta.DeltaOutErc
+		output = delta.DeltaOutErc
+	} else {
+		output = constants.BigZero
 	}
-	return constants.BigZero
+	return
 }
 
 func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (delta *Delta) {
@@ -704,7 +710,10 @@ func (s *maverickV2State) onSwap(event *maverick.MaverickPoolSwap, tokenA, token
 		}
 	}
 	input := scaleFrom(amount, from.Decimals())
-	c.getAmountOut(input, event.TokenAIn, event)
+	output := c.getAmountOut(input, event.TokenAIn, event)
+	if output.Cmp(constants.BigNegOne) == 0 {
+		return nil, state.ErrInvalidLogReceived
+	}
 	c.ActiveTick = event.ActiveTick
 
 	return c, nil
