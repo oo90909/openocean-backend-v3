@@ -1,6 +1,7 @@
 package token
 
 import (
+	"errors"
 	"fmt"
 
 	"backend.v3/abis"
@@ -13,6 +14,8 @@ import (
 	"backend.v3/pkg/storage"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var ErrTokenNotFound = errors.New("token not found")
 
 type TokenLocator interface {
 	Locate(address common.Address) (Token, error)
@@ -70,12 +73,12 @@ type cachedTokenLocator struct {
 
 func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
 	if tl.nils.Has(address) {
-		return nil, nil
+		return nil, ErrTokenNotFound
 	}
-	token, _ := tl.cache.Get(address)
-	if token == nil {
+	token, err := tl.cache.Get(address)
+	if err != nil {
 		tl.nils.Add(address)
-		return nil, nil
+		return nil, err
 	}
 	return token, nil
 }
