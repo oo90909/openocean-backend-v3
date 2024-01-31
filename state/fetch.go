@@ -21,8 +21,8 @@ func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (i
 	size := 0
 	for i, count := range callCounts {
 		size += count
-		if size >= slice {
-			return i + 1, size
+		if i > 0 && size > slice {
+			return i, size - count
 		}
 		idx = i + 1
 	}
