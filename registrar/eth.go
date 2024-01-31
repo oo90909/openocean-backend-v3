@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -320,6 +321,16 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0xEb6625D65a0553c9dBc64449e56abFe519bd9c9B"),
 			common.HexToAddress("0xADc6ceD7666779EDe88E82c95E363450aC59bfd3"),
 			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-mainnet",
+		),
+	)
+
+	// ClipperRfq
+	ctx.MustRegisterFactory(
+		clipper.NewClipperRfqProtocolFactory(
+			ctx,
+			name.ClipperRfq,
+			common.HexToAddress("0x655eDCE464CC797526600a462A8154650EEe4B77"),
+			"https://api.clipper.exchange",
 		),
 	)
 

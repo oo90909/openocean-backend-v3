@@ -311,7 +311,17 @@ func (s *maverickV2State) setBins(raws []maverick.IPoolInformationBinInfo) *mave
 func (s *maverickV2State) compute(from, to token.Token, input *big.Int) *big.Int {
 	input = scaleFrom(input, from.Decimals())
 	output := s.getAmountOut(input, from.SortsBefore(to), nil)
-	return scaleTo(output, to.Decimals())
+	output = scaleTo(output, to.Decimals())
+	var targetBalance *big.Int
+	if from.SortsBefore(to) {
+		targetBalance = s.BalanceA
+	} else {
+		targetBalance = s.BalanceB
+	}
+	if output.Cmp(targetBalance) > 0 {
+		output = constants.BigZero
+	}
+	return output
 }
 
 func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, swap *maverick.MaverickPoolSwap) (output *big.Int) {

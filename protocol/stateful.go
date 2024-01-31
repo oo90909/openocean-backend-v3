@@ -67,12 +67,16 @@ func (p *BaseStatefulProtocol[S]) State(minBlockNumber uint64) *S {
 	return s
 }
 
+func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S, blockNumber uint64) {
+	cache := state.RedisCacheOfChain(p.ChainId())
+	cache.Update(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: blockNumber})
+}
+
 func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 	if p.AfterStateSet == nil {
 		p.AfterStateSet = func(s *S, blockNumber uint64) {
 			if s != nil {
-				cache := state.RedisCacheOfChain(p.ChainId())
-				cache.Update(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: blockNumber})
+				p.UpdateStateInRedis(s, blockNumber)
 				p.fallback.Store(s)
 			}
 		}

@@ -154,7 +154,7 @@ func (p *kyberElasticProtocol) Compute(from token.Token, to token.Token, blockNu
 		if err != nil {
 			return nil, nil, err
 		}
-		if output.Cmp(targetBalance) >= 0 {
+		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}
 		return output, gas, nil
