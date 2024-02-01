@@ -116,7 +116,7 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
 	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{
-		Frax: p.Name() == string(name.Frax),
+		Frax: p.Name() == string(name.Frax), // affect all chains with the same name 'FraxFinance'
 	}) // TODO handle options
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {

@@ -49,6 +49,8 @@ func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 	if len(raws) > 1 {
 		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(raws[1:], p.stable)
+	} else if p.fee.Normalizer != nil {
+		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(nil, p.stable)
 	} else {
 		// default fee 1/10000
 		state.FeeNumerators = []*big.Int{DefaultFeeNumerator}

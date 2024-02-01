@@ -31,7 +31,7 @@ var (
 
 // FeeFactoryMetaData contains all meta data concerning the FeeFactory contract.
 var FeeFactoryMetaData = &bind.MetaData{
-	ABI: "[{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"}],\"name\":\"getPairFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"}],\"name\":\"getPairFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeeFactoryABI is the input ABI used to generate the binding from.
@@ -209,4 +209,35 @@ func (_FeeFactory *FeeFactorySession) GetPairFees(pair common.Address) (*big.Int
 // Solidity: function getPairFees(address pair) view returns(uint256)
 func (_FeeFactory *FeeFactoryCallerSession) GetPairFees(pair common.Address) (*big.Int, error) {
 	return _FeeFactory.Contract.GetPairFees(&_FeeFactory.CallOpts, pair)
+}
+
+// SwapFee is a free data retrieval call binding the contract method 0xa6ae80e2.
+//
+// Solidity: function swapFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) SwapFee(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "swapFee", arg0)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// SwapFee is a free data retrieval call binding the contract method 0xa6ae80e2.
+//
+// Solidity: function swapFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) SwapFee(arg0 common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.SwapFee(&_FeeFactory.CallOpts, arg0)
+}
+
+// SwapFee is a free data retrieval call binding the contract method 0xa6ae80e2.
+//
+// Solidity: function swapFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) SwapFee(arg0 common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.SwapFee(&_FeeFactory.CallOpts, arg0)
 }

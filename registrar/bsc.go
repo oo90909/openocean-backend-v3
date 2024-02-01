@@ -321,4 +321,22 @@ func registerBscFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Lif3V2
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.Lif3V2Bsc,
+			common.HexToAddress("0x3FB1E7D5d9C974141A5B6E5fa4edab0a7Aa15C6A"),
+			&uniswap.Fee{
+				Numerator:   5,
+				Denominator: 1000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					c := multicall.NewContract(common.HexToAddress("0x3FB1E7D5d9C974141A5B6E5fa4edab0a7Aa15C6A"), uniswap.FeeFactoryAbi)
+					return c.Call("swapFee", pool)
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
 }

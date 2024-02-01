@@ -1,0 +1,33 @@
+package name
+
+// Polygon
+const (
+	Wmatic              ProtocolName = "WMATIC"
+	QuickSwap           ProtocolName = "QuickSwap"
+	SushiSwapPolygon    ProtocolName = "SushiSwap"
+	Cometh              ProtocolName = "Cometh"
+	Dfyn                ProtocolName = "Dfyn"
+	PolyZap             ProtocolName = "PolyZap"
+	ApeswapPolygon      ProtocolName = "Apeswap"
+	WaultswapPolygon    ProtocolName = "Waultswap"
+	KyberSwapPolygon    ProtocolName = "KyberSwap"
+	JetSwapPolygon      ProtocolName = "JetSwap"
+	PolyCat             ProtocolName = "PolyCat"
+	PolyDex             ProtocolName = "PolyDex"
+	UniswapV3Polygon    ProtocolName = "UniswapV3"
+	ClipperRfqPolygon   ProtocolName = "ClipperRFQ"
+	AaveV2Polygon       ProtocolName = "AaveV2"
+	AaveV3Polygon       ProtocolName = "AaveV3"
+	DinoSwap            ProtocolName = "DinoSwap"
+	Gravity             ProtocolName = "Gravity"
+	DodoV2Polygon       ProtocolName = "DODOv2"
+	Dystopia            ProtocolName = "Dystopia"
+	FraxPolygon         ProtocolName = "FraxFinance"
+	KyberElasticPolygon ProtocolName = "KyberElastic"
+	MmfPolygon          ProtocolName = "MMFinance"
+	DodoV1Polygon       ProtocolName = "DODOv1"
+	Lif3V2Polygon       ProtocolName = "Lif3V2"
+	Retro               ProtocolName = "Retro"
+	ApeswapV3Polygon    ProtocolName = "ApeswapV3"
+	Pearl               ProtocolName = "Pearl"
+)

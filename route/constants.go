@@ -34,6 +34,16 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82"), 18, "CAKE", "PancakeSwap Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xCC42724C6683B7E57334c4E856f4c9965ED682bD"), 18, "MATIC", "Matic Token"),
 	},
+	chain.Polygon: {
+		token.EtherOnChain(chain.Polygon),
+		token.EtherOnChain(chain.Polygon).Wrapped(),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0xc2132D05D31c914a87C6611C10748AEb04B58e8F"), 6, "USDT", "(PoS) Tether USD"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6, "USDC", "USD Coin (PoS)"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18, "DAI", "(PoS) Dai Stablecoin"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x831753DD7087CaC61aB5644b308642cc1c33Dc13"), 18, "QUICK", "Quickswap"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18, "WETH", "Wrapped Ether"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x40379a439D4F6795B6fc9aa5687dB461677A2dBa"), 9, "USDR", "Real USD"),
+	},
 	chain.Arbitrum: {
 		token.EtherOnChain(chain.Arbitrum),
 		token.EtherOnChain(chain.Arbitrum).Wrapped(),

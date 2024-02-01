@@ -26,4 +26,5 @@ const (
 	UniswapV3Bsc ProtocolName = "UniswapV3"
 	PancakeV3    ProtocolName = "PancakeV3"
 	ApeswapV3    ProtocolName = "ApeswapV3"
+	Lif3V2Bsc    ProtocolName = "Lif3V2"
 )
