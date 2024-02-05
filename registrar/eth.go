@@ -334,4 +334,12 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SmarDex
+	ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
+		ctx,
+		name.SmarDexV2,
+		common.HexToAddress("0xB878DC600550367e14220d4916Ff678fB284214F"),
+		common.HexToAddress("0xC33984ABcAe20f47a754eF78f6526FeF266c0C6F"),
+	))
+
 }

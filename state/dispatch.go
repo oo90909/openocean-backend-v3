@@ -68,30 +68,25 @@ func (m *ShardingBlockManager) ActiveBlockHeader() *types.Header {
 func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, addresses []common.Address, blockNumber uint64) error {
 	for _, address := range addresses {
 		var sf ShardingFunc
-		var cache bool
 		cls, ok := subscriber.(ConfigurableLogSubscriber)
 		if ok {
 			sf = cls.Config().ShardingFunc
-			cache = sf != nil
-		}
-		if sf == nil {
-			sf = func() int { return int(address.Big().Int64()) }
-		}
-		if err := m.getDispatcher(sf).subscribeToLogs(subscriber, address, blockNumber); err != nil {
-			return err
-		}
-		if cache {
-			m.shardingFuncs.Store(address, sf)
-		}
-
-		// register token transfer notifications
-		if ok {
+			if sf != nil {
+				m.shardingFuncs.Store(address, sf)
+			}
+			// register related notifications
 			if len(cls.Config().Transfers) > 0 {
 				m.registerTransfers(address, cls.Config().Transfers)
 			}
 			if len(cls.Config().Collaterals) > 0 {
 				m.registerCollaterals(address, cls.Config().Collaterals)
 			}
+		}
+		if sf == nil {
+			sf = func() int { return int(address.Big().Int64()) }
+		}
+		if err := m.getDispatcher(sf).subscribeToLogs(subscriber, address, blockNumber); err != nil {
+			return err
 		}
 	}
 	return nil

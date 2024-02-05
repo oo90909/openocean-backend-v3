@@ -28,4 +28,5 @@ const (
 	AaveV3       ProtocolName = "AaveV3"
 	MaverickV2   ProtocolName = "MaverickV2"
 	ClipperRfq   ProtocolName = "ClipperRFQ"
+	SmarDexV2    ProtocolName = "SmarDexV2"
 )
