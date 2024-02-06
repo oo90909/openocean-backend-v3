@@ -39,7 +39,7 @@ func (f *BalancerV1ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) 
 	go f.registerProtocols()
 }
 
-type query struct {
+type v1Query struct {
 	Pools []struct {
 		Id     graphql.String
 		Tokens []struct {
@@ -51,8 +51,8 @@ type query struct {
 	} `graphql:"pools(first: 1000, skip: $skip, orderBy: liquidity, orderDirection: desc, where: {active: true, publicSwap: true, liquidity_gt: 100000})"`
 }
 
-func (f *BalancerV1ProtocolFactory) query(skip int) (*query, error) {
-	var q query
+func (f *BalancerV1ProtocolFactory) query(skip int) (*v1Query, error) {
+	var q v1Query
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	err := f.client.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
@@ -95,7 +95,7 @@ func (f *BalancerV1ProtocolFactory) registerProtocols() (err error) {
 	return
 }
 
-func (f *BalancerV1ProtocolFactory) addProtocols(q *query, protocols map[string][]protocol.Protocol) {
+func (f *BalancerV1ProtocolFactory) addProtocols(q *v1Query, protocols map[string][]protocol.Protocol) {
 	for _, pool := range q.Pools {
 		if !f.poolIds.Has(string(pool.Id)) {
 			tokens := make([]token.Token, len(pool.Tokens))

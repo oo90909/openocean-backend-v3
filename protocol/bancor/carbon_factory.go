@@ -173,8 +173,8 @@ func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
 	p.EnsureBaseProtocolWithId(f, f.Address, bancorCarbonId(strategyId))
+	p.SkipSubscribe() // logs will be handled in factory
 	p.Abi = f.Abi
-	p.SkipSubscribe = true // logs will be handled in factory
 	v, _ := f.protocolsByStrategyId.LoadOrStore(strategyId.String(), p)
 	return v.(*bancorCarbonProtocol)
 }

@@ -29,4 +29,5 @@ const (
 	MaverickV2   ProtocolName = "MaverickV2"
 	ClipperRfq   ProtocolName = "ClipperRFQ"
 	SmarDexV2    ProtocolName = "SmarDexV2"
+	HashflowV3   ProtocolName = "HashflowV3"
 )

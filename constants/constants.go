@@ -2,6 +2,7 @@ package constants
 
 import (
 	"math/big"
+	"time"
 
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -29,7 +30,8 @@ var (
 )
 
 var (
-	Deadline = big.NewInt(4294967295)
+	Deadline     = big.NewInt(4294967295)
+	DeadlineTime = time.Unix(Deadline.Int64(), 0)
 )
 
 var (

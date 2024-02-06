@@ -13,7 +13,15 @@ type NilState struct{}
 type baseStatefulStateAware[S any] struct {
 	state.StatefulLogSubscriber[S]
 	initialized   bool
-	SkipSubscribe bool
+	skipSubscribe bool
+}
+
+func (aware *baseStatefulStateAware[S]) SkipSubscribe() {
+	aware.skipSubscribe = true
+}
+
+func (aware *baseStatefulStateAware[S]) Stale() bool {
+	return !aware.initialized || aware.Invalid()
 }
 
 func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint64) {
@@ -22,7 +30,7 @@ func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint6
 		cast = s.(*S)
 	}
 	if !aware.initialized {
-		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.SkipSubscribe}) // TODO handle error
+		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.skipSubscribe}) // TODO handle error
 		aware.initialized = true
 	}
 }
@@ -33,10 +41,6 @@ func (aware *baseStatefulStateAware[S]) SetState(s any, blockNumber uint64) {
 		cast = s.(*S)
 	}
 	aware.StatefulLogSubscriber.SetState(cast, blockNumber)
-}
-
-func (aware *baseStatefulStateAware[S]) Stale() bool {
-	return !aware.initialized || aware.Invalid()
 }
 
 type BaseStatefulProtocolFactory[S any] struct {
@@ -58,7 +62,6 @@ type BaseStatefulProtocol[S any] struct {
 	fallback atomic.Pointer[S]
 }
 
-// adapt to state.RedisStateAware
 func (p *BaseStatefulProtocol[S]) State(minBlockNumber uint64) *S {
 	s := p.baseStatefulStateAware.State(minBlockNumber)
 	if s == nil {
@@ -67,16 +70,16 @@ func (p *BaseStatefulProtocol[S]) State(minBlockNumber uint64) *S {
 	return s
 }
 
-func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S, blockNumber uint64) {
+func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S) {
 	cache := state.RedisCacheOfChain(p.ChainId())
-	cache.Update(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: blockNumber})
+	cache.Update(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: p.StateBlockNumber()})
 }
 
 func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 	if p.AfterStateSet == nil {
 		p.AfterStateSet = func(s *S, blockNumber uint64) {
 			if s != nil {
-				p.UpdateStateInRedis(s, blockNumber)
+				p.UpdateStateInRedis(s)
 				p.fallback.Store(s)
 			}
 		}
@@ -88,10 +91,12 @@ func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 	if !p.initialized {
 		cast := s.(*S)
 		p.fallback.Store(cast)
-		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: true, SkipSubscribe: p.SkipSubscribe})
+		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: true, SkipSubscribe: p.skipSubscribe})
 		p.initialized = true
 	}
 }
+
+// implements state.RedisStateAware
 
 func (p *BaseStatefulProtocol[S]) Uninitialized() bool {
 	return !p.initialized

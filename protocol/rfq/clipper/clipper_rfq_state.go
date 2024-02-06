@@ -12,7 +12,7 @@ import (
 
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
-	"backend.v3/state"
+	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -181,11 +181,11 @@ func (cc *clipperClient) sign(request *signRequest) (*sign, error) {
 }
 
 type clipperRfqState struct {
-	Balances []*big.Int                          `json:"bals"`
-	Offchain *state.OffchainState[offchainState] `json:"offchain,omitempty"`
+	Balances []*big.Int                        `json:"bals"`
+	Offchain *rfq.OffchainState[offchainState] `json:"offchain,omitempty"`
 }
 
-func (s *clipperRfqState) compute(from, to token.Token, fromIndex, toIndex int, amount *big.Int) (output *big.Int) {
+func (s *clipperRfqState) compute(from, to token.Token, fromIndex, toIndex int, input *big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			output = constants.BigZero
@@ -204,7 +204,7 @@ func (s *clipperRfqState) compute(from, to token.Token, fromIndex, toIndex int, 
 
 	pairFee := offchain.pairFee(assetX, assetY)
 	m := (10000 - pairFee) / 10000
-	inX := normalize(amount, from.Decimals())
+	inX := normalize(input, from.Decimals())
 	adjustedInX := inX * m
 
 	qX := normalize(s.Balances[fromIndex], from.Decimals())
@@ -229,17 +229,12 @@ func (s *clipperRfqState) compute(from, to token.Token, fromIndex, toIndex int, 
 }
 
 func normalize(value *big.Int, decimals uint8) float64 {
-	v := new(big.Float).SetInt(value)
-	factor := new(big.Float).SetInt(constants.BigPows[decimals])
-	r, _ := v.Quo(v, factor).Float64()
+	r, _ := rfq.Normalize(value, decimals).Float64()
 	return r
 }
 
 func denormalize(value float64, decimals uint8) *big.Int {
-	v := new(big.Float).SetFloat64(value)
-	factor := new(big.Float).SetInt(constants.BigPows[decimals])
-	r, _ := v.Mul(v, factor).Int(new(big.Int))
-	return r
+	return rfq.Denormalize(big.NewFloat(value), decimals)
 }
 
 func newtonRaphson(guess, increment float64, iteration int, eps float64, f func(v float64) float64) float64 {

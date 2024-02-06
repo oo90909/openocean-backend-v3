@@ -12,6 +12,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/rfq"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -23,7 +24,7 @@ type clipperRfqProtocol struct {
 
 	tokens   []token.Token
 	client   *clipperClient
-	offchain state.OffchainState[offchainState] // holding the offchain state
+	offchain rfq.OffchainState[offchainState] // holding the offchain state
 }
 
 func (p *clipperRfqProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -183,7 +184,7 @@ func (p *clipperRfqProtocol) refreshOffchainState() {
 			// update state into redis
 			state := p.StaleState()
 			if state != nil {
-				p.UpdateStateInRedis(state, p.StateBlockNumber())
+				p.UpdateStateInRedis(state)
 			}
 		}
 

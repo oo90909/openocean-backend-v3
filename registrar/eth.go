@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -342,4 +343,12 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xC33984ABcAe20f47a754eF78f6526FeF266c0C6F"),
 	))
 
+	// HashflowV3
+	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
+		ctx,
+		name.HashflowV3,
+		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
+		"https://api.hashflow.com",
+		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
 }

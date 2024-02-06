@@ -1,7 +1,6 @@
 package uniswap
 
 import (
-	"fmt"
 	"math/big"
 	"time"
 
@@ -142,8 +141,6 @@ func (s *smarState) computeFictiveReserves(in, out *smar) (inReserve *big.Int, o
 	if new(big.Int).Mul(out.reserve, in.fictiveReserve).Cmp(new(big.Int).Mul(in.reserve, out.fictiveReserve)) < 0 {
 		t := new(big.Int).Mul(out.reserve, out.reserve)
 		t = t.Div(t, out.fictiveReserve).Mul(t, in.fictiveReserve).Div(t, in.reserve)
-
-		fmt.Println(t)
 
 		outReserve = new(big.Int).Add(out.reserve, t)
 		inReserve = new(big.Int).Mul(t, in.fictiveReserve)
