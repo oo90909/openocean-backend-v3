@@ -12,6 +12,8 @@ type LogSubscriber interface {
 	SetTracking(bool)
 
 	Invalidate()
+
+	StateBlockNumber() uint64
 }
 
 type BlockManager interface {

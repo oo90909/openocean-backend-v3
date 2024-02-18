@@ -12,6 +12,7 @@ const maxStateHistoryBlocks = 3
 
 var (
 	ErrInvalidLogReceived = errors.New("invalid log received")
+	ErrSubscirberInvalid  = errors.New("subscriber is invalid")
 )
 
 type StatefulLogSubscriber[S any] struct {
@@ -127,39 +128,40 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) error {
-	if sls.valid.Load() {
-		for i := 0; i < len(logs); {
-			blockNumber := logs[i].BlockNumber
-			if logs[i].BlockNumber < blockNumber {
-				return errors.New("received blocks out of order")
-			}
-			blockHeader := blockHeaders[blockNumber]
-			if blockHeader == nil {
-				return errors.New("missing block header")
-			}
-
-			logIndex := logs[i].Index
-			j := i + 1
-			for j < len(logs) && logs[j].BlockNumber == blockNumber {
-				if logs[j].Index <= logIndex {
-					return errors.New("received logs out of order")
-				}
-				logIndex = logs[j].Index
-				j++
-			}
-
-			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.LogSubscriberConfig.Serialized); ok {
-				next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
-				if err != nil {
-					return err
-				}
-				if next != nil {
-					sls.SetState(next, blockNumber)
-				}
-			}
-
-			i = j
+	if !sls.valid.Load() {
+		return ErrSubscirberInvalid
+	}
+	for i := 0; i < len(logs); {
+		blockNumber := logs[i].BlockNumber
+		if logs[i].BlockNumber < blockNumber {
+			return errors.New("received blocks out of order")
 		}
+		blockHeader := blockHeaders[blockNumber]
+		if blockHeader == nil {
+			return errors.New("missing block header")
+		}
+
+		logIndex := logs[i].Index
+		j := i + 1
+		for j < len(logs) && logs[j].BlockNumber == blockNumber {
+			if logs[j].Index <= logIndex {
+				return errors.New("received logs out of order")
+			}
+			logIndex = logs[j].Index
+			j++
+		}
+
+		if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.LogSubscriberConfig.Serialized); ok {
+			next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
+			if err != nil {
+				return err
+			}
+			if next != nil {
+				sls.SetState(next, blockNumber)
+			}
+		}
+
+		i = j
 	}
 	return nil
 }
