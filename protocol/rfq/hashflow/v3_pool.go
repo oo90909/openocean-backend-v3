@@ -33,7 +33,7 @@ func (p *hashflowV3Protocol) Compute(from token.Token, to token.Token, blockNumb
 		return nil
 	}
 	state := p.State(blockNumber)
-	if state == nil || state.Pauser.Paused() {
+	if state == nil || state.Pauser.Paused() || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
 	pair := fmt.Sprintf("%s%s%s", hashflowToken(from), constants.PairSep, hashflowToken(to))
@@ -115,7 +115,7 @@ func (p *hashflowV3Protocol) setPriceLevel(levels []priceLevelV3) {
 		}
 		state[pair] = prices
 	}
-	p.StatefulLogSubscriber.SetState(&hashflowV3State{Levels: state, Pauser: p.pauser}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&hashflowV3State{Levels: state, Pauser: p.pauser, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
 
 func (p *hashflowV3Protocol) destroy() {

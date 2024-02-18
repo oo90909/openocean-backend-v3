@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"time"
 
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
@@ -37,9 +38,10 @@ type pair struct {
 }
 
 type offchainState struct {
-	Pool   pool    `json:"pool"`
-	Assets []asset `json:"assets"`
-	Pairs  []pair  `json:"pairs"`
+	Pool      pool      `json:"pool"`
+	Assets    []asset   `json:"assets"`
+	Pairs     []pair    `json:"pairs"`
+	Timestamp time.Time `json:"ts"`
 }
 
 func (os *offchainState) assetsOf(t token.Token) *asset {
@@ -123,6 +125,7 @@ func (cc *clipperClient) offchainState(chainId chain.ChainId) (*offchainState, e
 	if err != nil {
 		return nil, err
 	}
+	state.Timestamp = time.Now()
 	return &state, nil
 }
 
@@ -193,7 +196,7 @@ func (s *clipperRfqState) compute(from, to token.Token, fromIndex, toIndex int, 
 	}()
 
 	offchain := s.Offchain.Get()
-	if offchain == nil {
+	if offchain == nil || time.Since(offchain.Timestamp) > rfq.StateDuration {
 		return constants.BigZero
 	}
 	assetX := offchain.assetsOf(from)

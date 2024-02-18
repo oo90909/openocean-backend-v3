@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"time"
 
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
@@ -185,8 +186,9 @@ type price struct {
 }
 
 type hashflowV3State struct {
-	Levels map[string][]price `json:"levels,omitempty"`
-	Pauser *rfq.RfqPauser     `json:"pauser"`
+	Levels    map[string][]price `json:"levels,omitempty"`
+	Pauser    *rfq.RfqPauser     `json:"pauser"`
+	Timestamp time.Time          `json:"ts"`
 }
 
 func (s *hashflowV3State) compute(from, to token.Token, input *big.Int) *big.Int {
