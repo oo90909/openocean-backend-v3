@@ -117,8 +117,8 @@ func (p *clipperRfqProtocol) BuildCalls(from token.Token, to token.Token, b *tra
 	outputAmount, _ := new(big.Int).SetString(sign.OutputAmount, 0)
 	goodUntil, _ := new(big.Int).SetString(sign.GoodUntil, 0)
 	var r, s [32]byte
-	copy(r[:], []byte(sign.Signature.R))
-	copy(s[:], []byte(sign.Signature.S))
+	hex.Decode(r[:], []byte(sign.Signature.R[2:]))
+	hex.Decode(s[:], []byte(sign.Signature.S[2:]))
 	msg := []byte("OpenOcean")
 	aux := make([]byte, hex.EncodedLen(len(msg)))
 	hex.Encode(aux, msg)
