@@ -476,36 +476,33 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 		}
 		return
 	}
-	fmt.Printf("flushing from %d to %d\n", first, last) // TODO debug log
+	fmt.Printf("logSubscriberDispatcher.flush: flushing from %d to %d\n", first, last) // TODO debug log
 
 	subs := make(map[common.Address]*subscription)
-	flushed := make([]*subscription, 0, updated.Size())
 	for address, sub := range d.subs {
 		if updated.Has(address) {
 			sub.ensureBlockNumber()
 			if sub.serialized {
 				subs[sub.address] = sub
-			} else if sub.flush(headers, first, last) {
-				updated.Remove(address)
+			} else {
+				sub.flush(headers, first, last)
 			}
-			flushed = append(flushed, sub)
+			updated.Remove(address)
 		} else {
 			sub.blockNumber = last
 		}
 	}
-	flushSerialized(subs, serialized, headers, updated, first, last)
+	flushSerialized(subs, serialized, headers, first, last)
 
+	// TODO retain more logs and headers buffer
 	for e := logs.Front(); e != nil; {
 		log := e.Value.(*subscriberLog)
-		if log.raw.BlockNumber > first {
+		if log.raw.BlockNumber >= first {
 			break
 		}
 		remove := e
 		e = e.Next()
 		logs.Remove(remove)
-	}
-	for _, sub := range flushed {
-		last = min(last, sub.blockNumber)
 	}
 	headers.DeleteBefore(last, true)
 }
@@ -549,28 +546,28 @@ func (s *subscription) deliver(log *types.Log) bool {
 	return true
 }
 
-func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to uint64) bool {
+func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to uint64) {
 	logs := make([]*types.Log, 0)
 	blockHeaders := make(map[uint64]*types.Header)
-	for bn := from; bn >= s.blockNumber && bn <= to; bn++ {
+	for bn := from; bn > s.blockNumber && bn <= to; bn++ {
 		if v, ok := s.logs[bn]; ok {
 			logs = append(logs, v...)
 			blockHeaders[bn], _ = headers.Get(bn)
 		}
 	}
-	if err := s.subscriber.Update(logs, blockHeaders); err != nil || s.blockNumber < from && from-s.blockNumber > 1 {
+	if err := s.subscriber.Update(logs, blockHeaders); err != nil || (s.blockNumber < from && from-s.blockNumber > 1) {
 		// TODO logging error
 		if err == ErrSubscirberInvalid {
-			// if the current subscriber is invalid, ratain limited log buffer
+			// if the current subscriber is invalid, retain limited logs buffer
 			for bn := range s.logs {
 				if bn < from {
 					delete(s.logs, bn)
 				}
 			}
-			return false
+			return
 		}
 		s.invalidate()
-		return true
+		return
 	}
 	s.blockNumber = to
 	for bn := range s.logs {
@@ -578,10 +575,9 @@ func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to ui
 			delete(s.logs, bn)
 		}
 	}
-	return true
 }
 
-func flushSerialized(subs map[common.Address]*subscription, serialized *list.List, headers *Histroy[*types.Header], updated set.Set[common.Address], from, to uint64) {
+func flushSerialized(subs map[common.Address]*subscription, serialized *list.List, headers *Histroy[*types.Header], from, to uint64) {
 	blockHeaders := make(map[uint64]*types.Header)
 	for e := serialized.Front(); e != nil; {
 		log := e.Value.(*subscriberLog)
@@ -589,9 +585,9 @@ func flushSerialized(subs map[common.Address]*subscription, serialized *list.Lis
 		if bn > to {
 			break
 		}
-		if sub, ok := subs[log.address]; ok {
+		if sub, ok := subs[log.address]; ok && sub.blockNumber < bn {
 			blockHeaders[bn], _ = headers.Get(bn)
-			if err := sub.subscriber.Update([]*types.Log{log.raw}, blockHeaders); err != nil || sub.blockNumber < from && from-sub.blockNumber > 1 {
+			if err := sub.subscriber.Update([]*types.Log{log.raw}, blockHeaders); err != nil || (sub.blockNumber < from && from-sub.blockNumber > 1) {
 				// TODO logging error
 				if err != ErrSubscirberInvalid {
 					// if the current subscriber is invalid, no need to invalidate again
@@ -606,6 +602,5 @@ func flushSerialized(subs map[common.Address]*subscription, serialized *list.Lis
 	}
 	for _, sub := range subs {
 		sub.blockNumber = to
-		updated.Remove(sub.address)
 	}
 }
