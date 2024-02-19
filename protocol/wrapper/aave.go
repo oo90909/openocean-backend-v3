@@ -247,9 +247,9 @@ func (w *aaveWrapper) BuildCalls(from token.Token, to token.Token, b *trade.Call
 	approve, approveBias := b.SafeApproveCall(from, pool, amount)
 	var data []byte
 	if from.Equals(w.underlying) {
-		data, _ = w.abi.Pack("deposit", from, amount, receiver, 0)
+		data, _ = w.abi.Pack("deposit", w.underlying.Address(), amount, receiver, uint16(0))
 	} else {
-		data, _ = w.abi.Pack("withdraw", from, amount, receiver)
+		data, _ = w.abi.Pack("withdraw", w.underlying.Address(), amount, receiver)
 	}
 	call := b.BuildCallWithTarget(data, pool)
 	bias := big.NewInt(4 + 32)
