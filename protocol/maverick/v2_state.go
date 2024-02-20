@@ -351,7 +351,7 @@ func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, swap *mav
 func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (delta *Delta) {
 	activeTick := d.ActiveTick
 	if activeTick == nil {
-		activeTick = new(big.Int).SetUint64(uint64(s.ActiveTick))
+		activeTick = new(big.Int).SetInt64(int64(s.ActiveTick))
 	}
 	if d.DecrementTick {
 		activeTick = activeTick.Sub(activeTick, constants.BigOne)

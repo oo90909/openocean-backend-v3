@@ -1,6 +1,7 @@
 package hashflow
 
 import (
+	"encoding/hex"
 	"fmt"
 	"math/big"
 	"time"
@@ -71,7 +72,8 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	baseAmount, _ := new(big.Int).SetString(q.BaseAmount, 0)
 	quoteAmount, _ := new(big.Int).SetString(q.QuoteAmount, 0)
 	var txId [32]byte
-	copy(txId[:], []byte(q.TxId))
+	hex.Decode(txId[:], []byte(q.TxId[2:]))
+	signature, _ := hex.DecodeString(sign.Quotes[0].Signature[2:])
 	data, _ := p.Abi.Pack("tradeRFQT", hashflow.IQuoteRFQTQuote{
 		Pool:                     q.Pool,
 		ExternalAccount:          q.ExternalAccount,
@@ -85,7 +87,7 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 		QuoteExpiry:              q.Expiry,
 		Nonce:                    q.Nonce,
 		Txid:                     txId,
-		Signature:                []byte(sign.Quotes[0].Signature),
+		Signature:                signature,
 	})
 	value := constants.BigZero
 	if from.Native() {

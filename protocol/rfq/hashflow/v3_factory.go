@@ -28,7 +28,7 @@ func NewHashflowV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 	f := new(HashflowV3ProtocolFactory)
 	u, _ := url.Parse(apiUrl)
 	f.client = &hashflowV3Client{
-		c:       &http.Client{Timeout: 1500 * time.Millisecond},
+		c:       &http.Client{Timeout: 3000 * time.Millisecond},
 		apiUrl:  u,
 		authKey: authKey,
 	}
