@@ -4,9 +4,11 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
@@ -14,8 +16,20 @@ import (
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var polygonTokens = map[string]token.Token{
+	"dai":  token.NewPartialToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18),
+	"usdc": token.NewPartialToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6),
+	"usdt": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xc2132D05D31c914a87C6611C10748AEb04B58e8F"), 6),
+	"wbtc": token.NewPartialToken(chain.Polygon, common.HexToAddress("0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6"), 8),
+	"weth": token.NewPartialToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18),
+	"link": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xb0897686c545045aFc77CF20eC7A532E3120E0F1"), 18),
+	"uni":  token.NewPartialToken(chain.Polygon, common.HexToAddress("0xb33EaAd8d922B1083446DC23f610c2567fB5180f"), 18),
+	"aave": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xD6DF932A45C0f255f85145f286eA0b292B21C90B"), 18),
+}
 
 func registerPolygonFactories(ctx protocol.Context) {
 	// WMATIC
@@ -331,6 +345,25 @@ func registerPolygonFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// Metavault
+	ctx.MustRegisterFactory(
+		gambit.NewGambitV1ProtocolFactory(
+			ctx,
+			name.Metavault,
+			common.HexToAddress("0x32848e2d3aecfa7364595609fb050a301050a6b4"),
+			gambit.V1VaraintMetavault,
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			polygonTokens["dai"],
+			polygonTokens["usdc"],
+			polygonTokens["usdt"],
+			polygonTokens["wbtc"],
+			polygonTokens["weth"],
+			polygonTokens["link"],
+			polygonTokens["uni"],
+			polygonTokens["aave"],
 		),
 	)
 }

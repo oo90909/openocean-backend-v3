@@ -1,6 +1,8 @@
 package abis
 
 import (
+	"strings"
+
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/openocean"
 	"github.com/ethereum/go-ethereum/accounts/abi"
@@ -14,7 +16,35 @@ var (
 )
 
 var (
-	Erc20Abi    = Get(erc20.ERC20ABI)
-	CallerAbi   = Get(openocean.OpenOceanCallerABI)
-	ExchangeAbi = Get(openocean.OpenOceanExchangeABI)
+	Erc20Abi        = Get(erc20.ERC20ABI)
+	CallerAbi       = Get(openocean.OpenOceanCallerABI)
+	ExchangeAbi     = Get(openocean.OpenOceanExchangeABI)
+	ChainlinkAbi, _ = abi.JSON(strings.NewReader(`[
+        {
+            "inputs": [],
+            "name": "latestAnswer",
+            "outputs": [
+                {
+                    "internalType": "int256",
+                    "name": "",
+                    "type": "int256"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        },
+        {
+            "inputs": [],
+            "name": "aggregator",
+            "outputs": [
+                {
+                    "internalType": "address",
+                    "name": "",
+                    "type": "address"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        }
+    ]`))
 )

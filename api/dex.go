@@ -111,7 +111,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FraxPolygon, showable: true},
 		{},
 		{code: name.KyberElasticPolygon, showable: true},
-		{},
+		{code: name.Metavault, showable: true},
 		{code: name.MmfPolygon, showable: true},
 		{},
 		{code: name.DodoV1Polygon, showable: true},
