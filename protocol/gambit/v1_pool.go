@@ -256,6 +256,8 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		chainlinks[i] = chainlink
 		calls[i] = multicall.NewContract(chainlink, &abis.ChainlinkAbi).Call("aggregator") // get the underlying chainlink aggregator
 	}
+	p.chainlinks = chainlinks
+
 	ctx, cancel = config.RpcContext()
 	defer cancel()
 	_, raws, err = m.Aggregate(ctx, calls...)
@@ -266,7 +268,6 @@ func (p *gambitV1Protocol) initialize() (err error) {
 	for i, raw := range raws {
 		chainlinkEvents[i] = raw.(common.Address)
 	}
-	p.chainlinks = chainlinks
 	p.chainlinkEvents = chainlinkEvents
 
 	p.LogSubscriberConfig.Collaterals = append([]common.Address{p.gambit, p.fastPriceEvents}, p.chainlinkEvents...)

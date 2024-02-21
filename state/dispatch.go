@@ -468,27 +468,26 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 		last = blockNumber
 	}
 	if first > last {
-		for _, sub := range d.subs {
-			sub.ensureBlockNumber()
-			if sub.blockNumber < first && first-sub.blockNumber > 1 {
-				sub.invalidate() // TODO may be redundant
-			}
-		}
 		return
 	}
 	fmt.Printf("logSubscriberDispatcher.flush: flushing from %d to %d\n", first, last) // TODO debug log
 
 	subs := make(map[common.Address]*subscription)
 	for address, sub := range d.subs {
+		if sub.gapped(first) {
+			sub.invalidate()
+			updated.Remove(address)
+			continue
+		}
 		if updated.Has(address) {
-			sub.ensureBlockNumber()
 			if sub.serialized {
 				subs[sub.address] = sub
 			} else {
 				sub.flush(headers, first, last)
 			}
 			updated.Remove(address)
-		} else {
+		} else if cls, ok := sub.subscriber.(ConfigurableLogSubscriber); !ok || cls.Config().PollingBlocks == 0 {
+			// if the subscriber needs polling process, do not update the blockNumber
 			sub.blockNumber = last
 		}
 	}
@@ -515,10 +514,18 @@ type subscription struct {
 	serialized  bool
 }
 
-func (s *subscription) ensureBlockNumber() {
+func (s *subscription) gapped(blockNumber uint64) bool {
 	if s.blockNumber < s.subscriber.StateBlockNumber() {
 		s.blockNumber = s.subscriber.StateBlockNumber()
 	}
+	if s.blockNumber == 0 || s.subscriber.Invalid() {
+		return false
+	}
+	threshold := uint64(2)
+	if cls, ok := s.subscriber.(ConfigurableLogSubscriber); ok && cls.Config().PollingBlocks > 0 {
+		threshold = cls.Config().PollingBlocks
+	}
+	return s.blockNumber < blockNumber && blockNumber-s.blockNumber >= threshold
 }
 
 func (s *subscription) invalidate() {

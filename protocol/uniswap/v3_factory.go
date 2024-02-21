@@ -145,7 +145,7 @@ type UniswapV3ProtocolFactory struct {
 
 func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 	// TODO update redis cache
-	f.Initialize(f.Context().LatestBlockNumber(), state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{fees: f.fees}, CacheLoaded: true})
+	f.Initialize(0, state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{fees: f.fees}, CacheLoaded: true})
 }
 
 func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {

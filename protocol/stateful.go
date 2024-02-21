@@ -50,7 +50,9 @@ type BaseStatefulProtocolFactory[S any] struct {
 }
 
 func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
-	f.Initialize(f.ctx.LatestBlockNumber(), state.StatefulInitialization[S]{Nillable: true})
+	// set the initial state with zero blockNumber and zero state value
+	var s S
+	f.Initialize(0, state.StatefulInitialization[S]{State: &s})
 }
 
 type BaseStatefulProtocol[S any] struct {

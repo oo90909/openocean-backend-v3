@@ -53,7 +53,7 @@ type KyberElasticProtocolFactory struct {
 
 func (f *KyberElasticProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 	// TODO update redis cache
-	f.Initialize(f.Context().LatestBlockNumber(), state.StatefulInitialization[elasticFees]{State: &elasticFees{fees: f.fees}, CacheLoaded: true})
+	f.Initialize(0, state.StatefulInitialization[elasticFees]{State: &elasticFees{fees: f.fees}, CacheLoaded: true})
 }
 
 func NewKyberElasticProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, state common.Address, fees []uint64) protocol.Factory {

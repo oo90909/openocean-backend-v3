@@ -175,21 +175,21 @@ func (f *DodoV2ProtocolFactory) processLog(s *protocol.NilState, log *types.Log,
 		if err := state.Unpack(event, "NewDVM", f.Abi, log); err != nil {
 			return nil, err
 		}
-		return nil, f.add(event.Dvm, event.BaseToken, event.QuoteToken)
+		return s, f.add(event.Dvm, event.BaseToken, event.QuoteToken)
 	case f.Abi.Events["NewDSP"].ID:
 		event := new(dodo.DodoV2FactoryNewDSP)
 		if err := state.Unpack(event, "NewDSP", f.Abi, log); err != nil {
 			return nil, err
 		}
-		return nil, f.add(event.DSP, event.BaseToken, event.QuoteToken)
+		return s, f.add(event.DSP, event.BaseToken, event.QuoteToken)
 	case f.Abi.Events["NewDPP"].ID:
 		event := new(dodo.DodoV2FactoryNewDPP)
 		if err := state.Unpack(event, "NewDPP", f.Abi, log); err != nil {
 			return nil, err
 		}
-		return nil, f.add(event.Dpp, event.BaseToken, event.QuoteToken)
+		return s, f.add(event.Dpp, event.BaseToken, event.QuoteToken)
 		// TODO Remove events may be unnecessary
 	default:
-		return nil, nil
+		return s, nil
 	}
 }

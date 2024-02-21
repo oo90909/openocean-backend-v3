@@ -178,9 +178,9 @@ func (f *SolidlyLikeProtocolFactory) processLog(s *protocol.NilState, log *types
 		})
 	}
 
-	// TODO handle camolot PairCreated
+	// TODO handle camelot PairCreated
 
-	return nil, nil
+	return s, nil
 }
 
 func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {

@@ -180,17 +180,16 @@ func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0
 }
 
 func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == f.Abi.Events["PairCreated"].ID {
+	switch log.Topics[0] {
+	case f.Abi.Events["PairCreated"].ID:
 		event := new(bancor.BancorCarbonControllerPairCreated)
 		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
 		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
 		f.pairs.Add(pair)
-		return nil, nil
-	}
 
-	if log.Topics[0] == f.Abi.Events["StrategyCreated"].ID {
+	case f.Abi.Events["StrategyCreated"].ID:
 		event := new(bancor.BancorCarbonControllerStrategyCreated)
 		if err := state.Unpack(event, "StrategyCreated", f.Abi, log); err != nil {
 			return nil, err
@@ -229,19 +228,15 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 			}
 			return current, nil
 		})
-		return nil, nil
-	}
 
-	if log.Topics[0] == f.Abi.Events["StrategyUpdated"].ID {
+	case f.Abi.Events["StrategyUpdated"].ID:
 		strategyId := log.Topics[1].Big().String()
 		if v, ok := f.protocolsByStrategyId.Load(strategyId); ok {
 			p := v.(*bancorCarbonProtocol)
 			dispatchLog(p, log, header)
 		}
-		return nil, nil
-	}
 
-	if log.Topics[0] == f.Abi.Events["StrategyDeleted"].ID {
+	case f.Abi.Events["StrategyDeleted"].ID:
 		event := new(bancor.BancorCarbonControllerStrategyDeleted)
 		if err := state.Unpack(event, "StrategyDeleted", f.Abi, log); err != nil {
 			return nil, err
@@ -276,10 +271,8 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 			// delete protocol in registry
 			f.Context().DeleteProtocol(p.Id())
 		}
-		return nil, nil
-	}
 
-	if log.Topics[0] == f.Abi.Events["PairTradingFeePPMUpdated"].ID {
+	case f.Abi.Events["PairTradingFeePPMUpdated"].ID:
 		pair := fmt.Sprintf("%s%s%s", common.BytesToAddress(log.Topics[1][:]), constants.PairSep, common.BytesToAddress(log.Topics[2][:]))
 		if f.protocols.Has(pair) {
 			ps, _ := f.protocols.Get(pair)
@@ -287,19 +280,16 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 				dispatchLog(p.(*bancorCarbonProtocol), log, header)
 			}
 		}
-		return nil, nil
-	}
 
-	if log.Topics[0] == f.Abi.Events["TradingFeePPMUpdated"].ID {
+	case f.Abi.Events["TradingFeePPMUpdated"].ID:
 		f.protocolsByStrategyId.Range(func(key, value any) bool {
 			p := value.(*bancorCarbonProtocol)
 			p.Invalidate()
 			return true
 		})
-		return nil, nil
 	}
 
-	return nil, nil
+	return s, nil
 }
 
 func dispatchLog(p *bancorCarbonProtocol, log *types.Log, header *types.Header) {

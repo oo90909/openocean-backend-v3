@@ -13,6 +13,8 @@ type LogSubscriber interface {
 
 	Invalidate()
 
+	Invalid() bool
+
 	StateBlockNumber() uint64
 }
 
@@ -31,10 +33,11 @@ type BlockManager interface {
 type ShardingFunc func() int
 
 type LogSubscriberConfig struct {
-	Serialized   bool // if the log processing should be serialized
-	ShardingFunc ShardingFunc
-	Transfers    []token.Token
-	Collaterals  []common.Address
+	Serialized    bool // if the log processing should be serialized
+	ShardingFunc  ShardingFunc
+	Transfers     []token.Token
+	Collaterals   []common.Address
+	PollingBlocks uint64 // some subscribers has no event emitted, so fallback to a polling process
 }
 
 type ConfigurableLogSubscriber interface {
