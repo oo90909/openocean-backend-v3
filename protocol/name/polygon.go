@@ -31,4 +31,5 @@ const (
 	ApeswapV3Polygon    ProtocolName = "ApeswapV3"
 	Pearl               ProtocolName = "Pearl"
 	Metavault           ProtocolName = "Metavault"
+	WooV2Polygon        ProtocolName = "WOOFiV2"
 )
