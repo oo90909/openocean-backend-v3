@@ -3,6 +3,7 @@ package state
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/rdb"
@@ -24,15 +25,23 @@ type update struct {
 
 func (c *RedisCache) handleUpdate() {
 	key := fmt.Sprintf("protocol:%d:states", c.chainId)
-	for u := range c.updateChan {
-		if value, err := json.Marshal(u.state); err == nil {
-			rdb.AddToHash(key, u.field, value)
+	values := make(map[string]any)
+	ticker := time.NewTicker(time.Second)
+	for {
+		select {
+		case u := <-c.updateChan:
+			if value, err := json.Marshal(u.state); err == nil {
+				values[u.field] = value
+			}
+		case <-ticker.C:
+			rdb.AddMultiToHash(key, values)
+			clear(values)
 		}
 	}
 }
 
 var redisCacheInstances = chain.NewChainInstances[*RedisCache](func(chainId chain.ChainId) (*RedisCache, error) {
-	cache := &RedisCache{chainId: chainId, updateChan: make(chan update, 16)}
+	cache := &RedisCache{chainId: chainId, updateChan: make(chan update, 1024)}
 	go cache.handleUpdate()
 	return cache, nil
 })
