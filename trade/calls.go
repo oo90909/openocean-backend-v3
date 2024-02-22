@@ -125,6 +125,8 @@ type CallsBuilder struct {
 	routeDistribution CallDistribution
 	distribution      CallDistribution
 
+	rfqDeadline uint64 // TODO
+
 	calls   []openocean.IOpenOceanCallerCallDescription
 	settled bool
 }
@@ -426,4 +428,14 @@ func (b *CallsBuilder) MaverickCall(factory, pool common.Address, from, to token
 
 	data, _ := abis.CallerAbi.Pack("maverickV1Swap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
 	return b.BuildCall(data), big.NewInt(4 + 32*2)
+}
+
+func (b *CallsBuilder) RfqDeadline() uint64 {
+	return b.rfqDeadline
+}
+
+func (b *CallsBuilder) SetRfqDeadline(rfqDeadline uint64) {
+	if b.rfqDeadline == 0 || b.rfqDeadline > rfqDeadline {
+		b.rfqDeadline = rfqDeadline
+	}
 }

@@ -65,7 +65,11 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	req.Rfqs[0].MarketMakers = []string{p.marketMaker}
 
 	sign, err := p.Factory().(*HashflowV3ProtocolFactory).client.sign(req)
-	if err != nil {
+	if err != nil || sign.Err.Code != 0 {
+		if err == nil {
+			err = fmt.Errorf("hashflowV3 maker %s error: %s", p.marketMaker, sign.Err.Msg)
+			p.pauser.PauseDuration(5 * time.Minute)
+		}
 		panic(err)
 	}
 	q := &sign.Quotes[0].Quote
@@ -101,6 +105,7 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 		approve, _ := b.SafeApproveCall(from, p.Address(), amount)
 		b.Append(approve, call)
 	}
+	b.SetRfqDeadline(q.Expiry.Uint64())
 }
 
 func (p *hashflowV3Protocol) setPriceLevel(levels []priceLevelV3) {

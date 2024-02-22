@@ -142,6 +142,8 @@ func (p *clipperRfqProtocol) BuildCalls(from token.Token, to token.Token, b *tra
 		transfer, _ := b.SafeTransferCall(from, p.Address(), inputAmount)
 		b.Append(transfer, call)
 	}
+	deadline := uint32(goodUntil.Uint64())
+	b.SetRfqDeadline(uint64(deadline))
 }
 
 func (p *clipperRfqProtocol) processLog(s *clipperRfqState, log *types.Log, header *types.Header) (*clipperRfqState, error) {

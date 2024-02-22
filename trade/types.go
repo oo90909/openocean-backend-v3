@@ -114,11 +114,12 @@ type Quote struct {
 type Swap struct {
 	Quote
 
-	MinOutput string        `json:"minOutAmount"`
-	From      string        `json:"from"`
-	To        string        `json:"to"`
-	Value     string        `json:"value"`
-	GasPrice  string        `json:"gasPrice"`
-	Data      string        `json:"data"`
-	ChainId   chain.ChainId `json:"chainId"`
+	MinOutput   string        `json:"minOutAmount"`
+	From        string        `json:"from"`
+	To          string        `json:"to"`
+	Value       string        `json:"value"`
+	GasPrice    string        `json:"gasPrice"`
+	Data        string        `json:"data"`
+	ChainId     chain.ChainId `json:"chainId"`
+	RfqDeadline string        `json:"rfqDeadline"`
 }

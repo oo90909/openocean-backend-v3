@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/big"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"strings"
 
@@ -67,6 +68,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 			if r := recover(); r != nil {
 				// TODO logging recover reason
 				fmt.Println("restful.handlQuote", r)
+				fmt.Println(string(debug.Stack()))
 			}
 			close(ch)
 		}()
@@ -197,6 +199,7 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 			if r := recover(); r != nil {
 				// TODO logging recover reason
 				fmt.Println("restful.handleSwap", r)
+				fmt.Println(string(debug.Stack()))
 			}
 			close(ch)
 		}()
@@ -221,13 +224,14 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 				Output:       b.Output().String(),
 				EstimatedGas: b.EstimatedGas().String(),
 			},
-			MinOutput: b.MinOutput().String(),
-			From:      request.Account.Hex(),
-			To:        conf.ExchangeContract,
-			Value:     b.Value().String(),
-			GasPrice:  request.GasPrice.String(),
-			Data:      hexutil.Encode(b.Data()),
-			ChainId:   request.ChainId,
+			MinOutput:   b.MinOutput().String(),
+			From:        request.Account.Hex(),
+			To:          conf.ExchangeContract,
+			Value:       b.Value().String(),
+			GasPrice:    request.GasPrice.String(),
+			Data:        hexutil.Encode(b.Data()),
+			ChainId:     request.ChainId,
+			RfqDeadline: b.RfqDeadline,
 		}
 		ch <- &swap
 	})
