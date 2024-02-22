@@ -241,15 +241,15 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	// KyberElastic
-	ctx.MustRegisterFactory(
-		kyber.NewKyberElasticProtocolFactory(
-			ctx,
-			name.KyberElasticPolygon,
-			common.HexToAddress("0xC7a590291e07B9fe9E64b86c58fD8fC764308C4A"),
-			common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
-			kyber.DefaultKyberElasticFees,
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	kyber.NewKyberElasticProtocolFactory(
+	// 		ctx,
+	// 		name.KyberElasticPolygon,
+	// 		common.HexToAddress("0xC7a590291e07B9fe9E64b86c58fD8fC764308C4A"),
+	// 		common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
+	// 		kyber.DefaultKyberElasticFees,
+	// 	),
+	// )
 
 	// MMFinance
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(

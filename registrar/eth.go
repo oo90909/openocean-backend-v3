@@ -259,15 +259,15 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// KyberElastic
-	ctx.MustRegisterFactory(
-		kyber.NewKyberElasticProtocolFactory(
-			ctx,
-			name.KyberElastic,
-			common.HexToAddress("0xC7a590291e07B9fe9E64b86c58fD8fC764308C4A"),
-			common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
-			kyber.DefaultKyberElasticFees,
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	kyber.NewKyberElasticProtocolFactory(
+	// 		ctx,
+	// 		name.KyberElastic,
+	// 		common.HexToAddress("0xC7a590291e07B9fe9E64b86c58fD8fC764308C4A"),
+	// 		common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+	// 		kyber.DefaultKyberElasticFees,
+	// 	),
+	// )
 
 	// DodoV1
 	ctx.MustRegisterFactory(
