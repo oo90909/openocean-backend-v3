@@ -76,7 +76,13 @@ func (rp *RfqPauser) Pause() bool {
 }
 
 func (rp *RfqPauser) PauseDuration(d time.Duration) bool {
-	return rp.until.CompareAndSwap(rp.until.Load(), time.Now().Add(d).Unix())
+	old := rp.until.Load()
+	new := time.Now().Add(d).Unix()
+	if new > old {
+		rp.until.Store(new)
+		return true
+	}
+	return false
 }
 
 func (rp *RfqPauser) Paused() bool {

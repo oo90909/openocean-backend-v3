@@ -68,7 +68,7 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	if err != nil || sign.Err.Code != 0 {
 		if err == nil {
 			err = fmt.Errorf("hashflowV3 maker %s error: %s", p.marketMaker, sign.Err.Msg)
-			p.pauser.PauseDuration(5 * time.Minute)
+			p.pauser.PauseDuration(30 * time.Minute) // TODO
 		}
 		panic(err)
 	}
@@ -129,4 +129,12 @@ func (p *hashflowV3Protocol) destroy() {
 	p.pauser.PauseDuration(time.Until(constants.DeadlineTime))
 	p.StatefulLogSubscriber.SetState(&hashflowV3State{Pauser: p.pauser}, p.Factory().Context().LatestBlockNumber())
 	p.Factory().Context().DeleteProtocol(p.Id())
+}
+
+func (p *hashflowV3Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if state != nil {
+		p.pauser = state.(*hashflowV3State).Pauser
+	}
+	return state, blockNumber, err
 }
