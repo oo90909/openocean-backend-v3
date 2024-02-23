@@ -120,11 +120,11 @@ func (p *wooV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	data, _ := p.Abi.Pack("swap", from.Address(), to.Address(), amount, constants.BigZero, receiver, rebateAccount)
 	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4 + 32*2)
-	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+	transfer, transferBias := b.SafeTransferCall(from, p.Address(), amount)
 	if b.FirstInRoute {
-		b.Append(call, approve)
+		b.Append(call, transfer)
 	} else {
-		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{call, approve}, []*big.Int{bias, approveBias})
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{call, transfer}, []*big.Int{bias, transferBias})
 	}
 }
 
