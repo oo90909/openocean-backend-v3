@@ -121,5 +121,5 @@ type Swap struct {
 	GasPrice    string        `json:"gasPrice"`
 	Data        string        `json:"data"`
 	ChainId     chain.ChainId `json:"chainId"`
-	RfqDeadline string        `json:"rfqDeadline"`
+	RfqDeadline uint64        `json:"rfqDeadline"`
 }

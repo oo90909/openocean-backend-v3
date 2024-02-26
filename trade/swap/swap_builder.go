@@ -2,7 +2,6 @@ package swap
 
 import (
 	"math/big"
-	"strconv"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
@@ -18,7 +17,7 @@ type SwapBuilder struct {
 	data  []byte
 	built bool
 
-	RfqDeadline string
+	RfqDeadline uint64
 }
 
 func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
@@ -72,7 +71,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			Permit:           []byte{}, // TODO
 		}
 		b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
-		b.RfqDeadline = strconv.Itoa(int(cb.RfqDeadline()))
+		b.RfqDeadline = cb.RfqDeadline()
 	}
 
 	b.built = true
