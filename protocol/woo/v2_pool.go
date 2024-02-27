@@ -122,9 +122,9 @@ func (p *wooV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	bias := big.NewInt(4 + 32*2)
 	transfer, transferBias := b.SafeTransferCall(from, p.Address(), amount)
 	if b.FirstInRoute {
-		b.Append(call, transfer)
+		b.Append(transfer, call)
 	} else {
-		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{call, transfer}, []*big.Int{bias, transferBias})
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{transfer, call}, []*big.Int{transferBias, bias})
 	}
 }
 
