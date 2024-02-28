@@ -181,7 +181,7 @@ func (sr *subRoute) preBuild(
 	b.SetDistribution(cd)
 
 	singleRoute, _ := b.SingleAndDirectRoute()
-	if singleRoute {
+	if singleRoute && !b.Flags.IsSet(trade.DisableGasOptimization) {
 		if !cd.All() {
 			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
 		} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {

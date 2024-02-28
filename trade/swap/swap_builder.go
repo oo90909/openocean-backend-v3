@@ -55,7 +55,12 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			Flags:       b.Request.Flags,
 			SrcReceiver: b.Request.Caller,
 		}
-		b.pf.BuildCalls(cb)
+		cb = b.pf.BuildCalls(cb)
+		cb.Settle(trade.Settlement{
+			Output:       b.Output(),
+			CollectRatio: 10000,                   // TODO fixed for now
+			Collector:    constants.RebateAccount, // TODO fixed for now
+		})
 
 		if !cb.Flags.IsSet(trade.DisableUniswapV2Caller) {
 			pools := make([][32]byte, len(cb.UniswapV2Pools))

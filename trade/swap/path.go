@@ -199,7 +199,7 @@ func (pf *pathFinder) BuildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 		b.SetRouteDistribution(cd)
 		value.BuildCalls(b, part)
 	})
-	return b.Settle()
+	return b
 }
 
 func (pf *pathFinder) description() trade.Path {
