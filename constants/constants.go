@@ -15,6 +15,8 @@ var (
 	EthAddress   = common.HexToAddress("0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE")
 	ZeroAddress  = common.HexToAddress("0x0000000000000000000000000000000000000000")
 	MaticAddress = common.HexToAddress("0x0000000000000000000000000000000000001010")
+
+	RebateAccount = common.HexToAddress("0x353c1f0bc78fbbc245b3C93ef77b1DCC5b77D2A0")
 )
 
 var (
@@ -22,11 +24,11 @@ var (
 )
 
 var (
-	BigNegOne = big.NewInt(-1)
-	BigZero   = big.NewInt(0)
-	BigOne    = big.NewInt(1)
-	BigTwo    = big.NewInt(2)
-	BigPows   = make(map[uint8]*big.Int)
+	BigNegOne = big.NewInt(-1)           // -1
+	BigZero   = big.NewInt(0)            // 0
+	BigOne    = big.NewInt(1)            // 1
+	BigTwo    = big.NewInt(2)            // 2
+	BigPows   = make(map[uint8]*big.Int) // 10 ** (0 ~ 36)
 )
 
 var (

@@ -21,10 +21,6 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-var (
-	rebateAccount = common.HexToAddress("0x353c1f0bc78fbbc245b3C93ef77b1DCC5b77D2A0")
-)
-
 type wooV2Protocol struct {
 	protocol.BaseStatefulProtocol[wooV2State]
 
@@ -117,7 +113,7 @@ func (p *wooV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 		amount = b.EffectiveInput()
 	}
 
-	data, _ := p.Abi.Pack("swap", from.Address(), to.Address(), amount, constants.BigZero, receiver, rebateAccount)
+	data, _ := p.Abi.Pack("swap", from.Address(), to.Address(), amount, constants.BigZero, receiver, constants.RebateAccount)
 	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4 + 32*2)
 	transfer, transferBias := b.SafeTransferCall(from, p.Address(), amount)

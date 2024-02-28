@@ -124,6 +124,10 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		err = errors.New("can not find input token or output token")
 		return
 	}
+	if trade.DeprecatedToken(in) || trade.DeprecatedToken(out) {
+		err = errors.New("unsupported input token or output token")
+		return
+	}
 
 	amount, ok := new(big.Int).SetString(c.Query("amount"), 10)
 	if !ok || amount.Cmp(constants.BigZero) <= 0 {

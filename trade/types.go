@@ -22,8 +22,8 @@ type QuoteRequest struct {
 	Disabled         set.Set[name.ProtocolName]
 	DeepLevel        uint8
 	Referrer         common.Address
-	ReferrerFee      uint64
-	ReferrerFeeShare uint64
+	ReferrerFee      int
+	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
 }
@@ -34,7 +34,7 @@ type SwapRequest struct {
 	Caller              common.Address
 	Account             common.Address
 	Slippage            int
-	PriorityReferrerFee int64
+	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
 }
 
@@ -45,7 +45,7 @@ func (r *SwapRequest) amountWithoutFee() *big.Int {
 type SwapFlags uint64
 
 const (
-	DisableSlippageCollection SwapFlags = 1 << iota
+	DisableSlippageCollection SwapFlags = 1 << iota // slippage collection is enabled by default
 	DisableGasOptimization
 	DisableTradingFee
 )
@@ -122,4 +122,13 @@ type Swap struct {
 	Data        string        `json:"data"`
 	ChainId     chain.ChainId `json:"chainId"`
 	RfqDeadline uint64        `json:"rfqDeadline"`
+}
+
+var (
+	deprecatedOoe    = token.NewPartialToken(chain.Eth, common.HexToAddress("0x7778360F035C589fCE2f4eA5786CbD8B36e5396B"), 18)
+	deprecatedOoeBsc = token.NewPartialToken(chain.Bsc, common.HexToAddress("0x9029FdFAe9A03135846381c7cE16595C3554e10A"), 18)
+)
+
+func DeprecatedToken(t token.Token) bool {
+	return deprecatedOoe.Equals(t) || deprecatedOoeBsc.Equals(t)
 }
