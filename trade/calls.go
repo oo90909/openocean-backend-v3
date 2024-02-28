@@ -111,6 +111,18 @@ func (d Distributed[V]) callDistribution(index int) CallDistribution {
 	return CallDistribution{Numerator: uint64(numerator), Denominator: uint64(denominator)}
 }
 
+type UniswapV2Caller interface {
+	DisableUniswapV2Call() bool
+
+	AppendUniswapV2Pool(b *CallsBuilder, from, to token.Token, next any) // next should be []protocol.Protocol, avoid cyclic dependency
+}
+
+type UniswapV3Caller interface {
+	DisableUniswapV3Call() bool
+
+	AppendUniswapV3Pool(b *CallsBuilder, from, to token.Token, prev, next any) // prev and next should be []protocol.Protocol, avoid cyclic dependency
+}
+
 type CallsBuilder struct {
 	Request SwapRequest
 
@@ -125,9 +137,12 @@ type CallsBuilder struct {
 	routeDistribution CallDistribution
 	distribution      CallDistribution
 
-	rfqDeadline uint64 // TODO
+	calls       []openocean.IOpenOceanCallerCallDescription
+	rfqDeadline uint64
 
-	calls   []openocean.IOpenOceanCallerCallDescription
+	UniswapV2Pools []*big.Int
+	UniswapV3Pools []*big.Int
+
 	settled bool
 }
 
@@ -283,7 +298,7 @@ func (b *CallsBuilder) UniswapV2Call(
 	receiver common.Address,
 	option UniswapV2CallOption,
 ) openocean.IOpenOceanCallerCallDescription {
-	pool := encodeUniswapV2Pool(pair, from, to, fee, option)
+	pool := EncodeUniswapV2Pool(pair, from, to, fee, option)
 	var data []byte
 	if option.Frax {
 		data, _ = abis.CallerAbi.Pack("fraxSwap", pool, from.Address(), receiver)
@@ -293,7 +308,7 @@ func (b *CallsBuilder) UniswapV2Call(
 	return b.BuildCall(data)
 }
 
-func encodeUniswapV2Pool(
+func EncodeUniswapV2Pool(
 	pair common.Address,
 	from, to token.Token,
 	fee UniswapV2Fee,
@@ -381,6 +396,23 @@ func (b *CallsBuilder) UniswapV3Call(
 
 	data, _ := abis.CallerAbi.Pack("uniswapV3Swap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
 	return b.BuildCall(data), big.NewInt(4 + 32*2)
+}
+
+func EncodeUniswapV3Pool(pair common.Address, zeroForOne, wrap, unwrap bool) *big.Int {
+	pool := pair.Big()
+	if !zeroForOne {
+		// mask 0x8000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 255))
+	}
+	if wrap {
+		// mask 0x4000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 254))
+	}
+	if unwrap {
+		// mask 0x2000000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 253))
+	}
+	return pool
 }
 
 func (b *CallsBuilder) KyberSwapCall(pool common.Address, from, to token.Token, receiver common.Address) openocean.IOpenOceanCallerCallDescription {

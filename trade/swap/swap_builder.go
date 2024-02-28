@@ -7,7 +7,10 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/protocol"
+	"backend.v3/token"
 	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
 )
 
 type SwapBuilder struct {
@@ -54,23 +57,46 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		}
 		b.pf.BuildCalls(cb)
 
-		flags := new(big.Int)
-		if !b.Request.In.Native() {
-			flags.SetInt64(2) // TODO more flags?
+		if !cb.Flags.IsSet(trade.DisableUniswapV2Caller) {
+			pools := make([][32]byte, len(cb.UniswapV2Pools))
+			for i, p := range cb.UniswapV2Pools {
+				if i == 0 {
+					slippage := new(big.Int).SetInt64(int64(b.Request.Slippage))
+					p = slippage.Add(p, slippage.Lsh(slippage, 232))
+				}
+				var pool [32]byte
+				copy(pool[:], math.PaddedBigBytes(p, 32))
+				pools[i] = pool
+			}
+			// TODO boba chain
+			b.data, _ = abis.ExchangeAbi.Pack("callUniswapTo",
+				uniswapCallerToken(b.Request.In), b.Request.Amount, b.MinOutput(), pools, b.Request.Account,
+			)
+		} else if !cb.Flags.IsSet(trade.DisableUniswapV3Caller) {
+			pools := cb.UniswapV3Pools
+			slippage := new(big.Int).SetInt64(int64(b.Request.Slippage))
+			pools[0] = slippage.Add(pools[0], slippage.Lsh(slippage, 232))
+			b.data, _ = abis.ExchangeAbi.Pack("uniswapV3SwapTo", b.Request.Account, b.Request.Amount, b.MinOutput(), pools)
+		} else {
+			flags := new(big.Int)
+			if !b.Request.In.Native() {
+				flags.SetInt64(2) // TODO more flags?
+			}
+			desc := openocean.OpenOceanExchangeSwapDescription{
+				SrcToken:         b.Request.In.Address(),
+				DstToken:         b.Request.Out.Address(),
+				SrcReceiver:      cb.SrcReceiver,
+				DstReceiver:      cb.DstReceiver(),
+				Amount:           b.Request.Amount,
+				MinReturnAmount:  b.MinOutput(),
+				GuaranteedAmount: b.Output(),
+				Flags:            flags,
+				Referrer:         b.Request.Referrer,
+				Permit:           []byte{}, // TODO
+			}
+			b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
 		}
-		desc := openocean.OpenOceanExchangeSwapDescription{
-			SrcToken:         b.Request.In.Address(),
-			DstToken:         b.Request.Out.Address(),
-			SrcReceiver:      cb.SrcReceiver,
-			DstReceiver:      cb.DstReceiver(),
-			Amount:           b.Request.Amount,
-			MinReturnAmount:  b.MinOutput(),
-			GuaranteedAmount: b.Output(),
-			Flags:            flags,
-			Referrer:         b.Request.Referrer,
-			Permit:           []byte{}, // TODO
-		}
-		b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+
 		b.RfqDeadline = cb.RfqDeadline()
 	}
 
@@ -110,4 +136,11 @@ func (b *SwapBuilder) EstimatedGas() *big.Int {
 
 func (b *SwapBuilder) Data() []byte {
 	return b.data
+}
+
+func uniswapCallerToken(t token.Token) common.Address {
+	if t.Native() {
+		return constants.ZeroAddress
+	}
+	return t.Address()
 }

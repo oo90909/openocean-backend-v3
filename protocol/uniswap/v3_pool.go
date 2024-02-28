@@ -8,7 +8,10 @@ import (
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/wrapper"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -171,5 +174,30 @@ func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header
 		return s.onSwap(event)
 	default:
 		return nil, nil
+	}
+}
+
+func (p *uniswapV3Protocol) DisableUniswapV3Call() bool {
+	return p.Name() != string(name.UniswapV3) // TODO support PancakeV3 and other v3 clones
+}
+
+func (p *uniswapV3Protocol) AppendUniswapV3Pool(b *trade.CallsBuilder, from, to token.Token, prev, next any) {
+	if !b.Flags.IsSet(trade.DisableUniswapV3Caller) {
+		if b.UniswapV3Pools == nil {
+			b.UniswapV3Pools = make([]*big.Int, 0)
+		}
+		pool := trade.EncodeUniswapV3Pool(
+			p.Address(),
+			from.SortsBefore(to),
+			from.Equals(b.Request.In.Wrapped()) && slices.Every(prev.([]protocol.Protocol), func(_ int, p protocol.Protocol) bool {
+				_, ok := p.(*wrapper.NativeWrapper)
+				return ok
+			}),
+			to.Equals(b.Request.Out.Wrapped()) && slices.Every(next.([]protocol.Protocol), func(_ int, p protocol.Protocol) bool {
+				_, ok := p.(*wrapper.NativeWrapper)
+				return ok
+			}),
+		)
+		b.UniswapV3Pools = append(b.UniswapV3Pools, pool)
 	}
 }

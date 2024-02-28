@@ -7,8 +7,10 @@ import (
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/wrapper"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -145,4 +147,33 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 		return result, nil
 	}
 	return nil, nil
+}
+
+func (p *uniswapV2LikeProtocol) DisableUniswapV2Call() bool {
+	return p.Name() == string(name.Frax) || p.Name() == string(name.Bakery) // TODO zenlink
+}
+
+func (p *uniswapV2LikeProtocol) AppendUniswapV2Pool(b *trade.CallsBuilder, from, to token.Token, next any) {
+	if !b.Flags.IsSet(trade.DisableUniswapV2Caller) {
+		if b.UniswapV2Pools == nil {
+			b.UniswapV2Pools = make([]*big.Int, 0)
+		}
+		state := p.StaleState() // should never be nil if the BuildCalls() is called
+		fn := state.Fee
+		if fn == nil {
+			fn = new(big.Int).SetUint64(p.fee.Numerator)
+		}
+		fd := new(big.Int).SetUint64(p.fee.Denominator)
+		pool := trade.EncodeUniswapV2Pool(
+			p.Address(),
+			from,
+			to,
+			trade.UniswapV2Fee{Numerator: fn, Denominator: fd},
+			trade.UniswapV2CallOption{Unwrap: to.Equals(b.Request.Out.Wrapped()) && slices.Every(next.([]protocol.Protocol), func(_ int, p protocol.Protocol) bool {
+				_, ok := p.(*wrapper.NativeWrapper)
+				return ok
+			})},
+		)
+		b.UniswapV2Pools = append(b.UniswapV2Pools, pool)
+	}
 }
