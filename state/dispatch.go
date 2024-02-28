@@ -149,12 +149,13 @@ func (m *ShardingBlockManager) Deliver(logs []types.Log, headers []*types.Header
 func (m *ShardingBlockManager) dispatch() {
 	headerBuf := list.New() // if header gap occurred, push skipped headers into this buffer
 	headersChan := make(chan []*types.Header)
-	gapped := false
+	headerGapped := false
+	var logIndex uint
 
 	for {
 		select {
 		case header := <-m.headerChan:
-			if gapped {
+			if headerGapped {
 				// TODO limit the buffer length
 				headerBuf.PushBack(header)
 				continue
@@ -163,16 +164,16 @@ func (m *ShardingBlockManager) dispatch() {
 			if gap > 1 {
 				// header gap occured
 				headerBuf.PushBack(header)
-				if !gapped {
+				if !headerGapped {
 					from := m.header.Load().Number.Uint64() + 1
 					to := header.Number.Uint64() - 1
 					go m.fetchBlockHeaders(from, to, headersChan)
-					gapped = true
+					headerGapped = true
 				}
 			}
 
 		case headers := <-headersChan:
-			gapped = false // clear the gap flag
+			headerGapped = false // clear the gap flag
 			for _, header := range headers {
 				m.header.Store(header)
 				for _, d := range m.dispatchers {
@@ -187,12 +188,17 @@ func (m *ShardingBlockManager) dispatch() {
 					from := m.header.Load().Number.Uint64() + 1
 					to := header.Number.Uint64() - 1
 					go m.fetchBlockHeaders(from, to, headersChan)
-					gapped = true
+					headerGapped = true
 					break
 				}
 			}
 
 		case log := <-m.logChan:
+			if log.Index > 0 && log.Index-logIndex > 1 {
+				fmt.Printf("ShardingBlockManager.dispatch: log gapped from %d to %d", logIndex, log.Index)
+			}
+			logIndex = log.Index
+			// fmt.Printf("received %d log of block %d from websocket\n", log.Index+1, log.BlockNumber)
 			m.dispatchLog(&log)
 
 		case err := <-m.errChan:
@@ -200,7 +206,7 @@ func (m *ShardingBlockManager) dispatch() {
 				// quit normally e.g unsubscribed
 				return
 			}
-			fmt.Println("DispatchBlockManager.dispatch", err) // TODO log error
+			fmt.Println("ShardingBlockManager.dispatch", err) // TODO log error
 			for _, d := range m.dispatchers {
 				d.logChan <- nil // send nil value to notify dispatchers for subscription error
 			}
