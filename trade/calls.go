@@ -256,7 +256,11 @@ func (b *CallsBuilder) SingleDistributionCall(t token.Token, call openocean.IOpe
 }
 
 func (b *CallsBuilder) MultiDistributionCall(t token.Token, calls []openocean.IOpenOceanCallerCallDescription, biases []*big.Int) *CallsBuilder {
-	data, _ := abis.CallerAbi.Pack("multiDistributionCall", t.Address(), b.distribution.Encode(), calls, biases)
+	return b.MultiDistributionCallWith(t, calls, biases, b.distribution)
+}
+
+func (b *CallsBuilder) MultiDistributionCallWith(t token.Token, calls []openocean.IOpenOceanCallerCallDescription, biases []*big.Int, distribution CallDistribution) *CallsBuilder {
+	data, _ := abis.CallerAbi.Pack("multiDistributionCall", t.Address(), distribution.Encode(), calls, biases)
 	return b.Append(b.BuildCall(data))
 }
 

@@ -186,8 +186,9 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0x2d00C55b93a03830D19eb97A5e48F77aCaac2D63"),
 		).AddMetaWithConfig(
 			common.HexToAddress("0x99c92765EfC472a9709Ced86310D64C4573c4b77"),
-			bscTokens["ust"],
-			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
+			[]token.Token{bscTokens["ust"],
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"), 18),
+			},
 			curve.V1Config{CacheVirtualPrice: true},
 		),
 	)

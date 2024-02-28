@@ -41,7 +41,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.Swapr, showable: true},
 		{code: name.InnoswapEth, showable: false},
-		{},
+		{code: name.CurveV2, showable: true},
 		{code: name.ClipperRfq, showable: true},
 		{},
 		{},

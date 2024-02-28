@@ -25,7 +25,7 @@ type curveV1Protocol struct {
 
 	tokens []token.Token
 	metas  set.Set[common.Address]
-	config *V1Config
+	config V1Config
 
 	// this will only be accessed in processLog(), so no lock is required
 	lastTransfer common.Address
@@ -37,7 +37,7 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		A:         raws[0].(*big.Int),
 		Fee:       raws[1].(*big.Int),
 		AdminFee:  raws[2].(*big.Int),
-		Constants: newConstants(p.tokens),
+		Constants: newV1Constants(p.tokens),
 	}
 
 	bias := 3
@@ -96,7 +96,12 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 
 	i := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(140_000) // TODO
+	var gas *big.Int
+	if p.config.Gas > 0 {
+		gas = new(big.Int).SetUint64(p.config.Gas)
+	} else {
+		gas = big.NewInt(140_000) // TODO
+	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		dy, _ := state.getDy(i, j, input)
@@ -144,7 +149,7 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
-		state.(*curveV1State).Constants = newConstants(p.tokens)
+		state.(*curveV1State).Constants = newV1Constants(p.tokens)
 	}
 	return state, blockNumber, err
 }
@@ -287,8 +292,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 func (p *curveV1Protocol) processInMeta(s *curveV1State, log *types.Log, address common.Address) {
 	if p.metas.Has(address) {
 		if value, ok := p.Factory().Context().GetProtocol(address.Hex()); ok {
-			meta := value.(*curveV1MetaProtocol)
-			if !meta.Invalid() && meta.StateBlockNumber() <= log.BlockNumber {
+			if meta, ok := value.(*curveV1MetaProtocol); ok && !meta.Invalid() && meta.StateBlockNumber() <= log.BlockNumber {
 				meta.baseState = s
 			}
 		}

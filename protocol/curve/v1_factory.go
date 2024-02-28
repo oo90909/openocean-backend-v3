@@ -19,6 +19,7 @@ type V1Config struct {
 	Underlying        bool
 	DynamicFee        bool
 	CacheVirtualPrice bool
+	Gas               uint64
 }
 
 type StaticCurveV1ProtocolFactory struct {
@@ -54,20 +55,24 @@ func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, 
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
-	p := f.create(address, tokens)
-	p.config = &config
+	p := f.create(address, tokens, config.PoolToken)
+	p.config = config
 	f.add(p, tokens)
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token) *curveV1Protocol {
+func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token, poolToken common.Address) *curveV1Protocol {
 	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.LogSubscriberConfig.Serialized = true
 	p.LogSubscriberConfig.Transfers = tokens
 
-	p.EnsureBaseProtocol(f, address)
+	if poolToken == constants.ZeroAddress {
+		p.EnsureBaseProtocol(f, address)
+	} else {
+		p.EnsureBaseProtocolWithId(f, address, poolToken.Hex()) // using pool token address as protocol id
+	}
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
 	return p
 }
@@ -92,32 +97,30 @@ func (f *StaticCurveV1ProtocolFactory) add(p *curveV1Protocol, tokens []token.To
 	f.Context().RegisterProtocol(p)
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, t token.Token, base common.Address) *StaticCurveV1ProtocolFactory {
-	return f.AddMetaWithPoolToken(address, t, base, address)
+func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, tokens []token.Token) *StaticCurveV1ProtocolFactory {
+	return f.AddMetaWithPoolToken(address, tokens, address)
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Address, t token.Token, base common.Address, poolToken common.Address) *StaticCurveV1ProtocolFactory {
-	return f.AddMetaWithConfig(address, t, base, V1Config{PoolToken: poolToken})
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithPoolToken(address common.Address, tokens []token.Token, poolToken common.Address) *StaticCurveV1ProtocolFactory {
+	return f.AddMetaWithConfig(address, tokens, V1Config{PoolToken: poolToken})
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, t token.Token, base common.Address, config V1Config) *StaticCurveV1ProtocolFactory {
-	p := f.createMeta(address, t, base)
-	p.config = &config
-	f.addMeta(p, t)
+func (f *StaticCurveV1ProtocolFactory) AddMetaWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
+	p, metaTokens := f.createMeta(address, tokens)
+	p.config = config
+	f.addMeta(p, metaTokens)
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t token.Token, base common.Address) *curveV1MetaProtocol {
-	b, ok := f.Context().GetProtocol(base.Hex())
+func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, tokens []token.Token) (*curveV1MetaProtocol, []token.Token) {
+	base, baseIndex, metaTokens, ok := basePoolAndTokens(f.Context(), tokens)
 	if !ok {
-		panic(fmt.Errorf("must register base pool %s first", base))
+		panic(fmt.Errorf("must register base pool of %s first", address))
 	}
-	if b.(*curveV1Protocol).poolToken() == constants.ZeroAddress {
-		panic(fmt.Errorf("must provide pool token address for base pool %s", base))
-	}
-	p := &curveV1MetaProtocol{base: b.(*curveV1Protocol)}
-	p.metaTokens = append([]token.Token{t}, p.base.tokens...)
-	p.tokens = []token.Token{t, token.NewPartialToken(f.ChainId(), p.base.poolToken(), 18)}
+	p := &curveV1MetaProtocol{base: base}
+	p.metaTokens = append(tokens[:baseIndex], p.base.tokens...)
+	p.metaTokens = append(p.metaTokens, tokens[baseIndex+1:]...)
+	p.tokens = tokens
 	p.lastTransfer = f.ChainId().NativeAddress()
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
@@ -127,23 +130,38 @@ func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, t toke
 
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
-	return p
+	return p, metaTokens
 }
 
-func (f *StaticCurveV1ProtocolFactory) addMeta(p *curveV1MetaProtocol, t token.Token) {
-	for i := range p.base.tokens {
-		token0 := t
-		token1 := p.base.tokens[i]
-		if token1.SortsBefore(token0) {
-			token0, token1 = token1, token0
+func (f *StaticCurveV1ProtocolFactory) addMeta(p *curveV1MetaProtocol, tokens []token.Token) {
+	for i := range tokens {
+		for j := range p.base.tokens {
+			token0 := tokens[i]
+			token1 := p.base.tokens[j]
+			if token1.SortsBefore(token0) {
+				token0, token1 = token1, token0
+			}
+			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			ps, ok := f.protocols[pair]
+			if !ok {
+				ps = make([]protocol.Protocol, 0)
+			}
+			ps = append(ps, p)
+			f.protocols[pair] = ps
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-		ps, ok := f.protocols[pair]
-		if !ok {
-			ps = make([]protocol.Protocol, 0)
-		}
-		ps = append(ps, p)
-		f.protocols[pair] = ps
 	}
 	p.base.metas.Add(p.Address())
+}
+
+func basePoolAndTokens(ctx protocol.Context, tokens []token.Token) (base *curveV1Protocol, baseIndex int, metaTokens []token.Token, ok bool) {
+	metaTokens = make([]token.Token, 0)
+	for i, t := range tokens {
+		if p, exist := ctx.GetProtocol(t.Address().Hex()); exist {
+			base, ok = p.(*curveV1Protocol)
+			baseIndex = i
+		} else {
+			metaTokens = append(metaTokens, t)
+		}
+	}
+	return
 }

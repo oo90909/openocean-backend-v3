@@ -31,6 +31,8 @@ var ethTokens = map[string]token.Token{
 	"frax":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
 	"ageur": token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18),
 	"eure":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
+	"wbtc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
+	"stg":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -127,23 +129,6 @@ func registerEthFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
-
-	// Curve
-	ctx.MustRegisterFactory(
-		curve.NewStaticCurveV1ProtocolFactory(
-			ctx,
-			name.Curve,
-			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
-		).AddWithPoolToken(
-			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
-			[]token.Token{ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"]},
-			common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"),
-		).AddMeta(
-			common.HexToAddress("0xd632f22692fac7611d2aa1c0d552930d43caed3b"),
-			ethTokens["frax"],
-			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
-		),
-	)
 
 	// Solidly
 	ctx.MustRegisterFactory(
@@ -351,4 +336,52 @@ func registerEthFactories(ctx protocol.Context) {
 		"https://api.hashflow.com",
 		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
 	))
+
+	// Curve
+	registerCurves(ctx)
+}
+
+func registerCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Eth)
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.Curve,
+			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
+			[]token.Token{ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"]},
+			common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"),
+		).AddMeta(
+			common.HexToAddress("0xd632f22692fac7611d2aa1c0d552930d43caed3b"),
+			[]token.Token{
+				ethTokens["frax"],
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"), 18),
+			},
+		).AddWithPoolToken(
+			common.HexToAddress("0xDcEF968d416a41Cdac0ED8702fAC8128A64241A2"),
+			[]token.Token{ethTokens["frax"], ethTokens["usdc"]},
+			common.HexToAddress("0x3175Df0976dFA876431C2E9eE6Bc45b65d3473CC"),
+		),
+	)
+
+	// CurveV2
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV2ProtocolFactory(
+			ctx,
+			name.CurveV2,
+			common.HexToAddress("0xF18056Bbd320E96A48e3Fbf8bC061322531aac99"),
+		).Add(
+			common.HexToAddress("0xD51a44d3FaE010294C616388b506AcdA1bfAAE46"),
+			[]token.Token{ethTokens["usdt"], ethTokens["wbtc"], token.EtherOnChain(ctx.ChainId())},
+		).Add(
+			common.HexToAddress("0x3211C6cBeF1429da3D0d58494938299C92Ad5860"),
+			[]token.Token{ethTokens["stg"], ethTokens["usdc"]},
+		).AddMeta(
+			common.HexToAddress("0x867fe27FC2462cff8890B54DfD64E6d42a9D1aC8"),
+			[]token.Token{ethTokens["stg"], token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3175Df0976dFA876431C2E9eE6Bc45b65d3473CC"), 18)},
+		),
+	)
 }

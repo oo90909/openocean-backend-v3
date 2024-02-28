@@ -19,7 +19,7 @@ type curveV1Constants struct {
 	Rates            []*big.Int
 }
 
-func newConstants(tokens []token.Token) *curveV1Constants {
+func newV1Constants(tokens []token.Token) *curveV1Constants {
 	c := new(curveV1Constants)
 	c.NCoins = big.NewInt(int64(len(tokens)))
 	c.FeeDenominator = constants.BigPows[10]

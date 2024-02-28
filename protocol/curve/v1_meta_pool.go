@@ -63,7 +63,12 @@ func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNum
 
 	i := slices.IndexFunc(p.metaTokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(p.metaTokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(140_000) // TODO
+	var gas *big.Int
+	if p.config.Gas > 0 {
+		gas = new(big.Int).SetUint64(p.config.Gas)
+	} else {
+		gas = big.NewInt(140_000) // TODO
+	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		dy, _ := state.getDyUnderlying(base, i, j, input, nil)

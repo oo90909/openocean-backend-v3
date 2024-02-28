@@ -32,6 +32,12 @@ func UnsupportedChainError(chainId ChainId) error {
 	return fmt.Errorf("unsupported chain %d", chainId)
 }
 
+func Assert(chainId, expect ChainId) {
+	if chainId != expect {
+		panic(UnsupportedChainError(chainId))
+	}
+}
+
 var (
 	configPrefixes = map[ChainId]string{
 		Eth:      "eth",
