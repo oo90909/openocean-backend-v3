@@ -2,10 +2,9 @@ package config
 
 import (
 	"context"
-	"io"
 	"net/url"
 	"os"
-	"path/filepath"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -37,6 +36,12 @@ type config struct {
 	Chains        map[string]ChainConfig `yaml:",inline"`
 }
 
+const (
+	EnvProduction  = "production"
+	EnvTest        = "test"
+	EnvDevelopment = "development"
+)
+
 var (
 	globalConfig config
 )
@@ -45,13 +50,15 @@ func global() *config {
 	return &globalConfig
 }
 
-func Load(location string) error {
-	if f, err := os.Open(location); err != nil {
-		return err
-	} else if data, err := io.ReadAll(f); err != nil {
-		return err
-	} else {
-		return yaml.Unmarshal(data, &globalConfig)
+func Env() string {
+	env := os.Getenv("GO_ENV")
+	switch strings.ToLower(env) {
+	case "prod", "production":
+		return EnvProduction
+	case "test":
+		return EnvTest
+	default:
+		return EnvDevelopment
 	}
 }
 
@@ -79,12 +86,19 @@ func RpcContext() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), 5*time.Second) // TODO default timeout is 5 seconds
 }
 
-func init() {
-	p, err := filepath.Abs("./development.yaml") // TODO only for test
-	if err != nil {
-		panic(err)
+func load() error {
+	switch Env() {
+	case EnvProduction:
+		return yaml.Unmarshal(production, &globalConfig)
+	case EnvTest:
+		return yaml.Unmarshal(test, &globalConfig)
+	default:
+		return yaml.Unmarshal(development, &globalConfig)
 	}
-	err = Load(p)
+}
+
+func init() {
+	err := load()
 	if err != nil {
 		panic(err)
 	}
