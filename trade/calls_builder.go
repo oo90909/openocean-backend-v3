@@ -55,9 +55,6 @@ type CallsBuilder struct {
 }
 
 func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
-	if b.Amount == nil {
-		b.Amount = b.Request.amountWithoutFee()
-	}
 	b.routeDistribution = cd
 	amount := cd.Amount(b.Amount)
 	b.RouteAmount = amount

@@ -218,3 +218,12 @@ func (pf *pathFinder) description() trade.Path {
 		Routes: routes,
 	}
 }
+
+func protocolPredicate(r *trade.QuoteRequest) protocol.Predicate {
+	if r.Flags.IsSet(trade.DisableRfqProtocols) {
+		return func(p protocol.Protocol) bool {
+			return !p.Factory().Flags().Rfq
+		}
+	}
+	return nil
+}

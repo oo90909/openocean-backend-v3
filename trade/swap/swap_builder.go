@@ -38,7 +38,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
 			b.Request.Disabled,
-			nil, // TODO
+			protocolPredicate(&b.Request.QuoteRequest),
 		)
 	}
 	b.pf = b.pf.ensure()

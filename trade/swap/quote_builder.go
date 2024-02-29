@@ -31,7 +31,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
 			b.Request.Disabled,
-			nil, // TODO default protocol filter
+			protocolPredicate(&b.Request),
 		)
 	}
 	b.pf = b.pf.ensure()

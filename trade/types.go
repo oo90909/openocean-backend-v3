@@ -54,10 +54,6 @@ type SwapRequest struct {
 	PriorityProtocols   set.Set[name.ProtocolName]
 }
 
-func (r *SwapRequest) amountWithoutFee() *big.Int {
-	return new(big.Int).Set(r.Amount) // TODO
-}
-
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
 	amount = new(big.Int).Set(r.Amount)
 	if r.Referrer != constants.ZeroAddress {
@@ -83,7 +79,8 @@ const (
 	DisableUniswapV2Caller SwapFlags = 1 << 63
 	DisableUniswapV3Caller SwapFlags = 1 << 62
 	DisableDirectRoute     SwapFlags = 1 << 61
-	EnableGmxV2            SwapFlags = 1 << 60
+	DisableRfqProtocols    SwapFlags = 1 << 60
+	EnableGmxV2            SwapFlags = 1 << 59
 )
 
 func (sf SwapFlags) IsSet(f SwapFlags) bool {
