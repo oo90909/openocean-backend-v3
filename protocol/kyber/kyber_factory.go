@@ -164,7 +164,7 @@ func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-	if f.nils.Has(pair) {
+	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
 

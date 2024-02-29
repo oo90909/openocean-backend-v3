@@ -7,45 +7,41 @@ import (
 )
 
 type MulticallProtocolFetcher struct {
-	m         *multicall.Multicall
-	from      token.Token
-	to        token.Token
-	callables []CallableFactory
+	m       *multicall.Multicall
+	fetches []*protocolFetch
 }
 
-type callableConsumer struct {
+type protocolFetch struct {
+	from      token.Token
+	to        token.Token
 	callable  CallableFactory
 	calls     []*multicall.ContractCall
 	protocols []Protocol
 }
 
 func (f *MulticallProtocolFetcher) Fetch() []Protocol {
-	callCounts := make([]int, len(f.callables))
+	callCounts := make([]int, len(f.fetches))
 	calls := make([]*multicall.ContractCall, 0)
-	consumers := make([]*callableConsumer, len(f.callables))
-	for i, cf := range f.callables {
-		cs := cf.GetProtocolCalls(f.from, f.to)
+	for i, fetch := range f.fetches {
+		cs := fetch.callable.GetProtocolCalls(fetch.from, fetch.to)
 		if len(cs) == 0 {
 			callCounts[i] = 0
 		} else {
 			callCounts[i] = len(cs)
 			calls = append(calls, cs...)
-			consumers[i] = &callableConsumer{
-				callable: cf,
-				calls:    cs,
-			}
+			fetch.calls = cs
 		}
 	}
 
 	if len(calls) > 0 {
-		state.Fetch(f.m, consumers, callCounts, calls, 100, func(consumer *callableConsumer, raw any, _ uint64) {
+		state.Fetch(f.m, f.fetches, callCounts, calls, 200, func(fetch *protocolFetch, raw any, _ uint64) {
 			results := raw.([]any)
-			consumer.protocols = consumer.callable.AfterCalled(f.from, f.to, consumer.calls, results)
+			fetch.protocols = fetch.callable.AfterCalled(fetch.from, fetch.to, fetch.calls, results)
 		}, 0)
-		protocols := make([]Protocol, 0, len(calls))
-		for _, c := range consumers {
-			if len(c.protocols) > 0 {
-				protocols = append(protocols, c.protocols...)
+		protocols := make([]Protocol, 0, 4)
+		for _, fetch := range f.fetches {
+			if len(fetch.protocols) > 0 {
+				protocols = append(protocols, fetch.protocols...)
 			}
 		}
 		return protocols
