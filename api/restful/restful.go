@@ -13,10 +13,8 @@ import (
 	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
-	"backend.v3/pkg/set"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/registrar"
 	"backend.v3/route"
 	"backend.v3/token"
@@ -106,25 +104,25 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 }
 
 func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
-	chainId, err := chain.ParseChainId(c.Param("chainId"))
+	request.ChainId, err = chain.ParseChainId(c.Param("chainId"))
 	if err != nil {
 		return
 	}
 
-	tl := token.TokenLocatorOfChain(chainId)
-	in, err := tl.Locate(common.HexToAddress(c.Query("inTokenAddress")))
+	tl := token.TokenLocatorOfChain(request.ChainId)
+	request.In, err = tl.Locate(common.HexToAddress(c.Query("inTokenAddress")))
 	if err != nil {
 		return
 	}
-	out, err := tl.Locate(common.HexToAddress(c.Query("outTokenAddress")))
+	request.Out, err = tl.Locate(common.HexToAddress(c.Query("outTokenAddress")))
 	if err != nil {
 		return
 	}
-	if in == nil || out == nil {
+	if request.In == nil || request.Out == nil {
 		err = errors.New("can not find input token or output token")
 		return
 	}
-	if trade.DeprecatedToken(in) || trade.DeprecatedToken(out) {
+	if trade.DeprecatedToken(request.In) || trade.DeprecatedToken(request.Out) {
 		err = errors.New("unsupported input token or output token")
 		return
 	}
@@ -134,39 +132,36 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		err = errors.New("invalid input amount")
 		return
 	}
+	request.Amount = amount
+
 	gasPrice, ok := new(big.Int).SetString(c.Query("gasPrice"), 10)
 	if !ok || gasPrice.Cmp(constants.BigZero) <= 0 {
 		err = errors.New("invalid gas price")
 		return
 	}
+	request.GasPrice = gasPrice
 
-	var disabled set.Set[name.ProtocolName]
 	enabledIndices := parseDexIndices(c.Query("enabledDexIds"))
 	if len(enabledIndices) > 0 {
-		disabled = api.DisabledDexesWithEnabled(chainId, enabledIndices)
+		request.Disabled = api.DisabledDexesWithEnabled(request.ChainId, enabledIndices)
 	} else {
 		disabledIndices := parseDexIndices(c.Query("disabledDexIds"))
-		disabled = api.DisabledDexes(chainId, disabledIndices)
+		request.Disabled = api.DisabledDexes(request.ChainId, disabledIndices)
 	}
 
 	deepLevel, e := strconv.Atoi(c.Query("deepLevel"))
-	if e != nil {
+	if e != nil || deepLevel > 2 {
 		deepLevel = 2 // TODO configurable
 	}
+	request.DeepLevel = uint8(deepLevel)
 
-	// TODO referrer and referrerFee
-	connectors := route.DefaultConnectorsOfChain(chainId)
+	request.Referrer = common.HexToAddress(c.Query("referrer"))
+	request.ReferrerFee, _ = strconv.Atoi(c.Query("referrerFee"))
+	request.ReferrerFeeShare, _ = strconv.Atoi(c.Query("referrerFeeShare"))
+
+	request.Connectors = route.DefaultConnectorsOfChain(request.ChainId)
 
 	flags, _ := strconv.Atoi(c.Query("flags"))
-
-	request.ChainId = chainId
-	request.In = in
-	request.Out = out
-	request.Amount = amount
-	request.GasPrice = gasPrice
-	request.Disabled = disabled
-	request.DeepLevel = uint8(deepLevel)
-	request.Connectors = connectors
 	request.Flags = trade.SwapFlags(flags)
 
 	return
@@ -249,26 +244,29 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 }
 
 func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
-	account := common.HexToAddress(c.Query("account"))
-	if account == constants.ZeroAddress {
-		err = errors.New("invalid account")
-		return
-	}
-	slippage, _ := strconv.Atoi(c.Query("slippage"))
-	if slippage < 1 || slippage > 5000 {
-		err = errors.New("invalid slippage")
-		return
-	}
-
 	request.QuoteRequest, err = buildQuoteRequest(c)
 	if err != nil {
 		return
 	}
+
 	conf, _ := config.Chain(request.ChainId.ConfigPrefix())
 	request.Caller = common.HexToAddress(conf.CallerContract)
-	request.Account = account
-	request.Slippage = slippage
-	// TODO priority fee
+
+	request.Account = common.HexToAddress(c.Query("account"))
+	if request.Account == constants.ZeroAddress {
+		err = errors.New("invalid account")
+		return
+	}
+
+	request.Slippage, _ = strconv.Atoi(c.Query("slippage"))
+	if request.Slippage < 1 || request.Slippage > 5000 {
+		err = errors.New("invalid slippage")
+		return
+	}
+
+	request.PriorityReferrerFee, _ = strconv.Atoi(c.Query("priorityReferrerFee"))
+	priorityDexIds := parseDexIndices(c.Query("priorityDexIds"))
+	request.PriorityProtocols = api.PriorityDexes(request.ChainId, priorityDexIds)
 
 	return
 }

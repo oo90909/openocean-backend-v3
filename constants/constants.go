@@ -29,6 +29,8 @@ var (
 	BigOne    = big.NewInt(1)            // 1
 	BigTwo    = big.NewInt(2)            // 2
 	BigPows   = make(map[uint8]*big.Int) // 10 ** (0 ~ 36)
+
+	FeeDenominator = big.NewInt(10000)
 )
 
 var (

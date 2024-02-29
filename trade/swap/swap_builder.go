@@ -28,12 +28,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		return b
 	}
 
-	// TODO handle referrer fee
-	// referrer := b.Request.Referrer
-	// referrerFee := b.Request.ReferrerFee
-	// referrerFeeShare := b.Request.ReferrerFeeShare
-	amount := b.Request.Amount
-
+	amount, fee, feeShare := b.Request.AmountAndFees()
 	if b.pf == nil {
 		b.pf = newPathFinder(
 			ctx,
@@ -50,16 +45,36 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
 	if b.Output().Cmp(constants.BigZero) > 0 {
+		if b.Request.PriorityReferrerFee > 0 && b.pf.WithinProtocols(b.Request.PriorityProtocols) {
+			amount, fee, feeShare = b.Request.AmountAndPriorityFees()
+		}
+
 		cb := &trade.CallsBuilder{
 			Request:     b.Request,
+			Amount:      amount,
 			Flags:       b.Request.Flags,
 			SrcReceiver: b.Request.Caller,
 		}
+
+		// update flags before building process
+		if fee != nil && fee.Cmp(constants.BigZero) > 0 {
+			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableDirectRoute)
+		}
+		if cb.Flags.IsSet(trade.DisableSlippageCollection) {
+			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization)
+		}
+		if trade.CoordinateToken(b.Request.Out) {
+			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableSlippageCollection)
+		}
+		cb.Flags = trade.FlagsOfReferrer(cb.Flags, b.Request.Referrer)
+
 		cb = b.pf.BuildCalls(cb)
 		cb.Settle(trade.Settlement{
 			Output:       b.Output(),
 			CollectRatio: 10000,                   // TODO fixed for now
 			Collector:    constants.RebateAccount, // TODO fixed for now
+			Fee:          fee,
+			FeeShare:     feeShare,
 		})
 
 		if !cb.Flags.IsSet(trade.DisableUniswapV2Caller) {

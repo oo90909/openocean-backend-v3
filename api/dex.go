@@ -165,6 +165,8 @@ func DisabledDexesWithEnabled(chainId chain.ChainId, indices []int) set.Set[name
 	})
 }
 
+var PriorityDexes = DisabledDexes // same logic
+
 func findDexes(chainId chain.ChainId, predicate func(i int, dex Dex) bool) set.Set[name.ProtocolName] {
 	dexes, ok := dexesOfChain[chainId]
 	if !ok {

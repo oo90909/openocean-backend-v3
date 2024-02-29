@@ -21,12 +21,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		return b
 	}
 
-	// TODO handle referrer fee
-	// referrer := b.Request.Referrer
-	// referrerFee := b.Request.ReferrerFee
-	// referrerFeeShare := b.Request.ReferrerFeeShare
-	amount := b.Request.Amount
-
+	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
 		b.pf = newPathFinder(
 			ctx,
@@ -36,7 +31,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
 			b.Request.Disabled,
-			nil, // TODO
+			nil, // TODO default protocol filter
 		)
 	}
 	b.pf = b.pf.ensure()

@@ -28,18 +28,19 @@ type Settlement struct {
 	Output       *big.Int
 	CollectRatio uint64         // slippage collection ratio
 	Collector    common.Address // slippage collector
+	Fee          *big.Int
+	FeeShare     *big.Int
 }
 
 type CallsBuilder struct {
-	Request SwapRequest
-
-	// volatile field updated through calls building process
-	RouteAmount *big.Int
+	Request     SwapRequest
+	Amount      *big.Int
 	Flags       SwapFlags
 	SrcReceiver common.Address
 
+	// volatile field updated through calls building process
+	RouteAmount       *big.Int
 	FirstInRoute      bool
-	amount            *big.Int
 	effectiveInput    *big.Int
 	routeDistribution CallDistribution
 	distribution      CallDistribution
@@ -54,13 +55,13 @@ type CallsBuilder struct {
 }
 
 func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
-	if b.amount == nil {
-		b.amount = b.Request.amountWithoutFee()
+	if b.Amount == nil {
+		b.Amount = b.Request.amountWithoutFee()
 	}
 	b.routeDistribution = cd
-	amount := cd.Amount(b.amount)
+	amount := cd.Amount(b.Amount)
 	b.RouteAmount = amount
-	b.amount = new(big.Int).Sub(b.amount, amount)
+	b.Amount = new(big.Int).Sub(b.Amount, amount)
 }
 
 func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
@@ -90,6 +91,9 @@ func (b *CallsBuilder) EffectiveInput() *big.Int {
 }
 
 func (b *CallsBuilder) Receiver() common.Address {
+	if !b.Flags.IsSet(DisableSlippageCollection) {
+		return b.Request.Caller
+	}
 	return b.Request.Account // TODO handle caller
 }
 
@@ -104,7 +108,7 @@ func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute boo
 }
 
 func (b *CallsBuilder) directRoute() bool {
-	return b.FirstInRoute && b.distribution.All() // TODO
+	return !b.Flags.IsSet(DisableDirectRoute) && b.FirstInRoute && b.distribution.All() // TODO handle referrer
 }
 
 func (b *CallsBuilder) Settled() {
@@ -115,6 +119,15 @@ func (b *CallsBuilder) Settled() {
 }
 
 func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
+	// TODO handle gmxV2
+	if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
+		call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
+		b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
+	}
+	if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
+		call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare) // TODO feeShare holder
+		b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
+	}
 	if !b.settled {
 		// slippage collection
 		if !b.Flags.IsSet(DisableSlippageCollection) {
