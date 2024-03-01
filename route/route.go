@@ -253,16 +253,26 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 	return reduced
 }
 
+func DirectRoutes(routes []*Route, from token.Token, to token.Token) []*Route {
+	directs := make([]*Route, 0)
+	for _, r := range routes {
+		if len(r.subRoutes) <= 2 {
+			if sr := r.subRoutes[0]; sr.from.Equals(from) && sr.to.Equals(to) || sr.to.Equals(from.Wrapped()) || sr.to.Equals(to.Wrapped()) {
+				directs = append(directs, r)
+			}
+		}
+	}
+	return directs
+}
+
 func DirectOutputs(routes []*Route, from token.Token, to token.Token) []distribution.ComputationOutputs[protocol.Protocol] {
 	outputs := make([]distribution.ComputationOutputs[protocol.Protocol], 0)
 	subRoutes := set.NewMapSet[*subRoute]()
 	for _, r := range routes {
-		if len(r.subRoutes) <= 2 {
-			for _, sr := range r.subRoutes {
-				if (sr.from.Equals(from) || sr.from.Equals(from.Wrapped())) && (sr.to.Equals(to) || sr.to.Equals(to.Wrapped())) && !subRoutes.Has(sr) {
-					outputs = append(outputs, sr.maximums...)
-					subRoutes.Add(sr)
-				}
+		for _, sr := range r.subRoutes {
+			if (sr.from.Equals(from) || sr.from.Equals(from.Wrapped())) && (sr.to.Equals(to) || sr.to.Equals(to.Wrapped())) && !subRoutes.Has(sr) {
+				outputs = append(outputs, sr.maximums...)
+				subRoutes.Add(sr)
 			}
 		}
 	}

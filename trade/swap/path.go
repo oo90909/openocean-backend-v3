@@ -29,6 +29,7 @@ type pathFinder struct {
 	toConnector    token.Token
 	pricesToNative map[common.Address]*big.Int
 	routes         []*route.Route
+	directRoutes   []*route.Route
 
 	distribution distribution.Distribution
 }
@@ -69,7 +70,7 @@ func (pf *pathFinder) estimatedGas() *big.Int {
 }
 
 func (pf *pathFinder) protocolOutputs() []distribution.ComputationOutputs[protocol.Protocol] {
-	return route.DirectOutputs(pf.routes, pf.from, pf.to)
+	return route.DirectOutputs(pf.directRoutes, pf.from, pf.to)
 }
 
 func (pf *pathFinder) ensure() *pathFinder {
@@ -143,6 +144,7 @@ func (pf *pathFinder) ensureRoutes() {
 		}
 
 		pf.routes = routes
+		pf.directRoutes = route.DirectRoutes(routes, pf.from, pf.to)
 	}
 }
 
