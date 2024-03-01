@@ -13,6 +13,7 @@ const maxStateHistoryBlocks = 3
 var (
 	ErrInvalidLogReceived = errors.New("invalid log received")
 	ErrSubscirberInvalid  = errors.New("subscriber is invalid")
+	ErrLogProcessPanic    = errors.New("log process panic")
 )
 
 type StatefulLogSubscriber[S any] struct {
@@ -127,7 +128,13 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 }
 
 // *** may block ***
-func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) error {
+func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			// TODO logging error
+			err = ErrLogProcessPanic
+		}
+	}()
 	if sls.valid.Load() {
 		for i := 0; i < len(logs); {
 			blockNumber := logs[i].BlockNumber

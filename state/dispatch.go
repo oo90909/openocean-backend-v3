@@ -150,7 +150,6 @@ func (m *ShardingBlockManager) dispatch() {
 	headerBuf := list.New() // if header gap occurred, push skipped headers into this buffer
 	headersChan := make(chan []*types.Header)
 	headerGapped := false
-	var logIndex uint
 
 	for {
 		select {
@@ -194,10 +193,6 @@ func (m *ShardingBlockManager) dispatch() {
 			}
 
 		case log := <-m.logChan:
-			if log.Index > 0 && log.Index-logIndex > 1 {
-				fmt.Printf("ShardingBlockManager.dispatch: log gapped from %d to %d", logIndex, log.Index)
-			}
-			logIndex = log.Index
 			// fmt.Printf("received %d log of block %d from websocket\n", log.Index+1, log.BlockNumber)
 			m.dispatchLog(&log)
 
