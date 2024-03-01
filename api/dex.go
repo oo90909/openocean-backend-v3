@@ -76,7 +76,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.HashflowV3, showable: true},
 		{},
-		{},
+		{code: name.NativeEth, showable: true},
 		{code: name.SmarDexV2, showable: true},
 	},
 	chain.Polygon: {
