@@ -11,23 +11,18 @@ import (
 )
 
 type ChainConfig struct {
-	WsUrl                  string `yaml:"websocketUrl"`
-	RpcUrl                 string `yaml:"jsonRpcUrl"`
-	ExchangeContract       string `yaml:"exchangeContract"`
-	CallerContract         string `yaml:"callerContract"`
-	StateContract          string `yaml:"stateContract"`
-	UseOffchainOracle      bool   `yaml:"useOffchainOracle"`
-	OffchainOracleContract string `yaml:"offchainOracleContract"`
-	Debug                  bool   `yaml:"debug"`
+	WsUrl                  string   `yaml:"websocketUrl"`
+	RpcUrl                 string   `yaml:"jsonRpcUrl"`
+	CollaborateRpcUrls     []string `yaml:"collaborateRpcUrls"`
+	ExchangeContract       string   `yaml:"exchangeContract"`
+	CallerContract         string   `yaml:"callerContract"`
+	StateContract          string   `yaml:"stateContract"`
+	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
+	OffchainOracleContract string   `yaml:"offchainOracleContract"`
+	Debug                  bool     `yaml:"debug"`
 }
 
 type config struct {
-	Mysql struct {
-		Host     string `yaml:"host"`
-		User     string `yaml:"user"`
-		Password string `yaml:"password"`
-		Database string `yaml:"database"`
-	} `yaml:"mysql"`
 	Redis struct {
 		Host     string `yaml:"host"`
 		Password string `yaml:"password"`

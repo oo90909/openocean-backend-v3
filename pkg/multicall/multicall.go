@@ -3,8 +3,8 @@ package multicall
 import (
 	"context"
 	"math/big"
-	"strings"
 
+	"backend.v3/abis"
 	"backend.v3/abis/generated/multicall2"
 	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum"
@@ -14,8 +14,9 @@ import (
 )
 
 type Multicall struct {
-	c    *ethclient.Client
 	addr common.Address
+	c    *ethclient.Client
+	cs   []*ethclient.Client
 	abi  *abi.ABI
 }
 
@@ -24,12 +25,12 @@ type Result struct {
 	ReturnData any  `json:"returnData"`
 }
 
-func NewMulticall(client *ethclient.Client, address common.Address) *Multicall {
-	if abi, err := abi.JSON(strings.NewReader(multicall2.Multicall2ABI)); err != nil {
-		panic(err)
-	} else {
-		return &Multicall{c: client, addr: address, abi: &abi}
-	}
+func NewMulticall(address common.Address, client *ethclient.Client) *Multicall {
+	return NewMulticallWithCollaborators(address, client, nil)
+}
+
+func NewMulticallWithCollaborators(address common.Address, client *ethclient.Client, collaborators []*ethclient.Client) *Multicall {
+	return &Multicall{addr: address, c: client, cs: collaborators, abi: abis.Get(multicall2.Multicall2ABI)}
 }
 
 func (m *Multicall) Aggregate(ctx context.Context, calls ...*ContractCall) (uint64, []any, error) {
@@ -122,7 +123,7 @@ func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*Con
 }
 
 var multicallInstances = chain.NewChainInstances[*Multicall](func(chainId chain.ChainId) (*Multicall, error) {
-	return NewMulticall(chainId.RpcClient(), chainId.MulticallContract()), nil
+	return NewMulticallWithCollaborators(chainId.MulticallContract(), chainId.RpcClient(), chainId.CollaborateRpcClients()), nil
 })
 
 func MulticallOfChain(chainId chain.ChainId) *Multicall {

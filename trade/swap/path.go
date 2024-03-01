@@ -134,7 +134,8 @@ func (pf *pathFinder) ensureRoutes() {
 			for _, c := range cs {
 				hash := c.Hash()
 				if !hashes.Has(hash) {
-					r := route.NewRoute(pf.from, pf.to, 10, pf.pricesToNative, pf.gasPrice).EnsureOrDispose(pf.ctx, c, 20, pf.builder)
+					r := route.NewRoute(pf.from, pf.to, route.DefaultRoutePartition, pf.pricesToNative, pf.gasPrice)
+					r = r.EnsureOrDispose(pf.ctx, c, route.DefaultSubRoutePartition, pf.builder)
 					if r != nil {
 						routes = append(routes, r)
 					}
@@ -174,7 +175,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 		for i, r := range routes {
 			outputs[i] = r.Outputs()
 		}
-		dist := distribution.NewComputationOutputsDistribution(outputs, 10) // TODO not fixed
+		dist := distribution.NewComputationOutputsDistribution(outputs, route.DefaultRoutePartition) // TODO not fixed
 		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}
@@ -216,7 +217,7 @@ func (pf *pathFinder) description() trade.Path {
 	return trade.Path{
 		From:   pf.from.Address().Hex(),
 		To:     pf.to.Address().Hex(),
-		Parts:  10, // TODO fixed for now
+		Parts:  route.DefaultRoutePartition, // TODO fixed for now
 		Routes: routes,
 	}
 }

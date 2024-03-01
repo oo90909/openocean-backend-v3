@@ -8,7 +8,7 @@ import (
 	"backend.v3/pkg/multicall"
 )
 
-type Consumer interface {
+type NillableStateful interface {
 	// if nil result can be consumed
 	NillableState() bool
 }
@@ -72,7 +72,7 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 					} else {
 						// TODO loggin error
 						fmt.Printf("multicall %s failed: %s\n", calls, err)
-						if c, ok := any(consumers[0]).(Consumer); ok && c.NillableState() {
+						if c, ok := any(consumers[0]).(NillableStateful); ok && c.NillableState() {
 							consume(consumers[0], nil, 0)
 						}
 						return

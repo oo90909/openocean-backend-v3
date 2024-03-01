@@ -6,6 +6,11 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
+const (
+	DefaultRoutePartition    = 10
+	DefaultSubRoutePartition = 20
+)
+
 var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Eth: {
 		token.EtherOnChain(chain.Eth),           // ETH

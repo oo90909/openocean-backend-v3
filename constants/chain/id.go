@@ -108,6 +108,13 @@ func (c ChainId) RpcUrl() string {
 	panic(UnsupportedChainError(c))
 }
 
+func (c ChainId) CollaborateRpcUrls() []string {
+	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
+		return chain.CollaborateRpcUrls
+	}
+	panic(UnsupportedChainError(c))
+}
+
 var wsClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
 	ctx, cancel := config.RpcContext()
 	defer cancel()
@@ -119,13 +126,24 @@ func (c ChainId) WsClient() *ethclient.Client {
 }
 
 var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
-	ctx, cancel := config.RpcContext()
-	defer cancel()
-	return ethclient.DialContext(ctx, chainId.RpcUrl())
+	return ethclient.Dial(chainId.RpcUrl())
 })
 
 func (c ChainId) RpcClient() *ethclient.Client {
 	return rpcClientInstances.InstanceOf(c)
+}
+
+var collaborateRpcClientsInstances = NewChainInstances[[]*ethclient.Client](func(chainId ChainId) ([]*ethclient.Client, error) {
+	urls := chainId.CollaborateRpcUrls()
+	clients := make([]*ethclient.Client, len(urls))
+	for i, url := range urls {
+		clients[i], _ = ethclient.Dial(url)
+	}
+	return clients, nil
+})
+
+func (c ChainId) CollaborateRpcClients() []*ethclient.Client {
+	return collaborateRpcClientsInstances.InstanceOf(c)
 }
 
 func init() {
