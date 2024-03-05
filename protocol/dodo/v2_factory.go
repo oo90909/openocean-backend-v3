@@ -84,7 +84,13 @@ func (f *DodoV2ProtocolFactory) GetProtocols(from token.Token, to token.Token) [
 	}
 	ps, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return ps

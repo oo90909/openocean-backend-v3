@@ -15,6 +15,8 @@ import (
 	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type HashflowV3ProtocolFactory struct {
@@ -46,14 +48,24 @@ func (f *HashflowV3ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry
 func (f *HashflowV3ProtocolFactory) refreshMarketMakers(ch chan<- []string) (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "MarketMakers").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Str("refresh", "MarketMakers").Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.refreshMarketMakers(ch)
+			}()
+		} else {
+			go func() {
+				time.Sleep(15 * time.Minute) // auto refresh after a quarter
 				f.refreshMarketMakers(ch)
 			}()
 		}
 	}()
 
+	f.Logger.Info().Msg("refersh market makers")
 	marketMakersV3, err := f.client.marketMakers(f.ChainId())
 	if err != nil {
 		return
@@ -65,7 +77,7 @@ func (f *HashflowV3ProtocolFactory) refreshMarketMakers(ch chan<- []string) (err
 func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marketMakers []string) {
 	defer func() {
 		if r := recover(); r != nil {
-			// TODO logging error
+			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "PriceLevels").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			go f.refreshPriceLevels(ch, marketMakers) // auto restart after paniking
 		}
 	}()
@@ -80,8 +92,7 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 		if len(marketMakers) > 0 {
 			priceLevels, err := f.client.priceLevels(f.ChainId(), marketMakers)
 			if err != nil || priceLevels.Status != "success" {
-				// TODO logging error
-				fmt.Println("HashflowV3ProtocolFactory.refreshPriceLevels", err)
+				f.Logger.Warn().Str("refresh", "PriceLevels").Err(err)
 				continue
 			}
 			current := set.NewMapSet[string]()

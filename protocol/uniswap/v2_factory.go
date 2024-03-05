@@ -74,7 +74,13 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 	}
 	p, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return []protocol.Protocol{p}
@@ -123,7 +129,10 @@ func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, to
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+			identifier := f.identifier(token0, token1)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
+				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 

@@ -19,6 +19,8 @@ import (
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type wooV2Protocol struct {
@@ -127,14 +129,24 @@ func (p *wooV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 func (p *wooV2Protocol) initialize() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				p.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				p.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				p.initialize()
+			}()
+		} else {
+			go func() {
+				time.Sleep(time.Hour) // auto refresh after an hour
 				p.initialize()
 			}()
 		}
 	}()
 
+	p.Logger.Info().Msg("initialize pool")
 	m := multicall.MulticallOfChain(p.ChainId())
 	pool := multicall.NewContract(p.Address(), p.Abi)
 	helper := multicall.NewContract(p.helper, abis.Get(woo.IntegrationHelperABI))
@@ -143,6 +155,7 @@ func (p *wooV2Protocol) initialize() (err error) {
 		helper.Call("quoteToken"),
 		helper.Call("allBaseTokens"),
 	}
+
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	_, raws, err := m.Aggregate(ctx, calls...)
@@ -150,12 +163,15 @@ func (p *wooV2Protocol) initialize() (err error) {
 		return
 	}
 
-	p.oracle = raws[0].(common.Address)
 	tl := token.TokenLocatorOfChain(p.ChainId())
-	p.quote, err = tl.Locate(raws[1].(common.Address))
-	if err != nil {
-		return
+	if !p.initialized.Load() {
+		p.oracle = raws[0].(common.Address)
+		p.quote, err = tl.Locate(raws[1].(common.Address))
+		if err != nil {
+			return
+		}
 	}
+
 	bases := make([]token.Token, 0)
 	for _, raw := range raws[2].([]common.Address) {
 		base, err := tl.Locate(raw)
@@ -167,7 +183,6 @@ func (p *wooV2Protocol) initialize() (err error) {
 	if p.bases == nil {
 		p.bases = cache.NewLoadableSimpleCache[protocol.Protocol, []token.Token](nil)
 	}
-	// TODO update base tokens
 	p.bases.Reload(p, func(key protocol.Protocol, current []token.Token) ([]token.Token, error) {
 		if len(current) == 0 {
 			current = make([]token.Token, 0, len(bases))

@@ -175,7 +175,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 		for i, r := range routes {
 			outputs[i] = r.Outputs()
 		}
-		dist := distribution.NewComputationOutputsDistribution(outputs, route.DefaultRoutePartition) // TODO not fixed
+		dist := distribution.NewComputationOutputsDistribution(outputs, route.DefaultRoutePartition)
 		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}
@@ -217,7 +217,7 @@ func (pf *pathFinder) description() trade.Path {
 	return trade.Path{
 		From:   pf.from.Address().Hex(),
 		To:     pf.to.Address().Hex(),
-		Parts:  route.DefaultRoutePartition, // TODO fixed for now
+		Parts:  route.DefaultRoutePartition,
 		Routes: routes,
 	}
 }

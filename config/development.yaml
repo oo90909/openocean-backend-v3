@@ -1,3 +1,13 @@
+host: 0.0.0.0:8080
+
+redis:
+    host: 127.0.0.1:6379
+
+storageServer: http://localhost:5800
+
+log:
+    level: debug
+
 eth:
     websocketUrl: "wss://eth-mainnet.blastapi.io/748c33eb-b9a7-4156-bd6b-95c06e01e0aa"
     jsonRpcUrl: "https://eth-mainnet.g.alchemy.com/v2/V9gN1II8Zo8ZkB0UM0XjazyXgCsN3sqf"
@@ -9,18 +19,7 @@ eth:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
-    debug: true
-
-mysql:
-    host: 127.0.0.1
-    user: root
-    password: "test"
-    database: test
-
-redis:
-    host: 127.0.0.1:6379
-
-storageServer: http://localhost:5800
+    debug: false
 
 polygon:
     websocketUrl: "wss://polygon-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"

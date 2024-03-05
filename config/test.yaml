@@ -1,3 +1,14 @@
+host: 0.0.0.0:8080
+
+redis:
+    host: 10.192.102.200:6379
+    password: openocean321
+
+storageServer: http://localhost:5800
+
+log:
+    level: debug
+
 eth:
     websocketUrl: "wss://eth-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     # websocketUrl: "wss://eth-mainnet.nodereal.io/ws/v1/c1da99a1d64f41dcbc76b264ce60d3cf"
@@ -9,18 +20,6 @@ eth:
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
     debug: true
-
-mysql:
-    host: 10.192.102.200
-    user: root
-    password: "test"
-    database: test
-
-redis:
-    host: 10.192.102.200:6379
-    password: openocean321
-
-storageServer: http://localhost:5800
 
 polygon:
     websocketUrl: "wss://polygon-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"

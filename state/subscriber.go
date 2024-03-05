@@ -1,19 +1,22 @@
 package state
 
 import (
-	"errors"
+	goerrors "errors"
 	"sync/atomic"
 
+	"backend.v3/config"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 const maxStateHistoryBlocks = 3
 
 var (
-	ErrInvalidLogReceived = errors.New("invalid log received")
-	ErrSubscirberInvalid  = errors.New("subscriber is invalid")
-	ErrLogProcessPanic    = errors.New("log process panic")
+	ErrInvalidLogReceived = goerrors.New("invalid log received")
+	ErrSubscirberInvalid  = goerrors.New("subscriber is invalid")
+	ErrLogProcessPanic    = goerrors.New("log process panic")
 )
 
 type StatefulLogSubscriber[S any] struct {
@@ -131,7 +134,7 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			// TODO logging error
+			config.GlobalLogger().WithLevel(zerolog.PanicLevel).Str("scope", "subscriber").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			err = ErrLogProcessPanic
 		}
 	}()
@@ -139,18 +142,18 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 		for i := 0; i < len(logs); {
 			blockNumber := logs[i].BlockNumber
 			if logs[i].BlockNumber < blockNumber {
-				return errors.New("received blocks out of order")
+				return goerrors.New("received blocks out of order")
 			}
 			blockHeader := blockHeaders[blockNumber]
 			if blockHeader == nil {
-				return errors.New("missing block header")
+				return goerrors.New("missing block header")
 			}
 
 			logIndex := logs[i].Index
 			j := i + 1
 			for j < len(logs) && logs[j].BlockNumber == blockNumber {
 				if logs[j].Index <= logIndex {
-					return errors.New("received logs out of order")
+					return goerrors.New("received logs out of order")
 				}
 				logIndex = logs[j].Index
 				j++

@@ -15,6 +15,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type Context interface {
@@ -48,10 +50,11 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 		wrappingFactories: make([]WrappingFactory, 0),
 		callablesChan:     make(chan *callablesTask, 4),
 		awaresChan:        make(chan []state.MulticallStateAware, 4),
+		logger:            chainId.Logger().With().Str("scope", "context").Logger(),
 	}
 	go ctx.handleCallables()
 	go ctx.handleAwares()
-	go ctx.bm.Subscribe()
+	// go ctx.bm.Subscribe()
 	return ctx, nil
 })
 
@@ -69,6 +72,7 @@ type protocolContext struct {
 	wrappingFactories []WrappingFactory
 	callablesChan     chan *callablesTask
 	awaresChan        chan []state.MulticallStateAware
+	logger            zerolog.Logger
 
 	protocols sync.Map
 	mutex     multicall.MulticallMutex
@@ -232,7 +236,9 @@ func (ctx *protocolContext) handleCallables() {
 	h := func(stop bool) {
 		ids := make([]string, 0)
 		defer func() {
-			recover() // TODO logging the panic reason?
+			if r := recover(); r != nil {
+				ctx.logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			}
 			for _, id := range ids {
 				ctx.mutex.Unlock(id)
 			}
@@ -348,7 +354,9 @@ func (ctx *protocolContext) handleAwares() {
 	t := time.NewTimer(awaresDuration)
 	h := func(stop bool) {
 		defer func() {
-			recover() // TODO logging the panic reason?
+			if r := recover(); r != nil {
+				ctx.logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			}
 			for _, aware := range awares {
 				ctx.mutex.Unlock(aware.(Protocol).Id())
 			}
@@ -392,10 +400,11 @@ func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, ca
 			if !ok || s == "" {
 				awares[i].InitializeState(nil, 0) // fallback logic in the ctx.registerProtocol()
 			} else {
-				state, blockNumber, err := awares[i].UnmarshalStateInRedis(s) // TODO logging error
-				awares[i].InitializeState(state, blockNumber)
-				if err == nil {
+				if state, blockNumber, err := awares[i].UnmarshalStateInRedis(s); err == nil {
+					awares[i].InitializeState(state, blockNumber)
 					cached.Add(fields[i])
+				} else {
+					ctx.logger.Error().Str("field", fields[i]).Str("value", s).Err(err).Msg("failed to unmarshall state in redis")
 				}
 			}
 		}

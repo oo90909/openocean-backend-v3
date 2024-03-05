@@ -35,7 +35,7 @@ type TickBitmapMapping struct {
 	Value *big.Int `json:"v"`
 }
 
-type TickBitmap []TickBitmapMapping // TODO struct vs pointer?
+type TickBitmap []TickBitmapMapping
 
 func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
 	compressed := tick / tickSpacing
@@ -130,7 +130,7 @@ type TickMapping struct {
 	Value Tick     `json:"v"`
 }
 
-type Ticks []TickMapping // TODO struct vs pointer?
+type Ticks []TickMapping
 
 func (ticks Ticks) Empty() bool {
 	return len(ticks) == 0

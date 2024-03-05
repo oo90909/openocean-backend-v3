@@ -57,7 +57,13 @@ func (f *SmarProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 	}
 	p, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return []protocol.Protocol{p}
@@ -103,7 +109,10 @@ func (f *SmarProtocolFactory) createProtocol(address common.Address, token0 toke
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+			identifier := f.identifier(token0, token1)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
+				f.Logger.Error().Str("factory", f.ProtocolName()).Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 

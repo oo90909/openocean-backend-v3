@@ -3,7 +3,6 @@ package storage
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -28,7 +27,6 @@ func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*Stor
 	u.RawQuery = q.Encode()
 	res, err := s.c.Get(u.String())
 	if err != nil {
-		fmt.Println(err)
 		return nil, err
 	}
 
@@ -65,7 +63,6 @@ func (s *serviceStorage) FetchToken(address common.Address) (*Token, error) {
 	u.RawQuery = q.Encode()
 	res, err := s.c.Get(u.String())
 	if err != nil {
-		fmt.Println(err)
 		return nil, err
 	}
 

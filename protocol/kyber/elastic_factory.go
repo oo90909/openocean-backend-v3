@@ -93,8 +93,14 @@ func (f *KyberElasticProtocolFactory) GetProtocols(from token.Token, to token.To
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
 			ps = append(ps, p)
+		} else if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Uint64("fee", fee).
+				Err(err).
+				Msg("failed to get protocol")
 		}
-		// TODO logging error
 	}
 
 	return ps
@@ -147,7 +153,10 @@ func (f *KyberElasticProtocolFactory) createProtocol(address common.Address, tok
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1, fee), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+			identifier := f.identifier(token0, token1, fee)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
+				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 

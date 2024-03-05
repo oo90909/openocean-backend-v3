@@ -71,8 +71,8 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		cb = b.pf.BuildCalls(cb)
 		cb.Settle(trade.Settlement{
 			Output:       b.Output(),
-			CollectRatio: 10000,                   // TODO fixed for now
-			Collector:    constants.RebateAccount, // TODO fixed for now
+			CollectRatio: 10000,
+			Collector:    constants.RebateAccount,
 			Fee:          fee,
 			FeeShare:     feeShare,
 		})

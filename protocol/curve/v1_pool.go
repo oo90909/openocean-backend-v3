@@ -246,7 +246,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
 		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
 		if i < 0 {
-			// TODO logging error
+			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne)
@@ -261,7 +261,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	case p.Abi.Events["RemoveLiquidityOne0"].ID:
 		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
 		if i < 0 {
-			// TODO logging error
+			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne0)

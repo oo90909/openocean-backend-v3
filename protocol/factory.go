@@ -9,6 +9,7 @@ import (
 	pm "backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
 
 type FactoryRegistry interface {
@@ -57,12 +58,14 @@ type BaseFactory struct {
 
 	Address common.Address
 	Flgs    FactoryFlags
+	Logger  zerolog.Logger
 }
 
 func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name pm.ProtocolName) {
 	f.ctx = ctx
-	f.Address = address
 	f.name = name
+	f.Address = address
+	f.Logger = ctx.ChainId().Logger().With().Str("factory", f.ProtocolName()).Str("id", f.Id()).Logger()
 }
 
 func (f *BaseFactory) Context() Context {
@@ -92,6 +95,7 @@ func (f *BaseFactory) String() string {
 type BaseWrappingFactory struct {
 	Flgs      FactoryFlags
 	Wrappings sync.Map
+	Logger    zerolog.Logger
 }
 
 func (f *BaseWrappingFactory) Flags() *FactoryFlags {

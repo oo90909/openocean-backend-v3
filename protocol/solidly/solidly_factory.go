@@ -83,8 +83,14 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
 			ps = append(ps, p)
+		} else if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Bool("stable", stable == "1").
+				Err(err).
+				Msg("failed to get protocol")
 		}
-		// TODO logging error
 	}
 
 	return ps
@@ -143,7 +149,10 @@ func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, toke
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1, stable), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+			identifier := f.identifier(token0, token1, stable)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
+				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 

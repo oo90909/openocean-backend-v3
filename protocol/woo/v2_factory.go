@@ -24,7 +24,7 @@ func NewWooV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, pool,
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
 	p.Abi = abis.Get(woo.WooPoolV2ABI)
-	p.LogSubscriberConfig.PollingBlocks = 15 // TODO
+	p.LogSubscriberConfig.PollingBlocks = 15 // TODO polling blocks
 	f.protocol = p
 
 	return f

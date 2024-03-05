@@ -53,7 +53,7 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	defer cancel()
 	_, results, err := tl.m.Aggregate(ctx, calls...)
 	if err != nil {
-		// TODO logging error
+		config.GlobalLogger().Error().Str("scope", "locator").Stringer("addr", address).Err(err).Msg("failed to locate token")
 		return nil, err
 	}
 	decimals := results[0].(uint8)

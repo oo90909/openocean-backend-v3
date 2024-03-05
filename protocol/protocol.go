@@ -10,6 +10,7 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
 
 type Predicate func(Protocol) bool
@@ -99,18 +100,19 @@ type BaseProtocol struct {
 	address common.Address
 	id      string
 
-	Flgs Flags
+	Flgs   Flags
+	Logger zerolog.Logger
 }
 
 func (p *BaseProtocol) EnsureBaseProtocol(factory Factory, address common.Address) {
-	p.factory = factory
-	p.address = address
+	p.EnsureBaseProtocolWithId(factory, address, address.Hex())
 }
 
 func (p *BaseProtocol) EnsureBaseProtocolWithId(factory Factory, address common.Address, id string) {
 	p.factory = factory
 	p.address = address
 	p.id = id
+	p.Logger = factory.ChainId().Logger().With().Str("protocol", p.Name()).Str("id", id).Logger()
 }
 
 func (p *BaseProtocol) ChainId() chain.ChainId {
@@ -122,10 +124,7 @@ func (p *BaseProtocol) Address() common.Address {
 }
 
 func (p *BaseProtocol) Id() string {
-	if p.id != "" {
-		return p.id
-	}
-	return p.address.Hex()
+	return p.id
 }
 
 func (p *BaseProtocol) Name() string {

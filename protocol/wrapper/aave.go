@@ -20,6 +20,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 var (
@@ -46,6 +48,7 @@ func NewAaveProtocolFactory(ctx protocol.Context, name name.ProtocolName, pool c
 		protocols: cache.NewLoadableSimpleCache[common.Address, protocol.Protocol](nil),
 	}
 	f.Flgs.Wrapping = true
+	f.Logger = ctx.ChainId().Logger().With().Str("factory", f.ProtocolName()).Str("id", f.Id()).Logger()
 	return f
 }
 
@@ -111,14 +114,24 @@ func (f *AaveProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerV2Markets()
+			}()
+		} else {
+			go func() {
+				time.Sleep(time.Hour) // auto refresh after an hour
 				f.registerV2Markets()
 			}()
 		}
 	}()
 
+	f.Logger.Info().Msg("register all markets")
 	c, err := aave.NewAaveV2PoolCaller(f.pool, f.Context().RpcClient())
 	if err != nil {
 		return
@@ -158,14 +171,24 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 func (f *AaveProtocolFactory) registerV3Markets() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerV3Markets()
+			}()
+		} else {
+			go func() {
+				time.Sleep(time.Hour) // auto refresh after an hour
 				f.registerV3Markets()
 			}()
 		}
 	}()
 
+	f.Logger.Info().Msg("register all markets")
 	c, err := aave.NewAaveV3PoolCaller(f.pool, f.Context().RpcClient())
 	if err != nil {
 		return

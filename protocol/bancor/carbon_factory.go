@@ -24,6 +24,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type BancorCarbonProtocolFactory struct {
@@ -61,14 +63,24 @@ func (f *BancorCarbonProtocolFactory) AfterRegistered(reg protocol.FactoryRegist
 func (f *BancorCarbonProtocolFactory) registerPairs() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerPairs()
+			}()
+		} else {
+			go func() {
+				time.Sleep(time.Hour) // auto refresh after an hour
 				f.registerPairs()
 			}()
 		}
 	}()
 
+	f.Logger.Info().Msg("register all pairs")
 	c, err := bancor.NewBancorCarbonControllerCaller(f.Address, f.Context().RpcClient())
 	if err != nil {
 		return
@@ -103,7 +115,13 @@ func (f *BancorCarbonProtocolFactory) GetProtocols(from, to token.Token) []proto
 	}
 	ps, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return ps

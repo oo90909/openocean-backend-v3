@@ -70,9 +70,12 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 						Fetch(m, consumers, callCounts, calls, len(calls)/2, consume, bn) // recursive call
 						return
 					} else {
-						// TODO loggin error
-						fmt.Printf("multicall %s failed: %s\n", calls, err)
-						if c, ok := any(consumers[0]).(NillableStateful); ok && c.NillableState() {
+						stringers := make([]fmt.Stringer, len(calls))
+						for i, call := range calls {
+							stringers[i] = call
+						}
+						m.Logger.Error().Str("scope", "multicall").Stringers("calls", stringers).Err(err).Send()
+						if stateful, ok := any(consumers[0]).(NillableStateful); ok && stateful.NillableState() {
 							consume(consumers[0], nil, 0)
 						}
 						return

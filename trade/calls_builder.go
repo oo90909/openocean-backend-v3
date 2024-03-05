@@ -91,7 +91,7 @@ func (b *CallsBuilder) Receiver() common.Address {
 	if !b.Flags.IsSet(DisableSlippageCollection) {
 		return b.Request.Caller
 	}
-	return b.Request.Account // TODO handle caller
+	return b.Request.Account // TODO gmxV2
 }
 
 func (b *CallsBuilder) DstReceiver() common.Address {
@@ -105,7 +105,7 @@ func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute boo
 }
 
 func (b *CallsBuilder) directRoute() bool {
-	return !b.Flags.IsSet(DisableDirectRoute) && b.FirstInRoute && b.distribution.All() // TODO handle referrer
+	return !b.Flags.IsSet(DisableDirectRoute) && b.FirstInRoute && b.distribution.All()
 }
 
 func (b *CallsBuilder) Settled() {
@@ -116,13 +116,13 @@ func (b *CallsBuilder) Settled() {
 }
 
 func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
-	// TODO handle gmxV2
+	// TODO gmxV2
 	if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
 		call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
 		b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
 	}
 	if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
-		call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare) // TODO feeShare holder
+		call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare)
 		b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
 	}
 	if !b.settled {

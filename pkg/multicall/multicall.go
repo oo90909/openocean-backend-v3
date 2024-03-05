@@ -11,13 +11,15 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/rs/zerolog"
 )
 
 type Multicall struct {
-	addr common.Address
-	c    *ethclient.Client
-	cs   []*ethclient.Client
-	abi  *abi.ABI
+	addr   common.Address
+	c      *ethclient.Client
+	cs     []*ethclient.Client
+	abi    *abi.ABI
+	Logger zerolog.Logger
 }
 
 type Result struct {
@@ -25,12 +27,18 @@ type Result struct {
 	ReturnData any  `json:"returnData"`
 }
 
-func NewMulticall(address common.Address, client *ethclient.Client) *Multicall {
-	return NewMulticallWithCollaborators(address, client, nil)
+func NewMulticall(chainId chain.ChainId, address common.Address, client *ethclient.Client) *Multicall {
+	return NewMulticallWithCollaborators(chainId, address, client, nil)
 }
 
-func NewMulticallWithCollaborators(address common.Address, client *ethclient.Client, collaborators []*ethclient.Client) *Multicall {
-	return &Multicall{addr: address, c: client, cs: collaborators, abi: abis.Get(multicall2.Multicall2ABI)}
+func NewMulticallWithCollaborators(chainId chain.ChainId, address common.Address, client *ethclient.Client, collaborators []*ethclient.Client) *Multicall {
+	return &Multicall{
+		addr:   address,
+		c:      client,
+		cs:     collaborators,
+		abi:    abis.Get(multicall2.Multicall2ABI),
+		Logger: chainId.Logger(),
+	}
 }
 
 func (m *Multicall) Aggregate(ctx context.Context, calls ...*ContractCall) (uint64, []any, error) {
@@ -123,7 +131,7 @@ func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*Con
 }
 
 var multicallInstances = chain.NewChainInstances[*Multicall](func(chainId chain.ChainId) (*Multicall, error) {
-	return NewMulticallWithCollaborators(chainId.MulticallContract(), chainId.RpcClient(), chainId.CollaborateRpcClients()), nil
+	return NewMulticallWithCollaborators(chainId, chainId.MulticallContract(), chainId.RpcClient(), chainId.CollaborateRpcClients()), nil
 })
 
 func MulticallOfChain(chainId chain.ChainId) *Multicall {

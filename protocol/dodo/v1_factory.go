@@ -81,7 +81,13 @@ func (f *DodoV1ProtocolFactory) GetProtocols(from token.Token, to token.Token) [
 	}
 	p, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return []protocol.Protocol{p}
@@ -106,6 +112,8 @@ func (f *DodoV1ProtocolFactory) create(address common.Address, base, quote token
 	p.LogSubscriberConfig.Transfers = []token.Token{base, quote}
 	if p.oracle != constants.ZeroAddress {
 		p.LogSubscriberConfig.Collaterals = []common.Address{p.oracle}
+	} else {
+		p.LogSubscriberConfig.PollingBlocks = 3 // TODO adapt to chain
 	}
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = v1PoolAbi
@@ -144,7 +152,7 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 	for i := range pools {
 		oracle := tokens[i*3+2]
 		if oracle == nil {
-			continue // TODO logging error
+			continue
 		}
 		oracles[i] = oracle.(common.Address)
 	}
@@ -158,7 +166,7 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 		first := tokens[i*3]
 		second := tokens[i*3+1]
 		if first == nil || second == nil {
-			continue // TODO logging error
+			continue
 		}
 
 		var base, quote token.Token

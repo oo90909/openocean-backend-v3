@@ -14,8 +14,8 @@ func Aggregate(m *Multicall, calls ...*ContractCall) []any {
 	if err == nil {
 		return results
 	}
-	// TODO logging error
 	if len(calls) == 1 {
+		m.Logger.Error().Str("scope", "multicall").Stringer("call", calls[0]).Err(err).Send()
 		return []any{nil}
 	}
 	results = make([]any, len(calls))

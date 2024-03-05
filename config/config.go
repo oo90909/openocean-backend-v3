@@ -2,11 +2,14 @@ package config
 
 import (
 	"context"
+	"io"
 	"net/url"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/pkgerrors"
 	"gopkg.in/yaml.v3"
 )
 
@@ -23,12 +26,17 @@ type ChainConfig struct {
 }
 
 type config struct {
+	Host  string `yaml:"host"`
 	Redis struct {
 		Host     string `yaml:"host"`
 		Password string `yaml:"password"`
 	} `yaml:"redis"`
-	StorageServer string                 `yaml:"storageServer"`
-	Chains        map[string]ChainConfig `yaml:",inline"`
+	StorageServer string `yaml:"storageServer"`
+	Log           struct {
+		Path  string        `yaml:"path"`
+		Level zerolog.Level `yaml:"level"`
+	} `yaml:"log"`
+	Chains map[string]ChainConfig `yaml:",inline"`
 }
 
 const (
@@ -37,12 +45,14 @@ const (
 	EnvDevelopment = "development"
 )
 
-var (
-	globalConfig config
-)
+var globalConfig config
 
-func global() *config {
+func Global() *config {
 	return &globalConfig
+}
+
+func (conf *config) InitGlobalLogger() error {
+	return InitGlobalLogger(conf.Log.Path, conf.Log.Level)
 }
 
 func Env() string {
@@ -57,8 +67,23 @@ func Env() string {
 	}
 }
 
+func Production() bool {
+	return Env() == EnvProduction
+}
+
+func Host() string {
+	conf := Global()
+	return conf.Host
+}
+
+func Redis() (host string, password string) {
+	conf := Global()
+	host, password = conf.Redis.Host, conf.Redis.Password
+	return
+}
+
 func StorageServer() *url.URL {
-	conf := global()
+	conf := Global()
 	if u, err := url.Parse(conf.StorageServer); err != nil {
 		panic(err)
 	} else {
@@ -66,14 +91,33 @@ func StorageServer() *url.URL {
 	}
 }
 
-func Chain(name string) (conf ChainConfig, ok bool) {
-	conf, ok = global().Chains[name]
-	return
+var globalLogger zerolog.Logger
+
+func InitGlobalLogger(path string, level zerolog.Level) error {
+	var w io.Writer
+	if path != "" {
+		f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0755)
+		if err != nil {
+			return err
+		}
+		if !Production() {
+			w = io.MultiWriter(f, os.Stdout)
+		} else {
+			w = f
+		}
+	} else {
+		w = os.Stdout
+	}
+	globalLogger = zerolog.New(w).Level(level).With().Timestamp().Logger()
+	return nil
 }
 
-func Redis() (host string, password string) {
-	conf := global()
-	host, password = conf.Redis.Host, conf.Redis.Password
+func GlobalLogger() *zerolog.Logger {
+	return &globalLogger
+}
+
+func Chain(name string) (conf ChainConfig, ok bool) {
+	conf, ok = Global().Chains[name]
 	return
 }
 
@@ -97,4 +141,5 @@ func init() {
 	if err != nil {
 		panic(err)
 	}
+	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
 }

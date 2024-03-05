@@ -58,7 +58,13 @@ func (f *KyberSwapProtocolFactory) GetProtocols(from token.Token, to token.Token
 	}
 	ps, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return ps
@@ -116,7 +122,14 @@ func (f *KyberSwapProtocolFactory) createProtocols(addresses []common.Address, t
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1), &storage.LoadedProtocols{Ids: ids}) // TODO logging error
+			identifier := f.identifier(token0, token1)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
+				addrs := make([]fmt.Stringer, len(addresses))
+				for i, addr := range addresses {
+					addrs[i] = addr
+				}
+				f.Logger.Error().Stringers("addrs", addrs).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 

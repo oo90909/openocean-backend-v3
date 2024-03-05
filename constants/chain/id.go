@@ -9,6 +9,7 @@ import (
 	"backend.v3/pkg/set"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/rs/zerolog"
 )
 
 type ChainId uint
@@ -39,7 +40,7 @@ func Assert(chainId, expect ChainId) {
 }
 
 var (
-	configPrefixes = map[ChainId]string{
+	names = map[ChainId]string{
 		Eth:      "eth",
 		Bsc:      "bsc",
 		Polygon:  "polygon",
@@ -69,8 +70,8 @@ func (c ChainId) String() string {
 	return strconv.Itoa(int(c))
 }
 
-func (c ChainId) ConfigPrefix() string {
-	if prefix, ok := configPrefixes[c]; ok {
+func (c ChainId) Name() string {
+	if prefix, ok := names[c]; ok {
 		return prefix
 	}
 	panic(UnsupportedChainError(c))
@@ -95,22 +96,8 @@ func (c ChainId) NativeAddress() common.Address {
 }
 
 func (c ChainId) WsUrl() string {
-	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
+	if chain, ok := config.Chain(c.Name()); ok {
 		return chain.WsUrl
-	}
-	panic(UnsupportedChainError(c))
-}
-
-func (c ChainId) RpcUrl() string {
-	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
-		return chain.RpcUrl
-	}
-	panic(UnsupportedChainError(c))
-}
-
-func (c ChainId) CollaborateRpcUrls() []string {
-	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
-		return chain.CollaborateRpcUrls
 	}
 	panic(UnsupportedChainError(c))
 }
@@ -129,6 +116,13 @@ var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId Chain
 	return ethclient.Dial(chainId.RpcUrl())
 })
 
+func (c ChainId) RpcUrl() string {
+	if chain, ok := config.Chain(c.Name()); ok {
+		return chain.RpcUrl
+	}
+	panic(UnsupportedChainError(c))
+}
+
 func (c ChainId) RpcClient() *ethclient.Client {
 	return rpcClientInstances.InstanceOf(c)
 }
@@ -142,8 +136,24 @@ var collaborateRpcClientsInstances = NewChainInstances[[]*ethclient.Client](func
 	return clients, nil
 })
 
+func (c ChainId) CollaborateRpcUrls() []string {
+	if chain, ok := config.Chain(c.Name()); ok {
+		return chain.CollaborateRpcUrls
+	}
+	panic(UnsupportedChainError(c))
+}
+
 func (c ChainId) CollaborateRpcClients() []*ethclient.Client {
 	return collaborateRpcClientsInstances.InstanceOf(c)
+}
+
+func (c ChainId) Logger() zerolog.Logger {
+	logger := config.GlobalLogger().With().Str("chain", c.Name()).Logger()
+	if chain, ok := config.Chain(c.Name()); ok && chain.Debug && logger.GetLevel() > zerolog.DebugLevel {
+		// if the debug is configured, override the global log level
+		logger = logger.Level(zerolog.DebugLevel)
+	}
+	return logger
 }
 
 func init() {

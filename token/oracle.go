@@ -110,7 +110,7 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 }
 
 func NewOffchainOracle(chainId chain.ChainId, m *multicall.Multicall) Oracle {
-	conf, _ := config.Chain(chainId.ConfigPrefix())
+	conf, _ := config.Chain(chainId.Name())
 	return &offchainOracle{
 		chainId: chainId,
 		m:       m,
