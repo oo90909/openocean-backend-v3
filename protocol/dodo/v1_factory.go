@@ -17,6 +17,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 var (
@@ -123,9 +125,13 @@ func (f *DodoV1ProtocolFactory) create(address common.Address, base, quote token
 func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
 				f.registerProtocols()
 			}()
 		}

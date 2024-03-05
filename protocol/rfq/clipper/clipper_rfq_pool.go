@@ -64,7 +64,7 @@ func (p *clipperRfqProtocol) Compute(from token.Token, to token.Token, blockNumb
 	if fromIndex < 0 || toIndex < 0 {
 		return nil
 	}
-	gas := big.NewInt(120_000) // TODO
+	gas := big.NewInt(120_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, fromIndex, toIndex, input), gas, nil
@@ -180,7 +180,7 @@ func (p *clipperRfqProtocol) refreshOffchainState() {
 	for {
 		offchain, err := p.client.offchainState(p.ChainId())
 		if err != nil {
-			// TODO logging error
+			p.Logger.Error().Str("refresh", "OffchainState").Err(err).Send()
 		} else {
 			p.offchain.Set(offchain)
 			// update state into redis

@@ -73,7 +73,7 @@ func (p *dodoV2Protocol) Compute(from token.Token, to token.Token, blockNumber u
 	if state == nil || state.Invalid {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int

@@ -89,7 +89,7 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 }
 
 func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	gas := constants.BigZero // TODO
+	gas := constants.BigZero
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v

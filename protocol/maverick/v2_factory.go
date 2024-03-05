@@ -14,6 +14,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 	"github.com/shurcooL/graphql"
 )
 
@@ -73,10 +75,19 @@ func (f *MaverickV2ProtocolFactory) query(skip int) (*query, error) {
 func (f *MaverickV2ProtocolFactory) registerProtocols() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
-				f.registerProtocols()        // TODO auto refresh
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerProtocols()
+			}()
+		} else {
+			go func() {
+				time.Sleep(time.Hour)
+				f.registerProtocols()
 			}()
 		}
 	}()

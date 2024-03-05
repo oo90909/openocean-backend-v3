@@ -140,7 +140,7 @@ func (p *kyberElasticProtocol) Compute(from token.Token, to token.Token, blockNu
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(140_000) // TODO gas price
 	pool := state.NewPool(p.token0, p.token1, p.fee)
 	var targetBalance *big.Int
 	if from.SortsBefore(to) {

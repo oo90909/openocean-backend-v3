@@ -3,7 +3,7 @@ package state
 import (
 	"container/list"
 	"context"
-	"errors"
+	goerrors "errors"
 	"fmt"
 	"math/big"
 	"sync"
@@ -17,9 +17,13 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type ShardingBlockManager struct {
+	Logger zerolog.Logger
+
 	ws          *ethclient.Client
 	c           *ethclient.Client
 	dispatchers []*logSubscriberDispatcher
@@ -48,7 +52,7 @@ func NewShardingBlockManagerWithSize(ws *ethclient.Client, c *ethclient.Client, 
 		errChan:     make(chan error),
 	}
 	for i := range m.dispatchers {
-		m.dispatchers[i] = initDispatcher()
+		m.dispatchers[i] = m.initDispatcher()
 	}
 	go m.dispatch()
 	return m
@@ -103,9 +107,13 @@ func (m *ShardingBlockManager) GetSubscriberFunc(address common.Address, shardin
 func (m *ShardingBlockManager) Subscribe() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			fmt.Println("ShardingBlockManager.Subscribe", err)
+			if r != nil {
+				m.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				m.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
 				m.Subscribe()
 			}()
 		}
@@ -193,7 +201,7 @@ func (m *ShardingBlockManager) dispatch() {
 			}
 
 		case log := <-m.logChan:
-			// fmt.Printf("received %d log of block %d from websocket\n", log.Index+1, log.BlockNumber)
+			m.Logger.Trace().Uint64("block", log.BlockNumber).Uint("index", log.Index).Msg("received log")
 			m.dispatchLog(&log)
 
 		case err := <-m.errChan:
@@ -208,6 +216,19 @@ func (m *ShardingBlockManager) dispatch() {
 			go m.Subscribe()
 		}
 	}
+}
+
+func (m *ShardingBlockManager) initDispatcher() *logSubscriberDispatcher {
+	d := &logSubscriberDispatcher{
+		m:          m,
+		subs:       make(map[common.Address]*subscription),
+		headerChan: make(chan *types.Header, 1),
+		subOpChan:  make(chan *subscribeOp),
+		subReqChan: make(chan *subscriberReq),
+		logChan:    make(chan *subscriberLog, 16),
+	}
+	go d.dispatch()
+	return d
 }
 
 func (m *ShardingBlockManager) getDispatcher(shardingFunc ShardingFunc) *logSubscriberDispatcher {
@@ -286,8 +307,7 @@ func (m *ShardingBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan
 	for height := from; height <= to; height++ {
 		header, err := m.c.HeaderByNumber(context.Background(), new(big.Int).SetUint64(height))
 		if err != nil {
-			// TODO logging error
-			fmt.Println("DispatchBlockManager.fetchBlockHeaders", err)
+			m.Logger.Error().Uint64("from", from).Uint64("to", to).Err(err).Msg("failed to fetch block headers")
 			return headers, err
 		}
 		headers = append(headers, header)
@@ -315,11 +335,12 @@ func (m *ShardingBlockManager) setHeader(header *types.Header) uint64 {
 }
 
 var (
-	ErrDuplicateSubscriber = errors.New("duplicate subscriber")
-	ErrOverdueSubscriber   = errors.New("overdue subscriber")
+	ErrDuplicateSubscriber = goerrors.New("duplicate subscriber")
+	ErrOverdueSubscriber   = goerrors.New("overdue subscriber")
 )
 
 type logSubscriberDispatcher struct {
+	m    *ShardingBlockManager
 	subs map[common.Address]*subscription
 
 	// for dispatch
@@ -327,18 +348,6 @@ type logSubscriberDispatcher struct {
 	subOpChan  chan *subscribeOp
 	subReqChan chan *subscriberReq
 	logChan    chan *subscriberLog // this channel will have multiple writers but only one reader
-}
-
-func initDispatcher() *logSubscriberDispatcher {
-	d := &logSubscriberDispatcher{
-		subs:       make(map[common.Address]*subscription),
-		headerChan: make(chan *types.Header, 1),
-		subOpChan:  make(chan *subscribeOp),
-		subReqChan: make(chan *subscriberReq),
-		logChan:    make(chan *subscriberLog, 16),
-	}
-	go d.dispatch()
-	return d
 }
 
 func (d *logSubscriberDispatcher) dispatch() {
@@ -471,7 +480,7 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 	if first > last {
 		return
 	}
-	fmt.Printf("logSubscriberDispatcher.flush: flushing from %d to %d\n", first, last) // TODO debug log
+	d.m.Logger.Debug().Uint64("from", first).Uint64("to", last).Msg("flushing logs")
 
 	subs := make(map[common.Address]*subscription)
 	for address, sub := range d.subs {
@@ -564,7 +573,6 @@ func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to ui
 		}
 	}
 	if err := s.subscriber.Update(logs, blockHeaders); err != nil || (s.blockNumber < from && from-s.blockNumber > 1) {
-		// TODO logging error
 		if err == ErrSubscirberInvalid {
 			// if the current subscriber is invalid, retain limited logs buffer
 			for bn := range s.logs {
@@ -596,7 +604,6 @@ func flushSerialized(subs map[common.Address]*subscription, serialized *list.Lis
 		if sub, ok := subs[log.address]; ok && sub.blockNumber < bn {
 			blockHeaders[bn], _ = headers.Get(bn)
 			if err := sub.subscriber.Update([]*types.Log{log.raw}, blockHeaders); err != nil || (sub.blockNumber < from && from-sub.blockNumber > 1) {
-				// TODO logging error
 				if err != ErrSubscirberInvalid {
 					// if the current subscriber is invalid, no need to invalidate again
 					sub.invalidate()

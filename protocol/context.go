@@ -39,9 +39,11 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 	ws := chainId.WsClient()
 	c := chainId.RpcClient()
 	m := multicall.MulticallOfChain(chainId)
-	oracle := token.NewCachedOracle(token.NewOffchainOracle(chainId, m)) // TODO do not hold oracle?
+	oracle := token.CachedOracle(token.OracleOfChain(chainId))
+	bm := state.NewShardingBlockManager(ws, c)
+	bm.Logger = chainId.Logger().With().Str("scope", "dispatcher").Logger()
 	ctx := &protocolContext{
-		bm:                state.NewShardingBlockManager(ws, c),
+		bm:                bm,
 		c:                 c,
 		m:                 m,
 		oracle:            oracle,
@@ -54,7 +56,7 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 	}
 	go ctx.handleCallables()
 	go ctx.handleAwares()
-	// go ctx.bm.Subscribe()
+	go ctx.bm.Subscribe()
 	return ctx, nil
 })
 
@@ -157,10 +159,6 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 	id := p.Id()
 	if _, loaded := ctx.protocols.LoadOrStore(id, p); loaded {
-		// TODO replace exist protocol?
-		// if exist != p {
-		// 	return ctx.protocols.CompareAndSwap(id, exist, p)
-		// }
 		return false
 	} else {
 		if _, ok := p.(state.RedisStateAware); !ok {
@@ -336,7 +334,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 		}()
 		ctx.preflight(eagerAwares)
 		fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
-		fetcher.FetchSlice(50) // TODO fetch slice?
+		fetcher.FetchSlice(50)
 
 		go func() {
 			ctx.awaresChan <- lazyAwares
@@ -368,7 +366,7 @@ func (ctx *protocolContext) handleAwares() {
 		}()
 		ctx.preflight(awares)
 		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
-		fetcher.FetchSlice(50) // TODO fetch slice size
+		fetcher.FetchSlice(50)
 	}
 
 	for {

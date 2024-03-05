@@ -191,7 +191,6 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			state.amountCalculated = state.amountCalculated.Add(state.amountCalculated, new(big.Int).Add(step.amountIn, step.feeAmount))
 		}
 
-		// TODO
 		if state.sqrtPriceX96.Cmp(step.sqrtPriceNextX96) == 0 {
 			// if the tick is initialized, run the tick transition
 			if step.initialized {

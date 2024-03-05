@@ -73,7 +73,7 @@ func (p *kyberSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	}
 	fn := state.Fee
 	fd := constants.BigPows[18]
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))

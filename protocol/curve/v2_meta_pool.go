@@ -83,7 +83,7 @@ func (p *curveV2MetaProtocol) Compute(from token.Token, to token.Token, blockNum
 	if p.config.Gas > 0 {
 		gas = new(big.Int).SetUint64(p.config.Gas)
 	} else {
-		gas = big.NewInt(140_000) // TODO
+		gas = big.NewInt(140_000) // TODO gas price
 	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {

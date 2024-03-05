@@ -52,7 +52,7 @@ func (p *bancorCarbonProtocol) Compute(from token.Token, to token.Token, blockNu
 	if state == nil || state.Deleted {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(100_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil

@@ -236,7 +236,7 @@ func (sr *subRoute) description(idx uint8) trade.SubRoute {
 				Name:       p.Name(),
 				Id:         p.Id(),
 				Parts:      parts,
-				Percentage: float32(parts) * 100 / float32(sr.partition), // TODO format
+				Percentage: float32(parts) * 100 / float32(sr.partition),
 				Native:     ok && parts == sr.partition,
 			})
 		}

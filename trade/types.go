@@ -34,10 +34,10 @@ type QuoteRequest struct {
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
 	amount = new(big.Int).Set(r.Amount)
 	if r.Referrer != constants.ZeroAddress && r.ReferrerFee > 0 {
-		fee = new(big.Int).SetInt64(int64(min(r.ReferrerFee, 1000))) // TODO max fee, fixed 10% for now
+		fee = new(big.Int).SetInt64(int64(min(r.ReferrerFee, 1000)))
 		fee = fee.Mul(amount, fee).Div(fee, constants.FeeDenominator)
 		amount = amount.Sub(amount, fee)
-		feeShare = new(big.Int).SetInt64(int64(min(max(r.ReferrerFeeShare, 0), 10000))) // TODO max feeShare, fixed 100% for now
+		feeShare = new(big.Int).SetInt64(int64(min(max(r.ReferrerFeeShare, 0), 10000)))
 		feeShare = feeShare.Mul(fee, feeShare).Div(feeShare, constants.FeeDenominator)
 		fee = fee.Sub(fee, feeShare)
 	}
@@ -57,10 +57,10 @@ type SwapRequest struct {
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
 	amount = new(big.Int).Set(r.Amount)
 	if r.Referrer != constants.ZeroAddress {
-		fee = new(big.Int).SetInt64(int64(min(r.PriorityReferrerFee, r.ReferrerFee, 1000))) // TODO max fee, fixed 10% for now
+		fee = new(big.Int).SetInt64(int64(min(r.PriorityReferrerFee, r.ReferrerFee, 1000)))
 		fee = fee.Mul(amount, fee).Div(fee, constants.FeeDenominator)
 		amount = amount.Sub(amount, fee)
-		feeShare = new(big.Int).SetInt64(int64(min(max(r.ReferrerFeeShare, 0), 10000))) // TODO max feeShare, fixed 100% for now
+		feeShare = new(big.Int).SetInt64(int64(min(max(r.ReferrerFeeShare, 0), 10000)))
 		feeShare = feeShare.Mul(fee, feeShare).Div(feeShare, constants.FeeDenominator)
 		fee = fee.Sub(fee, feeShare)
 	}

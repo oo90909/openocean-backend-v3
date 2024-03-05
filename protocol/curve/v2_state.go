@@ -5,11 +5,13 @@ import (
 	"slices"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/pkg/errors"
 )
 
 type curveV2Constants struct {
@@ -140,7 +142,7 @@ func (s *curveV2State) clone() *curveV2State {
 func (s *curveV2State) getDy(i int, j int, dx *big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
-			// TODO logging error
+			config.GlobalLogger().Trace().Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			output = constants.BigZero
 		}
 	}()
@@ -455,7 +457,7 @@ func (c *curveV2State) addLiquidity(amounts []*big.Int, tokenSupply, blockTime *
 	a, gamma := c.aGamma(blockTime)
 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
 		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
-			c.FuturaAGammaTime = constants.BigOne // TODO changed in tweakPrice()
+			c.FuturaAGammaTime = constants.BigOne
 		}
 	}
 	d := c.newtonD(a, gamma, xp)

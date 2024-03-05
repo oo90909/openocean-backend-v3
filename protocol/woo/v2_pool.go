@@ -88,7 +88,7 @@ func (p *wooV2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 	tokens := p.tokens()
 	i := slices.IndexFunc(tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(180_000) // TODO
+	gas := big.NewInt(180_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, input), gas, nil

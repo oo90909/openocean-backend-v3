@@ -1,13 +1,15 @@
 package nerve
 
 import (
-	"errors"
+	goerrors "errors"
 	"math/big"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
 )
 
 type nerveConstants struct {
@@ -63,7 +65,7 @@ func (s *nerveState) calculateSwap(fromIndex int, toIndex int, dx *big.Int) *big
 	x = x.Mul(x, s.Constants.PrecisionMul[fromIndex]).Add(x, xp[fromIndex])
 	y, err := s.getY(fromIndex, toIndex, x, xp)
 	if err != nil {
-		// TODO logging error
+		config.GlobalLogger().Trace().Stack().Err(errors.WithStack(err)).Send()
 		return constants.BigZero
 	}
 	dy := new(big.Int).Set(xp[toIndex])
@@ -125,7 +127,7 @@ func (st *nerveState) getY(fromIndex int, toIndex int, x *big.Int, xp []*big.Int
 		}
 	}
 
-	return nil, errors.New("approximation did not converge")
+	return nil, goerrors.New("approximation did not converge")
 }
 
 func (s *nerveState) getAPrecise() *big.Int {
@@ -176,5 +178,5 @@ func (st *nerveState) getD(xp []*big.Int, a *big.Int) (*big.Int, error) {
 			return d, nil
 		}
 	}
-	return nil, errors.New("d does not converge")
+	return nil, goerrors.New("d does not converge")
 }

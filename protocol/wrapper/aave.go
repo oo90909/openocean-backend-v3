@@ -100,7 +100,6 @@ func (f *AaveProtocolFactory) create(underlying, wrapper token.Token) protocol.P
 }
 
 func (f *AaveProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	// TODO reuse v2/v3 code
 	switch f.version {
 	case 2:
 		go f.registerV2Markets()
@@ -238,7 +237,7 @@ func (w *aaveWrapper) Supports(t token.Token) bool {
 }
 
 func (w *aaveWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	gas := big.NewInt(270_000) // TODO
+	gas := big.NewInt(270_000) // TODO gas price
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v

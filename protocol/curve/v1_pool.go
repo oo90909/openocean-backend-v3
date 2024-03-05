@@ -100,7 +100,7 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 	if p.config.Gas > 0 {
 		gas = new(big.Int).SetUint64(p.config.Gas)
 	} else {
-		gas = big.NewInt(140_000) // TODO
+		gas = big.NewInt(130_000)
 	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {

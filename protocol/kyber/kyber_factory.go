@@ -143,7 +143,6 @@ func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 			return nil, err
 		}
 		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
-		// TODO async or sync?
 		go f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 			defer f.nils.Remove(pair)
 

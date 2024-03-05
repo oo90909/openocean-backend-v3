@@ -68,7 +68,7 @@ func (p *nerveProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 
 	fromIndex := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) })
 	toIndex := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.calculateSwap(fromIndex, toIndex, input), gas, nil

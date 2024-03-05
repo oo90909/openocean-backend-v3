@@ -122,7 +122,7 @@ func Chain(name string) (conf ChainConfig, ok bool) {
 }
 
 func RpcContext() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 5*time.Second) // TODO default timeout is 5 seconds
+	return context.WithTimeout(context.Background(), 5*time.Second)
 }
 
 func load() error {

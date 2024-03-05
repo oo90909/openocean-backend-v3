@@ -80,7 +80,7 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil

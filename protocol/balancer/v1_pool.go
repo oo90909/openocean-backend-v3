@@ -86,7 +86,7 @@ func (p *balancerV1Protocol) Compute(from token.Token, to token.Token, blockNumb
 	if i < 0 || j < 0 {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(160_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, input), gas, nil

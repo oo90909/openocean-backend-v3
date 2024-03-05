@@ -22,6 +22,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 func (v V1Variant) calls(vault, chainlink, pf, fast *multicall.Contract, token common.Address) []*multicall.ContractCall {
@@ -162,7 +164,7 @@ func (p *gambitV1Protocol) Compute(from token.Token, to token.Token, blockNumber
 
 	i := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(340_000) // TODO
+	gas := big.NewInt(340_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, from, to, input), gas, nil
@@ -201,14 +203,19 @@ func (p *gambitV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade
 func (p *gambitV1Protocol) initialize() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				p.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				p.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
+				time.Sleep(30 * time.Second) // retry after 30 seconds
 				p.initialize()
 			}()
 		}
 	}()
 
+	p.Logger.Info().Msg("initialize")
 	m := multicall.MulticallOfChain(p.ChainId())
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{

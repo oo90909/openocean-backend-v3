@@ -108,7 +108,7 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 					p = &hashflowV3Protocol{
 						marketMaker: mm,
 						tokens:      set.NewSyncMapSet[common.Address](),
-						pauser:      &rfq.RfqPauser{D: time.Hour}, // TODO default pause duration is one hour
+						pauser:      &rfq.RfqPauser{D: time.Hour}, // default pause duration is one hour
 					}
 					p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 					p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.Address, mm))

@@ -26,7 +26,7 @@ type hashflowV3Protocol struct {
 }
 
 func (p *hashflowV3Protocol) Supports(t token.Token) bool {
-	return p.tokens.Has(hashflowToken(t)) // TODO
+	return p.tokens.Has(hashflowToken(t))
 }
 
 func (p *hashflowV3Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -41,7 +41,7 @@ func (p *hashflowV3Protocol) Compute(from token.Token, to token.Token, blockNumb
 	if len(state.Levels[pair]) == 0 {
 		return nil
 	}
-	gas := big.NewInt(100_000) // TODO
+	gas := big.NewInt(100_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil
@@ -68,7 +68,7 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	if err != nil || sign.Err.Code != 0 {
 		if err == nil {
 			err = fmt.Errorf("hashflowV3 maker %s error: %s", p.marketMaker, sign.Err.Msg)
-			p.pauser.PauseDuration(30 * time.Minute) // TODO
+			p.pauser.PauseDuration(30 * time.Minute)
 		}
 		panic(err)
 	}

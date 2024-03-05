@@ -66,7 +66,7 @@ func (p *maverickV2Protocol) Compute(from token.Token, to token.Token, blockNumb
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil
