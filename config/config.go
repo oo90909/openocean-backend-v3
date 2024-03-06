@@ -138,6 +138,9 @@ func GinLog() io.Writer {
 	if err != nil {
 		panic(err)
 	}
+	if Development() {
+		return io.MultiWriter(f, gin.DefaultWriter)
+	}
 	return f
 }
 
@@ -151,6 +154,9 @@ func GinErrorLog() io.Writer {
 	f, err := os.OpenFile(conf.Gin.ErrorLog, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
 	if err != nil {
 		panic(err)
+	}
+	if Development() {
+		return io.MultiWriter(f, gin.DefaultErrorWriter)
 	}
 	return f
 }

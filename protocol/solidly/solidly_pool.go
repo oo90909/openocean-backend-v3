@@ -133,6 +133,16 @@ func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header
 			result.FeeNumerators, result.FeeDenominator, result.Stable = s.FeeNumerators, s.FeeDenominator, s.Stable
 		}
 		return result, nil
+	case FeePoolAbi.Events["Sync"].ID:
+		sync := new(solidly.FeePoolSync)
+		if err := state.Unpack(sync, "Sync", FeePoolAbi, log); err != nil {
+			return nil, err
+		}
+		result := &solidlyState{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
+		if s != nil {
+			result.FeeNumerators, result.FeeDenominator, result.Stable = s.FeeNumerators, s.FeeDenominator, s.Stable
+		}
+		return result, nil
 	case FeePoolAbi.Events["SetFee"].ID:
 		event := new(solidly.FeePoolSetFee)
 		if err := state.Unpack(event, "SetFee", FeePoolAbi, log); err != nil {
