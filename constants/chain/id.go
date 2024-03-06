@@ -21,13 +21,12 @@ const (
 	Arbitrum ChainId = 42161
 )
 
-var all = []ChainId{
+var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Eth,
 	Bsc,
 	Polygon,
 	Arbitrum,
-}
-var All set.Set[ChainId]
+}...)
 
 func UnsupportedChainError(chainId ChainId) error {
 	return fmt.Errorf("unsupported chain %d", chainId)
@@ -156,9 +155,9 @@ func (c ChainId) Logger() zerolog.Logger {
 	return logger
 }
 
-func init() {
-	All = set.NewMapSet[ChainId]()
-	for _, id := range all {
-		All.Add(id)
-	}
-}
+// func init() {
+// 	All = set.NewMapSet[ChainId]()
+// 	for _, id := range all {
+// 		All.Add(id)
+// 	}
+// }

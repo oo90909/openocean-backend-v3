@@ -109,6 +109,7 @@ func (sls *StatefulLogSubscriber[S]) ProcessLogs(state *S, logs []*types.Log, bl
 
 func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockHeader *types.Header) (*S, error) {
 	if sls.processLogFunc != nil {
+		config.GlobalLogger().Debug().Stringer("addr", log.Address).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("processing log")
 		return sls.processLogFunc(state, log, blockHeader)
 	}
 	return nil, nil

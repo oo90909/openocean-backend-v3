@@ -10,8 +10,12 @@ type syncMapSet[V comparable] struct {
 	size   atomic.Int32
 }
 
-func NewSyncMapSet[V comparable]() Set[V] {
-	return &syncMapSet[V]{}
+func NewSyncMapSet[V comparable](values ...V) Set[V] {
+	s := &syncMapSet[V]{}
+	for _, value := range values {
+		s.Add(value)
+	}
+	return s
 }
 
 func (s *syncMapSet[V]) Add(value V) bool {

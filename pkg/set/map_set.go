@@ -5,8 +5,12 @@ type mapSet[V comparable] struct {
 	size   int
 }
 
-func NewMapSet[V comparable]() Set[V] {
-	return &mapSet[V]{values: make(map[V]struct{})}
+func NewMapSet[V comparable](values ...V) Set[V] {
+	s := &mapSet[V]{values: make(map[V]struct{})}
+	for _, value := range values {
+		s.Add(value)
+	}
+	return s
 }
 
 func (s *mapSet[V]) Add(value V) bool {

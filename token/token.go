@@ -82,7 +82,7 @@ func (t *token) Blank() bool {
 }
 
 func (t *token) Stable() bool {
-	return false // TODO stable token
+	return stableTokens.Has(t.symbol)
 }
 
 func NewToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {

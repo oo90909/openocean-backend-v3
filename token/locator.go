@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/config"
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -26,11 +27,11 @@ type onchainTokenLocator struct {
 	chainId chain.ChainId
 	s       storage.Storage
 	m       *multicall.Multicall
+	logger  zerolog.Logger
 }
 
 func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
-	if tl.chainId.NativeAddress() == address {
-		// TODO handle all valid native addresses
+	if address == constants.EthAddress || address == constants.ZeroAddress || address == constants.MaticAddress {
 		return EtherOnChain(tl.chainId), nil
 	}
 
@@ -54,22 +55,26 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	defer cancel()
 	_, results, err := tl.m.Aggregate(ctx, calls...)
 	if err != nil {
+		tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to locate token")
 		return nil, err
 	}
 	decimals := results[0].(uint8)
 	symbol := results[1].(string)
 	name := results[2].(string)
 
-	go tl.s.PersistToken(&storage.Token{Address: address.Hex(), Decimals: decimals, Symbol: symbol, Name: name})
+	go func() {
+		if err := tl.s.PersistToken(&storage.Token{Address: address.Hex(), Decimals: decimals, Symbol: symbol, Name: name}); err != nil {
+			tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to persist token")
+		}
+	}()
 
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
 
 type cachedTokenLocator struct {
-	tl     TokenLocator
-	nils   set.Set[common.Address]
-	logger zerolog.Logger
-	cache  *cache.LoadableSimpleCache[common.Address, Token]
+	tl    TokenLocator
+	nils  set.Set[common.Address]
+	cache *cache.LoadableSimpleCache[common.Address, Token]
 }
 
 func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
@@ -78,7 +83,6 @@ func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
 	}
 	token, err := tl.cache.Get(address)
 	if err != nil {
-		tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to locate token")
 		tl.nils.Add(address)
 		return nil, ErrTokenNotFound
 	}
@@ -95,9 +99,9 @@ var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId c
 			chainId: chainId,
 			s:       storage.ServiceStorageOfChain(chainId),
 			m:       multicall.MulticallOfChain(chainId),
+			logger:  chainId.Logger().With().Str("scope", "locator").Logger(),
 		},
-		nils:   set.NewSyncMapSet[common.Address](),
-		logger: chainId.Logger().With().Str("scope", "locator").Logger(),
+		nils: set.NewSyncMapSet[common.Address](),
 	}
 	tl.cache = cache.NewLoadableSimpleCache(tl.locate)
 	return tl, nil
