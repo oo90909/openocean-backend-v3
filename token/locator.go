@@ -13,6 +13,7 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/storage"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
 
 var ErrTokenNotFound = errors.New("token not found")
@@ -53,7 +54,6 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	defer cancel()
 	_, results, err := tl.m.Aggregate(ctx, calls...)
 	if err != nil {
-		config.GlobalLogger().Error().Str("scope", "locator").Stringer("addr", address).Err(err).Msg("failed to locate token")
 		return nil, err
 	}
 	decimals := results[0].(uint8)
@@ -66,9 +66,10 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 }
 
 type cachedTokenLocator struct {
-	tl    TokenLocator
-	nils  set.Set[common.Address]
-	cache *cache.LoadableSimpleCache[common.Address, Token]
+	tl     TokenLocator
+	nils   set.Set[common.Address]
+	logger zerolog.Logger
+	cache  *cache.LoadableSimpleCache[common.Address, Token]
 }
 
 func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
@@ -77,8 +78,9 @@ func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
 	}
 	token, err := tl.cache.Get(address)
 	if err != nil {
+		tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to locate token")
 		tl.nils.Add(address)
-		return nil, err
+		return nil, ErrTokenNotFound
 	}
 	return token, nil
 }
@@ -94,9 +96,10 @@ var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId c
 			s:       storage.ServiceStorageOfChain(chainId),
 			m:       multicall.MulticallOfChain(chainId),
 		},
-		nils: set.NewSyncMapSet[common.Address](),
+		nils:   set.NewSyncMapSet[common.Address](),
+		logger: chainId.Logger().With().Str("scope", "locator").Logger(),
 	}
-	tl.cache = cache.NewLoadableSimpleCache[common.Address, Token](tl.locate)
+	tl.cache = cache.NewLoadableSimpleCache(tl.locate)
 	return tl, nil
 })
 

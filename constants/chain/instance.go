@@ -9,7 +9,7 @@ type ChainInstances[T any] struct {
 }
 
 func NewChainInstances[T any](loader cache.Loader[ChainId, T]) *ChainInstances[T] {
-	return &ChainInstances[T]{instances: cache.NewLoadableSimpleCache[ChainId, T](loader)}
+	return &ChainInstances[T]{instances: cache.NewLoadableSimpleCache(loader)}
 }
 
 func (ci *ChainInstances[T]) InstanceOf(chainId ChainId) T {

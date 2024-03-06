@@ -38,7 +38,7 @@ func NewKyberSwapProtocolFactory(ctx protocol.Context, name name.ProtocolName, f
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(kyber.KyberSwapFactoryABI)
-	f.protocols = cache.NewLoadableSimpleCache[string, []protocol.Protocol](f.getProtocol)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
 

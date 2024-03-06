@@ -62,7 +62,7 @@ func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
-	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
 

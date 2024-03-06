@@ -158,7 +158,7 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 			data := abi.ConvertType(result, new(aave.DataTypesReserveData)).(*aave.DataTypesReserveData)
 			underlying, err = tl.Locate(reserves[i])
 			if err != nil {
-				return
+				continue
 			}
 			f.Wrappings.Store(data.ATokenAddress, underlying)
 		}
@@ -215,7 +215,7 @@ func (f *AaveProtocolFactory) registerV3Markets() (err error) {
 			data := abi.ConvertType(result, new(aave.DataTypesV3ReserveData)).(*aave.DataTypesV3ReserveData)
 			underlying, err = tl.Locate(reserves[i])
 			if err != nil {
-				return
+				continue
 			}
 			f.Wrappings.Store(data.ATokenAddress, underlying)
 		}

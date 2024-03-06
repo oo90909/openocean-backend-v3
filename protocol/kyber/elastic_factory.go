@@ -71,7 +71,7 @@ func NewKyberElasticProtocolFactoryWithVersion(ctx protocol.Context, name name.P
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(kyber.KyberElasticFactoryABI)
-	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
 
