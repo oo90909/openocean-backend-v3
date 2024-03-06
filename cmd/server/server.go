@@ -2,12 +2,15 @@ package main
 
 import (
 	"flag"
-	"io"
+	"fmt"
 	"os"
 	"runtime"
+	"strconv"
+	"syscall"
 
 	"backend.v3/api/restful"
 	"backend.v3/config"
+	"backend.v3/pkg/graceful"
 	"github.com/gammazero/workerpool"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -16,10 +19,10 @@ import (
 func main() {
 	var host string
 	flag.StringVar(&host, "host", "", "specify the `host and port` the server listening")
-	var ginout string
-	flag.StringVar(&ginout, "gin", "", "specify the `path` of server access log file")
 	var fork bool
 	flag.BoolVar(&fork, "fork", false, "if start the server in background")
+	var reload bool
+	flag.BoolVar(&reload, "reload", false, "if reload the server")
 	var help bool
 	flag.BoolVar(&help, "help", false, "print this help message")
 	flag.BoolVar(&help, "h", false, "print this help message (shorthand)")
@@ -32,20 +35,39 @@ func main() {
 	if host == "" {
 		host = config.Host()
 	}
-	if ginout != "" {
-		gin.DisableConsoleColor()
-		if f, err := os.OpenFile(ginout, os.O_RDWR|os.O_CREATE, 0755); err == nil {
-			gin.DefaultWriter = io.MultiWriter(f)
-			gin.DefaultErrorWriter = gin.DefaultWriter
-		}
-	}
-	config.Global().InitGlobalLogger() // TODO init logger
+	config.Global().InitGlobalLogger()
 
-	if config.Production() {
+	if reload {
+		pidFile := config.PidFile()
+		if pidFile == nil {
+			fmt.Fprintln(os.Stderr, "pid not found")
+		}
+		b := make([]byte, 10) // ten bytes should be enough
+		n, err := pidFile.Read(b)
+		if err != nil {
+			panic(err)
+		}
+		pid, err := strconv.Atoi(string(b[:n]))
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("reloading server with pid", pid)
+		syscall.Kill(pid, syscall.SIGHUP)
+		return
+	}
+
+	if pidFile := config.PidFile(); pidFile != nil {
+		if err := pidFile.Truncate(0); err != nil {
+			panic(err)
+		}
+		pidFile.Write([]byte(strconv.Itoa(syscall.Getpid())))
+		pidFile.Close()
+	}
+
+	if !config.Development() {
 		gin.SetMode(gin.ReleaseMode)
 	}
-	r := restful.GinEngine(workerpool.New(runtime.NumCPU() - 1))
+	r := restful.GinEngine(config.GinLog(), config.GinErrorLog(), workerpool.New(runtime.NumCPU()-1))
 	r.Use(cors.Default())
-	r.Run() // listen and serve on 0.0.0.0:8080 (for windows "localhost:8080")
-	// graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
+	graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
 }

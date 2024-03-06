@@ -4,7 +4,6 @@ import (
 	"container/list"
 	"context"
 	goerrors "errors"
-	"fmt"
 	"math/big"
 	"sync"
 	"sync/atomic"
@@ -159,6 +158,9 @@ func (m *ShardingBlockManager) dispatch() {
 	headersChan := make(chan []*types.Header)
 	headerGapped := false
 
+	var logIndex uint
+	logger := m.Logger.Sample(&zerolog.BasicSampler{N: 5})
+
 	for {
 		select {
 		case header := <-m.headerChan:
@@ -202,6 +204,10 @@ func (m *ShardingBlockManager) dispatch() {
 
 		case log := <-m.logChan:
 			m.Logger.Trace().Uint64("block", log.BlockNumber).Uint("index", log.Index).Msg("received log")
+			if log.Index != 0 && log.Index-logIndex > 1 {
+				logger.Warn().Uint("current", logIndex).Uint("received", log.Index).Msg("log gapped")
+			}
+			logIndex = log.Index
 			m.dispatchLog(&log)
 
 		case err := <-m.errChan:
@@ -209,7 +215,7 @@ func (m *ShardingBlockManager) dispatch() {
 				// quit normally e.g unsubscribed
 				return
 			}
-			fmt.Println("ShardingBlockManager.dispatch", err) // TODO log error
+			m.Logger.Error().Err(err).Msg("subscription failure")
 			for _, d := range m.dispatchers {
 				d.logChan <- nil // send nil value to notify dispatchers for subscription error
 			}

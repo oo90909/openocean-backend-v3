@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/pkgerrors"
 	"gopkg.in/yaml.v3"
@@ -36,7 +37,13 @@ type config struct {
 		Path  string        `yaml:"path"`
 		Level zerolog.Level `yaml:"level"`
 	} `yaml:"log"`
-	Chains map[string]ChainConfig `yaml:",inline"`
+	Gin struct {
+		Log      string `yaml:"log"`
+		ErrorLog string `yaml:"errorLog"`
+		Disabled bool   `yaml:"disabled"`
+	} `yaml:"gin"`
+	PidFile string                 `yaml:"pidFile"`
+	Chains  map[string]ChainConfig `yaml:",inline"`
 }
 
 const (
@@ -45,14 +52,18 @@ const (
 	EnvDevelopment = "development"
 )
 
+const (
+	TimeFormat = "2006-01-02_15:04:05.000"
+)
+
 var globalConfig config
 
 func Global() *config {
 	return &globalConfig
 }
 
-func (conf *config) InitGlobalLogger() error {
-	return InitGlobalLogger(conf.Log.Path, conf.Log.Level)
+func (conf *config) InitGlobalLogger() {
+	InitGlobalLogger(conf.Log.Path, conf.Log.Level)
 }
 
 func Env() string {
@@ -67,8 +78,8 @@ func Env() string {
 	}
 }
 
-func Production() bool {
-	return Env() == EnvProduction
+func Development() bool {
+	return Env() == EnvDevelopment
 }
 
 func Host() string {
@@ -93,14 +104,14 @@ func StorageServer() *url.URL {
 
 var globalLogger zerolog.Logger
 
-func InitGlobalLogger(path string, level zerolog.Level) error {
+func InitGlobalLogger(path string, level zerolog.Level) {
 	var w io.Writer
 	if path != "" {
-		f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0755)
+		f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
 		if err != nil {
-			return err
+			panic(err)
 		}
-		if !Production() {
+		if Development() {
 			w = io.MultiWriter(f, os.Stdout)
 		} else {
 			w = f
@@ -109,11 +120,51 @@ func InitGlobalLogger(path string, level zerolog.Level) error {
 		w = os.Stdout
 	}
 	globalLogger = zerolog.New(w).Level(level).With().Timestamp().Logger()
-	return nil
 }
 
 func GlobalLogger() *zerolog.Logger {
 	return &globalLogger
+}
+
+func GinLog() io.Writer {
+	conf := Global()
+	if conf.Gin.Disabled {
+		return nil
+	} else if conf.Gin.Log == "" {
+		return gin.DefaultWriter
+	}
+	gin.DisableConsoleColor()
+	f, err := os.OpenFile(conf.Gin.Log, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+	if err != nil {
+		panic(err)
+	}
+	return f
+}
+
+func GinErrorLog() io.Writer {
+	conf := Global()
+	if conf.Gin.Disabled {
+		return nil
+	} else if conf.Gin.ErrorLog == "" {
+		return gin.DefaultErrorWriter
+	}
+	f, err := os.OpenFile(conf.Gin.ErrorLog, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+	if err != nil {
+		panic(err)
+	}
+	return f
+}
+
+func PidFile() *os.File {
+	conf := Global()
+	if conf.PidFile != "" {
+		f, err := os.OpenFile(conf.PidFile, os.O_RDWR|os.O_CREATE, 0644)
+		if err != nil {
+			panic(err)
+		}
+		return f
+	}
+	return nil
 }
 
 func Chain(name string) (conf ChainConfig, ok bool) {
@@ -142,4 +193,5 @@ func init() {
 		panic(err)
 	}
 	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
+	zerolog.TimeFieldFormat = TimeFormat
 }

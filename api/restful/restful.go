@@ -2,6 +2,7 @@ package restful
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,8 +13,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func GinEngine(wp *workerpool.WorkerPool) *gin.Engine {
-	r := gin.Default()
+func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
+	r := gin.New()
+	if w != nil {
+		r.Use(gin.LoggerWithWriter(w))
+	}
+	if ew != nil {
+		r.Use(gin.RecoveryWithWriter(ew))
+	}
 	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version))
 	{
 		version.GET("/dex", dexHandler)

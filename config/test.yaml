@@ -1,13 +1,15 @@
 host: 0.0.0.0:8080
-
 redis:
     host: 10.192.102.200:6379
     password: openocean321
-
 storageServer: http://localhost:5800
-
 log:
+    path: /var/log/openocean/server.log
     level: debug
+gin:
+    log: /var/log/openocean/gin.log
+    errorLog: /var/log/openocean/gin.error.log
+pidFile: /root/server.pid
 
 eth:
     websocketUrl: "wss://eth-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
