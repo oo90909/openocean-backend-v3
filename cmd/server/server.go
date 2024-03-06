@@ -38,21 +38,7 @@ func main() {
 	config.Global().InitGlobalLogger()
 
 	if reload {
-		pidFile := config.PidFile()
-		if pidFile == nil {
-			fmt.Fprintln(os.Stderr, "pid not found")
-		}
-		b := make([]byte, 10) // ten bytes should be enough
-		n, err := pidFile.Read(b)
-		if err != nil {
-			panic(err)
-		}
-		pid, err := strconv.Atoi(string(b[:n]))
-		if err != nil {
-			panic(err)
-		}
-		fmt.Println("reloading server with pid", pid)
-		syscall.Kill(pid, syscall.SIGHUP)
+		Reload()
 		return
 	}
 
@@ -70,4 +56,25 @@ func main() {
 	r := restful.GinEngine(config.GinLog(), config.GinErrorLog(), workerpool.New(runtime.NumCPU()-1))
 	r.Use(cors.Default())
 	graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
+}
+
+func Reload() {
+	pidFile := config.PidFile()
+	if pidFile == nil {
+		fmt.Fprintln(os.Stderr, "pid not found")
+	}
+	b := make([]byte, 10) // ten bytes should be enough
+	n, err := pidFile.Read(b)
+	if err != nil {
+		panic(err)
+	}
+	pid, err := strconv.Atoi(string(b[:n]))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("reloading server with pid", pid)
+	err = syscall.Kill(pid, syscall.SIGHUP)
+	if err != nil {
+		panic(err)
+	}
 }
