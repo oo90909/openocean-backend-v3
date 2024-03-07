@@ -150,7 +150,7 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 }
 
 func (p *uniswapV2LikeProtocol) DisableUniswapV2Call() bool {
-	return p.Name() == string(name.Frax) || p.Name() == string(name.Bakery) // TODO zenlink
+	return p.ChainId().DisableUniswapV2Call() || p.Name() == string(name.Frax) || p.Name() == string(name.Bakery) // TODO zenlink
 }
 
 func (p *uniswapV2LikeProtocol) AppendUniswapV2Pool(b *trade.CallsBuilder, from, to token.Token, next any) {

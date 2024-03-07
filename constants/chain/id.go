@@ -94,6 +94,14 @@ func (c ChainId) NativeAddress() common.Address {
 	}
 }
 
+func (c ChainId) DisableUniswapV2Call() bool {
+	return c != Eth && c != Arbitrum // TODO other chains and config field
+}
+
+func (c ChainId) DisableUniswapV3Call() bool {
+	return c != Eth && c != Arbitrum // TODO other chains and config field
+}
+
 func (c ChainId) WsUrl() string {
 	if chain, ok := config.Chain(c.Name()); ok {
 		return chain.WsUrl

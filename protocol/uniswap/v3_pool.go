@@ -178,7 +178,7 @@ func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header
 }
 
 func (p *uniswapV3Protocol) DisableUniswapV3Call() bool {
-	return p.Name() != string(name.UniswapV3) // TODO support PancakeV3 and other v3 clones
+	return p.ChainId().DisableUniswapV3Call() || p.Name() != string(name.UniswapV3) // TODO support PancakeV3 and other v3 clones
 }
 
 func (p *uniswapV3Protocol) AppendUniswapV3Pool(b *trade.CallsBuilder, from, to token.Token, prev, next any) {
