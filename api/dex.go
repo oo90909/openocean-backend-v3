@@ -117,7 +117,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DodoV1Polygon, showable: true},
 		{code: name.AaveV3Polygon, showable: true},
 		{},
-		{},
+		{code: name.CurveV2Polygon, showable: true},
 		{},
 		{code: name.Lif3V2Polygon, showable: true},
 		{},
@@ -127,6 +127,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.ApeswapV3Polygon, showable: true},
 		{code: name.Pearl, showable: true},
+		{code: name.HashflowV3Polygon, showable: true},
 	},
 }
 

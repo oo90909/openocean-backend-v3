@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -379,13 +380,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	// HashflowV3
-	// ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
-	// 	ctx,
-	// 	name.HashflowV3Polygon,
-	// 	common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
-	// 	"https://api.hashflow.com",
-	// 	"f1c17c5d-5b40-412d-9b08-1091df8658fe",
-	// ))
+	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
+		ctx,
+		name.HashflowV3Polygon,
+		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
+		"https://api.hashflow.com",
+		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
 
 	registerPolygonCurves(ctx)
 }
@@ -416,10 +417,19 @@ func registerPolygonCurves(ctx protocol.Context) {
 		).AddMetaWithConfig(
 			common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),
 			[]token.Token{polygonTokens["miMATIC"], am3crv},
-			curve.V1Config{
-				MetaExecutor: common.HexToAddress("0x5ab5c56b9db92ba45a0b46a207286cd83c15c939"),
-				Gas:          800_000,
-			},
+			curve.V1Config{MetaExecutor: common.HexToAddress("0x5ab5c56b9db92ba45a0b46a207286cd83c15c939"), Gas: 800_000},
+		),
+	)
+
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV2ProtocolFactory(
+			ctx,
+			name.CurveV2Polygon,
+			common.HexToAddress("0xE5De15A9C9bBedb4F5EC13B131E61245f2983A69"),
+		).AddMetaWithConfig(
+			common.HexToAddress("0x92215849c439e1f8612b6646060b4e3e5ef822cc"),
+			[]token.Token{am3crv, polygonTokens["wbtc"], polygonTokens["weth"]},
+			curve.V2Config{MetaExecutor: common.HexToAddress("0x1d8b86e3D88cDb2d34688e87E72F388Cb541B7C8"), Gas: 1_100_000},
 		),
 	)
 }
