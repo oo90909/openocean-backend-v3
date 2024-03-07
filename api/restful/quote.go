@@ -143,7 +143,7 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 	flags, _ := strconv.Atoi(c.Query("flags"))
 	request.Flags = trade.SwapFlags(flags)
 	disableRfq := c.Query("disableRfq")
-	if len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
+	if c.GetBool("disableRfq") || len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
 		request.Flags = request.Flags.Set(trade.DisableRfqProtocols)
 	}
 
