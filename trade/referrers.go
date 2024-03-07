@@ -24,3 +24,7 @@ func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
 	}
 	return flags
 }
+
+func DisableRfqForReferrer(referrer common.Address) bool {
+	return referrer == Defillama || referrer == Symbiosis || referrer == Squid || referrer == Metamask
+}
