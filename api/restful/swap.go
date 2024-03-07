@@ -7,7 +7,6 @@ import (
 
 	"backend.v3/api"
 	"backend.v3/config"
-	"backend.v3/constants"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/registrar"
@@ -98,11 +97,6 @@ func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
 	request.Caller = common.HexToAddress(conf.CallerContract)
 
 	request.Account = common.HexToAddress(c.Query("account"))
-	if request.Account == constants.ZeroAddress {
-		err = goerrors.New("invalid account")
-		return
-	}
-
 	request.Slippage, _ = strconv.Atoi(c.Query("slippage"))
 	if request.Slippage < 1 || request.Slippage > 5000 {
 		err = goerrors.New("invalid slippage")

@@ -44,7 +44,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 	b.pf = b.pf.ensure()
 	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
-	if b.Output().Cmp(constants.BigZero) > 0 {
+	if b.Request.Account != constants.ZeroAddress && b.Output().Cmp(constants.BigZero) > 0 {
 		if b.Request.PriorityReferrerFee > 0 && b.pf.WithinProtocols(b.Request.PriorityProtocols) {
 			amount, fee, feeShare = b.Request.AmountAndPriorityFees()
 		}
