@@ -13,6 +13,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -70,7 +71,7 @@ func (f *AaveProtocolFactory) ProtocolName() string {
 
 func (f *AaveProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
 	if to.Equals(f.UnderlyingOf(from)) {
-		p, _ := f.protocols.GetOrLoad(from.Address(), func(_ common.Address) (protocol.Protocol, error) {
+		p, _ := f.protocols.GetOrLoad(to.Address(), func(_ common.Address) (protocol.Protocol, error) {
 			return f.create(to, from), nil
 		})
 		return []protocol.Protocol{p}
@@ -143,6 +144,12 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 	}
 
 	if len(reserves) > 0 {
+		current := set.NewMapSet[common.Address]()
+		f.Wrappings.Range(func(key, _ any) bool {
+			current.Add(key.(common.Address))
+			return true
+		})
+
 		mc := multicall.NewContract(f.pool, v2PoolAbi)
 		calls := make([]*multicall.ContractCall, len(reserves))
 		for i, r := range reserves {
@@ -156,12 +163,21 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 				continue
 			}
 			data := abi.ConvertType(result, new(aave.DataTypesReserveData)).(*aave.DataTypesReserveData)
+			if _, ok := f.Wrappings.Load(data.ATokenAddress); ok {
+				current.Remove(data.ATokenAddress)
+				continue
+			}
 			underlying, err = tl.Locate(reserves[i])
 			if err != nil {
 				continue
 			}
 			f.Wrappings.Store(data.ATokenAddress, underlying)
 		}
+
+		current.Range(func(key common.Address) bool {
+			f.Wrappings.Delete(key)
+			return true
+		})
 	}
 
 	return
@@ -200,6 +216,12 @@ func (f *AaveProtocolFactory) registerV3Markets() (err error) {
 	}
 
 	if len(reserves) > 0 {
+		current := set.NewMapSet[common.Address]()
+		f.Wrappings.Range(func(key, _ any) bool {
+			current.Add(key.(common.Address))
+			return true
+		})
+
 		mc := multicall.NewContract(f.pool, v3PoolAbi)
 		calls := make([]*multicall.ContractCall, len(reserves))
 		for i, r := range reserves {
@@ -213,12 +235,21 @@ func (f *AaveProtocolFactory) registerV3Markets() (err error) {
 				continue
 			}
 			data := abi.ConvertType(result, new(aave.DataTypesV3ReserveData)).(*aave.DataTypesV3ReserveData)
+			if _, ok := f.Wrappings.Load(data.ATokenAddress); ok {
+				current.Remove(data.ATokenAddress)
+				continue
+			}
 			underlying, err = tl.Locate(reserves[i])
 			if err != nil {
 				continue
 			}
 			f.Wrappings.Store(data.ATokenAddress, underlying)
 		}
+
+		current.Range(func(key common.Address) bool {
+			f.Wrappings.Delete(key)
+			return true
+		})
 	}
 
 	return
