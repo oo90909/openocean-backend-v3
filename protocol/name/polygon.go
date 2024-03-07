@@ -32,4 +32,7 @@ const (
 	Pearl               ProtocolName = "Pearl"
 	Metavault           ProtocolName = "Metavault"
 	WooV2Polygon        ProtocolName = "WOOFiV2"
+	HashflowV3Polygon   ProtocolName = "HashflowV3"
+	CurvePolygon        ProtocolName = "Curve"
+	CurveV2Polygon      ProtocolName = "CurveV2"
 )

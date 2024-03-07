@@ -3,6 +3,7 @@ package curve
 import (
 	"math/big"
 	"slices"
+	"strings"
 
 	"backend.v3/abis/generated/curve"
 	"backend.v3/abis/generated/openocean"
@@ -13,6 +14,8 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -76,6 +79,42 @@ func (p *curveV1MetaProtocol) Compute(from token.Token, to token.Token, blockNum
 	}
 }
 
+var v1MetaExecutorAbi, _ = abi.JSON(strings.NewReader(`[
+    {
+        "stateMutability": "nonpayable",
+        "type": "function",
+        "name": "exchange_underlying",
+        "inputs": [
+            {
+                "name": "_pool",
+                "type": "address"
+            },
+            {
+                "name": "_i",
+                "type": "int128"
+            },
+            {
+                "name": "_j",
+                "type": "int128"
+            },
+            {
+                "name": "_dx",
+                "type": "uint256"
+            },
+            {
+                "name": "_min_dy",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256"
+            }
+        ]
+    }
+]`))
+
 func (p *curveV1MetaProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
@@ -84,11 +123,22 @@ func (p *curveV1MetaProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 
 	i := slices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(from) })
 	j := slices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(to) })
-	data, _ := p.Abi.Pack("exchange_underlying", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
-	call := b.BuildCallWithTarget(data, p.Address())
-	bias := big.NewInt(4 + 32 + 32)
 
-	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+	var data []byte
+	var bias *big.Int
+	var target common.Address
+	if p.config.MetaExecutor != constants.ZeroAddress {
+		data, _ = v1MetaExecutorAbi.Pack("exchange_underlying", p.Address(), big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+		bias = big.NewInt(4 + 32*3)
+		target = p.config.MetaExecutor
+	} else {
+		data, _ = p.Abi.Pack("exchange_underlying", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+		bias = big.NewInt(4 + 32*2)
+		target = p.Address()
+	}
+	call := b.BuildCallWithTarget(data, target)
+
+	approve, approveBias := b.SafeApproveCall(from, target, amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {
@@ -138,7 +188,7 @@ func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header
 		}
 		return s.onMetaRemoveLiquidityImbalance(event, base, header)
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
-		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
 		if i < 0 {
 			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil

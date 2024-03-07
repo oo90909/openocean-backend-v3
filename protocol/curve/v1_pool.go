@@ -118,13 +118,15 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(to) })
 	method := "exchange"
-	if p.config.Native {
+	if len(p.config.Underlyings) > 0 {
+		method = "exchange_underlying"
+	} else if from.Native() || to.Native() {
 		method = "exchange0"
 	}
 	data, _ := p.Abi.Pack(method, big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
 
 	value := constants.BigZero
-	if p.config.Native {
+	if from.Native() {
 		value = amount
 	}
 	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
@@ -244,7 +246,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		return s.onRemoveLiquidityImbalance1(event)
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
-		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
 		if i < 0 {
 			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil
@@ -259,7 +261,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}()
 		return s.onRemoveLiquidityOne(event, i)
 	case p.Abi.Events["RemoveLiquidityOne0"].ID:
-		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
 		if i < 0 {
 			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil

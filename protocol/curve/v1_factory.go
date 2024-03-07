@@ -15,10 +15,10 @@ import (
 
 type V1Config struct {
 	PoolToken         common.Address
-	Native            bool
-	Underlying        bool
+	Underlyings       []token.Token
 	DynamicFee        bool
 	CacheVirtualPrice bool
+	MetaExecutor      common.Address
 	Gas               uint64
 }
 
@@ -57,12 +57,18 @@ func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, 
 func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
 	p := f.create(address, tokens, config.PoolToken)
 	p.config = config
-	f.add(p, tokens)
+	if len(config.Underlyings) == 0 {
+		p.tokens = tokens
+		f.add(p, tokens)
+	} else {
+		p.tokens = config.Underlyings
+		f.add(p, config.Underlyings)
+	}
 	return f
 }
 
 func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token, poolToken common.Address) *curveV1Protocol {
-	p := &curveV1Protocol{tokens: tokens, metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
+	p := &curveV1Protocol{metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.LogSubscriberConfig.Serialized = true

@@ -8,7 +8,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
-	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -194,28 +193,28 @@ func registerBscFactories(ctx protocol.Context) {
 	)
 
 	// Nerve
-	ctx.MustRegisterFactory(
-		nerve.NewNerveProtocolFactory(
-			ctx,
-			name.Nerve,
-			common.HexToAddress("0x2EBe8CDbCB5fB8564bC45999DAb8DA264E31f24E"),
-			nerve.NerveAbi,
-		).Add(
-			common.HexToAddress("0x1B3771a66ee31180906972580adE9b81AFc5fCDc"), bscTokens["busd"], bscTokens["usdt"], bscTokens["usdc"],
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	nerve.NewNerveProtocolFactory(
+	// 		ctx,
+	// 		name.Nerve,
+	// 		common.HexToAddress("0x2EBe8CDbCB5fB8564bC45999DAb8DA264E31f24E"),
+	// 		nerve.NerveAbi,
+	// 	).Add(
+	// 		common.HexToAddress("0x1B3771a66ee31180906972580adE9b81AFc5fCDc"), bscTokens["busd"], bscTokens["usdt"], bscTokens["usdc"],
+	// 	),
+	// )
 
 	// Synapse
-	ctx.MustRegisterFactory(
-		nerve.NewNerveProtocolFactory(
-			ctx,
-			name.Synapse,
-			common.HexToAddress("0x0AF91FA049A7e1894F480bFE5bBa20142C6c29a9"),
-			nerve.SynapseAbi,
-		).Add(
-			common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nusd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	nerve.NewNerveProtocolFactory(
+	// 		ctx,
+	// 		name.Synapse,
+	// 		common.HexToAddress("0x0AF91FA049A7e1894F480bFE5bBa20142C6c29a9"),
+	// 		nerve.SynapseAbi,
+	// 	).Add(
+	// 		common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nusd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
+	// 	),
+	// )
 
 	// Ellipsis
 	ctx.MustRegisterFactory(

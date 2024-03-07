@@ -15,7 +15,7 @@ import (
 )
 
 var (
-	metaExecutorAbi, _ = abi.JSON(strings.NewReader(`[
+	v2MetaExecutorAbi, _ = abi.JSON(strings.NewReader(`[
         {
             "stateMutability": "nonpayable",
             "type": "function",
@@ -100,7 +100,7 @@ func (p *curveV2MetaProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	j := goslices.IndexFunc(p.metaTokens, func(t token.Token) bool { return t.Equals(to) })
 
 	if p.config.MetaExecutor != constants.ZeroAddress {
-		data, _ := metaExecutorAbi.Pack("exchange_underlying", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+		data, _ := v2MetaExecutorAbi.Pack("exchange_underlying", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
 		call := b.BuildCallWithTarget(data, p.config.MetaExecutor)
 		bias := big.NewInt(4 + 32 + 32)
 		approve, approveBias := b.SafeApproveCall(from, p.config.MetaExecutor, amount)

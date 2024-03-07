@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
@@ -22,14 +23,15 @@ import (
 )
 
 var polygonTokens = map[string]token.Token{
-	"dai":  token.NewPartialToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18),
-	"usdc": token.NewPartialToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6),
-	"usdt": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xc2132D05D31c914a87C6611C10748AEb04B58e8F"), 6),
-	"wbtc": token.NewPartialToken(chain.Polygon, common.HexToAddress("0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6"), 8),
-	"weth": token.NewPartialToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18),
-	"link": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xb0897686c545045aFc77CF20eC7A532E3120E0F1"), 18),
-	"uni":  token.NewPartialToken(chain.Polygon, common.HexToAddress("0xb33EaAd8d922B1083446DC23f610c2567fB5180f"), 18),
-	"aave": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xD6DF932A45C0f255f85145f286eA0b292B21C90B"), 18),
+	"dai":     token.NewPartialToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18),
+	"usdc":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6),
+	"usdt":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0xc2132D05D31c914a87C6611C10748AEb04B58e8F"), 6),
+	"wbtc":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6"), 8),
+	"weth":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18),
+	"link":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0xb0897686c545045aFc77CF20eC7A532E3120E0F1"), 18),
+	"uni":     token.NewPartialToken(chain.Polygon, common.HexToAddress("0xb33EaAd8d922B1083446DC23f610c2567fB5180f"), 18),
+	"aave":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0xD6DF932A45C0f255f85145f286eA0b292B21C90B"), 18),
+	"miMATIC": token.NewPartialToken(chain.Polygon, common.HexToAddress("0xa3Fa99A148fA48D14Ed51d610c367C61876997F1"), 18),
 }
 
 func registerPolygonFactories(ctx protocol.Context) {
@@ -375,4 +377,49 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x7081A38158BD050Ae4a86e38E0225Bc281887d7E"),
 		common.HexToAddress("0x7Ba560eB735AbDCf9a3a5692272652A0cc81850d"),
 	))
+
+	// HashflowV3
+	// ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
+	// 	ctx,
+	// 	name.HashflowV3Polygon,
+	// 	common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
+	// 	"https://api.hashflow.com",
+	// 	"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	// ))
+
+	registerPolygonCurves(ctx)
+}
+
+func registerPolygonCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Polygon)
+
+	am3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"), 18)
+
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurvePolygon,
+			common.HexToAddress("0x722272D36ef0Da72FF51c5A65Db7b870E2e8D4ee"),
+		).AddWithConfig(
+			common.HexToAddress("0x445FE580eF8d70FF569aB36e80c647af338db351"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x27F8D03b3a2196956ED754baDc28D73be8830A6e"), 18),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1a13F4Ca1d028320A707D99520AbFefca3998b7F"), 6),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60D55F02A771d515e077c9C2403a1ef324885CeC"), 6),
+			},
+			curve.V1Config{
+				PoolToken:   common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
+				Underlyings: []token.Token{polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"]},
+				DynamicFee:  true,
+				Gas:         500_000,
+			},
+		).AddMetaWithConfig(
+			common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),
+			[]token.Token{polygonTokens["miMATIC"], am3crv},
+			curve.V1Config{
+				MetaExecutor: common.HexToAddress("0x5ab5c56b9db92ba45a0b46a207286cd83c15c939"),
+				Gas:          800_000,
+			},
+		),
+	)
 }

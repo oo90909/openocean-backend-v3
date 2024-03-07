@@ -90,9 +90,9 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
 
 	fee := new(big.Int).Set(s.Fee)
 	if s.OffpegFeeMultiplier != nil {
-		xpi := xp[i].Add(xp[i], x).Div(xp[i], big.NewInt(2))
-		xpj := xp[j].Add(xp[j], y).Div(xp[j], big.NewInt(2))
-		fee = s.dynamicFee(xpi, xpj, s.Fee, s.OffpegFeeMultiplier)
+		xpi := xp[i].Add(xp[i], x).Div(xp[i], constants.BigTwo)
+		xpj := xp[j].Add(xp[j], y).Div(xp[j], constants.BigTwo)
+		fee = s.dynamicFee(xpi, xpj, fee, s.OffpegFeeMultiplier)
 	}
 
 	fee = fee.Mul(fee, dy).Div(fee, s.Constants.FeeDenominator)
