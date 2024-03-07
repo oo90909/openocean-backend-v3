@@ -135,7 +135,7 @@ func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
 		}
 
 		transfer, bias := b.SafeTransferCall(b.Request.Out, b.DstReceiver(), constants.BigOne)
-		b.SingleDistributionCall(b.Request.Out, transfer, bias)
+		b.SingleDistributionCall(b.Request.Out, transfer, bias) // the last distribution is alwasy single
 	}
 	b.settled = true
 	return b

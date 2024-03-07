@@ -71,7 +71,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		cb = b.pf.BuildCalls(cb)
 		cb.Settle(trade.Settlement{
 			Output:       b.Output(),
-			CollectRatio: 10000,
+			CollectRatio: 0, // TODO the caller contract has been modified to adapt trading fee, so set 0 to collect positive slippage only
 			Collector:    constants.RebateAccount,
 			Fee:          fee,
 			FeeShare:     feeShare,
@@ -125,7 +125,6 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 }
 
 func (b *SwapBuilder) Output() *big.Int {
-	// TODO trading fee
 	output := b.pf.output()
 	if output == nil {
 		output = constants.BigZero
