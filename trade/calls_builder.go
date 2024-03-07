@@ -105,7 +105,7 @@ func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute boo
 }
 
 func (b *CallsBuilder) directRoute() bool {
-	return !b.Flags.IsSet(DisableDirectRoute) && b.FirstInRoute && b.distribution.All()
+	return !b.Flags.IsSet(DisableDirectRoute) && b.FirstInRoute && b.routeDistribution.All() && b.distribution.All()
 }
 
 func (b *CallsBuilder) Settled() {
