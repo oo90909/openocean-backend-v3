@@ -9,6 +9,8 @@ import (
 
 	"backend.v3/api"
 	"backend.v3/constants/chain"
+	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/gammazero/workerpool"
 	"github.com/gin-gonic/gin"
 )
@@ -21,7 +23,12 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 	if ew != nil {
 		r.Use(gin.RecoveryWithWriter(ew))
 	}
-	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version))
+	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version), func(c *gin.Context) {
+		referrer := common.HexToAddress(c.Query("referrer"))
+		if trade.DisableRfqForReferrer(referrer) {
+			c.Set("disableRfq", true)
+		}
+	})
 	{
 		version.GET("/dex", dexHandler)
 		version.GET("/quote", func(c *gin.Context) {
