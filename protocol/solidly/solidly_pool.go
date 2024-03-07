@@ -4,7 +4,6 @@ import (
 	"math/big"
 
 	"backend.v3/abis/generated/solidly"
-	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
@@ -124,18 +123,8 @@ func (p *solidlyLikeProtocol) Identifier() string {
 func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header *types.Header) (*solidlyState, error) {
 	switch log.Topics[0] {
 	case p.Abi.Events["Sync"].ID:
-		sync := new(uniswap.UniswapV2PoolSync)
+		sync := new(solidly.SolidlyPoolSync)
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
-			return nil, err
-		}
-		result := &solidlyState{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
-		if s != nil {
-			result.FeeNumerators, result.FeeDenominator, result.Stable = s.FeeNumerators, s.FeeDenominator, s.Stable
-		}
-		return result, nil
-	case FeePoolAbi.Events["Sync"].ID:
-		sync := new(solidly.FeePoolSync)
-		if err := state.Unpack(sync, "Sync", FeePoolAbi, log); err != nil {
 			return nil, err
 		}
 		result := &solidlyState{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}

@@ -7,7 +7,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/solidly"
-	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -143,7 +142,7 @@ func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, toke
 	if f.config.PoolAbi != nil {
 		p.Abi = f.config.PoolAbi
 	} else {
-		p.Abi = abis.Get(uniswap.UniswapV2PoolABI) // most solidly variants have same abi of uniswapV2
+		p.Abi = abis.Get(solidly.SolidlyPoolABI)
 	}
 
 	if persist {
@@ -160,9 +159,9 @@ func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, toke
 }
 
 func (f *SolidlyLikeProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == SolidlyFactoryAbi.Events["PairCreated"].ID {
+	if log.Topics[0] == f.Abi.Events["PairCreated"].ID {
 		event := new(solidly.SolidlyFactoryPairCreated)
-		if err := state.Unpack(event, "PairCreated", SolidlyFactoryAbi, log); err != nil {
+		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
 		stable := "0"
