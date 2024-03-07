@@ -3,7 +3,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"os"
 	"runtime"
 	"strconv"
 	"syscall"
@@ -20,9 +19,13 @@ func main() {
 	var host string
 	flag.StringVar(&host, "host", "", "specify the `host and port` the server listening")
 	var fork bool
-	flag.BoolVar(&fork, "fork", false, "if start the server in background")
+	flag.BoolVar(&fork, "fork", false, "start the server in background")
 	var reload bool
-	flag.BoolVar(&reload, "reload", false, "if reload the server")
+	flag.BoolVar(&reload, "reload", false, "reload the server")
+	var stop bool
+	flag.BoolVar(&stop, "stop", false, "stop the server")
+	var pid int
+	flag.IntVar(&pid, "pid", 0, "`pid` used by -reload and -stop")
 	var help bool
 	flag.BoolVar(&help, "help", false, "print this help message")
 	flag.BoolVar(&help, "h", false, "print this help message (shorthand)")
@@ -38,7 +41,11 @@ func main() {
 	config.Global().InitGlobalLogger()
 
 	if reload {
-		Reload()
+		Reload(pid)
+		return
+	}
+	if stop {
+		Stop(pid)
 		return
 	}
 
@@ -58,10 +65,10 @@ func main() {
 	graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
 }
 
-func Reload() {
+func getPid() int {
 	pidFile := config.PidFile()
 	if pidFile == nil {
-		fmt.Fprintln(os.Stderr, "pid not found")
+		panic("pid not found")
 	}
 	b := make([]byte, 10) // ten bytes should be enough
 	n, err := pidFile.Read(b)
@@ -72,9 +79,25 @@ func Reload() {
 	if err != nil {
 		panic(err)
 	}
+	return pid
+}
+
+func Reload(pid int) {
+	if pid == 0 {
+		pid = getPid()
+	}
 	fmt.Println("reloading server with pid", pid)
-	err = syscall.Kill(pid, syscall.SIGHUP)
-	if err != nil {
+	if err := syscall.Kill(pid, syscall.SIGHUP); err != nil {
+		panic(err)
+	}
+}
+
+func Stop(pid int) {
+	if pid == 0 {
+		pid = getPid()
+	}
+	fmt.Println("stoping server with pid", pid)
+	if err := syscall.Kill(pid, syscall.SIGTERM); err != nil {
 		panic(err)
 	}
 }
