@@ -25,11 +25,16 @@ import (
 
 var (
 	SolidlyFactoryAbi = abis.Get(solidly.SolidlyFactoryABI)
+	SolidlyPoolAbi    = abis.Get(solidly.SolidlyPoolABI)
 	FeeFactoryAbi     = abis.Get(solidly.FeeFactoryABI)
 	FeePoolAbi        = abis.Get(solidly.FeePoolABI)
 
-	DefaultFeeNumerator   = constants.BigOne
-	DefaultFeeDenominator = big.NewInt(10000)
+	CamelotFactoryAbi = abis.Get(solidly.CamelotFactoryABI)
+	CamelotPoolAbi    = abis.Get(solidly.CamelotPoolABI)
+
+	DefaultFeeNumerator          = constants.BigOne
+	DefaultFeeDenominator        = big.NewInt(10000)
+	DefaultCamelotFeeDenominator = big.NewInt(100000)
 )
 
 type Fee struct {
@@ -37,19 +42,14 @@ type Fee struct {
 	Normalizer func(result []any, stable bool) ([]*big.Int, *big.Int)
 }
 
-type Config struct {
-	PoolAbi        *abi.ABI
-	SimpleReserves bool
-}
-
 type SolidlyLikeProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
-	fee           *Fee
-	nils          set.Set[string]
-	nilsInStorage set.Set[string]
-	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
-	config        Config
+	fee            *Fee
+	nils           set.Set[string]
+	nilsInStorage  set.Set[string]
+	protocols      *cache.LoadableSimpleCache[string, protocol.Protocol]
+	camelotVariant bool
 }
 
 func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
@@ -58,10 +58,24 @@ func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 	}
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
+	return f
+}
+
+func NewCamelotLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, abi *abi.ABI) protocol.Factory {
+	f := &SolidlyLikeProtocolFactory{
+		fee:            &Fee{},
+		nils:           set.NewSyncMapSet[string](),
+		nilsInStorage:  set.NewSyncMapSet[string](),
+		camelotVariant: true,
+	}
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
+	f.Abi = abi
 	return f
 }
 
@@ -75,7 +89,11 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 	}
 
 	ps := make([]protocol.Protocol, 0, 2)
-	for _, stable := range []string{"0", "1"} {
+	flags := []string{"0", "1"}
+	if f.camelotVariant {
+		flags = []string{"0"}
+	}
+	for _, stable := range flags {
 		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
@@ -130,19 +148,20 @@ func (f *SolidlyLikeProtocolFactory) identifier(token0 token.Token, token1 token
 
 func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, stable, persist bool) *solidlyLikeProtocol {
 	p := &solidlyLikeProtocol{
-		token0: token0,
-		token1: token1,
-		fee:    f.fee,
-		stable: stable,
+		token0:         token0,
+		token1:         token1,
+		fee:            f.fee,
+		stable:         stable,
+		camelotVariant: f.camelotVariant,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	p.Flgs.Recievable = true
-	if f.config.PoolAbi != nil {
-		p.Abi = f.config.PoolAbi
+	if f.camelotVariant {
+		p.Abi = CamelotPoolAbi
 	} else {
-		p.Abi = abis.Get(solidly.SolidlyPoolABI)
+		p.Abi = SolidlyPoolAbi
 	}
 
 	if persist {
@@ -159,36 +178,46 @@ func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, toke
 }
 
 func (f *SolidlyLikeProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == f.Abi.Events["PairCreated"].ID {
+	if log.Topics[0] == SolidlyFactoryAbi.Events["PairCreated"].ID {
 		event := new(solidly.SolidlyFactoryPairCreated)
-		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
+		if err := state.Unpack(event, "PairCreated", SolidlyFactoryAbi, log); err != nil {
 			return nil, err
 		}
 		stable := "0"
 		if event.Stable {
 			stable = "1"
 		}
-		pair := strings.Join([]string{event.Token0.Hex(), event.Token1.Hex(), stable}, constants.PairSep)
-		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-			defer f.nils.Remove(pair)
-
-			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(event.Token0)
-			if err != nil {
-				return nil, err
-			}
-			token1, err := tl.Locate(event.Token1)
-			if err != nil {
-				return nil, err
-			}
-			p := f.createProtocol(event.Pair, token0, token1, event.Stable, true)
-			return p, nil
-		})
+		f.addProtocol(event.Pair, event.Token0, event.Token1, stable)
 	}
 
-	// TODO handle camelot PairCreated
+	if log.Topics[0] == CamelotFactoryAbi.Events["PairCreated"].ID {
+		event := new(solidly.CamelotFactoryPairCreated)
+		if err := state.Unpack(event, "PairCreated", CamelotFactoryAbi, log); err != nil {
+			return nil, err
+		}
+		f.addProtocol(event.Pair, event.Token0, event.Token1, "0")
+	}
 
-	return s, nil
+	return nil, nil
+}
+
+func (f *SolidlyLikeProtocolFactory) addProtocol(address, t0, t1 common.Address, stable string) {
+	pair := strings.Join([]string{t0.Hex(), t1.Hex(), stable}, constants.PairSep)
+	go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+		defer f.nils.Remove(pair)
+
+		tl := token.TokenLocatorOfChain(f.ChainId())
+		token0, err := tl.Locate(t0)
+		if err != nil {
+			return nil, err
+		}
+		token1, err := tl.Locate(t1)
+		if err != nil {
+			return nil, err
+		}
+		p := f.createProtocol(address, token0, token1, stable == "1", true)
+		return p, nil
+	})
 }
 
 func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
@@ -202,10 +231,18 @@ func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token
 
 	calls := make([]*multicall.ContractCall, 0, 2)
 	c := multicall.NewContract(f.Address, f.Abi)
-	for _, stable := range []string{"0", "1"} {
+	flags := []string{"0", "1"}
+	if f.camelotVariant {
+		flags = []string{"0"}
+	}
+	for _, stable := range flags {
 		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
-			calls = append(calls, c.Call("getPair", from.Address(), to.Address(), stable == "1"))
+			if f.camelotVariant {
+				calls = append(calls, c.Call("getPair", from.Address(), to.Address()))
+			} else {
+				calls = append(calls, c.Call("getPair", from.Address(), to.Address(), stable == "1"))
+			}
 		}
 	}
 	return calls

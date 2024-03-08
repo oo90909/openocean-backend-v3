@@ -31,7 +31,7 @@ var (
 
 // FeeFactoryMetaData contains all meta data concerning the FeeFactory contract.
 var FeeFactoryMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[],\"name\":\"stableFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"volatileFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[],\"name\":\"stableFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"volatileFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"pairFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeeFactoryABI is the input ABI used to generate the binding from.
@@ -178,6 +178,37 @@ func (_FeeFactory *FeeFactoryTransactorRaw) Transfer(opts *bind.TransactOpts) (*
 // Transact invokes the (paid) contract method with params as input values.
 func (_FeeFactory *FeeFactoryTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
 	return _FeeFactory.Contract.contract.Transact(opts, method, params...)
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x841fa66b.
+//
+// Solidity: function pairFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) PairFee(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "pairFee", arg0)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x841fa66b.
+//
+// Solidity: function pairFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) PairFee(arg0 common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.PairFee(&_FeeFactory.CallOpts, arg0)
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x841fa66b.
+//
+// Solidity: function pairFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) PairFee(arg0 common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.PairFee(&_FeeFactory.CallOpts, arg0)
 }
 
 // StableFee is a free data retrieval call binding the contract method 0x40bbd775.

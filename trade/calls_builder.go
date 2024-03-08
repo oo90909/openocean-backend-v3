@@ -270,9 +270,9 @@ func (b *CallsBuilder) SolidlyCall(
 	from, to token.Token,
 	receiver common.Address,
 	fee *big.Int,
-	simpleReserves bool,
+	camelotVariant bool,
 ) openocean.IOpenOceanCallerCallDescription {
-	pool := encodeSolidlyPool(pair, from, to, fee, simpleReserves)
+	pool := encodeSolidlyPool(pair, from, to, fee, camelotVariant)
 	data, _ := abis.CallerAbi.Pack("solidlySwap", pool, from.Address(), receiver)
 	return b.BuildCall(data)
 }
@@ -281,7 +281,7 @@ func encodeSolidlyPool(
 	pair common.Address,
 	from, to token.Token,
 	fee *big.Int,
-	simpleReserves bool,
+	camelotVariant bool,
 ) *big.Int {
 	pool := pair.Big()
 
@@ -289,7 +289,7 @@ func encodeSolidlyPool(
 		// mask 0x8000000000000000000000000000000000000000000000000000000000000000
 		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 255))
 	}
-	if simpleReserves {
+	if camelotVariant {
 		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 248))
 	}
 	pool = pool.Add(pool, new(big.Int).Lsh(fee, 160))

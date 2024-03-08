@@ -52,5 +52,14 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Arbitrum: {
 		token.EtherOnChain(chain.Arbitrum),
 		token.EtherOnChain(chain.Arbitrum).Wrapped(),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8"), 6, "USDC", "USD Coin (Arb1)"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f"), 8, "WBTC", "Wrapped BTC"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x912CE59144191C1204E64559FE8253a0e49E6548"), 18, "ARB", "Arbitrum"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x17FC002b466eEc40DaE837Fc4bE5c67993ddBd6F"), 18, "FRAX", "Frax"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xaf88d065e77c8cC2239327C5EDb3A432268e5831"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x539bdE0d7Dbd336b79148AA742883198BBF60342"), 18, "MAGIC", "MAGIC"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xabD587f2607542723b17f14d00d99b987C29b074"), 18, "SDEX", "SmarDex Token"),
 	},
 }

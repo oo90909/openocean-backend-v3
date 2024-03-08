@@ -34,19 +34,27 @@ func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
 type solidlyLikeProtocol struct {
 	protocol.BaseStatefulProtocol[solidlyState]
 
-	token0 token.Token
-	token1 token.Token
-	fee    *Fee
-	stable bool
+	token0         token.Token
+	token1         token.Token
+	fee            *Fee
+	stable         bool
+	camelotVariant bool
 }
 
 func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	reserves := raws[0].([]any)
 	state := &solidlyState{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
-	state.Stable = p.stable // TODO handle Camelot
+	state.Stable = p.stable
 
-	if len(raws) > 1 {
+	if p.camelotVariant {
+		state.Stable = raws[1].(bool)
+		state.FeeNumerators = []*big.Int{
+			new(big.Int).SetUint64(uint64(reserves[2].(uint16))),
+			new(big.Int).SetUint64(uint64(reserves[3].(uint16))),
+		}
+		state.FeeDenominator = DefaultCamelotFeeDenominator
+	} else if len(raws) > 1 {
 		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(raws[1:], p.stable)
 	} else if p.fee.Normalizer != nil {
 		state.FeeNumerators, state.FeeDenominator = p.fee.Normalizer(nil, p.stable)
@@ -61,7 +69,10 @@ func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 func (p *solidlyLikeProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{mc.Call("getReserves")}
-	if p.fee.FeeCalls != nil {
+	if p.camelotVariant {
+		// the fees of camelot variant protocols are fetched by `getReserves`
+		calls = append(calls, mc.Call("stableSwap"))
+	} else if p.fee.FeeCalls != nil {
 		calls = append(calls, p.fee.FeeCalls(p.Address(), p.stable)...)
 	}
 	return calls
@@ -104,8 +115,7 @@ func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 		receiver = args.Next[0].Address()
 	}
 	state := p.StaleState()
-	simpleReserves := p.Factory().(*SolidlyLikeProtocolFactory).config.SimpleReserves
-	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), simpleReserves)
+	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), p.camelotVariant)
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
@@ -122,16 +132,30 @@ func (p *solidlyLikeProtocol) Identifier() string {
 
 func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header *types.Header) (*solidlyState, error) {
 	switch log.Topics[0] {
-	case p.Abi.Events["Sync"].ID:
+	case SolidlyPoolAbi.Events["Sync"].ID:
 		sync := new(solidly.SolidlyPoolSync)
-		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
+		if err := state.Unpack(sync, "Sync", SolidlyPoolAbi, log); err != nil {
 			return nil, err
 		}
-		result := &solidlyState{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
-		if s != nil {
-			result.FeeNumerators, result.FeeDenominator, result.Stable = s.FeeNumerators, s.FeeDenominator, s.Stable
+		return &solidlyState{
+			Reserve0:       sync.Reserve0,
+			Reserve1:       sync.Reserve1,
+			FeeNumerators:  s.FeeNumerators,
+			FeeDenominator: s.FeeDenominator,
+			Stable:         s.Stable,
+		}, nil
+	case CamelotPoolAbi.Events["Sync"].ID:
+		sync := new(solidly.CamelotPoolSync)
+		if err := state.Unpack(sync, "Sync", CamelotPoolAbi, log); err != nil {
+			return nil, err
 		}
-		return result, nil
+		return &solidlyState{
+			Reserve0:       sync.Reserve0,
+			Reserve1:       sync.Reserve1,
+			FeeNumerators:  s.FeeNumerators,
+			FeeDenominator: s.FeeDenominator,
+			Stable:         s.Stable,
+		}, nil
 	case FeePoolAbi.Events["SetFee"].ID:
 		event := new(solidly.FeePoolSetFee)
 		if err := state.Unpack(event, "SetFee", FeePoolAbi, log); err != nil {
