@@ -39,4 +39,5 @@ const (
 	HashflowV3Arb ProtocolName = "HashflowV3"
 	Arbswap       ProtocolName = "Arbswap"
 	InnoswapArb   ProtocolName = "OpenOcean"
+	MummyArb      ProtocolName = "Mummy"
 )

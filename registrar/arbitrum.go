@@ -4,9 +4,11 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
@@ -16,8 +18,21 @@ import (
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var arbTokens = map[string]token.Token{
+	"usdt":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"), 6),
+	"usdc.e": token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8"), 6),
+	"usdc":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xaf88d065e77c8cC2239327C5EDb3A432268e5831"), 6),
+	"dai":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1"), 18),
+	"wbtc":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f"), 8),
+	"frax":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x17FC002b466eEc40DaE837Fc4bE5c67993ddBd6F"), 18),
+	"link":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xf97f4df75117a78c1A5a0DBb814Af92458539FB4"), 18),
+	"uni":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFa7F8980b0f1E64A2062791cc3b0871572f1F7f0"), 18),
+	"arb":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x912CE59144191C1204E64559FE8253a0e49E6548"), 18),
+}
 
 func registerArbitrumFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethArb, nil))
@@ -421,5 +436,57 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0x01Ec93c289cB003e741f621cDD4FE837243f8905"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	registerArbGambits(ctx)
+}
+
+func registerArbGambits(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Arbitrum)
+
+	// Gmx
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.GmxArb,
+		common.HexToAddress("0x489ee077994B6658eAfA855C308275EAd8097C4A"),
+		gambit.V1VaraintDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		arbTokens["usdc.e"],
+		arbTokens["wbtc"],
+		arbTokens["dai"],
+		arbTokens["usdt"],
+		arbTokens["usdc"],
+		arbTokens["frax"],
+		arbTokens["link"],
+		arbTokens["uni"],
+	))
+
+	// Mycelium
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Mycelium,
+		common.HexToAddress("0xDfbA8AD57d2c62F61F0a60B2C508bCdeb182f855"),
+		gambit.V1VaraintDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		arbTokens["usdc.e"],
+		arbTokens["wbtc"],
+		arbTokens["dai"],
+		arbTokens["usdt"],
+		arbTokens["link"],
+	))
+
+	// Mummy
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.MummyArb,
+		common.HexToAddress("0x304951d7172bCAdA54ccAC1E4674862b3d5b3d5b"),
+		gambit.V1VaraintDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		arbTokens["usdc.e"],
+		arbTokens["wbtc"],
+		arbTokens["dai"],
+		arbTokens["usdt"],
+		arbTokens["link"],
+		arbTokens["arb"],
 	))
 }
