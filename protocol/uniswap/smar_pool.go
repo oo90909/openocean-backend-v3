@@ -173,7 +173,7 @@ func (p *smarProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 	}
 
 	router := p.Factory().(*SmarProtocolFactory).router
-	data, _ := routerAbi.Pack("swapExactTokensForTokens", amount, constants.BigZero, []common.Address{p.Address()}, receiver, constants.Deadline)
+	data, _ := routerAbi.Pack("swapExactTokensForTokens", amount, constants.BigZero, []common.Address{from.Address(), to.Address()}, receiver, constants.Deadline)
 	call := b.BuildCallWithTarget(data, router)
 	bias := big.NewInt(4)
 	approve, approveBias := b.SafeApproveCall(from, router, amount)
