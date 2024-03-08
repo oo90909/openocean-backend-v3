@@ -33,6 +33,7 @@ type SmarProtocolFactory struct {
 
 func NewSmarProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, router common.Address) protocol.Factory {
 	f := &SmarProtocolFactory{
+		router:        router,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 	}
