@@ -93,7 +93,7 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(from, to, input), gas, nil
+		return state.compute(from, to, input, p.camelotVariant), gas, nil
 	}
 }
 
