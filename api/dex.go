@@ -173,7 +173,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{},
+		{code: name.MummyArb, showable: true},
 		{},
 		{code: name.SpartaDex, showable: true},
 		{code: name.SmarDexArb, showable: true},

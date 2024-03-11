@@ -85,10 +85,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-		output := new(big.Int)
-		if denominator.Cmp(output) > 0 {
-			output = output.Div(numerator, denominator)
-		}
+		output := new(big.Int).Div(numerator, denominator)
 		return output, gas, nil
 	}
 }
