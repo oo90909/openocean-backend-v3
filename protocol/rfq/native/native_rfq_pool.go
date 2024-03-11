@@ -21,10 +21,16 @@ type nativeRfqProtocol struct {
 	rfq.BaseStatefulRfqProtocol[nativeRfqState]
 
 	tokens set.Set[common.Address]
+	pairs  set.Set[string]
 }
 
 func (p *nativeRfqProtocol) Supports(t token.Token) bool {
 	return p.tokens.Has(nativeRfqToken(t))
+}
+
+func (p *nativeRfqProtocol) InvolvesPair(from, to token.Token) bool {
+	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
+	return p.pairs.Has(pair)
 }
 
 func (p *nativeRfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -107,6 +113,7 @@ func (p *nativeRfqProtocol) setOrderBooks(orderbooks []orderBook) {
 		if side == "ask" {
 			pair = fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
 		}
+		p.pairs.Add(pair)
 		stateLevels := make([]stateLevel, len(orderbooks[i].Levels))
 		for j := range orderbooks[i].Levels {
 			stateLevels[j][0] = big.NewFloat(orderbooks[i].Levels[j][0])

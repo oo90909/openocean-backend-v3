@@ -88,6 +88,7 @@ func (f *NativeRfqProtocolFactory) refreshOrderBooks() {
 		}
 		p := &nativeRfqProtocol{
 			tokens: set.NewSyncMapSet[common.Address](),
+			pairs:  set.NewSyncMapSet[string](),
 		}
 		p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 		p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("native-%s-%s", f.Address, f.ChainId().String()))
@@ -103,7 +104,7 @@ func (f *NativeRfqProtocolFactory) GetProtocols(from, to token.Token) []protocol
 		return nil
 	}
 	p := f.protocol.Load()
-	if p != nil && p.Supports(from) && p.Supports(to) {
+	if p != nil && p.Supports(from) && p.Supports(to) && p.InvolvesPair(from, to) {
 		return []protocol.Protocol{p}
 	}
 	return nil

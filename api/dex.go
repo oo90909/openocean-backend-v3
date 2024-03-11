@@ -78,6 +78,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.NativeEth, showable: true},
 		{code: name.SmarDexV2, showable: true},
+		{code: name.SwaapV2Eth, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -128,6 +129,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ApeswapV3Polygon, showable: true},
 		{code: name.Pearl, showable: true},
 		{code: name.HashflowV3Polygon, showable: true},
+		{code: name.NativePolygon, showable: true},
+		{code: name.SwaapV2Polygon, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},

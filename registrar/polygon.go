@@ -14,6 +14,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -386,6 +388,24 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
 		"https://api.hashflow.com",
 		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
+
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativePolygon,
+		common.HexToAddress("0x8C42Cf13fBEA2Ac15B0Fe5a5F3Cf35EeC65D7d7D"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Polygon,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
 	))
 
 	registerPolygonCurves(ctx)

@@ -30,6 +30,8 @@ const (
 	Retro               ProtocolName = "Retro"
 	ApeswapV3Polygon    ProtocolName = "ApeswapV3"
 	Pearl               ProtocolName = "Pearl"
+	NativePolygon       ProtocolName = "Native"
+	SwaapV2Polygon      ProtocolName = "Swaap"
 	Metavault           ProtocolName = "Metavault"
 	WooV2Polygon        ProtocolName = "WOOFiV2"
 	HashflowV3Polygon   ProtocolName = "HashflowV3"
