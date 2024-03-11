@@ -15,6 +15,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type NativeRfqProtocolFactory struct {
@@ -46,7 +48,11 @@ func (f *NativeRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry)
 func (f *NativeRfqProtocolFactory) refershChainName() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "ChainName").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Warn().Str("refresh", "ChainName").Err(err).Send()
+			}
 			go func() {
 				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
 				f.refershChainName()
@@ -70,7 +76,7 @@ func (f *NativeRfqProtocolFactory) refershChainName() (err error) {
 func (f *NativeRfqProtocolFactory) refreshOrderBooks() {
 	defer func() {
 		if r := recover(); r != nil {
-			// TODO logging error
+			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "OrderBooks").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			go func() {
 				f.refreshOrderBooks() // auto restart after paniking
 			}()
@@ -82,13 +88,15 @@ func (f *NativeRfqProtocolFactory) refreshOrderBooks() {
 
 		orderbooks, err := f.client.orderbook(f.ChainId())
 		if err != nil {
-			// TODO logging error
-			fmt.Println("NativeRfqProtocolFactory.refreshOrderBooks", err)
+			f.Logger.Warn().Str("refresh", "OrderBooks").Err(err)
 			continue
 		}
-		p := &nativeRfqProtocol{
-			tokens: set.NewSyncMapSet[common.Address](),
-			pairs:  set.NewSyncMapSet[string](),
+		p := f.protocol.Load()
+		if p == nil {
+			p = &nativeRfqProtocol{
+				tokens: set.NewSyncMapSet[common.Address](),
+				pairs:  set.NewSyncMapSet[string](),
+			}
 		}
 		p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 		p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("native-%s-%s", f.Address, f.ChainId().String()))

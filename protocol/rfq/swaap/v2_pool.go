@@ -92,16 +92,19 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 
 func (p *swaapRfqProtocol) setOrderBooks(orderbooks *orderBooks) {
 	state := make(map[string]orderBook)
-
+	tokenList := set.NewSyncMapSet[common.Address]()
+	pairs := set.NewSyncMapSet[string]()
 	for k, v := range orderbooks.Levels {
 		tokens := strings.Split(k, "/")
 		baseToken := common.HexToAddress(tokens[0])
 		quoteToken := common.HexToAddress(tokens[1])
 		pair := fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
-		p.tokens.Add(baseToken)
-		p.tokens.Add(quoteToken)
-		p.pairs.Add(pair)
+		tokenList.Add(baseToken)
+		tokenList.Add(quoteToken)
+		pairs.Add(pair)
 		state[pair] = v
 	}
+	p.tokens = tokenList
+	p.pairs = pairs
 	p.StatefulLogSubscriber.SetState(&swaapRfqState{OrderBook: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }

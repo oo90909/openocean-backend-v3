@@ -14,6 +14,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type SwaapRfqProtocolFactory struct {
@@ -43,7 +45,7 @@ func (f *SwaapRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) 
 func (f *SwaapRfqProtocolFactory) refreshOrderBooks() {
 	defer func() {
 		if r := recover(); r != nil {
-			// TODO logging error
+			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "OrderBooks").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			go func() {
 				f.refreshOrderBooks() // auto restart after paniking
 			}()
@@ -55,13 +57,15 @@ func (f *SwaapRfqProtocolFactory) refreshOrderBooks() {
 
 		orderbooks, err := f.client.orderbook(f.ChainId())
 		if err != nil || !orderbooks.Success {
-			// TODO logging error
-			fmt.Println("SwaapV2RfqProtocolFactory.refreshOrderBooks", err)
+			f.Logger.Warn().Str("refresh", "OrderBooks").Err(err)
 			continue
 		}
-		p := &swaapRfqProtocol{
-			tokens: set.NewSyncMapSet[common.Address](),
-			pairs:  set.NewSyncMapSet[string](),
+		p := f.protocol.Load()
+		if p == nil {
+			p = &swaapRfqProtocol{
+				tokens: set.NewSyncMapSet[common.Address](),
+				pairs:  set.NewSyncMapSet[string](),
+			}
 		}
 		p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 		p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("swaap-%s-%s", f.Address, f.ChainId().String()))

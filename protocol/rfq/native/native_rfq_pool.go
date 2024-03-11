@@ -102,18 +102,20 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 
 func (p *nativeRfqProtocol) setOrderBooks(orderbooks []orderBook) {
 	state := make(map[string][]stateLevel)
+	tokens := set.NewSyncMapSet[common.Address]()
+	pairs := set.NewSyncMapSet[string]()
 	for i := range orderbooks {
 		baseToken := orderbooks[i].BaseAddress
 		quoteToken := orderbooks[i].QuoteAddress
 		side := orderbooks[i].Side
-		p.tokens.Add(baseToken)
-		p.tokens.Add(quoteToken)
 
 		pair := fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
 		if side == "ask" {
 			pair = fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
 		}
-		p.pairs.Add(pair)
+		tokens.Add(baseToken)
+		tokens.Add(quoteToken)
+		pairs.Add(pair)
 		stateLevels := make([]stateLevel, len(orderbooks[i].Levels))
 		for j := range orderbooks[i].Levels {
 			stateLevels[j][0] = big.NewFloat(orderbooks[i].Levels[j][0])
@@ -123,5 +125,7 @@ func (p *nativeRfqProtocol) setOrderBooks(orderbooks []orderBook) {
 			state[pair] = stateLevels
 		}
 	}
+	p.tokens = tokens
+	p.pairs = pairs
 	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
