@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -386,6 +387,17 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
 		"https://api.hashflow.com",
 		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
+
+	// QuickSwapV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.QuickSwapV3,
+		common.HexToAddress("0x411b0fAcC3489691f28ad58c47006AF5E3Ab3A28"),
+		algebra.Config{
+			Variant:        variant.QuickswapV3,
+			StateMulticall: common.HexToAddress("0xfb948e6e23eb58ec7320ddb60df9115de07141ec"),
+		},
 	))
 
 	registerPolygonCurves(ctx)
