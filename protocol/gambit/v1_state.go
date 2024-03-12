@@ -53,13 +53,16 @@ type gambitV1Price struct {
 	// PriceSampleSpace        *big.Int // must equal 1
 	SecondaryPriceEnabled   bool     `json:"spe"`
 	MaxStrictPriceDeviation *big.Int `json:"mspd"`
+
 	// FastPriceFeed fields
+	VariantFastPriceFeed          bool                  `json:"vfp"` // variant implementation of FastPriceFeed
 	PriceDuration                 *big.Int              `json:"pd"`
-	MaxDeviationBasisPoints       *big.Int              `json:"mdbp"`
-	SpreadBasisPointsIfInactive   *big.Int              `json:"sbpi"`
-	SpreadBasisPointsIfChainError *big.Int              `json:"sbpe"`
-	MaxPriceUpdateDelay           *big.Int              `json:"mpud"`
 	LastUpdatedAt                 *big.Int              `json:"lastUp"`
+	MaxDeviationBasisPoints       *big.Int              `json:"mdbp"`
+	VolBasisPoints                *big.Int              `json:"vbp"`
+	SpreadBasisPointsIfInactive   *big.Int              `json:"sbpi,omitempty"`
+	SpreadBasisPointsIfChainError *big.Int              `json:"sbpe,omitempty"`
+	MaxPriceUpdateDelay           *big.Int              `json:"mpud,omitempty"`
 	Tokens                        []*gambitV1PriceToken `json:"tokens"`
 }
 
@@ -79,7 +82,11 @@ func (p *gambitV1Price) getPrice(i int, maximize bool) *big.Int {
 func (p *gambitV1Price) getPriceV1(token *gambitV1PriceToken, maximize bool) *big.Int {
 	price := p.getPrimaryPrice(token)
 	if p.SecondaryPriceEnabled {
-		price = p.getSecondaryPrice(token, price, maximize)
+		if p.VariantFastPriceFeed {
+			price = p.getVariantSecondaryPrice(token, price, maximize)
+		} else {
+			price = p.getSecondaryPrice(token, price, maximize)
+		}
 	}
 	if token.StrictStable {
 		one := new(big.Int).Set(pricePrecision)
@@ -133,6 +140,50 @@ func (p *gambitV1Price) getSecondaryPrice(token *gambitV1PriceToken, price *big.
 		return math.BigMin(price, fastPrice)
 	}
 	return fastPrice
+}
+
+func (p *gambitV1Price) getVariantSecondaryPrice(token *gambitV1PriceToken, price *big.Int, maximize bool) *big.Int {
+	ts := time.Now().Unix()
+	if new(big.Int).Add(p.LastUpdatedAt, p.PriceDuration).Int64() < ts {
+		return price
+	}
+
+	fastPrice := new(big.Int).Set(token.FastPrice)
+	if fastPrice.Cmp(constants.BigZero) == 0 {
+		return price
+	}
+
+	maxPrice := new(big.Int).Add(basisPointsDivisor, p.MaxDeviationBasisPoints)
+	maxPrice = maxPrice.Mul(price, maxPrice).Div(maxPrice, basisPointsDivisor)
+	minPrice := new(big.Int).Sub(basisPointsDivisor, p.MaxDeviationBasisPoints)
+	minPrice = minPrice.Mul(price, minPrice).Div(minPrice, basisPointsDivisor)
+	if token.FavorFastPrice && fastPrice.Cmp(minPrice) >= 0 && fastPrice.Cmp(maxPrice) <= 0 {
+		if maximize {
+			if price.Cmp(fastPrice) > 0 {
+				volPrice := new(big.Int).Add(basisPointsDivisor, p.VolBasisPoints)
+				volPrice = volPrice.Mul(fastPrice, volPrice).Div(volPrice, basisPointsDivisor)
+				return math.BigMin(volPrice, price)
+			}
+			return fastPrice
+		}
+		if price.Cmp(fastPrice) < 0 {
+			volPrice := new(big.Int).Sub(basisPointsDivisor, p.VolBasisPoints)
+			volPrice = volPrice.Mul(fastPrice, volPrice).Div(volPrice, basisPointsDivisor)
+			return math.BigMax(volPrice, price)
+		}
+		return fastPrice
+	}
+
+	if maximize {
+		if price.Cmp(fastPrice) > 0 {
+			return price
+		}
+		return math.BigMin(fastPrice, maxPrice)
+	}
+	if price.Cmp(fastPrice) < 0 {
+		return price
+	}
+	return math.BigMax(fastPrice, minPrice)
 }
 
 type gambitV1State struct {
@@ -208,9 +259,6 @@ func (s *gambitV1State) compute(i, j int, from, to token.Token, input *big.Int) 
 
 	// check amount conditions
 	if in.MaxAmounts.Cmp(constants.BigZero) != 0 && new(big.Int).Add(in.Amounts, gambit).Cmp(in.MaxAmounts) > 0 {
-		return constants.BigZero
-	}
-	if out.Amounts.Cmp(gambit) < 0 {
 		return constants.BigZero
 	}
 	poolOutput := new(big.Int).Sub(out.PoolAmounts, output)

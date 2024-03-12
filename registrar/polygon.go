@@ -359,7 +359,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			ctx,
 			name.Metavault,
 			common.HexToAddress("0x32848e2d3aecfa7364595609fb050a301050a6b4"),
-			gambit.V1VaraintMetavault,
+			gambit.V1VariantMetavault,
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 			polygonTokens["dai"],
 			polygonTokens["usdc"],

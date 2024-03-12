@@ -20,8 +20,8 @@ var (
 type V1Variant string
 
 const (
-	V1VaraintDefault   V1Variant = "Usdg"
-	V1VaraintMetavault V1Variant = "Usdm"
+	V1VariantDefault   V1Variant = "Usdg"
+	V1VariantMetavault V1Variant = "Usdm"
 	V1VariantEquity    V1Variant = "Usde"
 	V1VariantQuick     V1Variant = "Usdq"
 	V1VariantKinetix   V1Variant = "Usdk"
@@ -29,7 +29,7 @@ const (
 
 func (v V1Variant) abi() *abi.ABI {
 	switch v {
-	case V1VaraintMetavault:
+	case V1VariantMetavault:
 		return metavaultAbi
 	default:
 		return vaultAbi
