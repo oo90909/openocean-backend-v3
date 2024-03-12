@@ -180,7 +180,7 @@ func (p *clipperRfqProtocol) refreshOffchainState() {
 	for {
 		offchain, err := p.client.offchainState(p.ChainId())
 		if err != nil {
-			p.Logger.Warn().Str("refresh", "OffchainState").Err(err).Send()
+			p.Logger.Warn().Str("refresh", "OffchainState").Stringer("timeout", p.client.c.Timeout).Err(err).Send()
 		} else {
 			p.offchain.Set(offchain)
 			// update state into redis
