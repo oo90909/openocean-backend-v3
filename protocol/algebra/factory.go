@@ -134,14 +134,16 @@ func (f *AlgebraProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 		return nil
 	}
 	p, err := f.protocols.Get(pair)
-	if err != nil && err != cache.ErrCanNotLoadValue {
-		f.Logger.Error().
-			Stringer("token0", token0.Address()).
-			Stringer("token1", token1.Address()).
-			Err(err).
-			Msg("failed to get protocol")
+	if err != nil {
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
+		return nil
 	}
-
 	return []protocol.Protocol{p}
 }
 
