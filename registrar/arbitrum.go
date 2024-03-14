@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
@@ -436,6 +437,22 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0x01Ec93c289cB003e741f621cDD4FE837243f8905"),
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// TraderJoe
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV2ProtocolFactory(
+		ctx,
+		name.TraderJoeV2Arb,
+		common.HexToAddress("0x1886D09C9Ade0c5DB822D85D21678Db67B6c2982"),
+		common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
+		traderjoe.DefaultBinSteps,
+	))
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV21Arb,
+		common.HexToAddress("0x8e42f2F4101563bF679975178e880FD87d3eFd4e"),
+		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+		traderjoe.DefaultBinSteps,
 	))
 
 	registerArbGambits(ctx)

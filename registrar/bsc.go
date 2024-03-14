@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
@@ -339,4 +340,13 @@ func registerBscFactories(ctx protocol.Context) {
 			uniswap.UniswapV2FactoryAbi,
 		),
 	)
+
+	// TraderJoe
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV21Bsc,
+		common.HexToAddress("0x8e42f2F4101563bF679975178e880FD87d3eFd4e"),
+		common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+		traderjoe.DefaultBinSteps,
+	))
 }
