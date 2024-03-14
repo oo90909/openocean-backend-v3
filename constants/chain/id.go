@@ -116,17 +116,20 @@ func (c ChainId) WsUrl() string {
 	panic(UnsupportedChainError(c))
 }
 
-var wsClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
+var wsClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	return ethclient.DialContext(ctx, chainId.WsUrl())
 })
 
 func (c ChainId) WsClient() *ethclient.Client {
-	return wsClientInstances.InstanceOf(c)
+	if config.Master() {
+		return wsClientInstances.InstanceOf(c)
+	}
+	return rpcClientInstances.InstanceOf(c)
 }
 
-var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
+var rpcClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
 	return ethclient.Dial(chainId.RpcUrl())
 })
 
@@ -141,7 +144,7 @@ func (c ChainId) RpcClient() *ethclient.Client {
 	return rpcClientInstances.InstanceOf(c)
 }
 
-var collaborateRpcClientsInstances = NewChainInstances[[]*ethclient.Client](func(chainId ChainId) ([]*ethclient.Client, error) {
+var collaborateRpcClientsInstances = NewChainInstances(func(chainId ChainId) ([]*ethclient.Client, error) {
 	urls := chainId.CollaborateRpcUrls()
 	clients := make([]*ethclient.Client, len(urls))
 	for i, url := range urls {
@@ -179,4 +182,17 @@ func (c ChainId) BlockSpeed() time.Duration {
 
 func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
 	return uint64(d/c.BlockSpeed()) + 1
+}
+
+func init() {
+	chains := config.Chains()
+	if len(chains) > 0 {
+		ids := set.NewMapSet[ChainId]()
+		for _, chain := range chains {
+			if id, err := ParseChainId(chain); err == nil {
+				ids.Add(id)
+			}
+		}
+		All = All.Intersect(ids)
+	}
 }

@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"flag"
 	"io"
 	"net/url"
 	"os"
@@ -194,6 +195,21 @@ func load() error {
 	}
 }
 
+var master bool
+var chains string
+
+// If running as master node
+func Master() bool {
+	return master
+}
+
+func Chains() []string {
+	if chains == "" {
+		return nil
+	}
+	return strings.Split(chains, ",")
+}
+
 func init() {
 	err := load()
 	if err != nil {
@@ -201,4 +217,7 @@ func init() {
 	}
 	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
 	zerolog.TimeFieldFormat = TimeFormat
+
+	flag.BoolVar(&master, "master", false, "running as master node, `default slave node`")
+	flag.StringVar(&chains, "chains", "1,56", "only support specified `chain ids`, otherwise support all chains")
 }
