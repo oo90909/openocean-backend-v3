@@ -3,6 +3,7 @@ package chain
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"backend.v3/config"
 	"backend.v3/constants"
@@ -50,6 +51,12 @@ var (
 		Bsc:      "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
 		Polygon:  "0x275617327c958bD06b5D6b871E7f491D76113dd8",
 		Arbitrum: "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
+	}
+	blockSpeed = map[ChainId]time.Duration{
+		Eth:      12 * time.Second,
+		Bsc:      3 * time.Second,
+		Polygon:  2 * time.Second,
+		Arbitrum: 250 * time.Millisecond,
 	}
 )
 
@@ -163,9 +170,13 @@ func (c ChainId) Logger() zerolog.Logger {
 	return logger
 }
 
-// func init() {
-// 	All = set.NewMapSet[ChainId]()
-// 	for _, id := range all {
-// 		All.Add(id)
-// 	}
-// }
+func (c ChainId) BlockSpeed() time.Duration {
+	if conf, ok := config.Chain(c.Name()); ok && conf.BlockSpeed > 0 {
+		return time.Duration(conf.BlockSpeed) * time.Millisecond
+	}
+	return blockSpeed[c]
+}
+
+func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
+	return uint64(d/c.BlockSpeed()) + 1
+}

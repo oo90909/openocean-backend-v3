@@ -18,23 +18,23 @@ import (
 )
 
 type ProtocolOutput struct {
-	ctx protocol.Context
+	Ctx protocol.Context
 
-	protocolId string
-	from       token.Token
-	to         token.Token
-	amount     *big.Int
+	ProtocolId string
+	From       token.Token
+	To         token.Token
+	Input      *big.Int
 
-	addresses []common.Address
-	callMsg   ethereum.CallMsg
-	unpacker  func([]byte) (any, error)
+	Subscribe []common.Address
+	CallMsg   ethereum.CallMsg
+	Unpacker  func([]byte) (any, error)
 }
 
 func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint64, wait time.Duration) error {
-	ps := po.ctx.FindProtocols(po.from, po.to, nil, nil)
-	i := slices.IndexFunc(ps, func(p protocol.Protocol) bool { return p.Id() == po.protocolId })
+	ps := po.Ctx.FindProtocols(po.From, po.To, nil, nil)
+	i := slices.IndexFunc(ps, func(p protocol.Protocol) bool { return p.Id() == po.ProtocolId })
 	if i < 0 {
-		return fmt.Errorf("protocol of id %s not found", po.protocolId)
+		return fmt.Errorf("protocol of id %s not found", po.ProtocolId)
 	}
 	p := ps[i]
 
@@ -45,31 +45,34 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 			preflights = append(preflights, preflight)
 		}
 		if aware, ok := rp.(state.MulticallStateAware); ok {
-			aware.InitializeState(nil, po.ctx.LatestBlockNumber())
+			aware.InitializeState(nil, po.Ctx.LatestBlockNumber())
 			awares = append(awares, aware)
 		}
 	}
 
-	pf := state.NewMulticallPreflightFetcherWithBlock(multicall.MulticallOfChain(po.ctx.ChainId()), startBlock, preflights...)
+	pf := state.NewMulticallPreflightFetcherWithBlock(multicall.MulticallOfChain(po.Ctx.ChainId()), startBlock, preflights...)
 	err := pf.Fetch()
 	if err != nil {
 		return err
 	}
-	fetcher := state.NewMulticallStateFetcherWithBlock(multicall.MulticallOfChain(po.ctx.ChainId()), startBlock, awares...)
+	fetcher := state.NewMulticallStateFetcherWithBlock(multicall.MulticallOfChain(po.Ctx.ChainId()), startBlock, awares...)
 	err = fetcher.Fetch()
 	if err != nil {
 		return err
 	}
-	c := p.Compute(po.from, po.to, startBlock, protocol.ComputeArguments{})
-	amount, _, _ := c(0, po.amount)
+	c := p.Compute(po.From, po.To, startBlock, protocol.ComputeArguments{})
+	if c == nil {
+		return fmt.Errorf("cannot compute offchain output")
+	}
+	amount, _, _ := c(0, po.Input)
 	t.Logf("offchain result on block %d is %s", startBlock, amount)
 
-	rpc := po.ctx.RpcClient()
-	res, err := rpc.CallContract(context.Background(), po.callMsg, new(big.Int).SetUint64(startBlock))
+	rpc := po.Ctx.RpcClient()
+	res, err := rpc.CallContract(context.Background(), po.CallMsg, new(big.Int).SetUint64(startBlock))
 	if err != nil {
 		return err
 	}
-	result, err := po.unpacker(res)
+	result, err := po.Unpacker(res)
 	if err != nil {
 		return err
 	}
@@ -77,7 +80,7 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 
 	endBlock := startBlock + skipBlock
 	logs, err := rpc.FilterLogs(context.Background(), ethereum.FilterQuery{
-		Addresses: po.addresses,
+		Addresses: po.Subscribe,
 		FromBlock: new(big.Int).SetUint64(startBlock + 1),
 		ToBlock:   new(big.Int).SetUint64(endBlock + 1),
 	})
@@ -94,20 +97,20 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 		}
 	}
 
-	bm := po.ctx.BlockManger().(*state.ShardingBlockManager)
+	bm := po.Ctx.BlockManger().(*state.ShardingBlockManager)
 	bm.Deliver(logs, headers)
 
 	time.Sleep(wait)
 
-	c = p.Compute(po.from, po.to, endBlock, protocol.ComputeArguments{})
-	amount, _, _ = c(0, po.amount)
+	c = p.Compute(po.From, po.To, endBlock, protocol.ComputeArguments{})
+	amount, _, _ = c(0, po.Input)
 	t.Logf("offchain result on block %d is %s", endBlock, amount)
 
-	res, err = rpc.CallContract(context.Background(), po.callMsg, new(big.Int).SetUint64(endBlock))
+	res, err = rpc.CallContract(context.Background(), po.CallMsg, new(big.Int).SetUint64(endBlock))
 	if err != nil {
 		return err
 	}
-	result, err = po.unpacker(res)
+	result, err = po.Unpacker(res)
 	if err != nil {
 		return err
 	}

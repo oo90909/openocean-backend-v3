@@ -23,6 +23,7 @@ type ChainConfig struct {
 	StateContract          string   `yaml:"stateContract"`
 	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
 	OffchainOracleContract string   `yaml:"offchainOracleContract"`
+	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
 	Debug                  bool     `yaml:"debug"`
 }
 
