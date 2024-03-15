@@ -16,6 +16,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -26,10 +27,8 @@ import (
 	"github.com/rs/zerolog"
 )
 
-func (v V1Variant) calls(vault, chainlink, pf, fast *multicall.Contract, token common.Address) []*multicall.ContractCall {
-	return []*multicall.ContractCall{
-		// vault.Call("getMinPrice", token),
-		// vault.Call("getMaxPrice", token),
+func (v V1Variant) calls(vault, chainlink, pf, fast *multicall.Contract, variantFastPriceFeed bool, token common.Address) []*multicall.ContractCall {
+	calls := []*multicall.ContractCall{
 		vault.Call("stableTokens", token),      // set by governor, no event
 		vault.Call("whitelistedTokens", token), // set by governor, no event
 		vault.Call(fmt.Sprintf("%sAmounts", strings.ToLower(string(v))), token),
@@ -44,9 +43,12 @@ func (v V1Variant) calls(vault, chainlink, pf, fast *multicall.Contract, token c
 		pf.Call("isAdjustmentAdditive", token),
 		pf.Call("adjustmentBasisPoints", token),
 		pf.Call("priceDecimals", token),
-		fast.Call("favorFastPrice", token),
 		fast.Call("prices", token),
 	}
+	if variantFastPriceFeed {
+		return append(calls, fast.Call("favorFastPrice0"))
+	}
+	return append(calls, fast.Call("favorFastPrice", token))
 }
 
 type gambitV1Protocol struct {
@@ -82,36 +84,43 @@ func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	state.Price.SecondaryPriceEnabled = raws[9].(bool)
 	state.Price.MaxStrictPriceDeviation = raws[10].(*big.Int)
 	state.Price.PriceDuration = raws[11].(*big.Int)
-	state.Price.MaxDeviationBasisPoints = raws[12].(*big.Int)
-	state.Price.SpreadBasisPointsIfInactive = raws[13].(*big.Int)
-	state.Price.SpreadBasisPointsIfChainError = raws[14].(*big.Int)
-	state.Price.MaxPriceUpdateDelay = raws[15].(*big.Int)
-	state.Price.LastUpdatedAt = raws[16].(*big.Int)
+	state.Price.LastUpdatedAt = raws[12].(*big.Int)
+	state.Price.MaxDeviationBasisPoints = raws[13].(*big.Int)
+
+	var bias int
+	if p.variantFastPriceFeed() {
+		state.Price.VariantFastPriceFeed = true
+		state.Price.VolBasisPoints = raws[14].(*big.Int)
+		bias = 14
+	} else {
+		state.Price.SpreadBasisPointsIfInactive = raws[14].(*big.Int)
+		state.Price.SpreadBasisPointsIfChainError = raws[15].(*big.Int)
+		state.Price.MaxPriceUpdateDelay = raws[16].(*big.Int)
+		bias = 16
+	}
 
 	state.Tokens = make([]*gambitV1Token, len(p.tokens))
 	state.Price.Tokens = make([]*gambitV1PriceToken, len(p.tokens))
 	for i := range p.tokens {
 		state.Tokens[i] = &gambitV1Token{
-			// MinPrice:        raws[i*18+17].(*big.Int),
-			// MaxPrice:        raws[i*18+18].(*big.Int),
-			Stable:          raws[i*16+17].(bool),
-			Whitelisted:     raws[i*16+18].(bool),
-			Amounts:         raws[i*16+19].(*big.Int),
-			MaxAmounts:      raws[i*16+20].(*big.Int),
-			BufferAmounts:   raws[i*16+21].(*big.Int),
-			PoolAmounts:     raws[i*16+22].(*big.Int),
-			ReservedAmounts: raws[i*16+23].(*big.Int),
-			Weights:         raws[i*16+24].(*big.Int),
+			Stable:          raws[i*16+bias+1].(bool),
+			Whitelisted:     raws[i*16+bias+2].(bool),
+			Amounts:         raws[i*16+bias+3].(*big.Int),
+			MaxAmounts:      raws[i*16+bias+4].(*big.Int),
+			BufferAmounts:   raws[i*16+bias+5].(*big.Int),
+			PoolAmounts:     raws[i*16+bias+6].(*big.Int),
+			ReservedAmounts: raws[i*16+bias+7].(*big.Int),
+			Weights:         raws[i*16+bias+8].(*big.Int),
 		}
 		state.Price.Tokens[i] = &gambitV1PriceToken{
-			ChainlinkPrice:        raws[i*16+25].(*big.Int),
-			StrictStable:          raws[i*16+26].(bool),
-			SpreadBasisPoints:     raws[i*16+27].(*big.Int),
-			AdjustmentAdditive:    raws[i*16+28].(bool),
-			AdjustmentBasisPoints: raws[i*16+29].(*big.Int),
-			PriceDecimals:         raws[i*16+30].(*big.Int),
-			FavorFastPrice:        raws[i*16+31].(bool),
-			FastPrice:             raws[i*16+32].(*big.Int),
+			ChainlinkPrice:        raws[i*16+bias+9].(*big.Int),
+			StrictStable:          raws[i*16+bias+10].(bool),
+			SpreadBasisPoints:     raws[i*16+bias+11].(*big.Int),
+			AdjustmentAdditive:    raws[i*16+bias+12].(bool),
+			AdjustmentBasisPoints: raws[i*16+bias+13].(*big.Int),
+			PriceDecimals:         raws[i*16+bias+14].(*big.Int),
+			FastPrice:             raws[i*16+bias+15].(*big.Int),
+			FavorFastPrice:        raws[i*16+bias+16].(bool),
 		}
 		state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
 		state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
@@ -139,17 +148,27 @@ func (p *gambitV1Protocol) Calls() []*multicall.ContractCall {
 		pf.Call("isSecondaryPriceEnabled"),
 		pf.Call("maxStrictPriceDeviation"),
 		fast.Call("priceDuration"),
-		fast.Call("maxDeviationBasisPoints"),
-		fast.Call("spreadBasisPointsIfInactive"),
-		fast.Call("spreadBasisPointsIfChainError"),
-		fast.Call("maxPriceUpdateDelay"),
 		fast.Call("lastUpdatedAt"),
+		fast.Call("maxDeviationBasisPoints"),
+	}
+	if p.variantFastPriceFeed() {
+		calls = append(calls, fast.Call("volBasisPoints"))
+	} else {
+		calls = append(calls,
+			fast.Call("spreadBasisPointsIfInactive"),
+			fast.Call("spreadBasisPointsIfChainError"),
+			fast.Call("maxPriceUpdateDelay"),
+		)
 	}
 	for i, token := range p.tokens {
 		chainlink := multicall.NewContract(p.chainlinks[i], &abis.ChainlinkAbi)
-		calls = append(calls, p.variant.calls(vault, chainlink, pf, fast, token.Address())...)
+		calls = append(calls, p.variant.calls(vault, chainlink, pf, fast, p.variantFastPriceFeed(), token.Address())...)
 	}
 	return calls
+}
+
+func (p *gambitV1Protocol) variantFastPriceFeed() bool {
+	return p.Name() == string(name.Mycelium) // TODO Mycelium have different implementation of FastPriceFeed
 }
 
 func (p *gambitV1Protocol) Supports(t token.Token) bool {
@@ -172,22 +191,11 @@ func (p *gambitV1Protocol) Compute(from token.Token, to token.Token, blockNumber
 }
 
 func (p *gambitV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, directRoute := b.SingleAndDirectRoute()
+	_, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
 		b.SrcReceiver = p.Address()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	data, _ := p.Abi.Pack("swap", from.Address(), to.Address(), receiver)
 	call := b.BuildCallWithTarget(data, p.Address())

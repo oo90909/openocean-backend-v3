@@ -15,6 +15,7 @@ var (
 	EthAddress   = common.HexToAddress("0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE")
 	ZeroAddress  = common.HexToAddress("0x0000000000000000000000000000000000000000")
 	MaticAddress = common.HexToAddress("0x0000000000000000000000000000000000001010")
+	DeadAddress  = common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000")
 
 	RebateAccount = common.HexToAddress("0x353c1f0bc78fbbc245b3C93ef77b1DCC5b77D2A0")
 )

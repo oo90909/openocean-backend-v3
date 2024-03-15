@@ -51,7 +51,7 @@ func (f *HashflowV3ProtocolFactory) refreshMarketMakers(ch chan<- []string) (err
 			if r != nil {
 				f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "MarketMakers").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			} else if err != nil {
-				f.Logger.Warn().Str("refresh", "MarketMakers").Err(err).Send()
+				f.Logger.Warn().Str("refresh", "MarketMakers").Stringer("timeout", f.client.c.Timeout).Err(err).Send()
 			}
 			go func() {
 				time.Sleep(30 * time.Second) // retry after 30 seconds
@@ -92,7 +92,7 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 		if len(marketMakers) > 0 {
 			priceLevels, err := f.client.priceLevels(f.ChainId(), marketMakers)
 			if err != nil || priceLevels.Status != "success" {
-				f.Logger.Warn().Str("refresh", "PriceLevels").Err(err)
+				f.Logger.Warn().Str("refresh", "PriceLevels").Stringer("timeout", f.client.c.Timeout).Err(err)
 				continue
 			}
 			current := set.NewMapSet[string]()

@@ -76,22 +76,11 @@ func (p *clipperRfqProtocol) BuildCalls(from token.Token, to token.Token, b *tra
 	input := offchain.assetsOf(from)
 	output := offchain.assetsOf(to)
 
-	singleRoute, directRoute := b.SingleAndDirectRoute()
+	_, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
 		b.SrcReceiver = p.Address()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	amount := b.EffectiveInput()
 	quote, err := p.client.quote(&quoteRequest{
@@ -180,7 +169,7 @@ func (p *clipperRfqProtocol) refreshOffchainState() {
 	for {
 		offchain, err := p.client.offchainState(p.ChainId())
 		if err != nil {
-			p.Logger.Warn().Str("refresh", "OffchainState").Err(err).Send()
+			p.Logger.Warn().Str("refresh", "OffchainState").Stringer("timeout", p.client.c.Timeout).Err(err).Send()
 		} else {
 			p.offchain.Set(offchain)
 			// update state into redis

@@ -68,7 +68,7 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	if err != nil || sign.Err.Code != 0 {
 		if err == nil {
 			err = fmt.Errorf("hashflowV3 maker %s error: %s", p.marketMaker, sign.Err.Msg)
-			p.pauser.PauseDuration(30 * time.Minute)
+			p.pauser.PauseDuration(30 * time.Minute) // TODO pause by market maker and pair
 		}
 		panic(err)
 	}

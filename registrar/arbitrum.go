@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
@@ -438,6 +439,22 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// TraderJoe
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV2ProtocolFactory(
+		ctx,
+		name.TraderJoeV2Arb,
+		common.HexToAddress("0x1886D09C9Ade0c5DB822D85D21678Db67B6c2982"),
+		common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
+		traderjoe.DefaultBinSteps,
+	))
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV21Arb,
+		common.HexToAddress("0x8e42f2F4101563bF679975178e880FD87d3eFd4e"),
+		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+		traderjoe.DefaultBinSteps,
+	))
+
 	registerArbGambits(ctx)
 }
 
@@ -449,7 +466,7 @@ func registerArbGambits(ctx protocol.Context) {
 		ctx,
 		name.GmxArb,
 		common.HexToAddress("0x489ee077994B6658eAfA855C308275EAd8097C4A"),
-		gambit.V1VaraintDefault,
+		gambit.V1VariantDefault,
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		arbTokens["usdc.e"],
 		arbTokens["wbtc"],
@@ -466,7 +483,7 @@ func registerArbGambits(ctx protocol.Context) {
 		ctx,
 		name.Mycelium,
 		common.HexToAddress("0xDfbA8AD57d2c62F61F0a60B2C508bCdeb182f855"),
-		gambit.V1VaraintDefault,
+		gambit.V1VariantDefault,
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		arbTokens["usdc.e"],
 		arbTokens["wbtc"],
@@ -480,7 +497,7 @@ func registerArbGambits(ctx protocol.Context) {
 		ctx,
 		name.MummyArb,
 		common.HexToAddress("0x304951d7172bCAdA54ccAC1E4674862b3d5b3d5b"),
-		gambit.V1VaraintDefault,
+		gambit.V1VariantDefault,
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		arbTokens["usdc.e"],
 		arbTokens["wbtc"],

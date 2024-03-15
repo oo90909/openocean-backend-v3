@@ -9,6 +9,7 @@ import (
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -107,6 +108,16 @@ func (p *dodoV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 	}
 }
 
+func (p *dodoV1Protocol) normalizeOraclePrice(price *big.Int) *big.Int {
+	// patch for some pools
+	if p.ChainId() == chain.Eth {
+		if p.Address() == common.HexToAddress("0x1A7fE5D6f0BB2D071E16BDD52C863233BBFd38e9") {
+			return price.Div(constants.BigPows[24], price)
+		}
+	}
+	return price.Mul(price, constants.BigPows[18-p.base.Decimals()]).Div(price, big.NewInt(100))
+}
+
 func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, header *types.Header) (*v1State, error) {
 	// find all indices of SellBaseToken event and BuyBaseToken event
 	indices := make([]int, 0)
@@ -134,7 +145,7 @@ func (p *dodoV1Protocol) processLog(s *v1State, log *types.Log, header *types.He
 		if log.Topics[0] == constants.ChainlinkAnswerUpdatedEventId {
 			c := s.clone()
 			price := log.Topics[1].Big()
-			c.OraclePrice = price.Mul(price, constants.BigPows[18-p.base.Decimals()]).Div(price, big.NewInt(100))
+			c.OraclePrice = p.normalizeOraclePrice(price)
 			return c, nil
 		}
 	} else if log.Address != p.Address() {

@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -360,7 +361,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			ctx,
 			name.Metavault,
 			common.HexToAddress("0x32848e2d3aecfa7364595609fb050a301050a6b4"),
-			gambit.V1VaraintMetavault,
+			gambit.V1VariantMetavault,
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 			polygonTokens["dai"],
 			polygonTokens["usdc"],
@@ -390,6 +391,26 @@ func registerPolygonFactories(ctx protocol.Context) {
 		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
 	))
 
+	// QuickSwapV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.QuickSwapV3,
+		common.HexToAddress("0x411b0fAcC3489691f28ad58c47006AF5E3Ab3A28"),
+		algebra.Config{
+			Variant:        variant.QuickswapV3,
+			StateMulticall: common.HexToAddress("0xfb948e6e23eb58ec7320ddb60df9115de07141ec"),
+		},
+	))
+
+	// MeshSwap
+	ctx.MustRegisterFactory(uniswap.NewMeshProtocolFactory(
+		ctx,
+		name.MeshSwap,
+		common.HexToAddress("0x9f3044f7f9fc8bc9ed615d54845b4577b833282d"),
+		common.HexToAddress("0x10f4A785F458Bc144e3706575924889954946639"),
+	))
+
+	
 	// Native
 	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
 		ctx,

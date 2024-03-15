@@ -74,7 +74,6 @@ func (p *maverickV2Protocol) Compute(from token.Token, to token.Token, blockNumb
 }
 
 func (p *maverickV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, _ := b.SingleAndDirectRoute()
 	amount := constants.BigOne
 	exactOuput := args.NextRequireExactInput()
 	if exactOuput {
@@ -82,18 +81,7 @@ func (p *maverickV2Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	} else if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	call, bias := b.MaverickCall(p.Factory().(*MaverickV2ProtocolFactory).Address, p.Address(), from, to, amount, receiver)
 	if exactOuput || b.FirstInRoute {

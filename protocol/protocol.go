@@ -147,6 +147,26 @@ func (p *BaseProtocol) String() string {
 	return fmt.Sprintf("%s protocol %s on chain %d", p.Name(), p.Id(), p.ChainId())
 }
 
+func (p *BaseProtocol) Receiver(b *trade.CallsBuilder, args SwapArguments) (receiver common.Address) {
+	if !p.Flgs.Sendable {
+		panic("protocol must be sendable")
+	}
+	receiver = b.Request.Caller
+
+	singleRoute, _ := b.SingleAndDirectRoute()
+	sendable := args.EverySiblings(func(p Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
+	if singleRoute && sendable && args.Next == nil {
+		receiver = b.Receiver()
+		if b.Distribution().Single() {
+			// last protocol in the current phase
+			b.Settled()
+		}
+	} else if sendable && args.SingleNextReceivable() {
+		receiver = args.Next[0].Address()
+	}
+	return
+}
+
 func RealProtocols(p Protocol) []Protocol {
 	protocols := make([]Protocol, 0, 1)
 	if dp, ok := p.(DelegateProtocol); ok {

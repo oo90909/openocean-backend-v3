@@ -22,8 +22,10 @@ type UniswapTicks interface {
 }
 
 type Tick struct {
-	LiquidityGross                 *big.Int `json:"liqG"`
-	LiquidityNet                   *big.Int `json:"liqN"`
+	LiquidityGross *big.Int `json:"liqG"`
+	LiquidityNet   *big.Int `json:"liqN"`
+
+	// below fields are useless for computation, only convenient for fields conversion
 	TickCumulativeOutside          *big.Int `json:"-"`
 	SecondsPerLiquidityOutsideX128 *big.Int `json:"-"`
 	SecondsOutside                 uint32   `json:"-"`

@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wombat"
@@ -355,6 +356,15 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
 		"https://api.hashflow.com",
 		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
+
+	// TraderJoe
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV21,
+		common.HexToAddress("0xDC8d77b69155c7E68A95a4fb0f06a71FF90B943a"),
+		common.HexToAddress("0x2691f337ABEB0146F16441ca4f82F363275851d5"),
+		traderjoe.DefaultBinSteps,
 	))
 
 	// Curve

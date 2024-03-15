@@ -3,6 +3,7 @@ package chain
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"backend.v3/config"
 	"backend.v3/constants"
@@ -50,6 +51,12 @@ var (
 		Bsc:      "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
 		Polygon:  "0x275617327c958bD06b5D6b871E7f491D76113dd8",
 		Arbitrum: "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
+	}
+	blockSpeed = map[ChainId]time.Duration{
+		Eth:      12 * time.Second,
+		Bsc:      3 * time.Second,
+		Polygon:  2 * time.Second,
+		Arbitrum: 250 * time.Millisecond,
 	}
 )
 
@@ -109,17 +116,20 @@ func (c ChainId) WsUrl() string {
 	panic(UnsupportedChainError(c))
 }
 
-var wsClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
+var wsClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	return ethclient.DialContext(ctx, chainId.WsUrl())
 })
 
 func (c ChainId) WsClient() *ethclient.Client {
-	return wsClientInstances.InstanceOf(c)
+	if config.Master() {
+		return wsClientInstances.InstanceOf(c)
+	}
+	return rpcClientInstances.InstanceOf(c)
 }
 
-var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
+var rpcClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
 	return ethclient.Dial(chainId.RpcUrl())
 })
 
@@ -134,7 +144,7 @@ func (c ChainId) RpcClient() *ethclient.Client {
 	return rpcClientInstances.InstanceOf(c)
 }
 
-var collaborateRpcClientsInstances = NewChainInstances[[]*ethclient.Client](func(chainId ChainId) ([]*ethclient.Client, error) {
+var collaborateRpcClientsInstances = NewChainInstances(func(chainId ChainId) ([]*ethclient.Client, error) {
 	urls := chainId.CollaborateRpcUrls()
 	clients := make([]*ethclient.Client, len(urls))
 	for i, url := range urls {
@@ -163,9 +173,26 @@ func (c ChainId) Logger() zerolog.Logger {
 	return logger
 }
 
-// func init() {
-// 	All = set.NewMapSet[ChainId]()
-// 	for _, id := range all {
-// 		All.Add(id)
-// 	}
-// }
+func (c ChainId) BlockSpeed() time.Duration {
+	if conf, ok := config.Chain(c.Name()); ok && conf.BlockSpeed > 0 {
+		return time.Duration(conf.BlockSpeed) * time.Millisecond
+	}
+	return blockSpeed[c]
+}
+
+func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
+	return uint64(d/c.BlockSpeed()) + 1
+}
+
+func init() {
+	chains := config.Chains()
+	if len(chains) > 0 {
+		ids := set.NewMapSet[ChainId]()
+		for _, chain := range chains {
+			if id, err := ParseChainId(chain); err == nil {
+				ids.Add(id)
+			}
+		}
+		All = All.Intersect(ids)
+	}
+}

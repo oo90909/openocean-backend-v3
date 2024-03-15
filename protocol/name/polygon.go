@@ -37,4 +37,6 @@ const (
 	HashflowV3Polygon   ProtocolName = "HashflowV3"
 	CurvePolygon        ProtocolName = "Curve"
 	CurveV2Polygon      ProtocolName = "CurveV2"
+	QuickSwapV3         ProtocolName = "QuickSwapV3"
+	MeshSwap            ProtocolName = "MeshSwap"
 )

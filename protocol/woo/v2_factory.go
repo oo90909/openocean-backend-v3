@@ -1,6 +1,8 @@
 package woo
 
 import (
+	"time"
+
 	"backend.v3/abis"
 	"backend.v3/abis/generated/woo"
 	"backend.v3/protocol"
@@ -20,11 +22,11 @@ func NewWooV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, pool,
 	f.EnsureBaseFactory(ctx, pool, name)
 
 	p := &wooV2Protocol{helper: helper}
-	p.EnsureStatefulLogSubscriber(ctx, []common.Address{helper}, nil) // helper emits no events
+	p.EnsureStatefulLogSubscriber(ctx, []common.Address{pool}, p.processLog)
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
 	p.Abi = abis.Get(woo.WooPoolV2ABI)
-	p.LogSubscriberConfig.PollingBlocks = 15 // TODO polling blocks
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Minute) // auto re-poll state
 	f.protocol = p
 
 	return f

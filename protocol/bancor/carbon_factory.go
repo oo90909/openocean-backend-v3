@@ -179,7 +179,7 @@ func (f *BancorCarbonProtocolFactory) registerProtocols(token0, token1 token.Tok
 		ps[i] = f.createProtocol(strategies[i].Id, token0, token1)
 	}
 	value, _ := json.Marshal(ids)
-	rdb.AddToHash("bancor:carbon", pair, value)
+	rdb.AddToHash(fmt.Sprintf("bancor:%d:carbon", f.ChainId()), pair, value)
 	return f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) { return ps, nil })
 }
 

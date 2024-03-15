@@ -54,12 +54,6 @@ type V3Config struct {
 }
 
 type pivot struct {
-	Observation struct {
-		BlockTimestamp                    uint32
-		TickCumulative                    *big.Int
-		SecondsPerLiquidityCumulativeX128 *big.Int
-		Initialized                       bool `json:"initialized"`
-	}
 	TickBitmap entities.TickBitmap
 	Ticks      entities.Ticks
 }
@@ -71,13 +65,11 @@ var (
 
 		p := new(pivot)
 		p = abi.ConvertType(struct {
-			Observation uniswap.IUniswapV3StateMulticallObservation
-			TickBitmap  []uniswap.IUniswapV3StateMulticallTickBitMapMappings
-			Ticks       []uniswap.IUniswapV3StateMulticallTickInfoMappings
+			TickBitmap []uniswap.IUniswapV3StateMulticallTickBitMapMappings
+			Ticks      []uniswap.IUniswapV3StateMulticallTickInfoMappings
 		}{
-			Observation: pool.Observation,
-			TickBitmap:  pool.TickBitmap,
-			Ticks:       pool.Ticks,
+			TickBitmap: pool.TickBitmap,
+			Ticks:      pool.Ticks,
 		}, p).(*pivot)
 
 		state := &entities.PoolState{
@@ -98,13 +90,11 @@ var (
 
 		p := new(pivot)
 		p = abi.ConvertType(struct {
-			Observation uniswap.IPancakeV3StateMulticallObservation
-			TickBitmap  []uniswap.IPancakeV3StateMulticallTickBitMapMappings
-			Ticks       []uniswap.IPancakeV3StateMulticallTickInfoMappings
+			TickBitmap []uniswap.IPancakeV3StateMulticallTickBitMapMappings
+			Ticks      []uniswap.IPancakeV3StateMulticallTickInfoMappings
 		}{
-			Observation: pool.Observation,
-			TickBitmap:  pool.TickBitmap,
-			Ticks:       pool.Ticks,
+			TickBitmap: pool.TickBitmap,
+			Ticks:      pool.Ticks,
 		}, p).(*pivot)
 
 		state := &entities.PoolState{
@@ -121,14 +111,14 @@ var (
 )
 
 type uniswapV3Fees struct {
-	fees []uint64
+	Fees []uint64 `json:"fees"`
 }
 
 func (s *uniswapV3Fees) addFee(fee uint64) *uniswapV3Fees {
-	fees := s.fees
+	fees := s.Fees
 	if !goslices.Contains(fees, fee) {
 		fees = append(fees, fee)
-		return &uniswapV3Fees{fees: fees}
+		return &uniswapV3Fees{Fees: fees}
 	}
 	return s
 }
@@ -145,7 +135,7 @@ type UniswapV3ProtocolFactory struct {
 
 func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 	// TODO update redis cache
-	f.Initialize(0, state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{fees: f.fees}, CacheLoaded: true})
+	f.Initialize(0, state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{Fees: f.fees}, CacheLoaded: true})
 }
 
 func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
@@ -171,7 +161,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		token0, token1 = token1, token0
 	}
 
-	fees := f.StaleState().fees
+	fees := f.StaleState().Fees
 	ps := make([]protocol.Protocol, 0, len(fees))
 	for _, fee := range fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
@@ -293,7 +283,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 
-	fees := f.StaleState().fees
+	fees := f.StaleState().Fees
 	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, fee := range fees {
