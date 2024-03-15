@@ -28,9 +28,12 @@ func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint6
 	var cast *S
 	if s != nil {
 		cast = s.(*S)
+	} else {
+		var zero S
+		cast = &zero
 	}
 	if !aware.initialized {
-		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.skipSubscribe}) // TODO handle error
+		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.skipSubscribe})
 		aware.initialized = true
 	}
 }
@@ -51,8 +54,8 @@ type BaseStatefulProtocolFactory[S any] struct {
 
 func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
 	// set the initial state with zero blockNumber and zero state value
-	var s S
-	f.Initialize(0, state.StatefulInitialization[S]{State: &s})
+	var zero S
+	f.Initialize(0, state.StatefulInitialization[S]{State: &zero})
 }
 
 type BaseStatefulProtocol[S any] struct {

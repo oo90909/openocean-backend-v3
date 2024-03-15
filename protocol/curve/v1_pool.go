@@ -157,7 +157,11 @@ func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, erro
 }
 
 func (p *curveV1Protocol) poolToken() common.Address {
-	return p.config.PoolToken
+	poolToken := p.config.PoolToken
+	if poolToken == constants.ZeroAddress {
+		return p.Address()
+	}
+	return poolToken
 }
 
 func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
