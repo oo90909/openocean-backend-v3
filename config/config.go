@@ -203,6 +203,10 @@ func Master() bool {
 	return master
 }
 
+func Slave() bool {
+	return !master
+}
+
 func Chains() []string {
 	if chains == "" {
 		return nil

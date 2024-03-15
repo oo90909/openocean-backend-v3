@@ -74,7 +74,7 @@ func (p *BaseStatefulProtocol[S]) State(minBlockNumber uint64) *S {
 
 func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S) {
 	cache := state.RedisCacheOfChain(p.ChainId())
-	cache.Update(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: p.StateBlockNumber()})
+	cache.UpdateProtocolState(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: p.StateBlockNumber()})
 }
 
 func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
@@ -111,4 +111,20 @@ func (p *BaseStatefulProtocol[S]) UnmarshalStateInRedis(value string) (any, uint
 		return nil, 0, err
 	}
 	return s.State, s.BlockNumber, nil
+}
+
+type redisStateUnmarshaler func(value string) (any, uint64, error)
+
+func (p *BaseStatefulProtocol[S]) OnChannelPayload(channel string, payloads ...any) {
+	payload := payloads[0].(string)
+	if fn, ok := payloads[1].(redisStateUnmarshaler); ok {
+		state, bn, err := fn(payload)
+		if err != nil {
+			p.Logger.Error().Str("value", payload).Err(err).Msg("failed to unmarshall state in redis")
+			return
+		}
+		p.fallback.Store(state.(*S))
+		p.SetState(state, bn)
+		p.initialized = true
+	}
 }
