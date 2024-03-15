@@ -29,6 +29,27 @@ var (
 	_ = abi.ConvertType
 )
 
+// INativeRfqPoolRFQTQuote is an auto generated low-level Go binding around an user-defined struct.
+type INativeRfqPoolRFQTQuote struct {
+	Pool                       common.Address
+	Signer                     common.Address
+	Recipient                  common.Address
+	SellerToken                common.Address
+	BuyerToken                 common.Address
+	EffectiveSellerTokenAmount *big.Int
+	SellerTokenAmount          *big.Int
+	BuyerTokenAmount           *big.Int
+	DeadlineTimestamp          *big.Int
+	Nonce                      *big.Int
+	QuoteId                    [16]byte
+	MultiHop                   bool
+	Signature                  []byte
+	WidgetFee                  INativeRouterWidgetFee
+	WidgetFeeSignature         []byte
+	ExternalSwapCalldata       []byte
+	AmountOutMinimum           *big.Int
+}
+
 // INativeRouterExactInputParams is an auto generated low-level Go binding around an user-defined struct.
 type INativeRouterExactInputParams struct {
 	Orders                []byte
@@ -49,7 +70,7 @@ type INativeRouterWidgetFee struct {
 
 // NativeRouterMetaData contains all meta data concerning the NativeRouter contract.
 var NativeRouterMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"BuyerAmountTooLargeOverflow\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"}],\"name\":\"CallbackNotFromOrderBuyer\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CallerNotEOAAndNotWhitelisted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"msgSender\",\"type\":\"address\"}],\"name\":\"CallerNotMsgSender\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"ExternalCallFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientTokenToSweep\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidAmountInValue\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"int256\",\"name\":\"amount0Delta\",\"type\":\"int256\"},{\"internalType\":\"int256\",\"name\":\"amount1Delta\",\"type\":\"int256\"}],\"name\":\"InvalidDeltaValue\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"name\":\"InvalidFunctionSelectorInCalldata\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOrderBuyer\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint24\",\"name\":\"\",\"type\":\"uint24\"}],\"name\":\"InvalidUniswapV3FeeTierInput\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidWidgetFeeRate\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidWidgetFeeSignature\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidZeroAddressInput\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidZeroInputAmout\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"Missing1inchCalldata\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MultipleFallbackDataForInputSingle\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MultipleOrdersForInputSingle\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountOut\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"}],\"name\":\"NotEnoughAmountOut\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"OrderExpired\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"SellerAmountTooLargeOverflow\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddressInput\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroFlexibleAmount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"onlyOwnerOrPauserCanCall\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"previousAdmin\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"}],\"name\":\"AdminChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"beacon\",\"type\":\"address\"}],\"name\":\"BeaconUpgraded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"EIP712DomainChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint8\",\"name\":\"version\",\"type\":\"uint8\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Paused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"widgetFeeSigner\",\"type\":\"address\"}],\"name\":\"SetWidgetFeeSigner\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenIn\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenOut\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountIn\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountOut\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"bytes16\",\"name\":\"quoteId\",\"type\":\"bytes16\"}],\"name\":\"Swap1inch\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"SwapCalculations\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenIn\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenOut\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountIn\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountOut\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"bytes16\",\"name\":\"quoteId\",\"type\":\"bytes16\"}],\"name\":\"SwapPancake\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenIn\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenOut\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountIn\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountOut\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"bytes16\",\"name\":\"quoteId\",\"type\":\"bytes16\"}],\"name\":\"SwapUniswapV3\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Unpaused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"}],\"name\":\"Upgraded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"widgetFeeRecipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"widgetFeeRate\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"widgetFeeAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"widgetFeeToken\",\"type\":\"address\"}],\"name\":\"WidgetFeeTransfer\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"ONE_INCH_ROUTER_ADDRESS\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"PANCAKESWAP_ROUTER_ADDRESS\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"TEN_THOUSAND_DENOMINATOR\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"UNISWAP_V3_ROUTER_ADDRESS\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"WETH9\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"contractCallerWhitelist\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"contractCallerWhitelistEnabled\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"eip712Domain\",\"outputs\":[{\"internalType\":\"bytes1\",\"name\":\"fields\",\"type\":\"bytes1\"},{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"version\",\"type\":\"string\"},{\"internalType\":\"uint256\",\"name\":\"chainId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"verifyingContract\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"salt\",\"type\":\"bytes32\"},{\"internalType\":\"uint256[]\",\"name\":\"extensions\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes\",\"name\":\"orders\",\"type\":\"bytes\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feeRecipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"feeRate\",\"type\":\"uint256\"}],\"internalType\":\"structINativeRouter.WidgetFee\",\"name\":\"widgetFee\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"widgetFeeSignature\",\"type\":\"bytes\"},{\"internalType\":\"bytes[]\",\"name\":\"fallbackSwapDataArray\",\"type\":\"bytes[]\"}],\"internalType\":\"structINativeRouter.ExactInputParams\",\"name\":\"params\",\"type\":\"tuple\"}],\"name\":\"exactInput\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountOut\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes\",\"name\":\"orders\",\"type\":\"bytes\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feeRecipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"feeRate\",\"type\":\"uint256\"}],\"internalType\":\"structINativeRouter.WidgetFee\",\"name\":\"widgetFee\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"widgetFeeSignature\",\"type\":\"bytes\"},{\"internalType\":\"bytes[]\",\"name\":\"fallbackSwapDataArray\",\"type\":\"bytes[]\"}],\"internalType\":\"structINativeRouter.ExactInputParams\",\"name\":\"params\",\"type\":\"tuple\"}],\"name\":\"exactInputSingle\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountOut\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"factory\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getImplementation\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"factory\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"weth9\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_widgetFeeSigner\",\"type\":\"address\"}],\"name\":\"initialize\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"},{\"internalType\":\"bytes[]\",\"name\":\"data\",\"type\":\"bytes[]\"}],\"name\":\"multicall\",\"outputs\":[{\"internalType\":\"bytes[]\",\"name\":\"\",\"type\":\"bytes[]\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes[]\",\"name\":\"data\",\"type\":\"bytes[]\"}],\"name\":\"multicall\",\"outputs\":[{\"internalType\":\"bytes[]\",\"name\":\"results\",\"type\":\"bytes[]\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pancakeswapRouter\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pauser\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"proxiableUUID\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"pull\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"refundETHRecipient\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"value\",\"type\":\"bool\"}],\"name\":\"setContractCallerWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bool\",\"name\":\"value\",\"type\":\"bool\"}],\"name\":\"setContractCallerWhitelistToggle\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pauser\",\"type\":\"address\"}],\"name\":\"setPauser\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"addresspayable\",\"name\":\"_weth9Unwrapper\",\"type\":\"address\"}],\"name\":\"setWeth9Unwrapper\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_widgetFeeSigner\",\"type\":\"address\"}],\"name\":\"setWidgetFeeSigner\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int256\",\"name\":\"amount0Delta\",\"type\":\"int256\"},{\"internalType\":\"int256\",\"name\":\"amount1Delta\",\"type\":\"int256\"},{\"internalType\":\"bytes\",\"name\":\"_data\",\"type\":\"bytes\"}],\"name\":\"swapCallback\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountMinimum\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"sweepToken\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unpause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountMinimum\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"unwrapWETH9\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountMinimum\",\"type\":\"uint256\"}],\"name\":\"unwrapWETH9\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"}],\"name\":\"upgradeTo\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"upgradeToAndCall\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"weth9Unwrapper\",\"outputs\":[{\"internalType\":\"addresspayable\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"widgetFeeSigner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"wrapETH\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"stateMutability\":\"payable\",\"type\":\"receive\"}]",
+	ABI: "[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"}],\"name\":\"CallbackNotFromOrderBuyer\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CallerNotEOAAndNotWhitelisted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"msgSender\",\"type\":\"address\"}],\"name\":\"CallerNotMsgSender\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CallerNotWeth9\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"EthTransferFail\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"name\":\"ExternalCallFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InputArraysLengthMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientTokenToSweep\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidAmountInValue\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"int256\",\"name\":\"amount0Delta\",\"type\":\"int256\"},{\"internalType\":\"int256\",\"name\":\"amount1Delta\",\"type\":\"int256\"}],\"name\":\"InvalidDeltaValue\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"orderBuyer\",\"type\":\"address\"}],\"name\":\"InvalidOrderBuyer\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidRfqPool\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidWidgetFeeRate\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidWidgetFeeSignature\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidZeroInputAmount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidZeroOutputAmount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MultipleFallbackDataForInputSingle\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MultipleOrdersForInputSingle\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountOut\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"}],\"name\":\"NotEnoughAmountOut\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotEnoughTokenOutReceived\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"OrderExpired\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"RfqQuoteExpired\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UnexpectedMsgValue\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddressInput\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroFlexibleAmount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"onlyOwnerOrPauserCanCall\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"previousAdmin\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"}],\"name\":\"AdminChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"beacon\",\"type\":\"address\"}],\"name\":\"BeaconUpgraded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"EIP712DomainChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"externalRouter\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenIn\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"tokenOut\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountIn\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"int256\",\"name\":\"amountOut\",\"type\":\"int256\"},{\"indexed\":false,\"internalType\":\"bytes16\",\"name\":\"quoteId\",\"type\":\"bytes16\"}],\"name\":\"ExternalSwap\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint8\",\"name\":\"version\",\"type\":\"uint8\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Paused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"widgetFeeSigner\",\"type\":\"address\"}],\"name\":\"SetWidgetFeeSigner\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"SwapCalculations\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Unpaused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"}],\"name\":\"Upgraded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"widgetFeeRecipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"widgetFeeRate\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"widgetFeeAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"widgetFeeToken\",\"type\":\"address\"}],\"name\":\"WidgetFeeTransfer\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"TEN_THOUSAND_DENOMINATOR\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"WETH9\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"contractCallerWhitelist\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"contractCallerWhitelistEnabled\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"eip712Domain\",\"outputs\":[{\"internalType\":\"bytes1\",\"name\":\"fields\",\"type\":\"bytes1\"},{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"version\",\"type\":\"string\"},{\"internalType\":\"uint256\",\"name\":\"chainId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"verifyingContract\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"salt\",\"type\":\"bytes32\"},{\"internalType\":\"uint256[]\",\"name\":\"extensions\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes\",\"name\":\"orders\",\"type\":\"bytes\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feeRecipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"feeRate\",\"type\":\"uint256\"}],\"internalType\":\"structINativeRouter.WidgetFee\",\"name\":\"widgetFee\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"widgetFeeSignature\",\"type\":\"bytes\"},{\"internalType\":\"bytes[]\",\"name\":\"fallbackSwapDataArray\",\"type\":\"bytes[]\"}],\"internalType\":\"structINativeRouter.ExactInputParams\",\"name\":\"params\",\"type\":\"tuple\"}],\"name\":\"exactInput\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountOut\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes\",\"name\":\"orders\",\"type\":\"bytes\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feeRecipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"feeRate\",\"type\":\"uint256\"}],\"internalType\":\"structINativeRouter.WidgetFee\",\"name\":\"widgetFee\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"widgetFeeSignature\",\"type\":\"bytes\"},{\"internalType\":\"bytes[]\",\"name\":\"fallbackSwapDataArray\",\"type\":\"bytes[]\"}],\"internalType\":\"structINativeRouter.ExactInputParams\",\"name\":\"params\",\"type\":\"tuple\"}],\"name\":\"exactInputSingle\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountOut\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"name\":\"externalRouterSelectorWhitelist\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"externalRouterWhitelist\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"factory\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getImplementation\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"factory\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"weth9\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_widgetFeeSigner\",\"type\":\"address\"}],\"name\":\"initialize\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"},{\"internalType\":\"bytes[]\",\"name\":\"data\",\"type\":\"bytes[]\"}],\"name\":\"multicall\",\"outputs\":[{\"internalType\":\"bytes[]\",\"name\":\"\",\"type\":\"bytes[]\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes[]\",\"name\":\"data\",\"type\":\"bytes[]\"}],\"name\":\"multicall\",\"outputs\":[{\"internalType\":\"bytes[]\",\"name\":\"results\",\"type\":\"bytes[]\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pancakeswapRouter\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pauser\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"proxiableUUID\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"pull\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"refundETHRecipient\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"value\",\"type\":\"bool\"}],\"name\":\"setContractCallerWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bool\",\"name\":\"value\",\"type\":\"bool\"}],\"name\":\"setContractCallerWhitelistToggle\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address[]\",\"name\":\"routers\",\"type\":\"address[]\"},{\"internalType\":\"bool[]\",\"name\":\"values\",\"type\":\"bool[]\"}],\"name\":\"setExternalRouterWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pauser\",\"type\":\"address\"}],\"name\":\"setPauser\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"addresspayable\",\"name\":\"_weth9Unwrapper\",\"type\":\"address\"}],\"name\":\"setWeth9Unwrapper\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_widgetFeeSigner\",\"type\":\"address\"}],\"name\":\"setWidgetFeeSigner\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int256\",\"name\":\"amount0Delta\",\"type\":\"int256\"},{\"internalType\":\"int256\",\"name\":\"amount1Delta\",\"type\":\"int256\"},{\"internalType\":\"bytes\",\"name\":\"_data\",\"type\":\"bytes\"}],\"name\":\"swapCallback\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountMinimum\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"sweepToken\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"pool\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"sellerToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"buyerToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"effectiveSellerTokenAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"sellerTokenAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"buyerTokenAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"deadlineTimestamp\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"nonce\",\"type\":\"uint256\"},{\"internalType\":\"bytes16\",\"name\":\"quoteId\",\"type\":\"bytes16\"},{\"internalType\":\"bool\",\"name\":\"multiHop\",\"type\":\"bool\"},{\"internalType\":\"bytes\",\"name\":\"signature\",\"type\":\"bytes\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feeRecipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"feeRate\",\"type\":\"uint256\"}],\"internalType\":\"structINativeRouter.WidgetFee\",\"name\":\"widgetFee\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"widgetFeeSignature\",\"type\":\"bytes\"},{\"internalType\":\"bytes\",\"name\":\"externalSwapCalldata\",\"type\":\"bytes\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMinimum\",\"type\":\"uint256\"}],\"internalType\":\"structINativeRfqPool.RFQTQuote\",\"name\":\"quote\",\"type\":\"tuple\"}],\"name\":\"tradeRFQT\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unpause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountMinimum\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"unwrapWETH9\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountMinimum\",\"type\":\"uint256\"}],\"name\":\"unwrapWETH9\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"}],\"name\":\"upgradeTo\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"upgradeToAndCall\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"weth9Unwrapper\",\"outputs\":[{\"internalType\":\"addresspayable\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"widgetFeeSigner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"wrapETH\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"stateMutability\":\"payable\",\"type\":\"receive\"}]",
 }
 
 // NativeRouterABI is the input ABI used to generate the binding from.
@@ -198,68 +219,6 @@ func (_NativeRouter *NativeRouterTransactorRaw) Transact(opts *bind.TransactOpts
 	return _NativeRouter.Contract.contract.Transact(opts, method, params...)
 }
 
-// ONEINCHROUTERADDRESS is a free data retrieval call binding the contract method 0x366117d4.
-//
-// Solidity: function ONE_INCH_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterCaller) ONEINCHROUTERADDRESS(opts *bind.CallOpts) (common.Address, error) {
-	var out []interface{}
-	err := _NativeRouter.contract.Call(opts, &out, "ONE_INCH_ROUTER_ADDRESS")
-
-	if err != nil {
-		return *new(common.Address), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
-
-	return out0, err
-
-}
-
-// ONEINCHROUTERADDRESS is a free data retrieval call binding the contract method 0x366117d4.
-//
-// Solidity: function ONE_INCH_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterSession) ONEINCHROUTERADDRESS() (common.Address, error) {
-	return _NativeRouter.Contract.ONEINCHROUTERADDRESS(&_NativeRouter.CallOpts)
-}
-
-// ONEINCHROUTERADDRESS is a free data retrieval call binding the contract method 0x366117d4.
-//
-// Solidity: function ONE_INCH_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterCallerSession) ONEINCHROUTERADDRESS() (common.Address, error) {
-	return _NativeRouter.Contract.ONEINCHROUTERADDRESS(&_NativeRouter.CallOpts)
-}
-
-// PANCAKESWAPROUTERADDRESS is a free data retrieval call binding the contract method 0x7fca333d.
-//
-// Solidity: function PANCAKESWAP_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterCaller) PANCAKESWAPROUTERADDRESS(opts *bind.CallOpts) (common.Address, error) {
-	var out []interface{}
-	err := _NativeRouter.contract.Call(opts, &out, "PANCAKESWAP_ROUTER_ADDRESS")
-
-	if err != nil {
-		return *new(common.Address), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
-
-	return out0, err
-
-}
-
-// PANCAKESWAPROUTERADDRESS is a free data retrieval call binding the contract method 0x7fca333d.
-//
-// Solidity: function PANCAKESWAP_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterSession) PANCAKESWAPROUTERADDRESS() (common.Address, error) {
-	return _NativeRouter.Contract.PANCAKESWAPROUTERADDRESS(&_NativeRouter.CallOpts)
-}
-
-// PANCAKESWAPROUTERADDRESS is a free data retrieval call binding the contract method 0x7fca333d.
-//
-// Solidity: function PANCAKESWAP_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterCallerSession) PANCAKESWAPROUTERADDRESS() (common.Address, error) {
-	return _NativeRouter.Contract.PANCAKESWAPROUTERADDRESS(&_NativeRouter.CallOpts)
-}
-
 // TENTHOUSANDDENOMINATOR is a free data retrieval call binding the contract method 0x7aed3f02.
 //
 // Solidity: function TEN_THOUSAND_DENOMINATOR() view returns(uint256)
@@ -289,37 +248,6 @@ func (_NativeRouter *NativeRouterSession) TENTHOUSANDDENOMINATOR() (*big.Int, er
 // Solidity: function TEN_THOUSAND_DENOMINATOR() view returns(uint256)
 func (_NativeRouter *NativeRouterCallerSession) TENTHOUSANDDENOMINATOR() (*big.Int, error) {
 	return _NativeRouter.Contract.TENTHOUSANDDENOMINATOR(&_NativeRouter.CallOpts)
-}
-
-// UNISWAPV3ROUTERADDRESS is a free data retrieval call binding the contract method 0x192f0c04.
-//
-// Solidity: function UNISWAP_V3_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterCaller) UNISWAPV3ROUTERADDRESS(opts *bind.CallOpts) (common.Address, error) {
-	var out []interface{}
-	err := _NativeRouter.contract.Call(opts, &out, "UNISWAP_V3_ROUTER_ADDRESS")
-
-	if err != nil {
-		return *new(common.Address), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
-
-	return out0, err
-
-}
-
-// UNISWAPV3ROUTERADDRESS is a free data retrieval call binding the contract method 0x192f0c04.
-//
-// Solidity: function UNISWAP_V3_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterSession) UNISWAPV3ROUTERADDRESS() (common.Address, error) {
-	return _NativeRouter.Contract.UNISWAPV3ROUTERADDRESS(&_NativeRouter.CallOpts)
-}
-
-// UNISWAPV3ROUTERADDRESS is a free data retrieval call binding the contract method 0x192f0c04.
-//
-// Solidity: function UNISWAP_V3_ROUTER_ADDRESS() view returns(address)
-func (_NativeRouter *NativeRouterCallerSession) UNISWAPV3ROUTERADDRESS() (common.Address, error) {
-	return _NativeRouter.Contract.UNISWAPV3ROUTERADDRESS(&_NativeRouter.CallOpts)
 }
 
 // WETH9 is a free data retrieval call binding the contract method 0x4aa4a4fc.
@@ -483,6 +411,68 @@ func (_NativeRouter *NativeRouterCallerSession) Eip712Domain() (struct {
 	Extensions        []*big.Int
 }, error) {
 	return _NativeRouter.Contract.Eip712Domain(&_NativeRouter.CallOpts)
+}
+
+// ExternalRouterSelectorWhitelist is a free data retrieval call binding the contract method 0x11d9c956.
+//
+// Solidity: function externalRouterSelectorWhitelist(address , bytes4 ) view returns(bool)
+func (_NativeRouter *NativeRouterCaller) ExternalRouterSelectorWhitelist(opts *bind.CallOpts, arg0 common.Address, arg1 [4]byte) (bool, error) {
+	var out []interface{}
+	err := _NativeRouter.contract.Call(opts, &out, "externalRouterSelectorWhitelist", arg0, arg1)
+
+	if err != nil {
+		return *new(bool), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(bool)).(*bool)
+
+	return out0, err
+
+}
+
+// ExternalRouterSelectorWhitelist is a free data retrieval call binding the contract method 0x11d9c956.
+//
+// Solidity: function externalRouterSelectorWhitelist(address , bytes4 ) view returns(bool)
+func (_NativeRouter *NativeRouterSession) ExternalRouterSelectorWhitelist(arg0 common.Address, arg1 [4]byte) (bool, error) {
+	return _NativeRouter.Contract.ExternalRouterSelectorWhitelist(&_NativeRouter.CallOpts, arg0, arg1)
+}
+
+// ExternalRouterSelectorWhitelist is a free data retrieval call binding the contract method 0x11d9c956.
+//
+// Solidity: function externalRouterSelectorWhitelist(address , bytes4 ) view returns(bool)
+func (_NativeRouter *NativeRouterCallerSession) ExternalRouterSelectorWhitelist(arg0 common.Address, arg1 [4]byte) (bool, error) {
+	return _NativeRouter.Contract.ExternalRouterSelectorWhitelist(&_NativeRouter.CallOpts, arg0, arg1)
+}
+
+// ExternalRouterWhitelist is a free data retrieval call binding the contract method 0xb666dc0a.
+//
+// Solidity: function externalRouterWhitelist(address ) view returns(bool)
+func (_NativeRouter *NativeRouterCaller) ExternalRouterWhitelist(opts *bind.CallOpts, arg0 common.Address) (bool, error) {
+	var out []interface{}
+	err := _NativeRouter.contract.Call(opts, &out, "externalRouterWhitelist", arg0)
+
+	if err != nil {
+		return *new(bool), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(bool)).(*bool)
+
+	return out0, err
+
+}
+
+// ExternalRouterWhitelist is a free data retrieval call binding the contract method 0xb666dc0a.
+//
+// Solidity: function externalRouterWhitelist(address ) view returns(bool)
+func (_NativeRouter *NativeRouterSession) ExternalRouterWhitelist(arg0 common.Address) (bool, error) {
+	return _NativeRouter.Contract.ExternalRouterWhitelist(&_NativeRouter.CallOpts, arg0)
+}
+
+// ExternalRouterWhitelist is a free data retrieval call binding the contract method 0xb666dc0a.
+//
+// Solidity: function externalRouterWhitelist(address ) view returns(bool)
+func (_NativeRouter *NativeRouterCallerSession) ExternalRouterWhitelist(arg0 common.Address) (bool, error) {
+	return _NativeRouter.Contract.ExternalRouterWhitelist(&_NativeRouter.CallOpts, arg0)
 }
 
 // Factory is a free data retrieval call binding the contract method 0xc45a0155.
@@ -995,6 +985,27 @@ func (_NativeRouter *NativeRouterTransactorSession) SetContractCallerWhitelistTo
 	return _NativeRouter.Contract.SetContractCallerWhitelistToggle(&_NativeRouter.TransactOpts, value)
 }
 
+// SetExternalRouterWhitelist is a paid mutator transaction binding the contract method 0xec48e312.
+//
+// Solidity: function setExternalRouterWhitelist(address[] routers, bool[] values) returns()
+func (_NativeRouter *NativeRouterTransactor) SetExternalRouterWhitelist(opts *bind.TransactOpts, routers []common.Address, values []bool) (*types.Transaction, error) {
+	return _NativeRouter.contract.Transact(opts, "setExternalRouterWhitelist", routers, values)
+}
+
+// SetExternalRouterWhitelist is a paid mutator transaction binding the contract method 0xec48e312.
+//
+// Solidity: function setExternalRouterWhitelist(address[] routers, bool[] values) returns()
+func (_NativeRouter *NativeRouterSession) SetExternalRouterWhitelist(routers []common.Address, values []bool) (*types.Transaction, error) {
+	return _NativeRouter.Contract.SetExternalRouterWhitelist(&_NativeRouter.TransactOpts, routers, values)
+}
+
+// SetExternalRouterWhitelist is a paid mutator transaction binding the contract method 0xec48e312.
+//
+// Solidity: function setExternalRouterWhitelist(address[] routers, bool[] values) returns()
+func (_NativeRouter *NativeRouterTransactorSession) SetExternalRouterWhitelist(routers []common.Address, values []bool) (*types.Transaction, error) {
+	return _NativeRouter.Contract.SetExternalRouterWhitelist(&_NativeRouter.TransactOpts, routers, values)
+}
+
 // SetPauser is a paid mutator transaction binding the contract method 0x2d88af4a.
 //
 // Solidity: function setPauser(address _pauser) returns()
@@ -1098,6 +1109,27 @@ func (_NativeRouter *NativeRouterSession) SweepToken(token common.Address, amoun
 // Solidity: function sweepToken(address token, uint256 amountMinimum, address recipient) payable returns()
 func (_NativeRouter *NativeRouterTransactorSession) SweepToken(token common.Address, amountMinimum *big.Int, recipient common.Address) (*types.Transaction, error) {
 	return _NativeRouter.Contract.SweepToken(&_NativeRouter.TransactOpts, token, amountMinimum, recipient)
+}
+
+// TradeRFQT is a paid mutator transaction binding the contract method 0xe525b10b.
+//
+// Solidity: function tradeRFQT((address,address,address,address,address,uint256,uint256,uint256,uint256,uint256,bytes16,bool,bytes,(address,address,uint256),bytes,bytes,uint256) quote) payable returns()
+func (_NativeRouter *NativeRouterTransactor) TradeRFQT(opts *bind.TransactOpts, quote INativeRfqPoolRFQTQuote) (*types.Transaction, error) {
+	return _NativeRouter.contract.Transact(opts, "tradeRFQT", quote)
+}
+
+// TradeRFQT is a paid mutator transaction binding the contract method 0xe525b10b.
+//
+// Solidity: function tradeRFQT((address,address,address,address,address,uint256,uint256,uint256,uint256,uint256,bytes16,bool,bytes,(address,address,uint256),bytes,bytes,uint256) quote) payable returns()
+func (_NativeRouter *NativeRouterSession) TradeRFQT(quote INativeRfqPoolRFQTQuote) (*types.Transaction, error) {
+	return _NativeRouter.Contract.TradeRFQT(&_NativeRouter.TransactOpts, quote)
+}
+
+// TradeRFQT is a paid mutator transaction binding the contract method 0xe525b10b.
+//
+// Solidity: function tradeRFQT((address,address,address,address,address,uint256,uint256,uint256,uint256,uint256,bytes16,bool,bytes,(address,address,uint256),bytes,bytes,uint256) quote) payable returns()
+func (_NativeRouter *NativeRouterTransactorSession) TradeRFQT(quote INativeRfqPoolRFQTQuote) (*types.Transaction, error) {
+	return _NativeRouter.Contract.TradeRFQT(&_NativeRouter.TransactOpts, quote)
 }
 
 // TransferOwnership is a paid mutator transaction binding the contract method 0xf2fde38b.
@@ -1680,6 +1712,146 @@ func (_NativeRouter *NativeRouterFilterer) ParseEIP712DomainChanged(log types.Lo
 	return event, nil
 }
 
+// NativeRouterExternalSwapIterator is returned from FilterExternalSwap and is used to iterate over the raw logs and unpacked data for ExternalSwap events raised by the NativeRouter contract.
+type NativeRouterExternalSwapIterator struct {
+	Event *NativeRouterExternalSwap // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *NativeRouterExternalSwapIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(NativeRouterExternalSwap)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(NativeRouterExternalSwap)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *NativeRouterExternalSwapIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *NativeRouterExternalSwapIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// NativeRouterExternalSwap represents a ExternalSwap event raised by the NativeRouter contract.
+type NativeRouterExternalSwap struct {
+	ExternalRouter common.Address
+	Sender         common.Address
+	TokenIn        common.Address
+	TokenOut       common.Address
+	AmountIn       *big.Int
+	AmountOut      *big.Int
+	QuoteId        [16]byte
+	Raw            types.Log // Blockchain specific contextual infos
+}
+
+// FilterExternalSwap is a free log retrieval operation binding the contract event 0x0c3ca67555399daacbfbeef89219bf4eca6380fdc58f2ed80cdc0841616c5818.
+//
+// Solidity: event ExternalSwap(address externalRouter, address sender, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
+func (_NativeRouter *NativeRouterFilterer) FilterExternalSwap(opts *bind.FilterOpts) (*NativeRouterExternalSwapIterator, error) {
+
+	logs, sub, err := _NativeRouter.contract.FilterLogs(opts, "ExternalSwap")
+	if err != nil {
+		return nil, err
+	}
+	return &NativeRouterExternalSwapIterator{contract: _NativeRouter.contract, event: "ExternalSwap", logs: logs, sub: sub}, nil
+}
+
+// WatchExternalSwap is a free log subscription operation binding the contract event 0x0c3ca67555399daacbfbeef89219bf4eca6380fdc58f2ed80cdc0841616c5818.
+//
+// Solidity: event ExternalSwap(address externalRouter, address sender, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
+func (_NativeRouter *NativeRouterFilterer) WatchExternalSwap(opts *bind.WatchOpts, sink chan<- *NativeRouterExternalSwap) (event.Subscription, error) {
+
+	logs, sub, err := _NativeRouter.contract.WatchLogs(opts, "ExternalSwap")
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(NativeRouterExternalSwap)
+				if err := _NativeRouter.contract.UnpackLog(event, "ExternalSwap", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParseExternalSwap is a log parse operation binding the contract event 0x0c3ca67555399daacbfbeef89219bf4eca6380fdc58f2ed80cdc0841616c5818.
+//
+// Solidity: event ExternalSwap(address externalRouter, address sender, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
+func (_NativeRouter *NativeRouterFilterer) ParseExternalSwap(log types.Log) (*NativeRouterExternalSwap, error) {
+	event := new(NativeRouterExternalSwap)
+	if err := _NativeRouter.contract.UnpackLog(event, "ExternalSwap", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
+}
+
 // NativeRouterInitializedIterator is returned from FilterInitialized and is used to iterate over the raw logs and unpacked data for Initialized events raised by the NativeRouter contract.
 type NativeRouterInitializedIterator struct {
 	Event *NativeRouterInitialized // Event containing the contract specifics and raw log
@@ -2235,164 +2407,6 @@ func (_NativeRouter *NativeRouterFilterer) ParseSetWidgetFeeSigner(log types.Log
 	return event, nil
 }
 
-// NativeRouterSwap1inchIterator is returned from FilterSwap1inch and is used to iterate over the raw logs and unpacked data for Swap1inch events raised by the NativeRouter contract.
-type NativeRouterSwap1inchIterator struct {
-	Event *NativeRouterSwap1inch // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *NativeRouterSwap1inchIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(NativeRouterSwap1inch)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(NativeRouterSwap1inch)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *NativeRouterSwap1inchIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *NativeRouterSwap1inchIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// NativeRouterSwap1inch represents a Swap1inch event raised by the NativeRouter contract.
-type NativeRouterSwap1inch struct {
-	Sender    common.Address
-	Recipient common.Address
-	TokenIn   common.Address
-	TokenOut  common.Address
-	AmountIn  *big.Int
-	AmountOut *big.Int
-	QuoteId   [16]byte
-	Raw       types.Log // Blockchain specific contextual infos
-}
-
-// FilterSwap1inch is a free log retrieval operation binding the contract event 0xf4b5069130fb31d9604c0acfcb3c2f355140fb6f6395d7f12b88a93e3e563bcf.
-//
-// Solidity: event Swap1inch(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) FilterSwap1inch(opts *bind.FilterOpts, sender []common.Address, recipient []common.Address) (*NativeRouterSwap1inchIterator, error) {
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-	var recipientRule []interface{}
-	for _, recipientItem := range recipient {
-		recipientRule = append(recipientRule, recipientItem)
-	}
-
-	logs, sub, err := _NativeRouter.contract.FilterLogs(opts, "Swap1inch", senderRule, recipientRule)
-	if err != nil {
-		return nil, err
-	}
-	return &NativeRouterSwap1inchIterator{contract: _NativeRouter.contract, event: "Swap1inch", logs: logs, sub: sub}, nil
-}
-
-// WatchSwap1inch is a free log subscription operation binding the contract event 0xf4b5069130fb31d9604c0acfcb3c2f355140fb6f6395d7f12b88a93e3e563bcf.
-//
-// Solidity: event Swap1inch(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) WatchSwap1inch(opts *bind.WatchOpts, sink chan<- *NativeRouterSwap1inch, sender []common.Address, recipient []common.Address) (event.Subscription, error) {
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-	var recipientRule []interface{}
-	for _, recipientItem := range recipient {
-		recipientRule = append(recipientRule, recipientItem)
-	}
-
-	logs, sub, err := _NativeRouter.contract.WatchLogs(opts, "Swap1inch", senderRule, recipientRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(NativeRouterSwap1inch)
-				if err := _NativeRouter.contract.UnpackLog(event, "Swap1inch", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseSwap1inch is a log parse operation binding the contract event 0xf4b5069130fb31d9604c0acfcb3c2f355140fb6f6395d7f12b88a93e3e563bcf.
-//
-// Solidity: event Swap1inch(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) ParseSwap1inch(log types.Log) (*NativeRouterSwap1inch, error) {
-	event := new(NativeRouterSwap1inch)
-	if err := _NativeRouter.contract.UnpackLog(event, "Swap1inch", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
 // NativeRouterSwapCalculationsIterator is returned from FilterSwapCalculations and is used to iterate over the raw logs and unpacked data for SwapCalculations events raised by the NativeRouter contract.
 type NativeRouterSwapCalculationsIterator struct {
 	Event *NativeRouterSwapCalculations // Event containing the contract specifics and raw log
@@ -2522,322 +2536,6 @@ func (_NativeRouter *NativeRouterFilterer) WatchSwapCalculations(opts *bind.Watc
 func (_NativeRouter *NativeRouterFilterer) ParseSwapCalculations(log types.Log) (*NativeRouterSwapCalculations, error) {
 	event := new(NativeRouterSwapCalculations)
 	if err := _NativeRouter.contract.UnpackLog(event, "SwapCalculations", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// NativeRouterSwapPancakeIterator is returned from FilterSwapPancake and is used to iterate over the raw logs and unpacked data for SwapPancake events raised by the NativeRouter contract.
-type NativeRouterSwapPancakeIterator struct {
-	Event *NativeRouterSwapPancake // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *NativeRouterSwapPancakeIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(NativeRouterSwapPancake)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(NativeRouterSwapPancake)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *NativeRouterSwapPancakeIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *NativeRouterSwapPancakeIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// NativeRouterSwapPancake represents a SwapPancake event raised by the NativeRouter contract.
-type NativeRouterSwapPancake struct {
-	Sender    common.Address
-	Recipient common.Address
-	TokenIn   common.Address
-	TokenOut  common.Address
-	AmountIn  *big.Int
-	AmountOut *big.Int
-	QuoteId   [16]byte
-	Raw       types.Log // Blockchain specific contextual infos
-}
-
-// FilterSwapPancake is a free log retrieval operation binding the contract event 0x2b2be1da2dbf0191baa47978bcb309c97970d85891aed15f6d97169e0c933055.
-//
-// Solidity: event SwapPancake(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) FilterSwapPancake(opts *bind.FilterOpts, sender []common.Address, recipient []common.Address) (*NativeRouterSwapPancakeIterator, error) {
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-	var recipientRule []interface{}
-	for _, recipientItem := range recipient {
-		recipientRule = append(recipientRule, recipientItem)
-	}
-
-	logs, sub, err := _NativeRouter.contract.FilterLogs(opts, "SwapPancake", senderRule, recipientRule)
-	if err != nil {
-		return nil, err
-	}
-	return &NativeRouterSwapPancakeIterator{contract: _NativeRouter.contract, event: "SwapPancake", logs: logs, sub: sub}, nil
-}
-
-// WatchSwapPancake is a free log subscription operation binding the contract event 0x2b2be1da2dbf0191baa47978bcb309c97970d85891aed15f6d97169e0c933055.
-//
-// Solidity: event SwapPancake(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) WatchSwapPancake(opts *bind.WatchOpts, sink chan<- *NativeRouterSwapPancake, sender []common.Address, recipient []common.Address) (event.Subscription, error) {
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-	var recipientRule []interface{}
-	for _, recipientItem := range recipient {
-		recipientRule = append(recipientRule, recipientItem)
-	}
-
-	logs, sub, err := _NativeRouter.contract.WatchLogs(opts, "SwapPancake", senderRule, recipientRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(NativeRouterSwapPancake)
-				if err := _NativeRouter.contract.UnpackLog(event, "SwapPancake", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseSwapPancake is a log parse operation binding the contract event 0x2b2be1da2dbf0191baa47978bcb309c97970d85891aed15f6d97169e0c933055.
-//
-// Solidity: event SwapPancake(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) ParseSwapPancake(log types.Log) (*NativeRouterSwapPancake, error) {
-	event := new(NativeRouterSwapPancake)
-	if err := _NativeRouter.contract.UnpackLog(event, "SwapPancake", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// NativeRouterSwapUniswapV3Iterator is returned from FilterSwapUniswapV3 and is used to iterate over the raw logs and unpacked data for SwapUniswapV3 events raised by the NativeRouter contract.
-type NativeRouterSwapUniswapV3Iterator struct {
-	Event *NativeRouterSwapUniswapV3 // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *NativeRouterSwapUniswapV3Iterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(NativeRouterSwapUniswapV3)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(NativeRouterSwapUniswapV3)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *NativeRouterSwapUniswapV3Iterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *NativeRouterSwapUniswapV3Iterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// NativeRouterSwapUniswapV3 represents a SwapUniswapV3 event raised by the NativeRouter contract.
-type NativeRouterSwapUniswapV3 struct {
-	Sender    common.Address
-	Recipient common.Address
-	TokenIn   common.Address
-	TokenOut  common.Address
-	AmountIn  *big.Int
-	AmountOut *big.Int
-	QuoteId   [16]byte
-	Raw       types.Log // Blockchain specific contextual infos
-}
-
-// FilterSwapUniswapV3 is a free log retrieval operation binding the contract event 0x146a44aa20c37b7a1db8cbb095060f41a4be69b3fbbfbcabc7a563d23e1520fd.
-//
-// Solidity: event SwapUniswapV3(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) FilterSwapUniswapV3(opts *bind.FilterOpts, sender []common.Address, recipient []common.Address) (*NativeRouterSwapUniswapV3Iterator, error) {
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-	var recipientRule []interface{}
-	for _, recipientItem := range recipient {
-		recipientRule = append(recipientRule, recipientItem)
-	}
-
-	logs, sub, err := _NativeRouter.contract.FilterLogs(opts, "SwapUniswapV3", senderRule, recipientRule)
-	if err != nil {
-		return nil, err
-	}
-	return &NativeRouterSwapUniswapV3Iterator{contract: _NativeRouter.contract, event: "SwapUniswapV3", logs: logs, sub: sub}, nil
-}
-
-// WatchSwapUniswapV3 is a free log subscription operation binding the contract event 0x146a44aa20c37b7a1db8cbb095060f41a4be69b3fbbfbcabc7a563d23e1520fd.
-//
-// Solidity: event SwapUniswapV3(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) WatchSwapUniswapV3(opts *bind.WatchOpts, sink chan<- *NativeRouterSwapUniswapV3, sender []common.Address, recipient []common.Address) (event.Subscription, error) {
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-	var recipientRule []interface{}
-	for _, recipientItem := range recipient {
-		recipientRule = append(recipientRule, recipientItem)
-	}
-
-	logs, sub, err := _NativeRouter.contract.WatchLogs(opts, "SwapUniswapV3", senderRule, recipientRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(NativeRouterSwapUniswapV3)
-				if err := _NativeRouter.contract.UnpackLog(event, "SwapUniswapV3", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseSwapUniswapV3 is a log parse operation binding the contract event 0x146a44aa20c37b7a1db8cbb095060f41a4be69b3fbbfbcabc7a563d23e1520fd.
-//
-// Solidity: event SwapUniswapV3(address indexed sender, address indexed recipient, address tokenIn, address tokenOut, int256 amountIn, int256 amountOut, bytes16 quoteId)
-func (_NativeRouter *NativeRouterFilterer) ParseSwapUniswapV3(log types.Log) (*NativeRouterSwapUniswapV3, error) {
-	event := new(NativeRouterSwapUniswapV3)
-	if err := _NativeRouter.contract.UnpackLog(event, "SwapUniswapV3", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log

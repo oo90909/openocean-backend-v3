@@ -115,9 +115,14 @@ func (cc *swaapClient) sign(request *signRequest) (*signRfq, error) {
 	return &s, nil
 }
 
+type stateLevel struct {
+	Level *big.Float `json:"l"`
+	Price *big.Float `json:"p"`
+}
+
 type swaapRfqState struct {
-	OrderBook map[string]orderBook `json:"orderBook,omitempty"`
-	Timestamp time.Time            `json:"ts"`
+	Levels    map[string][]stateLevel `json:"levels,omitempty"`
+	Timestamp time.Time               `json:"ts"`
 }
 
 func (s *swaapRfqState) compute(from, to token.Token, input *big.Int) (output *big.Int) {
@@ -128,19 +133,11 @@ func (s *swaapRfqState) compute(from, to token.Token, input *big.Int) (output *b
 	}()
 	size := rfq.Normalize(input, from.Decimals())
 
-	levels := make([]priceLevel, 0)
 	pair := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
-	orderBook, ok := s.OrderBook[pair]
-	if ok {
-		levels = orderBook.Bids
-	} else {
-		pair = fmt.Sprintf("%s%s%s", swaapRfqToken(to), constants.PairSep, swaapRfqToken(from))
-		orderBook, ok = s.OrderBook[pair]
-		if ok {
-			levels = invertPrices(orderBook.Asks)
-		}
+	levels, ok := s.Levels[pair]
+	if !ok {
+		return constants.BigZero
 	}
-
 	return computeLevelsQuote(size, levels, to.Decimals())
 }
 
@@ -158,15 +155,7 @@ func inversePrice(pl priceLevel) priceLevel {
 	}
 }
 
-func invertPrices(levels []priceLevel) []priceLevel {
-	var invertedLevels []priceLevel
-	for _, pl := range levels {
-		invertedLevels = append(invertedLevels, inversePrice(pl))
-	}
-	return invertedLevels
-}
-
-func computeLevelsQuote(amount *big.Float, levels []priceLevel, decimals uint8) *big.Int {
+func computeLevelsQuote(amount *big.Float, levels []stateLevel, decimals uint8) *big.Int {
 	size := len(levels)
 	if size == 0 || amount.Cmp(big.NewFloat(0)) == 0 {
 		return big.NewInt(0)
@@ -178,14 +167,14 @@ func computeLevelsQuote(amount *big.Float, levels []priceLevel, decimals uint8) 
 	remaining := new(big.Float).Set(amount)
 	enoughLiquidity := false
 	for i < size {
-		levelDelta := new(big.Float).Sub(big.NewFloat(levels[i].Level), previousLevel)
+		levelDelta := new(big.Float).Sub(levels[i].Level, previousLevel)
 		if levelDelta.Cmp(remaining) <= 0 {
-			output.Add(output, new(big.Float).Mul(levelDelta, big.NewFloat(levels[i].Price)))
+			output.Add(output, new(big.Float).Mul(levelDelta, levels[i].Price))
 			remaining.Sub(remaining, levelDelta)
-			previousLevel.Set(big.NewFloat(levels[i].Level))
+			previousLevel.Set(levels[i].Level)
 			i++
 		} else {
-			output.Add(output, new(big.Float).Mul(remaining, big.NewFloat(levels[i].Price)))
+			output.Add(output, new(big.Float).Mul(remaining, levels[i].Price))
 			enoughLiquidity = true
 			break
 		}

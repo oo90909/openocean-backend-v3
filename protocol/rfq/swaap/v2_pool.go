@@ -39,12 +39,7 @@ func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 		return nil
 	}
 	state := p.State(blockNumber)
-	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
-		return nil
-	}
-	_, ok1 := state.OrderBook[fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))]
-	_, ok2 := state.OrderBook[fmt.Sprintf("%s%s%s", swaapRfqToken(to), constants.PairSep, swaapRfqToken(from))]
-	if !ok1 && !ok2 {
+	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration || !p.InvolvesPair(from, to) {
 		return nil
 	}
 	gas := big.NewInt(220_000) // TODO
@@ -91,20 +86,40 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 }
 
 func (p *swaapRfqProtocol) setOrderBooks(orderbooks *orderBooks) {
-	state := make(map[string]orderBook)
+	state := make(map[string][]stateLevel)
 	tokenList := set.NewSyncMapSet[common.Address]()
 	pairs := set.NewSyncMapSet[string]()
 	for k, v := range orderbooks.Levels {
 		tokens := strings.Split(k, "/")
 		baseToken := common.HexToAddress(tokens[0])
 		quoteToken := common.HexToAddress(tokens[1])
-		pair := fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
 		tokenList.Add(baseToken)
 		tokenList.Add(quoteToken)
-		pairs.Add(pair)
-		state[pair] = v
+
+		pair1 := fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
+		stateLevels1 := make([]stateLevel, len(v.Bids))
+		for bi, bv := range v.Bids {
+			stateLevels1[bi].Level = big.NewFloat(bv.Level)
+			stateLevels1[bi].Price = big.NewFloat(bv.Price)
+		}
+		if len(stateLevels1) > 0 {
+			pairs.Add(pair1)
+			state[pair1] = stateLevels1
+		}
+
+		pair2 := fmt.Sprintf("%s%s%s", quoteToken, constants.PairSep, baseToken)
+		stateLevels2 := make([]stateLevel, len(v.Asks))
+		for ai, av := range v.Asks {
+			av = inversePrice(av)
+			stateLevels2[ai].Level = big.NewFloat(av.Level)
+			stateLevels2[ai].Price = big.NewFloat(av.Price)
+		}
+		if len(stateLevels2) > 0 {
+			pairs.Add(pair2)
+			state[pair2] = stateLevels2
+		}
 	}
 	p.tokens = tokenList
 	p.pairs = pairs
-	p.StatefulLogSubscriber.SetState(&swaapRfqState{OrderBook: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&swaapRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }

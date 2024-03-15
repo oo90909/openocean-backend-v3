@@ -65,26 +65,57 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	if err != nil || !sign.Success {
 		panic(err)
 	}
-	functionName := "exactInput"
-	if len(sign.Orders) == 1 {
-		functionName = "exactInputSingle"
+
+	functionName := sign.FunctionCall
+	amountOutMinimum := constants.BigZero
+	var data []byte
+	if functionName == "tradeRFQT" {
+		order := sign.Orders[0]
+		quoteId, _ := hex.DecodeString(order.QuoteID[2:])
+		signature, _ := hex.DecodeString(order.Signature[2:])
+		widgetFeeSignature, _ := hex.DecodeString(order.WidgetFeeSignature[2:])
+		externalSwapCalldata, _ := hex.DecodeString(order.ExternalSwapCalldata[2:])
+		data, _ = p.Abi.Pack(functionName, native.INativeRfqPoolRFQTQuote{
+			Pool:                       order.Pool,
+			Signer:                     order.Signer,
+			Recipient:                  order.Recipient,
+			SellerToken:                order.SellerToken,
+			BuyerToken:                 order.BuyerToken,
+			EffectiveSellerTokenAmount: str2BigInt(order.EffectiveSellerTokenAmount),
+			SellerTokenAmount:          str2BigInt(order.SellerTokenAmount),
+			BuyerTokenAmount:           str2BigInt(order.BuyerTokenAmount),
+			DeadlineTimestamp:          order.DeadlineTimestamp,
+			Nonce:                      order.Nonce,
+			QuoteId:                    [16]byte(quoteId),
+			MultiHop:                   order.MultiHop,
+			Signature:                  signature,
+			WidgetFee: native.INativeRouterWidgetFee{
+				Signer:       order.WidgetFee.Signer,
+				FeeRecipient: order.WidgetFee.FeeRecipient,
+				FeeRate:      str2BigInt(order.WidgetFee.FeeRate),
+			},
+			WidgetFeeSignature:   widgetFeeSignature,
+			ExternalSwapCalldata: externalSwapCalldata,
+			AmountOutMinimum:     amountOutMinimum,
+		})
+	} else {
+		amountIn, _ := new(big.Int).SetString(sign.AmountIn, 0)
+		calldata, _ := hex.DecodeString(sign.Calldata[2:])
+		widgetFeeSignature, _ := hex.DecodeString(sign.WidgetFeeSignature[2:])
+		data, _ = p.Abi.Pack(functionName, native.INativeRouterExactInputParams{
+			Orders:           calldata,
+			Recipient:        b.Request.Caller,
+			AmountIn:         amountIn,
+			AmountOutMinimum: amountOutMinimum,
+			WidgetFee: native.INativeRouterWidgetFee{
+				Signer:       sign.WidgetFee.Signer,
+				FeeRecipient: sign.WidgetFee.FeeRecipient,
+				FeeRate:      sign.WidgetFee.FeeRate,
+			},
+			WidgetFeeSignature:    widgetFeeSignature,
+			FallbackSwapDataArray: sign.FallbackSwapDataArray,
+		})
 	}
-	amountIn, _ := new(big.Int).SetString(sign.AmountIn, 0)
-	calldata, _ := hex.DecodeString(sign.Calldata[2:])
-	widgetFeeSignature, _ := hex.DecodeString(sign.WidgetFeeSignature[2:])
-	data, _ := p.Abi.Pack(functionName, native.INativeRouterExactInputParams{
-		Orders:           calldata,
-		Recipient:        b.Request.Caller,
-		AmountIn:         amountIn,
-		AmountOutMinimum: constants.BigZero,
-		WidgetFee: native.INativeRouterWidgetFee{
-			Signer:       sign.WidgetFee.Signer,
-			FeeRecipient: sign.WidgetFee.FeeRecipient,
-			FeeRate:      sign.WidgetFee.FeeRate,
-		},
-		WidgetFeeSignature:    widgetFeeSignature,
-		FallbackSwapDataArray: sign.FallbackSwapDataArray,
-	})
 	value := constants.BigZero
 	if from.Native() {
 		value = amount
@@ -97,7 +128,7 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 		approve, _ := b.SafeApproveCall(from, p.Address(), amount)
 		b.Append(approve, call)
 	}
-	b.SetRfqDeadline(sign.Orders[0].DeadlineTimestamp)
+	b.SetRfqDeadline(sign.Orders[0].DeadlineTimestamp.Uint64())
 }
 
 func (p *nativeRfqProtocol) setOrderBooks(orderbooks []orderBook) {
@@ -115,13 +146,13 @@ func (p *nativeRfqProtocol) setOrderBooks(orderbooks []orderBook) {
 		}
 		tokens.Add(baseToken)
 		tokens.Add(quoteToken)
-		pairs.Add(pair)
 		stateLevels := make([]stateLevel, len(orderbooks[i].Levels))
 		for j := range orderbooks[i].Levels {
 			stateLevels[j][0] = big.NewFloat(orderbooks[i].Levels[j][0])
 			stateLevels[j][1] = big.NewFloat(orderbooks[i].Levels[j][1])
 		}
 		if len(stateLevels) > 0 {
+			pairs.Add(pair)
 			state[pair] = stateLevels
 		}
 	}

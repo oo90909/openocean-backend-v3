@@ -46,36 +46,49 @@ type signRequest struct {
 }
 
 type sign struct {
-	Success               bool      `json:"success"`
-	Orders                []order   `json:"orders"`
-	WidgetFee             widgetFee `json:"widgetFee"`
-	WidgetFeeSignature    string    `json:"widgetFeeSignature"`
-	Recipient             string    `json:"recipient"`
-	Calldata              string    `json:"calldata"`
-	AmountIn              string    `json:"amountIn"`
-	AmountOut             string    `json:"amountOut"`
-	ToWrap                bool      `json:"toWrap"`
-	ToUnwrap              bool      `json:"toUnwrap"`
-	FallbackSwapDataArray [][]byte  `json:"fallbackSwapDataArray"`
-	Source                string    `json:"source"`
-	TxRequest             txRequest `json:"txRequest"`
+	Success               bool       `json:"success"`
+	Orders                []order    `json:"orders"`
+	WidgetFee             widgetFee2 `json:"widgetFee"`
+	WidgetFeeSignature    string     `json:"widgetFeeSignature"`
+	Recipient             string     `json:"recipient"`
+	Calldata              string     `json:"calldata"`
+	AmountIn              string     `json:"amountIn"`
+	AmountOut             string     `json:"amountOut"`
+	ToWrap                bool       `json:"toWrap"`
+	ToUnwrap              bool       `json:"toUnwrap"`
+	FallbackSwapDataArray [][]byte   `json:"fallbackSwapDataArray"`
+	Source                string     `json:"source"`
+	FunctionCall          string     `json:"functionCall"`
+	TxRequest             txRequest  `json:"txRequest"`
 }
 
 type order struct {
-	ID                int    `json:"id"`
-	Signer            string `json:"signer"`
-	Buyer             string `json:"buyer"`
-	Seller            string `json:"seller"`
-	BuyerToken        string `json:"buyerToken"`
-	SellerToken       string `json:"sellerToken"`
-	BuyerTokenAmount  string `json:"buyerTokenAmount"`
-	SellerTokenAmount string `json:"sellerTokenAmount"`
-	Caller            string `json:"caller"`
-	QuoteID           string `json:"quoteId"`
-	DeadlineTimestamp uint64 `json:"deadlineTimestamp"`
+	Pool                       common.Address `json:"pool"`
+	Signer                     common.Address `json:"signer"`
+	Recipient                  common.Address `json:"recipient"`
+	SellerToken                common.Address `json:"sellerToken"`
+	BuyerToken                 common.Address `json:"buyerToken"`
+	EffectiveSellerTokenAmount string         `json:"effectiveSellerTokenAmount"`
+	SellerTokenAmount          string         `json:"sellerTokenAmount"`
+	BuyerTokenAmount           string         `json:"buyerTokenAmount"`
+	DeadlineTimestamp          *big.Int       `json:"deadlineTimestamp"`
+	Nonce                      *big.Int       `json:"nonce"`
+	QuoteID                    string         `json:"quoteId"`
+	MultiHop                   bool           `json:"multiHop"`
+	Signature                  string         `json:"signature"`
+	WidgetFee                  widgetFee1     `json:"widgetFee"`
+	WidgetFeeSignature         string         `json:"widgetFeeSignature"`
+	ExternalSwapCalldata       string         `json:"externalSwapCalldata"`
+	AmountOutMinimum           string         `json:"amountOutMinimum"`
 }
 
-type widgetFee struct {
+type widgetFee1 struct {
+	Signer       common.Address `json:"signer"`
+	FeeRecipient common.Address `json:"feeRecipient"`
+	FeeRate      string         `json:"feeRate"`
+}
+
+type widgetFee2 struct {
 	Signer       common.Address `json:"signer"`
 	FeeRecipient common.Address `json:"feeRecipient"`
 	FeeRate      *big.Int       `json:"feeRate"`
@@ -215,4 +228,9 @@ func nativeRfqToken(t token.Token) common.Address {
 		return constants.ZeroAddress
 	}
 	return t.Address()
+}
+
+func str2BigInt(str string) *big.Int {
+	res, _ := new(big.Int).SetString(str, 0)
+	return res
 }
