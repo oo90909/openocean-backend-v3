@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/rdb"
@@ -35,7 +36,7 @@ type Context interface {
 	UpdateStates(protocols ...Protocol)
 }
 
-var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
+var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*protocolContext, error) {
 	ws := chainId.WsClient()
 	c := chainId.RpcClient()
 	m := multicall.MulticallOfChain(chainId)
@@ -56,7 +57,9 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 	}
 	go ctx.handleCallables()
 	go ctx.handleAwares()
-	go ctx.bm.Subscribe()
+	if config.Master() {
+		go ctx.bm.Subscribe()
+	}
 	return ctx, nil
 })
 

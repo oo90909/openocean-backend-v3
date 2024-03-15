@@ -400,6 +400,14 @@ func registerPolygonFactories(ctx protocol.Context) {
 		},
 	))
 
+	// MeshSwap
+	ctx.MustRegisterFactory(uniswap.NewMeshProtocolFactory(
+		ctx,
+		name.MeshSwap,
+		common.HexToAddress("0x9f3044f7f9fc8bc9ed615d54845b4577b833282d"),
+		common.HexToAddress("0x10f4A785F458Bc144e3706575924889954946639"),
+	))
+
 	registerPolygonCurves(ctx)
 }
 

@@ -12,17 +12,17 @@ import (
 )
 
 type traderJoeFee struct {
-	BaseFactor               uint16
-	FilterPeriod             uint16
-	DecayPeriod              uint16
-	ReductionFactor          uint16
-	VariableFeeControl       *big.Int
-	ProtocolShare            uint16
-	MaxVolatilityAccumulator *big.Int
-	VolatilityAccumulator    *big.Int
-	VolatilityReference      *big.Int
-	IdReference              *big.Int
-	TimeOfLastUpdate         *big.Int
+	BaseFactor               uint16   `json:"bf"`
+	FilterPeriod             uint16   `json:"fp"`
+	DecayPeriod              uint16   `json:"dp"`
+	ReductionFactor          uint16   `json:"rf"`
+	VariableFeeControl       *big.Int `json:"vfc"`
+	ProtocolShare            uint16   `json:"ps"`
+	MaxVolatilityAccumulator *big.Int `json:"mva"`
+	VolatilityAccumulator    *big.Int `json:"va"`
+	VolatilityReference      *big.Int `json:"vr"`
+	IdReference              *big.Int `json:"ir"`
+	TimeOfLastUpdate         *big.Int `json:"ts"`
 }
 
 func (f *traderJoeFee) clone() *traderJoeFee {
@@ -97,9 +97,9 @@ func feeAmountFrom(amountWithFee, totalFee *big.Int) *big.Int {
 }
 
 type traderJoeBin struct {
-	Id       *big.Int
-	ReserveX *big.Int
-	ReserveY *big.Int
+	Id       *big.Int `json:"id"`
+	ReserveX *big.Int `json:"rsvx"`
+	ReserveY *big.Int `json:"rsvy"`
 }
 
 func (bin *traderJoeBin) notEmpty(swapForY bool) bool {
@@ -170,11 +170,11 @@ func (bins traderJoeBins) find(id *big.Int, swapForY, active bool) (bin traderJo
 }
 
 type traderJoeState struct {
-	BinStep  uint64
-	ActiveId *big.Int
-	Reversed bool
-	Fee      *traderJoeFee
-	Bins     traderJoeBins
+	BinStep  uint64        `json:"step"`
+	ActiveId *big.Int      `json:"id"`
+	Reversed bool          `json:"rv"`
+	Fee      *traderJoeFee `json:"f"`
+	Bins     traderJoeBins `json:"bins"`
 }
 
 func (s *traderJoeState) compute(swapForY bool, input *big.Int) (output *big.Int) {

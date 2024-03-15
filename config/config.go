@@ -219,5 +219,5 @@ func init() {
 	zerolog.TimeFieldFormat = TimeFormat
 
 	flag.BoolVar(&master, "master", false, "running as master node, `default slave node`")
-	flag.StringVar(&chains, "chains", "1,56", "only support specified `chain ids`, otherwise support all chains")
+	flag.StringVar(&chains, "chains", "", "only support specified `chain ids`, otherwise support all chains")
 }

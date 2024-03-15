@@ -104,7 +104,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{},
+		{code: name.MeshSwap, showable: true},
 		{code: name.Dystopia, showable: true},
 		{},
 		{},
