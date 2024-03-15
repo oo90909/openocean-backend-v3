@@ -154,23 +154,11 @@ func (p *smarProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 }
 
 func (p *smarProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, _ := b.SingleAndDirectRoute()
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	router := p.Factory().(*SmarProtocolFactory).router
 	data, _ := routerAbi.Pack("swapExactTokensForTokens", amount, constants.BigZero, []common.Address{from.Address(), to.Address()}, receiver, constants.Deadline)

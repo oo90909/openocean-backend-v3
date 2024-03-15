@@ -130,7 +130,7 @@ func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*Con
 	return
 }
 
-var multicallInstances = chain.NewChainInstances[*Multicall](func(chainId chain.ChainId) (*Multicall, error) {
+var multicallInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*Multicall, error) {
 	return NewMulticallWithCollaborators(chainId, chainId.MulticallContract(), chainId.RpcClient(), chainId.CollaborateRpcClients()), nil
 })
 

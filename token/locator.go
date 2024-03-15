@@ -93,7 +93,7 @@ func (tl *cachedTokenLocator) locate(address common.Address) (Token, error) {
 	return tl.tl.Locate(address)
 }
 
-var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
+var tokenLocatorInstances = chain.NewChainInstances(func(chainId chain.ChainId) (TokenLocator, error) {
 	tl := &cachedTokenLocator{
 		tl: &onchainTokenLocator{
 			chainId: chainId,
