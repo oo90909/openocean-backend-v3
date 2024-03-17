@@ -127,7 +127,7 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 	} else {
 		sls.SetState(option.State, blockNumber)
 	}
-	if option.SkipSubscribe {
+	if config.Slave() || option.SkipSubscribe {
 		sls.SetTracking(true)
 		return nil
 	}

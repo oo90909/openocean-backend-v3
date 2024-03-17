@@ -153,7 +153,7 @@ func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute,
 			Values: func() map[string]any { return sr.vals(idx) },
 			PrevValues: func() map[string]any {
 				if prev == nil {
-					return nil
+					return make(map[string]any)
 				}
 				return prev.vals(idx)
 			},

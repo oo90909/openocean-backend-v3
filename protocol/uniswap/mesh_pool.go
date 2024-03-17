@@ -80,22 +80,49 @@ func (p *meshProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 	}
 }
 
+type meshPath struct {
+	from         token.Token
+	amount       *big.Int
+	distribution trade.CallDistribution
+	path         []common.Address
+}
+
 func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-	receiver := p.Receiver(b, args)
 
+	// MeshSwap pools only support swap via routers, try to reduce gas cost
+	var mp *meshPath
+	if v, ok := args.PrevValues()["meshPath"]; ok {
+		mp = v.(*meshPath)
+	} else {
+		mp = &meshPath{
+			from:         from,
+			amount:       amount,
+			distribution: b.Distribution(),
+			path:         []common.Address{from.Address()},
+		}
+	}
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+		if _, ok := args.Next[0].(*meshProtocol); ok {
+			args.Values()["meshPath"] = mp
+			return
+		}
+	}
+	mp.path = append(mp.path, to.Address())
+
+	receiver := p.Receiver(b, args)
 	router := p.Factory().(*MeshProtocolFactory).router
-	data, _ := routerAbi.Pack("swapExactTokensForTokens", amount, constants.BigZero, []common.Address{from.Address(), to.Address()}, receiver, constants.Deadline)
+	data, _ := routerAbi.Pack("swapExactTokensForTokens", mp.amount, constants.BigZero, mp.path, receiver, constants.Deadline)
 	call := b.BuildCallWithTarget(data, router)
 	bias := big.NewInt(4)
-	approve, approveBias := b.SafeApproveCall(from, router, amount)
+	approve, approveBias := b.SafeApproveCall(mp.from, router, mp.amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {
-		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		b.MultiDistributionCallWith(mp.from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias}, mp.distribution)
 	}
 }
 
