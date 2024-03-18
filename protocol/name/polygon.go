@@ -37,4 +37,6 @@ const (
 	CurveV2Polygon      ProtocolName = "CurveV2"
 	QuickSwapV3         ProtocolName = "QuickSwapV3"
 	MeshSwap            ProtocolName = "MeshSwap"
+	SushiTridentPolygon ProtocolName = "SushiTrident"
+	SushiStablePolygon  ProtocolName = "SushiStable"
 )

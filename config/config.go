@@ -200,11 +200,11 @@ var chains string
 
 // If running as master node
 func Master() bool {
-	return master
+	return Development() || master
 }
 
 func Slave() bool {
-	return !master
+	return !Master()
 }
 
 func Chains() []string {

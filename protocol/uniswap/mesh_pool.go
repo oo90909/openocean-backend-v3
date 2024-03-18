@@ -97,6 +97,7 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 	var mp *meshPath
 	if v, ok := args.PrevValues()["meshPath"]; ok {
 		mp = v.(*meshPath)
+		mp.path = append(mp.path, from.Address())
 	} else {
 		mp = &meshPath{
 			from:         from,
