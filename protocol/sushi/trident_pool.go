@@ -156,23 +156,25 @@ func (p *tridentProtocol) processLog(s *tridentState, log *types.Log, header *ty
 	if log.Address == p.bento {
 		switch log.Topics[0] {
 		case bentoAbi.Events["LogDeposit"].ID:
+			if log.Topics[3].Big().Cmp(p.Address().Big()) != 0 {
+				// BentoBoxLogDeposit.To
+				return nil, nil
+			}
 			event := new(sushi.BentoBoxLogDeposit)
 			if err := state.Unpack(event, "LogDeposit", bentoAbi, log); err != nil {
 				return nil, err
 			}
-			if event.To == p.Address() {
-				return s.delta(event.Amount, event.Share, p.token0.Address() == event.Token), nil
-			}
-			return nil, nil
+			return s.delta(event.Amount, event.Share, p.token0.Address() == event.Token), nil
 		case bentoAbi.Events["LogWithdraw"].ID:
+			if log.Topics[2].Big().Cmp(p.Address().Big()) != 0 {
+				// BentoBoxLogWithdraw.From
+				return nil, nil
+			}
 			event := new(sushi.BentoBoxLogWithdraw)
 			if err := state.Unpack(event, "LogWithdraw", bentoAbi, log); err != nil {
 				return nil, err
 			}
-			if event.From == p.Address() {
-				return s.delta(new(big.Int).Neg(event.Amount), new(big.Int).Neg(event.Share), p.token0.Address() == event.Token), nil
-			}
-			return nil, nil
+			return s.delta(new(big.Int).Neg(event.Amount), new(big.Int).Neg(event.Share), p.token0.Address() == event.Token), nil
 		default:
 			return nil, nil
 		}
