@@ -6,6 +6,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -76,17 +77,26 @@ func (rp *RfqPauser) Pause() bool {
 }
 
 func (rp *RfqPauser) PauseDuration(d time.Duration) bool {
-	old := rp.until.Load()
-	new := time.Now().Add(d).Unix()
-	if new > old {
-		rp.until.Store(new)
-		return true
+	if config.Master() {
+		// the pause state will be passively pushed
+		old := rp.until.Load()
+		new := time.Now().Add(d).Unix()
+		if new > old {
+			rp.until.Store(new)
+			return true
+		}
 	}
 	return false
 }
 
 func (rp *RfqPauser) Paused() bool {
 	return time.Now().Unix() <= rp.until.Load()
+}
+
+func (rp *RfqPauser) Update(other *RfqPauser) {
+	if other != nil {
+		rp.until.Store(other.until.Load())
+	}
 }
 
 func (rp *RfqPauser) MarshalJSON() ([]byte, error) {

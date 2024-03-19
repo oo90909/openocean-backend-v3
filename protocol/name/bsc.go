@@ -29,4 +29,5 @@ const (
 	Lif3V2Bsc       ProtocolName = "Lif3V2"
 	TraderJoeV21Bsc ProtocolName = "TraderJoeV2.1"
 	WooV2Bsc        ProtocolName = "WOOFiV2"
+	Nomiswap        ProtocolName = "Nomiswap"
 )

@@ -33,4 +33,8 @@ const (
 	QuickSwap // not algebra
 	Hercules
 	Metavault
+	Pharaoh
+	Horiza
+	Wagmi
+	Thruster
 )

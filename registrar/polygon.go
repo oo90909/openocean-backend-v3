@@ -184,13 +184,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 	)
 
 	// DinoSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.DinoSwap,
-		common.HexToAddress("0x624Ccf581371F8A4493e6AbDE46412002555A1b6"),
-		&uniswap.Fee{Numerator: 18, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.DinoSwap,
+	// 	common.HexToAddress("0x624Ccf581371F8A4493e6AbDE46412002555A1b6"),
+	// 	&uniswap.Fee{Numerator: 18, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
 	// Gravity
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -433,6 +433,14 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x2f28678432edF5243955054cC04a32B18ca63c97"),
 		common.HexToAddress("0x0319000133d3AdA02600f0875d2cf03D442C3367"),
 		false,
+	))
+
+	// SmarDex
+	ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
+		ctx,
+		name.SmarDexPolygon,
+		common.HexToAddress("0x9A1e1681f6D59Ca051776410465AfAda6384398f"),
+		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
 	))
 
 	registerPolygonCurves(ctx)

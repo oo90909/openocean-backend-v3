@@ -42,4 +42,9 @@ const (
 	MummyArb        ProtocolName = "Mummy"
 	TraderJoeV2Arb  ProtocolName = "TraderJoeV2"
 	TraderJoeV21Arb ProtocolName = "TraderJoeV2.1"
+	AaveV3Arb       ProtocolName = "AaveV3"
+	ZyberSwapV3     ProtocolName = "ZyberSwapV3"
+	SushiTridentArb ProtocolName = "SushiTrident"
+	SushiStableArb  ProtocolName = "SushiStable"
+	Horiza          ProtocolName = "Horiza"
 )
