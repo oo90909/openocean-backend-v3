@@ -36,4 +36,5 @@ const (
 	CurvePolygon        ProtocolName = "Curve"
 	CurveV2Polygon      ProtocolName = "CurveV2"
 	QuickSwapV3         ProtocolName = "QuickSwapV3"
+	OvernightPolygon    ProtocolName = "Overnight"
 )
