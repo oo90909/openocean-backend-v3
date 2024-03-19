@@ -30,9 +30,6 @@ func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint6
 		var cast *S
 		if s != nil {
 			cast = s.(*S)
-		} else {
-			var zero S
-			cast = &zero
 		}
 		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.skipSubscribe})
 		aware.initialized.Store(true)
@@ -90,18 +87,14 @@ func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 			}
 		}
 	}
+	if s == nil {
+		p.baseStatefulStateAware.InitializeState(s, blockNumber)
+		return
+	}
 	if !p.initialized.Load() {
-		var cast *S
-		if s != nil {
-			cast = s.(*S)
-		} else {
-			var zero S
-			cast = &zero
-		}
+		cast := s.(*S)
 		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: s != nil, SkipSubscribe: p.skipSubscribe})
-		if s != nil {
-			p.fallback.Store(cast)
-		}
+		p.fallback.Store(cast)
 		p.initialized.Store(true)
 	}
 }
