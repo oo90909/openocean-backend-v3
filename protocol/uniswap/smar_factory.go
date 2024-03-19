@@ -104,7 +104,6 @@ func (f *SmarProtocolFactory) createProtocol(address common.Address, token0 toke
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	// p.Flgs.Recievable = true
-	// p.Flgs.SupportExactOutput = true
 	p.Abi = abis.Get(uniswap.SmarPoolABI)
 
 	if persist {

@@ -76,22 +76,11 @@ func (p *clipperRfqProtocol) BuildCalls(from token.Token, to token.Token, b *tra
 	input := offchain.assetsOf(from)
 	output := offchain.assetsOf(to)
 
-	singleRoute, directRoute := b.SingleAndDirectRoute()
+	_, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
 		b.SrcReceiver = p.Address()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	amount := b.EffectiveInput()
 	quote, err := p.client.quote(&quoteRequest{
@@ -192,4 +181,14 @@ func (p *clipperRfqProtocol) refreshOffchainState() {
 
 		<-time.NewTimer(5 * time.Second).C // refresh every 5 seconds
 	}
+}
+
+func (p *clipperRfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if state != nil {
+		cast := state.(*clipperRfqState)
+		p.offchain.Set(cast.Offchain.Get())
+		cast.Offchain = &p.offchain
+	}
+	return state, blockNumber, err
 }

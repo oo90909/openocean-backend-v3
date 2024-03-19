@@ -31,4 +31,5 @@ const (
 	SmarDexV2    ProtocolName = "SmarDexV2"
 	HashflowV3   ProtocolName = "HashflowV3"
 	CurveV2      ProtocolName = "CurveV2"
+	TraderJoeV21 ProtocolName = "TraderJoeV2.1"
 )

@@ -28,14 +28,14 @@ import (
 var DefaultKyberElasticFees = []uint64{8, 10, 20, 40, 100, 250, 300, 1000, 2000, 5000}
 
 type elasticFees struct {
-	fees []uint64
+	Fees []uint64 `json:"fees"`
 }
 
 func (s *elasticFees) addFee(fee uint64) *elasticFees {
-	fees := s.fees
+	fees := s.Fees
 	if !goslices.Contains(fees, fee) {
 		fees = append(fees, fee)
-		return &elasticFees{fees: fees}
+		return &elasticFees{Fees: fees}
 	}
 	return s
 }
@@ -53,7 +53,7 @@ type KyberElasticProtocolFactory struct {
 
 func (f *KyberElasticProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 	// TODO update redis cache
-	f.Initialize(0, state.StatefulInitialization[elasticFees]{State: &elasticFees{fees: f.fees}, CacheLoaded: true})
+	f.Initialize(0, state.StatefulInitialization[elasticFees]{State: &elasticFees{Fees: f.fees}})
 }
 
 func NewKyberElasticProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, state common.Address, fees []uint64) protocol.Factory {
@@ -84,7 +84,7 @@ func (f *KyberElasticProtocolFactory) GetProtocols(from token.Token, to token.To
 		token0, token1 = token1, token0
 	}
 
-	fees := f.StaleState().fees
+	fees := f.StaleState().Fees
 	ps := make([]protocol.Protocol, 0, len(fees))
 	for _, fee := range fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
@@ -209,7 +209,7 @@ func (f *KyberElasticProtocolFactory) GetProtocolCalls(from token.Token, to toke
 		token0, token1 = token1, token0
 	}
 
-	fees := f.StaleState().fees
+	fees := f.StaleState().Fees
 	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, fee := range fees {

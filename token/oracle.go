@@ -103,7 +103,7 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 	return make([]float64, len(tokens))
 }
 
-var oracleInstances = chain.NewChainInstances[Oracle](func(chainId chain.ChainId) (Oracle, error) {
+var oracleInstances = chain.NewChainInstances(func(chainId chain.ChainId) (Oracle, error) {
 	conf, _ := config.Chain(chainId.Name())
 	m := multicall.MulticallOfChain(chainId)
 	return &offchainOracle{

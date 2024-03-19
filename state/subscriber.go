@@ -40,7 +40,6 @@ type StatefulLogSubscriber[S any] struct {
 
 type StatefulInitialization[S any] struct {
 	State         *S
-	Nillable      bool
 	CacheLoaded   bool // whether the state is loaded from cache, e.g. redis
 	SkipSubscribe bool
 }
@@ -109,7 +108,7 @@ func (sls *StatefulLogSubscriber[S]) ProcessLogs(state *S, logs []*types.Log, bl
 
 func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockHeader *types.Header) (*S, error) {
 	if sls.processLogFunc != nil {
-		config.GlobalLogger().Debug().Stringer("addr", log.Address).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("processing log")
+		config.GlobalLogger().Trace().Stringer("addr", log.Address).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("processing log")
 		return sls.processLogFunc(state, log, blockHeader)
 	}
 	return nil, nil
@@ -117,14 +116,18 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockH
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
-	if option.State != nil && option.CacheLoaded {
+	if option.State == nil {
+		// never accept nil value
+		panic("nil state")
+	}
+	if option.CacheLoaded {
 		// not clearing the invalid flag and not calling state set callback
 		sls.setStateHistory(option.State, blockNumber)
 		sls.setState(option.State, blockNumber)
-	} else if option.State != nil || option.Nillable {
+	} else {
 		sls.SetState(option.State, blockNumber)
 	}
-	if option.SkipSubscribe {
+	if config.Slave() || option.SkipSubscribe {
 		sls.SetTracking(true)
 		return nil
 	}

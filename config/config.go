@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"flag"
 	"io"
 	"net/url"
 	"os"
@@ -23,6 +24,7 @@ type ChainConfig struct {
 	StateContract          string   `yaml:"stateContract"`
 	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
 	OffchainOracleContract string   `yaml:"offchainOracleContract"`
+	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
 	Debug                  bool     `yaml:"debug"`
 }
 
@@ -193,6 +195,25 @@ func load() error {
 	}
 }
 
+var master bool
+var chains string
+
+// If running as master node
+func Master() bool {
+	return Development() || master
+}
+
+func Slave() bool {
+	return !Master()
+}
+
+func Chains() []string {
+	if chains == "" {
+		return nil
+	}
+	return strings.Split(chains, ",")
+}
+
 func init() {
 	err := load()
 	if err != nil {
@@ -200,4 +221,7 @@ func init() {
 	}
 	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
 	zerolog.TimeFieldFormat = TimeFormat
+
+	flag.BoolVar(&master, "master", false, "running as master node, `default slave node`")
+	flag.StringVar(&chains, "chains", "", "only support specified `chain ids`, otherwise support all chains")
 }

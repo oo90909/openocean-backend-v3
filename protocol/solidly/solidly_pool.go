@@ -14,23 +14,6 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type solidlyState struct {
-	Reserve0       *big.Int   `json:"rsv0"`
-	Reserve1       *big.Int   `json:"rsv1"`
-	FeeNumerators  []*big.Int `json:"feeN,omitempty"`
-	FeeDenominator *big.Int   `json:"feeD,omitempty"`
-	Stable         bool       `json:"stable"` // some pool has dynamic stable flag, e.g. Camelot
-}
-
-func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
-	fn := s.FeeNumerators[0]
-	if len(s.FeeNumerators) > 1 && !zeroForOne {
-		fn = s.FeeNumerators[1]
-	}
-	fee := new(big.Int).Set(s.FeeDenominator)
-	return fee.Lsh(fee, 12).Add(fee, fn)
-}
-
 type solidlyLikeProtocol struct {
 	protocol.BaseStatefulProtocol[solidlyState]
 
@@ -98,25 +81,14 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 }
 
 func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, directRoute := b.SingleAndDirectRoute()
+	_, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
 		b.SrcReceiver = p.Address()
 	}
+	receiver := p.Receiver(b, args)
 
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
 	state := p.StaleState()
 	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), p.camelotVariant)
-
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
 		b.Append(call)

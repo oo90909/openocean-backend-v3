@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
-	"backend.v3/pkg/rdb"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol/name"
 	"backend.v3/state"
@@ -35,7 +35,7 @@ type Context interface {
 	UpdateStates(protocols ...Protocol)
 }
 
-var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
+var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*protocolContext, error) {
 	ws := chainId.WsClient()
 	c := chainId.RpcClient()
 	m := multicall.MulticallOfChain(chainId)
@@ -54,9 +54,21 @@ var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId ch
 		awaresChan:        make(chan []state.MulticallStateAware, 4),
 		logger:            chainId.Logger().With().Str("scope", "context").Logger(),
 	}
-	go ctx.handleCallables()
-	go ctx.handleAwares()
-	go ctx.bm.Subscribe()
+	if config.Master() {
+		go ctx.handleCallables()
+		go ctx.handleAwares()
+		go ctx.bm.Subscribe()
+	} else {
+		state.RedisCacheOfChain(ctx.chainId).SubscribeProtocolStates(func(id, value string) {
+			ctx.logger.Trace().Str("id", id).Str("value", value).Msg("received protocol state message")
+			if p, ok := ctx.GetProtocol(id); ok {
+				if aware, ok := p.(state.ListenableRedisStateAware); ok {
+					// TODO check race condition
+					aware.OnChannelPayload("", value, redisStateUnmarshaler(aware.UnmarshalStateInRedis))
+				}
+			}
+		})
+	}
 	return ctx, nil
 })
 
@@ -187,6 +199,11 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 	found := make([]Protocol, 0, 16)
 	callables := make([]CallableFactory, 0, 16)
 
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+
 	for _, f := range ctx.factories {
 		if disabled == nil || !disabled.Has(name.ProtocolName(f.ProtocolName())) {
 			protocols := f.GetProtocols(from, to)
@@ -196,22 +213,20 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 					found = append(found, p)
 				}
 			}
-
-			// eliminate the duplicated requests
-			token0, token1 := from, to
-			if to.SortsBefore(from) {
-				token0, token1 = token1, token0
-			}
 			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id())) {
 				callables = append(callables, cf)
 			}
 		}
 	}
 
-	if len(callables) > 0 {
+	if config.Master() && len(callables) > 0 {
 		go func() {
 			ctx.callablesChan <- &callablesTask{from, to, callables}
 		}()
+	} else {
+		for _, cf := range callables {
+			ctx.mutex.Unlock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id()))
+		}
 	}
 
 	return found
@@ -316,7 +331,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 	}
 	cached = ctx.fetchStateInRedis(redisAwares, cached)
 
-	if len(awares) > 0 {
+	if config.Master() && len(awares) > 0 {
 		eagerAwares := make([]state.MulticallStateAware, 0, len(awares)-cached.Size())
 		lazyAwares := make([]state.MulticallStateAware, 0, cached.Size())
 		for _, aware := range awares {
@@ -339,6 +354,10 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 		go func() {
 			ctx.awaresChan <- lazyAwares
 		}()
+	} else {
+		for _, aware := range awares {
+			ctx.mutex.Unlock(aware.(Protocol).Id())
+		}
 	}
 }
 
@@ -388,11 +407,11 @@ func (ctx *protocolContext) handleAwares() {
 
 func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, cached set.Set[string]) set.Set[string] {
 	if len(awares) > 0 {
-		fields := make([]string, len(awares))
+		ids := make([]string, len(awares))
 		for i, aware := range awares {
-			fields[i] = aware.(Protocol).Id()
+			ids[i] = aware.(Protocol).Id()
 		}
-		values, _ := rdb.GetMultiFromHash(fmt.Sprintf("protocol:%d:states", ctx.chainId), fields...)
+		values, _ := state.RedisCacheOfChain(ctx.chainId).GetProtocolStates(ids...)
 		for i, value := range values {
 			s, ok := value.(string)
 			if !ok || s == "" {
@@ -400,9 +419,9 @@ func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, ca
 			} else {
 				if state, blockNumber, err := awares[i].UnmarshalStateInRedis(s); err == nil {
 					awares[i].InitializeState(state, blockNumber)
-					cached.Add(fields[i])
+					cached.Add(ids[i])
 				} else {
-					ctx.logger.Error().Str("field", fields[i]).Str("value", s).Err(err).Msg("failed to unmarshall state in redis")
+					ctx.logger.Error().Str("field", ids[i]).Str("value", s).Err(err).Msg("failed to unmarshall state in redis")
 				}
 			}
 		}

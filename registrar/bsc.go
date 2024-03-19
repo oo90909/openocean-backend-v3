@@ -9,8 +9,10 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -339,4 +341,38 @@ func registerBscFactories(ctx protocol.Context) {
 			uniswap.UniswapV2FactoryAbi,
 		),
 	)
+
+	// TraderJoe
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV21Bsc,
+		common.HexToAddress("0x8e42f2F4101563bF679975178e880FD87d3eFd4e"),
+		common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+		traderjoe.DefaultBinSteps,
+	))
+
+	// WooV2
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Bsc,
+		common.HexToAddress("0x59dE3B49314Bf5067719364A2Cb43e8525ab93FA"),
+		common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
+	))
+
+	// Nomiswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Nomiswap,
+		common.HexToAddress("0xd6715a8be3944ec72738f0bfdc739d48c3c29349"),
+		&uniswap.Fee{
+			Numerator:   1,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }

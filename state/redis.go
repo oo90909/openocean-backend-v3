@@ -3,46 +3,77 @@ package state
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/rdb"
+	"github.com/redis/go-redis/v9"
 )
 
-type RedisCache struct {
-	chainId    chain.ChainId
-	updateChan chan update
-}
-
-func (c *RedisCache) Update(field string, state any) {
-	c.updateChan <- update{field, state}
-}
+const channelPayloadSep = "&&"
 
 type update struct {
 	field string
 	state any
 }
 
-func (c *RedisCache) handleUpdate() {
+type RedisCache struct {
+	chainId    chain.ChainId
+	protocolCh chan *update
+}
+
+func (c *RedisCache) GetProtocolStates(ids ...string) ([]any, error) {
 	key := fmt.Sprintf("protocol:%d:states", c.chainId)
+	return rdb.GetMultiFromHash(key, ids...)
+}
+
+func (c *RedisCache) UpdateProtocolState(id string, state any) {
+	c.protocolCh <- &update{id, state}
+}
+
+func (c *RedisCache) updateProtocolState() {
+	key := fmt.Sprintf("protocol:%d:states", c.chainId)
+	channel := fmt.Sprintf("protocol:%d:channel", c.chainId)
 	values := make(map[string]any)
 	ticker := time.NewTicker(time.Second)
 	for {
 		select {
-		case u := <-c.updateChan:
+		case u := <-c.protocolCh:
 			if value, err := json.Marshal(u.state); err == nil {
 				values[u.field] = value
+			} else {
+				l := c.chainId.Logger()
+				l.Error().Str("scope", "redis").Str("field", u.field).Err(err)
 			}
 		case <-ticker.C:
-			rdb.AddMultiToHash(key, values)
-			clear(values)
+			if len(values) > 0 {
+				rdb.AddMultiToHash(key, values)
+				for k, v := range values {
+					rdb.Publish(channel, strings.Join([]string{k, string(v.([]byte))}, channelPayloadSep))
+				}
+				clear(values)
+			}
 		}
 	}
 }
 
-var redisCacheInstances = chain.NewChainInstances[*RedisCache](func(chainId chain.ChainId) (*RedisCache, error) {
-	cache := &RedisCache{chainId: chainId, updateChan: make(chan update, 1024)}
-	go cache.handleUpdate()
+func (c *RedisCache) SubscribeProtocolStates(cb func(id, value string)) *redis.PubSub {
+	channel := fmt.Sprintf("protocol:%d:channel", c.chainId)
+	pubsub := rdb.Subscribe(channel)
+	ch := pubsub.Channel()
+	go func() {
+		for msg := range ch {
+			payload := strings.Split(msg.Payload, channelPayloadSep)
+			cb(payload[0], payload[1])
+		}
+	}()
+	return pubsub
+}
+
+var redisCacheInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*RedisCache, error) {
+	cache := &RedisCache{chainId: chainId, protocolCh: make(chan *update, 1024)}
+	go cache.updateProtocolState()
 	return cache, nil
 })
 

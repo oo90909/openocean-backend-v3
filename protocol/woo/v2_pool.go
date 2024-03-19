@@ -15,10 +15,12 @@ import (
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
 )
@@ -96,20 +98,7 @@ func (p *wooV2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 }
 
 func (p *wooV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, _ := b.SingleAndDirectRoute()
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
-
+	receiver := p.Receiver(b, args)
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
@@ -197,4 +186,17 @@ func (p *wooV2Protocol) initialize() (err error) {
 
 	p.initialized.Store(true)
 	return
+}
+
+func (p *wooV2Protocol) processLog(s *wooV2State, log *types.Log, header *types.Header) (*wooV2State, error) {
+	switch log.Topics[0] {
+	case p.Abi.Events["Paused"].ID:
+		return &wooV2State{Paused: true, Tokens: s.Tokens}, nil
+	case p.Abi.Events["Unpaused"].ID:
+		return &wooV2State{Paused: false, Tokens: s.Tokens}, nil
+	case p.Abi.Events["Deposit"].ID, p.Abi.Events["Withdraw"].ID, p.Abi.Events["WooSwap"].ID, p.Abi.Events["WooracleUpdated"].ID:
+		return nil, state.ErrInvalidLogReceived
+	default:
+		return nil, nil
+	}
 }

@@ -49,6 +49,19 @@ var (
             ],
             "stateMutability": "view",
             "type": "function"
+        },
+        {
+            "inputs": [],
+            "name": "tokenPrice",
+            "outputs": [
+                {
+                    "internalType": "uint256",
+                    "name": "",
+                    "type": "uint256"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
         }
     ]`))
 )
@@ -112,10 +125,10 @@ func (f *DodoV1ProtocolFactory) create(address common.Address, base, quote token
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.ProcessBlockLogsFunc = p.processBlockLogs
 	p.LogSubscriberConfig.Transfers = []token.Token{base, quote}
-	if p.oracle != constants.ZeroAddress {
+	if p.oracle != constants.ZeroAddress && p.oracle != constants.DeadAddress {
 		p.LogSubscriberConfig.Collaterals = []common.Address{p.oracle}
-	} else {
-		p.LogSubscriberConfig.PollingBlocks = 3 // TODO adapt to chain
+	} else if p.oracle == constants.DeadAddress {
+		p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Minute)
 	}
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = v1PoolAbi
@@ -162,7 +175,7 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 		}
 		oracles[i] = oracle.(common.Address)
 	}
-	oracles, err = f.chainlinkOracles(oracles)
+	oracles, err = f.realOracles(oracles)
 	if err != nil {
 		return
 	}
@@ -196,10 +209,11 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 	return
 }
 
-func (f *DodoV1ProtocolFactory) chainlinkOracles(oracles []common.Address) ([]common.Address, error) {
-	calls := make([]*multicall.ContractCall, len(oracles))
+func (f *DodoV1ProtocolFactory) realOracles(oracles []common.Address) ([]common.Address, error) {
+	calls := make([]*multicall.ContractCall, len(oracles)*2)
 	for i, o := range oracles {
-		calls[i] = multicall.NewContract(o, &oracleAbi).Call("chainlink")
+		calls[i*2] = multicall.NewContract(o, &oracleAbi).Call("chainlink")    // chainlink oracles
+		calls[i*2+1] = multicall.NewContract(o, &oracleAbi).Call("tokenPrice") // const oracle or offset oracles
 	}
 
 	m := multicall.MulticallOfChain(f.ChainId())
@@ -210,14 +224,16 @@ func (f *DodoV1ProtocolFactory) chainlinkOracles(oracles []common.Address) ([]co
 		return nil, err
 	}
 
-	chainlinks := make([]common.Address, len(oracles))
+	realOracles := make([]common.Address, len(oracles))
 	calls = make([]*multicall.ContractCall, 0)
-	for i, r := range results {
-		if r.Success {
-			chainlinks[i] = r.ReturnData.([]any)[0].(common.Address)
-			calls = append(calls, multicall.NewContract(chainlinks[i], &oracleAbi).Call("aggregator")) // get the underlying oracle aggregator
+	for i := range oracles {
+		if results[i*2].Success {
+			realOracles[i] = results[i*2].ReturnData.([]any)[0].(common.Address)
+			calls = append(calls, multicall.NewContract(realOracles[i], &oracleAbi).Call("aggregator")) // get the underlying oracle aggregator
+		} else if results[i*2+1].Success {
+			realOracles[i] = constants.ZeroAddress
 		} else {
-			chainlinks[i] = constants.ZeroAddress
+			realOracles[i] = constants.DeadAddress
 		}
 	}
 
@@ -228,11 +244,11 @@ func (f *DodoV1ProtocolFactory) chainlinkOracles(oracles []common.Address) ([]co
 		return nil, err
 	}
 	idx := 0
-	for i, c := range chainlinks {
-		if c != constants.ZeroAddress {
-			chainlinks[i] = aggregators[idx].(common.Address)
+	for i, c := range realOracles {
+		if c != constants.ZeroAddress && c != constants.DeadAddress {
+			realOracles[i] = aggregators[idx].(common.Address)
 			idx++
 		}
 	}
-	return chainlinks, nil
+	return realOracles, nil
 }

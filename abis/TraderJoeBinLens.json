@@ -1,0 +1,43 @@
+[
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "pair",
+                "type": "address"
+            },
+            {
+                "internalType": "uint32",
+                "name": "length",
+                "type": "uint32"
+            }
+        ],
+        "name": "getBinsInRangeBidirection",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "uint24",
+                        "name": "binId",
+                        "type": "uint24"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "reserveX",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "reserveY",
+                        "type": "uint256"
+                    }
+                ],
+                "internalType": "struct ITraderJoeBinLens.PopulatedBin[]",
+                "name": "bins",
+                "type": "tuple[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
+]

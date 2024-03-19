@@ -162,7 +162,6 @@ func (p *kyberElasticProtocol) Compute(from token.Token, to token.Token, blockNu
 }
 
 func (p *kyberElasticProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, _ := b.SingleAndDirectRoute()
 	amount := constants.BigOne
 	exactOuput := args.NextRequireExactInput()
 	if exactOuput {
@@ -170,18 +169,7 @@ func (p *kyberElasticProtocol) BuildCalls(from token.Token, to token.Token, b *t
 	} else if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	call, bias := b.KyberElasticCall(p.Address(), from, to, p.fee, amount, receiver, 0)
 	if exactOuput || b.FirstInRoute {

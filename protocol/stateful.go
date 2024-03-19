@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"sync/atomic"
 
+	"backend.v3/config"
 	"backend.v3/state"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 )
@@ -12,7 +13,7 @@ type NilState struct{}
 
 type baseStatefulStateAware[S any] struct {
 	state.StatefulLogSubscriber[S]
-	initialized   bool
+	initialized   atomic.Bool
 	skipSubscribe bool
 }
 
@@ -21,17 +22,20 @@ func (aware *baseStatefulStateAware[S]) SkipSubscribe() {
 }
 
 func (aware *baseStatefulStateAware[S]) Stale() bool {
-	return !aware.initialized || aware.Invalid()
+	return !aware.initialized.Load() || aware.Invalid()
 }
 
 func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint64) {
-	var cast *S
-	if s != nil {
-		cast = s.(*S)
-	}
-	if !aware.initialized {
-		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.skipSubscribe}) // TODO handle error
-		aware.initialized = true
+	if !aware.initialized.Load() {
+		var cast *S
+		if s != nil {
+			cast = s.(*S)
+		} else {
+			var zero S
+			cast = &zero
+		}
+		aware.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, SkipSubscribe: aware.skipSubscribe})
+		aware.initialized.Store(true)
 	}
 }
 
@@ -51,8 +55,8 @@ type BaseStatefulProtocolFactory[S any] struct {
 
 func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
 	// set the initial state with zero blockNumber and zero state value
-	var s S
-	f.Initialize(0, state.StatefulInitialization[S]{State: &s})
+	var zero S
+	f.Initialize(0, state.StatefulInitialization[S]{State: &zero})
 }
 
 type BaseStatefulProtocol[S any] struct {
@@ -74,11 +78,11 @@ func (p *BaseStatefulProtocol[S]) State(minBlockNumber uint64) *S {
 
 func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S) {
 	cache := state.RedisCacheOfChain(p.ChainId())
-	cache.Update(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: p.StateBlockNumber()})
+	cache.UpdateProtocolState(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: p.StateBlockNumber()})
 }
 
 func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
-	if p.AfterStateSet == nil {
+	if config.Master() && p.AfterStateSet == nil {
 		p.AfterStateSet = func(s *S, blockNumber uint64) {
 			if s != nil {
 				p.UpdateStateInRedis(s)
@@ -86,22 +90,26 @@ func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 			}
 		}
 	}
-	if s == nil {
-		p.baseStatefulStateAware.InitializeState(s, blockNumber)
-		return
-	}
-	if !p.initialized {
-		cast := s.(*S)
-		p.fallback.Store(cast)
-		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: true, SkipSubscribe: p.skipSubscribe})
-		p.initialized = true
+	if !p.initialized.Load() {
+		var cast *S
+		if s != nil {
+			cast = s.(*S)
+		} else {
+			var zero S
+			cast = &zero
+		}
+		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: s != nil, SkipSubscribe: p.skipSubscribe})
+		if s != nil {
+			p.fallback.Store(cast)
+		}
+		p.initialized.Store(true)
 	}
 }
 
 // implements state.RedisStateAware
 
 func (p *BaseStatefulProtocol[S]) Uninitialized() bool {
-	return !p.initialized
+	return !p.initialized.Load()
 }
 
 func (p *BaseStatefulProtocol[S]) UnmarshalStateInRedis(value string) (any, uint64, error) {
@@ -111,4 +119,21 @@ func (p *BaseStatefulProtocol[S]) UnmarshalStateInRedis(value string) (any, uint
 		return nil, 0, err
 	}
 	return s.State, s.BlockNumber, nil
+}
+
+type redisStateUnmarshaler func(value string) (any, uint64, error)
+
+func (p *BaseStatefulProtocol[S]) OnChannelPayload(channel string, payloads ...any) {
+	if p.initialized.Load() {
+		payload := payloads[0].(string)
+		if fn, ok := payloads[1].(redisStateUnmarshaler); ok {
+			state, bn, err := fn(payload)
+			if err != nil {
+				p.Logger.Error().Str("value", payload).Err(err).Msg("failed to unmarshall state in redis")
+				return
+			}
+			p.SetState(state, bn)
+			p.fallback.Store(state.(*S))
+		}
+	}
 }
