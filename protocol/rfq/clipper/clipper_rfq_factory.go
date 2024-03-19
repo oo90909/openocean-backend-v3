@@ -89,7 +89,9 @@ func (f *ClipperRfqProtocolFactory) initializeProtocol() (err error) {
 	p.Flgs.RequireExactInput = true
 	p.Abi = abis.Get(clipper.ClipperExchangeABI)
 	p.LogSubscriberConfig.Transfers = tokens
-	go p.refreshOffchainState()
+	if config.Master() {
+		go p.refreshOffchainState()
+	}
 
 	f.protocol.Store(p)
 	return

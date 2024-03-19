@@ -9,6 +9,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/hashflow"
+	"backend.v3/config"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -90,14 +91,18 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 		}
 
 		if len(marketMakers) > 0 {
-			priceLevels, err := f.client.priceLevels(f.ChainId(), marketMakers)
-			if err != nil || priceLevels.Status != "success" {
-				f.Logger.Warn().Str("refresh", "PriceLevels").Stringer("timeout", f.client.c.Timeout).Err(err)
-				continue
+			var priceLevels *priceLevelsV3
+			var err error
+			if config.Master() {
+				priceLevels, err = f.client.priceLevels(f.ChainId(), marketMakers)
+				if err != nil || priceLevels.Status != "success" {
+					f.Logger.Warn().Str("refresh", "PriceLevels").Stringer("timeout", f.client.c.Timeout).Err(err)
+					continue
+				}
 			}
+
 			current := set.NewMapSet[string]()
 			f.protocols.Range(func(key, _ any) bool { return current.Add(key.(string)) })
-
 			for _, mm := range marketMakers {
 				var p *hashflowV3Protocol
 				v, ok := f.protocols.Load(mm)
@@ -116,7 +121,9 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 					p.Abi = abis.Get(hashflow.HashflowV3RouterABI)
 					f.protocols.Store(mm, p)
 				}
-				p.setPriceLevel(priceLevels.Levels[mm])
+				if config.Master() {
+					p.setPriceLevel(priceLevels.Levels[mm])
+				}
 			}
 
 			current.Range(func(v string) bool {

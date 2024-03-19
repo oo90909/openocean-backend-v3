@@ -62,9 +62,8 @@ var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*pro
 		state.RedisCacheOfChain(ctx.chainId).SubscribeProtocolStates(func(id, value string) {
 			ctx.logger.Trace().Str("id", id).Str("value", value).Msg("received protocol state message")
 			if p, ok := ctx.GetProtocol(id); ok {
-				if aware, ok := p.(state.ListenableRedisStateAware); ok && ctx.mutex.TryLock(p.Id()) {
+				if aware, ok := p.(state.ListenableRedisStateAware); ok {
 					// TODO check race condition
-					defer ctx.mutex.Unlock(p.Id())
 					aware.OnChannelPayload("", value, redisStateUnmarshaler(aware.UnmarshalStateInRedis))
 				}
 			}
