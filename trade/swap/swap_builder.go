@@ -135,7 +135,7 @@ func (b *SwapBuilder) Output() *big.Int {
 func (b *SwapBuilder) MinOutput() *big.Int {
 	output := b.Output()
 	slippage := new(big.Int).Mul(output, big.NewInt(int64(b.Request.Slippage)))
-	return slippage.Div(output, big.NewInt(10000)).Sub(output, slippage)
+	return slippage.Div(slippage, big.NewInt(10000)).Sub(output, slippage)
 }
 
 func (b *SwapBuilder) Value() *big.Int {

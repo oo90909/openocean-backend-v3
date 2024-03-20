@@ -116,16 +116,14 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockH
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
-	if option.State == nil {
-		// never accept nil value
-		panic("nil state")
-	}
-	if option.CacheLoaded {
-		// not clearing the invalid flag and not calling state set callback
-		sls.setStateHistory(option.State, blockNumber)
-		sls.setState(option.State, blockNumber)
-	} else {
-		sls.SetState(option.State, blockNumber)
+	if option.State != nil {
+		if option.CacheLoaded {
+			// not clearing the invalid flag and not calling state set callback
+			sls.setStateHistory(option.State, blockNumber)
+			sls.setState(option.State, blockNumber)
+		} else {
+			sls.SetState(option.State, blockNumber)
+		}
 	}
 	if config.Slave() || option.SkipSubscribe {
 		sls.SetTracking(true)
@@ -136,15 +134,16 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) (err error) {
+	var blockNumber uint64
 	defer func() {
 		if r := recover(); r != nil {
-			config.GlobalLogger().WithLevel(zerolog.PanicLevel).Str("scope", "subscriber").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			config.GlobalLogger().WithLevel(zerolog.PanicLevel).Str("scope", "subscriber").Uint64("block", blockNumber).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			err = ErrLogProcessPanic
 		}
 	}()
 	if sls.valid.Load() {
 		for i := 0; i < len(logs); {
-			blockNumber := logs[i].BlockNumber
+			blockNumber = logs[i].BlockNumber
 			if logs[i].BlockNumber < blockNumber {
 				return goerrors.New("received blocks out of order")
 			}
