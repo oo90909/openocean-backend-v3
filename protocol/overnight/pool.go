@@ -101,13 +101,13 @@ func (p *OvernightProtocol) processLog(s *overnightState, log *types.Log, header
 		return s.onUnpaused()
 	case p.Abi.Events["BuyFeeUpdated"].ID:
 		event := new(overnight.OvernightExchangeBuyFeeUpdated)
-		if err := state.Unpack(event, "SetAmpFactor", p.Abi, log); err != nil {
+		if err := state.Unpack(event, "BuyFeeUpdated", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onBuyFeeUpdated(event)
 	case p.Abi.Events["RedeemFeeUpdated"].ID:
 		event := new(overnight.OvernightExchangeRedeemFeeUpdated)
-		if err := state.Unpack(event, "SetHaircutRate", p.Abi, log); err != nil {
+		if err := state.Unpack(event, "RedeemFeeUpdated", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.onRedeemFeeUpdated(event)
