@@ -1,11 +1,9 @@
 package overnight
 
 import (
-	"fmt"
-
 	"backend.v3/abis"
 	"backend.v3/abis/generated/overnight"
-	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -13,52 +11,60 @@ import (
 )
 
 type OvernightProtocolFactory struct {
-	protocol.BaseFactory
+	protocol.BaseWrappingFactory
 
-	protocols map[string][]protocol.Protocol
+	ctx      protocol.Context
+	name     name.ProtocolName
+	pool     common.Address
+	usdc     token.Token
+	usd      token.Token
+	protocol protocol.Protocol
 }
 
-func NewOvernightProtocolFactory(ctx protocol.Context, name name.ProtocolName, owner common.Address) *OvernightProtocolFactory {
-	f := &OvernightProtocolFactory{protocols: make(map[string][]protocol.Protocol)}
-	f.EnsureBaseFactory(ctx, owner, name)
+func NewOvernightProtocolFactory(ctx protocol.Context, name name.ProtocolName, owner common.Address, address common.Address, tokens ...token.Token) *OvernightProtocolFactory {
+	f := &OvernightProtocolFactory{
+		ctx:  ctx,
+		name: name,
+		pool: address,
+		usdc: tokens[0],
+		usd:  tokens[1],
+	}
+	f.Flgs.Wrapping = true
+	f.Wrappings.Store(f.usd.Address(), f.usdc)
+	f.protocol = newOvernightProtocol(f)
 	return f
+}
+
+func (f *OvernightProtocolFactory) Context() protocol.Context {
+	return f.ctx
+}
+
+func (f *OvernightProtocolFactory) ChainId() chain.ChainId {
+	return f.ctx.ChainId()
+}
+
+func (f *OvernightProtocolFactory) Id() string {
+	return f.pool.Hex()
+}
+
+func (f *OvernightProtocolFactory) ProtocolName() string {
+	return string(f.name)
 }
 
 func (f *OvernightProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	token0, token1 := from, to
-	if to.SortsBefore(from) {
-		token0, token1 = token1, token0
+	if to.Equals(f.UnderlyingOf(from)) || from.Equals(f.UnderlyingOf(to)) {
+		return []protocol.Protocol{f.protocol}
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-	return f.protocols[pair]
+	return nil
 }
 
-func (f *OvernightProtocolFactory) Add(address common.Address, tokens ...token.Token) *OvernightProtocolFactory {
-	f.add(address, tokens)
-	return f
-}
-
-func (f *OvernightProtocolFactory) add(address common.Address, tokens []token.Token) {
-	p := &OvernightProtocol{tokens: tokens}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Abi = abis.Get(overnight.OvernightExchangeABI)
-	p.Flgs.Sendable = true
-
-	for i := 0; i < len(tokens); i++ {
-		for j := i + 1; j < len(tokens); j++ {
-			token0 := tokens[i]
-			token1 := tokens[j]
-			if token1.SortsBefore(token0) {
-				token0, token1 = token1, token0
-			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-			ps, ok := f.protocols[pair]
-			if !ok {
-				ps = make([]protocol.Protocol, 0)
-			}
-			ps = append(ps, p)
-			f.protocols[pair] = ps
-		}
+func newOvernightProtocol(f *OvernightProtocolFactory) *OvernightProtocol {
+	p := &OvernightProtocol{
+		usdc: f.usdc,
+		usd:  f.usd,
+		Abi:  abis.Get(overnight.OvernightExchangeABI),
 	}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.pool}, p.processLog)
+	p.EnsureBaseProtocol(f, f.pool)
+	return p
 }
