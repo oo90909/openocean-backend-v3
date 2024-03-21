@@ -21,6 +21,7 @@ import (
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/virtuswap"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -401,6 +402,14 @@ func registerPolygonFactories(ctx protocol.Context) {
 		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
 	))
 
+	// VirtuSwap
+	ctx.MustRegisterFactory(virtuswap.NewVirtuSwapProtocolFactory(
+		ctx,
+		name.VirtuSwapPolygon,
+		common.HexToAddress("0xd4E3668A9C39ebB603f02A6987fC915dBC906B43"),
+		common.HexToAddress("0x3E3d15ea98429E546f30215AEfBB69A4244A8Ea9"),
+	))
+
 	// HashflowV3
 	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
 		ctx,
@@ -462,6 +471,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x9A1e1681f6D59Ca051776410465AfAda6384398f"),
 		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
 	))
+
 
 	registerPolygonCurves(ctx)
 }

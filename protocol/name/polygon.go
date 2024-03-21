@@ -32,6 +32,7 @@ const (
 	Pearl               ProtocolName = "Pearl"
 	NativePolygon       ProtocolName = "Native"
 	SwaapV2Polygon      ProtocolName = "Swaap"
+	VirtuSwapPolygon    ProtocolName = "VirtuSwap"
 	Metavault           ProtocolName = "Metavault"
 	WooV2Polygon        ProtocolName = "WOOFiV2"
 	HashflowV3Polygon   ProtocolName = "HashflowV3"
