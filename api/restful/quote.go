@@ -136,6 +136,10 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 
 	request.Referrer = common.HexToAddress(c.Query("referrer"))
 	request.ReferrerFee, _ = strconv.Atoi(c.Query("referrerFee"))
+	if request.ReferrerFee > 1000 { // TODO max referrer fee
+		err = goerrors.New("invalid referrer fee")
+		return
+	}
 	request.ReferrerFeeShare, _ = strconv.Atoi(c.Query("referrerFeeShare"))
 
 	request.Connectors = route.DefaultConnectorsOfChain(request.ChainId)
