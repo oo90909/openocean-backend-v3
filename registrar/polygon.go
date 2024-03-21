@@ -382,6 +382,24 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x7Ba560eB735AbDCf9a3a5692272652A0cc81850d"),
 	))
 
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativePolygon,
+		common.HexToAddress("0x8C42Cf13fBEA2Ac15B0Fe5a5F3Cf35EeC65D7d7D"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Polygon,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
+	))
+
 	// HashflowV3
 	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
 		ctx,
@@ -411,23 +429,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	
-	// Native
-	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
-		ctx,
-		name.NativePolygon,
-		common.HexToAddress("0x8C42Cf13fBEA2Ac15B0Fe5a5F3Cf35EeC65D7d7D"),
-		"https://newapi.native.org",
-		"589a9336226d9847a2e798314245cb11a030746d",
-	))
-
-	// Swaap
-	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
-		ctx,
-		name.SwaapV2Polygon,
-		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
-		"https://api.swaap.finance",
-		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
-	))
+	
 
 	registerPolygonCurves(ctx)
 }
