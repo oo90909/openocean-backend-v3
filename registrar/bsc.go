@@ -358,4 +358,21 @@ func registerBscFactories(ctx protocol.Context) {
 		common.HexToAddress("0x59dE3B49314Bf5067719364A2Cb43e8525ab93FA"),
 		common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
 	))
+
+	// Nomiswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Nomiswap,
+		common.HexToAddress("0xd6715a8be3944ec72738f0bfdc739d48c3c29349"),
+		&uniswap.Fee{
+			Numerator:   1,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }

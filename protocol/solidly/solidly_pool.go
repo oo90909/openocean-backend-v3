@@ -14,23 +14,6 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type solidlyState struct {
-	Reserve0       *big.Int   `json:"rsv0"`
-	Reserve1       *big.Int   `json:"rsv1"`
-	FeeNumerators  []*big.Int `json:"feeN,omitempty"`
-	FeeDenominator *big.Int   `json:"feeD,omitempty"`
-	Stable         bool       `json:"stable"` // some pool has dynamic stable flag, e.g. Camelot
-}
-
-func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
-	fn := s.FeeNumerators[0]
-	if len(s.FeeNumerators) > 1 && !zeroForOne {
-		fn = s.FeeNumerators[1]
-	}
-	fee := new(big.Int).Set(s.FeeDenominator)
-	return fee.Lsh(fee, 12).Add(fee, fn)
-}
-
 type solidlyLikeProtocol struct {
 	protocol.BaseStatefulProtocol[solidlyState]
 

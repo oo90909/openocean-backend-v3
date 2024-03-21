@@ -134,7 +134,7 @@ func (p *hashflowV3Protocol) destroy() {
 func (p *hashflowV3Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
-		p.pauser = state.(*hashflowV3State).Pauser
+		p.pauser.Update(state.(*hashflowV3State).Pauser)
 	}
 	return state, blockNumber, err
 }

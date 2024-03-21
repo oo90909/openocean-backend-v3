@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
@@ -14,6 +15,7 @@ import (
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -454,6 +456,60 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
 		traderjoe.DefaultBinSteps,
 	))
+
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Arb,
+			common.HexToAddress("0x794a61358D6845594F94dc1DB02A252b5b4814aD"),
+			3,
+		),
+	)
+
+	// ZyberSwapV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.ZyberSwapV3,
+		common.HexToAddress("0x9C2ABD632771b433E5E7507BcaA41cA3b25D8544"),
+		algebra.Config{
+			Variant:        variant.ZyberswapV3,
+			StateMulticall: common.HexToAddress("0xcd7C50ba57136b6B461168D1f634E2CffA4c298D"),
+		},
+	))
+
+	// SushiTrident
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiTridentArb,
+		common.HexToAddress("0xc79Ae87E9f55761c08e346B98dDdf070C9872787"),
+		common.HexToAddress("0xf0E1f962e3e6D8E2aF8190B2798c1b4f018fE48D"),
+		common.HexToAddress("0x74c764D41B77DBbb4fe771daB1939B00b146894A"),
+		false,
+	))
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiStableArb,
+		common.HexToAddress("0xc2fB256ABa36852DCcEA92181eC6b355f09A0288"),
+		common.HexToAddress("0xf0E1f962e3e6D8E2aF8190B2798c1b4f018fE48D"),
+		common.HexToAddress("0x74c764D41B77DBbb4fe771daB1939B00b146894A"),
+		true,
+	))
+
+	// Horiza
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Horiza,
+			common.HexToAddress("0x5b1C257B88537d1Ce2AF55a1760336288CcD28B6"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Horiza,
+				StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+			},
+		),
+	)
 
 	registerArbGambits(ctx)
 }

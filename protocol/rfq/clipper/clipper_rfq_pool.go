@@ -182,3 +182,13 @@ func (p *clipperRfqProtocol) refreshOffchainState() {
 		<-time.NewTimer(5 * time.Second).C // refresh every 5 seconds
 	}
 }
+
+func (p *clipperRfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if state != nil {
+		cast := state.(*clipperRfqState)
+		p.offchain.Set(cast.Offchain.Get())
+		cast.Offchain = &p.offchain
+	}
+	return state, blockNumber, err
+}

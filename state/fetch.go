@@ -66,6 +66,7 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 				}
 
 				if err != nil {
+					m.Logger.Debug().Str("scope", "multicall").Int("slice", slice).Int("consumers", len(consumers)).Int("calls", len(calls)).Err(err).Send()
 					if len(consumers) > 1 {
 						Fetch(m, consumers, callCounts, calls, len(calls)/2, consume, bn) // recursive call
 						return

@@ -85,17 +85,38 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-	receiver := p.Receiver(b, args)
 
+	// MeshSwap pools only support swap via routers, try to reduce gas cost
+	var path *routerPath
+	if v, ok := args.PrevValues()["meshPath"]; ok {
+		path = v.(*routerPath)
+		path.path = append(path.path, from.Address())
+	} else {
+		path = &routerPath{
+			from:         from,
+			amount:       amount,
+			distribution: b.Distribution(),
+			path:         []common.Address{from.Address()},
+		}
+	}
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+		if _, ok := args.Next[0].(*meshProtocol); ok {
+			args.Values()["meshPath"] = path
+			return
+		}
+	}
+	path.path = append(path.path, to.Address())
+
+	receiver := p.Receiver(b, args)
 	router := p.Factory().(*MeshProtocolFactory).router
-	data, _ := routerAbi.Pack("swapExactTokensForTokens", amount, constants.BigZero, []common.Address{from.Address(), to.Address()}, receiver, constants.Deadline)
+	data, _ := routerAbi.Pack("swapExactTokensForTokens", path.amount, constants.BigZero, path.path, receiver, constants.Deadline)
 	call := b.BuildCallWithTarget(data, router)
 	bias := big.NewInt(4)
-	approve, approveBias := b.SafeApproveCall(from, router, amount)
+	approve, approveBias := b.SafeApproveCall(path.from, router, path.amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {
-		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias}, path.distribution)
 	}
 }
 

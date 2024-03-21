@@ -2,7 +2,6 @@ package uniswap
 
 import (
 	"math/big"
-	"strings"
 
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
@@ -14,52 +13,9 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
-	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
-
-var routerAbi, _ = abi.JSON(strings.NewReader(`[
-    {
-        "inputs": [
-            {
-                "internalType": "uint256",
-                "name": "_amountIn",
-                "type": "uint256"
-            },
-            {
-                "internalType": "uint256",
-                "name": "_amountOutMin",
-                "type": "uint256"
-            },
-            {
-                "internalType": "address[]",
-                "name": "_path",
-                "type": "address[]"
-            },
-            {
-                "internalType": "address",
-                "name": "_to",
-                "type": "address"
-            },
-            {
-                "internalType": "uint256",
-                "name": "_deadline",
-                "type": "uint256"
-            }
-        ],
-        "name": "swapExactTokensForTokens",
-        "outputs": [
-            {
-                "internalType": "uint256",
-                "name": "amountOut_",
-                "type": "uint256"
-            }
-        ],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    }
-]`))
 
 type smarProtocol struct {
 	protocol.BaseStatefulProtocol[smarState]
@@ -158,17 +114,37 @@ func (p *smarProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-	receiver := p.Receiver(b, args)
 
+	var path *routerPath
+	if v, ok := args.PrevValues()["smarPath"]; ok {
+		path = v.(*routerPath)
+		path.path = append(path.path, from.Address())
+	} else {
+		path = &routerPath{
+			from:         from,
+			amount:       amount,
+			distribution: b.Distribution(),
+			path:         []common.Address{from.Address()},
+		}
+	}
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+		if _, ok := args.Next[0].(*smarProtocol); ok {
+			args.Values()["smarPath"] = path
+			return
+		}
+	}
+	path.path = append(path.path, to.Address())
+
+	receiver := p.Receiver(b, args)
 	router := p.Factory().(*SmarProtocolFactory).router
-	data, _ := routerAbi.Pack("swapExactTokensForTokens", amount, constants.BigZero, []common.Address{from.Address(), to.Address()}, receiver, constants.Deadline)
+	data, _ := routerAbi.Pack("swapExactTokensForTokens", path.amount, constants.BigZero, path.path, receiver, constants.Deadline)
 	call := b.BuildCallWithTarget(data, router)
 	bias := big.NewInt(4)
-	approve, approveBias := b.SafeApproveCall(from, router, amount)
+	approve, approveBias := b.SafeApproveCall(path.from, router, path.amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {
-		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias}, path.distribution)
 	}
 }
 

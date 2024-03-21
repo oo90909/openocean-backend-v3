@@ -501,7 +501,9 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 			} else {
 				sub.flush(headers, first, last)
 			}
-			updated.Remove(address)
+			if len(sub.logs) == 0 {
+				updated.Remove(address)
+			}
 		} else if cls, ok := sub.subscriber.(ConfigurableLogSubscriber); !ok || cls.Config().PollingBlocks == 0 {
 			// if the subscriber needs polling process, do not update the blockNumber
 			sub.blockNumber = last

@@ -70,3 +70,9 @@ type RedisStateAware interface {
 
 	UnmarshalStateInRedis(string) (any, uint64, error)
 }
+
+type ListenableRedisStateAware interface {
+	RedisStateAware
+
+	OnChannelPayload(string, ...any)
+}

@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
@@ -185,13 +186,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 	)
 
 	// DinoSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.DinoSwap,
-		common.HexToAddress("0x624Ccf581371F8A4493e6AbDE46412002555A1b6"),
-		&uniswap.Fee{Numerator: 18, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.DinoSwap,
+	// 	common.HexToAddress("0x624Ccf581371F8A4493e6AbDE46412002555A1b6"),
+	// 	&uniswap.Fee{Numerator: 18, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
 	// Gravity
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -428,8 +429,39 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x10f4A785F458Bc144e3706575924889954946639"),
 	))
 
-	
-	
+	// SushiTrident
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiTridentPolygon,
+		common.HexToAddress("0x05689fCfeE31FCe4a67FbC7Cab13E74F80A4E288"),
+		common.HexToAddress("0x351447fc9bd20A917783E159e61E86EDDA0b0187"),
+		common.HexToAddress("0x0319000133d3AdA02600f0875d2cf03D442C3367"),
+		false,
+	))
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiStablePolygon,
+		common.HexToAddress("0x2A0Caa28331bC6a18FF195f06694f90671dE70f2"),
+		common.HexToAddress("0x2f28678432edF5243955054cC04a32B18ca63c97"),
+		common.HexToAddress("0x0319000133d3AdA02600f0875d2cf03D442C3367"),
+		true,
+	))
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiTridentPolygon,
+		common.HexToAddress("0x28890e3C0aA9B4b48b1a716f46C9abc9B12abfab"),
+		common.HexToAddress("0x2f28678432edF5243955054cC04a32B18ca63c97"),
+		common.HexToAddress("0x0319000133d3AdA02600f0875d2cf03D442C3367"),
+		false,
+	))
+
+	// SmarDex
+	ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
+		ctx,
+		name.SmarDexPolygon,
+		common.HexToAddress("0x9A1e1681f6D59Ca051776410465AfAda6384398f"),
+		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
+	))
 
 	registerPolygonCurves(ctx)
 }
