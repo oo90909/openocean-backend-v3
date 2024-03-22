@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
+	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
@@ -510,6 +511,15 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiNewArb,
+		common.HexToAddress("0xCFD8A067e1fa03474e79Be646c5f6b6A27847399"),
+		common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
+		izumi.DefaultFees,
+	))
 
 	registerArbGambits(ctx)
 }

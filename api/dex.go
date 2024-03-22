@@ -153,7 +153,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Mycelium, showable: true},
 		{code: name.TraderJoeV2Arb, showable: true},
 		{code: name.DodoV2Arb, showable: true},
-		{},
+		{}, // deprecated izumi(legacy) placeholder
 		{code: name.AaveV3Arb, showable: true},
 		{},
 		{code: name.ZyberSwapV2, showable: true},
@@ -190,7 +190,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{},
+		{code: name.IzumiNewArb, showable: true},
 		{},
 		{},
 		{code: name.InnoswapArb, showable: false},

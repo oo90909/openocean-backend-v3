@@ -47,4 +47,5 @@ const (
 	SushiTridentArb ProtocolName = "SushiTrident"
 	SushiStableArb  ProtocolName = "SushiStable"
 	Horiza          ProtocolName = "Horiza"
+	IzumiNewArb     ProtocolName = "iZUMiNew"
 )
