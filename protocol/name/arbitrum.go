@@ -48,4 +48,5 @@ const (
 	SushiStableArb  ProtocolName = "SushiStable"
 	Horiza          ProtocolName = "Horiza"
 	IzumiNewArb     ProtocolName = "iZUMiNew"
+	OvernightArb    ProtocolName = "Overnight"
 )

@@ -13,68 +13,57 @@ type overnightState struct {
 	RedeemFee            *big.Int `json:"rf"`
 	BuyFeeDenominator    *big.Int `json:"bfd"`
 	RedeemFeeDenominator *big.Int `json:"rfd"`
-	UsdcDecimals         uint8    `json:"ad"`
-	UsdDecimals          uint8    `json:"bd"`
+	AssetDecimals        uint8    `json:"ad"`
+	RebaseDecimals       uint8    `json:"rd"`
 }
 
-func (s *overnightState) compute(input *big.Int, toMint bool) (output *big.Int) {
-	defer func() {
-		if r := recover(); r != nil {
-			output = constants.BigZero
-		}
-	}()
-
-	if toMint {
+func (s *overnightState) compute(input *big.Int, mint bool) *big.Int {
+	if mint {
 		return s.mint(input)
 	}
 	return s.redeem(input)
 }
 
-func (s *overnightState) mint(input *big.Int) (output *big.Int) {
-	usdPlusAmount := s.assetToRebase(input)
-	if usdPlusAmount.Cmp(big.NewInt(0)) <= 0 {
+func (s *overnightState) mint(input *big.Int) *big.Int {
+	rebaseAmount := s.assetToRebase(input)
+	if rebaseAmount.Cmp(constants.BigZero) <= 0 {
+		return constants.BigZero
+	}
+	return s.takeFee(rebaseAmount, true)
+}
+
+func (s *overnightState) redeem(input *big.Int) *big.Int {
+	assetAmount := s.rebaseToAsset(input)
+	if assetAmount.Cmp(big.NewInt(0)) <= 0 {
 		return big.NewInt(0)
 	}
-
-	buyAmount := s.takeFee(usdPlusAmount, true)
-	return buyAmount
+	return s.takeFee(assetAmount, false)
 }
 
-func (s *overnightState) redeem(input *big.Int) (output *big.Int) {
-	usdPlusAmount := s.rebaseToAsset(input)
-	if usdPlusAmount.Cmp(big.NewInt(0)) <= 0 {
-		return big.NewInt(0)
+func (s *overnightState) assetToRebase(amount *big.Int) *big.Int {
+	if s.AssetDecimals > s.RebaseDecimals {
+		return new(big.Int).Div(amount, constants.BigPows[s.AssetDecimals-s.RebaseDecimals])
 	}
-
-	buyAmount := s.takeFee(usdPlusAmount, false)
-	return buyAmount
+	return new(big.Int).Mul(amount, constants.BigPows[s.RebaseDecimals-s.AssetDecimals])
 }
 
-func (s *overnightState) assetToRebase(amount *big.Int) (output *big.Int) {
-	if s.UsdcDecimals > s.UsdDecimals {
-		return new(big.Int).Div(amount, constants.BigPows[s.UsdcDecimals-s.UsdDecimals])
+func (s *overnightState) rebaseToAsset(amount *big.Int) *big.Int {
+	if s.AssetDecimals > s.RebaseDecimals {
+		return new(big.Int).Mul(amount, constants.BigPows[s.AssetDecimals-s.RebaseDecimals])
 	}
-	return new(big.Int).Mul(amount, constants.BigPows[s.UsdDecimals-s.UsdcDecimals])
+	return new(big.Int).Div(amount, constants.BigPows[s.RebaseDecimals-s.AssetDecimals])
 }
 
-func (s *overnightState) rebaseToAsset(amount *big.Int) (output *big.Int) {
-	if s.UsdDecimals > s.UsdcDecimals {
-		return new(big.Int).Mul(amount, constants.BigPows[s.UsdDecimals-s.UsdcDecimals])
-	}
-	return new(big.Int).Div(amount, constants.BigPows[s.UsdcDecimals-s.UsdDecimals])
-}
-
-func (s *overnightState) takeFee(amount *big.Int, isBuy bool) (output *big.Int) {
+func (s *overnightState) takeFee(amount *big.Int, isBuy bool) *big.Int {
 	var fee, feeDenominator *big.Int
 	if isBuy {
-		fee = s.BuyFee
+		fee = new(big.Int).Set(s.BuyFee)
 		feeDenominator = s.BuyFeeDenominator
 	} else {
-		fee = s.RedeemFee
+		fee = new(big.Int).Set(s.RedeemFee)
 		feeDenominator = s.RedeemFeeDenominator
 	}
-	feeAmount := new(big.Int).Div(new(big.Int).Mul(amount, fee), feeDenominator)
-	return new(big.Int).Sub(amount, feeAmount)
+	return fee.Mul(amount, fee).Div(fee, feeDenominator).Sub(amount, fee)
 }
 
 // event handlers
@@ -85,8 +74,8 @@ func (s *overnightState) onPaused() (*overnightState, error) {
 		RedeemFee:            s.RedeemFee,
 		BuyFeeDenominator:    s.BuyFeeDenominator,
 		RedeemFeeDenominator: s.RedeemFeeDenominator,
-		UsdcDecimals:         s.UsdcDecimals,
-		UsdDecimals:          s.UsdDecimals,
+		AssetDecimals:        s.AssetDecimals,
+		RebaseDecimals:       s.RebaseDecimals,
 	}, nil
 }
 
@@ -97,8 +86,8 @@ func (s *overnightState) onUnpaused() (*overnightState, error) {
 		RedeemFee:            s.RedeemFee,
 		BuyFeeDenominator:    s.BuyFeeDenominator,
 		RedeemFeeDenominator: s.RedeemFeeDenominator,
-		UsdcDecimals:         s.UsdcDecimals,
-		UsdDecimals:          s.UsdDecimals,
+		AssetDecimals:        s.AssetDecimals,
+		RebaseDecimals:       s.RebaseDecimals,
 	}, nil
 }
 
@@ -109,8 +98,8 @@ func (s *overnightState) onBuyFeeUpdated(event *overnight.OvernightExchangeBuyFe
 		RedeemFee:            s.RedeemFee,
 		BuyFeeDenominator:    event.FeeDenominator,
 		RedeemFeeDenominator: s.RedeemFeeDenominator,
-		UsdcDecimals:         s.UsdcDecimals,
-		UsdDecimals:          s.UsdDecimals,
+		AssetDecimals:        s.AssetDecimals,
+		RebaseDecimals:       s.RebaseDecimals,
 	}, nil
 }
 
@@ -121,7 +110,7 @@ func (s *overnightState) onRedeemFeeUpdated(event *overnight.OvernightExchangeRe
 		RedeemFee:            event.Fee,
 		BuyFeeDenominator:    s.BuyFeeDenominator,
 		RedeemFeeDenominator: event.FeeDenominator,
-		UsdcDecimals:         s.UsdcDecimals,
-		UsdDecimals:          s.UsdDecimals,
+		AssetDecimals:        s.AssetDecimals,
+		RebaseDecimals:       s.RebaseDecimals,
 	}, nil
 }

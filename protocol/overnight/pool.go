@@ -12,19 +12,17 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
-	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type OvernightProtocol struct {
+type overnightProtocol struct {
 	protocol.BaseStatefulProtocol[overnightState]
 
-	usdc token.Token
-	usd  token.Token
-	Abi  *abi.ABI
+	asset  token.Token
+	rebase token.Token
 }
 
-func (p *OvernightProtocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *overnightProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	state := &overnightState{
 		Paused:               raws[0].(bool),
@@ -32,13 +30,13 @@ func (p *OvernightProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		RedeemFee:            raws[2].(*big.Int),
 		BuyFeeDenominator:    raws[3].(*big.Int),
 		RedeemFeeDenominator: raws[4].(*big.Int),
-		UsdcDecimals:         p.usdc.Decimals(),
-		UsdDecimals:          p.usd.Decimals(),
+		AssetDecimals:        p.asset.Decimals(),
+		RebaseDecimals:       p.rebase.Decimals(),
 	}
 	return state
 }
 
-func (p *OvernightProtocol) Calls() []*multicall.ContractCall {
+func (p *overnightProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{
 		mc.Call("paused"),
@@ -50,44 +48,38 @@ func (p *OvernightProtocol) Calls() []*multicall.ContractCall {
 	return calls
 }
 
-func (p *OvernightProtocol) Supports(t token.Token) bool {
-	return p.usdc.Equals(t) || p.usd.Equals(t)
+func (p *overnightProtocol) Supports(t token.Token) bool {
+	return p.asset.Equals(t) || p.rebase.Equals(t)
 }
 
-func (p *OvernightProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *overnightProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil || state.Paused {
 		return nil
 	}
-	toMint := p.toMint(from)
 	gas := big.NewInt(140_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(input, toMint), gas, nil
+		return state.compute(input, p.asset.Equals(from)), gas, nil
 	}
 }
 
-func (p *OvernightProtocol) toMint(from token.Token) bool {
-	return p.usdc.Equals(from)
-}
-
-func (p *OvernightProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *overnightProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
 
-	asset := p.usdc.Address()
 	var data []byte
-	if p.toMint(from) {
-		data, _ = p.Abi.Pack("mint", overnight.ExchangeMintParams{asset, amount, ""})
+	var bias *big.Int
+	if p.asset.Equals(from) {
+		data, _ = p.Abi.Pack("mint", overnight.ExchangeMintParams{Asset: p.asset.Address(), Amount: amount})
+		bias = big.NewInt(4 + 32*2)
 	} else {
-		data, _ = p.Abi.Pack("redeem", asset, amount)
+		data, _ = p.Abi.Pack("redeem", p.asset.Address(), amount)
+		bias = big.NewInt(4 + 32)
 	}
-
-	var call openocean.IOpenOceanCallerCallDescription
-	call = b.BuildCallWithTarget(data, p.Address())
-	bias := big.NewInt(4 + 32)
+	call := b.BuildCallWithTarget(data, p.Address())
 
 	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
 	if b.FirstInRoute {
@@ -97,7 +89,7 @@ func (p *OvernightProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	}
 }
 
-func (p *OvernightProtocol) processLog(s *overnightState, log *types.Log, header *types.Header) (*overnightState, error) {
+func (p *overnightProtocol) processLog(s *overnightState, log *types.Log, header *types.Header) (*overnightState, error) {
 	switch log.Topics[0] {
 	case p.Abi.Events["Paused"].ID:
 		return s.onPaused()
@@ -120,10 +112,10 @@ func (p *OvernightProtocol) processLog(s *overnightState, log *types.Log, header
 	}
 }
 
-func (p *OvernightProtocol) Underlying() token.Token {
-	return p.usdc
+func (p *overnightProtocol) Underlying() token.Token {
+	return p.asset
 }
 
-func (p *OvernightProtocol) Wrapper() token.Token {
-	return p.usd
+func (p *overnightProtocol) Wrapper() token.Token {
+	return p.rebase
 }

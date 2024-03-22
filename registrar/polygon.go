@@ -449,7 +449,6 @@ func registerPolygonFactories(ctx protocol.Context) {
 		overnight.NewOvernightProtocolFactory(
 			ctx,
 			name.OvernightPolygon,
-			common.HexToAddress("0x4f1499185aBf3BcAb91a9B77DDC113f97bF0342C"),
 			common.HexToAddress("0x6B3712943A913EB9A22B71D4210DE6158c519970"),
 			polygonTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x236eeC6359fb44CCe8f97E99387aa7F8cd5cdE1f"), 6),
