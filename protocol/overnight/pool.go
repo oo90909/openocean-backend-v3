@@ -27,13 +27,13 @@ type OvernightProtocol struct {
 func (p *OvernightProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	state := &overnightState{
-		Pd:  raws[0].(bool),
-		BF:  raws[1].(*big.Int),
-		RF:  raws[2].(*big.Int),
-		BFD: raws[3].(*big.Int),
-		RFD: raws[4].(*big.Int),
-		AD:  p.usdc.Decimals(),
-		BD:  p.usd.Decimals(),
+		Paused:               raws[0].(bool),
+		BuyFee:               raws[1].(*big.Int),
+		RedeemFee:            raws[2].(*big.Int),
+		BuyFeeDenominator:    raws[3].(*big.Int),
+		RedeemFeeDenominator: raws[4].(*big.Int),
+		UsdcDecimals:         p.usdc.Decimals(),
+		UsdDecimals:          p.usd.Decimals(),
 	}
 	return state
 }
@@ -56,7 +56,7 @@ func (p *OvernightProtocol) Supports(t token.Token) bool {
 
 func (p *OvernightProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Pd {
+	if state == nil || state.Paused {
 		return nil
 	}
 	toMint := p.toMint(from)

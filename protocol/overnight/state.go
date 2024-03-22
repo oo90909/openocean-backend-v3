@@ -8,13 +8,13 @@ import (
 )
 
 type overnightState struct {
-	Pd  bool     `json:"paused"`
-	BF  *big.Int `json:"buyFee"`
-	RF  *big.Int `json:"redeemFee"`
-	BFD *big.Int `json:"buyFeeDenominator"`
-	RFD *big.Int `json:"redeemFeeDenominator"`
-	AD  uint8    `json:"usdc decimals"`
-	BD  uint8    `json:"usd decimals"`
+	Paused               bool     `json:"pd"`
+	BuyFee               *big.Int `json:"bf"`
+	RedeemFee            *big.Int `json:"rf"`
+	BuyFeeDenominator    *big.Int `json:"bfd"`
+	RedeemFeeDenominator *big.Int `json:"rfd"`
+	UsdcDecimals         uint8    `json:"ad"`
+	UsdDecimals          uint8    `json:"bd"`
 }
 
 func (s *overnightState) compute(input *big.Int, toMint bool) (output *big.Int) {
@@ -51,27 +51,27 @@ func (s *overnightState) redeem(input *big.Int) (output *big.Int) {
 }
 
 func (s *overnightState) assetToRebase(amount *big.Int) (output *big.Int) {
-	if s.AD > s.BD {
-		return new(big.Int).Div(amount, constants.BigPows[s.AD-s.BD])
+	if s.UsdcDecimals > s.UsdDecimals {
+		return new(big.Int).Div(amount, constants.BigPows[s.UsdcDecimals-s.UsdDecimals])
 	}
-	return new(big.Int).Mul(amount, constants.BigPows[s.BD-s.AD])
+	return new(big.Int).Mul(amount, constants.BigPows[s.UsdDecimals-s.UsdcDecimals])
 }
 
 func (s *overnightState) rebaseToAsset(amount *big.Int) (output *big.Int) {
-	if s.BD > s.AD {
-		return new(big.Int).Mul(amount, constants.BigPows[s.BD-s.AD])
+	if s.UsdDecimals > s.UsdcDecimals {
+		return new(big.Int).Mul(amount, constants.BigPows[s.UsdDecimals-s.UsdcDecimals])
 	}
-	return new(big.Int).Div(amount, constants.BigPows[s.AD-s.BD])
+	return new(big.Int).Div(amount, constants.BigPows[s.UsdcDecimals-s.UsdDecimals])
 }
 
 func (s *overnightState) takeFee(amount *big.Int, isBuy bool) (output *big.Int) {
 	var fee, feeDenominator *big.Int
 	if isBuy {
-		fee = s.BF
-		feeDenominator = s.BFD
+		fee = s.BuyFee
+		feeDenominator = s.BuyFeeDenominator
 	} else {
-		fee = s.RF
-		feeDenominator = s.RFD
+		fee = s.RedeemFee
+		feeDenominator = s.RedeemFeeDenominator
 	}
 	feeAmount := new(big.Int).Div(new(big.Int).Mul(amount, fee), feeDenominator)
 	return new(big.Int).Sub(amount, feeAmount)
@@ -80,48 +80,48 @@ func (s *overnightState) takeFee(amount *big.Int, isBuy bool) (output *big.Int) 
 // event handlers
 func (s *overnightState) onPaused() (*overnightState, error) {
 	return &overnightState{
-		Pd:  true,
-		BF:  s.BF,
-		RF:  s.RF,
-		BFD: s.BFD,
-		RFD: s.RFD,
-		AD:  s.AD,
-		BD:  s.BD,
+		Paused:               true,
+		BuyFee:               s.BuyFee,
+		RedeemFee:            s.RedeemFee,
+		BuyFeeDenominator:    s.BuyFeeDenominator,
+		RedeemFeeDenominator: s.RedeemFeeDenominator,
+		UsdcDecimals:         s.UsdcDecimals,
+		UsdDecimals:          s.UsdDecimals,
 	}, nil
 }
 
 func (s *overnightState) onUnpaused() (*overnightState, error) {
 	return &overnightState{
-		Pd:  false,
-		BF:  s.BF,
-		RF:  s.RF,
-		BFD: s.BFD,
-		RFD: s.RFD,
-		AD:  s.AD,
-		BD:  s.BD,
+		Paused:               false,
+		BuyFee:               s.BuyFee,
+		RedeemFee:            s.RedeemFee,
+		BuyFeeDenominator:    s.BuyFeeDenominator,
+		RedeemFeeDenominator: s.RedeemFeeDenominator,
+		UsdcDecimals:         s.UsdcDecimals,
+		UsdDecimals:          s.UsdDecimals,
 	}, nil
 }
 
 func (s *overnightState) onBuyFeeUpdated(event *overnight.OvernightExchangeBuyFeeUpdated) (*overnightState, error) {
 	return &overnightState{
-		Pd:  s.Pd,
-		BF:  event.Fee,
-		RF:  s.RF,
-		BFD: event.FeeDenominator,
-		RFD: s.RFD,
-		AD:  s.AD,
-		BD:  s.BD,
+		Paused:               s.Paused,
+		BuyFee:               event.Fee,
+		RedeemFee:            s.RedeemFee,
+		BuyFeeDenominator:    event.FeeDenominator,
+		RedeemFeeDenominator: s.RedeemFeeDenominator,
+		UsdcDecimals:         s.UsdcDecimals,
+		UsdDecimals:          s.UsdDecimals,
 	}, nil
 }
 
 func (s *overnightState) onRedeemFeeUpdated(event *overnight.OvernightExchangeRedeemFeeUpdated) (*overnightState, error) {
 	return &overnightState{
-		Pd:  s.Pd,
-		BF:  s.BF,
-		RF:  event.Fee,
-		BFD: s.BFD,
-		RFD: event.FeeDenominator,
-		AD:  s.AD,
-		BD:  s.BD,
+		Paused:               s.Paused,
+		BuyFee:               s.BuyFee,
+		RedeemFee:            event.Fee,
+		BuyFeeDenominator:    s.BuyFeeDenominator,
+		RedeemFeeDenominator: event.FeeDenominator,
+		UsdcDecimals:         s.UsdcDecimals,
+		UsdDecimals:          s.UsdDecimals,
 	}, nil
 }
