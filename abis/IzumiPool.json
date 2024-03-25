@@ -1,54 +1,42 @@
 [
     {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "_factory",
-                "type": "address"
-            },
-            {
-                "internalType": "address",
-                "name": "_tokenX",
-                "type": "address"
-            },
-            {
-                "internalType": "address",
-                "name": "_tokenY",
-                "type": "address"
-            },
-            {
-                "internalType": "uint24",
-                "name": "_fee",
-                "type": "uint24"
-            },
-            {
-                "internalType": "int24",
-                "name": "currentPoint",
-                "type": "int24"
-            },
-            {
-                "internalType": "int24",
-                "name": "_pointDelta",
-                "type": "int24"
-            }
-        ],
-        "stateMutability": "nonpayable",
-        "type": "constructor"
-    },
-    {
         "anonymous": false,
         "inputs": [
             {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "amount",
-                "type": "uint256"
+                "indexed": true,
+                "internalType": "address",
+                "name": "owner",
+                "type": "address"
             },
             {
                 "indexed": false,
+                "internalType": "uint128",
+                "name": "addAmount",
+                "type": "uint128"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "acquireAmount",
+                "type": "uint128"
+            },
+            {
+                "indexed": true,
                 "internalType": "int24",
                 "name": "point",
                 "type": "int24"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "claimSold",
+                "type": "uint128"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "claimEarn",
+                "type": "uint128"
             },
             {
                 "indexed": false,
@@ -107,16 +95,120 @@
         "anonymous": false,
         "inputs": [
             {
+                "indexed": true,
+                "internalType": "address",
+                "name": "owner",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "recipient",
+                "type": "address"
+            },
+            {
+                "indexed": true,
+                "internalType": "int24",
+                "name": "point",
+                "type": "int24"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "collectDec",
+                "type": "uint128"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "collectEarn",
+                "type": "uint128"
+            },
+            {
+                "indexed": false,
+                "internalType": "bool",
+                "name": "sellXEarnY",
+                "type": "bool"
+            }
+        ],
+        "name": "CollectLimitOrder",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "owner",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "recipient",
+                "type": "address"
+            },
+            {
+                "indexed": true,
+                "internalType": "int24",
+                "name": "leftPoint",
+                "type": "int24"
+            },
+            {
+                "indexed": true,
+                "internalType": "int24",
+                "name": "rightPoint",
+                "type": "int24"
+            },
+            {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "amount",
+                "name": "amountX",
                 "type": "uint256"
             },
             {
                 "indexed": false,
+                "internalType": "uint256",
+                "name": "amountY",
+                "type": "uint256"
+            }
+        ],
+        "name": "CollectLiquidity",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "owner",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "decreaseAmount",
+                "type": "uint128"
+            },
+            {
+                "indexed": true,
                 "internalType": "int24",
                 "name": "point",
                 "type": "int24"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "claimSold",
+                "type": "uint128"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint128",
+                "name": "claimEarn",
+                "type": "uint128"
             },
             {
                 "indexed": false,
@@ -258,6 +350,12 @@
                 "internalType": "uint256",
                 "name": "amountY",
                 "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "int24",
+                "name": "currentPoint",
+                "type": "int24"
             }
         ],
         "name": "Swap",
@@ -352,6 +450,11 @@
                 "internalType": "uint128",
                 "name": "assignX",
                 "type": "uint128"
+            },
+            {
+                "internalType": "bool",
+                "name": "fromLegacy",
+                "type": "bool"
             }
         ],
         "name": "assignLimOrderEarnX",
@@ -376,6 +479,11 @@
                 "internalType": "uint128",
                 "name": "assignY",
                 "type": "uint128"
+            },
+            {
+                "internalType": "bool",
+                "name": "fromLegacy",
+                "type": "bool"
             }
         ],
         "name": "assignLimOrderEarnY",
@@ -537,6 +645,11 @@
                 "internalType": "uint128",
                 "name": "actualDeltaX",
                 "type": "uint128"
+            },
+            {
+                "internalType": "uint256",
+                "name": "legacyAccEarn",
+                "type": "uint256"
             }
         ],
         "stateMutability": "nonpayable",
@@ -561,6 +674,11 @@
                 "internalType": "uint128",
                 "name": "actualDeltaY",
                 "type": "uint128"
+            },
+            {
+                "internalType": "uint256",
+                "name": "legacyAccEarn",
+                "type": "uint256"
             }
         ],
         "stateMutability": "nonpayable",
@@ -581,64 +699,12 @@
     },
     {
         "inputs": [],
-        "name": "factory",
-        "outputs": [
-            {
-                "internalType": "address",
-                "name": "",
-                "type": "address"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
-        "name": "fee",
-        "outputs": [
-            {
-                "internalType": "uint24",
-                "name": "",
-                "type": "uint24"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
         "name": "feeChargePercent",
         "outputs": [
             {
                 "internalType": "uint24",
                 "name": "",
                 "type": "uint24"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
-        "name": "feeScaleX_128",
-        "outputs": [
-            {
-                "internalType": "uint256",
-                "name": "",
-                "type": "uint256"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
-        "name": "feeScaleY_128",
-        "outputs": [
-            {
-                "internalType": "uint256",
-                "name": "",
-                "type": "uint256"
             }
         ],
         "stateMutability": "view",
@@ -673,23 +739,10 @@
         "type": "function"
     },
     {
-        "inputs": [],
-        "name": "leftMostPt",
-        "outputs": [
-            {
-                "internalType": "int24",
-                "name": "",
-                "type": "int24"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
         "inputs": [
             {
                 "internalType": "int24",
-                "name": "",
+                "name": "point",
                 "type": "int24"
             }
         ],
@@ -711,6 +764,16 @@
                 "type": "uint256"
             },
             {
+                "internalType": "uint256",
+                "name": "legacyAccEarnY",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint128",
+                "name": "legacyEarnY",
+                "type": "uint128"
+            },
+            {
                 "internalType": "uint128",
                 "name": "sellingY",
                 "type": "uint128"
@@ -721,8 +784,18 @@
                 "type": "uint128"
             },
             {
+                "internalType": "uint128",
+                "name": "legacyEarnX",
+                "type": "uint128"
+            },
+            {
                 "internalType": "uint256",
                 "name": "accEarnX",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "legacyAccEarnX",
                 "type": "uint256"
             }
         ],
@@ -789,7 +862,7 @@
         "inputs": [
             {
                 "internalType": "bytes32",
-                "name": "",
+                "name": "key",
                 "type": "bytes32"
             }
         ],
@@ -849,19 +922,6 @@
         "type": "function"
     },
     {
-        "inputs": [],
-        "name": "maxLiquidPt",
-        "outputs": [
-            {
-                "internalType": "uint128",
-                "name": "",
-                "type": "uint128"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
         "inputs": [
             {
                 "internalType": "address",
@@ -908,8 +968,21 @@
     {
         "inputs": [
             {
+                "internalType": "uint24",
+                "name": "newFeeChargePercent",
+                "type": "uint24"
+            }
+        ],
+        "name": "modifyFeeChargePercent",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "uint256",
-                "name": "",
+                "name": "index",
                 "type": "uint256"
             }
         ],
@@ -957,7 +1030,7 @@
         "inputs": [
             {
                 "internalType": "int24",
-                "name": "",
+                "name": "point",
                 "type": "int24"
             }
         ],
@@ -965,18 +1038,18 @@
         "outputs": [
             {
                 "internalType": "int24",
-                "name": "",
+                "name": "val",
                 "type": "int24"
             }
         ],
-        "stateMutability": "view",
+        "stateMutability": "nonpayable",
         "type": "function"
     },
     {
         "inputs": [
             {
                 "internalType": "int16",
-                "name": "",
+                "name": "wordPosition",
                 "type": "int16"
             }
         ],
@@ -992,23 +1065,10 @@
         "type": "function"
     },
     {
-        "inputs": [],
-        "name": "pointDelta",
-        "outputs": [
-            {
-                "internalType": "int24",
-                "name": "",
-                "type": "int24"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
         "inputs": [
             {
                 "internalType": "int24",
-                "name": "",
+                "name": "point",
                 "type": "int24"
             }
         ],
@@ -1038,19 +1098,6 @@
                 "internalType": "bool",
                 "name": "isEndpt",
                 "type": "bool"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
-        "name": "rightMostPt",
-        "outputs": [
-            {
-                "internalType": "int24",
-                "name": "",
-                "type": "int24"
             }
         ],
         "stateMutability": "view",
@@ -1275,32 +1322,6 @@
     },
     {
         "inputs": [],
-        "name": "tokenX",
-        "outputs": [
-            {
-                "internalType": "address",
-                "name": "",
-                "type": "address"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
-        "name": "tokenY",
-        "outputs": [
-            {
-                "internalType": "address",
-                "name": "",
-                "type": "address"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
         "name": "totalFeeXCharged",
         "outputs": [
             {
@@ -1329,7 +1350,7 @@
         "inputs": [
             {
                 "internalType": "bytes32",
-                "name": "",
+                "name": "key",
                 "type": "bytes32"
             }
         ],
@@ -1357,6 +1378,11 @@
             },
             {
                 "internalType": "uint128",
+                "name": "legacyEarn",
+                "type": "uint128"
+            },
+            {
+                "internalType": "uint128",
                 "name": "earnAssign",
                 "type": "uint128"
             }
@@ -1368,7 +1394,7 @@
         "inputs": [
             {
                 "internalType": "bytes32",
-                "name": "",
+                "name": "key",
                 "type": "bytes32"
             }
         ],
@@ -1396,8 +1422,39 @@
             },
             {
                 "internalType": "uint128",
+                "name": "legacyEarn",
+                "type": "uint128"
+            },
+            {
+                "internalType": "uint128",
                 "name": "earnAssign",
                 "type": "uint128"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "pointDelta",
+        "outputs": [
+            {
+                "internalType": "int24",
+                "name": "",
+                "type": "int24"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "fee",
+        "outputs": [
+            {
+                "internalType": "uint24",
+                "name": "",
+                "type": "uint24"
             }
         ],
         "stateMutability": "view",

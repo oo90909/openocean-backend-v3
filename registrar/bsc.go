@@ -377,7 +377,7 @@ func registerBscFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	// overnight
+	// Overnight
 	ctx.MustRegisterFactory(
 		overnight.NewOvernightProtocolFactory(
 			ctx,

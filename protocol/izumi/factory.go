@@ -3,6 +3,7 @@ package izumi
 import (
 	"fmt"
 	"math/big"
+	goslices "slices"
 	"strconv"
 	"strings"
 
@@ -20,15 +21,28 @@ import (
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
 var (
 	DefaultFees = []uint64{100, 400, 2000, 10000}
+
+	legacyPoolAbi = abis.Get(izumi.IzumiLegacyPoolABI)
+	poolAbi       = abis.Get(izumi.IzumiPoolABI)
 )
 
 type izumiFees struct {
 	Fees []uint64 `json:"fees"`
+}
+
+func (s *izumiFees) addFee(fee uint64) *izumiFees {
+	fees := s.Fees
+	if !goslices.Contains(fees, fee) {
+		fees = append(fees, fee)
+		return &izumiFees{Fees: fees}
+	}
+	return s
 }
 
 type IzumiProtocolFactory struct {
@@ -39,6 +53,7 @@ type IzumiProtocolFactory struct {
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	legacy        bool
 }
 
 func (f *IzumiProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
@@ -52,10 +67,16 @@ func NewIzumiProtocolFactory(ctx protocol.Context, name name.ProtocolName, facto
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, nil) // TODO
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(izumi.IzumiFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	return f
+}
+
+func NewLegacyIzumiProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, orderLens common.Address, fees []uint64) protocol.Factory {
+	f := NewIzumiProtocolFactory(ctx, name, factory, orderLens, fees)
+	f.(*IzumiProtocolFactory).legacy = true
 	return f
 }
 
@@ -124,11 +145,15 @@ func (f *IzumiProtocolFactory) createProtocol(address common.Address, token0 tok
 		token1: token1,
 		fee:    fee,
 	}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	p.Flgs.SupportExactOutput = true
-	p.Abi = abis.Get(izumi.IzumiPoolABI)
+	if f.legacy {
+		p.Abi = legacyPoolAbi
+	} else {
+		p.Abi = poolAbi
+	}
 
 	if persist {
 		go func() {
@@ -192,4 +217,34 @@ func (f *IzumiProtocolFactory) AfterCalled(from token.Token, to token.Token, cal
 		return ps
 	}
 	return nil
+}
+
+func (f *IzumiProtocolFactory) processLog(s *izumiFees, log *types.Log, header *types.Header) (*izumiFees, error) {
+	switch log.Topics[0] {
+	case f.Abi.Events["NewPool"].ID:
+		event := new(izumi.IzumiFactoryNewPool)
+		if err := state.Unpack(event, "NewPool", f.Abi, log); err != nil {
+			return nil, err
+		}
+		fee := event.Fee.Uint64()
+		pair := fmt.Sprintf("%s%s%s%s%d", event.TokenX, constants.PairSep, event.TokenY, constants.PairSep, fee)
+		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+			defer f.nils.Remove(pair)
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, err := tl.Locate(event.TokenX)
+			if err != nil {
+				return nil, err
+			}
+			token1, err := tl.Locate(event.TokenY)
+			if err != nil {
+				return nil, err
+			}
+			p := f.createProtocol(event.Pool, token0, token1, fee, true)
+			return p, nil
+		})
+		return s.addFee(fee), nil
+	default:
+		return nil, nil
+	}
 }

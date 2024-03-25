@@ -444,7 +444,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
 	))
 
-	// overnight
+	// Overnight
 	ctx.MustRegisterFactory(
 		overnight.NewOvernightProtocolFactory(
 			ctx,

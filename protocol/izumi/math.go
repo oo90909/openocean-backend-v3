@@ -380,12 +380,17 @@ func (s *izumiPoolState) swap(zeroForOne bool, amount *big.Int) (st swapState) {
 	st.liquidityX = new(big.Int).Set(s.LiquidityX)
 	st.output = new(big.Int)
 
+	orders := s.Orders
+	c := orders.next(zeroForOne, st.point)
+	if len(orders.LiquidityDeltaPoint) == 0 ||
+		s.CurrentPoint.Cmp(orders.LiquidityDeltaPoint[0]) < 0 ||
+		s.CurrentPoint.Cmp(orders.LiquidityDeltaPoint[len(orders.LiquidityDeltaPoint)-1]) > 0 {
+		return
+	}
 	amount = new(big.Int).Set(amount)
 	pointDelta := s.PointDelta
 	fee := s.Fee
 	fn := new(big.Int).Sub(fd, fee)
-	orders := s.Orders
-	c := orders.next(zeroForOne, st.point)
 
 	for pointLimit := orders.pointLimit(zeroForOne); zeroForOne == (pointLimit.Cmp(st.point) <= 0) && !st.finished; {
 		if c.limit {

@@ -41,7 +41,7 @@ type IiZiSwapPoolLimitOrderStruct struct {
 
 // IzumiPoolMetaData contains all meta data concerning the IzumiPool contract.
 var IzumiPoolMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_factory\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_tokenX\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_tokenY\",\"type\":\"address\"},{\"internalType\":\"uint24\",\"name\":\"_fee\",\"type\":\"uint24\"},{\"internalType\":\"int24\",\"name\":\"currentPoint\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"_pointDelta\",\"type\":\"int24\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"}],\"name\":\"AddLimitOrder\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"name\":\"Burn\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"}],\"name\":\"DecLimitOrder\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"paidX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"paidY\",\"type\":\"uint256\"}],\"name\":\"Flash\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"name\":\"Mint\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"tokenX\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"tokenY\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"name\":\"Swap\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"amountX\",\"type\":\"uint128\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"addLimOrderWithX\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"orderX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"acquireY\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"amountY\",\"type\":\"uint128\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"addLimOrderWithY\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"orderY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"acquireX\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"assignX\",\"type\":\"uint128\"}],\"name\":\"assignLimOrderEarnX\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualAssignX\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"assignY\",\"type\":\"uint128\"}],\"name\":\"assignLimOrderEarnY\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualAssignY\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"leftPt\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPt\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"liquidDelta\",\"type\":\"uint128\"}],\"name\":\"burn\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"leftPt\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPt\",\"type\":\"int24\"},{\"internalType\":\"uint256\",\"name\":\"amountXLim\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountYLim\",\"type\":\"uint256\"}],\"name\":\"collect\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"actualAmountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"actualAmountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"collectFeeCharged\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"collectDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"collectEarn\",\"type\":\"uint128\"},{\"internalType\":\"bool\",\"name\":\"isEarnY\",\"type\":\"bool\"}],\"name\":\"collectLimOrder\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualCollectDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"actualCollectEarn\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"deltaX\",\"type\":\"uint128\"}],\"name\":\"decLimOrderWithX\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualDeltaX\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"deltaY\",\"type\":\"uint128\"}],\"name\":\"decLimOrderWithY\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualDeltaY\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint16\",\"name\":\"newNextQueueLen\",\"type\":\"uint16\"}],\"name\":\"expandObservationQueue\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"factory\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint24\",\"name\":\"\",\"type\":\"uint24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeChargePercent\",\"outputs\":[{\"internalType\":\"uint24\",\"name\":\"\",\"type\":\"uint24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeScaleX_128\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeScaleY_128\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"flash\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"leftMostPt\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"name\":\"limitOrderData\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"sellingX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnY\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnY\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnX\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnX\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"}],\"name\":\"limitOrderSnapshot\",\"outputs\":[{\"components\":[{\"internalType\":\"uint128\",\"name\":\"sellingX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnY\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnY\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnX\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnX\",\"type\":\"uint256\"}],\"internalType\":\"structIiZiSwapPool.LimitOrderStruct[]\",\"name\":\"limitOrders\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"name\":\"liquidity\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"lastFeeScaleX_128\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"lastFeeScaleY_128\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"tokenOwedX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"tokenOwedY\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"}],\"name\":\"liquiditySnapshot\",\"outputs\":[{\"internalType\":\"int128[]\",\"name\":\"deltaLiquidities\",\"type\":\"int128[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"maxLiquidPt\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"leftPt\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPt\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"liquidDelta\",\"type\":\"uint128\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"mint\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"observations\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"timestamp\",\"type\":\"uint32\"},{\"internalType\":\"int56\",\"name\":\"accPoint\",\"type\":\"int56\"},{\"internalType\":\"bool\",\"name\":\"init\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32[]\",\"name\":\"secondsAgos\",\"type\":\"uint32[]\"}],\"name\":\"observe\",\"outputs\":[{\"internalType\":\"int56[]\",\"name\":\"accPoints\",\"type\":\"int56[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"name\":\"orderOrEndpoint\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int16\",\"name\":\"\",\"type\":\"int16\"}],\"name\":\"pointBitmap\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pointDelta\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"name\":\"points\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"liquidSum\",\"type\":\"uint128\"},{\"internalType\":\"int128\",\"name\":\"liquidDelta\",\"type\":\"int128\"},{\"internalType\":\"uint256\",\"name\":\"accFeeXOut_128\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"accFeeYOut_128\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"isEndpt\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"rightMostPt\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"sqrtRate_96\",\"outputs\":[{\"internalType\":\"uint160\",\"name\":\"\",\"type\":\"uint160\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"state\",\"outputs\":[{\"internalType\":\"uint160\",\"name\":\"sqrtPrice_96\",\"type\":\"uint160\"},{\"internalType\":\"int24\",\"name\":\"currentPoint\",\"type\":\"int24\"},{\"internalType\":\"uint16\",\"name\":\"observationCurrentIndex\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"observationQueueLen\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"observationNextQueueLen\",\"type\":\"uint16\"},{\"internalType\":\"bool\",\"name\":\"locked\",\"type\":\"bool\"},{\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"liquidityX\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"amount\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"lowPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapX2Y\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"desireY\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"lowPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapX2YDesireY\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"amount\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"highPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapY2X\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"desireX\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"highPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapY2XDesireX\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"tokenX\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"tokenY\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFeeXCharged\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFeeYCharged\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"name\":\"userEarnX\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"lastAccEarn\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingRemain\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"sellingDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earn\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnAssign\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"name\":\"userEarnY\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"lastAccEarn\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingRemain\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"sellingDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earn\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnAssign\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"addAmount\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"acquireAmount\",\"type\":\"uint128\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"claimSold\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"claimEarn\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"}],\"name\":\"AddLimitOrder\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"name\":\"Burn\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"collectDec\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"collectEarn\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"}],\"name\":\"CollectLimitOrder\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"name\":\"CollectLiquidity\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"decreaseAmount\",\"type\":\"uint128\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"claimSold\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"claimEarn\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"}],\"name\":\"DecLimitOrder\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"paidX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"paidY\",\"type\":\"uint256\"}],\"name\":\"Flash\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"indexed\":true,\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"name\":\"Mint\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"tokenX\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"tokenY\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint24\",\"name\":\"fee\",\"type\":\"uint24\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"sellXEarnY\",\"type\":\"bool\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"int24\",\"name\":\"currentPoint\",\"type\":\"int24\"}],\"name\":\"Swap\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"amountX\",\"type\":\"uint128\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"addLimOrderWithX\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"orderX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"acquireY\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"amountY\",\"type\":\"uint128\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"addLimOrderWithY\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"orderY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"acquireX\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"assignX\",\"type\":\"uint128\"},{\"internalType\":\"bool\",\"name\":\"fromLegacy\",\"type\":\"bool\"}],\"name\":\"assignLimOrderEarnX\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualAssignX\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"assignY\",\"type\":\"uint128\"},{\"internalType\":\"bool\",\"name\":\"fromLegacy\",\"type\":\"bool\"}],\"name\":\"assignLimOrderEarnY\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualAssignY\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"leftPt\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPt\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"liquidDelta\",\"type\":\"uint128\"}],\"name\":\"burn\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"leftPt\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPt\",\"type\":\"int24\"},{\"internalType\":\"uint256\",\"name\":\"amountXLim\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountYLim\",\"type\":\"uint256\"}],\"name\":\"collect\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"actualAmountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"actualAmountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"collectFeeCharged\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"collectDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"collectEarn\",\"type\":\"uint128\"},{\"internalType\":\"bool\",\"name\":\"isEarnY\",\"type\":\"bool\"}],\"name\":\"collectLimOrder\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualCollectDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"actualCollectEarn\",\"type\":\"uint128\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"deltaX\",\"type\":\"uint128\"}],\"name\":\"decLimOrderWithX\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualDeltaX\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"legacyAccEarn\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"deltaY\",\"type\":\"uint128\"}],\"name\":\"decLimOrderWithY\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"actualDeltaY\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"legacyAccEarn\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint16\",\"name\":\"newNextQueueLen\",\"type\":\"uint16\"}],\"name\":\"expandObservationQueue\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeChargePercent\",\"outputs\":[{\"internalType\":\"uint24\",\"name\":\"\",\"type\":\"uint24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"flash\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"}],\"name\":\"limitOrderData\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"sellingX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnY\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnY\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"legacyAccEarnY\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"legacyEarnY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"sellingY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"legacyEarnX\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"legacyAccEarnX\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"}],\"name\":\"limitOrderSnapshot\",\"outputs\":[{\"components\":[{\"internalType\":\"uint128\",\"name\":\"sellingX\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnY\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnY\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingY\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnX\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"accEarnX\",\"type\":\"uint256\"}],\"internalType\":\"structIiZiSwapPool.LimitOrderStruct[]\",\"name\":\"limitOrders\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"key\",\"type\":\"bytes32\"}],\"name\":\"liquidity\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"internalType\":\"uint256\",\"name\":\"lastFeeScaleX_128\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"lastFeeScaleY_128\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"tokenOwedX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"tokenOwedY\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"leftPoint\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPoint\",\"type\":\"int24\"}],\"name\":\"liquiditySnapshot\",\"outputs\":[{\"internalType\":\"int128[]\",\"name\":\"deltaLiquidities\",\"type\":\"int128[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"int24\",\"name\":\"leftPt\",\"type\":\"int24\"},{\"internalType\":\"int24\",\"name\":\"rightPt\",\"type\":\"int24\"},{\"internalType\":\"uint128\",\"name\":\"liquidDelta\",\"type\":\"uint128\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"mint\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint24\",\"name\":\"newFeeChargePercent\",\"type\":\"uint24\"}],\"name\":\"modifyFeeChargePercent\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"index\",\"type\":\"uint256\"}],\"name\":\"observations\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"timestamp\",\"type\":\"uint32\"},{\"internalType\":\"int56\",\"name\":\"accPoint\",\"type\":\"int56\"},{\"internalType\":\"bool\",\"name\":\"init\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32[]\",\"name\":\"secondsAgos\",\"type\":\"uint32[]\"}],\"name\":\"observe\",\"outputs\":[{\"internalType\":\"int56[]\",\"name\":\"accPoints\",\"type\":\"int56[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"}],\"name\":\"orderOrEndpoint\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"val\",\"type\":\"int24\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int16\",\"name\":\"wordPosition\",\"type\":\"int16\"}],\"name\":\"pointBitmap\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"int24\",\"name\":\"point\",\"type\":\"int24\"}],\"name\":\"points\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"liquidSum\",\"type\":\"uint128\"},{\"internalType\":\"int128\",\"name\":\"liquidDelta\",\"type\":\"int128\"},{\"internalType\":\"uint256\",\"name\":\"accFeeXOut_128\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"accFeeYOut_128\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"isEndpt\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"sqrtRate_96\",\"outputs\":[{\"internalType\":\"uint160\",\"name\":\"\",\"type\":\"uint160\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"state\",\"outputs\":[{\"internalType\":\"uint160\",\"name\":\"sqrtPrice_96\",\"type\":\"uint160\"},{\"internalType\":\"int24\",\"name\":\"currentPoint\",\"type\":\"int24\"},{\"internalType\":\"uint16\",\"name\":\"observationCurrentIndex\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"observationQueueLen\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"observationNextQueueLen\",\"type\":\"uint16\"},{\"internalType\":\"bool\",\"name\":\"locked\",\"type\":\"bool\"},{\"internalType\":\"uint128\",\"name\":\"liquidity\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"liquidityX\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"amount\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"lowPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapX2Y\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"desireY\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"lowPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapX2YDesireY\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"amount\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"highPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapY2X\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"desireX\",\"type\":\"uint128\"},{\"internalType\":\"int24\",\"name\":\"highPt\",\"type\":\"int24\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"swapY2XDesireX\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amountX\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amountY\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFeeXCharged\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFeeYCharged\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"key\",\"type\":\"bytes32\"}],\"name\":\"userEarnX\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"lastAccEarn\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingRemain\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"sellingDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earn\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"legacyEarn\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnAssign\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"key\",\"type\":\"bytes32\"}],\"name\":\"userEarnY\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"lastAccEarn\",\"type\":\"uint256\"},{\"internalType\":\"uint128\",\"name\":\"sellingRemain\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"sellingDec\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earn\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"legacyEarn\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"earnAssign\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pointDelta\",\"outputs\":[{\"internalType\":\"int24\",\"name\":\"\",\"type\":\"int24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint24\",\"name\":\"\",\"type\":\"uint24\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // IzumiPoolABI is the input ABI used to generate the binding from.
@@ -190,37 +190,6 @@ func (_IzumiPool *IzumiPoolTransactorRaw) Transact(opts *bind.TransactOpts, meth
 	return _IzumiPool.Contract.contract.Transact(opts, method, params...)
 }
 
-// Factory is a free data retrieval call binding the contract method 0xc45a0155.
-//
-// Solidity: function factory() view returns(address)
-func (_IzumiPool *IzumiPoolCaller) Factory(opts *bind.CallOpts) (common.Address, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "factory")
-
-	if err != nil {
-		return *new(common.Address), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
-
-	return out0, err
-
-}
-
-// Factory is a free data retrieval call binding the contract method 0xc45a0155.
-//
-// Solidity: function factory() view returns(address)
-func (_IzumiPool *IzumiPoolSession) Factory() (common.Address, error) {
-	return _IzumiPool.Contract.Factory(&_IzumiPool.CallOpts)
-}
-
-// Factory is a free data retrieval call binding the contract method 0xc45a0155.
-//
-// Solidity: function factory() view returns(address)
-func (_IzumiPool *IzumiPoolCallerSession) Factory() (common.Address, error) {
-	return _IzumiPool.Contract.Factory(&_IzumiPool.CallOpts)
-}
-
 // Fee is a free data retrieval call binding the contract method 0xddca3f43.
 //
 // Solidity: function fee() view returns(uint24)
@@ -283,120 +252,35 @@ func (_IzumiPool *IzumiPoolCallerSession) FeeChargePercent() (*big.Int, error) {
 	return _IzumiPool.Contract.FeeChargePercent(&_IzumiPool.CallOpts)
 }
 
-// FeeScaleX128 is a free data retrieval call binding the contract method 0x1aae2e55.
-//
-// Solidity: function feeScaleX_128() view returns(uint256)
-func (_IzumiPool *IzumiPoolCaller) FeeScaleX128(opts *bind.CallOpts) (*big.Int, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "feeScaleX_128")
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// FeeScaleX128 is a free data retrieval call binding the contract method 0x1aae2e55.
-//
-// Solidity: function feeScaleX_128() view returns(uint256)
-func (_IzumiPool *IzumiPoolSession) FeeScaleX128() (*big.Int, error) {
-	return _IzumiPool.Contract.FeeScaleX128(&_IzumiPool.CallOpts)
-}
-
-// FeeScaleX128 is a free data retrieval call binding the contract method 0x1aae2e55.
-//
-// Solidity: function feeScaleX_128() view returns(uint256)
-func (_IzumiPool *IzumiPoolCallerSession) FeeScaleX128() (*big.Int, error) {
-	return _IzumiPool.Contract.FeeScaleX128(&_IzumiPool.CallOpts)
-}
-
-// FeeScaleY128 is a free data retrieval call binding the contract method 0x588e59ae.
-//
-// Solidity: function feeScaleY_128() view returns(uint256)
-func (_IzumiPool *IzumiPoolCaller) FeeScaleY128(opts *bind.CallOpts) (*big.Int, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "feeScaleY_128")
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// FeeScaleY128 is a free data retrieval call binding the contract method 0x588e59ae.
-//
-// Solidity: function feeScaleY_128() view returns(uint256)
-func (_IzumiPool *IzumiPoolSession) FeeScaleY128() (*big.Int, error) {
-	return _IzumiPool.Contract.FeeScaleY128(&_IzumiPool.CallOpts)
-}
-
-// FeeScaleY128 is a free data retrieval call binding the contract method 0x588e59ae.
-//
-// Solidity: function feeScaleY_128() view returns(uint256)
-func (_IzumiPool *IzumiPoolCallerSession) FeeScaleY128() (*big.Int, error) {
-	return _IzumiPool.Contract.FeeScaleY128(&_IzumiPool.CallOpts)
-}
-
-// LeftMostPt is a free data retrieval call binding the contract method 0x537c2d8e.
-//
-// Solidity: function leftMostPt() view returns(int24)
-func (_IzumiPool *IzumiPoolCaller) LeftMostPt(opts *bind.CallOpts) (*big.Int, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "leftMostPt")
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// LeftMostPt is a free data retrieval call binding the contract method 0x537c2d8e.
-//
-// Solidity: function leftMostPt() view returns(int24)
-func (_IzumiPool *IzumiPoolSession) LeftMostPt() (*big.Int, error) {
-	return _IzumiPool.Contract.LeftMostPt(&_IzumiPool.CallOpts)
-}
-
-// LeftMostPt is a free data retrieval call binding the contract method 0x537c2d8e.
-//
-// Solidity: function leftMostPt() view returns(int24)
-func (_IzumiPool *IzumiPoolCallerSession) LeftMostPt() (*big.Int, error) {
-	return _IzumiPool.Contract.LeftMostPt(&_IzumiPool.CallOpts)
-}
-
 // LimitOrderData is a free data retrieval call binding the contract method 0x8790aca3.
 //
-// Solidity: function limitOrderData(int24 ) view returns(uint128 sellingX, uint128 earnY, uint256 accEarnY, uint128 sellingY, uint128 earnX, uint256 accEarnX)
-func (_IzumiPool *IzumiPoolCaller) LimitOrderData(opts *bind.CallOpts, arg0 *big.Int) (struct {
-	SellingX *big.Int
-	EarnY    *big.Int
-	AccEarnY *big.Int
-	SellingY *big.Int
-	EarnX    *big.Int
-	AccEarnX *big.Int
+// Solidity: function limitOrderData(int24 point) view returns(uint128 sellingX, uint128 earnY, uint256 accEarnY, uint256 legacyAccEarnY, uint128 legacyEarnY, uint128 sellingY, uint128 earnX, uint128 legacyEarnX, uint256 accEarnX, uint256 legacyAccEarnX)
+func (_IzumiPool *IzumiPoolCaller) LimitOrderData(opts *bind.CallOpts, point *big.Int) (struct {
+	SellingX       *big.Int
+	EarnY          *big.Int
+	AccEarnY       *big.Int
+	LegacyAccEarnY *big.Int
+	LegacyEarnY    *big.Int
+	SellingY       *big.Int
+	EarnX          *big.Int
+	LegacyEarnX    *big.Int
+	AccEarnX       *big.Int
+	LegacyAccEarnX *big.Int
 }, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "limitOrderData", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "limitOrderData", point)
 
 	outstruct := new(struct {
-		SellingX *big.Int
-		EarnY    *big.Int
-		AccEarnY *big.Int
-		SellingY *big.Int
-		EarnX    *big.Int
-		AccEarnX *big.Int
+		SellingX       *big.Int
+		EarnY          *big.Int
+		AccEarnY       *big.Int
+		LegacyAccEarnY *big.Int
+		LegacyEarnY    *big.Int
+		SellingY       *big.Int
+		EarnX          *big.Int
+		LegacyEarnX    *big.Int
+		AccEarnX       *big.Int
+		LegacyAccEarnX *big.Int
 	})
 	if err != nil {
 		return *outstruct, err
@@ -405,9 +289,13 @@ func (_IzumiPool *IzumiPoolCaller) LimitOrderData(opts *bind.CallOpts, arg0 *big
 	outstruct.SellingX = *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
 	outstruct.EarnY = *abi.ConvertType(out[1], new(*big.Int)).(**big.Int)
 	outstruct.AccEarnY = *abi.ConvertType(out[2], new(*big.Int)).(**big.Int)
-	outstruct.SellingY = *abi.ConvertType(out[3], new(*big.Int)).(**big.Int)
-	outstruct.EarnX = *abi.ConvertType(out[4], new(*big.Int)).(**big.Int)
-	outstruct.AccEarnX = *abi.ConvertType(out[5], new(*big.Int)).(**big.Int)
+	outstruct.LegacyAccEarnY = *abi.ConvertType(out[3], new(*big.Int)).(**big.Int)
+	outstruct.LegacyEarnY = *abi.ConvertType(out[4], new(*big.Int)).(**big.Int)
+	outstruct.SellingY = *abi.ConvertType(out[5], new(*big.Int)).(**big.Int)
+	outstruct.EarnX = *abi.ConvertType(out[6], new(*big.Int)).(**big.Int)
+	outstruct.LegacyEarnX = *abi.ConvertType(out[7], new(*big.Int)).(**big.Int)
+	outstruct.AccEarnX = *abi.ConvertType(out[8], new(*big.Int)).(**big.Int)
+	outstruct.LegacyAccEarnX = *abi.ConvertType(out[9], new(*big.Int)).(**big.Int)
 
 	return *outstruct, err
 
@@ -415,30 +303,38 @@ func (_IzumiPool *IzumiPoolCaller) LimitOrderData(opts *bind.CallOpts, arg0 *big
 
 // LimitOrderData is a free data retrieval call binding the contract method 0x8790aca3.
 //
-// Solidity: function limitOrderData(int24 ) view returns(uint128 sellingX, uint128 earnY, uint256 accEarnY, uint128 sellingY, uint128 earnX, uint256 accEarnX)
-func (_IzumiPool *IzumiPoolSession) LimitOrderData(arg0 *big.Int) (struct {
-	SellingX *big.Int
-	EarnY    *big.Int
-	AccEarnY *big.Int
-	SellingY *big.Int
-	EarnX    *big.Int
-	AccEarnX *big.Int
+// Solidity: function limitOrderData(int24 point) view returns(uint128 sellingX, uint128 earnY, uint256 accEarnY, uint256 legacyAccEarnY, uint128 legacyEarnY, uint128 sellingY, uint128 earnX, uint128 legacyEarnX, uint256 accEarnX, uint256 legacyAccEarnX)
+func (_IzumiPool *IzumiPoolSession) LimitOrderData(point *big.Int) (struct {
+	SellingX       *big.Int
+	EarnY          *big.Int
+	AccEarnY       *big.Int
+	LegacyAccEarnY *big.Int
+	LegacyEarnY    *big.Int
+	SellingY       *big.Int
+	EarnX          *big.Int
+	LegacyEarnX    *big.Int
+	AccEarnX       *big.Int
+	LegacyAccEarnX *big.Int
 }, error) {
-	return _IzumiPool.Contract.LimitOrderData(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.LimitOrderData(&_IzumiPool.CallOpts, point)
 }
 
 // LimitOrderData is a free data retrieval call binding the contract method 0x8790aca3.
 //
-// Solidity: function limitOrderData(int24 ) view returns(uint128 sellingX, uint128 earnY, uint256 accEarnY, uint128 sellingY, uint128 earnX, uint256 accEarnX)
-func (_IzumiPool *IzumiPoolCallerSession) LimitOrderData(arg0 *big.Int) (struct {
-	SellingX *big.Int
-	EarnY    *big.Int
-	AccEarnY *big.Int
-	SellingY *big.Int
-	EarnX    *big.Int
-	AccEarnX *big.Int
+// Solidity: function limitOrderData(int24 point) view returns(uint128 sellingX, uint128 earnY, uint256 accEarnY, uint256 legacyAccEarnY, uint128 legacyEarnY, uint128 sellingY, uint128 earnX, uint128 legacyEarnX, uint256 accEarnX, uint256 legacyAccEarnX)
+func (_IzumiPool *IzumiPoolCallerSession) LimitOrderData(point *big.Int) (struct {
+	SellingX       *big.Int
+	EarnY          *big.Int
+	AccEarnY       *big.Int
+	LegacyAccEarnY *big.Int
+	LegacyEarnY    *big.Int
+	SellingY       *big.Int
+	EarnX          *big.Int
+	LegacyEarnX    *big.Int
+	AccEarnX       *big.Int
+	LegacyAccEarnX *big.Int
 }, error) {
-	return _IzumiPool.Contract.LimitOrderData(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.LimitOrderData(&_IzumiPool.CallOpts, point)
 }
 
 // LimitOrderSnapshot is a free data retrieval call binding the contract method 0x6f73f006.
@@ -474,8 +370,8 @@ func (_IzumiPool *IzumiPoolCallerSession) LimitOrderSnapshot(leftPoint *big.Int,
 
 // Liquidity is a free data retrieval call binding the contract method 0xb0f59257.
 //
-// Solidity: function liquidity(bytes32 ) view returns(uint128 liquidity, uint256 lastFeeScaleX_128, uint256 lastFeeScaleY_128, uint256 tokenOwedX, uint256 tokenOwedY)
-func (_IzumiPool *IzumiPoolCaller) Liquidity(opts *bind.CallOpts, arg0 [32]byte) (struct {
+// Solidity: function liquidity(bytes32 key) view returns(uint128 liquidity, uint256 lastFeeScaleX_128, uint256 lastFeeScaleY_128, uint256 tokenOwedX, uint256 tokenOwedY)
+func (_IzumiPool *IzumiPoolCaller) Liquidity(opts *bind.CallOpts, key [32]byte) (struct {
 	Liquidity        *big.Int
 	LastFeeScaleX128 *big.Int
 	LastFeeScaleY128 *big.Int
@@ -483,7 +379,7 @@ func (_IzumiPool *IzumiPoolCaller) Liquidity(opts *bind.CallOpts, arg0 [32]byte)
 	TokenOwedY       *big.Int
 }, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "liquidity", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "liquidity", key)
 
 	outstruct := new(struct {
 		Liquidity        *big.Int
@@ -508,28 +404,28 @@ func (_IzumiPool *IzumiPoolCaller) Liquidity(opts *bind.CallOpts, arg0 [32]byte)
 
 // Liquidity is a free data retrieval call binding the contract method 0xb0f59257.
 //
-// Solidity: function liquidity(bytes32 ) view returns(uint128 liquidity, uint256 lastFeeScaleX_128, uint256 lastFeeScaleY_128, uint256 tokenOwedX, uint256 tokenOwedY)
-func (_IzumiPool *IzumiPoolSession) Liquidity(arg0 [32]byte) (struct {
+// Solidity: function liquidity(bytes32 key) view returns(uint128 liquidity, uint256 lastFeeScaleX_128, uint256 lastFeeScaleY_128, uint256 tokenOwedX, uint256 tokenOwedY)
+func (_IzumiPool *IzumiPoolSession) Liquidity(key [32]byte) (struct {
 	Liquidity        *big.Int
 	LastFeeScaleX128 *big.Int
 	LastFeeScaleY128 *big.Int
 	TokenOwedX       *big.Int
 	TokenOwedY       *big.Int
 }, error) {
-	return _IzumiPool.Contract.Liquidity(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.Liquidity(&_IzumiPool.CallOpts, key)
 }
 
 // Liquidity is a free data retrieval call binding the contract method 0xb0f59257.
 //
-// Solidity: function liquidity(bytes32 ) view returns(uint128 liquidity, uint256 lastFeeScaleX_128, uint256 lastFeeScaleY_128, uint256 tokenOwedX, uint256 tokenOwedY)
-func (_IzumiPool *IzumiPoolCallerSession) Liquidity(arg0 [32]byte) (struct {
+// Solidity: function liquidity(bytes32 key) view returns(uint128 liquidity, uint256 lastFeeScaleX_128, uint256 lastFeeScaleY_128, uint256 tokenOwedX, uint256 tokenOwedY)
+func (_IzumiPool *IzumiPoolCallerSession) Liquidity(key [32]byte) (struct {
 	Liquidity        *big.Int
 	LastFeeScaleX128 *big.Int
 	LastFeeScaleY128 *big.Int
 	TokenOwedX       *big.Int
 	TokenOwedY       *big.Int
 }, error) {
-	return _IzumiPool.Contract.Liquidity(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.Liquidity(&_IzumiPool.CallOpts, key)
 }
 
 // LiquiditySnapshot is a free data retrieval call binding the contract method 0xb14184e6.
@@ -563,47 +459,16 @@ func (_IzumiPool *IzumiPoolCallerSession) LiquiditySnapshot(leftPoint *big.Int, 
 	return _IzumiPool.Contract.LiquiditySnapshot(&_IzumiPool.CallOpts, leftPoint, rightPoint)
 }
 
-// MaxLiquidPt is a free data retrieval call binding the contract method 0x6d01843b.
-//
-// Solidity: function maxLiquidPt() view returns(uint128)
-func (_IzumiPool *IzumiPoolCaller) MaxLiquidPt(opts *bind.CallOpts) (*big.Int, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "maxLiquidPt")
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// MaxLiquidPt is a free data retrieval call binding the contract method 0x6d01843b.
-//
-// Solidity: function maxLiquidPt() view returns(uint128)
-func (_IzumiPool *IzumiPoolSession) MaxLiquidPt() (*big.Int, error) {
-	return _IzumiPool.Contract.MaxLiquidPt(&_IzumiPool.CallOpts)
-}
-
-// MaxLiquidPt is a free data retrieval call binding the contract method 0x6d01843b.
-//
-// Solidity: function maxLiquidPt() view returns(uint128)
-func (_IzumiPool *IzumiPoolCallerSession) MaxLiquidPt() (*big.Int, error) {
-	return _IzumiPool.Contract.MaxLiquidPt(&_IzumiPool.CallOpts)
-}
-
 // Observations is a free data retrieval call binding the contract method 0x252c09d7.
 //
-// Solidity: function observations(uint256 ) view returns(uint32 timestamp, int56 accPoint, bool init)
-func (_IzumiPool *IzumiPoolCaller) Observations(opts *bind.CallOpts, arg0 *big.Int) (struct {
+// Solidity: function observations(uint256 index) view returns(uint32 timestamp, int56 accPoint, bool init)
+func (_IzumiPool *IzumiPoolCaller) Observations(opts *bind.CallOpts, index *big.Int) (struct {
 	Timestamp uint32
 	AccPoint  *big.Int
 	Init      bool
 }, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "observations", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "observations", index)
 
 	outstruct := new(struct {
 		Timestamp uint32
@@ -624,24 +489,24 @@ func (_IzumiPool *IzumiPoolCaller) Observations(opts *bind.CallOpts, arg0 *big.I
 
 // Observations is a free data retrieval call binding the contract method 0x252c09d7.
 //
-// Solidity: function observations(uint256 ) view returns(uint32 timestamp, int56 accPoint, bool init)
-func (_IzumiPool *IzumiPoolSession) Observations(arg0 *big.Int) (struct {
+// Solidity: function observations(uint256 index) view returns(uint32 timestamp, int56 accPoint, bool init)
+func (_IzumiPool *IzumiPoolSession) Observations(index *big.Int) (struct {
 	Timestamp uint32
 	AccPoint  *big.Int
 	Init      bool
 }, error) {
-	return _IzumiPool.Contract.Observations(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.Observations(&_IzumiPool.CallOpts, index)
 }
 
 // Observations is a free data retrieval call binding the contract method 0x252c09d7.
 //
-// Solidity: function observations(uint256 ) view returns(uint32 timestamp, int56 accPoint, bool init)
-func (_IzumiPool *IzumiPoolCallerSession) Observations(arg0 *big.Int) (struct {
+// Solidity: function observations(uint256 index) view returns(uint32 timestamp, int56 accPoint, bool init)
+func (_IzumiPool *IzumiPoolCallerSession) Observations(index *big.Int) (struct {
 	Timestamp uint32
 	AccPoint  *big.Int
 	Init      bool
 }, error) {
-	return _IzumiPool.Contract.Observations(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.Observations(&_IzumiPool.CallOpts, index)
 }
 
 // Observe is a free data retrieval call binding the contract method 0x883bdbfd.
@@ -675,43 +540,12 @@ func (_IzumiPool *IzumiPoolCallerSession) Observe(secondsAgos []uint32) ([]*big.
 	return _IzumiPool.Contract.Observe(&_IzumiPool.CallOpts, secondsAgos)
 }
 
-// OrderOrEndpoint is a free data retrieval call binding the contract method 0xedcba3b2.
-//
-// Solidity: function orderOrEndpoint(int24 ) view returns(int24)
-func (_IzumiPool *IzumiPoolCaller) OrderOrEndpoint(opts *bind.CallOpts, arg0 *big.Int) (*big.Int, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "orderOrEndpoint", arg0)
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// OrderOrEndpoint is a free data retrieval call binding the contract method 0xedcba3b2.
-//
-// Solidity: function orderOrEndpoint(int24 ) view returns(int24)
-func (_IzumiPool *IzumiPoolSession) OrderOrEndpoint(arg0 *big.Int) (*big.Int, error) {
-	return _IzumiPool.Contract.OrderOrEndpoint(&_IzumiPool.CallOpts, arg0)
-}
-
-// OrderOrEndpoint is a free data retrieval call binding the contract method 0xedcba3b2.
-//
-// Solidity: function orderOrEndpoint(int24 ) view returns(int24)
-func (_IzumiPool *IzumiPoolCallerSession) OrderOrEndpoint(arg0 *big.Int) (*big.Int, error) {
-	return _IzumiPool.Contract.OrderOrEndpoint(&_IzumiPool.CallOpts, arg0)
-}
-
 // PointBitmap is a free data retrieval call binding the contract method 0x98a0f72e.
 //
-// Solidity: function pointBitmap(int16 ) view returns(uint256)
-func (_IzumiPool *IzumiPoolCaller) PointBitmap(opts *bind.CallOpts, arg0 int16) (*big.Int, error) {
+// Solidity: function pointBitmap(int16 wordPosition) view returns(uint256)
+func (_IzumiPool *IzumiPoolCaller) PointBitmap(opts *bind.CallOpts, wordPosition int16) (*big.Int, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "pointBitmap", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "pointBitmap", wordPosition)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -725,16 +559,16 @@ func (_IzumiPool *IzumiPoolCaller) PointBitmap(opts *bind.CallOpts, arg0 int16) 
 
 // PointBitmap is a free data retrieval call binding the contract method 0x98a0f72e.
 //
-// Solidity: function pointBitmap(int16 ) view returns(uint256)
-func (_IzumiPool *IzumiPoolSession) PointBitmap(arg0 int16) (*big.Int, error) {
-	return _IzumiPool.Contract.PointBitmap(&_IzumiPool.CallOpts, arg0)
+// Solidity: function pointBitmap(int16 wordPosition) view returns(uint256)
+func (_IzumiPool *IzumiPoolSession) PointBitmap(wordPosition int16) (*big.Int, error) {
+	return _IzumiPool.Contract.PointBitmap(&_IzumiPool.CallOpts, wordPosition)
 }
 
 // PointBitmap is a free data retrieval call binding the contract method 0x98a0f72e.
 //
-// Solidity: function pointBitmap(int16 ) view returns(uint256)
-func (_IzumiPool *IzumiPoolCallerSession) PointBitmap(arg0 int16) (*big.Int, error) {
-	return _IzumiPool.Contract.PointBitmap(&_IzumiPool.CallOpts, arg0)
+// Solidity: function pointBitmap(int16 wordPosition) view returns(uint256)
+func (_IzumiPool *IzumiPoolCallerSession) PointBitmap(wordPosition int16) (*big.Int, error) {
+	return _IzumiPool.Contract.PointBitmap(&_IzumiPool.CallOpts, wordPosition)
 }
 
 // PointDelta is a free data retrieval call binding the contract method 0x58c51ce6.
@@ -770,8 +604,8 @@ func (_IzumiPool *IzumiPoolCallerSession) PointDelta() (*big.Int, error) {
 
 // Points is a free data retrieval call binding the contract method 0x75c0e0d5.
 //
-// Solidity: function points(int24 ) view returns(uint128 liquidSum, int128 liquidDelta, uint256 accFeeXOut_128, uint256 accFeeYOut_128, bool isEndpt)
-func (_IzumiPool *IzumiPoolCaller) Points(opts *bind.CallOpts, arg0 *big.Int) (struct {
+// Solidity: function points(int24 point) view returns(uint128 liquidSum, int128 liquidDelta, uint256 accFeeXOut_128, uint256 accFeeYOut_128, bool isEndpt)
+func (_IzumiPool *IzumiPoolCaller) Points(opts *bind.CallOpts, point *big.Int) (struct {
 	LiquidSum     *big.Int
 	LiquidDelta   *big.Int
 	AccFeeXOut128 *big.Int
@@ -779,7 +613,7 @@ func (_IzumiPool *IzumiPoolCaller) Points(opts *bind.CallOpts, arg0 *big.Int) (s
 	IsEndpt       bool
 }, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "points", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "points", point)
 
 	outstruct := new(struct {
 		LiquidSum     *big.Int
@@ -804,59 +638,28 @@ func (_IzumiPool *IzumiPoolCaller) Points(opts *bind.CallOpts, arg0 *big.Int) (s
 
 // Points is a free data retrieval call binding the contract method 0x75c0e0d5.
 //
-// Solidity: function points(int24 ) view returns(uint128 liquidSum, int128 liquidDelta, uint256 accFeeXOut_128, uint256 accFeeYOut_128, bool isEndpt)
-func (_IzumiPool *IzumiPoolSession) Points(arg0 *big.Int) (struct {
+// Solidity: function points(int24 point) view returns(uint128 liquidSum, int128 liquidDelta, uint256 accFeeXOut_128, uint256 accFeeYOut_128, bool isEndpt)
+func (_IzumiPool *IzumiPoolSession) Points(point *big.Int) (struct {
 	LiquidSum     *big.Int
 	LiquidDelta   *big.Int
 	AccFeeXOut128 *big.Int
 	AccFeeYOut128 *big.Int
 	IsEndpt       bool
 }, error) {
-	return _IzumiPool.Contract.Points(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.Points(&_IzumiPool.CallOpts, point)
 }
 
 // Points is a free data retrieval call binding the contract method 0x75c0e0d5.
 //
-// Solidity: function points(int24 ) view returns(uint128 liquidSum, int128 liquidDelta, uint256 accFeeXOut_128, uint256 accFeeYOut_128, bool isEndpt)
-func (_IzumiPool *IzumiPoolCallerSession) Points(arg0 *big.Int) (struct {
+// Solidity: function points(int24 point) view returns(uint128 liquidSum, int128 liquidDelta, uint256 accFeeXOut_128, uint256 accFeeYOut_128, bool isEndpt)
+func (_IzumiPool *IzumiPoolCallerSession) Points(point *big.Int) (struct {
 	LiquidSum     *big.Int
 	LiquidDelta   *big.Int
 	AccFeeXOut128 *big.Int
 	AccFeeYOut128 *big.Int
 	IsEndpt       bool
 }, error) {
-	return _IzumiPool.Contract.Points(&_IzumiPool.CallOpts, arg0)
-}
-
-// RightMostPt is a free data retrieval call binding the contract method 0xd3b16864.
-//
-// Solidity: function rightMostPt() view returns(int24)
-func (_IzumiPool *IzumiPoolCaller) RightMostPt(opts *bind.CallOpts) (*big.Int, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "rightMostPt")
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// RightMostPt is a free data retrieval call binding the contract method 0xd3b16864.
-//
-// Solidity: function rightMostPt() view returns(int24)
-func (_IzumiPool *IzumiPoolSession) RightMostPt() (*big.Int, error) {
-	return _IzumiPool.Contract.RightMostPt(&_IzumiPool.CallOpts)
-}
-
-// RightMostPt is a free data retrieval call binding the contract method 0xd3b16864.
-//
-// Solidity: function rightMostPt() view returns(int24)
-func (_IzumiPool *IzumiPoolCallerSession) RightMostPt() (*big.Int, error) {
-	return _IzumiPool.Contract.RightMostPt(&_IzumiPool.CallOpts)
+	return _IzumiPool.Contract.Points(&_IzumiPool.CallOpts, point)
 }
 
 // SqrtRate96 is a free data retrieval call binding the contract method 0x09beabc1.
@@ -965,68 +768,6 @@ func (_IzumiPool *IzumiPoolCallerSession) State() (struct {
 	return _IzumiPool.Contract.State(&_IzumiPool.CallOpts)
 }
 
-// TokenX is a free data retrieval call binding the contract method 0x16dc165b.
-//
-// Solidity: function tokenX() view returns(address)
-func (_IzumiPool *IzumiPoolCaller) TokenX(opts *bind.CallOpts) (common.Address, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "tokenX")
-
-	if err != nil {
-		return *new(common.Address), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
-
-	return out0, err
-
-}
-
-// TokenX is a free data retrieval call binding the contract method 0x16dc165b.
-//
-// Solidity: function tokenX() view returns(address)
-func (_IzumiPool *IzumiPoolSession) TokenX() (common.Address, error) {
-	return _IzumiPool.Contract.TokenX(&_IzumiPool.CallOpts)
-}
-
-// TokenX is a free data retrieval call binding the contract method 0x16dc165b.
-//
-// Solidity: function tokenX() view returns(address)
-func (_IzumiPool *IzumiPoolCallerSession) TokenX() (common.Address, error) {
-	return _IzumiPool.Contract.TokenX(&_IzumiPool.CallOpts)
-}
-
-// TokenY is a free data retrieval call binding the contract method 0xb7d19fc4.
-//
-// Solidity: function tokenY() view returns(address)
-func (_IzumiPool *IzumiPoolCaller) TokenY(opts *bind.CallOpts) (common.Address, error) {
-	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "tokenY")
-
-	if err != nil {
-		return *new(common.Address), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
-
-	return out0, err
-
-}
-
-// TokenY is a free data retrieval call binding the contract method 0xb7d19fc4.
-//
-// Solidity: function tokenY() view returns(address)
-func (_IzumiPool *IzumiPoolSession) TokenY() (common.Address, error) {
-	return _IzumiPool.Contract.TokenY(&_IzumiPool.CallOpts)
-}
-
-// TokenY is a free data retrieval call binding the contract method 0xb7d19fc4.
-//
-// Solidity: function tokenY() view returns(address)
-func (_IzumiPool *IzumiPoolCallerSession) TokenY() (common.Address, error) {
-	return _IzumiPool.Contract.TokenY(&_IzumiPool.CallOpts)
-}
-
 // TotalFeeXCharged is a free data retrieval call binding the contract method 0xe556289f.
 //
 // Solidity: function totalFeeXCharged() view returns(uint256)
@@ -1091,22 +832,24 @@ func (_IzumiPool *IzumiPoolCallerSession) TotalFeeYCharged() (*big.Int, error) {
 
 // UserEarnX is a free data retrieval call binding the contract method 0x62ccaafd.
 //
-// Solidity: function userEarnX(bytes32 ) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 earnAssign)
-func (_IzumiPool *IzumiPoolCaller) UserEarnX(opts *bind.CallOpts, arg0 [32]byte) (struct {
+// Solidity: function userEarnX(bytes32 key) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 legacyEarn, uint128 earnAssign)
+func (_IzumiPool *IzumiPoolCaller) UserEarnX(opts *bind.CallOpts, key [32]byte) (struct {
 	LastAccEarn   *big.Int
 	SellingRemain *big.Int
 	SellingDec    *big.Int
 	Earn          *big.Int
+	LegacyEarn    *big.Int
 	EarnAssign    *big.Int
 }, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "userEarnX", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "userEarnX", key)
 
 	outstruct := new(struct {
 		LastAccEarn   *big.Int
 		SellingRemain *big.Int
 		SellingDec    *big.Int
 		Earn          *big.Int
+		LegacyEarn    *big.Int
 		EarnAssign    *big.Int
 	})
 	if err != nil {
@@ -1117,7 +860,8 @@ func (_IzumiPool *IzumiPoolCaller) UserEarnX(opts *bind.CallOpts, arg0 [32]byte)
 	outstruct.SellingRemain = *abi.ConvertType(out[1], new(*big.Int)).(**big.Int)
 	outstruct.SellingDec = *abi.ConvertType(out[2], new(*big.Int)).(**big.Int)
 	outstruct.Earn = *abi.ConvertType(out[3], new(*big.Int)).(**big.Int)
-	outstruct.EarnAssign = *abi.ConvertType(out[4], new(*big.Int)).(**big.Int)
+	outstruct.LegacyEarn = *abi.ConvertType(out[4], new(*big.Int)).(**big.Int)
+	outstruct.EarnAssign = *abi.ConvertType(out[5], new(*big.Int)).(**big.Int)
 
 	return *outstruct, err
 
@@ -1125,48 +869,52 @@ func (_IzumiPool *IzumiPoolCaller) UserEarnX(opts *bind.CallOpts, arg0 [32]byte)
 
 // UserEarnX is a free data retrieval call binding the contract method 0x62ccaafd.
 //
-// Solidity: function userEarnX(bytes32 ) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 earnAssign)
-func (_IzumiPool *IzumiPoolSession) UserEarnX(arg0 [32]byte) (struct {
+// Solidity: function userEarnX(bytes32 key) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 legacyEarn, uint128 earnAssign)
+func (_IzumiPool *IzumiPoolSession) UserEarnX(key [32]byte) (struct {
 	LastAccEarn   *big.Int
 	SellingRemain *big.Int
 	SellingDec    *big.Int
 	Earn          *big.Int
+	LegacyEarn    *big.Int
 	EarnAssign    *big.Int
 }, error) {
-	return _IzumiPool.Contract.UserEarnX(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.UserEarnX(&_IzumiPool.CallOpts, key)
 }
 
 // UserEarnX is a free data retrieval call binding the contract method 0x62ccaafd.
 //
-// Solidity: function userEarnX(bytes32 ) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 earnAssign)
-func (_IzumiPool *IzumiPoolCallerSession) UserEarnX(arg0 [32]byte) (struct {
+// Solidity: function userEarnX(bytes32 key) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 legacyEarn, uint128 earnAssign)
+func (_IzumiPool *IzumiPoolCallerSession) UserEarnX(key [32]byte) (struct {
 	LastAccEarn   *big.Int
 	SellingRemain *big.Int
 	SellingDec    *big.Int
 	Earn          *big.Int
+	LegacyEarn    *big.Int
 	EarnAssign    *big.Int
 }, error) {
-	return _IzumiPool.Contract.UserEarnX(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.UserEarnX(&_IzumiPool.CallOpts, key)
 }
 
 // UserEarnY is a free data retrieval call binding the contract method 0x1621835f.
 //
-// Solidity: function userEarnY(bytes32 ) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 earnAssign)
-func (_IzumiPool *IzumiPoolCaller) UserEarnY(opts *bind.CallOpts, arg0 [32]byte) (struct {
+// Solidity: function userEarnY(bytes32 key) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 legacyEarn, uint128 earnAssign)
+func (_IzumiPool *IzumiPoolCaller) UserEarnY(opts *bind.CallOpts, key [32]byte) (struct {
 	LastAccEarn   *big.Int
 	SellingRemain *big.Int
 	SellingDec    *big.Int
 	Earn          *big.Int
+	LegacyEarn    *big.Int
 	EarnAssign    *big.Int
 }, error) {
 	var out []interface{}
-	err := _IzumiPool.contract.Call(opts, &out, "userEarnY", arg0)
+	err := _IzumiPool.contract.Call(opts, &out, "userEarnY", key)
 
 	outstruct := new(struct {
 		LastAccEarn   *big.Int
 		SellingRemain *big.Int
 		SellingDec    *big.Int
 		Earn          *big.Int
+		LegacyEarn    *big.Int
 		EarnAssign    *big.Int
 	})
 	if err != nil {
@@ -1177,7 +925,8 @@ func (_IzumiPool *IzumiPoolCaller) UserEarnY(opts *bind.CallOpts, arg0 [32]byte)
 	outstruct.SellingRemain = *abi.ConvertType(out[1], new(*big.Int)).(**big.Int)
 	outstruct.SellingDec = *abi.ConvertType(out[2], new(*big.Int)).(**big.Int)
 	outstruct.Earn = *abi.ConvertType(out[3], new(*big.Int)).(**big.Int)
-	outstruct.EarnAssign = *abi.ConvertType(out[4], new(*big.Int)).(**big.Int)
+	outstruct.LegacyEarn = *abi.ConvertType(out[4], new(*big.Int)).(**big.Int)
+	outstruct.EarnAssign = *abi.ConvertType(out[5], new(*big.Int)).(**big.Int)
 
 	return *outstruct, err
 
@@ -1185,28 +934,30 @@ func (_IzumiPool *IzumiPoolCaller) UserEarnY(opts *bind.CallOpts, arg0 [32]byte)
 
 // UserEarnY is a free data retrieval call binding the contract method 0x1621835f.
 //
-// Solidity: function userEarnY(bytes32 ) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 earnAssign)
-func (_IzumiPool *IzumiPoolSession) UserEarnY(arg0 [32]byte) (struct {
+// Solidity: function userEarnY(bytes32 key) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 legacyEarn, uint128 earnAssign)
+func (_IzumiPool *IzumiPoolSession) UserEarnY(key [32]byte) (struct {
 	LastAccEarn   *big.Int
 	SellingRemain *big.Int
 	SellingDec    *big.Int
 	Earn          *big.Int
+	LegacyEarn    *big.Int
 	EarnAssign    *big.Int
 }, error) {
-	return _IzumiPool.Contract.UserEarnY(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.UserEarnY(&_IzumiPool.CallOpts, key)
 }
 
 // UserEarnY is a free data retrieval call binding the contract method 0x1621835f.
 //
-// Solidity: function userEarnY(bytes32 ) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 earnAssign)
-func (_IzumiPool *IzumiPoolCallerSession) UserEarnY(arg0 [32]byte) (struct {
+// Solidity: function userEarnY(bytes32 key) view returns(uint256 lastAccEarn, uint128 sellingRemain, uint128 sellingDec, uint128 earn, uint128 legacyEarn, uint128 earnAssign)
+func (_IzumiPool *IzumiPoolCallerSession) UserEarnY(key [32]byte) (struct {
 	LastAccEarn   *big.Int
 	SellingRemain *big.Int
 	SellingDec    *big.Int
 	Earn          *big.Int
+	LegacyEarn    *big.Int
 	EarnAssign    *big.Int
 }, error) {
-	return _IzumiPool.Contract.UserEarnY(&_IzumiPool.CallOpts, arg0)
+	return _IzumiPool.Contract.UserEarnY(&_IzumiPool.CallOpts, key)
 }
 
 // AddLimOrderWithX is a paid mutator transaction binding the contract method 0xff12504e.
@@ -1251,46 +1002,46 @@ func (_IzumiPool *IzumiPoolTransactorSession) AddLimOrderWithY(recipient common.
 	return _IzumiPool.Contract.AddLimOrderWithY(&_IzumiPool.TransactOpts, recipient, point, amountY, data)
 }
 
-// AssignLimOrderEarnX is a paid mutator transaction binding the contract method 0xcedb2a6c.
+// AssignLimOrderEarnX is a paid mutator transaction binding the contract method 0xf0163ef4.
 //
-// Solidity: function assignLimOrderEarnX(int24 point, uint128 assignX) returns(uint128 actualAssignX)
-func (_IzumiPool *IzumiPoolTransactor) AssignLimOrderEarnX(opts *bind.TransactOpts, point *big.Int, assignX *big.Int) (*types.Transaction, error) {
-	return _IzumiPool.contract.Transact(opts, "assignLimOrderEarnX", point, assignX)
+// Solidity: function assignLimOrderEarnX(int24 point, uint128 assignX, bool fromLegacy) returns(uint128 actualAssignX)
+func (_IzumiPool *IzumiPoolTransactor) AssignLimOrderEarnX(opts *bind.TransactOpts, point *big.Int, assignX *big.Int, fromLegacy bool) (*types.Transaction, error) {
+	return _IzumiPool.contract.Transact(opts, "assignLimOrderEarnX", point, assignX, fromLegacy)
 }
 
-// AssignLimOrderEarnX is a paid mutator transaction binding the contract method 0xcedb2a6c.
+// AssignLimOrderEarnX is a paid mutator transaction binding the contract method 0xf0163ef4.
 //
-// Solidity: function assignLimOrderEarnX(int24 point, uint128 assignX) returns(uint128 actualAssignX)
-func (_IzumiPool *IzumiPoolSession) AssignLimOrderEarnX(point *big.Int, assignX *big.Int) (*types.Transaction, error) {
-	return _IzumiPool.Contract.AssignLimOrderEarnX(&_IzumiPool.TransactOpts, point, assignX)
+// Solidity: function assignLimOrderEarnX(int24 point, uint128 assignX, bool fromLegacy) returns(uint128 actualAssignX)
+func (_IzumiPool *IzumiPoolSession) AssignLimOrderEarnX(point *big.Int, assignX *big.Int, fromLegacy bool) (*types.Transaction, error) {
+	return _IzumiPool.Contract.AssignLimOrderEarnX(&_IzumiPool.TransactOpts, point, assignX, fromLegacy)
 }
 
-// AssignLimOrderEarnX is a paid mutator transaction binding the contract method 0xcedb2a6c.
+// AssignLimOrderEarnX is a paid mutator transaction binding the contract method 0xf0163ef4.
 //
-// Solidity: function assignLimOrderEarnX(int24 point, uint128 assignX) returns(uint128 actualAssignX)
-func (_IzumiPool *IzumiPoolTransactorSession) AssignLimOrderEarnX(point *big.Int, assignX *big.Int) (*types.Transaction, error) {
-	return _IzumiPool.Contract.AssignLimOrderEarnX(&_IzumiPool.TransactOpts, point, assignX)
+// Solidity: function assignLimOrderEarnX(int24 point, uint128 assignX, bool fromLegacy) returns(uint128 actualAssignX)
+func (_IzumiPool *IzumiPoolTransactorSession) AssignLimOrderEarnX(point *big.Int, assignX *big.Int, fromLegacy bool) (*types.Transaction, error) {
+	return _IzumiPool.Contract.AssignLimOrderEarnX(&_IzumiPool.TransactOpts, point, assignX, fromLegacy)
 }
 
-// AssignLimOrderEarnY is a paid mutator transaction binding the contract method 0xd88a74d2.
+// AssignLimOrderEarnY is a paid mutator transaction binding the contract method 0x544e7057.
 //
-// Solidity: function assignLimOrderEarnY(int24 point, uint128 assignY) returns(uint128 actualAssignY)
-func (_IzumiPool *IzumiPoolTransactor) AssignLimOrderEarnY(opts *bind.TransactOpts, point *big.Int, assignY *big.Int) (*types.Transaction, error) {
-	return _IzumiPool.contract.Transact(opts, "assignLimOrderEarnY", point, assignY)
+// Solidity: function assignLimOrderEarnY(int24 point, uint128 assignY, bool fromLegacy) returns(uint128 actualAssignY)
+func (_IzumiPool *IzumiPoolTransactor) AssignLimOrderEarnY(opts *bind.TransactOpts, point *big.Int, assignY *big.Int, fromLegacy bool) (*types.Transaction, error) {
+	return _IzumiPool.contract.Transact(opts, "assignLimOrderEarnY", point, assignY, fromLegacy)
 }
 
-// AssignLimOrderEarnY is a paid mutator transaction binding the contract method 0xd88a74d2.
+// AssignLimOrderEarnY is a paid mutator transaction binding the contract method 0x544e7057.
 //
-// Solidity: function assignLimOrderEarnY(int24 point, uint128 assignY) returns(uint128 actualAssignY)
-func (_IzumiPool *IzumiPoolSession) AssignLimOrderEarnY(point *big.Int, assignY *big.Int) (*types.Transaction, error) {
-	return _IzumiPool.Contract.AssignLimOrderEarnY(&_IzumiPool.TransactOpts, point, assignY)
+// Solidity: function assignLimOrderEarnY(int24 point, uint128 assignY, bool fromLegacy) returns(uint128 actualAssignY)
+func (_IzumiPool *IzumiPoolSession) AssignLimOrderEarnY(point *big.Int, assignY *big.Int, fromLegacy bool) (*types.Transaction, error) {
+	return _IzumiPool.Contract.AssignLimOrderEarnY(&_IzumiPool.TransactOpts, point, assignY, fromLegacy)
 }
 
-// AssignLimOrderEarnY is a paid mutator transaction binding the contract method 0xd88a74d2.
+// AssignLimOrderEarnY is a paid mutator transaction binding the contract method 0x544e7057.
 //
-// Solidity: function assignLimOrderEarnY(int24 point, uint128 assignY) returns(uint128 actualAssignY)
-func (_IzumiPool *IzumiPoolTransactorSession) AssignLimOrderEarnY(point *big.Int, assignY *big.Int) (*types.Transaction, error) {
-	return _IzumiPool.Contract.AssignLimOrderEarnY(&_IzumiPool.TransactOpts, point, assignY)
+// Solidity: function assignLimOrderEarnY(int24 point, uint128 assignY, bool fromLegacy) returns(uint128 actualAssignY)
+func (_IzumiPool *IzumiPoolTransactorSession) AssignLimOrderEarnY(point *big.Int, assignY *big.Int, fromLegacy bool) (*types.Transaction, error) {
+	return _IzumiPool.Contract.AssignLimOrderEarnY(&_IzumiPool.TransactOpts, point, assignY, fromLegacy)
 }
 
 // Burn is a paid mutator transaction binding the contract method 0xa34123a7.
@@ -1379,42 +1130,42 @@ func (_IzumiPool *IzumiPoolTransactorSession) CollectLimOrder(recipient common.A
 
 // DecLimOrderWithX is a paid mutator transaction binding the contract method 0x4cd70e91.
 //
-// Solidity: function decLimOrderWithX(int24 point, uint128 deltaX) returns(uint128 actualDeltaX)
+// Solidity: function decLimOrderWithX(int24 point, uint128 deltaX) returns(uint128 actualDeltaX, uint256 legacyAccEarn)
 func (_IzumiPool *IzumiPoolTransactor) DecLimOrderWithX(opts *bind.TransactOpts, point *big.Int, deltaX *big.Int) (*types.Transaction, error) {
 	return _IzumiPool.contract.Transact(opts, "decLimOrderWithX", point, deltaX)
 }
 
 // DecLimOrderWithX is a paid mutator transaction binding the contract method 0x4cd70e91.
 //
-// Solidity: function decLimOrderWithX(int24 point, uint128 deltaX) returns(uint128 actualDeltaX)
+// Solidity: function decLimOrderWithX(int24 point, uint128 deltaX) returns(uint128 actualDeltaX, uint256 legacyAccEarn)
 func (_IzumiPool *IzumiPoolSession) DecLimOrderWithX(point *big.Int, deltaX *big.Int) (*types.Transaction, error) {
 	return _IzumiPool.Contract.DecLimOrderWithX(&_IzumiPool.TransactOpts, point, deltaX)
 }
 
 // DecLimOrderWithX is a paid mutator transaction binding the contract method 0x4cd70e91.
 //
-// Solidity: function decLimOrderWithX(int24 point, uint128 deltaX) returns(uint128 actualDeltaX)
+// Solidity: function decLimOrderWithX(int24 point, uint128 deltaX) returns(uint128 actualDeltaX, uint256 legacyAccEarn)
 func (_IzumiPool *IzumiPoolTransactorSession) DecLimOrderWithX(point *big.Int, deltaX *big.Int) (*types.Transaction, error) {
 	return _IzumiPool.Contract.DecLimOrderWithX(&_IzumiPool.TransactOpts, point, deltaX)
 }
 
 // DecLimOrderWithY is a paid mutator transaction binding the contract method 0x62c944ca.
 //
-// Solidity: function decLimOrderWithY(int24 point, uint128 deltaY) returns(uint128 actualDeltaY)
+// Solidity: function decLimOrderWithY(int24 point, uint128 deltaY) returns(uint128 actualDeltaY, uint256 legacyAccEarn)
 func (_IzumiPool *IzumiPoolTransactor) DecLimOrderWithY(opts *bind.TransactOpts, point *big.Int, deltaY *big.Int) (*types.Transaction, error) {
 	return _IzumiPool.contract.Transact(opts, "decLimOrderWithY", point, deltaY)
 }
 
 // DecLimOrderWithY is a paid mutator transaction binding the contract method 0x62c944ca.
 //
-// Solidity: function decLimOrderWithY(int24 point, uint128 deltaY) returns(uint128 actualDeltaY)
+// Solidity: function decLimOrderWithY(int24 point, uint128 deltaY) returns(uint128 actualDeltaY, uint256 legacyAccEarn)
 func (_IzumiPool *IzumiPoolSession) DecLimOrderWithY(point *big.Int, deltaY *big.Int) (*types.Transaction, error) {
 	return _IzumiPool.Contract.DecLimOrderWithY(&_IzumiPool.TransactOpts, point, deltaY)
 }
 
 // DecLimOrderWithY is a paid mutator transaction binding the contract method 0x62c944ca.
 //
-// Solidity: function decLimOrderWithY(int24 point, uint128 deltaY) returns(uint128 actualDeltaY)
+// Solidity: function decLimOrderWithY(int24 point, uint128 deltaY) returns(uint128 actualDeltaY, uint256 legacyAccEarn)
 func (_IzumiPool *IzumiPoolTransactorSession) DecLimOrderWithY(point *big.Int, deltaY *big.Int) (*types.Transaction, error) {
 	return _IzumiPool.Contract.DecLimOrderWithY(&_IzumiPool.TransactOpts, point, deltaY)
 }
@@ -1480,6 +1231,48 @@ func (_IzumiPool *IzumiPoolSession) Mint(recipient common.Address, leftPt *big.I
 // Solidity: function mint(address recipient, int24 leftPt, int24 rightPt, uint128 liquidDelta, bytes data) returns(uint256 amountX, uint256 amountY)
 func (_IzumiPool *IzumiPoolTransactorSession) Mint(recipient common.Address, leftPt *big.Int, rightPt *big.Int, liquidDelta *big.Int, data []byte) (*types.Transaction, error) {
 	return _IzumiPool.Contract.Mint(&_IzumiPool.TransactOpts, recipient, leftPt, rightPt, liquidDelta, data)
+}
+
+// ModifyFeeChargePercent is a paid mutator transaction binding the contract method 0xd38a85ad.
+//
+// Solidity: function modifyFeeChargePercent(uint24 newFeeChargePercent) returns()
+func (_IzumiPool *IzumiPoolTransactor) ModifyFeeChargePercent(opts *bind.TransactOpts, newFeeChargePercent *big.Int) (*types.Transaction, error) {
+	return _IzumiPool.contract.Transact(opts, "modifyFeeChargePercent", newFeeChargePercent)
+}
+
+// ModifyFeeChargePercent is a paid mutator transaction binding the contract method 0xd38a85ad.
+//
+// Solidity: function modifyFeeChargePercent(uint24 newFeeChargePercent) returns()
+func (_IzumiPool *IzumiPoolSession) ModifyFeeChargePercent(newFeeChargePercent *big.Int) (*types.Transaction, error) {
+	return _IzumiPool.Contract.ModifyFeeChargePercent(&_IzumiPool.TransactOpts, newFeeChargePercent)
+}
+
+// ModifyFeeChargePercent is a paid mutator transaction binding the contract method 0xd38a85ad.
+//
+// Solidity: function modifyFeeChargePercent(uint24 newFeeChargePercent) returns()
+func (_IzumiPool *IzumiPoolTransactorSession) ModifyFeeChargePercent(newFeeChargePercent *big.Int) (*types.Transaction, error) {
+	return _IzumiPool.Contract.ModifyFeeChargePercent(&_IzumiPool.TransactOpts, newFeeChargePercent)
+}
+
+// OrderOrEndpoint is a paid mutator transaction binding the contract method 0xedcba3b2.
+//
+// Solidity: function orderOrEndpoint(int24 point) returns(int24 val)
+func (_IzumiPool *IzumiPoolTransactor) OrderOrEndpoint(opts *bind.TransactOpts, point *big.Int) (*types.Transaction, error) {
+	return _IzumiPool.contract.Transact(opts, "orderOrEndpoint", point)
+}
+
+// OrderOrEndpoint is a paid mutator transaction binding the contract method 0xedcba3b2.
+//
+// Solidity: function orderOrEndpoint(int24 point) returns(int24 val)
+func (_IzumiPool *IzumiPoolSession) OrderOrEndpoint(point *big.Int) (*types.Transaction, error) {
+	return _IzumiPool.Contract.OrderOrEndpoint(&_IzumiPool.TransactOpts, point)
+}
+
+// OrderOrEndpoint is a paid mutator transaction binding the contract method 0xedcba3b2.
+//
+// Solidity: function orderOrEndpoint(int24 point) returns(int24 val)
+func (_IzumiPool *IzumiPoolTransactorSession) OrderOrEndpoint(point *big.Int) (*types.Transaction, error) {
+	return _IzumiPool.Contract.OrderOrEndpoint(&_IzumiPool.TransactOpts, point)
 }
 
 // SwapX2Y is a paid mutator transaction binding the contract method 0x857f812f.
@@ -1635,30 +1428,54 @@ func (it *IzumiPoolAddLimitOrderIterator) Close() error {
 
 // IzumiPoolAddLimitOrder represents a AddLimitOrder event raised by the IzumiPool contract.
 type IzumiPoolAddLimitOrder struct {
-	Amount     *big.Int
-	Point      *big.Int
-	SellXEarnY bool
-	Raw        types.Log // Blockchain specific contextual infos
+	Owner         common.Address
+	AddAmount     *big.Int
+	AcquireAmount *big.Int
+	Point         *big.Int
+	ClaimSold     *big.Int
+	ClaimEarn     *big.Int
+	SellXEarnY    bool
+	Raw           types.Log // Blockchain specific contextual infos
 }
 
-// FilterAddLimitOrder is a free log retrieval operation binding the contract event 0x79f3811dd9e0c504721e5c7fb14b12345c3c4d493ccef81f3ce2c681e510893d.
+// FilterAddLimitOrder is a free log retrieval operation binding the contract event 0x4f4658280ee6d0e8f09b5e436dacaca69ec5dd7c2ba05fb010d5145a3567cdad.
 //
-// Solidity: event AddLimitOrder(uint256 amount, int24 point, bool sellXEarnY)
-func (_IzumiPool *IzumiPoolFilterer) FilterAddLimitOrder(opts *bind.FilterOpts) (*IzumiPoolAddLimitOrderIterator, error) {
+// Solidity: event AddLimitOrder(address indexed owner, uint128 addAmount, uint128 acquireAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) FilterAddLimitOrder(opts *bind.FilterOpts, owner []common.Address, point []*big.Int) (*IzumiPoolAddLimitOrderIterator, error) {
 
-	logs, sub, err := _IzumiPool.contract.FilterLogs(opts, "AddLimitOrder")
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var pointRule []interface{}
+	for _, pointItem := range point {
+		pointRule = append(pointRule, pointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.FilterLogs(opts, "AddLimitOrder", ownerRule, pointRule)
 	if err != nil {
 		return nil, err
 	}
 	return &IzumiPoolAddLimitOrderIterator{contract: _IzumiPool.contract, event: "AddLimitOrder", logs: logs, sub: sub}, nil
 }
 
-// WatchAddLimitOrder is a free log subscription operation binding the contract event 0x79f3811dd9e0c504721e5c7fb14b12345c3c4d493ccef81f3ce2c681e510893d.
+// WatchAddLimitOrder is a free log subscription operation binding the contract event 0x4f4658280ee6d0e8f09b5e436dacaca69ec5dd7c2ba05fb010d5145a3567cdad.
 //
-// Solidity: event AddLimitOrder(uint256 amount, int24 point, bool sellXEarnY)
-func (_IzumiPool *IzumiPoolFilterer) WatchAddLimitOrder(opts *bind.WatchOpts, sink chan<- *IzumiPoolAddLimitOrder) (event.Subscription, error) {
+// Solidity: event AddLimitOrder(address indexed owner, uint128 addAmount, uint128 acquireAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) WatchAddLimitOrder(opts *bind.WatchOpts, sink chan<- *IzumiPoolAddLimitOrder, owner []common.Address, point []*big.Int) (event.Subscription, error) {
 
-	logs, sub, err := _IzumiPool.contract.WatchLogs(opts, "AddLimitOrder")
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var pointRule []interface{}
+	for _, pointItem := range point {
+		pointRule = append(pointRule, pointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.WatchLogs(opts, "AddLimitOrder", ownerRule, pointRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1690,9 +1507,9 @@ func (_IzumiPool *IzumiPoolFilterer) WatchAddLimitOrder(opts *bind.WatchOpts, si
 	}), nil
 }
 
-// ParseAddLimitOrder is a log parse operation binding the contract event 0x79f3811dd9e0c504721e5c7fb14b12345c3c4d493ccef81f3ce2c681e510893d.
+// ParseAddLimitOrder is a log parse operation binding the contract event 0x4f4658280ee6d0e8f09b5e436dacaca69ec5dd7c2ba05fb010d5145a3567cdad.
 //
-// Solidity: event AddLimitOrder(uint256 amount, int24 point, bool sellXEarnY)
+// Solidity: event AddLimitOrder(address indexed owner, uint128 addAmount, uint128 acquireAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)
 func (_IzumiPool *IzumiPoolFilterer) ParseAddLimitOrder(log types.Log) (*IzumiPoolAddLimitOrder, error) {
 	event := new(IzumiPoolAddLimitOrder)
 	if err := _IzumiPool.contract.UnpackLog(event, "AddLimitOrder", log); err != nil {
@@ -1867,6 +1684,332 @@ func (_IzumiPool *IzumiPoolFilterer) ParseBurn(log types.Log) (*IzumiPoolBurn, e
 	return event, nil
 }
 
+// IzumiPoolCollectLimitOrderIterator is returned from FilterCollectLimitOrder and is used to iterate over the raw logs and unpacked data for CollectLimitOrder events raised by the IzumiPool contract.
+type IzumiPoolCollectLimitOrderIterator struct {
+	Event *IzumiPoolCollectLimitOrder // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *IzumiPoolCollectLimitOrderIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(IzumiPoolCollectLimitOrder)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(IzumiPoolCollectLimitOrder)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *IzumiPoolCollectLimitOrderIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *IzumiPoolCollectLimitOrderIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// IzumiPoolCollectLimitOrder represents a CollectLimitOrder event raised by the IzumiPool contract.
+type IzumiPoolCollectLimitOrder struct {
+	Owner       common.Address
+	Recipient   common.Address
+	Point       *big.Int
+	CollectDec  *big.Int
+	CollectEarn *big.Int
+	SellXEarnY  bool
+	Raw         types.Log // Blockchain specific contextual infos
+}
+
+// FilterCollectLimitOrder is a free log retrieval operation binding the contract event 0x7d3d0e34c86e56b4dcd993c09bbbf1b04527ab27b4365dffca10e0ded914e071.
+//
+// Solidity: event CollectLimitOrder(address indexed owner, address recipient, int24 indexed point, uint128 collectDec, uint128 collectEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) FilterCollectLimitOrder(opts *bind.FilterOpts, owner []common.Address, point []*big.Int) (*IzumiPoolCollectLimitOrderIterator, error) {
+
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var pointRule []interface{}
+	for _, pointItem := range point {
+		pointRule = append(pointRule, pointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.FilterLogs(opts, "CollectLimitOrder", ownerRule, pointRule)
+	if err != nil {
+		return nil, err
+	}
+	return &IzumiPoolCollectLimitOrderIterator{contract: _IzumiPool.contract, event: "CollectLimitOrder", logs: logs, sub: sub}, nil
+}
+
+// WatchCollectLimitOrder is a free log subscription operation binding the contract event 0x7d3d0e34c86e56b4dcd993c09bbbf1b04527ab27b4365dffca10e0ded914e071.
+//
+// Solidity: event CollectLimitOrder(address indexed owner, address recipient, int24 indexed point, uint128 collectDec, uint128 collectEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) WatchCollectLimitOrder(opts *bind.WatchOpts, sink chan<- *IzumiPoolCollectLimitOrder, owner []common.Address, point []*big.Int) (event.Subscription, error) {
+
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var pointRule []interface{}
+	for _, pointItem := range point {
+		pointRule = append(pointRule, pointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.WatchLogs(opts, "CollectLimitOrder", ownerRule, pointRule)
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(IzumiPoolCollectLimitOrder)
+				if err := _IzumiPool.contract.UnpackLog(event, "CollectLimitOrder", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParseCollectLimitOrder is a log parse operation binding the contract event 0x7d3d0e34c86e56b4dcd993c09bbbf1b04527ab27b4365dffca10e0ded914e071.
+//
+// Solidity: event CollectLimitOrder(address indexed owner, address recipient, int24 indexed point, uint128 collectDec, uint128 collectEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) ParseCollectLimitOrder(log types.Log) (*IzumiPoolCollectLimitOrder, error) {
+	event := new(IzumiPoolCollectLimitOrder)
+	if err := _IzumiPool.contract.UnpackLog(event, "CollectLimitOrder", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
+}
+
+// IzumiPoolCollectLiquidityIterator is returned from FilterCollectLiquidity and is used to iterate over the raw logs and unpacked data for CollectLiquidity events raised by the IzumiPool contract.
+type IzumiPoolCollectLiquidityIterator struct {
+	Event *IzumiPoolCollectLiquidity // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *IzumiPoolCollectLiquidityIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(IzumiPoolCollectLiquidity)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(IzumiPoolCollectLiquidity)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *IzumiPoolCollectLiquidityIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *IzumiPoolCollectLiquidityIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// IzumiPoolCollectLiquidity represents a CollectLiquidity event raised by the IzumiPool contract.
+type IzumiPoolCollectLiquidity struct {
+	Owner      common.Address
+	Recipient  common.Address
+	LeftPoint  *big.Int
+	RightPoint *big.Int
+	AmountX    *big.Int
+	AmountY    *big.Int
+	Raw        types.Log // Blockchain specific contextual infos
+}
+
+// FilterCollectLiquidity is a free log retrieval operation binding the contract event 0xf69135213cd78fa4cffb855edf80272133f69bd8a6fb3236340a69b4d6e248e3.
+//
+// Solidity: event CollectLiquidity(address indexed owner, address recipient, int24 indexed leftPoint, int24 indexed rightPoint, uint256 amountX, uint256 amountY)
+func (_IzumiPool *IzumiPoolFilterer) FilterCollectLiquidity(opts *bind.FilterOpts, owner []common.Address, leftPoint []*big.Int, rightPoint []*big.Int) (*IzumiPoolCollectLiquidityIterator, error) {
+
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var leftPointRule []interface{}
+	for _, leftPointItem := range leftPoint {
+		leftPointRule = append(leftPointRule, leftPointItem)
+	}
+	var rightPointRule []interface{}
+	for _, rightPointItem := range rightPoint {
+		rightPointRule = append(rightPointRule, rightPointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.FilterLogs(opts, "CollectLiquidity", ownerRule, leftPointRule, rightPointRule)
+	if err != nil {
+		return nil, err
+	}
+	return &IzumiPoolCollectLiquidityIterator{contract: _IzumiPool.contract, event: "CollectLiquidity", logs: logs, sub: sub}, nil
+}
+
+// WatchCollectLiquidity is a free log subscription operation binding the contract event 0xf69135213cd78fa4cffb855edf80272133f69bd8a6fb3236340a69b4d6e248e3.
+//
+// Solidity: event CollectLiquidity(address indexed owner, address recipient, int24 indexed leftPoint, int24 indexed rightPoint, uint256 amountX, uint256 amountY)
+func (_IzumiPool *IzumiPoolFilterer) WatchCollectLiquidity(opts *bind.WatchOpts, sink chan<- *IzumiPoolCollectLiquidity, owner []common.Address, leftPoint []*big.Int, rightPoint []*big.Int) (event.Subscription, error) {
+
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var leftPointRule []interface{}
+	for _, leftPointItem := range leftPoint {
+		leftPointRule = append(leftPointRule, leftPointItem)
+	}
+	var rightPointRule []interface{}
+	for _, rightPointItem := range rightPoint {
+		rightPointRule = append(rightPointRule, rightPointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.WatchLogs(opts, "CollectLiquidity", ownerRule, leftPointRule, rightPointRule)
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(IzumiPoolCollectLiquidity)
+				if err := _IzumiPool.contract.UnpackLog(event, "CollectLiquidity", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParseCollectLiquidity is a log parse operation binding the contract event 0xf69135213cd78fa4cffb855edf80272133f69bd8a6fb3236340a69b4d6e248e3.
+//
+// Solidity: event CollectLiquidity(address indexed owner, address recipient, int24 indexed leftPoint, int24 indexed rightPoint, uint256 amountX, uint256 amountY)
+func (_IzumiPool *IzumiPoolFilterer) ParseCollectLiquidity(log types.Log) (*IzumiPoolCollectLiquidity, error) {
+	event := new(IzumiPoolCollectLiquidity)
+	if err := _IzumiPool.contract.UnpackLog(event, "CollectLiquidity", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
+}
+
 // IzumiPoolDecLimitOrderIterator is returned from FilterDecLimitOrder and is used to iterate over the raw logs and unpacked data for DecLimitOrder events raised by the IzumiPool contract.
 type IzumiPoolDecLimitOrderIterator struct {
 	Event *IzumiPoolDecLimitOrder // Event containing the contract specifics and raw log
@@ -1936,30 +2079,53 @@ func (it *IzumiPoolDecLimitOrderIterator) Close() error {
 
 // IzumiPoolDecLimitOrder represents a DecLimitOrder event raised by the IzumiPool contract.
 type IzumiPoolDecLimitOrder struct {
-	Amount     *big.Int
-	Point      *big.Int
-	SellXEarnY bool
-	Raw        types.Log // Blockchain specific contextual infos
+	Owner          common.Address
+	DecreaseAmount *big.Int
+	Point          *big.Int
+	ClaimSold      *big.Int
+	ClaimEarn      *big.Int
+	SellXEarnY     bool
+	Raw            types.Log // Blockchain specific contextual infos
 }
 
-// FilterDecLimitOrder is a free log retrieval operation binding the contract event 0x1337302f348e2dfa78ea23d72aeb8b90c33c3199ed8ea4ccc43bb4b8c8e05eea.
+// FilterDecLimitOrder is a free log retrieval operation binding the contract event 0x3736ba81d13006f6ea2012ba3e287f087169b55d90a9defb5966fe9eb830d7ea.
 //
-// Solidity: event DecLimitOrder(uint256 amount, int24 point, bool sellXEarnY)
-func (_IzumiPool *IzumiPoolFilterer) FilterDecLimitOrder(opts *bind.FilterOpts) (*IzumiPoolDecLimitOrderIterator, error) {
+// Solidity: event DecLimitOrder(address indexed owner, uint128 decreaseAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) FilterDecLimitOrder(opts *bind.FilterOpts, owner []common.Address, point []*big.Int) (*IzumiPoolDecLimitOrderIterator, error) {
 
-	logs, sub, err := _IzumiPool.contract.FilterLogs(opts, "DecLimitOrder")
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var pointRule []interface{}
+	for _, pointItem := range point {
+		pointRule = append(pointRule, pointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.FilterLogs(opts, "DecLimitOrder", ownerRule, pointRule)
 	if err != nil {
 		return nil, err
 	}
 	return &IzumiPoolDecLimitOrderIterator{contract: _IzumiPool.contract, event: "DecLimitOrder", logs: logs, sub: sub}, nil
 }
 
-// WatchDecLimitOrder is a free log subscription operation binding the contract event 0x1337302f348e2dfa78ea23d72aeb8b90c33c3199ed8ea4ccc43bb4b8c8e05eea.
+// WatchDecLimitOrder is a free log subscription operation binding the contract event 0x3736ba81d13006f6ea2012ba3e287f087169b55d90a9defb5966fe9eb830d7ea.
 //
-// Solidity: event DecLimitOrder(uint256 amount, int24 point, bool sellXEarnY)
-func (_IzumiPool *IzumiPoolFilterer) WatchDecLimitOrder(opts *bind.WatchOpts, sink chan<- *IzumiPoolDecLimitOrder) (event.Subscription, error) {
+// Solidity: event DecLimitOrder(address indexed owner, uint128 decreaseAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)
+func (_IzumiPool *IzumiPoolFilterer) WatchDecLimitOrder(opts *bind.WatchOpts, sink chan<- *IzumiPoolDecLimitOrder, owner []common.Address, point []*big.Int) (event.Subscription, error) {
 
-	logs, sub, err := _IzumiPool.contract.WatchLogs(opts, "DecLimitOrder")
+	var ownerRule []interface{}
+	for _, ownerItem := range owner {
+		ownerRule = append(ownerRule, ownerItem)
+	}
+
+	var pointRule []interface{}
+	for _, pointItem := range point {
+		pointRule = append(pointRule, pointItem)
+	}
+
+	logs, sub, err := _IzumiPool.contract.WatchLogs(opts, "DecLimitOrder", ownerRule, pointRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1991,9 +2157,9 @@ func (_IzumiPool *IzumiPoolFilterer) WatchDecLimitOrder(opts *bind.WatchOpts, si
 	}), nil
 }
 
-// ParseDecLimitOrder is a log parse operation binding the contract event 0x1337302f348e2dfa78ea23d72aeb8b90c33c3199ed8ea4ccc43bb4b8c8e05eea.
+// ParseDecLimitOrder is a log parse operation binding the contract event 0x3736ba81d13006f6ea2012ba3e287f087169b55d90a9defb5966fe9eb830d7ea.
 //
-// Solidity: event DecLimitOrder(uint256 amount, int24 point, bool sellXEarnY)
+// Solidity: event DecLimitOrder(address indexed owner, uint128 decreaseAmount, int24 indexed point, uint128 claimSold, uint128 claimEarn, bool sellXEarnY)
 func (_IzumiPool *IzumiPoolFilterer) ParseDecLimitOrder(log types.Log) (*IzumiPoolDecLimitOrder, error) {
 	event := new(IzumiPoolDecLimitOrder)
 	if err := _IzumiPool.contract.UnpackLog(event, "DecLimitOrder", log); err != nil {
@@ -2395,18 +2561,19 @@ func (it *IzumiPoolSwapIterator) Close() error {
 
 // IzumiPoolSwap represents a Swap event raised by the IzumiPool contract.
 type IzumiPoolSwap struct {
-	TokenX     common.Address
-	TokenY     common.Address
-	Fee        *big.Int
-	SellXEarnY bool
-	AmountX    *big.Int
-	AmountY    *big.Int
-	Raw        types.Log // Blockchain specific contextual infos
+	TokenX       common.Address
+	TokenY       common.Address
+	Fee          *big.Int
+	SellXEarnY   bool
+	AmountX      *big.Int
+	AmountY      *big.Int
+	CurrentPoint *big.Int
+	Raw          types.Log // Blockchain specific contextual infos
 }
 
-// FilterSwap is a free log retrieval operation binding the contract event 0xe7779a36a28ae0e49bcbd9fcf57286fb607699c0c339c202e92495640505613e.
+// FilterSwap is a free log retrieval operation binding the contract event 0x0fe977d619f8172f7fdbe8bb8928ef80952817d96936509f67d66346bc4cd10f.
 //
-// Solidity: event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY)
+// Solidity: event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY, int24 currentPoint)
 func (_IzumiPool *IzumiPoolFilterer) FilterSwap(opts *bind.FilterOpts, tokenX []common.Address, tokenY []common.Address, fee []*big.Int) (*IzumiPoolSwapIterator, error) {
 
 	var tokenXRule []interface{}
@@ -2429,9 +2596,9 @@ func (_IzumiPool *IzumiPoolFilterer) FilterSwap(opts *bind.FilterOpts, tokenX []
 	return &IzumiPoolSwapIterator{contract: _IzumiPool.contract, event: "Swap", logs: logs, sub: sub}, nil
 }
 
-// WatchSwap is a free log subscription operation binding the contract event 0xe7779a36a28ae0e49bcbd9fcf57286fb607699c0c339c202e92495640505613e.
+// WatchSwap is a free log subscription operation binding the contract event 0x0fe977d619f8172f7fdbe8bb8928ef80952817d96936509f67d66346bc4cd10f.
 //
-// Solidity: event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY)
+// Solidity: event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY, int24 currentPoint)
 func (_IzumiPool *IzumiPoolFilterer) WatchSwap(opts *bind.WatchOpts, sink chan<- *IzumiPoolSwap, tokenX []common.Address, tokenY []common.Address, fee []*big.Int) (event.Subscription, error) {
 
 	var tokenXRule []interface{}
@@ -2479,9 +2646,9 @@ func (_IzumiPool *IzumiPoolFilterer) WatchSwap(opts *bind.WatchOpts, sink chan<-
 	}), nil
 }
 
-// ParseSwap is a log parse operation binding the contract event 0xe7779a36a28ae0e49bcbd9fcf57286fb607699c0c339c202e92495640505613e.
+// ParseSwap is a log parse operation binding the contract event 0x0fe977d619f8172f7fdbe8bb8928ef80952817d96936509f67d66346bc4cd10f.
 //
-// Solidity: event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY)
+// Solidity: event Swap(address indexed tokenX, address indexed tokenY, uint24 indexed fee, bool sellXEarnY, uint256 amountX, uint256 amountY, int24 currentPoint)
 func (_IzumiPool *IzumiPoolFilterer) ParseSwap(log types.Log) (*IzumiPoolSwap, error) {
 	event := new(IzumiPoolSwap)
 	if err := _IzumiPool.contract.UnpackLog(event, "Swap", log); err != nil {

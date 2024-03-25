@@ -522,7 +522,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		izumi.DefaultFees,
 	))
 
-	// overnight
+	// Overnight
 	ctx.MustRegisterFactory(
 		overnight.NewOvernightProtocolFactory(
 			ctx,
