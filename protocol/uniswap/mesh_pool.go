@@ -130,11 +130,12 @@ func (p *meshProtocol) processLog(s *meshState, log *types.Log, header *types.He
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
 			return nil, err
 		}
-		result := &meshState{Reserve0: sync.ReserveA, Reserve1: sync.ReserveB}
-		if s != nil {
-			result.Fee = s.Fee
-		}
-		return result, nil
+		return &meshState{
+			Reserve0: sync.ReserveA,
+			Reserve1: sync.ReserveB,
+			Reversed: s.Reversed,
+			Fee:      s.Fee,
+		}, nil
 	}
 	return nil, nil
 }
