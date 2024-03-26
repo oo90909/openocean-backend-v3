@@ -123,7 +123,7 @@ var wsClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Clie
 })
 
 func (c ChainId) WsClient() *ethclient.Client {
-	if config.Master() {
+	if config.Master() && !c.PollingHeaders() {
 		return wsClientInstances.InstanceOf(c)
 	}
 	return rpcClientInstances.InstanceOf(c)
@@ -182,6 +182,20 @@ func (c ChainId) BlockSpeed() time.Duration {
 
 func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
 	return uint64(d/c.BlockSpeed()) + 1
+}
+
+func (c ChainId) PollingLogsInterval() time.Duration {
+	if conf, ok := config.Chain(c.Name()); ok {
+		return time.Duration(conf.PollingLogsInterval) * time.Second
+	}
+	return 0
+}
+
+func (c ChainId) PollingHeaders() bool {
+	if conf, ok := config.Chain(c.Name()); ok {
+		return conf.PollingHeaders
+	}
+	return false
 }
 
 func init() {

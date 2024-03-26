@@ -25,6 +25,8 @@ type ChainConfig struct {
 	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
 	OffchainOracleContract string   `yaml:"offchainOracleContract"`
 	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
+	PollingLogsInterval    int64    `yaml:"pollingLogsInterval"`
+	PollingHeaders         bool     `yaml:"pollingHeaders"`
 	Debug                  bool     `yaml:"debug"`
 }
 
@@ -82,6 +84,14 @@ func Env() string {
 
 func Development() bool {
 	return Env() == EnvDevelopment
+}
+
+func Test() bool {
+	return Env() == EnvTest
+}
+
+func Production() bool {
+	return Env() == EnvProduction
 }
 
 func Host() string {
