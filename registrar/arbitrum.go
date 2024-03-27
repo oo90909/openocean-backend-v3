@@ -10,8 +10,10 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
+	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
@@ -508,6 +510,35 @@ func registerArbitrumFactories(ctx protocol.Context) {
 				Variant:        variant.Horiza,
 				StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
 			},
+		),
+	)
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiNewArb,
+		common.HexToAddress("0xCFD8A067e1fa03474e79Be646c5f6b6A27847399"),
+		common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
+		izumi.DefaultFees,
+	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightArb,
+			common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"),
+			arbTokens["usdc.e"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightArb,
+			common.HexToAddress("0xc8261DC93428F0D2dC04D675b7852CdCdC19d4fd"),
+			arbTokens["dai"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xeb8E93A0c7504Bffd8A8fFa56CD754c63aAeBFe8"), 18),
 		),
 	)
 

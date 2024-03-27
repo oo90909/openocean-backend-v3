@@ -126,16 +126,19 @@ func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, hea
 			indices = append(indices, i)
 		}
 	}
-	var move int
-	if state.MtFeeRate.Cmp(constants.BigZero) > 0 {
-		move = 5
-	} else {
-		move = 3
-	}
+	// var move int
+	// if state.MtFeeRate.Cmp(constants.BigZero) > 0 {
+	// 	move = 5
+	// } else {
+	// 	move = 3
+	// }
+	idx := 0
 	// process SellBaseToken event and BuyBaseToken event before any related transfers
 	for _, i := range indices {
+		move := i - idx
 		replace := append([]*types.Log{logs[i]}, logs[i-move:i]...)
 		logs = slices.Replace(logs, i-move, i+1, replace...)
+		idx = i + 1
 	}
 	return p.ProcessLogs(state, logs, header)
 }

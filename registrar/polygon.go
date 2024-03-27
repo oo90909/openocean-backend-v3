@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -472,6 +473,16 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
 	))
 
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightPolygon,
+			common.HexToAddress("0x6B3712943A913EB9A22B71D4210DE6158c519970"),
+			polygonTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x236eeC6359fb44CCe8f97E99387aa7F8cd5cdE1f"), 6),
+		),
+	)
 
 	registerPolygonCurves(ctx)
 }

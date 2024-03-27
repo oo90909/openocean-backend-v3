@@ -30,4 +30,5 @@ const (
 	TraderJoeV21Bsc ProtocolName = "TraderJoeV2.1"
 	WooV2Bsc        ProtocolName = "WOOFiV2"
 	Nomiswap        ProtocolName = "Nomiswap"
+	OvernightBsc    ProtocolName = "Overnight"
 )
