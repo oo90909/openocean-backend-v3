@@ -8,6 +8,7 @@ import (
 	"backend.v3/abis/generated/algebra"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
+	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/slices"
 	"backend.v3/pkg/storage"
@@ -225,4 +226,45 @@ func (f *AlgebraProtocolFactory) processLog(s *protocol.NilState, log *types.Log
 	}
 
 	return nil, nil
+}
+
+func (f *AlgebraProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
+	if from.Native() || to.Native() || from.Equals(to) {
+		return nil
+	}
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	if f.protocols.Has(pair) || f.nils.Has(pair) {
+		return nil
+	}
+	c := multicall.NewContract(f.Address, f.Abi)
+	return []*multicall.ContractCall{c.Call("poolByPair", token0.Address(), token1.Address())}
+}
+
+func (f *AlgebraProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
+	if len(results) == 1 && results[0] != nil {
+		token0, token1 := from, to
+		if to.SortsBefore(from) {
+			token0, token1 = token1, token0
+		}
+		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		address, ok := results[0].(common.Address)
+		// if not convertible, it means the rpc error occurred so try update the state next round
+		if ok {
+			defer f.nilsInStorage.Remove(pair)
+			if address == constants.ZeroAddress {
+				f.nils.Add(pair)
+				return nil
+			} else {
+				p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+					return f.createProtocol(address, token0, token1, true), nil
+				})
+				return []protocol.Protocol{p}
+			}
+		}
+	}
+	return nil
 }
