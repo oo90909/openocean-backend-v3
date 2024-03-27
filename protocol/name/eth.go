@@ -29,7 +29,7 @@ const (
 	MaverickV2   ProtocolName = "MaverickV2"
 	ClipperRfq   ProtocolName = "ClipperRFQ"
 	SmarDexV2    ProtocolName = "SmarDexV2"
-	NativeEth    ProtocolName = "Native"
+	Native       ProtocolName = "Native"
 	SwaapV2Eth   ProtocolName = "Swaap"
 	HashflowV3   ProtocolName = "HashflowV3"
 	CurveV2      ProtocolName = "CurveV2"

@@ -16,6 +16,7 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/traderjoe"
@@ -541,6 +542,15 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xeb8E93A0c7504Bffd8A8fFa56CD754c63aAeBFe8"), 18),
 		),
 	)
+
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativeArb,
+		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
 
 	registerArbGambits(ctx)
 }

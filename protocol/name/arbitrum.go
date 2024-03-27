@@ -49,4 +49,5 @@ const (
 	Horiza          ProtocolName = "Horiza"
 	IzumiNewArb     ProtocolName = "iZUMiNew"
 	OvernightArb    ProtocolName = "Overnight"
+	NativeArb       ProtocolName = "Native"
 )

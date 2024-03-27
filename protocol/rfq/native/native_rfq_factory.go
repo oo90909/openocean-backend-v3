@@ -1,10 +1,8 @@
 package native
 
 import (
-	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -22,16 +20,15 @@ import (
 type NativeRfqProtocolFactory struct {
 	protocol.BaseFactory
 
-	chainName string
-	client    *nativeClient
-	protocol  atomic.Pointer[nativeRfqProtocol]
+	client   *nativeClient
+	protocol atomic.Pointer[nativeRfqProtocol]
 }
 
 func NewNativeRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, apiKey string) protocol.Factory {
 	f := &NativeRfqProtocolFactory{}
 	u, _ := url.Parse(apiUrl)
 	f.client = &nativeClient{
-		c:      &http.Client{Timeout: 15000 * time.Millisecond},
+		c:      &http.Client{Timeout: 3 * time.Second},
 		apiUrl: u,
 		apiKey: apiKey,
 	}
@@ -41,33 +38,43 @@ func NewNativeRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, a
 }
 
 func (f *NativeRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	go f.refershChainName()
+	go f.initializeProtocol()
 	go f.refreshOrderBooks()
 }
 
-func (f *NativeRfqProtocolFactory) refershChainName() (err error) {
+func (f *NativeRfqProtocolFactory) initializeProtocol() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
 			if r != nil {
-				f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "ChainName").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			} else if err != nil {
-				f.Logger.Warn().Str("refresh", "ChainName").Err(err).Send()
+				f.Logger.Warn().Err(err).Send()
 			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
-				f.refershChainName()
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.initializeProtocol()
 			}()
 		}
 	}()
 
-	chains, err := f.client.chains()
-	if err != nil {
-		return
-	}
-	for _, c := range *chains {
-		if strconv.Itoa(int(c.ChainId)) == f.ChainId().String() {
-			f.chainName = c.Chain
-			break
+	if f.protocol.Load() == nil {
+		var chains []chains
+		if chains, err = f.client.chains(); err == nil {
+			for _, c := range chains {
+				if c.ChainId == uint(f.ChainId()) {
+					p := &nativeRfqProtocol{
+						chainName: c.Chain,
+						tokens:    set.NewSyncMapSet[common.Address](),
+					}
+					p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
+					p.EnsureBaseProtocol(f, f.Address)
+					p.SkipSubscribe()
+					p.Abi = abis.Get(native.NativeRouterABI)
+					p.Flgs.Sendable = true
+					f.protocol.Store(p)
+					return
+				}
+			}
 		}
 	}
 	return
@@ -77,42 +84,30 @@ func (f *NativeRfqProtocolFactory) refreshOrderBooks() {
 	defer func() {
 		if r := recover(); r != nil {
 			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "OrderBooks").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
-			go func() {
-				f.refreshOrderBooks() // auto restart after paniking
-			}()
+			go f.refreshOrderBooks() // auto restart after paniking
 		}
 	}()
 
 	for {
-		<-time.NewTimer(5 * time.Second).C // refersh every 5 seconds
+		<-time.NewTimer(10 * time.Second).C // refersh every 10 seconds
 
-		orderbooks, err := f.client.orderbook(f.ChainId())
+		orderbooks, err := f.client.orderBook(f.ChainId())
 		if err != nil {
-			f.Logger.Warn().Str("refresh", "OrderBooks").Err(err)
+			f.Logger.Warn().Str("refresh", "OrderBooks").Stringer("timeout", f.client.c.Timeout).Err(err).Send()
 			continue
 		}
-		p := f.protocol.Load()
-		if p == nil {
-			p = &nativeRfqProtocol{
-				tokens: set.NewSyncMapSet[common.Address](),
-				pairs:  set.NewSyncMapSet[string](),
-			}
+		if p := f.protocol.Load(); p != nil {
+			p.setOrderBooks(orderbooks)
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
-		p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("native-%s-%s", f.Address, f.ChainId().String()))
-		p.SkipSubscribe()
-		p.Abi = abis.Get(native.NativeRouterABI)
-		p.setOrderBooks(orderbooks)
-		f.protocol.Store(p)
 	}
 }
 
 func (f *NativeRfqProtocolFactory) GetProtocols(from, to token.Token) []protocol.Protocol {
-	if from.Equals(to) || f.chainName == "" {
+	if from.Equals(to) {
 		return nil
 	}
 	p := f.protocol.Load()
-	if p != nil && p.Supports(from) && p.Supports(to) && p.InvolvesPair(from, to) {
+	if p != nil && p.Supports(from) && p.Supports(to) {
 		return []protocol.Protocol{p}
 	}
 	return nil

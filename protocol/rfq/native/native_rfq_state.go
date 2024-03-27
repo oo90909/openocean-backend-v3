@@ -16,50 +16,51 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-type chainInfo struct {
-	ChainId   uint   `json:"chainId"`
-	Chain     string `json:"chain"`
-	Label     string `json:"label"`
-	Token     string `json:"token"`
-	IsMainnet bool   `json:"isMainnet"`
+type chains struct {
+	ChainId uint   `json:"chainId"`
+	Chain   string `json:"chain"`
 }
 
-type level [2]float64
-type stateLevel [2]*big.Float
-
 type orderBook struct {
-	BaseSymbol    string         `json:"base_symbol"`
-	BaseAddress   common.Address `json:"base_address"`
-	QuoteSymbol   string         `json:"quote_symbol"`
-	QuoteAddress  common.Address `json:"quote_address"`
-	Levels        []level        `json:"levels"`
+	Base          common.Address `json:"base_address"`
+	Quote         common.Address `json:"quote_address"`
+	Levels        [][2]float64   `json:"levels"`
 	Side          string         `json:"side"`
 	MinimumInBase float64        `json:"minimum_in_base"`
 }
 
 type signRequest struct {
-	Chain       string `json:"chain"`
-	TokenIn     string `json:"token_in"`
-	TokenOut    string `json:"token_out"`
-	AmountWei   string `json:"amount_wei"`
-	FromAddress string `json:"from_address"`
+	Chain    string
+	TokenIn  common.Address
+	TokenOut common.Address
+	Amount   *big.Int
+	Sender   common.Address
+	Receiver common.Address
 }
 
 type sign struct {
-	Success               bool       `json:"success"`
-	Orders                []order    `json:"orders"`
-	WidgetFee             widgetFee2 `json:"widgetFee"`
-	WidgetFeeSignature    string     `json:"widgetFeeSignature"`
-	Recipient             string     `json:"recipient"`
-	Calldata              string     `json:"calldata"`
-	AmountIn              string     `json:"amountIn"`
-	AmountOut             string     `json:"amountOut"`
-	ToWrap                bool       `json:"toWrap"`
-	ToUnwrap              bool       `json:"toUnwrap"`
-	FallbackSwapDataArray [][]byte   `json:"fallbackSwapDataArray"`
-	Source                string     `json:"source"`
-	FunctionCall          string     `json:"functionCall"`
-	TxRequest             txRequest  `json:"txRequest"`
+	Success   bool    `json:"success"`
+	Orders    []order `json:"orders"`
+	WidgetFee struct {
+		Signer       common.Address `json:"signer"`
+		FeeRecipient common.Address `json:"feeRecipient"`
+		FeeRate      *big.Int       `json:"feeRate"`
+	} `json:"widgetFee"`
+	WidgetFeeSignature    string   `json:"widgetFeeSignature"`
+	Recipient             string   `json:"recipient"`
+	Calldata              string   `json:"calldata"`
+	AmountIn              string   `json:"amountIn"`
+	AmountOut             string   `json:"amountOut"`
+	ToWrap                bool     `json:"toWrap"`
+	ToUnwrap              bool     `json:"toUnwrap"`
+	FallbackSwapDataArray [][]byte `json:"fallbackSwapDataArray"`
+	Source                string   `json:"source"`
+	FunctionCall          string   `json:"functionCall"`
+	TxRequest             struct {
+		Target   string `json:"target"`
+		Calldata string `json:"calldata"`
+		Value    string `json:"value"`
+	} `json:"txRequest"`
 }
 
 type order struct {
@@ -76,28 +77,13 @@ type order struct {
 	QuoteID                    string         `json:"quoteId"`
 	MultiHop                   bool           `json:"multiHop"`
 	Signature                  string         `json:"signature"`
-	WidgetFee                  widgetFee1     `json:"widgetFee"`
-	WidgetFeeSignature         string         `json:"widgetFeeSignature"`
-	ExternalSwapCalldata       string         `json:"externalSwapCalldata"`
-	AmountOutMinimum           string         `json:"amountOutMinimum"`
-}
-
-type widgetFee1 struct {
-	Signer       common.Address `json:"signer"`
-	FeeRecipient common.Address `json:"feeRecipient"`
-	FeeRate      string         `json:"feeRate"`
-}
-
-type widgetFee2 struct {
-	Signer       common.Address `json:"signer"`
-	FeeRecipient common.Address `json:"feeRecipient"`
-	FeeRate      *big.Int       `json:"feeRate"`
-}
-
-type txRequest struct {
-	Target   string `json:"target"`
-	Calldata string `json:"calldata"`
-	Value    string `json:"value"`
+	WidgetFee                  struct {
+		Signer       common.Address `json:"signer"`
+		FeeRecipient common.Address `json:"feeRecipient"`
+		FeeRate      string         `json:"feeRate"`
+	} `json:"widgetFee"`
+	WidgetFeeSignature   string `json:"widgetFeeSignature"`
+	ExternalSwapCalldata string `json:"externalSwapCalldata"`
 }
 
 type nativeClient struct {
@@ -106,7 +92,7 @@ type nativeClient struct {
 	apiKey string
 }
 
-func (cc *nativeClient) chains() (*[]chainInfo, error) {
+func (cc *nativeClient) chains() ([]chains, error) {
 	u := cc.apiUrl.JoinPath("v1", "chains")
 	req, _ := http.NewRequest(http.MethodGet, u.String(), nil)
 	req.Header.Set("apiKey", cc.apiKey)
@@ -121,15 +107,15 @@ func (cc *nativeClient) chains() (*[]chainInfo, error) {
 		return nil, err
 	}
 
-	var chains []chainInfo
+	var chains []chains
 	err = json.Unmarshal(data, &chains)
 	if err != nil {
 		return nil, err
 	}
-	return &chains, nil
+	return chains, nil
 }
 
-func (cc *nativeClient) orderbook(chainId chain.ChainId) ([]orderBook, error) {
+func (cc *nativeClient) orderBook(chainId chain.ChainId) ([]orderBook, error) {
 	u := cc.apiUrl.JoinPath("v1", "orderbook")
 	q := u.Query()
 	q.Set("chainId", chainId.String())
@@ -155,14 +141,15 @@ func (cc *nativeClient) orderbook(chainId chain.ChainId) ([]orderBook, error) {
 	return orderbooks, nil
 }
 
-func (cc *nativeClient) sign(request *signRequest) (*sign, error) {
+func (cc *nativeClient) sign(request signRequest) (*sign, error) {
 	u := cc.apiUrl.JoinPath("v1", "firm-quote")
 	q := u.Query()
 	q.Set("chain", request.Chain)
-	q.Set("token_in", request.TokenIn)
-	q.Set("token_out", request.TokenOut)
-	q.Set("amount_wei", request.AmountWei)
-	q.Set("from_address", request.FromAddress)
+	q.Set("token_in", request.TokenIn.Hex())
+	q.Set("token_out", request.TokenOut.Hex())
+	q.Set("amount_wei", request.Amount.String())
+	q.Set("from_address", request.Sender.Hex())
+	q.Set("to_address", request.Receiver.Hex())
 	q.Set("source", "openocean")
 	u.RawQuery = q.Encode()
 	req, _ := http.NewRequest(http.MethodGet, u.String(), nil)
@@ -186,33 +173,33 @@ func (cc *nativeClient) sign(request *signRequest) (*sign, error) {
 	return &s, nil
 }
 
-type nativeRfqState struct {
-	Levels    map[string][]stateLevel `json:"levels,omitempty"`
-	Timestamp time.Time               `json:"ts"`
+type levels struct {
+	Prices  [][2]*big.Float `json:"prices"`
+	Minimum *big.Float      `json:"min"`
 }
 
-func (s *nativeRfqState) compute(from, to token.Token, input *big.Int) (output *big.Int) {
-	defer func() {
-		if r := recover(); r != nil {
-			output = constants.BigZero
-		}
-	}()
+type nativeRfqState struct {
+	Levels    map[string]*levels `json:"levels"`
+	Timestamp time.Time          `json:"ts"`
+}
+
+func (s *nativeRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
 	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
-	prices := s.Levels[pair]
+	levels := s.Levels[pair]
 	size := rfq.Normalize(input, from.Decimals())
-	// if size.Cmp(prices[0][0]) < 0 {
-	// 	// check the minimum size
-	// 	return constants.BigZero
-	// }
-	amount := big.NewFloat(0)
-	for i := range prices {
-		q := prices[i][0]
-		p := prices[i][1]
+	if size.Cmp(levels.Minimum) < 0 {
+		// check the minimum size
+		return constants.BigZero
+	}
+	output := big.NewFloat(0)
+	for i := range levels.Prices {
+		q := levels.Prices[i][0]
+		p := levels.Prices[i][1]
 		if size.Cmp(q) > 0 {
-			amount = amount.Add(amount, new(big.Float).Mul(q, p))
+			output = output.Add(output, new(big.Float).Mul(q, p))
 			size = size.Sub(size, q)
 		} else {
-			amount = amount.Add(amount, new(big.Float).Mul(size, p))
+			output = output.Add(output, new(big.Float).Mul(size, p))
 			size.SetFloat64(0)
 			break
 		}
@@ -220,17 +207,12 @@ func (s *nativeRfqState) compute(from, to token.Token, input *big.Int) (output *
 	if size.Cmp(big.NewFloat(0)) > 0 {
 		return constants.BigZero
 	}
-	return rfq.Denormalize(amount, to.Decimals())
+	return rfq.Denormalize(output, to.Decimals())
 }
 
 func nativeRfqToken(t token.Token) common.Address {
 	if t.Native() {
-		return constants.ZeroAddress
+		return constants.EthAddress
 	}
 	return t.Address()
-}
-
-func str2BigInt(str string) *big.Int {
-	res, _ := new(big.Int).SetString(str, 0)
-	return res
 }
