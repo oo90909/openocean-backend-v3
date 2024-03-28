@@ -97,6 +97,7 @@ func (f *AaveProtocolFactory) create(underlying, wrapper token.Token) protocol.P
 	w.EnsureBaseProtocol(f, wrapper.Address())
 	w.Flgs.SupportExactOutput = true
 	w.Flgs.Sendable = true
+	w.Flgs.Slipless = true
 	return w
 }
 
