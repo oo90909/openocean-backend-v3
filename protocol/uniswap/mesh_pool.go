@@ -97,6 +97,7 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 			amount:       amount,
 			distribution: b.Distribution(),
 			path:         []common.Address{from.Address()},
+			firstInRoute: b.FirstInRoute,
 		}
 	}
 	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
@@ -113,7 +114,7 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 	call := b.BuildCallWithTarget(data, router)
 	bias := big.NewInt(4)
 	approve, approveBias := b.SafeApproveCall(path.from, router, path.amount)
-	if b.FirstInRoute {
+	if path.firstInRoute {
 		b.Append(approve, call)
 	} else {
 		b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias}, path.distribution)

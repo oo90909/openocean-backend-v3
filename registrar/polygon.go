@@ -403,12 +403,12 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	// VirtuSwap
-	// ctx.MustRegisterFactory(virtuswap.NewVirtuSwapProtocolFactory(
-	// 	ctx,
-	// 	name.VirtuSwapPolygon,
-	// 	common.HexToAddress("0xd4E3668A9C39ebB603f02A6987fC915dBC906B43"),
-	// 	common.HexToAddress("0x3E3d15ea98429E546f30215AEfBB69A4244A8Ea9"),
-	// ))
+	ctx.MustRegisterFactory(uniswap.NewVirtuSwapProtocolFactory(
+		ctx,
+		name.VirtuSwapPolygon,
+		common.HexToAddress("0xd4E3668A9C39ebB603f02A6987fC915dBC906B43"),
+		common.HexToAddress("0x3E3d15ea98429E546f30215AEfBB69A4244A8Ea9"),
+	))
 
 	// HashflowV3
 	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
