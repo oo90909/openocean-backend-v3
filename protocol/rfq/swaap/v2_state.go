@@ -22,40 +22,35 @@ type priceLevel struct {
 	Price float64 `json:"price"`
 }
 
-type orderBook struct {
+type priceLevels struct {
 	Bids []priceLevel `json:"bids"`
 	Asks []priceLevel `json:"asks"`
 }
 
-type orderBooks struct {
-	Levels  map[string]orderBook `json:"levels"`
-	Success bool                 `json:"success"`
+type prices struct {
+	Levels  map[string]priceLevels `json:"levels"`
+	Success bool                   `json:"success"`
 }
 
-type signRequest struct {
-	Origin       string  `json:"origin"`
-	Sender       string  `json:"sender"`
-	Recipient    string  `json:"recipient"`
-	Timestamp    int64   `json:"timestamp"`
-	OrderType    uint8   `json:"order_type"`
-	TokenIn      string  `json:"token_in"`
-	TokenOut     string  `json:"token_out"`
-	Amount       string  `json:"amount"`
-	Tolerance    float64 `json:"tolerance"`
-	NetworkID    uint64  `json:"network_id"`
-	ReferralFees float64 `json:"referral_fees"`
+type quoteRequest struct {
+	Origin       common.Address `json:"origin"`
+	Sender       common.Address `json:"sender"`
+	Recipient    common.Address `json:"recipient"`
+	Timestamp    int64          `json:"timestamp"`
+	OrderType    uint8          `json:"order_type"`
+	TokenIn      common.Address `json:"token_in"`
+	TokenOut     common.Address `json:"token_out"`
+	Amount       string         `json:"amount"`
+	Tolerance    float64        `json:"tolerance"`
+	NetworkID    chain.ChainId  `json:"network_id"`
+	ReferralFees float64        `json:"referral_fees"`
 }
 
-type signRfq struct {
-	ID              string  `json:"id"`
-	Recipient       string  `json:"recipient"`
-	Expiration      uint64  `json:"expiration"`
-	Amount          string  `json:"amount"`
-	ExpectedPrice   float64 `json:"expected_price"`
-	GuaranteedPrice float64 `json:"guaranteed_price"`
-	Success         bool    `json:"success"`
-	Calldata        string  `json:"calldata"`
-	Router          string  `json:"router"`
+type quote struct {
+	Expiration uint64         `json:"expiration"`
+	Success    bool           `json:"success"`
+	Calldata   string         `json:"calldata"`
+	Router     common.Address `json:"router"`
 }
 
 type swaapClient struct {
@@ -64,7 +59,7 @@ type swaapClient struct {
 	apiKey string
 }
 
-func (cc *swaapClient) orderbook(chainId chain.ChainId) (*orderBooks, error) {
+func (cc *swaapClient) prices(chainId chain.ChainId) (*prices, error) {
 	u := cc.apiUrl.JoinPath("v1", "rfq", "prices")
 	q := u.Query()
 	q.Set("network_id", chainId.String())
@@ -82,15 +77,15 @@ func (cc *swaapClient) orderbook(chainId chain.ChainId) (*orderBooks, error) {
 		return nil, err
 	}
 
-	var o orderBooks
-	err = json.Unmarshal(data, &o)
+	var p prices
+	err = json.Unmarshal(data, &p)
 	if err != nil {
 		return nil, err
 	}
-	return &o, nil
+	return &p, nil
 }
 
-func (cc *swaapClient) sign(request *signRequest) (*signRfq, error) {
+func (cc *swaapClient) quote(request *quoteRequest) (*quote, error) {
 	u := cc.apiUrl.JoinPath("v1", "rfq", "quote")
 	data, _ := json.Marshal(request)
 	req, _ := http.NewRequest(http.MethodPost, u.String(), bytes.NewReader(data))
@@ -107,38 +102,47 @@ func (cc *swaapClient) sign(request *signRequest) (*signRfq, error) {
 		return nil, err
 	}
 
-	var s signRfq
-	err = json.Unmarshal(data, &s)
+	var q quote
+	err = json.Unmarshal(data, &q)
 	if err != nil {
 		return nil, err
 	}
-	return &s, nil
+	return &q, nil
 }
 
-type stateLevel struct {
-	Level *big.Float `json:"l"`
-	Price *big.Float `json:"p"`
+type level struct {
+	Q *big.Float `json:"q"`
+	P *big.Float `json:"p"`
 }
 
 type swaapRfqState struct {
-	Levels    map[string][]stateLevel `json:"levels,omitempty"`
-	Timestamp time.Time               `json:"ts"`
+	Levels    map[string][]level `json:"levels"`
+	Timestamp time.Time          `json:"ts"`
 }
 
-func (s *swaapRfqState) compute(from, to token.Token, input *big.Int) (output *big.Int) {
-	defer func() {
-		if r := recover(); r != nil {
-			output = constants.BigZero
-		}
-	}()
+func (s *swaapRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
 	size := rfq.Normalize(input, from.Decimals())
 
 	pair := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
-	levels, ok := s.Levels[pair]
-	if !ok {
+	levels := s.Levels[pair]
+	output := big.NewFloat(0)
+	delta := big.NewFloat(0)
+	for i := range levels {
+		delta = delta.Sub(levels[i].Q, delta)
+		if delta.Cmp(size) <= 0 {
+			output = output.Add(output, new(big.Float).Mul(delta, levels[i].P))
+			size = size.Sub(size, delta)
+			delta.Set(levels[i].Q)
+		} else {
+			output = output.Add(output, new(big.Float).Mul(size, levels[i].P))
+			size.SetFloat64(0)
+			break
+		}
+	}
+	if size.Cmp(big.NewFloat(0)) > 0 {
 		return constants.BigZero
 	}
-	return computeLevelsQuote(size, levels, to.Decimals())
+	return rfq.Denormalize(output, to.Decimals())
 }
 
 func swaapRfqToken(t token.Token) common.Address {
@@ -146,41 +150,4 @@ func swaapRfqToken(t token.Token) common.Address {
 		return constants.ZeroAddress
 	}
 	return t.Address()
-}
-
-func inversePrice(pl priceLevel) priceLevel {
-	return priceLevel{
-		Level: pl.Level * pl.Price,
-		Price: 1 / pl.Price,
-	}
-}
-
-func computeLevelsQuote(amount *big.Float, levels []stateLevel, decimals uint8) *big.Int {
-	size := len(levels)
-	if size == 0 || amount.Cmp(big.NewFloat(0)) == 0 {
-		return big.NewInt(0)
-	}
-
-	i := 0
-	output := big.NewFloat(0)
-	previousLevel := big.NewFloat(0)
-	remaining := new(big.Float).Set(amount)
-	enoughLiquidity := false
-	for i < size {
-		levelDelta := new(big.Float).Sub(levels[i].Level, previousLevel)
-		if levelDelta.Cmp(remaining) <= 0 {
-			output.Add(output, new(big.Float).Mul(levelDelta, levels[i].Price))
-			remaining.Sub(remaining, levelDelta)
-			previousLevel.Set(levels[i].Level)
-			i++
-		} else {
-			output.Add(output, new(big.Float).Mul(remaining, levels[i].Price))
-			enoughLiquidity = true
-			break
-		}
-	}
-	if enoughLiquidity {
-		return rfq.Denormalize(output, decimals)
-	}
-	return big.NewInt(0) // not enough liquidity
 }

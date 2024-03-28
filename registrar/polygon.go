@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
@@ -393,13 +394,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	// Swaap
-	// ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
-	// 	ctx,
-	// 	name.SwaapV2Polygon,
-	// 	common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
-	// 	"https://api.swaap.finance",
-	// 	"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
-	// ))
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Polygon,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
+	))
 
 	// VirtuSwap
 	// ctx.MustRegisterFactory(virtuswap.NewVirtuSwapProtocolFactory(

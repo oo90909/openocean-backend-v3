@@ -1,7 +1,6 @@
 package swaap
 
 import (
-	"fmt"
 	"net/http"
 	"net/url"
 	"sync/atomic"
@@ -29,50 +28,51 @@ func NewSwaapRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, ad
 	f := &SwaapRfqProtocolFactory{}
 	u, _ := url.Parse(apiUrl)
 	f.client = &swaapClient{
-		c:      &http.Client{Timeout: 15000 * time.Millisecond},
+		c:      &http.Client{Timeout: 3 * time.Second},
 		apiUrl: u,
 		apiKey: apiKey,
 	}
 	f.EnsureBaseFactory(ctx, address, name)
 	f.Flgs.Rfq = true
+
+	p := &swaapRfqProtocol{
+		tokens: set.NewSyncMapSet[common.Address](),
+	}
+	p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
+	p.EnsureBaseProtocol(f, f.Address)
+	p.SkipSubscribe()
+	p.Abi = abis.Get(swaap.SwaapVaultABI)
+	p.Flgs.Sendable = true
+
+	f.protocol.Store(p)
 	return f
 }
 
 func (f *SwaapRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	go f.refreshOrderBooks()
+	go f.refreshPrices()
 }
 
-func (f *SwaapRfqProtocolFactory) refreshOrderBooks() {
+func (f *SwaapRfqProtocolFactory) refreshPrices() {
 	defer func() {
 		if r := recover(); r != nil {
-			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "OrderBooks").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "Prices").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			go func() {
-				f.refreshOrderBooks() // auto restart after paniking
+				f.refreshPrices() // auto restart after paniking
 			}()
 		}
 	}()
 
 	for {
-		<-time.NewTimer(5 * time.Second).C // refersh every 5 seconds
+		<-time.NewTimer(10 * time.Second).C // refersh every 10 seconds
 
-		orderbooks, err := f.client.orderbook(f.ChainId())
-		if err != nil || !orderbooks.Success {
-			f.Logger.Warn().Str("refresh", "OrderBooks").Err(err)
+		prices, err := f.client.prices(f.ChainId())
+		if err != nil || !prices.Success {
+			f.Logger.Warn().Str("refresh", "Prices").Stringer("timeout", f.client.c.Timeout).Err(err).Send()
 			continue
 		}
-		p := f.protocol.Load()
-		if p == nil {
-			p = &swaapRfqProtocol{
-				tokens: set.NewSyncMapSet[common.Address](),
-				pairs:  set.NewSyncMapSet[string](),
-			}
+		if p := f.protocol.Load(); p != nil {
+			p.setPrices(prices)
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
-		p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("swaap-%s-%s", f.Address, f.ChainId().String()))
-		p.SkipSubscribe()
-		p.Abi = abis.Get(swaap.SwaapVaultABI)
-		p.setOrderBooks(orderbooks)
-		f.protocol.Store(p)
 	}
 }
 
@@ -81,7 +81,7 @@ func (f *SwaapRfqProtocolFactory) GetProtocols(from, to token.Token) []protocol.
 		return nil
 	}
 	p := f.protocol.Load()
-	if p != nil && p.Supports(from) && p.Supports(to) && p.InvolvesPair(from, to) {
+	if p != nil && p.Supports(from) && p.Supports(to) {
 		return []protocol.Protocol{p}
 	}
 	return nil

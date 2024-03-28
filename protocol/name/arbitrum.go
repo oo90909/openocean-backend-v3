@@ -50,4 +50,5 @@ const (
 	IzumiNewArb     ProtocolName = "iZUMiNew"
 	OvernightArb    ProtocolName = "Overnight"
 	NativeArb       ProtocolName = "Native"
+	SwaapV2Arb      ProtocolName = "Swaap"
 )

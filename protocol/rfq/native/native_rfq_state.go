@@ -187,7 +187,7 @@ func (s *nativeRfqState) compute(from, to token.Token, input *big.Int) *big.Int 
 	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
 	levels := s.Levels[pair]
 	size := rfq.Normalize(input, from.Decimals())
-	if size.Cmp(levels.Minimum) < 0 {
+	if size.Cmp(levels.Minimum) < 0 || len(levels.Prices) == 0 {
 		// check the minimum size
 		return constants.BigZero
 	}

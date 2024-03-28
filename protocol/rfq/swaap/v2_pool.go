@@ -21,17 +21,10 @@ type swaapRfqProtocol struct {
 	rfq.BaseStatefulRfqProtocol[swaapRfqState]
 
 	tokens set.Set[common.Address]
-	pairs  set.Set[string]
 }
 
 func (p *swaapRfqProtocol) Supports(t token.Token) bool {
 	return p.tokens.Has(swaapRfqToken(t))
-}
-
-func (p *swaapRfqProtocol) InvolvesPair(from, to token.Token) bool {
-	pair1 := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
-	pair2 := fmt.Sprintf("%s%s%s", swaapRfqToken(to), constants.PairSep, swaapRfqToken(from))
-	return p.pairs.Has(pair1) || p.pairs.Has(pair2)
 }
 
 func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -39,10 +32,14 @@ func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 		return nil
 	}
 	state := p.State(blockNumber)
-	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration || !p.InvolvesPair(from, to) {
+	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
-	gas := big.NewInt(220_000) // TODO
+	pair := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
+	if levels, ok := state.Levels[pair]; !ok || len(levels) == 0 {
+		return nil
+	}
+	gas := big.NewInt(220_000) // TODO gas price
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil
@@ -51,21 +48,22 @@ func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 
 func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := b.EffectiveInput()
+	receiver := p.Receiver(b, args)
 
-	req := new(signRequest)
-	req.Origin = b.Request.Caller.String()
-	req.Sender = b.Request.Caller.String()
-	req.Recipient = b.Request.Caller.String()
-	req.Timestamp = time.Now().Unix()
-	req.OrderType = 1
-	req.TokenIn = swaapRfqToken(from).String()
-	req.TokenOut = swaapRfqToken(to).String()
-	req.Amount = amount.String()
-	req.Tolerance = 0.03
-	req.NetworkID = uint64(p.ChainId())
-	req.ReferralFees = 0.0001
-	sign, err := p.Factory().(*SwaapRfqProtocolFactory).client.sign(req)
-	if err != nil || !sign.Success {
+	quote, err := p.Factory().(*SwaapRfqProtocolFactory).client.quote(&quoteRequest{
+		Origin:       b.DstReceiver(),
+		Sender:       b.Request.Caller,
+		Recipient:    receiver,
+		Timestamp:    time.Now().Unix(),
+		OrderType:    1, // order type enum: 1 for SELL, 2 for BUY
+		TokenIn:      swaapRfqToken(from),
+		TokenOut:     swaapRfqToken(to),
+		Amount:       amount.String(),
+		Tolerance:    0.03, // price tolerance. should be > 0 or will be mapped to 0.01618034 (1.618034%)
+		NetworkID:    p.ChainId(),
+		ReferralFees: 0.0001, // e.g. 0.0001 for 1bps
+	})
+	if err != nil || !quote.Success {
 		panic(err)
 	}
 
@@ -73,53 +71,57 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 	if from.Native() {
 		value = amount
 	}
-	data, _ := hex.DecodeString(sign.Calldata[2:])
-	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
+	data, _ := hex.DecodeString(quote.Calldata[2:])
+	call := b.BuildCallWithTargetAndValue(data, quote.Router, value)
 
 	if from.Native() {
 		b.Append(call)
 	} else {
-		approve, _ := b.SafeApproveCall(from, p.Address(), amount)
+		approve, _ := b.SafeApproveCall(from, quote.Router, amount)
 		b.Append(approve, call)
 	}
-	b.SetRfqDeadline(sign.Expiration)
+	b.SetRfqDeadline(quote.Expiration)
 }
 
-func (p *swaapRfqProtocol) setOrderBooks(orderbooks *orderBooks) {
-	state := make(map[string][]stateLevel)
-	tokenList := set.NewSyncMapSet[common.Address]()
-	pairs := set.NewSyncMapSet[string]()
+func (p *swaapRfqProtocol) setPrices(orderbooks *prices) {
+	state := make(map[string][]level)
+
+	tokens := set.NewSyncMapSet[common.Address]()
+	p.tokens.Range(func(t common.Address) bool {
+		return tokens.Add(t)
+	})
+
 	for k, v := range orderbooks.Levels {
-		tokens := strings.Split(k, "/")
-		baseToken := common.HexToAddress(tokens[0])
-		quoteToken := common.HexToAddress(tokens[1])
-		tokenList.Add(baseToken)
-		tokenList.Add(quoteToken)
-
-		pair1 := fmt.Sprintf("%s%s%s", baseToken, constants.PairSep, quoteToken)
-		stateLevels1 := make([]stateLevel, len(v.Bids))
-		for bi, bv := range v.Bids {
-			stateLevels1[bi].Level = big.NewFloat(bv.Level)
-			stateLevels1[bi].Price = big.NewFloat(bv.Price)
+		parts := strings.Split(k, "/")
+		base := common.HexToAddress(parts[0])
+		quote := common.HexToAddress(parts[1])
+		if !tokens.Remove(base) {
+			p.tokens.Add(base)
 		}
-		if len(stateLevels1) > 0 {
-			pairs.Add(pair1)
-			state[pair1] = stateLevels1
+		if !tokens.Remove(quote) {
+			p.tokens.Add(quote)
 		}
 
-		pair2 := fmt.Sprintf("%s%s%s", quoteToken, constants.PairSep, baseToken)
-		stateLevels2 := make([]stateLevel, len(v.Asks))
-		for ai, av := range v.Asks {
-			av = inversePrice(av)
-			stateLevels2[ai].Level = big.NewFloat(av.Level)
-			stateLevels2[ai].Price = big.NewFloat(av.Price)
+		pair := fmt.Sprintf("%s%s%s", base, constants.PairSep, quote)
+		levels := make([]level, len(v.Bids))
+		for i, bid := range v.Bids {
+			levels[i].Q = big.NewFloat(bid.Level)
+			levels[i].P = big.NewFloat(bid.Price)
 		}
-		if len(stateLevels2) > 0 {
-			pairs.Add(pair2)
-			state[pair2] = stateLevels2
+		state[pair] = levels
+
+		pair = fmt.Sprintf("%s%s%s", quote, constants.PairSep, base)
+		levels = make([]level, len(v.Asks))
+		for i, ask := range v.Asks {
+			// inverse level prices for asks
+			levels[i].Q = big.NewFloat(ask.Level * ask.Price)
+			levels[i].P = big.NewFloat(1 / ask.Price)
 		}
+		state[pair] = levels
 	}
-	p.tokens = tokenList
-	p.pairs = pairs
+	tokens.Range(func(t common.Address) bool {
+		return p.tokens.Remove(t)
+	})
+
 	p.StatefulLogSubscriber.SetState(&swaapRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }

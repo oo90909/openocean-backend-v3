@@ -78,7 +78,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.Native, showable: true},
 		{code: name.SmarDexV2, showable: true},
-		{code: name.SwaapV2Eth, showable: true},
+		{code: name.SwaapV2, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -195,7 +195,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NativeArb, showable: true},
 		{},
 		{code: name.IzumiNewArb, showable: true},
-		{},
+		{code: name.SwaapV2Arb, showable: true},
 		{},
 		{code: name.InnoswapArb, showable: false},
 		{code: name.Horiza, showable: true},

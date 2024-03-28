@@ -96,7 +96,7 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 			if config.Master() {
 				priceLevels, err = f.client.priceLevels(f.ChainId(), marketMakers)
 				if err != nil || priceLevels.Status != "success" {
-					f.Logger.Warn().Str("refresh", "PriceLevels").Stringer("timeout", f.client.c.Timeout).Err(err)
+					f.Logger.Warn().Str("refresh", "PriceLevels").Stringer("timeout", f.client.c.Timeout).Err(err).Send()
 					continue
 				}
 			}
