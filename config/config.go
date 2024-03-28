@@ -224,6 +224,10 @@ func Chains() []string {
 	return strings.Split(chains, ",")
 }
 
+func MaxConnectors() int {
+	return 5 // TODO fixed for now
+}
+
 func init() {
 	err := load()
 	if err != nil {
