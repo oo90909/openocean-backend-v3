@@ -1,6 +1,7 @@
 package curve
 
 import (
+	"encoding/json"
 	"math/big"
 	goslices "slices"
 
@@ -189,6 +190,20 @@ func (p *curveV2Protocol) UnmarshalStateInRedis(value string) (any, uint64, erro
 }
 
 func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *types.Header) (*curveV2State, error) {
+	defer func() {
+		if r := recover(); r != nil {
+			data, _ := json.Marshal(s)
+			p.Logger.
+				Debug().
+				Uint64("block", log.BlockNumber).
+				Stringer("hash", log.TxHash).
+				Stringer("log", log.Topics[0]).
+				Bytes("state", data).
+				Msgf("%s", r)
+			panic(r)
+		}
+	}()
+
 	switch log.Topics[0] {
 	case p.Abi.Events["NewParameters"].ID:
 		event := new(curve.CurveV2PoolNewParameters)
