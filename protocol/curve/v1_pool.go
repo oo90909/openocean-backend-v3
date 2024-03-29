@@ -290,6 +290,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	case p.Abi.Events["RampA"].ID:
 		return nil, state.ErrInvalidLogReceived
 	default:
+		p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")
 		return nil, nil
 	}
 }

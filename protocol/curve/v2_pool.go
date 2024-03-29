@@ -38,26 +38,30 @@ func (p *curveV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		MidFee:              raws[5].(*big.Int),
 		OutFee:              raws[6].(*big.Int),
 		D:                   raws[7].(*big.Int),
-		Token:               raws[8].(common.Address),
-		TokenSupply:         raws[9].(*big.Int),
+		TokenSupply:         raws[8].(*big.Int),
 		Constants:           newV2Constants(p.tokens),
-		LastPricesTimestamp: raws[10].(*big.Int),
-		XcpProfit:           raws[11].(*big.Int),
-		VirtualPrice:        raws[12].(*big.Int),
-		AllowedExtraProfit:  raws[13].(*big.Int),
-		AdjustmentStep:      raws[14].(*big.Int),
-		MaHalfTime:          raws[15].(*big.Int),
+		LastPricesTimestamp: raws[9].(*big.Int),
+		XcpProfit:           raws[10].(*big.Int),
+		VirtualPrice:        raws[11].(*big.Int),
+		AllowedExtraProfit:  raws[12].(*big.Int),
+		AdjustmentStep:      raws[13].(*big.Int),
+		MaHalfTime:          raws[14].(*big.Int),
 	}
 	n := len(p.tokens)
 	state.Balances = make([]*big.Int, n)
 	for i := range p.tokens {
-		state.Balances[i] = raws[i+16].(*big.Int)
+		state.Balances[i] = raws[i+15].(*big.Int)
 	}
 	state.Prices = make([]curveV2Price, n-1)
 	for i := 0; i < n-1; i++ {
-		state.Prices[i].Scale = raws[16+n+i*3].(*big.Int)
-		state.Prices[i].Oracle = raws[17+n+i*3].(*big.Int)
-		state.Prices[i].Last = raws[18+n+i*3].(*big.Int)
+		state.Prices[i].Scale = raws[15+n+i*3].(*big.Int)
+		state.Prices[i].Oracle = raws[16+n+i*3].(*big.Int)
+		state.Prices[i].Last = raws[17+n+i*3].(*big.Int)
+	}
+	if p.config.PoolToken == constants.ZeroAddress {
+		state.Token = raws[len(raws)-1].(common.Address)
+	} else {
+		state.Token = p.config.PoolToken
 	}
 	return state
 }
@@ -73,7 +77,6 @@ func (p *curveV2Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("mid_fee"),
 		mc.Call("out_fee"),
 		mc.Call("D"),
-		mc.Call("token"),
 		multicall.NewContract(p.config.PoolToken, abis.Erc20Abi).Call("totalSupply"),
 		mc.Call("last_prices_timestamp"),
 		mc.Call("xcp_profit"),
@@ -92,6 +95,9 @@ func (p *curveV2Protocol) Calls() []*multicall.ContractCall {
 		} else {
 			calls = append(calls, mc.Call("price_scale"), mc.Call("price_oracle"), mc.Call("last_prices"))
 		}
+	}
+	if p.config.PoolToken == constants.ZeroAddress {
+		calls = append(calls, mc.Call("token"))
 	}
 	return calls
 }
@@ -132,7 +138,7 @@ func (p *curveV2Protocol) Compute(from token.Token, to token.Token, blockNumber 
 	if p.config.Gas > 0 {
 		gas = new(big.Int).SetUint64(p.config.Gas)
 	} else {
-		gas = big.NewInt(140_000) // TODO gas price
+		gas = big.NewInt(300_000) // TODO gas price
 	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
@@ -300,6 +306,7 @@ func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *ty
 		return nil, state.ErrInvalidLogReceived // cannot deduct state from this event
 
 	default:
+		p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")
 		return nil, nil
 	}
 }

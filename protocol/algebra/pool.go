@@ -30,7 +30,7 @@ func (p *algebraProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		normalizer = AlgebraStatePoolNormalizer
 	}
 	return &algebraState{
-		Pool:     normalizer(raws[0]).Ensure(p.bitmapQueryRange()),
+		Pool:     normalizer(raws[0], p.config.FlatTicks).Ensure(p.bitmapQueryRange()),
 		Balance0: raws[1].(*big.Int),
 		Balance1: raws[2].(*big.Int),
 	}
@@ -57,6 +57,9 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *algebraProtocol) bitmapQueryRange() int16 {
+	if p.config.FlatTicks {
+		return 120 // TODO may need enlarge
+	}
 	return 12 // should be adequate for large tickSpacing
 }
 

@@ -43,6 +43,7 @@ type Pool struct {
 	tickSpacing  int
 	ticks        UniswapTicks
 	tickBitmap   UniswapTickBitmap
+	flatTicks    bool
 }
 
 /**
@@ -55,7 +56,7 @@ type Pool struct {
  * @param tickCurrent The current tick of the pool
  * @param ticks The current state of the pool ticks or a data provider that can return tick data
  */
-func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *big.Int, tickCurrent, tickSpacing int, ticks UniswapTicks, tickBitmap UniswapTickBitmap) *Pool {
+func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *big.Int, tickCurrent, tickSpacing int, ticks UniswapTicks, tickBitmap UniswapTickBitmap, flatTicks bool) *Pool {
 	return &Pool{
 		token0:       token0,
 		token1:       token1,
@@ -66,6 +67,7 @@ func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *bi
 		tickSpacing:  tickSpacing,
 		ticks:        ticks,
 		tickBitmap:   tickBitmap,
+		flatTicks:    flatTicks,
 	}
 }
 
@@ -148,7 +150,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)
 		// by simply traversing to the next available tick, we instead need to exactly replicate
 		// tickBitmap.nextInitializedTickWithinOneWord
-		step.tickNext, step.initialized, err = p.tickBitmap.NextInitializedTickWithinOneWord(state.tick, p.tickSpacing, zeroForOne)
+		step.tickNext, step.initialized, err = p.tickBitmap.NextInitializedTickWithinOneWord(state.tick, p.tickSpacing, zeroForOne, p.flatTicks)
 		if err != nil {
 			return
 		}

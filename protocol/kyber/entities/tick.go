@@ -104,7 +104,7 @@ func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
 	}
 }
 
-func (ticks Ticks) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
+func (ticks Ticks) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte, _ bool) (next int, initialized bool, err error) {
 	compressed := tick / tickSpacing
 	if tick < 0 && tick%tickSpacing != 0 {
 		compressed--

@@ -137,6 +137,7 @@ func (p *nativeRfqProtocol) setOrderBooks(orders []orderBook) {
 
 	for i := range orders {
 		if orders[i].Side == "bid" && len(orders[i].Levels) > 0 {
+			// TODO seems no asks for now
 			base := orders[i].Base
 			quote := orders[i].Quote
 			if !tokens.Remove(base) {

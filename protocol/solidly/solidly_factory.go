@@ -238,7 +238,9 @@ func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token
 	for _, stable := range flags {
 		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
-			if f.camelotVariant {
+			if f.ProtocolName() == string(name.Aerodrome) {
+				calls = append(calls, c.Call("getPool", from.Address(), to.Address(), stable == "1"))
+			} else if f.camelotVariant {
 				calls = append(calls, c.Call("getPair", from.Address(), to.Address()))
 			} else {
 				calls = append(calls, c.Call("getPair", from.Address(), to.Address(), stable == "1"))

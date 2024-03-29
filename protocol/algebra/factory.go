@@ -33,7 +33,8 @@ type Config struct {
 	Variant             variant.UniswapV3Variant
 	StateMulticall      common.Address
 	StateMulticallAbi   *abi.ABI
-	StatePoolNormalizer func(result any) *poolState
+	StatePoolNormalizer func(result any, flatTicks bool) *poolState
+	FlatTicks           bool
 }
 
 type pivot struct {
@@ -42,7 +43,7 @@ type pivot struct {
 }
 
 var (
-	AlgebraStatePoolNormalizer func(result any) *poolState = func(result any) *poolState {
+	AlgebraStatePoolNormalizer func(result any, flatTicks bool) *poolState = func(result any, flatTicks bool) *poolState {
 		pool := new(algebra.IAlgebraStateMulticallStateResult)
 		pool = abi.ConvertType(result, pool).(*algebra.IAlgebraStateMulticallStateResult)
 
@@ -61,6 +62,7 @@ var (
 				TickSpacing: pool.TickSpacing,
 				TickBitmap:  p.TickBitmap,
 				Ticks:       p.Ticks,
+				FlatTicks:   flatTicks,
 			},
 			Fees: []uint64{uint64(pool.GlobalState.Fee)},
 		}
@@ -70,7 +72,7 @@ var (
 		return state
 	}
 
-	AlgebraV19StatePoolNormalizer func(result any) *poolState = func(result any) *poolState {
+	AlgebraV19StatePoolNormalizer func(result any, flatTicks bool) *poolState = func(result any, flatTicks bool) *poolState {
 		pool := new(algebra.IAlgebraV19StateMulticallStateResult)
 		pool = abi.ConvertType(result, pool).(*algebra.IAlgebraV19StateMulticallStateResult)
 
@@ -89,6 +91,7 @@ var (
 				TickSpacing: pool.TickSpacing,
 				TickBitmap:  p.TickBitmap,
 				Ticks:       p.Ticks,
+				FlatTicks:   flatTicks,
 			},
 			Fees: []uint64{uint64(pool.GlobalState.FeeZto), uint64(pool.GlobalState.FeeOtz)},
 		}
