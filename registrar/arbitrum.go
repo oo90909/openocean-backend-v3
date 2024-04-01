@@ -562,6 +562,35 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
 	))
 
+	// CamelotV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.CamelotV3Arb,
+		common.HexToAddress("0x1a3c9B1d2F0529D97f2afC5136Cc23e58f1FD35B"),
+		algebra.Config{
+			Variant:             variant.CamelotV3,
+			StateMulticall:      common.HexToAddress("0x2cB568442a102dF518b3D37CBD0d2884523C940B"),
+			StateMulticallAbi:   algebra.V19StateMulticallAbi,
+			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
+
+	// RamsesCL
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.RamsesCL,
+	// 		common.HexToAddress("0xAA2cd7477c451E703f3B9Ba5663334914763edF8"),
+	// 		append(uniswap.DefaultV3Fees, 50, 250),
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:        variant.RamsesV2,
+	// 			StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+	// 		},
+	// 	),
+	// )
+
 	registerArbGambits(ctx)
 }
 
