@@ -54,7 +54,7 @@ func NewTridentProtocolFactory(ctx protocol.Context, name name.ProtocolName, fac
 }
 
 func (f *TridentProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if from.Equals(to) {
+	if from.Equals(to) || to.Native() {
 		return nil
 	}
 	token0, token1 := tridentToken(from), tridentToken(to)
@@ -131,7 +131,7 @@ func (f *TridentProtocolFactory) createProtocol(address common.Address, token0 t
 }
 
 func (f *TridentProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
-	if from.Equals(to) {
+	if from.Equals(to) || to.Native() {
 		return nil
 	}
 	token0, token1 := tridentToken(from), tridentToken(to)
