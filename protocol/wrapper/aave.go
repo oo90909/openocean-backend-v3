@@ -158,7 +158,6 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 		}
 		results := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 		tl := token.TokenLocatorOfChain(f.ChainId())
-		var underlying token.Token
 		for i, result := range results {
 			if result == nil {
 				continue
@@ -168,8 +167,9 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 				current.Remove(data.ATokenAddress)
 				continue
 			}
-			underlying, err = tl.Locate(reserves[i])
+			underlying, err := tl.Locate(reserves[i])
 			if err != nil {
+				f.Logger.Warn().Stringer("token", reserves[i]).Err(err).Send()
 				continue
 			}
 			f.Wrappings.Store(data.ATokenAddress, underlying)
