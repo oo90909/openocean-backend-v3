@@ -136,9 +136,30 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 
 	request.Referrer = common.HexToAddress(c.Query("referrer"))
 	request.ReferrerFee, _ = strconv.Atoi(c.Query("referrerFee"))
+	if request.ReferrerFee > 1000 { // TODO max referrer fee
+		err = goerrors.New("invalid referrer fee")
+		return
+	}
 	request.ReferrerFeeShare, _ = strconv.Atoi(c.Query("referrerFeeShare"))
 
-	request.Connectors = route.DefaultConnectorsOfChain(request.ChainId)
+	q := c.Query("connectors")
+	if q != "" {
+		connectors := strings.Split(c.Query("connectors"), ",")
+		if len(connectors) > config.MaxConnectors() {
+			err = goerrors.New("too many connectors")
+			return
+		}
+		tokens := make([]common.Address, 0, len(connectors))
+		for _, c := range connectors {
+			t := common.HexToAddress(c)
+			if t != constants.ZeroAddress {
+				tokens = append(tokens, t)
+			}
+		}
+		request.Connectors = route.CustomizedConnectors(request.ChainId, tokens)
+	} else {
+		request.Connectors = route.DefaultConnectors(request.ChainId)
+	}
 
 	flags, _ := strconv.Atoi(c.Query("flags"))
 	request.Flags = trade.SwapFlags(flags)

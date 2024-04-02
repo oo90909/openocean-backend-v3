@@ -21,6 +21,7 @@ eth:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
+    pollingLogsInterval: 15
     debug: true
 
 polygon:
@@ -33,4 +34,16 @@ polygon:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     useOffchainOracle: true
+    pollingLogsInterval: 15
+    debug: true
+
+base:
+    websocketUrl: "wss://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
+    callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    useOffchainOracle: true
+    pollingLogsInterval: 15
     debug: true

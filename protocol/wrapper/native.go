@@ -81,6 +81,7 @@ func newNativeWrapper(factory *NativeWrapperFactory) *NativeWrapper {
 	}
 	w.EnsureBaseProtocol(factory, factory.wrapper.Address())
 	w.Flgs.SupportExactOutput = true
+	w.Flgs.Slipless = true
 	return w
 }
 

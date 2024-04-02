@@ -3,7 +3,6 @@ package overnight
 import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/overnight"
-	"backend.v3/constants/chain"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -11,60 +10,37 @@ import (
 )
 
 type OvernightProtocolFactory struct {
-	protocol.BaseWrappingFactory
+	protocol.BaseFactory
 
-	ctx      protocol.Context
-	name     name.ProtocolName
-	pool     common.Address
-	usdc     token.Token
-	usd      token.Token
-	protocol protocol.Protocol
+	asset    token.Token
+	rebase   token.Token
+	protocol *overnightProtocol
 }
 
-func NewOvernightProtocolFactory(ctx protocol.Context, name name.ProtocolName, owner common.Address, address common.Address, tokens ...token.Token) *OvernightProtocolFactory {
-	f := &OvernightProtocolFactory{
-		ctx:  ctx,
-		name: name,
-		pool: address,
-		usdc: tokens[0],
-		usd:  tokens[1],
-	}
+func NewOvernightProtocolFactory(ctx protocol.Context, name name.ProtocolName, exchange common.Address, asset, rebase token.Token) *OvernightProtocolFactory {
+	f := &OvernightProtocolFactory{asset: asset, rebase: rebase}
+	f.EnsureBaseFactory(ctx, exchange, name)
 	f.Flgs.Wrapping = true
-	f.Wrappings.Store(f.usd.Address(), f.usdc)
-	f.protocol = newOvernightProtocol(f)
+
+	p := &overnightProtocol{asset: asset, rebase: rebase}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{exchange}, p.processLog)
+	p.EnsureBaseProtocol(f, exchange)
+	p.Abi = abis.Get(overnight.OvernightExchangeABI)
+
+	f.protocol = p
 	return f
 }
 
-func (f *OvernightProtocolFactory) Context() protocol.Context {
-	return f.ctx
-}
-
-func (f *OvernightProtocolFactory) ChainId() chain.ChainId {
-	return f.ctx.ChainId()
-}
-
-func (f *OvernightProtocolFactory) Id() string {
-	return f.pool.Hex()
-}
-
-func (f *OvernightProtocolFactory) ProtocolName() string {
-	return string(f.name)
-}
-
 func (f *OvernightProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if to.Equals(f.UnderlyingOf(from)) || from.Equals(f.UnderlyingOf(to)) {
+	if (f.asset.Equals(from) && f.rebase.Equals(to)) || (f.asset.Equals(to) && f.rebase.Equals(from)) {
 		return []protocol.Protocol{f.protocol}
 	}
 	return nil
 }
 
-func newOvernightProtocol(f *OvernightProtocolFactory) *OvernightProtocol {
-	p := &OvernightProtocol{
-		usdc: f.usdc,
-		usd:  f.usd,
-		Abi:  abis.Get(overnight.OvernightExchangeABI),
+func (f *OvernightProtocolFactory) UnderlyingOf(wrapper token.Token) token.Token {
+	if f.rebase.Equals(wrapper) {
+		return f.asset
 	}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.pool}, p.processLog)
-	p.EnsureBaseProtocol(f, f.pool)
-	return p
+	return nil
 }

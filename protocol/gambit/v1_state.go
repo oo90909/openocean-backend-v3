@@ -294,7 +294,7 @@ func (s *gambitV1State) getFeeBasisPoints(token *gambitV1Token, gambit, basis, t
 	if increment {
 		next = new(big.Int).Add(initial, gambit)
 	} else {
-		next = math.BigMax(new(big.Int).Sub(initial, gambit), constants.BigZero)
+		next = math.BigMax(new(big.Int).Sub(initial, gambit), new(big.Int))
 	}
 
 	target := s.getTargetAmount(token)
@@ -305,7 +305,7 @@ func (s *gambitV1State) getFeeBasisPoints(token *gambitV1Token, gambit, basis, t
 	nextDiff := next.Sub(next, target).Abs(next)
 	if nextDiff.Cmp(initialDiff) < 0 {
 		rebate := initialDiff.Mul(tax, initialDiff).Div(initialDiff, target)
-		return math.BigMax(rebate.Sub(basis, rebate), constants.BigZero)
+		return math.BigMax(rebate.Sub(basis, rebate), new(big.Int))
 	}
 
 	diff := initialDiff.Add(initialDiff, nextDiff).Div(initialDiff, big.NewInt(2))
@@ -318,7 +318,7 @@ func (s *gambitV1State) getFeeBasisPoints(token *gambitV1Token, gambit, basis, t
 func (s *gambitV1State) getTargetAmount(token *gambitV1Token) *big.Int {
 	supply := s.GambitSupply
 	if supply.Cmp(constants.BigZero) == 0 {
-		return constants.BigZero
+		return new(big.Int)
 	}
 	weight := new(big.Int).Set(token.Weights)
 	return weight.Mul(weight, supply).Div(weight, s.TotalTokenWeights)

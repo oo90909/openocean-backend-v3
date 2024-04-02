@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"backend.v3/abis/generated/hashflow"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
@@ -133,7 +134,7 @@ func (p *hashflowV3Protocol) destroy() {
 
 func (p *hashflowV3Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
-	if state != nil {
+	if config.Slave() && state != nil {
 		p.pauser.Update(state.(*hashflowV3State).Pauser)
 	}
 	return state, blockNumber, err

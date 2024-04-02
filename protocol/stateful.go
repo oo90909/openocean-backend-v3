@@ -106,6 +106,7 @@ func (p *BaseStatefulProtocol[S]) Uninitialized() bool {
 }
 
 func (p *BaseStatefulProtocol[S]) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	// TODO changed json schema may cause protocol unable to initialize
 	var s state.StateInRedis[S]
 	err := json.Unmarshal([]byte(value), &s)
 	if err != nil {

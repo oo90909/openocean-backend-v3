@@ -94,7 +94,7 @@ var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId
 	}
 	client := &http.Client{
 		Transport: transport,
-		Timeout:   500 * time.Millisecond,
+		Timeout:   750 * time.Millisecond,
 	}
 	return &serviceStorage{chainId: chainId, c: client, base: config.StorageServer()}, nil
 })

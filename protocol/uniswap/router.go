@@ -52,9 +52,46 @@ var routerAbi, _ = abi.JSON(strings.NewReader(`[
     }
 ]`))
 
+var virtuRouteAbi, _ = abi.JSON(strings.NewReader(`[
+    {
+        "inputs": [
+            {
+                "internalType": "address[]",
+                "name": "path",
+                "type": "address[]"
+            },
+            {
+                "internalType": "uint256",
+                "name": "amountIn",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "minAmountOut",
+                "type": "uint256"
+            },
+            {
+                "internalType": "address",
+                "name": "to",
+                "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "deadline",
+                "type": "uint256"
+            }
+        ],
+        "name": "swapExactTokensForTokens",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    }
+]`))
+
 type routerPath struct {
 	from         token.Token
 	amount       *big.Int
 	distribution trade.CallDistribution
 	path         []common.Address
+	firstInRoute bool
 }

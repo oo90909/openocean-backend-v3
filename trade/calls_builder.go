@@ -40,6 +40,7 @@ type CallsBuilder struct {
 
 	// volatile field updated through calls building process
 	RouteAmount       *big.Int
+	Direct            bool
 	FirstInRoute      bool
 	effectiveInput    *big.Int
 	routeDistribution CallDistribution
@@ -62,7 +63,7 @@ func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
 }
 
 func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
-	if b.FirstInRoute {
+	if b.Direct {
 		if b.routeDistribution.Single() {
 			b.distribution = cd
 		} else if cd.Single() {
@@ -105,7 +106,7 @@ func (b *CallsBuilder) SingleAndDirectRoute() (singleRoute bool, directRoute boo
 }
 
 func (b *CallsBuilder) directRoute() bool {
-	return !b.Flags.IsSet(DisableDirectRoute) && b.FirstInRoute && b.routeDistribution.All() && b.distribution.All()
+	return !b.Flags.IsSet(DisableDirectRoute) && b.Direct && b.routeDistribution.All() && b.distribution.All()
 }
 
 func (b *CallsBuilder) Settled() {

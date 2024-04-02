@@ -62,6 +62,8 @@ func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tok
 		f.add(p, tokens)
 	} else {
 		p.tokens = config.Underlyings
+		// underlyings pools need more transfers notification
+		p.LogSubscriberConfig.Transfers = append(p.LogSubscriberConfig.Transfers, config.Underlyings...)
 		f.add(p, config.Underlyings)
 	}
 	return f

@@ -250,9 +250,9 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		return s.onRemoveLiquidityImbalance1(event)
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
-		i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := p.lastTransferIndex()
 		if i < 0 {
-			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
+			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne)
@@ -265,9 +265,9 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}()
 		return s.onRemoveLiquidityOne(event, i)
 	case p.Abi.Events["RemoveLiquidityOne0"].ID:
-		i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := p.lastTransferIndex()
 		if i < 0 {
-			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
+			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne0)
@@ -290,9 +290,17 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 	case p.Abi.Events["RampA"].ID:
 		return nil, state.ErrInvalidLogReceived
 	default:
+		p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")
 		return nil, nil
 	}
+}
 
+func (p *curveV1Protocol) lastTransferIndex() int {
+	i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+	if i >= len(p.tokens) {
+		i = i - len(p.tokens)
+	}
+	return i
 }
 
 func (p *curveV1Protocol) processInMeta(s *curveV1State, log *types.Log, address common.Address) {

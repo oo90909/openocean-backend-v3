@@ -15,6 +15,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -327,6 +329,24 @@ func registerEthFactories(ctx protocol.Context) {
 		name.SmarDexV2,
 		common.HexToAddress("0xB878DC600550367e14220d4916Ff678fB284214F"),
 		common.HexToAddress("0xC33984ABcAe20f47a754eF78f6526FeF266c0C6F"),
+	))
+
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.Native,
+		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
 	))
 
 	// HashflowV3

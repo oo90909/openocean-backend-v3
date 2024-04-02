@@ -1,0 +1,48 @@
+[
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "pool",
+                "type": "address"
+            },
+            {
+                "internalType": "int16",
+                "name": "pointBitmapIndex",
+                "type": "int16"
+            }
+        ],
+        "name": "getPopulatedOrdersInWord",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "int24",
+                        "name": "point",
+                        "type": "int24"
+                    },
+                    {
+                        "internalType": "int128",
+                        "name": "deltaLiquidity",
+                        "type": "int128"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "sellingX",
+                        "type": "uint128"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "sellingY",
+                        "type": "uint128"
+                    }
+                ],
+                "internalType": "struct IzumiOrderLens.PopulatedOrder[]",
+                "name": "populatedOrders",
+                "type": "tuple[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
+]

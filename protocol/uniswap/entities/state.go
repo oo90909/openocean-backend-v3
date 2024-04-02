@@ -19,6 +19,7 @@ type PoolState struct {
 	TickSpacing *big.Int   `json:"tickSpacing"`
 	TickBitmap  TickBitmap `json:"tickBitmap"`
 	Ticks       Ticks      `json:"ticks"`
+	FlatTicks   bool       `json:"flat"` // algebra v1.9 pools have uncompressed tickBitmap
 
 	LowestTick  int `json:"lt"`
 	HighestTick int `json:"ht"`
@@ -27,14 +28,19 @@ type PoolState struct {
 func (ps *PoolState) Ensure(bitmapQueryRange int16) *PoolState {
 	tick := int(ps.Slot0.Tick.Int64())
 	tickSpacing := int(ps.TickSpacing.Int64())
-	startBitmap, _ := ps.TickBitmap.position(tick / tickSpacing)
+	var startBitmap int16
+	if ps.FlatTicks {
+		startBitmap, _ = ps.TickBitmap.position(tick)
+	} else {
+		startBitmap, _ = ps.TickBitmap.position(tick / tickSpacing)
+	}
 	ps.LowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
 	ps.HighestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
 	return ps
 }
 
 func (ps *PoolState) NewPool(token0, token1 token.Token, fee uint64) *Pool {
-	return NewPool(token0, token1, fee, ps.Slot0.SqrtPriceX96, ps.Liquidity, int(ps.Slot0.Tick.Int64()), int(ps.TickSpacing.Int64()), ps.Ticks, ps.TickBitmap)
+	return NewPool(token0, token1, fee, ps.Slot0.SqrtPriceX96, ps.Liquidity, int(ps.Slot0.Tick.Int64()), int(ps.TickSpacing.Int64()), ps.Ticks, ps.TickBitmap, ps.FlatTicks)
 }
 
 func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) (*PoolState, error) {
@@ -83,10 +89,10 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 		ps.Ticks, flipperUpper = ps.Ticks.update(tickUpper, liquidityDelta, true)
 		tickSpacing := int(ps.TickSpacing.Int64())
 		if flippedLower {
-			ps.TickBitmap = ps.TickBitmap.flipTick(tickLower, tickSpacing)
+			ps.TickBitmap = ps.TickBitmap.flipTick(tickLower, tickSpacing, ps.FlatTicks)
 		}
 		if flipperUpper {
-			ps.TickBitmap = ps.TickBitmap.flipTick(tickUpper, tickSpacing)
+			ps.TickBitmap = ps.TickBitmap.flipTick(tickUpper, tickSpacing, ps.FlatTicks)
 		}
 	}
 

@@ -97,6 +97,7 @@ func (f *AaveProtocolFactory) create(underlying, wrapper token.Token) protocol.P
 	w.EnsureBaseProtocol(f, wrapper.Address())
 	w.Flgs.SupportExactOutput = true
 	w.Flgs.Sendable = true
+	w.Flgs.Slipless = true
 	return w
 }
 
@@ -157,7 +158,6 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 		}
 		results := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 		tl := token.TokenLocatorOfChain(f.ChainId())
-		var underlying token.Token
 		for i, result := range results {
 			if result == nil {
 				continue
@@ -167,8 +167,9 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 				current.Remove(data.ATokenAddress)
 				continue
 			}
-			underlying, err = tl.Locate(reserves[i])
+			underlying, err := tl.Locate(reserves[i])
 			if err != nil {
+				f.Logger.Warn().Stringer("token", reserves[i]).Err(err).Send()
 				continue
 			}
 			f.Wrappings.Store(data.ATokenAddress, underlying)

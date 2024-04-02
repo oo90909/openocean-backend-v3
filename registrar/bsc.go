@@ -8,6 +8,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -375,4 +376,24 @@ func registerBscFactories(ctx protocol.Context) {
 		},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBsc,
+			common.HexToAddress("0x5A8EEe279096052588DfCc4e8b466180490DB821"),
+			bscTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBsc,
+			common.HexToAddress("0xd3F827C0b1D224aeBCD69c449602bBCb427Cb708"),
+			bscTokens["usdt"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5335E87930b410b8C5BB4D43c3360ACa15ec0C8C"), 18),
+		),
+	)
 }

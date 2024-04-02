@@ -20,35 +20,51 @@ import (
 	"github.com/rs/zerolog"
 )
 
+type ShardingBlockManangerConfig struct {
+	Ws                  *ethclient.Client
+	C                   *ethclient.Client
+	PollingLogsInterval time.Duration
+	PollingHeaders      bool
+	Shards              int
+}
+
 type ShardingBlockManager struct {
 	Logger zerolog.Logger
 
-	ws          *ethclient.Client
-	c           *ethclient.Client
-	dispatchers []*logSubscriberDispatcher
-	header      atomic.Pointer[types.Header]
+	ws *ethclient.Client
+	c  *ethclient.Client
 
 	// for dispatch
-	shardingFuncs sync.Map
-	transfers     sync.Map
-	collaterals   sync.Map
+	dispatchers   []*logSubscriberDispatcher
+	header        atomic.Pointer[types.Header]
 	headerChan    chan *types.Header
 	logChan       chan types.Log
 	errChan       chan error
+	shardingFuncs sync.Map
+	transfers     sync.Map
+	collaterals   sync.Map
+
+	// for polling
+	pollingLogsInterval time.Duration
+	pollingHeaders      bool
+	subscribed          set.Set[common.Address]
 }
 
-func NewShardingBlockManager(ws *ethclient.Client, c *ethclient.Client) *ShardingBlockManager {
-	return NewShardingBlockManagerWithSize(ws, c, 1)
-}
-
-func NewShardingBlockManagerWithSize(ws *ethclient.Client, c *ethclient.Client, size uint64) *ShardingBlockManager {
+func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockManager {
+	if conf.PollingHeaders && conf.PollingLogsInterval == 0 {
+		panic("cannot poll headers only")
+	}
 	m := &ShardingBlockManager{
-		ws:          ws,
-		c:           c,
-		dispatchers: make([]*logSubscriberDispatcher, size),
+		ws:          conf.Ws,
+		c:           conf.C,
+		dispatchers: make([]*logSubscriberDispatcher, max(conf.Shards, 1)),
 		headerChan:  make(chan *types.Header),
 		logChan:     make(chan types.Log),
 		errChan:     make(chan error),
+
+		pollingLogsInterval: conf.PollingLogsInterval,
+		pollingHeaders:      conf.PollingHeaders,
+		subscribed:          set.NewSyncMapSet[common.Address](),
 	}
 	for i := range m.dispatchers {
 		m.dispatchers[i] = m.initDispatcher()
@@ -91,6 +107,7 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 		if err := m.getDispatcher(sf).subscribeToLogs(subscriber, address, blockNumber); err != nil {
 			return err
 		}
+		m.subscribed.Add(address)
 	}
 	return nil
 }
@@ -108,7 +125,7 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 		if r := recover(); r != nil || err != nil {
 			if r != nil {
 				m.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
-			} else if err != nil {
+			} else {
 				m.Logger.Error().Err(err).Send()
 			}
 			go func() {
@@ -118,6 +135,11 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 		}
 	}()
 
+	if m.pollingHeaders {
+		go m.pollingLogs()
+		return
+	}
+
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	headerSub, err := m.ws.SubscribeNewHead(ctx, m.headerChan)
@@ -126,12 +148,18 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 	}
 	headerErr := headerSub.Err()
 
-	logSub, err := m.ws.SubscribeFilterLogs(ctx, ethereum.FilterQuery{}, m.logChan)
-	if err != nil {
-		headerSub.Unsubscribe()
-		return
+	logErr := headerErr
+	var logSub ethereum.Subscription
+	if m.pollingLogsInterval == 0 {
+		logSub, err = m.ws.SubscribeFilterLogs(ctx, ethereum.FilterQuery{}, m.logChan)
+		if err != nil {
+			headerSub.Unsubscribe()
+			return
+		}
+		logErr = logSub.Err()
+	} else {
+		go m.pollingLogs()
 	}
-	logErr := logSub.Err()
 
 	go func() {
 		select {
@@ -153,6 +181,100 @@ func (m *ShardingBlockManager) Deliver(logs []types.Log, headers []*types.Header
 	}
 }
 
+func blockNumber(c *ethclient.Client) (uint64, error) {
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	return c.BlockNumber(ctx)
+}
+
+func filterLogs(c *ethclient.Client, subscriber []common.Address, from, to uint64) ([]types.Log, error) {
+	query := ethereum.FilterQuery{
+		Addresses: subscriber,
+		FromBlock: new(big.Int).SetUint64(from),
+		ToBlock:   new(big.Int).SetUint64(to),
+	}
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	return c.FilterLogs(ctx, query)
+}
+
+func appendSubscribers(subscribers [][]common.Address, capacity int, addresses ...common.Address) [][]common.Address {
+	if len(subscribers) == 0 {
+		subscribers = append(subscribers, make([]common.Address, 0, capacity))
+	}
+	for _, address := range addresses {
+		i := len(subscribers) - 1
+		subscribers[i] = append(subscribers[i], address)
+		if len(subscribers[i]) == capacity {
+			subscribers = append(subscribers, make([]common.Address, 0, capacity))
+		}
+	}
+	return subscribers
+}
+
+func (m *ShardingBlockManager) pollingLogs() {
+	var from, to uint64
+	var err error
+	filter := set.NewMapSet[common.Address]()
+	subscribers := make([][]common.Address, 0)
+
+Infinite:
+	for {
+		if err != nil {
+			time.Sleep(time.Second)
+			err = nil
+		}
+
+		if from == 0 {
+			if h := m.header.Load(); h != nil {
+				from = h.Number.Uint64()
+			} else if from, err = blockNumber(m.c); err != nil {
+				m.Logger.Error().Err(err).Msg("failed to fetch block number")
+				continue
+			}
+		}
+
+		if m.subscribed.Size() != filter.Size() {
+			addresses := make([]common.Address, 0, m.subscribed.Size()-filter.Size())
+			m.subscribed.Range(func(address common.Address) bool {
+				if filter.Add(address) {
+					addresses = append(addresses, address)
+				}
+				return true
+			})
+			subscribers = appendSubscribers(subscribers, 100, addresses...) // TODO capacity
+		}
+
+		if len(subscribers) > 0 {
+			if h := m.header.Load(); h != nil {
+				to = h.Number.Uint64()
+			} else if to, err = blockNumber(m.c); err != nil {
+				m.Logger.Error().Err(err).Msg("failed to fetch block number")
+				continue
+			}
+
+			if to > from {
+				m.Logger.Debug().Uint64("from", from).Uint64("to", to).Msg("polling logs")
+				logs := make([][]types.Log, len(subscribers))
+				for i, subscriber := range subscribers {
+					if logs[i], err = filterLogs(m.c, subscriber, from, to); err != nil {
+						m.Logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscriber)).Err(err).Msg("failed to fetch logs")
+						continue Infinite
+					}
+				}
+				for _, lgs := range logs {
+					for i := range lgs {
+						m.dispatchLog(&lgs[i])
+					}
+				}
+				from = to + 1
+			}
+		}
+
+		<-time.NewTimer(m.pollingLogsInterval).C
+	}
+}
+
 func (m *ShardingBlockManager) dispatch() {
 	headerBuf := list.New() // if header gap occurred, push skipped headers into this buffer
 	headersChan := make(chan []*types.Header)
@@ -170,7 +292,7 @@ func (m *ShardingBlockManager) dispatch() {
 				continue
 			}
 			gap := m.setHeader(header)
-			if gap > 1 {
+			if !m.pollingHeaders && gap > 1 {
 				// header gap occured
 				headerBuf.PushBack(header)
 				if !headerGapped {
@@ -192,7 +314,7 @@ func (m *ShardingBlockManager) dispatch() {
 			for e := headerBuf.Front(); e != nil; e = headerBuf.Front() {
 				header := headerBuf.Remove(e).(*types.Header)
 				gap := m.setHeader(header)
-				if gap > 1 {
+				if !m.pollingHeaders && gap > 1 {
 					headerBuf.PushFront(header) // restore the unstored header
 					from := m.header.Load().Number.Uint64() + 1
 					to := header.Number.Uint64() - 1
@@ -206,6 +328,10 @@ func (m *ShardingBlockManager) dispatch() {
 			m.Logger.Trace().Uint64("block", log.BlockNumber).Uint("index", log.Index).Msg("received log")
 			if log.Index != 0 && log.Index-logIndex > 1 {
 				logger.Warn().Uint("current", logIndex).Uint("received", log.Index).Msg("log gapped")
+				for _, d := range m.dispatchers {
+					d.logChan <- nil // send nil value to notify dispatchers for gap error
+				}
+				continue
 			}
 			logIndex = log.Index
 			m.dispatchLog(&log)
@@ -242,13 +368,15 @@ func (m *ShardingBlockManager) getDispatcher(shardingFunc ShardingFunc) *logSubs
 }
 
 func (m *ShardingBlockManager) registerTransfers(address common.Address, transfers []token.Token) {
-	for _, t := range transfers {
-		if t.Native() {
+	for _, transfer := range transfers {
+		if transfer.Native() {
 			continue
 		}
-		value, ok := m.transfers.Load(t.Address())
+		t := transfer.Address()
+		value, ok := m.transfers.Load(t)
 		if !ok {
-			value, _ = m.transfers.LoadOrStore(t.Address(), set.NewSyncMapSet[common.Address]())
+			value, _ = m.transfers.LoadOrStore(t, set.NewSyncMapSet[common.Address]())
+			m.subscribed.Add(t)
 		}
 		value.(set.Set[common.Address]).Add(address)
 	}
@@ -259,6 +387,7 @@ func (m *ShardingBlockManager) registerCollaterals(address common.Address, colla
 		value, ok := m.collaterals.Load(c)
 		if !ok {
 			value, _ = m.collaterals.LoadOrStore(c, set.NewSyncMapSet[common.Address]())
+			m.subscribed.Add(c)
 		}
 		value.(set.Set[common.Address]).Add(address)
 	}

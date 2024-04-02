@@ -10,10 +10,14 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
+	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/traderjoe"
@@ -510,6 +514,82 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiNewArb,
+		common.HexToAddress("0xCFD8A067e1fa03474e79Be646c5f6b6A27847399"),
+		common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
+		izumi.DefaultFees,
+	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightArb,
+			common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"),
+			arbTokens["usdc.e"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightArb,
+			common.HexToAddress("0xc8261DC93428F0D2dC04D675b7852CdCdC19d4fd"),
+			arbTokens["dai"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xeb8E93A0c7504Bffd8A8fFa56CD754c63aAeBFe8"), 18),
+		),
+	)
+
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativeArb,
+		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Arb,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
+	))
+
+	// CamelotV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.CamelotV3Arb,
+		common.HexToAddress("0x1a3c9B1d2F0529D97f2afC5136Cc23e58f1FD35B"),
+		algebra.Config{
+			Variant:             variant.CamelotV3,
+			StateMulticall:      common.HexToAddress("0x2cB568442a102dF518b3D37CBD0d2884523C940B"),
+			StateMulticallAbi:   algebra.V19StateMulticallAbi,
+			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
+
+	// RamsesCL
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.RamsesCL,
+	// 		common.HexToAddress("0xAA2cd7477c451E703f3B9Ba5663334914763edF8"),
+	// 		append(uniswap.DefaultV3Fees, 50, 250),
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:        variant.RamsesV2,
+	// 			StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+	// 		},
+	// 	),
+	// )
 
 	registerArbGambits(ctx)
 }

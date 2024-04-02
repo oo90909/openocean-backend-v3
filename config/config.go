@@ -25,6 +25,8 @@ type ChainConfig struct {
 	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
 	OffchainOracleContract string   `yaml:"offchainOracleContract"`
 	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
+	PollingLogsInterval    int64    `yaml:"pollingLogsInterval"`
+	PollingHeaders         bool     `yaml:"pollingHeaders"`
 	Debug                  bool     `yaml:"debug"`
 }
 
@@ -82,6 +84,14 @@ func Env() string {
 
 func Development() bool {
 	return Env() == EnvDevelopment
+}
+
+func Test() bool {
+	return Env() == EnvTest
+}
+
+func Production() bool {
+	return Env() == EnvProduction
 }
 
 func Host() string {
@@ -181,7 +191,7 @@ func Chain(name string) (conf ChainConfig, ok bool) {
 }
 
 func RpcContext() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 5*time.Second)
+	return context.WithTimeout(context.Background(), 6*time.Second)
 }
 
 func load() error {
@@ -212,6 +222,10 @@ func Chains() []string {
 		return nil
 	}
 	return strings.Split(chains, ",")
+}
+
+func MaxConnectors() int {
+	return 5 // TODO fixed for now
 }
 
 func init() {

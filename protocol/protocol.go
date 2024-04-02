@@ -49,6 +49,7 @@ type Flags struct {
 	SupportExactOutput bool
 	RequireExactInput  bool
 	Exclusive          bool
+	Slipless           bool // if this protocol has no slippage
 }
 
 type Protocol interface {

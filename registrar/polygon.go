@@ -17,6 +17,8 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
@@ -397,6 +399,32 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x7Ba560eB735AbDCf9a3a5692272652A0cc81850d"),
 	))
 
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativePolygon,
+		common.HexToAddress("0x8C42Cf13fBEA2Ac15B0Fe5a5F3Cf35EeC65D7d7D"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Polygon,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
+	))
+
+	// VirtuSwap
+	ctx.MustRegisterFactory(uniswap.NewVirtuSwapProtocolFactory(
+		ctx,
+		name.VirtuSwapPolygon,
+		common.HexToAddress("0xd4E3668A9C39ebB603f02A6987fC915dBC906B43"),
+		common.HexToAddress("0x3E3d15ea98429E546f30215AEfBB69A4244A8Ea9"),
+	))
+
 	// HashflowV3
 	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
 		ctx,
@@ -459,12 +487,11 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
 	))
 
-	// overnight
+	// Overnight
 	ctx.MustRegisterFactory(
 		overnight.NewOvernightProtocolFactory(
 			ctx,
 			name.OvernightPolygon,
-			common.HexToAddress("0x4f1499185aBf3BcAb91a9B77DDC113f97bF0342C"),
 			common.HexToAddress("0x6B3712943A913EB9A22B71D4210DE6158c519970"),
 			polygonTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x236eeC6359fb44CCe8f97E99387aa7F8cd5cdE1f"), 6),

@@ -62,4 +62,12 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x539bdE0d7Dbd336b79148AA742883198BBF60342"), 18, "MAGIC", "MAGIC"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xabD587f2607542723b17f14d00d99b987C29b074"), 18, "SDEX", "SmarDex Token"),
 	},
+	chain.Base: {
+		token.EtherOnChain(chain.Base),
+		token.EtherOnChain(chain.Base).Wrapped(),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA"), 6, "USDbC", "USD Base Coin"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0xEB466342C4d449BC9f53A865D5Cb90586f405215"), 6, "axlUSDC", "Axelar Wrapped USDC"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"), 18, "DAI", "Dai Stablecoin"),
+	},
 }

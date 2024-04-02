@@ -55,6 +55,13 @@ func (f *StaticCurveV2ProtocolFactory) Add(address common.Address, tokens []toke
 	return f
 }
 
+func (f *StaticCurveV2ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V2Config) *StaticCurveV2ProtocolFactory {
+	p := f.create(address, tokens)
+	p.config = config
+	f.add(p, tokens)
+	return f
+}
+
 func (f *StaticCurveV2ProtocolFactory) create(address common.Address, tokens []token.Token) *curveV2Protocol {
 	p := &curveV2Protocol{tokens: tokens}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)

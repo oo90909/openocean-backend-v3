@@ -188,9 +188,9 @@ func (p *curveV1MetaProtocol) processLog(s *curveV1State, log *types.Log, header
 		}
 		return s.onMetaRemoveLiquidityImbalance(event, base, header)
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
-		i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := p.lastTransferIndex()
 		if i < 0 {
-			p.Logger.Warn().Stringer("hash", log.BlockHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
+			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
 			return nil, nil
 		}
 		defer func() {
