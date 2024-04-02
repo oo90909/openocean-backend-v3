@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -366,6 +367,20 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x2691f337ABEB0146F16441ca4f82F363275851d5"),
 		traderjoe.DefaultBinSteps,
 	))
+
+	// Synapse
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.SynapseEth,
+			common.HexToAddress("0x93124c923dA389Bc0f13840fB822Ce715ca67ED6"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x1116898DdA4015eD8dDefb84b6e8Bc24528Af2d8"),
+			common.HexToAddress("0x1B84765dE8B7566e4cEAF4D0fD3c5aF52D3DdE4F"),
+			ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"],
+		),
+	)
 
 	// Curve
 	registerCurves(ctx)

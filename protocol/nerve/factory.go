@@ -40,17 +40,17 @@ func (f *NerveProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 	return f.protocols[pair]
 }
 
-func (f *NerveProtocolFactory) Add(address common.Address, tokens ...token.Token) *NerveProtocolFactory {
-	p := &nerveProtocol{tokens: tokens}
+func (f *NerveProtocolFactory) Add(address, poolToken common.Address, tokens ...token.Token) *NerveProtocolFactory {
+	p := &nerveProtocol{poolToken: poolToken, tokens: tokens}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = f.abi
 
-	f.addProtocol(p, tokens)
+	f.add(p, tokens)
 	return f
 }
 
-func (f *NerveProtocolFactory) addProtocol(p protocol.Protocol, tokens []token.Token) {
+func (f *NerveProtocolFactory) add(p protocol.Protocol, tokens []token.Token) {
 	for i := 0; i < len(tokens); i++ {
 		for j := i + 1; j < len(tokens); j++ {
 			token0 := tokens[i]

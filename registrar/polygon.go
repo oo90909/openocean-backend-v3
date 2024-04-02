@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
@@ -480,6 +481,21 @@ func registerPolygonFactories(ctx protocol.Context) {
 			common.HexToAddress("0x6B3712943A913EB9A22B71D4210DE6158c519970"),
 			polygonTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x236eeC6359fb44CCe8f97E99387aa7F8cd5cdE1f"), 6),
+		),
+	)
+
+	// Synapse
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.SynapsePolygon,
+			common.HexToAddress("0xBa1001B33bB8294880bE56323d9D8634827Bcb0f"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x85fCD7Dd0a1e1A9FCD5FD886ED522dE8221C3EE5"),
+			common.HexToAddress("0x7479e1Bc2F2473f9e78c89B4210eb6d55d33b645"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB6c473756050dE474286bED418B77Aeac39B02aF"), 18), // nUSD
+			polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"],
 		),
 	)
 

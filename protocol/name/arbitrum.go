@@ -51,4 +51,6 @@ const (
 	OvernightArb    ProtocolName = "Overnight"
 	NativeArb       ProtocolName = "Native"
 	SwaapV2Arb      ProtocolName = "Swaap"
+	SynapseArb      ProtocolName = "Synapse"
+	ZyberSwap       ProtocolName = "ZyberSwap"
 )

@@ -44,4 +44,5 @@ const (
 	SushiStablePolygon  ProtocolName = "SushiStable"
 	SmarDexPolygon      ProtocolName = "SmarDex"
 	OvernightPolygon    ProtocolName = "Overnight"
+	SynapsePolygon      ProtocolName = "Synapse"
 )
