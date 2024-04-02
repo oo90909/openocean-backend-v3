@@ -12,6 +12,7 @@ import (
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
+	"backend.v3/protocol/mantis"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
@@ -371,6 +372,20 @@ func registerPolygonFactories(ctx protocol.Context) {
 			polygonTokens["link"],
 			polygonTokens["uni"],
 			polygonTokens["aave"],
+		),
+	)
+
+	// MantisSwap
+	ctx.MustRegisterFactory(
+		mantis.NewMantisProtocolFactory(
+			ctx,
+			name.MantisSwap,
+			common.HexToAddress("0x62Ba5e1AB1fa304687f132f67E35bFC5247166aD"),
+			[]mantis.MantisToken{
+				{Asset: polygonTokens["dai"], LpToken: token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4b3BFcaa4F8BD4A276B81C110640dA634723e64B"), 18), Feed: common.HexToAddress("0x4746DeC9e833A82EC7C2C1356372CcF2cfcD2F3D"), Aggregator: common.HexToAddress("0x62439095489Eb5dE4572de632248682c09a05Ad4")},
+				{Asset: polygonTokens["usdc"], LpToken: token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe03aec0d08B3158350a9aB99f6Cea7bA9513B889"), 6), Feed: common.HexToAddress("0xfE4A8cc5b5B2366C1B58Bea3858e81843581b2F7"), Aggregator: common.HexToAddress("0xf9c53A834F60cBbE40E27702276fBc0819B3aFAD")},
+				{Asset: polygonTokens["usdt"], LpToken: token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe8A1eAD2F4c454e319b76fA3325B754C47Ce1820"), 6), Feed: common.HexToAddress("0x0A6513e40db6EB1b165753AD52E80663aeA50545"), Aggregator: common.HexToAddress("0x3011E9D73E9b01A593dA032F41626E6bbE9e408D")},
+			},
 		),
 	)
 
