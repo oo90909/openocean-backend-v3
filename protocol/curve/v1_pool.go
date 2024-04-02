@@ -286,11 +286,21 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		p.processInMeta(s, log, event.Buyer)
 		return s.onTokenExchange(event)
+	case p.Abi.Events["TokenExchangeUnderlying"].ID:
+		event := new(curve.CurveV1PoolTokenExchangeUnderlying)
+		if err := state.Unpack(event, "TokenExchangeUnderlying", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Buyer)
+		return s.onTokenExchangeUnderlying(event)
 
 	case p.Abi.Events["RampA"].ID:
 		return nil, state.ErrInvalidLogReceived
 	default:
-		p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")
+		if _, err := abis.Erc20Abi.EventByID(log.Topics[0]); err != nil {
+			// filter erc20 events if the pool token address is the same as the pool address
+			p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")
+		}
 		return nil, nil
 	}
 }
