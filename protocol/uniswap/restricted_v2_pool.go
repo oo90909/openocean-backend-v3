@@ -88,3 +88,7 @@ func (p *restrictedUniswapV2LikeProtocol) BuildCalls(from token.Token, to token.
 		b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias}, path.distribution)
 	}
 }
+
+func (p *restrictedUniswapV2LikeProtocol) DisableUniswapV2Call() bool {
+	return true
+}
