@@ -114,6 +114,8 @@ func (f *StaticCurveV2ProtocolFactory) createMeta(address common.Address, tokens
 	p.tokens = tokens
 
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	p.LogSubscriberConfig.PollingBlocks = base.config.PollingBlocks
+
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = f.abi // TODO specialized protocols
 	return p, metaTokens

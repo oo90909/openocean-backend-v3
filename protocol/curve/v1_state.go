@@ -95,8 +95,9 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
 		fee = s.dynamicFee(xpi, xpj, fee, s.OffpegFeeMultiplier)
 	}
 
+	dy = dy.Mul(dy, s.Constants.Precision).Div(dy, rates[j])
 	fee = fee.Mul(fee, dy).Div(fee, s.Constants.FeeDenominator)
-	dy = dy.Sub(dy, fee).Mul(dy, s.Constants.Precision).Div(dy, rates[j])
+	dy = dy.Sub(dy, fee)
 	return dy, fee.Mul(fee, s.AdminFee).Div(fee, s.Constants.FeeDenominator).Mul(fee, s.Constants.Precision).Div(fee, rates[j])
 }
 
@@ -125,7 +126,7 @@ func (s *curveV1State) xp(balances []*big.Int, rates []*big.Int) []*big.Int {
 	xp := make([]*big.Int, len(rates))
 	for i := range rates {
 		v := new(big.Int).Mul(rates[i], balances[i])
-		v = v.Div(v, s.Constants.Precision)
+		v = v.Div(v, s.Constants.LendingPrecision)
 		xp[i] = v
 	}
 	return xp

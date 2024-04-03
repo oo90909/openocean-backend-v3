@@ -2,6 +2,7 @@ package registrar
 
 import (
 	"math/big"
+	"time"
 
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
@@ -520,10 +521,11 @@ func registerPolygonCurves(ctx protocol.Context) {
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60D55F02A771d515e077c9C2403a1ef324885CeC"), 6),
 			},
 			curve.V1Config{
-				PoolToken:   common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
-				Underlyings: []token.Token{polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"]},
-				DynamicFee:  true,
-				Gas:         500_000,
+				PoolToken:     common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
+				Underlyings:   []token.Token{polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"]},
+				DynamicFee:    true,
+				Gas:           500_000,
+				PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
 			},
 		).AddMetaWithConfig(
 			common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),

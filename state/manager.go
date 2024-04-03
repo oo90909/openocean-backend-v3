@@ -630,7 +630,7 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 			} else {
 				sub.flush(headers, first, last)
 			}
-			if len(sub.logs) == 0 {
+			if !sub.serialized && len(sub.logs) == 0 {
 				updated.Remove(address)
 			}
 		} else if cls, ok := sub.subscriber.(ConfigurableLogSubscriber); !ok || cls.Config().PollingBlocks == 0 {
@@ -683,6 +683,9 @@ func (s *subscription) invalidate() {
 }
 
 func (s *subscription) deliver(log *types.Log) bool {
+	if cls, ok := s.subscriber.(ConfigurableLogSubscriber); ok && cls.Config().PollingBlocks > 0 {
+		return false
+	}
 	bn := log.BlockNumber
 	if bn <= s.blockNumber {
 		return false

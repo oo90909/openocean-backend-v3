@@ -20,6 +20,7 @@ type V1Config struct {
 	CacheVirtualPrice bool
 	MetaExecutor      common.Address
 	Gas               uint64
+	PollingBlocks     uint64
 }
 
 type StaticCurveV1ProtocolFactory struct {
@@ -55,31 +56,31 @@ func (f *StaticCurveV1ProtocolFactory) AddWithPoolToken(address common.Address, 
 }
 
 func (f *StaticCurveV1ProtocolFactory) AddWithConfig(address common.Address, tokens []token.Token, config V1Config) *StaticCurveV1ProtocolFactory {
-	p := f.create(address, tokens, config.PoolToken)
-	p.config = config
-	if len(config.Underlyings) == 0 {
-		p.tokens = tokens
-		f.add(p, tokens)
-	} else {
-		p.tokens = config.Underlyings
-		// underlyings pools need more transfers notification
-		p.LogSubscriberConfig.Transfers = append(p.LogSubscriberConfig.Transfers, config.Underlyings...)
-		f.add(p, config.Underlyings)
-	}
+	p := f.create(address, tokens, config)
+	f.add(p, p.tokens)
 	return f
 }
 
-func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token, poolToken common.Address) *curveV1Protocol {
-	p := &curveV1Protocol{metas: set.NewSyncMapSet[common.Address](), lastTransfer: f.ChainId().NativeAddress()}
-
+func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []token.Token, config V1Config) *curveV1Protocol {
+	p := &curveV1Protocol{
+		metas:        set.NewSyncMapSet[common.Address](),
+		config:       config,
+		lastTransfer: f.ChainId().NativeAddress(),
+	}
+	if len(config.Underlyings) == 0 {
+		p.tokens = tokens
+	} else {
+		p.tokens = config.Underlyings
+	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+	// underlyings pools need more transfers notification
+	p.LogSubscriberConfig.Transfers = append(tokens, config.Underlyings...)
 	p.LogSubscriberConfig.Serialized = true
-	p.LogSubscriberConfig.Transfers = tokens
-
-	if poolToken == constants.ZeroAddress {
+	p.LogSubscriberConfig.PollingBlocks = config.PollingBlocks
+	if config.PoolToken == constants.ZeroAddress {
 		p.EnsureBaseProtocol(f, address)
 	} else {
-		p.EnsureBaseProtocolWithId(f, address, poolToken.Hex()) // using pool token address as protocol id
+		p.EnsureBaseProtocolWithId(f, address, config.PoolToken.Hex()) // using pool token address as protocol id
 	}
 	p.Abi = abis.Get(curve.CurveV1PoolABI)
 	return p
@@ -135,6 +136,7 @@ func (f *StaticCurveV1ProtocolFactory) createMeta(address common.Address, tokens
 	p.LogSubscriberConfig.Serialized = true
 	p.LogSubscriberConfig.ShardingFunc = func() int { return int(p.base.Address().Big().Int64()) }
 	p.LogSubscriberConfig.Transfers = p.tokens
+	p.LogSubscriberConfig.PollingBlocks = base.config.PollingBlocks
 
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(curve.CurveV1MetaPoolABI)
