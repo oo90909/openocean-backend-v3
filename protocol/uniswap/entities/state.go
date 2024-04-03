@@ -31,11 +31,13 @@ func (ps *PoolState) Ensure(bitmapQueryRange int16) *PoolState {
 	var startBitmap int16
 	if ps.FlatTicks {
 		startBitmap, _ = ps.TickBitmap.position(tick)
+		ps.LowestTick = int(startBitmap-bitmapQueryRange) << 8
+		ps.HighestTick = (int(startBitmap+bitmapQueryRange) << 8) + 255
 	} else {
 		startBitmap, _ = ps.TickBitmap.position(tick / tickSpacing)
+		ps.LowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
+		ps.HighestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
 	}
-	ps.LowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
-	ps.HighestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
 	return ps
 }
 
@@ -75,6 +77,7 @@ func (ps *PoolState) clone() *PoolState {
 		TickSpacing: ps.TickSpacing,
 		TickBitmap:  ps.TickBitmap,
 		Ticks:       ps.Ticks,
+		FlatTicks:   ps.FlatTicks,
 		LowestTick:  ps.LowestTick,
 		HighestTick: ps.HighestTick,
 	}
