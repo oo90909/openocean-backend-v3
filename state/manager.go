@@ -21,11 +21,11 @@ import (
 )
 
 type ShardingBlockManangerConfig struct {
-	Ws                  *ethclient.Client
-	C                   *ethclient.Client
-	PollingLogsInterval time.Duration
-	PollingHeaders      bool
-	Shards              int
+	Ws              *ethclient.Client
+	C               *ethclient.Client
+	PollingInterval time.Duration
+	PollingHeaders  bool
+	Shards          int
 }
 
 type ShardingBlockManager struct {
@@ -45,13 +45,13 @@ type ShardingBlockManager struct {
 	collaterals   sync.Map
 
 	// for polling
-	pollingLogsInterval time.Duration
-	pollingHeaders      bool
-	subscribed          set.Set[common.Address]
+	pollingInterval time.Duration
+	pollingHeaders  bool
+	subscribed      set.Set[common.Address]
 }
 
 func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockManager {
-	if conf.PollingHeaders && conf.PollingLogsInterval == 0 {
+	if conf.PollingHeaders && conf.PollingInterval == 0 {
 		panic("cannot poll headers only")
 	}
 	m := &ShardingBlockManager{
@@ -62,9 +62,9 @@ func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockMan
 		logChan:     make(chan types.Log),
 		errChan:     make(chan error),
 
-		pollingLogsInterval: conf.PollingLogsInterval,
-		pollingHeaders:      conf.PollingHeaders,
-		subscribed:          set.NewSyncMapSet[common.Address](),
+		pollingInterval: conf.PollingInterval,
+		pollingHeaders:  conf.PollingHeaders,
+		subscribed:      set.NewSyncMapSet[common.Address](),
 	}
 	for i := range m.dispatchers {
 		m.dispatchers[i] = m.initDispatcher()
@@ -150,7 +150,7 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 
 	logErr := headerErr
 	var logSub ethereum.Subscription
-	if m.pollingLogsInterval == 0 {
+	if m.pollingInterval == 0 {
 		logSub, err = m.ws.SubscribeFilterLogs(ctx, ethereum.FilterQuery{}, m.logChan)
 		if err != nil {
 			headerSub.Unsubscribe()
@@ -234,13 +234,15 @@ Infinite:
 			}
 		}
 
-		if m.subscribed.Size() != filter.Size() {
-			addresses := make([]common.Address, 0, m.subscribed.Size()-filter.Size())
+		if m.subscribed.Size() > filter.Size() {
+			size := m.subscribed.Size()
+			m.Logger.Debug().Int("subscribed", size).Int("filtered", filter.Size()).Msg("filling the filter")
+			addresses := make([]common.Address, 0, size-filter.Size())
 			m.subscribed.Range(func(address common.Address) bool {
 				if filter.Add(address) {
 					addresses = append(addresses, address)
 				}
-				return true
+				return filter.Size() < size
 			})
 			subscribers = appendSubscribers(subscribers, 100, addresses...) // TODO capacity
 		}
@@ -271,7 +273,7 @@ Infinite:
 			}
 		}
 
-		<-time.NewTimer(m.pollingLogsInterval).C
+		<-time.NewTimer(m.pollingInterval).C
 	}
 }
 
