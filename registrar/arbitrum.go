@@ -627,6 +627,24 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		),
 	)
 
+	// CrowdSwap
+	ctx.MustRegisterFactory(uniswap.NewRestrictedUniswapV2LikeProtocolFactory(
+		ctx,
+		name.CrowdSwapArb,
+		common.HexToAddress("0xd61B1c7974DFBC4eD60ea5625f0Ba08E7C80D99a"),
+		common.HexToAddress("0xc6CEcB48f22E4E94580c521050635E2A961e431C"),
+		&uniswap.Fee{
+			Numerator:   3,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerArbGambits(ctx)
 }
 

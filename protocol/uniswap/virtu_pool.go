@@ -26,6 +26,7 @@ type virtuSwapState struct {
 type virtuSwapProtocol struct {
 	protocol.BaseStatefulProtocol[virtuSwapState]
 
+	router common.Address
 	token0 token.Token
 	token1 token.Token
 }
@@ -96,7 +97,7 @@ func (p *virtuSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 		}
 	}
 	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
-		if _, ok := args.Next[0].(*virtuSwapProtocol); ok {
+		if virtu, ok := args.Next[0].(*virtuSwapProtocol); ok && virtu.router == p.router {
 			args.Values()["virtuPath"] = path
 			return
 		}
@@ -104,11 +105,10 @@ func (p *virtuSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	path.path = append(path.path, to.Address())
 
 	receiver := p.Receiver(b, args)
-	router := p.Factory().(*VirtuSwapProtocolFactory).router
 	data, _ := virtuRouteAbi.Pack("swapExactTokensForTokens", path.path, path.amount, constants.BigZero, receiver, constants.Deadline)
-	call := b.BuildCallWithTarget(data, router)
+	call := b.BuildCallWithTarget(data, p.router)
 	bias := big.NewInt(4 + 32)
-	approve, approveBias := b.SafeApproveCall(path.from, router, path.amount)
+	approve, approveBias := b.SafeApproveCall(path.from, p.router, path.amount)
 	if path.firstInRoute {
 		b.Append(approve, call)
 	} else {

@@ -500,6 +500,24 @@ func registerPolygonFactories(ctx protocol.Context) {
 		),
 	)
 
+	// CrowdSwap
+	ctx.MustRegisterFactory(uniswap.NewRestrictedUniswapV2LikeProtocolFactory(
+		ctx,
+		name.CrowdSwap,
+		common.HexToAddress("0x14Fb5ABeA0578B37D9E1A831Bb7e77Bd3d7684a6"),
+		common.HexToAddress("0xd02667662e03EbC6bCD30ff89A737B18a30f7a70"),
+		&uniswap.Fee{
+			Numerator:   3,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerPolygonCurves(ctx)
 }
 

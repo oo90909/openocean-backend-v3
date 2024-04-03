@@ -99,7 +99,7 @@ func (f *SmarProtocolFactory) identifier(token0 token.Token, token1 token.Token)
 }
 
 func (f *SmarProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *smarProtocol {
-	p := &smarProtocol{token0: token0, token1: token1}
+	p := &smarProtocol{router: f.router, token0: token0, token1: token1}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true

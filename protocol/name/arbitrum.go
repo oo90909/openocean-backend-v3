@@ -53,4 +53,5 @@ const (
 	SwaapV2Arb      ProtocolName = "Swaap"
 	SynapseArb      ProtocolName = "Synapse"
 	ZyberSwap       ProtocolName = "ZyberSwap"
+	CrowdSwapArb    ProtocolName = "CrowdSwap"
 )

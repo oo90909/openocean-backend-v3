@@ -38,6 +38,8 @@ type Fee struct {
 	Normalizer    func(fee any) *big.Int
 }
 
+type uniswapV2LikeProtocolBuilder func(f *UniswapV2LikeProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol
+
 type UniswapV2LikeProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
@@ -45,6 +47,7 @@ type UniswapV2LikeProtocolFactory struct {
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	builder       uniswapV2LikeProtocolBuilder
 }
 
 func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
@@ -52,6 +55,19 @@ func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolNam
 		fee:           fee,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		builder: func(f *UniswapV2LikeProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol {
+			p := &uniswapV2LikeProtocol{
+				token0: token0,
+				token1: token1,
+				fee:    f.fee,
+			}
+			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+			p.EnsureBaseProtocol(f, address)
+			p.Flgs.Sendable = true
+			p.Flgs.Recievable = true
+			p.Abi = UniswapV2PoolAbi
+			return p
+		},
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -114,18 +130,8 @@ func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 tok
 	return crypto.Keccak256Hash(data).Hex()
 }
 
-func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *uniswapV2LikeProtocol {
-	p := &uniswapV2LikeProtocol{
-		token0: token0,
-		token1: token1,
-		fee:    f.fee,
-	}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Flgs.Sendable = true
-	p.Flgs.Recievable = true
-	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
-
+func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) protocol.Protocol {
+	p := f.builder(f, address, token0, token1)
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
@@ -135,7 +141,6 @@ func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, to
 			}
 		}()
 	}
-
 	return p
 }
 
