@@ -31,7 +31,7 @@ var (
 
 // FeeFactoryMetaData contains all meta data concerning the FeeFactory contract.
 var FeeFactoryMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[],\"name\":\"stableFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"volatileFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"pairFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"pool\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"_stable\",\"type\":\"bool\"}],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pair\",\"type\":\"address\"}],\"name\":\"getRealFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[],\"name\":\"stableFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"volatileFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"pairFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"pool\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"_stable\",\"type\":\"bool\"}],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pair\",\"type\":\"address\"}],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pair\",\"type\":\"address\"}],\"name\":\"getRealFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeeFactoryABI is the input ABI used to generate the binding from.
@@ -209,6 +209,37 @@ func (_FeeFactory *FeeFactorySession) GetFee(pool common.Address, _stable bool) 
 // Solidity: function getFee(address pool, bool _stable) view returns(uint256)
 func (_FeeFactory *FeeFactoryCallerSession) GetFee(pool common.Address, _stable bool) (*big.Int, error) {
 	return _FeeFactory.Contract.GetFee(&_FeeFactory.CallOpts, pool, _stable)
+}
+
+// GetFee0 is a free data retrieval call binding the contract method 0xb88c9148.
+//
+// Solidity: function getFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) GetFee0(opts *bind.CallOpts, _pair common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "getFee0", _pair)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// GetFee0 is a free data retrieval call binding the contract method 0xb88c9148.
+//
+// Solidity: function getFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) GetFee0(_pair common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.GetFee0(&_FeeFactory.CallOpts, _pair)
+}
+
+// GetFee0 is a free data retrieval call binding the contract method 0xb88c9148.
+//
+// Solidity: function getFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) GetFee0(_pair common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.GetFee0(&_FeeFactory.CallOpts, _pair)
 }
 
 // GetRealFee is a free data retrieval call binding the contract method 0x6652f0bf.
