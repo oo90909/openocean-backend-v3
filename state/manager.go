@@ -45,6 +45,7 @@ type ShardingBlockManager struct {
 	collaterals   sync.Map
 
 	// for polling
+	poller          sync.Once
 	pollingInterval time.Duration
 	pollingHeaders  bool
 	subscribed      set.Set[common.Address]
@@ -136,7 +137,9 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 	}()
 
 	if m.pollingHeaders {
-		go m.pollingLogs()
+		m.poller.Do(func() {
+			go m.pollingLogs()
+		})
 		return
 	}
 
@@ -158,7 +161,9 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 		}
 		logErr = logSub.Err()
 	} else {
-		go m.pollingLogs()
+		m.poller.Do(func() {
+			go m.pollingLogs()
+		})
 	}
 
 	go func() {

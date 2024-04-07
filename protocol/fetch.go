@@ -34,7 +34,7 @@ func (f *MulticallProtocolFetcher) Fetch() []Protocol {
 	}
 
 	if len(calls) > 0 {
-		state.Fetch(f.m, f.fetches, callCounts, calls, 200, func(fetch *protocolFetch, raw any, _ uint64) {
+		state.Fetch(f.m, f.fetches, callCounts, calls, 100, func(fetch *protocolFetch, raw any, _ uint64) {
 			results := raw.([]any)
 			fetch.protocols = fetch.callable.AfterCalled(fetch.from, fetch.to, fetch.calls, results)
 		}, 0)
