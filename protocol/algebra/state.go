@@ -21,15 +21,19 @@ func (ps *poolState) Ensure(bitmapQueryRange int16) *poolState {
 }
 
 func (ps *poolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) (*poolState, error) {
-	var err error
-	ps.PoolState, err = ps.PoolState.ModifyPosition(tickLower, tickUpper, liquidityDelta)
-	return ps, err
+	pool, err := ps.PoolState.ModifyPosition(tickLower, tickUpper, liquidityDelta)
+	if err != nil {
+		return nil, err
+	}
+	return &poolState{PoolState: pool, Fees: ps.Fees}, err
 }
 
 func (ps *poolState) Swap(sqrtPriceX96, tick, liquidity *big.Int) (*poolState, error) {
-	var err error
-	ps.PoolState, err = ps.PoolState.Swap(sqrtPriceX96, tick, liquidity)
-	return ps, err
+	pool, err := ps.PoolState.Swap(sqrtPriceX96, tick, liquidity)
+	if err != nil {
+		return nil, err
+	}
+	return &poolState{PoolState: pool, Fees: ps.Fees}, err
 }
 
 type algebraState struct {
