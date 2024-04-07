@@ -122,7 +122,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiStablePolygon, showable: true},
 		{code: name.Lif3V2Polygon, showable: true},
 		{code: name.OvernightPolygon, showable: true},
-		{},
+		{code: name.MantisSwap, showable: true},
 		{code: name.Retro, showable: true},
 		{code: name.CrowdSwap, showable: true},
 		{code: name.SmarDexPolygon, showable: true},
@@ -132,7 +132,6 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NativePolygon, showable: true},
 		{code: name.SwaapV2Polygon, showable: true},
 		{code: name.VirtuSwapPolygon, showable: true},
-		{code: name.MantisSwap, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},

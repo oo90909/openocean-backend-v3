@@ -45,6 +45,9 @@ type StatefulInitialization[S any] struct {
 }
 
 func (sls *StatefulLogSubscriber[S]) EnsureStatefulLogSubscriber(manager BlockManager, addresses []common.Address, processLog func(state *S, log *types.Log, header *types.Header) (*S, error)) {
+	if len(addresses) > 1 {
+		panic("todo: multiple subscribe not supported now")
+	}
 	sls.manager = manager
 	sls.addresses = addresses
 	sls.stateHistory = NewHistory[*S]()
