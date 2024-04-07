@@ -45,4 +45,6 @@ const (
 	SmarDexPolygon      ProtocolName = "SmarDex"
 	OvernightPolygon    ProtocolName = "Overnight"
 	MantisSwap          ProtocolName = "MantisSwap"
+	SynapsePolygon      ProtocolName = "Synapse"
+	CrowdSwap           ProtocolName = "CrowdSwap"
 )

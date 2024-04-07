@@ -4,9 +4,14 @@ import (
 	"math/big"
 	"slices"
 
+	"backend.v3/abis"
+	"backend.v3/abis/generated/nerve"
+	"backend.v3/abis/generated/openocean"
+	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
@@ -16,20 +21,24 @@ import (
 type nerveProtocol struct {
 	protocol.BaseStatefulProtocol[nerveState]
 
-	tokens []token.Token
+	poolToken common.Address
+	tokens    []token.Token
 }
 
 func (p *nerveProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
-	s := &nerveState{}
-	swap := raws[0].([]any)
+	s := &nerveState{
+		Paused:      raws[0].(bool),
+		TotalSupply: raws[2].(*big.Int),
+	}
+	swap := raws[1].([]any)
 	if p.Abi == NerveAbi {
 		s.InitialA = swap[0].(*big.Int)
 		s.FutureA = swap[1].(*big.Int)
 		s.InitialATime = swap[2].(*big.Int)
 		s.FutureATime = swap[3].(*big.Int)
 		s.SwapFee = swap[4].(*big.Int)
-		s.LpToken = swap[9].(common.Address)
+		s.AdminFee = swap[5].(*big.Int)
 	}
 	if p.Abi == SynapseAbi {
 		s.InitialA = swap[0].(*big.Int)
@@ -37,10 +46,10 @@ func (p *nerveProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		s.InitialATime = swap[2].(*big.Int)
 		s.FutureATime = swap[3].(*big.Int)
 		s.SwapFee = swap[4].(*big.Int)
-		s.LpToken = swap[6].(common.Address)
+		s.AdminFee = swap[5].(*big.Int)
 	}
-	s.Balances = make([]*big.Int, len(raws)-1)
-	for i, v := range raws[1:] {
+	s.Balances = make([]*big.Int, len(raws)-3)
+	for i, v := range raws[3:] {
 		s.Balances[i] = v.(*big.Int)
 	}
 	s.Constants = newConstants(p.tokens)
@@ -49,7 +58,11 @@ func (p *nerveProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 func (p *nerveProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	calls := []*multicall.ContractCall{mc.Call("swapStorage")}
+	calls := []*multicall.ContractCall{
+		mc.Call("paused"),
+		mc.Call("swapStorage"),
+		multicall.NewContract(p.poolToken, abis.Erc20Abi).Call("totalSupply"),
+	}
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("getTokenBalance", uint8(i)))
 	}
@@ -62,7 +75,7 @@ func (p *nerveProtocol) Supports(t token.Token) bool {
 
 func (p *nerveProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.Paused {
 		return nil
 	}
 
@@ -76,7 +89,36 @@ func (p *nerveProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 }
 
 func (p *nerveProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
 
+	i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(from) })
+	j := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(to) })
+	data, _ := p.Abi.Pack("swap", uint8(i), uint8(j), amount, constants.BigZero, constants.Deadline)
+
+	value := constants.BigZero
+	if from.Native() {
+		value = amount
+	}
+	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
+	bias := big.NewInt(4 + 32 + 32)
+
+	if from.Native() {
+		if b.FirstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
+		}
+	} else {
+		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+		if b.FirstInRoute {
+			b.Append(approve, call)
+		} else {
+			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
+	}
 }
 
 func (p *nerveProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
@@ -88,5 +130,97 @@ func (p *nerveProtocol) UnmarshalStateInRedis(value string) (any, uint64, error)
 }
 
 func (p *nerveProtocol) processLog(s *nerveState, log *types.Log, header *types.Header) (*nerveState, error) {
-	return nil, nil
+	switch log.Topics[0] {
+	case p.Abi.Events["NewAdminFee"].ID:
+		event := new(nerve.NerveNewAdminFee)
+		if err := state.Unpack(event, "NewAdminFee", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.AdminFee = event.NewAdminFee
+		return c, nil
+	case p.Abi.Events["NewSwapFee"].ID:
+		event := new(nerve.NerveNewSwapFee)
+		if err := state.Unpack(event, "NewSwapFee", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.SwapFee = event.NewSwapFee
+		return c, nil
+	case p.Abi.Events["RampA"].ID:
+		event := new(nerve.NerveRampA)
+		if err := state.Unpack(event, "RampA", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.InitialA = event.OldA
+		c.FutureA = event.NewA
+		c.InitialATime = event.InitialTime
+		c.FutureATime = event.FutureTime
+		return c, nil
+	case p.Abi.Events["StopRampA"].ID:
+		event := new(nerve.NerveStopRampA)
+		if err := state.Unpack(event, "StopRampA", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.InitialA = event.CurrentA
+		c.FutureA = event.CurrentA
+		c.InitialATime = event.Time
+		c.FutureATime = event.Time
+		return c, nil
+	case p.Abi.Events["AddLiquidity"].ID:
+		event := new(nerve.NerveAddLiquidity)
+		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.addLiquidity(event.TokenAmounts, event.Fees, event.LpTokenSupply)
+		return c, nil
+	case p.Abi.Events["RemoveLiquidity"].ID:
+		event := new(nerve.NerveRemoveLiquidity)
+		if err := state.Unpack(event, "RemoveLiquidity", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.removeLiquidity(event.TokenAmounts, event.LpTokenSupply)
+		return c, nil
+	case p.Abi.Events["RemoveLiquidityImbalance"].ID:
+		event := new(nerve.NerveRemoveLiquidityImbalance)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.removeLiquidityImbalance(event.TokenAmounts, event.Fees, event.LpTokenSupply)
+		return c, nil
+	case p.Abi.Events["RemoveLiquidityOne"].ID:
+		event := new(nerve.NerveRemoveLiquidityOne)
+		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.removeLiquidityOne(event.LpTokenAmount, int(event.BoughtId.Int64()), new(big.Int).SetUint64(header.Time))
+		return c, nil
+	case p.Abi.Events["TokenSwap"].ID:
+		event := new(nerve.NerveTokenSwap)
+		if err := state.Unpack(event, "TokenSwap", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.swap(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought)
+		return c, nil
+
+	case SynapseAbi.Events["FlashLoan"].ID:
+		// event := new(nerve.SynapseFlashLoan)
+		// if err := state.Unpack(event, "FlashLoan", SynapseAbi, log); err != nil {
+		// 	return nil, err
+		// }
+		// c := s.clone()
+		// i := int(event.TokenIndex)
+		// c.Balances[i] = new(big.Int).Add(c.Balances[i], new(big.Int).Sub(event.AmountFee, event.ProtocolFee))
+		return nil, state.ErrInvalidLogReceived // TODO the balance may not be accurate
+
+	default:
+		return nil, nil
+	}
 }

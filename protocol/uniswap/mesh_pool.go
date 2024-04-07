@@ -26,6 +26,7 @@ type meshState struct {
 type meshProtocol struct {
 	protocol.BaseStatefulProtocol[meshState]
 
+	router common.Address
 	token0 token.Token
 	token1 token.Token
 }
@@ -101,7 +102,7 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 		}
 	}
 	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
-		if _, ok := args.Next[0].(*meshProtocol); ok {
+		if mesh, ok := args.Next[0].(*meshProtocol); ok && mesh.router == p.router {
 			args.Values()["meshPath"] = path
 			return
 		}
@@ -109,11 +110,10 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 	path.path = append(path.path, to.Address())
 
 	receiver := p.Receiver(b, args)
-	router := p.Factory().(*MeshProtocolFactory).router
 	data, _ := routerAbi.Pack("swapExactTokensForTokens", path.amount, constants.BigZero, path.path, receiver, constants.Deadline)
-	call := b.BuildCallWithTarget(data, router)
+	call := b.BuildCallWithTarget(data, p.router)
 	bias := big.NewInt(4)
-	approve, approveBias := b.SafeApproveCall(path.from, router, path.amount)
+	approve, approveBias := b.SafeApproveCall(path.from, p.router, path.amount)
 	if path.firstInRoute {
 		b.Append(approve, call)
 	} else {

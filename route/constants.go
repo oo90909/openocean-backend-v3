@@ -26,6 +26,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18, "stETH", "Liquid staked Ether 2.0"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18, "crvUSD", "Curve.Fi USD Stablecoin"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x5de8ab7e27f6e7a1fff3e5b337584aa43961beef"), 18, "SDEX", "SmarDex Token"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
@@ -38,6 +39,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x2170ed0880ac9a755fd29b2688956bd959f933f8"), 18, "ETH", "Ethereum Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82"), 18, "CAKE", "PancakeSwap Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xCC42724C6683B7E57334c4E856f4c9965ED682bD"), 18, "MATIC", "Matic Token"),
+		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xfdc66a08b0d0dc44c17bbd471b88f49f50cdd20f"), 18, "SDEX", "SmarDex Token"),
 	},
 	chain.Polygon: {
 		token.EtherOnChain(chain.Polygon),
@@ -48,6 +50,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x831753DD7087CaC61aB5644b308642cc1c33Dc13"), 18, "QUICK", "Quickswap"),
 		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18, "WETH", "Wrapped Ether"),
 		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x40379a439D4F6795B6fc9aa5687dB461677A2dBa"), 9, "USDR", "Real USD"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x6899face15c14348e1759371049ab64a3a06bfa6"), 18, "SDEX", "SmarDex Token"),
 	},
 	chain.Arbitrum: {
 		token.EtherOnChain(chain.Arbitrum),

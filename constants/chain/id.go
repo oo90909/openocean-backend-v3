@@ -189,9 +189,9 @@ func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
 	return uint64(d/c.BlockSpeed()) + 1
 }
 
-func (c ChainId) PollingLogsInterval() time.Duration {
+func (c ChainId) PollingInterval() time.Duration {
 	if conf, ok := config.Chain(c.Name()); ok {
-		return time.Duration(conf.PollingLogsInterval) * time.Second
+		return time.Duration(conf.PollingInterval) * time.Second
 	}
 	return 0
 }

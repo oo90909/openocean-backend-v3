@@ -10,7 +10,7 @@ import (
 )
 
 type UniswapTickBitmap interface {
-	NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte, flatTicks bool) (next int, initialized bool, err error)
+	NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error)
 }
 
 type UniswapTicks interface {
@@ -39,15 +39,10 @@ type TickBitmapMapping struct {
 
 type TickBitmap []TickBitmapMapping
 
-func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte, flatTicks bool) (next int, initialized bool, err error) {
-	var compressed int
-	if flatTicks {
-		compressed = tick
-	} else {
-		compressed = tick / tickSpacing
-		if tick < 0 && tick%tickSpacing != 0 {
-			compressed--
-		}
+func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
+	compressed := tick / tickSpacing
+	if tick < 0 && tick%tickSpacing != 0 {
+		compressed--
 	}
 
 	if lte {

@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
@@ -590,6 +591,59 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	// 		},
 	// 	),
 	// )
+
+	// Synapse
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.SynapseArb,
+			common.HexToAddress("0x9695FA23b27022c7DD752B7d64bB5900677ECC21"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0xa067668661C84476aFcDc6fA5D758C4c01C34352"),
+			common.HexToAddress("0xD70A52248e546A3B260849386410C7170c7BD1E9"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3ea9B0ab55F34Fb188824Ee288CeaEfC63cf908e"), 18), // nETH
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		).Add(
+			common.HexToAddress("0x0Db3FE3B770c95A0B99D1Ed6F2627933466c0Dd8"),
+			common.HexToAddress("0xADeac0343C2Ac62DFE5A5f51E896AefFF5Ab513E"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2913E812Cf0dcCA30FB28E6Cac3d2DCFF4497688"), 18), // nUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFEa7a6a0B346362BF88A9e4A88416B77a57D6c2A"), 18), // MIM
+			arbTokens["usdc.e"], arbTokens["usdt"],
+		),
+	)
+
+	// ZyberSwap
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.ZyberSwap,
+			common.HexToAddress("0xc25E230aFb1B67162350cD405adD199a002c6aBd"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x969f7699fbb9c79d8b61315630cdeed95977cfb8"),
+			common.HexToAddress("0x1A90A043751A364447110FF95CCa05AE752d85BE"),
+			arbTokens["usdc.e"], arbTokens["usdt"], arbTokens["dai"],
+		),
+	)
+
+	// CrowdSwap
+	ctx.MustRegisterFactory(uniswap.NewRestrictedUniswapV2LikeProtocolFactory(
+		ctx,
+		name.CrowdSwapArb,
+		common.HexToAddress("0xd61B1c7974DFBC4eD60ea5625f0Ba08E7C80D99a"),
+		common.HexToAddress("0xc6CEcB48f22E4E94580c521050635E2A961e431C"),
+		&uniswap.Fee{
+			Numerator:   3,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 
 	registerArbGambits(ctx)
 }

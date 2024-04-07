@@ -2,6 +2,7 @@ package registrar
 
 import (
 	"math/big"
+	"time"
 
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
@@ -14,6 +15,7 @@ import (
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/mantis"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
@@ -498,6 +500,39 @@ func registerPolygonFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Synapse
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.SynapsePolygon,
+			common.HexToAddress("0xBa1001B33bB8294880bE56323d9D8634827Bcb0f"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x85fCD7Dd0a1e1A9FCD5FD886ED522dE8221C3EE5"),
+			common.HexToAddress("0x7479e1Bc2F2473f9e78c89B4210eb6d55d33b645"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB6c473756050dE474286bED418B77Aeac39B02aF"), 18), // nUSD
+			polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"],
+		),
+	)
+
+	// CrowdSwap
+	ctx.MustRegisterFactory(uniswap.NewRestrictedUniswapV2LikeProtocolFactory(
+		ctx,
+		name.CrowdSwap,
+		common.HexToAddress("0x14Fb5ABeA0578B37D9E1A831Bb7e77Bd3d7684a6"),
+		common.HexToAddress("0xd02667662e03EbC6bCD30ff89A737B18a30f7a70"),
+		&uniswap.Fee{
+			Numerator:   3,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerPolygonCurves(ctx)
 }
 
@@ -519,10 +554,11 @@ func registerPolygonCurves(ctx protocol.Context) {
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60D55F02A771d515e077c9C2403a1ef324885CeC"), 6),
 			},
 			curve.V1Config{
-				PoolToken:   common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
-				Underlyings: []token.Token{polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"]},
-				DynamicFee:  true,
-				Gas:         500_000,
+				PoolToken:     common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
+				Underlyings:   []token.Token{polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"]},
+				DynamicFee:    true,
+				Gas:           500_000,
+				PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
 			},
 		).AddMetaWithConfig(
 			common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),

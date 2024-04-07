@@ -99,7 +99,7 @@ func (f *VirtuSwapProtocolFactory) identifier(token0 token.Token, token1 token.T
 }
 
 func (f *VirtuSwapProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *virtuSwapProtocol {
-	p := &virtuSwapProtocol{token0: token0, token1: token1}
+	p := &virtuSwapProtocol{router: f.router, token0: token0, token1: token1}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true

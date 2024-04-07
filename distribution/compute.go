@@ -1,8 +1,11 @@
 package distribution
 
 import (
+	"fmt"
 	"math/big"
+	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 )
 
@@ -64,6 +67,17 @@ func (o *LazyComputationOutputs[B]) Output(i uint8) (*big.Int, *big.Int, error) 
 		if out != nil {
 			return out.output, out.gas, out.err
 		}
+
+		// track dead loop
+		if !config.Production() {
+			t := time.AfterFunc(15*time.Second, func() {
+				if p, ok := any(o.backend).(fmt.Stringer); ok {
+					config.GlobalLogger().Warn().Stringer("protocol", p).Msg("possible dead loop")
+				}
+			})
+			defer t.Stop()
+		}
+
 		value, gas, err := o.compute(i, new(big.Int).Set(o.inputs[i])) // prevent override
 		o.outputs[i] = &output{output: value, gas: gas, err: err}
 		return value, gas, err

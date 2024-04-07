@@ -25,7 +25,7 @@ type ChainConfig struct {
 	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
 	OffchainOracleContract string   `yaml:"offchainOracleContract"`
 	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
-	PollingLogsInterval    int64    `yaml:"pollingLogsInterval"`
+	PollingInterval        int64    `yaml:"pollingInterval"`
 	PollingHeaders         bool     `yaml:"pollingHeaders"`
 	Debug                  bool     `yaml:"debug"`
 }

@@ -95,8 +95,9 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
 		fee = s.dynamicFee(xpi, xpj, fee, s.OffpegFeeMultiplier)
 	}
 
+	dy = dy.Mul(dy, s.Constants.Precision).Div(dy, rates[j])
 	fee = fee.Mul(fee, dy).Div(fee, s.Constants.FeeDenominator)
-	dy = dy.Sub(dy, fee).Mul(dy, s.Constants.Precision).Div(dy, rates[j])
+	dy = dy.Sub(dy, fee)
 	return dy, fee.Mul(fee, s.AdminFee).Div(fee, s.Constants.FeeDenominator).Mul(fee, s.Constants.Precision).Div(fee, rates[j])
 }
 
@@ -125,7 +126,7 @@ func (s *curveV1State) xp(balances []*big.Int, rates []*big.Int) []*big.Int {
 	xp := make([]*big.Int, len(rates))
 	for i := range rates {
 		v := new(big.Int).Mul(rates[i], balances[i])
-		v = v.Div(v, s.Constants.Precision)
+		v = v.Div(v, s.Constants.LendingPrecision)
 		xp[i] = v
 	}
 	return xp
@@ -376,24 +377,30 @@ func (s *curveV1State) onRemoveLiquidityOne0(event *curve.CurveV1PoolRemoveLiqui
 
 func (s *curveV1State) onTokenExchange(event *curve.CurveV1PoolTokenExchange) (*curveV1State, error) {
 	c := s.clone()
-	i := int(event.SoldId.Int64())
-	j := int(event.BoughtId.Int64())
-	dx := event.TokensSold
+	c.exchange(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
 
+func (s *curveV1State) onTokenExchangeUnderlying(event *curve.CurveV1PoolTokenExchangeUnderlying) (*curveV1State, error) {
+	c := s.clone()
+	c.exchange(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
+
+func (c *curveV1State) exchange(i, j int, sold, bought *big.Int) {
 	var adminFee *big.Int
 	if c.OffpegFeeMultiplier == nil {
 		rates := c.Constants.Rates
-		dy := new(big.Int).Set(event.TokensBought)
+		dy := new(big.Int).Set(bought)
 		dy = dy.Mul(dy, rates[j]).Div(dy, c.Constants.Precision)
 		dy = dy.Mul(dy, c.Constants.FeeDenominator).Div(dy, new(big.Int).Sub(c.Constants.FeeDenominator, c.Fee))
 		fee := dy.Mul(dy, c.Fee).Div(dy, c.Constants.FeeDenominator)
 		adminFee = fee.Mul(fee, c.AdminFee).Div(fee, c.Constants.FeeDenominator).Mul(fee, c.Constants.Precision).Div(fee, rates[j])
 	} else {
-		_, adminFee = c.getDy(i, j, dx)
+		_, adminFee = c.getDy(i, j, sold)
 	}
-
-	c.Balances[i] = c.Balances[i].Add(c.Balances[i], dx)
-	c.Balances[j] = c.Balances[j].Sub(c.Balances[j], event.TokensBought).Sub(c.Balances[j], adminFee)
-	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
-	return c, nil
+	c.Balances[i] = c.Balances[i].Add(c.Balances[i], sold)
+	c.Balances[j] = c.Balances[j].Sub(c.Balances[j], bought).Sub(c.Balances[j], adminFee)
 }
