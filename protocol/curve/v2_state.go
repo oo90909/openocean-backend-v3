@@ -741,16 +741,18 @@ func (c *curveV2State) exchange(i, j int, dx, dy, blockTime *big.Int) {
 	c.Balances[j] = new(big.Int).Sub(c.Balances[j], dy)
 	xp = c.xp(c.Balances)
 
+	ix := j
 	p := new(big.Int)
 	if dx.Cmp(constants.BigPows[5]) > 0 && dy.Cmp(constants.BigPows[5]) > 0 {
 		if i != 0 && j != 0 {
-			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(c.Prices[i-1].Scale, p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
+			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(c.Prices[i-1].Last, p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
 		} else if i == 0 {
 			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(constants.BigPows[18], p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
 		} else {
 			p = p.Mul(dy, c.Constants.PrecisionMul[j]).Mul(constants.BigPows[18], p).Div(p, new(big.Int).Mul(dx, c.Constants.PrecisionMul[i]))
+			ix = i
 		}
 	}
 
-	c.tweakPrice(a, gamma, xp, max(i, j), p, constants.BigZero, blockTime)
+	c.tweakPrice(a, gamma, xp, ix, p, constants.BigZero, blockTime)
 }
