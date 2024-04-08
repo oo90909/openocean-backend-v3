@@ -250,22 +250,22 @@ func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *ty
 		c.FuturaAGammaTime = event.Time
 		return c, nil
 
-	case p.Abi.Events["AddLiquidity"].ID:
-		event := new(curve.CurveV2PoolAddLiquidity)
-		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
-			return nil, err
-		}
-		c := s.clone()
-		err := c.addLiquidity(event.TokenAmounts[:], event.TokenSupply, new(big.Int).SetUint64(header.Time))
-		return c, err
-	case p.Abi.Events["AddLiquidity0"].ID:
-		event := new(curve.CurveV2PoolAddLiquidity0)
-		if err := state.Unpack(event, "AddLiquidity0", p.Abi, log); err != nil {
-			return nil, err
-		}
-		c := s.clone()
-		err := c.addLiquidity(event.TokenAmounts[:], event.TokenSupply, new(big.Int).SetUint64(header.Time))
-		return c, err
+	// case p.Abi.Events["AddLiquidity"].ID:
+	// 	event := new(curve.CurveV2PoolAddLiquidity)
+	// 	if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
+	// 		return nil, err
+	// 	}
+	// 	c := s.clone()
+	// 	err := c.addLiquidity(event.TokenAmounts[:], event.TokenSupply, new(big.Int).SetUint64(header.Time))
+	// 	return c, err
+	// case p.Abi.Events["AddLiquidity0"].ID:
+	// 	event := new(curve.CurveV2PoolAddLiquidity0)
+	// 	if err := state.Unpack(event, "AddLiquidity0", p.Abi, log); err != nil {
+	// 		return nil, err
+	// 	}
+	// 	c := s.clone()
+	// 	err := c.addLiquidity(event.TokenAmounts[:], event.TokenSupply, new(big.Int).SetUint64(header.Time))
+	// 	return c, err
 
 	case p.Abi.Events["RemoveLiquidity"].ID:
 		event := new(curve.CurveV2PoolRemoveLiquidity)
@@ -284,26 +284,30 @@ func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *ty
 		c.removeLiquidity(event.TokenAmounts[:], event.TokenSupply)
 		return c, nil
 
-	case p.Abi.Events["RemoveLiquidityOne"].ID:
-		event := new(curve.CurveV2PoolRemoveLiquidityOne)
-		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
-			return nil, err
-		}
-		c := s.clone()
-		c.removeLiquidityOne(event.TokenAmount, int(event.CoinIndex.Int64()), new(big.Int).SetUint64(header.Time))
-		return c, nil
+	// case p.Abi.Events["RemoveLiquidityOne"].ID:
+	// 	event := new(curve.CurveV2PoolRemoveLiquidityOne)
+	// 	if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
+	// 		return nil, err
+	// 	}
+	// 	c := s.clone()
+	// 	c.removeLiquidityOne(event.TokenAmount, int(event.CoinIndex.Int64()), new(big.Int).SetUint64(header.Time))
+	// 	return c, nil
 
-	case p.Abi.Events["TokenExchange"].ID:
-		event := new(curve.CurveV2PoolTokenExchange)
-		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
-			return nil, err
-		}
-		c := s.clone()
-		c.exchange(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought, new(big.Int).SetUint64(header.Time))
-		return c, nil
+	// case p.Abi.Events["TokenExchange"].ID:
+	// 	event := new(curve.CurveV2PoolTokenExchange)
+	// 	if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
+	// 		return nil, err
+	// 	}
+	// 	c := s.clone()
+	// 	c.exchange(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought, new(big.Int).SetUint64(header.Time))
+	// 	return c, nil
 
-	case p.Abi.Events["ClaimAdminFee"].ID:
-		return nil, state.ErrInvalidLogReceived // cannot deduct state from this event
+	case p.Abi.Events["AddLiquidity"].ID,
+		p.Abi.Events["AddLiquidity0"].ID,
+		p.Abi.Events["RemoveLiquidityOne"].ID,
+		p.Abi.Events["TokenExchange"].ID,
+		p.Abi.Events["ClaimAdminFee"].ID:
+		return nil, state.ErrInvalidLogReceived // cannot deduct state from these events
 
 	default:
 		p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")

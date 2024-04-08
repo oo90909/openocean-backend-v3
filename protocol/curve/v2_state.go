@@ -7,7 +7,6 @@ import (
 
 	"backend.v3/config"
 	"backend.v3/constants"
-	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/math"
@@ -437,224 +436,219 @@ func validateD(v, d *big.Int) {
 }
 
 // event handlers
-func (c *curveV2State) addLiquidity(amounts []*big.Int, tokenSupply, blockTime *big.Int) (err error) {
-	// defer func() {
-	// 	if r := recover(); r != nil {
-	// 		err = state.ErrInvalidLogReceived
-	// 	}
-	// }()
-	if tokenSupply.Cmp(constants.BigZero) == 0 {
-		return state.ErrInvalidLogReceived
-	}
+// func (c *curveV2State) addLiquidity(amounts []*big.Int, tokenSupply, blockTime *big.Int) (err error) {
+// 	if tokenSupply.Cmp(constants.BigZero) == 0 {
+// 		return state.ErrInvalidLogReceived
+// 	}
 
-	balances := make([]*big.Int, len(c.Balances))
-	copy(balances, c.Balances)
-	for i, amount := range amounts {
-		balances[i] = new(big.Int).Add(balances[i], amount)
-	}
+// 	balances := make([]*big.Int, len(c.Balances))
+// 	copy(balances, c.Balances)
+// 	for i, amount := range amounts {
+// 		balances[i] = new(big.Int).Add(balances[i], amount)
+// 	}
 
-	xp := c.xp(balances)
-	a, gamma := c.aGamma(blockTime)
-	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
-		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
-			c.FuturaAGammaTime = constants.BigOne
-		}
-	}
-	d := c.newtonD(a, gamma, xp)
+// 	xp := c.xp(balances)
+// 	a, gamma := c.aGamma(blockTime)
+// 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+// 		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
+// 			c.FuturaAGammaTime = constants.BigOne
+// 		}
+// 	}
+// 	d := c.newtonD(a, gamma, xp)
 
-	p := new(big.Int)
-	delta := new(big.Int).Sub(tokenSupply, c.TokenSupply)                                         // minted token amount
-	i := slices.IndexFunc(amounts, func(a *big.Int) bool { return a.Cmp(constants.BigZero) > 0 }) // should be only one amount satisfied
-	if delta.Cmp(constants.BigPows[5]) >= 0 {
-		s := new(big.Int)
-		for k := range balances {
-			if k != i {
-				x := new(big.Int).Set(balances[k])
-				if k == 0 {
-					x = x.Mul(x, c.Constants.PrecisionMul[0])
-				} else {
-					x = x.Mul(x, c.Prices[k-1].Last).Mul(x, c.Constants.PrecisionMul[k]).Div(x, c.Constants.Precision)
-				}
-				s = s.Add(s, x)
-			}
-		}
-		s = s.Mul(s, delta).Div(s, tokenSupply)
-		p = p.Mul(delta, balances[i]).Mul(p, c.Constants.PrecisionMul[i]).Div(p, tokenSupply)
-		p = p.Sub(new(big.Int).Mul(amounts[i], c.Constants.PrecisionMul[i]), p)
-		p = p.Div(new(big.Int).Mul(s, c.Constants.Precision), p)
-	}
+// 	p := new(big.Int)
+// 	delta := new(big.Int).Sub(tokenSupply, c.TokenSupply)                                         // minted token amount
+// 	i := slices.IndexFunc(amounts, func(a *big.Int) bool { return a.Cmp(constants.BigZero) > 0 }) // should be only one amount satisfied
+// 	if delta.Cmp(constants.BigPows[5]) >= 0 {
+// 		s := new(big.Int)
+// 		for k := range balances {
+// 			if k != i {
+// 				x := new(big.Int).Set(balances[k])
+// 				if k == 0 {
+// 					x = x.Mul(x, c.Constants.PrecisionMul[0])
+// 				} else {
+// 					x = x.Mul(x, c.Prices[k-1].Last).Mul(x, c.Constants.PrecisionMul[k]).Div(x, c.Constants.Precision)
+// 				}
+// 				s = s.Add(s, x)
+// 			}
+// 		}
+// 		s = s.Mul(s, delta).Div(s, tokenSupply)
+// 		p = p.Mul(delta, balances[i]).Mul(p, c.Constants.PrecisionMul[i]).Div(p, tokenSupply)
+// 		p = p.Sub(new(big.Int).Mul(amounts[i], c.Constants.PrecisionMul[i]), p)
+// 		p = p.Div(new(big.Int).Mul(s, c.Constants.Precision), p)
+// 	}
 
-	// update states before tweaking price
-	c.Balances = balances
-	c.TokenSupply = tokenSupply
+// 	// update states before tweaking price
+// 	c.Balances = balances
+// 	c.TokenSupply = tokenSupply
 
-	c.tweakPrice(a, gamma, xp, i, p, d, blockTime)
-	return
-}
+// 	c.tweakPrice(a, gamma, xp, i, p, d, blockTime)
+// 	return
+// }
 
-func (c *curveV2State) tweakPrice(a, gamma *big.Int, xp []*big.Int, i int, p, d, blockTime *big.Int) {
-	pow := constants.BigPows[18]
-	if d.Cmp(constants.BigZero) == 0 {
-		d = c.newtonD(a, gamma, xp)
-	}
-	x := make([]*big.Int, len(xp))
+// func (c *curveV2State) tweakPrice(a, gamma *big.Int, xp []*big.Int, i int, p, d, blockTime *big.Int) {
+// 	pow := constants.BigPows[18]
+// 	if d.Cmp(constants.BigZero) == 0 {
+// 		d = c.newtonD(a, gamma, xp)
+// 	}
+// 	x := make([]*big.Int, len(xp))
 
-	// update price_oracle
-	if c.LastPricesTimestamp.Cmp(blockTime) < 0 {
-		alpha := new(big.Int).Sub(blockTime, c.LastPricesTimestamp)
-		alpha = halfpow(alpha.Mul(alpha, pow).Div(alpha, c.MaHalfTime), constants.BigPows[10])
-		for k := range c.Prices {
-			price := new(big.Int).Sub(pow, alpha)
-			c.Prices[k].Oracle = price.Mul(c.Prices[k].Last, price).Add(price, new(big.Int).Mul(c.Prices[k].Oracle, alpha)).Div(price, pow)
-		}
-		c.LastPricesTimestamp = blockTime
-	}
+// 	// update price_oracle
+// 	if c.LastPricesTimestamp.Cmp(blockTime) < 0 {
+// 		alpha := new(big.Int).Sub(blockTime, c.LastPricesTimestamp)
+// 		alpha = halfpow(alpha.Mul(alpha, pow).Div(alpha, c.MaHalfTime), constants.BigPows[10])
+// 		for k := range c.Prices {
+// 			price := new(big.Int).Sub(pow, alpha)
+// 			c.Prices[k].Oracle = price.Mul(c.Prices[k].Last, price).Add(price, new(big.Int).Mul(c.Prices[k].Oracle, alpha)).Div(price, pow)
+// 		}
+// 		c.LastPricesTimestamp = blockTime
+// 	}
 
-	// update last_prices
-	if p.Cmp(constants.BigZero) > 0 {
-		if i > 0 {
-			c.Prices[i-1].Last = p
-		} else {
-			for k := range c.Prices {
-				price := new(big.Int).Set(c.Prices[k].Last)
-				c.Prices[k].Last = price.Mul(price, pow).Div(price, p)
-			}
-		}
-	} else {
-		// calculate real prices
-		copy(x, xp)
-		dxPrice := new(big.Int).Div(x[0], constants.BigPows[6])
-		x[0] = new(big.Int).Add(x[0], dxPrice)
-		for k := range c.Prices {
-			c.Prices[k].Last = dxPrice.Mul(c.Prices[k].Scale, dxPrice).Div(dxPrice, new(big.Int).Sub(xp[k+1], c.newtonY(a, gamma, x, d, k+1)))
-		}
-	}
+// 	// update last_prices
+// 	if p.Cmp(constants.BigZero) > 0 {
+// 		if i > 0 {
+// 			c.Prices[i-1].Last = p
+// 		} else {
+// 			for k := range c.Prices {
+// 				price := new(big.Int).Set(c.Prices[k].Last)
+// 				c.Prices[k].Last = price.Mul(price, pow).Div(price, p)
+// 			}
+// 		}
+// 	} else {
+// 		// calculate real prices
+// 		copy(x, xp)
+// 		dxPrice := new(big.Int).Div(x[0], constants.BigPows[6])
+// 		x[0] = new(big.Int).Add(x[0], dxPrice)
+// 		for k := range c.Prices {
+// 			c.Prices[k].Last = dxPrice.Mul(c.Prices[k].Scale, dxPrice).Div(dxPrice, new(big.Int).Sub(xp[k+1], c.newtonY(a, gamma, x, d, k+1)))
+// 		}
+// 	}
 
-	// update profit numbers without price adjustment first
-	x[0] = new(big.Int).Div(d, c.Constants.NCoins)
-	for k := range c.Prices {
-		x[k+1] = new(big.Int).Div(new(big.Int).Mul(d, pow), new(big.Int).Mul(c.Constants.NCoins, c.Prices[k].Scale))
-	}
-	xcpProfit := new(big.Int).Set(pow)
-	virtualPrice := new(big.Int).Set(pow)
-	if c.VirtualPrice.Cmp(constants.BigZero) > 0 {
-		xcp := c.geometricMean(x, true)
-		virtualPrice = virtualPrice.Mul(pow, xcp).Div(virtualPrice, c.TokenSupply)
-		xcpProfit = xcpProfit.Mul(c.XcpProfit, virtualPrice).Div(xcpProfit, c.VirtualPrice)
-		if virtualPrice.Cmp(c.VirtualPrice) < 0 && c.FuturaAGammaTime.Cmp(constants.BigZero) == 0 {
-			panic("tweakPrice: loss")
-		}
-		if c.FuturaAGammaTime.Cmp(constants.BigOne) == 0 {
-			c.FuturaAGammaTime = constants.BigZero
-		}
-	}
-	c.XcpProfit = xcpProfit
+// 	// update profit numbers without price adjustment first
+// 	x[0] = new(big.Int).Div(d, c.Constants.NCoins)
+// 	for k := range c.Prices {
+// 		x[k+1] = new(big.Int).Div(new(big.Int).Mul(d, pow), new(big.Int).Mul(c.Constants.NCoins, c.Prices[k].Scale))
+// 	}
+// 	xcpProfit := new(big.Int).Set(pow)
+// 	virtualPrice := new(big.Int).Set(pow)
+// 	if c.VirtualPrice.Cmp(constants.BigZero) > 0 {
+// 		xcp := c.geometricMean(x, true)
+// 		virtualPrice = virtualPrice.Mul(pow, xcp).Div(virtualPrice, c.TokenSupply)
+// 		xcpProfit = xcpProfit.Mul(c.XcpProfit, virtualPrice).Div(xcpProfit, c.VirtualPrice)
+// 		if virtualPrice.Cmp(c.VirtualPrice) < 0 && c.FuturaAGammaTime.Cmp(constants.BigZero) == 0 {
+// 			panic("tweakPrice: loss")
+// 		}
+// 		if c.FuturaAGammaTime.Cmp(constants.BigOne) == 0 {
+// 			c.FuturaAGammaTime = constants.BigZero
+// 		}
+// 	}
+// 	c.XcpProfit = xcpProfit
 
-	left := new(big.Int).Mul(virtualPrice, constants.BigTwo)
-	right := new(big.Int).Mul(constants.BigTwo, c.AllowedExtraProfit)
-	if left.Sub(left, pow).Cmp(right.Add(xcpProfit, right)) > 0 { // need adjustment
-		step := c.AdjustmentStep
-		norm := new(big.Int)
+// 	left := new(big.Int).Mul(virtualPrice, constants.BigTwo)
+// 	right := new(big.Int).Mul(constants.BigTwo, c.AllowedExtraProfit)
+// 	if left.Sub(left, pow).Cmp(right.Add(xcpProfit, right)) > 0 { // need adjustment
+// 		step := c.AdjustmentStep
+// 		norm := new(big.Int)
 
-		for k := range c.Prices {
-			ratio := new(big.Int).Mul(c.Prices[k].Oracle, pow)
-			ratio = ratio.Div(ratio, c.Prices[k].Scale).Sub(ratio, pow).Abs(ratio)
-			norm = norm.Add(norm, ratio.Exp(ratio, constants.BigTwo, nil))
-		}
+// 		for k := range c.Prices {
+// 			ratio := new(big.Int).Mul(c.Prices[k].Oracle, pow)
+// 			ratio = ratio.Div(ratio, c.Prices[k].Scale).Sub(ratio, pow).Abs(ratio)
+// 			norm = norm.Add(norm, ratio.Exp(ratio, constants.BigTwo, nil))
+// 		}
 
-		if norm.Cmp(new(big.Int).Exp(step, constants.BigTwo, nil)) > 0 && c.VirtualPrice.Cmp(constants.BigZero) > 0 {
-			norm = sqrt(norm.Div(norm, pow))
+// 		if norm.Cmp(new(big.Int).Exp(step, constants.BigTwo, nil)) > 0 && c.VirtualPrice.Cmp(constants.BigZero) > 0 {
+// 			norm = sqrt(norm.Div(norm, pow))
 
-			priceScales := make([]*big.Int, len(c.Prices))
-			for k := range c.Prices {
-				scale := new(big.Int).Sub(norm, step)
-				priceScales[k] = scale.Mul(c.Prices[k].Scale, scale).Add(scale, new(big.Int).Mul(step, c.Prices[k].Oracle)).Div(scale, norm)
-			}
+// 			priceScales := make([]*big.Int, len(c.Prices))
+// 			for k := range c.Prices {
+// 				scale := new(big.Int).Sub(norm, step)
+// 				priceScales[k] = scale.Mul(c.Prices[k].Scale, scale).Add(scale, new(big.Int).Mul(step, c.Prices[k].Oracle)).Div(scale, norm)
+// 			}
 
-			copy(x, xp) // reuse the slice x
-			for k := range c.Prices {
-				v := new(big.Int).Mul(xp[k+1], priceScales[k])
-				x[k+1] = v.Div(v, c.Prices[k].Scale)
-			}
-			xd := c.newtonD(a, gamma, x)
-			x[0] = new(big.Int).Div(xd, c.Constants.NCoins)
-			for k := range c.Prices {
-				x[k+1] = new(big.Int).Div(new(big.Int).Mul(xd, pow), new(big.Int).Mul(c.Constants.NCoins, priceScales[k]))
-			}
-			vp := new(big.Int).Mul(pow, c.geometricMean(x, true))
-			vp = vp.Div(vp, c.TokenSupply)
+// 			copy(x, xp) // reuse the slice x
+// 			for k := range c.Prices {
+// 				v := new(big.Int).Mul(xp[k+1], priceScales[k])
+// 				x[k+1] = v.Div(v, c.Prices[k].Scale)
+// 			}
+// 			xd := c.newtonD(a, gamma, x)
+// 			x[0] = new(big.Int).Div(xd, c.Constants.NCoins)
+// 			for k := range c.Prices {
+// 				x[k+1] = new(big.Int).Div(new(big.Int).Mul(xd, pow), new(big.Int).Mul(c.Constants.NCoins, priceScales[k]))
+// 			}
+// 			vp := new(big.Int).Mul(pow, c.geometricMean(x, true))
+// 			vp = vp.Div(vp, c.TokenSupply)
 
-			if vp.Cmp(pow) > 0 && left.Mul(vp, constants.BigTwo).Sub(left, pow).Cmp(xcpProfit) > 0 {
-				for k := range c.Prices {
-					c.Prices[k].Scale = priceScales[k]
-				}
-				c.D = xd
-				c.VirtualPrice = vp
-				return
-			}
-		}
-	}
+// 			if vp.Cmp(pow) > 0 && left.Mul(vp, constants.BigTwo).Sub(left, pow).Cmp(xcpProfit) > 0 {
+// 				for k := range c.Prices {
+// 					c.Prices[k].Scale = priceScales[k]
+// 				}
+// 				c.D = xd
+// 				c.VirtualPrice = vp
+// 				return
+// 			}
+// 		}
+// 	}
 
-	c.D = d
-	c.VirtualPrice = virtualPrice
-}
+// 	c.D = d
+// 	c.VirtualPrice = virtualPrice
+// }
 
-func halfpow(power, precision *big.Int) *big.Int {
-	pow := constants.BigPows[18]
-	intpow := new(big.Int).Div(power, pow)
-	otherpow := new(big.Int).Sub(power, new(big.Int).Mul(intpow, pow))
-	if intpow.Cmp(big.NewInt(59)) > 0 {
-		return new(big.Int)
-	}
-	result := intpow.Exp(big.NewInt(2), intpow, nil).Div(pow, intpow)
-	if otherpow.Cmp(constants.BigZero) == 0 {
-		return result
-	}
+// func halfpow(power, precision *big.Int) *big.Int {
+// 	pow := constants.BigPows[18]
+// 	intpow := new(big.Int).Div(power, pow)
+// 	otherpow := new(big.Int).Sub(power, new(big.Int).Mul(intpow, pow))
+// 	if intpow.Cmp(big.NewInt(59)) > 0 {
+// 		return new(big.Int)
+// 	}
+// 	result := intpow.Exp(big.NewInt(2), intpow, nil).Div(pow, intpow)
+// 	if otherpow.Cmp(constants.BigZero) == 0 {
+// 		return result
+// 	}
 
-	term := new(big.Int).Set(pow)
-	x := new(big.Int).Mul(big.NewInt(5), constants.BigPows[17])
-	s := new(big.Int).Set(pow)
-	k, c := new(big.Int), new(big.Int)
-	neg := false
-	for i := big.NewInt(1); i.Int64() < 256; i.Add(i, constants.BigOne) {
-		k = k.Mul(i, pow)
-		c = c.Sub(k, pow)
-		if otherpow.Cmp(c) > 0 {
-			c = c.Sub(otherpow, c)
-			neg = !neg
-		} else {
-			c = c.Sub(c, otherpow)
-		}
-		term = term.Mul(term, c.Mul(c, x).Div(c, pow)).Div(term, k)
-		if neg {
-			s = s.Sub(s, term)
-		} else {
-			s = s.Add(s, term)
-		}
-		if term.Cmp(precision) < 0 {
-			return result.Mul(result, s).Div(result, pow)
-		}
-	}
-	panic("halfpow: did not converge")
-}
+// 	term := new(big.Int).Set(pow)
+// 	x := new(big.Int).Mul(big.NewInt(5), constants.BigPows[17])
+// 	s := new(big.Int).Set(pow)
+// 	k, c := new(big.Int), new(big.Int)
+// 	neg := false
+// 	for i := big.NewInt(1); i.Int64() < 256; i.Add(i, constants.BigOne) {
+// 		k = k.Mul(i, pow)
+// 		c = c.Sub(k, pow)
+// 		if otherpow.Cmp(c) > 0 {
+// 			c = c.Sub(otherpow, c)
+// 			neg = !neg
+// 		} else {
+// 			c = c.Sub(c, otherpow)
+// 		}
+// 		term = term.Mul(term, c.Mul(c, x).Div(c, pow)).Div(term, k)
+// 		if neg {
+// 			s = s.Sub(s, term)
+// 		} else {
+// 			s = s.Add(s, term)
+// 		}
+// 		if term.Cmp(precision) < 0 {
+// 			return result.Mul(result, s).Div(result, pow)
+// 		}
+// 	}
+// 	panic("halfpow: did not converge")
+// }
 
-func sqrt(x *big.Int) *big.Int {
-	if x.Cmp(constants.BigZero) == 0 {
-		return new(big.Int)
-	}
-	z := new(big.Int).Add(x, constants.BigPows[18])
-	z = z.Div(z, constants.BigTwo)
-	y := new(big.Int).Set(x)
+// func sqrt(x *big.Int) *big.Int {
+// 	if x.Cmp(constants.BigZero) == 0 {
+// 		return new(big.Int)
+// 	}
+// 	z := new(big.Int).Add(x, constants.BigPows[18])
+// 	z = z.Div(z, constants.BigTwo)
+// 	y := new(big.Int).Set(x)
 
-	for i := 0; i < 256; i++ {
-		if z.Cmp(y) == 0 {
-			return y
-		}
-		y.Set(z)
-		z = z.Add(new(big.Int).Div(new(big.Int).Mul(x, constants.BigPows[18]), z), z).Div(z, constants.BigTwo)
-	}
-	panic("sqrt: did not converge")
-}
+// 	for i := 0; i < 256; i++ {
+// 		if z.Cmp(y) == 0 {
+// 			return y
+// 		}
+// 		y.Set(z)
+// 		z = z.Add(new(big.Int).Div(new(big.Int).Mul(x, constants.BigPows[18]), z), z).Div(z, constants.BigTwo)
+// 	}
+// 	panic("sqrt: did not converge")
+// }
 
 func (c *curveV2State) removeLiquidity(amounts []*big.Int, tokenSupply *big.Int) {
 	for i := range c.Balances {
@@ -665,94 +659,94 @@ func (c *curveV2State) removeLiquidity(amounts []*big.Int, tokenSupply *big.Int)
 	c.TokenSupply = tokenSupply
 }
 
-func (c *curveV2State) calcWithdrawOneCoin(a, gamma, amount *big.Int, i int) (dy, p, d *big.Int, xp []*big.Int) {
-	balances := c.Balances
-	xp = c.xp(balances)
+// func (c *curveV2State) calcWithdrawOneCoin(a, gamma, amount *big.Int, i int) (dy, p, d *big.Int, xp []*big.Int) {
+// 	balances := c.Balances
+// 	xp = c.xp(balances)
 
-	var d0 *big.Int
-	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
-		d0 = c.newtonD(a, gamma, xp)
-	} else {
-		d0 = c.D
-	}
-	d = new(big.Int).Set(d0)
+// 	var d0 *big.Int
+// 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+// 		d0 = c.newtonD(a, gamma, xp)
+// 	} else {
+// 		d0 = c.D
+// 	}
+// 	d = new(big.Int).Set(d0)
 
-	fee := c.fee(xp)
-	deltaD := new(big.Int).Mul(amount, d)
-	deltaD = deltaD.Div(deltaD, c.TokenSupply)
-	fee = fee.Mul(fee, deltaD).Div(fee, new(big.Int).Mul(constants.BigTwo, constants.BigPows[10]))
-	d = d.Sub(d, fee.Add(fee, constants.BigOne).Sub(deltaD, fee))
-	y := c.newtonY(a, gamma, xp, d, i)
+// 	fee := c.fee(xp)
+// 	deltaD := new(big.Int).Mul(amount, d)
+// 	deltaD = deltaD.Div(deltaD, c.TokenSupply)
+// 	fee = fee.Mul(fee, deltaD).Div(fee, new(big.Int).Mul(constants.BigTwo, constants.BigPows[10]))
+// 	d = d.Sub(d, fee.Add(fee, constants.BigOne).Sub(deltaD, fee))
+// 	y := c.newtonY(a, gamma, xp, d, i)
 
-	dy = new(big.Int).Sub(xp[i], y)
-	dy = dy.Mul(dy, c.Constants.Precision)
-	if i == 0 {
-		dy = dy.Div(dy, new(big.Int).Mul(c.Constants.Precision, c.Constants.PrecisionMul[0]))
-	} else {
-		dy = dy.Div(dy, new(big.Int).Mul(c.Constants.Precision, c.Prices[i-1].Scale))
-	}
-	xp[i] = y
+// 	dy = new(big.Int).Sub(xp[i], y)
+// 	dy = dy.Mul(dy, c.Constants.Precision)
+// 	if i == 0 {
+// 		dy = dy.Div(dy, new(big.Int).Mul(c.Constants.Precision, c.Constants.PrecisionMul[0]))
+// 	} else {
+// 		dy = dy.Div(dy, new(big.Int).Mul(c.Constants.Precision, c.Prices[i-1].Scale))
+// 	}
+// 	xp[i] = y
 
-	p = new(big.Int)
-	if dy.Cmp(constants.BigPows[5]) > 0 && amount.Cmp(constants.BigPows[5]) > 0 {
-		s := new(big.Int)
-		for k := range balances {
-			if k != i {
-				x := new(big.Int).Set(balances[k])
-				if k == 0 {
-					x = x.Mul(x, c.Constants.PrecisionMul[0])
-				} else {
-					x = x.Mul(x, c.Prices[k-1].Last).Mul(x, c.Constants.PrecisionMul[k]).Div(x, c.Constants.Precision)
-				}
-				s = s.Add(s, x)
-			}
-		}
-		s = s.Mul(s, deltaD).Div(s, d0)
-		p = p.Mul(deltaD, balances[i]).Mul(p, c.Constants.PrecisionMul[i]).Div(p, d0)
-		p = p.Sub(new(big.Int).Mul(dy, c.Constants.PrecisionMul[i]), p)
-		p = p.Div(new(big.Int).Mul(s, c.Constants.Precision), p)
-	}
+// 	p = new(big.Int)
+// 	if dy.Cmp(constants.BigPows[5]) > 0 && amount.Cmp(constants.BigPows[5]) > 0 {
+// 		s := new(big.Int)
+// 		for k := range balances {
+// 			if k != i {
+// 				x := new(big.Int).Set(balances[k])
+// 				if k == 0 {
+// 					x = x.Mul(x, c.Constants.PrecisionMul[0])
+// 				} else {
+// 					x = x.Mul(x, c.Prices[k-1].Last).Mul(x, c.Constants.PrecisionMul[k]).Div(x, c.Constants.Precision)
+// 				}
+// 				s = s.Add(s, x)
+// 			}
+// 		}
+// 		s = s.Mul(s, deltaD).Div(s, d0)
+// 		p = p.Mul(deltaD, balances[i]).Mul(p, c.Constants.PrecisionMul[i]).Div(p, d0)
+// 		p = p.Sub(new(big.Int).Mul(dy, c.Constants.PrecisionMul[i]), p)
+// 		p = p.Div(new(big.Int).Mul(s, c.Constants.Precision), p)
+// 	}
 
-	return
-}
+// 	return
+// }
 
-func (c *curveV2State) removeLiquidityOne(amount *big.Int, i int, blockTime *big.Int) {
-	a, gamma := c.aGamma(blockTime)
-	dy, p, d, xp := c.calcWithdrawOneCoin(a, gamma, amount, i)
-	if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
-		c.FuturaAGammaTime = constants.BigOne
-	}
-	c.Balances[i] = new(big.Int).Sub(c.Balances[i], dy)
-	c.TokenSupply = new(big.Int).Sub(c.TokenSupply, amount)
-	c.tweakPrice(a, gamma, xp, i, p, d, blockTime)
-}
+// func (c *curveV2State) removeLiquidityOne(amount *big.Int, i int, blockTime *big.Int) {
+// 	a, gamma := c.aGamma(blockTime)
+// 	dy, p, d, xp := c.calcWithdrawOneCoin(a, gamma, amount, i)
+// 	if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
+// 		c.FuturaAGammaTime = constants.BigOne
+// 	}
+// 	c.Balances[i] = new(big.Int).Sub(c.Balances[i], dy)
+// 	c.TokenSupply = new(big.Int).Sub(c.TokenSupply, amount)
+// 	c.tweakPrice(a, gamma, xp, i, p, d, blockTime)
+// }
 
-func (c *curveV2State) exchange(i, j int, dx, dy, blockTime *big.Int) {
-	a, gamma := c.aGamma(blockTime)
-	xp := c.xp(c.Balances)
-	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
-		c.D = c.newtonD(a, gamma, xp)
-		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
-			c.FuturaAGammaTime = constants.BigOne
-		}
-	}
+// func (c *curveV2State) exchange(i, j int, dx, dy, blockTime *big.Int) {
+// 	a, gamma := c.aGamma(blockTime)
+// 	xp := c.xp(c.Balances)
+// 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+// 		c.D = c.newtonD(a, gamma, xp)
+// 		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
+// 			c.FuturaAGammaTime = constants.BigOne
+// 		}
+// 	}
 
-	c.Balances[i] = new(big.Int).Add(c.Balances[i], dx)
-	c.Balances[j] = new(big.Int).Sub(c.Balances[j], dy)
-	xp = c.xp(c.Balances)
+// 	c.Balances[i] = new(big.Int).Add(c.Balances[i], dx)
+// 	c.Balances[j] = new(big.Int).Sub(c.Balances[j], dy)
+// 	xp = c.xp(c.Balances)
 
-	ix := j
-	p := new(big.Int)
-	if dx.Cmp(constants.BigPows[5]) > 0 && dy.Cmp(constants.BigPows[5]) > 0 {
-		if i != 0 && j != 0 {
-			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(c.Prices[i-1].Last, p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
-		} else if i == 0 {
-			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(constants.BigPows[18], p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
-		} else {
-			p = p.Mul(dy, c.Constants.PrecisionMul[j]).Mul(constants.BigPows[18], p).Div(p, new(big.Int).Mul(dx, c.Constants.PrecisionMul[i]))
-			ix = i
-		}
-	}
+// 	ix := j
+// 	p := new(big.Int)
+// 	if dx.Cmp(constants.BigPows[5]) > 0 && dy.Cmp(constants.BigPows[5]) > 0 {
+// 		if i != 0 && j != 0 {
+// 			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(c.Prices[i-1].Last, p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
+// 		} else if i == 0 {
+// 			p = p.Mul(dx, c.Constants.PrecisionMul[i]).Mul(constants.BigPows[18], p).Div(p, new(big.Int).Mul(dy, c.Constants.PrecisionMul[j]))
+// 		} else {
+// 			p = p.Mul(dy, c.Constants.PrecisionMul[j]).Mul(constants.BigPows[18], p).Div(p, new(big.Int).Mul(dx, c.Constants.PrecisionMul[i]))
+// 			ix = i
+// 		}
+// 	}
 
-	c.tweakPrice(a, gamma, xp, ix, p, constants.BigZero, blockTime)
-}
+// 	c.tweakPrice(a, gamma, xp, ix, p, constants.BigZero, blockTime)
+// }
