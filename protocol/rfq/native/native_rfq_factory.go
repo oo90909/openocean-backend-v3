@@ -8,6 +8,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/native"
+	"backend.v3/config"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -39,7 +40,9 @@ func NewNativeRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, a
 
 func (f *NativeRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 	go f.initializeProtocol()
-	go f.refreshOrderBooks()
+	if config.Master() {
+		go f.refreshOrderBooks()
+	}
 }
 
 func (f *NativeRfqProtocolFactory) initializeProtocol() (err error) {

@@ -8,6 +8,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/swaap"
+	"backend.v3/config"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -49,7 +50,9 @@ func NewSwaapRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, ad
 }
 
 func (f *SwaapRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	go f.refreshPrices()
+	if config.Master() {
+		go f.refreshPrices()
+	}
 }
 
 func (f *SwaapRfqProtocolFactory) refreshPrices() {
