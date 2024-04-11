@@ -6,9 +6,17 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/gambit"
+	"backend.v3/protocol/izumi"
+	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -29,6 +37,7 @@ var bscTokens = map[string]token.Token{
 	"renbtc": token.NewPartialToken(chain.Bsc, common.HexToAddress("0xfce146bf3146100cfe5db4129cf6c82b0ef4ad8c"), 8),
 	"pbtc":   token.NewPartialToken(chain.Bsc, common.HexToAddress("0xeD28A457A5A76596ac48d87C0f577020F6Ea1c4C"), 18),
 	"ust":    token.NewPartialToken(chain.Bsc, common.HexToAddress("0x23396cF899Ca06c4472205fC903bDB4de249D6fC"), 18),
+	"eth":    token.NewPartialToken(chain.Bsc, common.HexToAddress("0x2170ed0880ac9a755fd29b2688956bd959f933f8"), 18),
 }
 
 func registerBscFactories(ctx protocol.Context) {
@@ -172,69 +181,40 @@ func registerBscFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	// Acryptos
-	ctx.MustRegisterFactory(
-		curve.NewStaticCurveV1ProtocolFactory(
-			ctx,
-			name.Acryptos,
-			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
-		).AddWithPoolToken(
-			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
-			[]token.Token{bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"]},
-			common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"),
-		).AddWithPoolToken(
-			common.HexToAddress("0xbE7CAa236544d1B9A0E7F91e94B9f5Bfd3B5ca81"),
-			[]token.Token{bscTokens["btcb"], bscTokens["renbtc"], bscTokens["pbtc"]},
-			common.HexToAddress("0x2d00C55b93a03830D19eb97A5e48F77aCaac2D63"),
-		).AddMetaWithConfig(
-			common.HexToAddress("0x99c92765EfC472a9709Ced86310D64C4573c4b77"),
-			[]token.Token{bscTokens["ust"],
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"), 18),
+	// JetSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.JetSwap,
+		common.HexToAddress("0x0eb58E5c8aA63314ff5547289185cC4583DfCBD5"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// KnightSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.KnightSwap,
+		common.HexToAddress("0xf0bc2E21a76513aa7CC2730C7A1D6deE0790751f"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	//.AutoShark
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.AutoShark,
+		common.HexToAddress("0xe759Dd4B9f99392Be64f1050a6A8018f73B53a13"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
 			},
-			curve.V1Config{CacheVirtualPrice: true},
-		),
-	)
-
-	// Nerve
-	// ctx.MustRegisterFactory(
-	// 	nerve.NewNerveProtocolFactory(
-	// 		ctx,
-	// 		name.Nerve,
-	// 		common.HexToAddress("0x2EBe8CDbCB5fB8564bC45999DAb8DA264E31f24E"),
-	// 		nerve.NerveAbi,
-	// 	).Add(
-	// 		common.HexToAddress("0x1B3771a66ee31180906972580adE9b81AFc5fCDc"), bscTokens["busd"], bscTokens["usdt"], bscTokens["usdc"],
-	// 	),
-	// )
-
-	// Synapse
-	// ctx.MustRegisterFactory(
-	// 	nerve.NewNerveProtocolFactory(
-	// 		ctx,
-	// 		name.Synapse,
-	// 		common.HexToAddress("0x0AF91FA049A7e1894F480bFE5bBa20142C6c29a9"),
-	// 		nerve.SynapseAbi,
-	// 	).Add(
-	// 		common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"), bscTokens["nusd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
-	// 	),
-	// )
-
-	// Ellipsis
-	ctx.MustRegisterFactory(
-		curve.NewStaticCurveV1ProtocolFactory(
-			ctx,
-			name.Ellipsis,
-			common.HexToAddress("0xABc00210a691cE0F3D7D0602d7d84aEa4D91cdfd"),
-		).AddWithPoolToken(
-			common.HexToAddress("0x160CAed03795365F3A589f10C379FfA7d75d4E76"),
-			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
-			common.HexToAddress("0xaF4dE8E872131AE328Ce21D909C74705d3Aaf452"),
-		).AddWithConfig(
-			common.HexToAddress("0x19EC9e3F7B21dd27598E7ad5aAe7dC0Db00A806d"),
-			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
-			curve.V1Config{PoolToken: common.HexToAddress("0x5b5bD8913D766D005859CE002533D4838B0Ebbb5"), DynamicFee: true},
-		),
-	)
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 
 	// Thena
 	ctx.MustRegisterFactory(
@@ -394,6 +374,208 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0xd3F827C0b1D224aeBCD69c449602bBCb427Cb708"),
 			bscTokens["usdt"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5335E87930b410b8C5BB4D43c3360ACa15ec0C8C"), 18),
+		),
+	)
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiBsc,
+		common.HexToAddress("0xd7de110Bd452AAB96608ac3750c3730A17993DE0"),
+		common.HexToAddress("0x71C2BD5163A377Ef12E1E1Cfc8f31FB859d6E1D2"),
+		izumi.DefaultFees,
+	))
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiNewBsc,
+		common.HexToAddress("0x93BB94a0d5269cb437A1F71FF3a77AB753844422"),
+		common.HexToAddress("0x71C2BD5163A377Ef12E1E1Cfc8f31FB859d6E1D2"),
+		izumi.DefaultFees,
+	))
+
+	// DodoV1
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV1ProtocolFactory(
+			ctx,
+			name.DodoV1Bsc,
+			common.HexToAddress("0xCA459456a45e300AA7EF447DBB60F87CCcb42828"),
+		),
+	)
+
+	// DodoV2
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Bsc,
+			common.HexToAddress("0x0fb9815938Ad069Bf90E14FE6C596c514BEDe767"), // DSP factory
+			common.HexToAddress("0xe5e9b0Cab984b58b7e7AE17707d633295d5a4C4d"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Bsc,
+			common.HexToAddress("0x790B4A80Fb1094589A3c0eFC8740aA9b0C1733fB"), // DVM factory
+			common.HexToAddress("0xe5e9b0Cab984b58b7e7AE17707d633295d5a4C4d"),
+		),
+	)
+
+	// ThenaFusion
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.ThenaFusion,
+		common.HexToAddress("0x306F06C147f064A010530292A1EB6737c3e378e4"),
+		algebra.Config{
+			Variant:        variant.ThenaFusion,
+			StateMulticall: common.HexToAddress("0x7652C2D94284d652502DA9b860fc6102d7B99AE4"),
+		},
+	))
+
+	// Maverick
+	ctx.MustRegisterFactory(
+		maverick.NewMaverickV2ProtocolFactory(
+			ctx,
+			name.MaverickV2Bsc,
+			common.HexToAddress("0x76311728FF86054Ad4Ac52D2E9Ca005BC702f589"),
+			common.HexToAddress("0x9e10c5Ab6DCcD5F709D223EE60Ca912c2C2dbC56"),
+			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-bnb",
+		),
+	)
+
+	// SmarDex
+	ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
+		ctx,
+		name.SmarDexBsc,
+		common.HexToAddress("0xA8EF6FEa013034E62E2C4A9Ec1CDb059fE23Af33"),
+		common.HexToAddress("0x391BeCc8DAaf32b9ba8e602e9527Bf9DA04C8deb"),
+	))
+
+	// HashflowV3
+	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
+		ctx,
+		name.HashflowV3Bsc,
+		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
+		"https://api.hashflow.com",
+		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
+
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativeBsc,
+		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Lif3
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Lif3Bsc,
+		common.HexToAddress("0x089Bd994241db63a5dc5C256481d1722B23EF8d0"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		bscTokens["busd"],
+		bscTokens["eth"],
+		bscTokens["usdt"],
+		bscTokens["btcb"],
+	))
+
+	registerBscNerves(ctx)
+	registerBscCurves(ctx)
+}
+
+func registerBscNerves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Bsc)
+
+	// Nerve
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.Nerve,
+			common.HexToAddress("0xD94Ac9fB78dD9B3FEB0eC39F38d86D2Ee5BA6B06"), // Nerve pool owner
+			nerve.NerveAbi,
+		).Add(
+			common.HexToAddress("0x1B3771a66ee31180906972580adE9b81AFc5fCDc"),
+			common.HexToAddress("0xf2511b5E4FB0e5E2d123004b672BA14850478C14"),
+			bscTokens["busd"], bscTokens["usdt"], bscTokens["usdc"],
+		),
+	)
+
+	// Synapse
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.Synapse,
+			common.HexToAddress("0x37f9aE2e0Ea6742b9CAD5AbCfB6bBC3475b3862B"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x28ec0B36F0819ecB5005cAB836F4ED5a2eCa4D13"),
+			common.HexToAddress("0xa4b7Bc06EC817785170C2DbC1dD3ff86CDcdcc4C"),
+			bscTokens["nusd"], bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
+		).Add(
+			common.HexToAddress("0x938aFAFB36E8B1AB3347427eb44537f543475cF9"),
+			common.HexToAddress("0xF0b8B631145d393a767b4387d08Aa09969b2dFed"),
+			bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
+		),
+	)
+}
+
+func registerBscCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Bsc)
+
+	// Acryptos
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.Acryptos,
+			common.HexToAddress("0xB9a81e121d8C9D619682bB9dDB6823439178F2f8"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xb3F0C9ea1F05e312093Fdb031E789A756659B0AC"),
+			[]token.Token{bscTokens["busd"], bscTokens["usdt"], bscTokens["dai"], bscTokens["usdc"]},
+			common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xbE7CAa236544d1B9A0E7F91e94B9f5Bfd3B5ca81"),
+			[]token.Token{bscTokens["btcb"], bscTokens["renbtc"], bscTokens["pbtc"]},
+			common.HexToAddress("0x2d00C55b93a03830D19eb97A5e48F77aCaac2D63"),
+		).AddMetaWithConfig(
+			common.HexToAddress("0x99c92765EfC472a9709Ced86310D64C4573c4b77"),
+			[]token.Token{
+				bscTokens["ust"],
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"), 18),
+			},
+			curve.V1Config{CacheVirtualPrice: true},
+		),
+	)
+
+	// Ellipsis
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.Ellipsis,
+			common.HexToAddress("0xABc00210a691cE0F3D7D0602d7d84aEa4D91cdfd"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x160CAed03795365F3A589f10C379FfA7d75d4E76"),
+			[]token.Token{bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"]},
+			common.HexToAddress("0xaF4dE8E872131AE328Ce21D909C74705d3Aaf452"),
+		).AddMetaWithConfig(
+			common.HexToAddress("0x5A7d2F9595eA00938F3B5BA1f97a85274f20b96c"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1dDcaa4Ed761428ae348BEfC6718BCb12e63bFaa"), 6), // deUSDC
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xaF4dE8E872131AE328Ce21D909C74705d3Aaf452"), 18),
+			},
+			curve.V1Config{Gas: 220_000},
+		).AddWithPoolToken(
+			common.HexToAddress("0x2477fB288c5b4118315714ad3c7Fd7CC69b00bf9"),
+			[]token.Token{bscTokens["btcb"], bscTokens["renbtc"]},
+			common.HexToAddress("0x2a435Ecb3fcC0E316492Dc1cdd62d0F189be5640"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xB82849C0Bc8bE685eFACB882183b3688E69524eF"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0782b6d8c4551B9760e74c0545a9bCD90bdc41E5"), 18), // lisUSD
+				bscTokens["busd"],
+			},
+			common.HexToAddress("0x305A3c22170065003a9BC9ea17fF95999102E785"),
 		),
 	)
 }
