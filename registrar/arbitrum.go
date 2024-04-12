@@ -8,6 +8,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/izumi"
@@ -646,6 +647,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	))
 
 	registerArbGambits(ctx)
+	registerArbCurves(ctx)
 }
 
 func registerArbGambits(ctx protocol.Context) {
@@ -696,4 +698,33 @@ func registerArbGambits(ctx protocol.Context) {
 		arbTokens["link"],
 		arbTokens["arb"],
 	))
+}
+
+func registerArbCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Arbitrum)
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveArb,
+			common.HexToAddress("0xb17b674d9c5cb2e441f8e196a2f048a81355d031"),
+		).Add(
+			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
+			arbTokens["usdc.e"], arbTokens["usdt"],
+		),
+	)
+
+	// ArbswapStable
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.ArbswapStable,
+			common.HexToAddress("0x3a52e9200ed7403d9d21664fdee540c2d02c099d"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x3c3d5D32c7B0c61Aab03177dA5Cf1360AA43d0Aa"),
+			[]token.Token{arbTokens["frax"], arbTokens["usdc"]},
+			common.HexToAddress("0xb05CFFF3748B778023BdD83CafC1d66808a909C4"),
+		),
+	)
 }

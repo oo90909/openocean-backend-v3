@@ -205,7 +205,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SynapseArb, showable: true},
 		{code: name.SwaprArb, showable: true},
 		{code: name.GmxArb, showable: true},
-		{},
+		{}, // TODO legacy hashflow
 		{code: name.KyberSwapArb, showable: true},
 		{code: name.CurveV2Arb, showable: true},
 		{code: name.FraxArb, showable: true},
@@ -213,7 +213,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WooV2Arb, showable: true},
 		{}, // deprecated kyberElastic placeholder
 		{},
-		{},
+		{}, // deprecated clipperCove
 		{code: name.ClipperRfqArb, showable: true},
 		{code: name.SwapFish, showable: true},
 		{code: name.Mycelium, showable: true},
@@ -250,10 +250,10 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RamsesCL, showable: true},
 		{}, // deprecated LevelV2 placeholder
 		{code: name.Magic, showable: true},
-		{},
+		{}, // TODO gmxV2
 		{code: name.HashflowV3Arb, showable: true},
 		{code: name.Arbswap, showable: true},
-		{},
+		{code: name.ArbswapStable, showable: true},
 		{code: name.NativeArb, showable: true},
 		{},
 		{code: name.IzumiNewArb, showable: true},

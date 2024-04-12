@@ -22,7 +22,6 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/wombat"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -236,16 +235,16 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// Wombat
-	ctx.MustRegisterFactory(
-		wombat.NewWombatProtocolFactory(
-			ctx,
-			name.Wombat,
-			common.HexToAddress("0x5781b4fe4fAdB61ea2483eEDD9498388F9b353b1"),
-			common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
-		).Add(
-			common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"), ethTokens["ageur"], ethTokens["eure"],
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	wombat.NewWombatProtocolFactory(
+	// 		ctx,
+	// 		name.Wombat,
+	// 		common.HexToAddress("0x5781b4fe4fAdB61ea2483eEDD9498388F9b353b1"),
+	// 		common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+	// 	).Add(
+	// 		common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"), ethTokens["ageur"], ethTokens["eure"],
+	// 	),
+	// )
 
 	// KyberElastic
 	// ctx.MustRegisterFactory(
@@ -403,7 +402,7 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"),
 		).AddMeta(
 			common.HexToAddress("0xd632f22692fac7611d2aa1c0d552930d43caed3b"),
-			[]token.Token{ethTokens["frax"], crv3},
+			ethTokens["frax"], crv3,
 		).AddWithPoolToken(
 			common.HexToAddress("0xDcEF968d416a41Cdac0ED8702fAC8128A64241A2"),
 			[]token.Token{ethTokens["frax"], ethTokens["usdc"]},

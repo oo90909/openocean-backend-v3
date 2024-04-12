@@ -375,7 +375,25 @@ func (s *curveV1State) onRemoveLiquidityOne0(event *curve.CurveV1PoolRemoveLiqui
 	return c, nil
 }
 
+func (s *curveV1State) onRemoveLiquidityOne1(event *curve.CurveV1PoolRemoveLiquidityOne1) (*curveV1State, error) {
+	i := int(event.Index.Int64())
+	c := s.clone()
+	dy, fee := c.calcWithdrawOneCoin(s.Constants.Rates, event.TokenAmount, i)
+	fee = fee.Mul(fee, c.AdminFee).Div(fee, c.Constants.FeeDenominator)
+	c.Balances[i] = c.Balances[i].Sub(c.Balances[i], dy).Sub(c.Balances[i], fee)
+	c.TotalSupply = c.TotalSupply.Sub(c.TotalSupply, event.TokenAmount)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
+
 func (s *curveV1State) onTokenExchange(event *curve.CurveV1PoolTokenExchange) (*curveV1State, error) {
+	c := s.clone()
+	c.exchange(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
+
+func (s *curveV1State) onTokenExchange0(event *curve.CurveV1PoolTokenExchange0) (*curveV1State, error) {
 	c := s.clone()
 	c.exchange(int(event.SoldId.Int64()), int(event.BoughtId.Int64()), event.TokensSold, event.TokensBought)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price

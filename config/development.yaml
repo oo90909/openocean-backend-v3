@@ -44,6 +44,7 @@ arbitrum:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"
     useOffchainOracle: true
+    pollingInterval: 15
     debug: true
 
 base:

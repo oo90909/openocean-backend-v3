@@ -47,7 +47,7 @@ func (f *StaticCurveV1ProtocolFactory) GetProtocols(from token.Token, to token.T
 	return f.protocols[pair]
 }
 
-func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens []token.Token) *StaticCurveV1ProtocolFactory {
+func (f *StaticCurveV1ProtocolFactory) Add(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
 	return f.AddWithPoolToken(address, tokens, address)
 }
 
@@ -106,7 +106,7 @@ func (f *StaticCurveV1ProtocolFactory) add(p *curveV1Protocol, tokens []token.To
 	f.Context().RegisterProtocol(p)
 }
 
-func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, tokens []token.Token) *StaticCurveV1ProtocolFactory {
+func (f *StaticCurveV1ProtocolFactory) AddMeta(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
 	return f.AddMetaWithPoolToken(address, tokens, address)
 }
 

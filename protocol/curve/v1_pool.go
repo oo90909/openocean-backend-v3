@@ -157,11 +157,7 @@ func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, erro
 }
 
 func (p *curveV1Protocol) poolToken() common.Address {
-	poolToken := p.config.PoolToken
-	if poolToken == constants.ZeroAddress {
-		return p.Address()
-	}
-	return poolToken
+	return p.config.PoolToken
 }
 
 func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *types.Header) (*curveV1State, error) {
@@ -192,6 +188,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onNewFee0(event)
+
 	case p.Abi.Events["AddLiquidity"].ID:
 		event := new(curve.CurveV1PoolAddLiquidity)
 		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
@@ -213,6 +210,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		p.processInMeta(s, log, event.Provider)
 		return s.onAddLiquidity1(event)
+
 	case p.Abi.Events["RemoveLiquidity"].ID:
 		event := new(curve.CurveV1PoolRemoveLiquidity)
 		if err := state.Unpack(event, "RemoveLiquidity", p.Abi, log); err != nil {
@@ -231,6 +229,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidity1(event)
+
 	case p.Abi.Events["RemoveLiquidityImbalance"].ID:
 		event := new(curve.CurveV1PoolRemoveLiquidityImbalance)
 		if err := state.Unpack(event, "RemoveLiquidityImbalance", p.Abi, log); err != nil {
@@ -249,6 +248,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidityImbalance1(event)
+
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
 		i := p.lastTransferIndex()
 		if i < 0 {
@@ -279,6 +279,17 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			p.lastTransfer = p.Factory().ChainId().NativeAddress()
 		}()
 		return s.onRemoveLiquidityOne0(event, i)
+	case p.Abi.Events["RemoveLiquidityOne1"].ID:
+		event := new(curve.CurveV1PoolRemoveLiquidityOne1)
+		if err := state.Unpack(event, "RemoveLiquidityOne1", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Provider)
+		defer func() {
+			p.lastTransfer = p.Factory().ChainId().NativeAddress()
+		}()
+		return s.onRemoveLiquidityOne1(event)
+
 	case p.Abi.Events["TokenExchange"].ID:
 		event := new(curve.CurveV1PoolTokenExchange)
 		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
@@ -286,6 +297,13 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		p.processInMeta(s, log, event.Buyer)
 		return s.onTokenExchange(event)
+	case p.Abi.Events["TokenExchange0"].ID:
+		event := new(curve.CurveV1PoolTokenExchange0)
+		if err := state.Unpack(event, "TokenExchange0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Buyer)
+		return s.onTokenExchange0(event)
 	case p.Abi.Events["TokenExchangeUnderlying"].ID:
 		event := new(curve.CurveV1PoolTokenExchangeUnderlying)
 		if err := state.Unpack(event, "TokenExchangeUnderlying", p.Abi, log); err != nil {

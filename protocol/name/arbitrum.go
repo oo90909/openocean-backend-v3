@@ -38,6 +38,7 @@ const (
 	Magic           ProtocolName = "Magicswap"
 	HashflowV3Arb   ProtocolName = "HashflowV3"
 	Arbswap         ProtocolName = "Arbswap"
+	ArbswapStable   ProtocolName = "ArbswapStable"
 	InnoswapArb     ProtocolName = "OpenOcean"
 	MummyArb        ProtocolName = "Mummy"
 	TraderJoeV2Arb  ProtocolName = "TraderJoeV2"
