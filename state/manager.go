@@ -138,7 +138,8 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 
 	if m.pollingHeaders {
 		m.poller.Do(func() {
-			go m.pollingLogs()
+			go m.pollHeaders()
+			go m.pollLogs()
 		})
 		return
 	}
@@ -162,7 +163,7 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 		logErr = logSub.Err()
 	} else {
 		m.poller.Do(func() {
-			go m.pollingLogs()
+			go m.pollLogs()
 		})
 	}
 
@@ -183,6 +184,25 @@ func (m *ShardingBlockManager) Deliver(logs []types.Log, headers []*types.Header
 	}
 	for _, header := range headers {
 		m.headerChan <- header
+	}
+}
+
+func (m *ShardingBlockManager) pollHeaders() {
+	// TODO tuning polling header logic
+	f := func() (*types.Header, error) {
+		ctx, cancel := config.RpcContext()
+		defer cancel()
+		return m.c.HeaderByNumber(ctx, nil)
+	}
+
+	for {
+		if h, err := f(); err == nil {
+			m.headerChan <- h
+		} else {
+			m.Logger.Error().Err(err).Msg("failed to fetch latest header")
+		}
+
+		<-time.NewTimer(m.pollingInterval / 3).C
 	}
 }
 
@@ -217,7 +237,7 @@ func appendSubscribers(subscribers [][]common.Address, capacity int, addresses .
 	return subscribers
 }
 
-func (m *ShardingBlockManager) pollingLogs() {
+func (m *ShardingBlockManager) pollLogs() {
 	var from, to uint64
 	var err error
 	filter := set.NewMapSet[common.Address]()

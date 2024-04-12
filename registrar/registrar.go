@@ -20,6 +20,7 @@ var registers = map[chain.ChainId]*register{
 	chain.Polygon:  {f: registerPolygonFactories},
 	chain.Arbitrum: {f: registerArbitrumFactories},
 	chain.Base:     {f: registerBaseFactories},
+	chain.Telos:    {f: registerTelosFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

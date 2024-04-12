@@ -296,6 +296,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BaseSwapV3, showable: true},
 		{code: name.CitadelSwap, showable: true},
 	},
+	chain.Telos: {
+		{code: name.Wtlos, showable: false, fixed: true},
+		{},
+		{},
+		{code: name.SushiSwapTelos, showable: true},
+		{},
+		{},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

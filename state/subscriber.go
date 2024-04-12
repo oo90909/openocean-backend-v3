@@ -151,10 +151,6 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 				return goerrors.New("received blocks out of order")
 			}
 			blockHeader := blockHeaders[blockNumber]
-			if blockHeader == nil {
-				return goerrors.New("missing block header")
-			}
-
 			logIndex := logs[i].Index
 			j := i + 1
 			for j < len(logs) && logs[j].BlockNumber == blockNumber {

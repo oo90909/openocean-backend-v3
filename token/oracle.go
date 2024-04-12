@@ -20,6 +20,22 @@ type Oracle interface {
 	PricesToUsd(...Token) []float64
 }
 
+type emptyOracle struct {
+	chainId chain.ChainId
+}
+
+func (o *emptyOracle) ChainId() chain.ChainId {
+	return o.chainId
+}
+
+func (o *emptyOracle) PricesToNative(...Token) []*big.Int {
+	return nil
+}
+
+func (o *emptyOracle) PricesToUsd(...Token) []float64 {
+	return nil
+}
+
 type offchainOracle struct {
 	chainId chain.ChainId
 	m       *multicall.Multicall
@@ -105,12 +121,16 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 
 var oracleInstances = chain.NewChainInstances(func(chainId chain.ChainId) (Oracle, error) {
 	conf, _ := config.Chain(chainId.Name())
-	m := multicall.MulticallOfChain(chainId)
-	return &offchainOracle{
-		chainId: chainId,
-		m:       m,
-		mc:      multicall.NewContract(common.HexToAddress(conf.OffchainOracleContract), abis.Get(oracle.OffchainOracleABI)),
-	}, nil
+	if conf.UseOffchainOracle {
+		m := multicall.MulticallOfChain(chainId)
+		return &offchainOracle{
+			chainId: chainId,
+			m:       m,
+			mc:      multicall.NewContract(common.HexToAddress(conf.OffchainOracleContract), abis.Get(oracle.OffchainOracleABI)),
+		}, nil
+	}
+	// TODO coingecko oracle?
+	return &emptyOracle{chainId: chainId}, nil
 })
 
 func OracleOfChain(chainId chain.ChainId) Oracle {

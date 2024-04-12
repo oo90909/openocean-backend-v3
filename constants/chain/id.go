@@ -21,6 +21,7 @@ const (
 	Polygon  ChainId = 137
 	Arbitrum ChainId = 42161
 	Base     ChainId = 8453
+	Telos    ChainId = 40
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -29,6 +30,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Polygon,
 	Arbitrum,
 	Base,
+	Telos,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -48,6 +50,7 @@ var (
 		Polygon:  "polygon",
 		Arbitrum: "arbitrum",
 		Base:     "base",
+		Telos:    "telos",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:      "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -55,6 +58,7 @@ var (
 		Polygon:  "0x275617327c958bD06b5D6b871E7f491D76113dd8",
 		Arbitrum: "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
 		Base:     "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Telos:    "0xcA11bde05977b3631167028862bE2a173976CA11",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:      12 * time.Second,
@@ -62,6 +66,7 @@ var (
 		Polygon:  2 * time.Second,
 		Arbitrum: 250 * time.Millisecond,
 		Base:     2 * time.Second,
+		Telos:    500 * time.Millisecond,
 	}
 )
 

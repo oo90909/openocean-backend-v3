@@ -215,6 +215,10 @@ func (o *cachedOracle) syncPricesToUsd() {
 }
 
 func CachedOracle(oracle Oracle) Oracle {
+	if _, ok := oracle.(*emptyOracle); ok {
+		// no need to cache empty oracle
+		return oracle
+	}
 	o := &cachedOracle{oracle: oracle}
 	return o.syncPrices()
 }

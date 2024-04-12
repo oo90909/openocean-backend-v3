@@ -12,6 +12,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Polygon:  NewCachedToken(chain.Polygon, common.HexToAddress("0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"), 18, "WMATIC", "Wrapped MATIC"),
 	chain.Arbitrum: NewCachedToken(chain.Arbitrum, common.HexToAddress("0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"), 18, "WETH", "Wrapped Ether"),
 	chain.Base:     NewCachedToken(chain.Base, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
+	chain.Telos:    NewCachedToken(chain.Base, common.HexToAddress("0xD102cE6A4dB07D247fcc28F366A623Df0938CA9E"), 18, "WTLOS", "Wrapped TLOS"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -41,6 +42,7 @@ var stableTokens = set.NewMapSet([]string{
 var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Bsc:     {"BNB", "Binance Coin"},
 	chain.Polygon: {"MATIC", "Matic Token"},
+	chain.Telos:   {"TLOS", "Telos"},
 }
 
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18, "MKR", "Maker")
