@@ -401,3 +401,22 @@ func (b *CallsBuilder) SetRfqDeadline(rfqDeadline uint64) {
 		b.rfqDeadline = rfqDeadline
 	}
 }
+
+func (b *CallsBuilder) IzumiCall(factory, pool common.Address, from, to token.Token, fee uint64, amount *big.Int, receiver common.Address) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	zeroForOne := from.SortsBefore(to)
+	zero, one := from.Address(), to.Address()
+	if amount.Cmp(constants.BigZero) < 0 { // exact output
+		zero, one = one, zero
+	}
+
+	// encode path
+	path := [][]byte{
+		factory.Bytes(),
+		zero.Bytes(),
+		math.PaddedBigBytes(big.NewInt(int64(fee)), 3),
+		one.Bytes(),
+	}
+
+	data, _ := abis.CallerAbi.Pack("izumiSwap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
+	return b.BuildCall(data), big.NewInt(4 + 32*2)
+}

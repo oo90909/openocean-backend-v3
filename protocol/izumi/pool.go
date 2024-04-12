@@ -6,6 +6,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/izumi"
+	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -107,7 +108,21 @@ func (p *izumiProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 }
 
 func (p *izumiProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	exactOuput := args.NextRequireExactInput()
+	if exactOuput {
+		amount = new(big.Int).Neg(args.Output)
+	} else if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
+	receiver := p.Receiver(b, args)
 
+	call, bias := b.IzumiCall(p.Factory().(*IzumiProtocolFactory).Address, p.Address(), from, to, p.fee, amount, receiver)
+	if exactOuput || b.FirstInRoute {
+		b.Append(call)
+	} else {
+		b.SingleDistributionCall(from, call, bias)
+	}
 }
 
 func (p *izumiProtocol) Identifier() string {
