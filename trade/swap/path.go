@@ -100,7 +100,7 @@ func (pf *pathFinder) ensurePricesToNative() {
 	if pf.pricesToNative == nil {
 		connectors, _ := pf.connectors.AddLast(pf.to, pf.fromConnector, pf.toConnector)
 		prices := pf.ctx.Oracle().PricesToNative(connectors...)
-		pricesToNative := make(map[common.Address]*big.Int, 0)
+		pricesToNative := make(map[common.Address]*big.Int)
 		for i, p := range prices {
 			pricesToNative[connectors[i].Address()] = p
 		}

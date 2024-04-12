@@ -237,6 +237,6 @@ func (p *traderJoeProtocol) processLog(s *traderJoeState, log *types.Log, header
 		return s.onV21FlashLoan(event.ActiveId, new(big.Int).SetBytes(event.TotalFees[:]), new(big.Int).SetBytes(event.ProtocolFees[:]))
 
 	default:
-		return nil, nil
+		return s, nil
 	}
 }

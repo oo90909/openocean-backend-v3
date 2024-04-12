@@ -13,6 +13,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
+var client *http.Client
+
 type serviceStorage struct {
 	chainId chain.ChainId
 	c       *http.Client
@@ -88,17 +90,19 @@ func (s *serviceStorage) PersistToken(t *Token) error {
 }
 
 var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*serviceStorage, error) {
-	transport := &http.Transport{
-		MaxConnsPerHost:     32,
-		MaxIdleConnsPerHost: 16,
-	}
-	client := &http.Client{
-		Transport: transport,
-		Timeout:   time.Second,
-	}
 	return &serviceStorage{chainId: chainId, c: client, base: config.StorageServer()}, nil
 })
 
 func ServiceStorageOfChain(chainId chain.ChainId) Storage {
 	return serviceStorageInstances.InstanceOf(chainId)
+}
+
+func init() {
+	client = &http.Client{
+		Transport: &http.Transport{
+			MaxConnsPerHost:     32,
+			MaxIdleConnsPerHost: 16,
+		},
+		Timeout: time.Second,
+	}
 }
