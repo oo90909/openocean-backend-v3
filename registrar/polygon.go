@@ -33,7 +33,8 @@ import (
 
 var polygonTokens = map[string]token.Token{
 	"dai":     token.NewPartialToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18),
-	"usdc":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6),
+	"usdc.e":  token.NewPartialToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6),
+	"usdc":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359"), 6),
 	"usdt":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0xc2132D05D31c914a87C6611C10748AEb04B58e8F"), 6),
 	"wbtc":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6"), 8),
 	"weth":    token.NewPartialToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18),
@@ -369,7 +370,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			gambit.V1VariantMetavault,
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 			polygonTokens["dai"],
-			polygonTokens["usdc"],
+			polygonTokens["usdc.e"],
 			polygonTokens["usdt"],
 			polygonTokens["wbtc"],
 			polygonTokens["weth"],
@@ -385,7 +386,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			ctx,
 			name.MantisSwap,
 			common.HexToAddress("0x62Ba5e1AB1fa304687f132f67E35bFC5247166aD"),
-			polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"],
+			polygonTokens["dai"], polygonTokens["usdc.e"], polygonTokens["usdt"],
 		),
 	)
 
@@ -491,7 +492,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			ctx,
 			name.OvernightPolygon,
 			common.HexToAddress("0x6B3712943A913EB9A22B71D4210DE6158c519970"),
-			polygonTokens["usdc"],
+			polygonTokens["usdc.e"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x236eeC6359fb44CCe8f97E99387aa7F8cd5cdE1f"), 6),
 		),
 	)
@@ -507,7 +508,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			common.HexToAddress("0x85fCD7Dd0a1e1A9FCD5FD886ED522dE8221C3EE5"),
 			common.HexToAddress("0x7479e1Bc2F2473f9e78c89B4210eb6d55d33b645"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB6c473756050dE474286bED418B77Aeac39B02aF"), 18), // nUSD
-			polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"],
+			polygonTokens["dai"], polygonTokens["usdc.e"], polygonTokens["usdt"],
 		),
 	)
 
@@ -551,7 +552,7 @@ func registerPolygonCurves(ctx protocol.Context) {
 			},
 			curve.V1Config{
 				PoolToken:     common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
-				Underlyings:   []token.Token{polygonTokens["dai"], polygonTokens["usdc"], polygonTokens["usdt"]},
+				Underlyings:   []token.Token{polygonTokens["dai"], polygonTokens["usdc.e"], polygonTokens["usdt"]},
 				DynamicFee:    true,
 				Gas:           500_000,
 				PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
