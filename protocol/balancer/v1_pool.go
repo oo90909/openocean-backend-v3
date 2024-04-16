@@ -13,6 +13,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common/math"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -86,7 +87,7 @@ func (p *balancerV1Protocol) Compute(from token.Token, to token.Token, blockNumb
 	if i < 0 || j < 0 {
 		return nil
 	}
-	gas := big.NewInt(160_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 160_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, input), gas, nil

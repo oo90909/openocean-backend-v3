@@ -14,6 +14,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -79,7 +80,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		fn = new(big.Int).SetUint64(p.fee.Numerator)
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	gas := big.NewInt(140_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
