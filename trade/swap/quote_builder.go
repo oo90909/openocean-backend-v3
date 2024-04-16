@@ -2,12 +2,10 @@ package swap
 
 import (
 	"math/big"
-	"math/rand"
 
 	"backend.v3/constants"
 	"backend.v3/protocol"
 	"backend.v3/trade"
-	"backend.v3/trade/gasstation"
 )
 
 type QuoteBuilder struct {
@@ -67,18 +65,7 @@ func (b *QuoteBuilder) Output() *big.Int {
 }
 
 func (b *QuoteBuilder) EstimatedGas() *big.Int {
-	gas := b.pf.estimatedGas()
-	if gas == nil {
-		gas = constants.BigZero
-	}
-	if base, ok := gasstation.Base(b.Request.ChainId); ok {
-		gas = base.Add(base, gas)
-	}
-	return randomizeGas(gas)
-}
-
-func randomizeGas(gas *big.Int) *big.Int {
-	return new(big.Int).Add(gas, big.NewInt(rand.Int63n(2000)+9000)) // gas + rand[9000, 11000)
+	return estimatedGas(b.pf)
 }
 
 func (b *QuoteBuilder) ProtocolOutputs() map[string]*big.Int {
