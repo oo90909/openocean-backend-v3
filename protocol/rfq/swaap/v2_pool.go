@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -39,7 +40,7 @@ func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 	if levels, ok := state.Levels[pair]; !ok || len(levels) == 0 {
 		return nil
 	}
-	gas := big.NewInt(220_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 220_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil

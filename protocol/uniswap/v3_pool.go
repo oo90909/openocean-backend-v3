@@ -15,6 +15,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -79,7 +80,7 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 120_000)
 	pool := state.Pool.NewPool(p.token0, p.token1, p.fee)
 	var targetBalance *big.Int
 	if from.SortsBefore(to) {

@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -42,7 +43,7 @@ func (p *hashflowV3Protocol) Compute(from token.Token, to token.Token, blockNumb
 	if len(state.Levels[pair]) == 0 {
 		return nil
 	}
-	gas := big.NewInt(100_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 100_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil

@@ -20,6 +20,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -183,7 +184,7 @@ func (p *gambitV1Protocol) Compute(from token.Token, to token.Token, blockNumber
 
 	i := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(340_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 340_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, from, to, input), gas, nil

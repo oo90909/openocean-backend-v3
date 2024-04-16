@@ -12,6 +12,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -65,8 +66,8 @@ func (p *virtuSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 		inReserve, outReserve = outReserve, inReserve
 	}
 	fee := state.Fee
-	fd := big.NewInt(1000)     // fixed
-	gas := big.NewInt(180_000) // TODO gas price
+	fd := big.NewInt(1000) // fixed
+	gas := gasstation.GetOrDefault(p, 180_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		inAmountWithFee := new(big.Int).Mul(input, fee)                                   // input * (fd - fn)

@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
@@ -269,7 +270,7 @@ func (w *aaveWrapper) Supports(t token.Token) bool {
 }
 
 func (w *aaveWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	gas := big.NewInt(270_000) // TODO gas price
+	gas := gasstation.GetOrDefault(w, 270_000)
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v

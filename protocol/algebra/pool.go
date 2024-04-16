@@ -12,6 +12,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -58,9 +59,9 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 
 func (p *algebraProtocol) bitmapQueryRange() int16 {
 	if p.config.FlatTicks {
-		return 120 // TODO may need enlarge
+		return 1200 // TODO may need enlarge
 	}
-	return 12 // should be adequate for large tickSpacing
+	return 120 // should be adequate?
 }
 
 func (p *algebraProtocol) Supports(t token.Token) bool {
@@ -72,7 +73,7 @@ func (p *algebraProtocol) Compute(from token.Token, to token.Token, blockNumber 
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	fee := state.Pool.Fees[0]
 	if len(state.Pool.Fees) > 1 && to.SortsBefore(from) {

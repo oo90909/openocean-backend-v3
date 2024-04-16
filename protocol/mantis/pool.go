@@ -17,6 +17,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
@@ -99,7 +100,7 @@ func (p *mantisProtocol) Compute(from token.Token, to token.Token, blockNumber u
 	}
 	i := slices.IndexFunc(p.assets, func(a *mantisAsset) bool { return a.asset.Equals(from) })
 	j := slices.IndexFunc(p.assets, func(a *mantisAsset) bool { return a.asset.Equals(to) })
-	gas := big.NewInt(140_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, input), gas, nil

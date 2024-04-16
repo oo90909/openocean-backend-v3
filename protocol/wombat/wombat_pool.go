@@ -15,6 +15,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -146,7 +147,7 @@ func (p *WombatProtocol) Compute(from token.Token, to token.Token, blockNumber u
 	}
 	i := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(140_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, input), gas, nil

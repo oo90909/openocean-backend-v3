@@ -12,6 +12,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 )
 
@@ -90,7 +91,10 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 }
 
 func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	gas := constants.BigZero
+	gas := gasstation.GetInSliceOrDefault(w, 0, 45_000)
+	if to.Native() {
+		gas = gasstation.GetInSliceOrDefault(w, 1, 30_000)
+	}
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v

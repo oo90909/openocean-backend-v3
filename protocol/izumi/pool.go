@@ -13,6 +13,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -100,7 +101,7 @@ func (p *izumiProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO gas price
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from.SortsBefore(to), input), gas, nil
