@@ -146,11 +146,7 @@ func (b *SwapBuilder) Value() *big.Int {
 }
 
 func (b *SwapBuilder) EstimatedGas() *big.Int {
-	gas := b.pf.estimatedGas()
-	if gas == nil {
-		gas = constants.BigZero
-	}
-	return gas
+	return estimatedGas(b.pf)
 }
 
 func (b *SwapBuilder) Data() []byte {

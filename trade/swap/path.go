@@ -2,6 +2,7 @@ package swap
 
 import (
 	"math/big"
+	"math/rand"
 
 	"backend.v3/constants"
 	"backend.v3/distribution"
@@ -13,6 +14,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -229,4 +231,19 @@ func protocolPredicate(r *trade.QuoteRequest) protocol.Predicate {
 		}
 	}
 	return nil
+}
+
+func estimatedGas(pf *pathFinder) *big.Int {
+	gas := pf.estimatedGas()
+	if gas == nil {
+		gas = constants.BigZero
+	}
+	if base, ok := gasstation.Base(pf.ctx.ChainId()); ok {
+		gas = base.Add(base, gas)
+	}
+	return randomizeGas(gas)
+}
+
+func randomizeGas(gas *big.Int) *big.Int {
+	return new(big.Int).Add(gas, big.NewInt(rand.Int63n(2000)+9000)) // gas + rand[9000, 11000)
 }
