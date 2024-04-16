@@ -253,7 +253,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		i := p.lastTransferIndex()
 		if i < 0 {
 			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
-			return nil, nil
+			return nil, state.ErrInvalidLogReceived
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne)
 		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
@@ -268,7 +268,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		i := p.lastTransferIndex()
 		if i < 0 {
 			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
-			return nil, nil
+			return nil, state.ErrInvalidLogReceived
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne0)
 		if err := state.Unpack(event, "RemoveLiquidityOne0", p.Abi, log); err != nil {
