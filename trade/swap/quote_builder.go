@@ -69,16 +69,16 @@ func (b *QuoteBuilder) Output() *big.Int {
 func (b *QuoteBuilder) EstimatedGas() *big.Int {
 	gas := b.pf.estimatedGas()
 	if gas == nil {
-		gas = new(big.Int)
+		gas = constants.BigZero
 	}
 	if base, ok := gasstation.Base(b.Request.ChainId); ok {
-		gas = gas.Add(base, gas)
+		gas = base.Add(base, gas)
 	}
 	return randomizeGas(gas)
 }
 
 func randomizeGas(gas *big.Int) *big.Int {
-	return gas.Add(gas, big.NewInt(rand.Int63n(2000)+9000)) // gas + rand[9000, 11000)
+	return new(big.Int).Add(gas, big.NewInt(rand.Int63n(2000)+9000)) // gas + rand[9000, 11000)
 }
 
 func (b *QuoteBuilder) ProtocolOutputs() map[string]*big.Int {
