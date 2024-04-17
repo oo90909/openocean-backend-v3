@@ -55,27 +55,27 @@ func (s *tridentState) compute(from, to token.Token, input *big.Int, stable bool
 
 func (s *tridentState) computeConstant(from, to token.Token, input *big.Int) *big.Int {
 	inReserve, outReserve := s.Reserve0, s.Reserve1
-	inTotals, outTotals := s.Totals0, s.Totals1
+	// inTotals, outTotals := s.Totals0, s.Totals1
 	if to.SortsBefore(from) {
 		inReserve, outReserve = outReserve, inReserve
-		inTotals, outTotals = outTotals, inTotals
+		// inTotals, outTotals = outTotals, inTotals
 	}
 
 	fn := s.Fee
-	input = inTotals.toBase(input)
+	// input = inTotals.toBase(input)
 	inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 	numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 	denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-	// return new(big.Int).Div(numerator, denominator)
-	return outTotals.toElastic(new(big.Int).Div(numerator, denominator))
+	return new(big.Int).Div(numerator, denominator)
+	// return outTotals.toElastic(new(big.Int).Div(numerator, denominator))
 }
 
 func (s *tridentState) computeStable(from, to token.Token, input *big.Int) *big.Int {
-	// inTotals, outTotals := s.Totals0, s.Totals1
-	// if to.SortsBefore(from) {
-	// 	inTotals, outTotals = outTotals, inTotals
-	// }
-	// input = inTotals.toElastic(input)
+	inTotals, outTotals := s.Totals0, s.Totals1
+	if to.SortsBefore(from) {
+		inTotals, outTotals = outTotals, inTotals
+	}
+	input = inTotals.toElastic(input)
 
 	fee := new(big.Int).Mul(input, s.Fee)
 	fee = fee.Div(fee, fd)
@@ -95,8 +95,8 @@ func (s *tridentState) computeStable(from, to token.Token, input *big.Int) *big.
 	input = input.Mul(input, constants.BigPows[18-from.Decimals()])
 	y := new(big.Int).Sub(outReserve, getY(input.Add(inReserve, input), k, outReserve))
 	output := y.Mul(y, constants.BigPows[to.Decimals()]).Div(y, scale)
-	// return outTotals.toBase(output)
-	return output
+	return outTotals.toBase(output)
+	// return output
 }
 
 // same logic as solidly
