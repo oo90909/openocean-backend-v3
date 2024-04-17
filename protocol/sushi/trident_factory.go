@@ -54,10 +54,10 @@ func NewTridentProtocolFactory(ctx protocol.Context, name name.ProtocolName, fac
 }
 
 func (f *TridentProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if from.Equals(to) || to.Native() {
+	if from.Native() || to.Native() || from.Equals(to) {
 		return nil
 	}
-	token0, token1 := tridentToken(from), tridentToken(to)
+	token0, token1 := from, to
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
@@ -99,7 +99,7 @@ func (f *TridentProtocolFactory) getProtocols(pair string) ([]protocol.Protocol,
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
 		return e.Id == constants.ZeroAddress.Hex()
 	}) {
-		f.counts.Store(pair, 0)
+		f.counts.LoadOrStore(pair, 0)
 		return nil, cache.ErrCanNotLoadValue
 	}
 
@@ -131,10 +131,10 @@ func (f *TridentProtocolFactory) createProtocol(address common.Address, token0 t
 }
 
 func (f *TridentProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
-	if from.Equals(to) || to.Native() {
+	if from.Native() || to.Native() || from.Equals(to) {
 		return nil
 	}
-	token0, token1 := tridentToken(from), tridentToken(to)
+	token0, token1 := from, to
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
@@ -166,7 +166,7 @@ func (f *TridentProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 
 func (f *TridentProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
 	call := calls[0]
-	token0, token1 := tridentToken(from), tridentToken(to)
+	token0, token1 := from, to
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
@@ -264,12 +264,4 @@ func (f *TridentProtocolFactory) processLog(s *protocol.NilState, log *types.Log
 	}
 
 	return nil, nil
-}
-
-func tridentToken(t token.Token) token.Token {
-	// trident support native token swaps
-	if t.Native() {
-		return t.Wrapped()
-	}
-	return t
 }

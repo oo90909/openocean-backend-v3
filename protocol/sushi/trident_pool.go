@@ -176,6 +176,33 @@ func (p *tridentProtocol) processLog(s *tridentState, log *types.Log, header *ty
 				return nil, err
 			}
 			return s.delta(new(big.Int).Neg(event.Amount), new(big.Int).Neg(event.Share), p.token0.Address() == event.Token), nil
+		case bentoAbi.Events["LogStrategyProfit"].ID:
+			event := new(sushi.BentoBoxLogStrategyProfit)
+			if err := state.Unpack(event, "LogStrategyProfit", bentoAbi, log); err != nil {
+				return nil, err
+			}
+			if p.token0.Address() == event.Token || p.token1.Address() == event.Token {
+				return s.delta(event.Amount, constants.BigZero, p.token0.Address() == event.Token), nil
+			}
+			return nil, nil
+		case bentoAbi.Events["LogStrategyLoss"].ID:
+			event := new(sushi.BentoBoxLogStrategyLoss)
+			if err := state.Unpack(event, "LogStrategyLoss", bentoAbi, log); err != nil {
+				return nil, err
+			}
+			if p.token0.Address() == event.Token || p.token1.Address() == event.Token {
+				return s.delta(new(big.Int).Neg(event.Amount), constants.BigZero, p.token0.Address() == event.Token), nil
+			}
+			return nil, nil
+		case bentoAbi.Events["LogFlashLoan"].ID:
+			event := new(sushi.BentoBoxLogFlashLoan)
+			if err := state.Unpack(event, "LogFlashLoan", bentoAbi, log); err != nil {
+				return nil, err
+			}
+			if p.token0.Address() == event.Token || p.token1.Address() == event.Token {
+				return s.delta(event.FeeAmount, constants.BigZero, p.token0.Address() == event.Token), nil
+			}
+			return nil, nil
 		default:
 			return nil, nil
 		}
