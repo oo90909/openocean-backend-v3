@@ -54,3 +54,12 @@ arbitrum:
     useOffchainOracle: true
     pollingInterval: 15
     debug: true
+
+linea:
+    websocketUrl: "wss://linea-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://linea-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    callerContract: "0x396871457fC7769F7eB850A096527eD7e8652Ade"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
+    pollingInterval: 15
+    debug: true

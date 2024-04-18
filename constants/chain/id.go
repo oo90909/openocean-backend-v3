@@ -22,6 +22,7 @@ const (
 	Arbitrum ChainId = 42161
 	Base     ChainId = 8453
 	Telos    ChainId = 40
+	Linea    ChainId = 59144
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -31,6 +32,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Arbitrum,
 	Base,
 	Telos,
+	Linea,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -51,6 +53,7 @@ var (
 		Arbitrum: "arbitrum",
 		Base:     "base",
 		Telos:    "telos",
+		Linea:    "linea",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:      "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -59,6 +62,7 @@ var (
 		Arbitrum: "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
 		Base:     "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Telos:    "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Linea:    "0xcA11bde05977b3631167028862bE2a173976CA11",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:      12 * time.Second,
@@ -67,6 +71,7 @@ var (
 		Arbitrum: 250 * time.Millisecond,
 		Base:     2 * time.Second,
 		Telos:    500 * time.Millisecond,
+		Linea:    3 * time.Second,
 	}
 )
 
@@ -102,7 +107,7 @@ func (c ChainId) MulticallContract() common.Address {
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc, Arbitrum, Base:
+	case Eth, Bsc, Arbitrum, Base, Linea:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress

@@ -26,7 +26,8 @@ import (
 )
 
 var (
-	DefaultFees = []uint64{100, 400, 2000, 10000}
+	DefaultFees  = []uint64{100, 400, 2000, 10000}
+	ExtendedFees = []uint64{100, 400, 500, 2000, 3000, 10000}
 
 	legacyPoolAbi = abis.Get(izumi.IzumiLegacyPoolABI)
 	poolAbi       = abis.Get(izumi.IzumiPoolABI)

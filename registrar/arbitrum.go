@@ -3,7 +3,6 @@ package registrar
 import (
 	"math/big"
 
-	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -334,19 +333,10 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			&solidly.Fee{
 				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
 					mc := multicall.NewContract(common.HexToAddress("0xAAA20D08e59F6561f242b08513D36266C5A29415"), solidly.FeeFactoryAbi)
-					calls := []*multicall.ContractCall{mc.Call("pairFee", pool)}
-					if stable {
-						return append(calls, mc.Call("stableFee"))
-					} else {
-						return append(calls, mc.Call("volatileFee"))
-					}
+					return []*multicall.ContractCall{mc.Call("pairFee", pool)}
 				},
 				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
-					numerator := result[0].(*big.Int)
-					if numerator.Cmp(constants.BigZero) == 0 {
-						numerator = result[1].(*big.Int)
-					}
-					return []*big.Int{numerator}, solidly.DefaultFeeDenominator
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
 				},
 			},
 			solidly.SolidlyFactoryAbi,
@@ -579,19 +569,19 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	))
 
 	// RamsesCL
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.RamsesCL,
-	// 		common.HexToAddress("0xAA2cd7477c451E703f3B9Ba5663334914763edF8"),
-	// 		append(uniswap.DefaultV3Fees, 50, 250),
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.RamsesV2,
-	// 			StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
-	// 		},
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.RamsesCL,
+			common.HexToAddress("0xAA2cd7477c451E703f3B9Ba5663334914763edF8"),
+			append(uniswap.DefaultV3Fees, 50, 250),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.RamsesV2,
+				StateMulticall: common.HexToAddress("0xEc11395462BC83e7A2a313F20C816593831fe5c2"),
+			},
+		),
+	)
 
 	// Synapse
 	ctx.MustRegisterFactory(

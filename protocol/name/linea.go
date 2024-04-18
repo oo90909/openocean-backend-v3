@@ -1,0 +1,18 @@
+package name
+
+// Linea
+var (
+	WethLinea        ProtocolName = "WETH"
+	IzumiLinea       ProtocolName = "iZUMi"
+	Horizon          ProtocolName = "Horizon"
+	Echo             ProtocolName = "EchoDEX"
+	LynexFusion      ProtocolName = "LynexFusion"
+	SushiSwapV3Linea ProtocolName = "SushiSwapV3"
+	KyberSwapLinea   ProtocolName = "KyberSwap"
+	MetavaultLinea   ProtocolName = "Metavault"
+	PancakeV2Linea   ProtocolName = "PancakeV2"
+	PancakeV3Linea   ProtocolName = "PancakeV3"
+	LynexV2          ProtocolName = "LynexV2"
+	Nile             ProtocolName = "Nile"
+	NileCL           ProtocolName = "NileCL"
+)

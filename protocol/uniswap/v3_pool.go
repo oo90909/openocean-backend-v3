@@ -6,7 +6,6 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
-	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/slices"
@@ -65,9 +64,6 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 
 func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
 	if p.fee <= 100 {
-		if p.ChainId() == chain.Arbitrum {
-			return 15 // TODO arbitrum has lower gas limit
-		}
 		return 20 // TODO smallest fee/tickSpacing
 	} else if p.fee <= 500 {
 		return 20

@@ -285,9 +285,6 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		p.processInMeta(s, log, event.Provider)
-		defer func() {
-			p.lastTransfer = p.Factory().ChainId().NativeAddress()
-		}()
 		return s.onRemoveLiquidityOne1(event)
 
 	case p.Abi.Events["TokenExchange"].ID:

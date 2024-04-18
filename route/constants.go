@@ -74,4 +74,14 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xEB466342C4d449BC9f53A865D5Cb90586f405215"), 6, "axlUSDC", "Axelar Wrapped USDC"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"), 18, "DAI", "Dai Stablecoin"),
 	},
+	chain.Linea: {
+		token.EtherOnChain(chain.Linea),
+		token.EtherOnChain(chain.Linea).Wrapped(),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0xA219439258ca9da29E9Cc4cE5596924745e12B93"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0x176211869cA2b568f2A7D4EE941E073a821EE1ff"), 6, "USDC", "USDC"),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0xEB466342C4d449BC9f53A865D5Cb90586f405215"), 6, "axlUSDC", "Axelar Wrapped USDC"),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0x4AF15ec2A0BD43Db75dd04E62FAA3B8EF36b00d5"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0x3aAB2285ddcDdaD8edf438C1bAB47e1a9D05a9b4"), 8, "WBTC", "Wrapped BTC"),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0x7d43AABC515C356145049227CeE54B608342c0ad"), 18, "BUSD", "Binance USD"),
+	},
 }

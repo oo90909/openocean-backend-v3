@@ -49,6 +49,10 @@ func (m *Multicall) AggregateWithBlock(ctx context.Context, blockNumber uint64, 
 	return m.aggregate(ctx, new(big.Int).SetUint64(blockNumber), calls...)
 }
 
+func (m *Multicall) client() *ethclient.Client {
+	return m.c
+}
+
 func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*ContractCall) (blockNumber uint64, results []any, err error) {
 	if len(calls) == 0 {
 		return 0, []any{}, nil
@@ -62,7 +66,7 @@ func (m *Multicall) aggregate(ctx context.Context, bn *big.Int, calls ...*Contra
 	if err != nil {
 		panic(err)
 	}
-	res, err := m.c.CallContract(ctx, ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
+	res, err := m.client().CallContract(ctx, ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -108,7 +112,7 @@ func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*Con
 	if err != nil {
 		panic(err)
 	}
-	res, err := m.c.CallContract(ctx, ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
+	res, err := m.client().CallContract(ctx, ethereum.CallMsg{To: &m.addr, Data: calldata}, bn)
 	if err != nil {
 		return nil, err
 	}
