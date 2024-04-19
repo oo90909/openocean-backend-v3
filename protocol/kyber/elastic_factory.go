@@ -17,6 +17,7 @@ import (
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -48,6 +49,7 @@ type KyberElasticProtocolFactory struct {
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	variant       int
 	version       int
 }
 
@@ -57,15 +59,20 @@ func (f *KyberElasticProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry
 }
 
 func NewKyberElasticProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, state common.Address, fees []uint64) protocol.Factory {
-	return NewKyberElasticProtocolFactoryWithVersion(ctx, name, factory, state, fees, 1) // original kyberElastic factory is deprecated
+	return NewKyberElasticProtocolFactoryWithVersion(ctx, name, factory, state, fees, 0, 1) // original kyberElastic factory is deprecated
 }
 
-func NewKyberElasticProtocolFactoryWithVersion(ctx protocol.Context, name name.ProtocolName, factory common.Address, state common.Address, fees []uint64, version int) protocol.Factory {
+func NewVariantKyberElasticProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, state common.Address, fees []uint64, variant variant.UniswapV3Variant) protocol.Factory {
+	return NewKyberElasticProtocolFactoryWithVersion(ctx, name, factory, state, fees, int(variant), 1) // original kyberElastic factory is deprecated
+}
+
+func NewKyberElasticProtocolFactoryWithVersion(ctx protocol.Context, name name.ProtocolName, factory common.Address, state common.Address, fees []uint64, variant, version int) protocol.Factory {
 	f := &KyberElasticProtocolFactory{
 		state:         state,
 		fees:          fees,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		variant:       variant,
 		version:       version,
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)

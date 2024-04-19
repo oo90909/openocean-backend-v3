@@ -172,7 +172,7 @@ func (p *kyberElasticProtocol) BuildCalls(from token.Token, to token.Token, b *t
 	}
 	receiver := p.Receiver(b, args)
 
-	call, bias := b.KyberElasticCall(p.Address(), from, to, p.fee, amount, receiver, 0)
+	call, bias := b.KyberElasticCall(p.Address(), from, to, p.fee, amount, receiver, p.Factory().(*KyberElasticProtocolFactory).variant)
 	if exactOuput || b.FirstInRoute {
 		b.Append(call)
 	} else {
