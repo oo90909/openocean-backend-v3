@@ -9,7 +9,9 @@ import (
 
 	"backend.v3/api/restful"
 	"backend.v3/config"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/graceful"
+	"backend.v3/pkg/set"
 	"github.com/gammazero/workerpool"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -39,6 +41,18 @@ func main() {
 		host = config.Host()
 	}
 	config.Global().InitGlobalLogger()
+
+	// TODO enable chains
+	chains := config.Chains()
+	if len(chains) > 0 {
+		ids := set.NewMapSet[chain.ChainId]()
+		for _, ch := range chains {
+			if id, err := chain.ParseChainId(ch); err == nil {
+				ids.Add(id)
+			}
+		}
+		chain.All = chain.All.Intersect(ids)
+	}
 
 	if reload {
 		Reload(pid)

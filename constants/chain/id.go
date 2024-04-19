@@ -212,16 +212,3 @@ func (c ChainId) PollingHeaders() bool {
 	}
 	return false
 }
-
-func init() {
-	chains := config.Chains()
-	if len(chains) > 0 {
-		ids := set.NewMapSet[ChainId]()
-		for _, chain := range chains {
-			if id, err := ParseChainId(chain); err == nil {
-				ids.Add(id)
-			}
-		}
-		All = All.Intersect(ids)
-	}
-}
