@@ -17,21 +17,21 @@ type totals struct {
 	Base    *big.Int `json:"b"`
 }
 
-func (t *totals) toElastic(base *big.Int) *big.Int {
-	if t.Base.Cmp(constants.BigZero) == 0 {
-		return base
-	}
-	elastic := new(big.Int).Mul(base, t.Elastic)
-	return elastic.Div(elastic, t.Base)
-}
+// func (t *totals) toElastic(base *big.Int) *big.Int {
+// 	if t.Base.Cmp(constants.BigZero) == 0 {
+// 		return base
+// 	}
+// 	elastic := new(big.Int).Mul(base, t.Elastic)
+// 	return elastic.Div(elastic, t.Base)
+// }
 
-func (t *totals) toBase(elastic *big.Int) *big.Int {
-	if t.Elastic.Cmp(constants.BigZero) == 0 {
-		return elastic
-	}
-	base := new(big.Int).Mul(elastic, t.Base)
-	return base.Div(base, t.Elastic)
-}
+// func (t *totals) toBase(elastic *big.Int) *big.Int {
+// 	if t.Elastic.Cmp(constants.BigZero) == 0 {
+// 		return elastic
+// 	}
+// 	base := new(big.Int).Mul(elastic, t.Base)
+// 	return base.Div(base, t.Elastic)
+// }
 
 type tridentState struct {
 	Reserve0 *big.Int `json:"rsv0"`
@@ -71,11 +71,11 @@ func (s *tridentState) computeConstant(from, to token.Token, input *big.Int) *bi
 }
 
 func (s *tridentState) computeStable(from, to token.Token, input *big.Int) *big.Int {
-	inTotals, outTotals := s.Totals0, s.Totals1
-	if to.SortsBefore(from) {
-		inTotals, outTotals = outTotals, inTotals
-	}
-	input = inTotals.toElastic(input)
+	// inTotals, outTotals := s.Totals0, s.Totals1
+	// if to.SortsBefore(from) {
+	// 	inTotals, outTotals = outTotals, inTotals
+	// }
+	// input = inTotals.toElastic(input)
 
 	fee := new(big.Int).Mul(input, s.Fee)
 	fee = fee.Div(fee, fd)
@@ -95,8 +95,8 @@ func (s *tridentState) computeStable(from, to token.Token, input *big.Int) *big.
 	input = input.Mul(input, constants.BigPows[18-from.Decimals()])
 	y := new(big.Int).Sub(outReserve, getY(input.Add(inReserve, input), k, outReserve))
 	output := y.Mul(y, constants.BigPows[to.Decimals()]).Div(y, scale)
-	return outTotals.toBase(output)
-	// return output
+	// return outTotals.toBase(output)
+	return output
 }
 
 // same logic as solidly
