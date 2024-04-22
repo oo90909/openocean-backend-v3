@@ -95,6 +95,7 @@ func (p *tridentProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	// if all protocols in the current sub route are trident, no need to unwrap from bento
 	if allTrident && len(args.Next) == 1 {
 		if _, ok := args.Next[0].(*tridentProtocol); ok {
+			receiver = args.Next[0].Address()
 			unwrapBento = false
 		}
 	}
