@@ -17,21 +17,21 @@ type totals struct {
 	Base    *big.Int `json:"b"`
 }
 
-// func (t *totals) toElastic(base *big.Int) *big.Int {
-// 	if t.Base.Cmp(constants.BigZero) == 0 {
-// 		return base
-// 	}
-// 	elastic := new(big.Int).Mul(base, t.Elastic)
-// 	return elastic.Div(elastic, t.Base)
-// }
+func (t *totals) toElastic(base *big.Int) *big.Int {
+	if t.Base.Cmp(constants.BigZero) == 0 {
+		return base
+	}
+	elastic := new(big.Int).Mul(base, t.Elastic)
+	return elastic.Div(elastic, t.Base)
+}
 
-// func (t *totals) toBase(elastic *big.Int) *big.Int {
-// 	if t.Elastic.Cmp(constants.BigZero) == 0 {
-// 		return elastic
-// 	}
-// 	base := new(big.Int).Mul(elastic, t.Base)
-// 	return base.Div(base, t.Elastic)
-// }
+func (t *totals) toBase(elastic *big.Int) *big.Int {
+	if t.Elastic.Cmp(constants.BigZero) == 0 {
+		return elastic
+	}
+	base := new(big.Int).Mul(elastic, t.Base)
+	return base.Div(base, t.Elastic)
+}
 
 type tridentState struct {
 	Reserve0 *big.Int `json:"rsv0"`
@@ -55,19 +55,19 @@ func (s *tridentState) compute(from, to token.Token, input *big.Int, stable bool
 
 func (s *tridentState) computeConstant(from, to token.Token, input *big.Int) *big.Int {
 	inReserve, outReserve := s.Reserve0, s.Reserve1
-	// inTotals, outTotals := s.Totals0, s.Totals1
+	inTotals, outTotals := s.Totals0, s.Totals1
 	if to.SortsBefore(from) {
 		inReserve, outReserve = outReserve, inReserve
-		// inTotals, outTotals = outTotals, inTotals
+		inTotals, outTotals = outTotals, inTotals
 	}
 
 	fn := s.Fee
-	// input = inTotals.toBase(input)
+	input = inTotals.toBase(input)
 	inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 	numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 	denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-	return new(big.Int).Div(numerator, denominator)
-	// return outTotals.toElastic(new(big.Int).Div(numerator, denominator))
+	// return new(big.Int).Div(numerator, denominator)
+	return outTotals.toElastic(new(big.Int).Div(numerator, denominator))
 }
 
 func (s *tridentState) computeStable(from, to token.Token, input *big.Int) *big.Int {
