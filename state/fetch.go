@@ -10,7 +10,7 @@ import (
 
 type NillableStateful interface {
 	// if nil result can be consumed
-	NillableState() bool
+	NillableOnError(error) bool
 }
 
 func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (int, int) {
@@ -76,7 +76,7 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 							stringers[i] = call
 						}
 						m.Logger.Error().Str("scope", "multicall").Stringers("calls", stringers).Err(err).Send()
-						if stateful, ok := any(consumers[0]).(NillableStateful); ok && stateful.NillableState() {
+						if stateful, ok := any(consumers[0]).(NillableStateful); ok && stateful.NillableOnError(err) {
 							consume(consumers[0], nil, 0)
 						}
 						return

@@ -37,11 +37,9 @@ func (aware *baseStatefulStateAware[S]) InitializeState(s any, blockNumber uint6
 }
 
 func (aware *baseStatefulStateAware[S]) SetState(s any, blockNumber uint64) {
-	var cast *S
 	if s != nil {
-		cast = s.(*S)
+		aware.StatefulLogSubscriber.SetState(s.(*S), blockNumber)
 	}
-	aware.StatefulLogSubscriber.SetState(cast, blockNumber)
 }
 
 type BaseStatefulProtocolFactory[S any] struct {

@@ -83,10 +83,7 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
 	}
 	zeroForOne := from.Equals(p.token0)
 	state, err := p.swap(zeroForOne, amount, sqrtPriceLimitX96)
-	if err != nil {
-		return nil, err
-	}
-	return state.amountCalculated.Neg(state.amountCalculated), nil
+	return state.amountCalculated.Neg(state.amountCalculated), err
 }
 
 /**
