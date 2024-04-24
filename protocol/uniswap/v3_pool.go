@@ -2,6 +2,7 @@ package uniswap
 
 import (
 	"math/big"
+	"sync/atomic"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
@@ -11,6 +12,8 @@ import (
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/entities"
+	"backend.v3/protocol/uniswap/math"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/state"
 	"backend.v3/token"
@@ -19,13 +22,26 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+const maxBitmapQueryRange int32 = 128 // TODO variable according to tick spacing
+
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
-	token0 token.Token
-	token1 token.Token
-	fee    uint64
-	config *V3Config
+	token0      token.Token
+	token1      token.Token
+	fee         uint64
+	config      *V3Config
+	bitmapRange atomic.Int32
+}
+
+func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
+	return p.bitmapRange.CompareAndSwap(current, min(current*2, maxBitmapQueryRange))
+}
+
+func (p *uniswapV3Protocol) NillableOnError(err error) bool {
+	// TODO check error type
+	p.bitmapRange.Store(p.defaultBitmapQueryRange()) // reset the query range to avoid `out of gas`
+	return false
 }
 
 func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -34,10 +50,17 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	if normalizer == nil {
 		normalizer = UniswapV3StatePoolNormalizer
 	}
+	pool := normalizer(raws[0]).Ensure(p.bitmapQueryRange())
+	br := p.bitmapRange.Load()
+	if pool.Ticks.Empty() {
+		p.amplifyBitmapQueryRange(br)
+		return nil
+	}
 	return &uniswapV3State{
-		Pool:     normalizer(raws[0]).Ensure(p.bitmapQueryRange()),
-		Balance0: raws[1].(*big.Int),
-		Balance1: raws[2].(*big.Int),
+		Pool:        pool,
+		Balance0:    raws[1].(*big.Int),
+		Balance1:    raws[2].(*big.Int),
+		BitmapRange: br,
 	}
 }
 
@@ -63,10 +86,21 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
-	if p.fee <= 100 {
+	br := p.bitmapRange.Load()
+	if br == 0 {
+		if s := p.StaleState(); s != nil && s.BitmapRange != 0 {
+			br = s.BitmapRange
+		} else {
+			br = p.defaultBitmapQueryRange()
+		}
+		p.bitmapRange.Store(br)
+	}
+	return int16(br)
+}
+
+func (p *uniswapV3Protocol) defaultBitmapQueryRange() int32 {
+	if p.fee <= 500 {
 		return 20 // TODO smallest fee/tickSpacing
-	} else if p.fee <= 500 {
-		return 20
 	}
 	return 12 // should be adequate for large tickSpacing
 }
@@ -91,13 +125,16 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		if err != nil {
-			return nil, nil, err
+		if (err == math.ErrInvalidTick || err == entities.ErrTickNotFound) && !p.Invalid() {
+			// TODO check remaing amount
+			if p.amplifyBitmapQueryRange(state.BitmapRange) {
+				p.Invalidate()
+			}
 		}
 		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}
-		return output, gas, nil
+		return output, gas, err
 	}
 }
 

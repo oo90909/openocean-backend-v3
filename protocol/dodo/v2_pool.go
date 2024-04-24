@@ -60,8 +60,8 @@ func (p *dodoV2Protocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-// implements state.Consumer
-func (p *dodoV2Protocol) NillableState() bool {
+// implements state.NillableStateful
+func (p *dodoV2Protocol) NillableOnError(err error) bool {
 	return true
 }
 
