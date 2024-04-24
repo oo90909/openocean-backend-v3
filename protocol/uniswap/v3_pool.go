@@ -22,7 +22,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-const maxBitmapQueryRange int32 = 128 // TODO variable according to tick spacing
+const maxBitmapQueryRange int32 = 1024 // TODO variable according to tick spacing
 
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
@@ -35,7 +35,11 @@ type uniswapV3Protocol struct {
 }
 
 func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
-	return p.bitmapRange.CompareAndSwap(current, min(current*2, maxBitmapQueryRange))
+	target := min(current*2, maxBitmapQueryRange)
+	if target > current {
+		return p.bitmapRange.CompareAndSwap(current, min(current*2, maxBitmapQueryRange))
+	}
+	return false
 }
 
 func (p *uniswapV3Protocol) NillableOnError(err error) bool {
