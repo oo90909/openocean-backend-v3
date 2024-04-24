@@ -63,3 +63,14 @@ linea:
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     pollingInterval: 15
     debug: true
+
+bsc:
+    websocketUrl: "wss://bsc-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://bsc-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
+    callerContract: "0x43412489Fe93404f9A60F1BF654A26256aa74565"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x394767C060fC000f7AE5fbe907C442fbC5f6d1B9"
+    useOffchainOracle: true
+    pollingInterval: 15
+    debug: true

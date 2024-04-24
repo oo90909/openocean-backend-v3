@@ -32,10 +32,11 @@ var (
 )
 
 type Fee struct {
-	Numerator     uint64
-	Denominator   uint64
-	NumeratorCall func(pool common.Address) *multicall.ContractCall
-	Normalizer    func(fee any) *big.Int
+	Numerator           uint64
+	Denominator         uint64
+	NumeratorCall       func(pool common.Address) *multicall.ContractCall
+	NumeratorCallTokens func(token0, token1 token.Token) *multicall.ContractCall
+	Normalizer          func(fee any) *big.Int
 }
 
 type uniswapV2LikeProtocolBuilder func(f *UniswapV2LikeProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol

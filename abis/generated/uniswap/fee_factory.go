@@ -31,7 +31,7 @@ var (
 
 // FeeFactoryMetaData contains all meta data concerning the FeeFactory contract.
 var FeeFactoryMetaData = &bind.MetaData{
-	ABI: "[{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"}],\"name\":\"getPairFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"}],\"name\":\"getPairFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_tokenIn\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_tokenOut\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_msgSender\",\"type\":\"address\"}],\"name\":\"transactionFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeeFactoryABI is the input ABI used to generate the binding from.
@@ -240,4 +240,35 @@ func (_FeeFactory *FeeFactorySession) SwapFee(arg0 common.Address) (*big.Int, er
 // Solidity: function swapFee(address ) view returns(uint256)
 func (_FeeFactory *FeeFactoryCallerSession) SwapFee(arg0 common.Address) (*big.Int, error) {
 	return _FeeFactory.Contract.SwapFee(&_FeeFactory.CallOpts, arg0)
+}
+
+// TransactionFee is a free data retrieval call binding the contract method 0x8377406c.
+//
+// Solidity: function transactionFee(address _tokenIn, address _tokenOut, address _msgSender) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) TransactionFee(opts *bind.CallOpts, _tokenIn common.Address, _tokenOut common.Address, _msgSender common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "transactionFee", _tokenIn, _tokenOut, _msgSender)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// TransactionFee is a free data retrieval call binding the contract method 0x8377406c.
+//
+// Solidity: function transactionFee(address _tokenIn, address _tokenOut, address _msgSender) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) TransactionFee(_tokenIn common.Address, _tokenOut common.Address, _msgSender common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.TransactionFee(&_FeeFactory.CallOpts, _tokenIn, _tokenOut, _msgSender)
+}
+
+// TransactionFee is a free data retrieval call binding the contract method 0x8377406c.
+//
+// Solidity: function transactionFee(address _tokenIn, address _tokenOut, address _msgSender) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) TransactionFee(_tokenIn common.Address, _tokenOut common.Address, _msgSender common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.TransactionFee(&_FeeFactory.CallOpts, _tokenIn, _tokenOut, _msgSender)
 }

@@ -23,6 +23,7 @@ const (
 	Base     ChainId = 8453
 	Telos    ChainId = 40
 	Linea    ChainId = 59144
+	Optimism ChainId = 10
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -54,6 +55,7 @@ var (
 		Base:     "base",
 		Telos:    "telos",
 		Linea:    "linea",
+		Optimism: "optimism",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:      "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -63,6 +65,7 @@ var (
 		Base:     "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Telos:    "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Linea:    "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Optimism: "0xcA11bde05977b3631167028862bE2a173976CA11",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:      12 * time.Second,
@@ -72,6 +75,7 @@ var (
 		Base:     2 * time.Second,
 		Telos:    500 * time.Millisecond,
 		Linea:    3 * time.Second,
+		Optimism: 2 * time.Second,
 	}
 )
 

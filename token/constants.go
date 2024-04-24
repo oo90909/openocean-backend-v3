@@ -14,6 +14,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Base:     NewCachedToken(chain.Base, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 	chain.Telos:    NewCachedToken(chain.Telos, common.HexToAddress("0xD102cE6A4dB07D247fcc28F366A623Df0938CA9E"), 18, "WTLOS", "Wrapped TLOS"),
 	chain.Linea:    NewCachedToken(chain.Linea, common.HexToAddress("0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"), 18, "WETH", "Wrapped Ether"),
+	chain.Optimism: NewCachedToken(chain.Linea, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 }
 
 var stableTokens = set.NewMapSet([]string{

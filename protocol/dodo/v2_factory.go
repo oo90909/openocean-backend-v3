@@ -53,13 +53,15 @@ var (
 type DodoV2ProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
+	excluded     set.Set[common.Address]
 	feeRateModel common.Address
 	nils         set.Set[string]
 	protocols    *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
-func NewDodoV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, feeRateModel common.Address) protocol.Factory {
+func NewDodoV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, feeRateModel common.Address) *DodoV2ProtocolFactory {
 	f := &DodoV2ProtocolFactory{
+		excluded:     set.NewMapSet[common.Address](),
 		feeRateModel: feeRateModel,
 		nils:         set.NewSyncMapSet[string](),
 		protocols:    cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil),
@@ -67,6 +69,13 @@ func NewDodoV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, fact
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = v2FactoryAbi
+	return f
+}
+
+func (f *DodoV2ProtocolFactory) Exclude(pools ...common.Address) *DodoV2ProtocolFactory {
+	for _, pool := range pools {
+		f.excluded.Add(pool)
+	}
 	return f
 }
 
@@ -119,10 +128,14 @@ func (f *DodoV2ProtocolFactory) AfterCalled(from token.Token, to token.Token, ca
 		second := raws[1].([]common.Address)
 		ps := make([]protocol.Protocol, 0, len(first)+len(second))
 		for _, a := range first {
-			ps = append(ps, f.create(a, from, to))
+			if !f.excluded.Has(a) {
+				ps = append(ps, f.create(a, from, to))
+			}
 		}
 		for _, a := range second {
-			ps = append(ps, f.create(a, to, from))
+			if !f.excluded.Has(a) {
+				ps = append(ps, f.create(a, to, from))
+			}
 		}
 
 		token0, token1 := from, to

@@ -55,6 +55,9 @@ func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
 	if p.fee.NumeratorCall != nil {
 		calls = append(calls, p.fee.NumeratorCall(p.Address()))
 	}
+	if p.fee.NumeratorCallTokens != nil {
+		calls = append(calls, p.fee.NumeratorCallTokens(p.token0, p.token1))
+	}
 	return calls
 }
 

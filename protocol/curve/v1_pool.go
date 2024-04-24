@@ -210,6 +210,13 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		p.processInMeta(s, log, event.Provider)
 		return s.onAddLiquidity1(event)
+	case p.Abi.Events["AddLiquidity2"].ID:
+		event := new(curve.CurveV1PoolAddLiquidity2)
+		if err := state.Unpack(event, "AddLiquidity2", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Provider)
+		return s.onAddLiquidity2(event)
 
 	case p.Abi.Events["RemoveLiquidity"].ID:
 		event := new(curve.CurveV1PoolRemoveLiquidity)
@@ -229,6 +236,12 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidity1(event)
+	case p.Abi.Events["RemoveLiquidity2"].ID:
+		event := new(curve.CurveV1PoolRemoveLiquidity2)
+		if err := state.Unpack(event, "RemoveLiquidity2", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidity2(event)
 
 	case p.Abi.Events["RemoveLiquidityImbalance"].ID:
 		event := new(curve.CurveV1PoolRemoveLiquidityImbalance)
@@ -248,6 +261,12 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidityImbalance1(event)
+	case p.Abi.Events["RemoveLiquidityImbalance2"].ID:
+		event := new(curve.CurveV1PoolRemoveLiquidityImbalance2)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance2", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityImbalance2(event)
 
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
 		i := p.lastTransferIndex()

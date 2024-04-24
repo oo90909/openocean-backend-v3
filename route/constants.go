@@ -84,4 +84,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Linea, common.HexToAddress("0x3aAB2285ddcDdaD8edf438C1bAB47e1a9D05a9b4"), 8, "WBTC", "Wrapped BTC"),
 		token.NewCachedToken(chain.Linea, common.HexToAddress("0x7d43AABC515C356145049227CeE54B608342c0ad"), 18, "BUSD", "Binance USD"),
 	},
+	chain.Optimism: {
+		token.EtherOnChain(chain.Optimism),
+		token.EtherOnChain(chain.Optimism).Wrapped(),
+	},
 }

@@ -266,6 +266,13 @@ func (s *curveV1State) onAddLiquidity1(event *curve.CurveV1PoolAddLiquidity1) (*
 	return c, nil
 }
 
+func (s *curveV1State) onAddLiquidity2(event *curve.CurveV1PoolAddLiquidity2) (*curveV1State, error) {
+	c := s.clone()
+	c.addLiquidity(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
+
 func (c *curveV1State) addLiquidity(amounts []*big.Int, fees []*big.Int, totalSupply *big.Int) {
 	balances := make([]*big.Int, len(amounts))
 	for i, b := range amounts {
@@ -307,6 +314,13 @@ func (s *curveV1State) onRemoveLiquidity1(event *curve.CurveV1PoolRemoveLiquidit
 	return c, nil
 }
 
+func (s *curveV1State) onRemoveLiquidity2(event *curve.CurveV1PoolRemoveLiquidity2) (*curveV1State, error) {
+	c := s.clone()
+	c.removeLiquidity(event.TokenAmounts[:], event.TokenSupply)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
+
 func (c *curveV1State) removeLiquidity(amounts []*big.Int, totalSupply *big.Int) {
 	for i, b := range amounts {
 		c.Balances[i] = c.Balances[i].Sub(c.Balances[i], b)
@@ -329,6 +343,13 @@ func (s *curveV1State) onRemoveLiquidityImbalance0(event *curve.CurveV1PoolRemov
 }
 
 func (s *curveV1State) onRemoveLiquidityImbalance1(event *curve.CurveV1PoolRemoveLiquidityImbalance1) (*curveV1State, error) {
+	c := s.clone()
+	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
+	c.VirtualPrice = c.virtualPrice() // cache the new virtual price
+	return c, nil
+}
+
+func (s *curveV1State) onRemoveLiquidityImbalance2(event *curve.CurveV1PoolRemoveLiquidityImbalance2) (*curveV1State, error) {
 	c := s.clone()
 	c.removeLiquidityImbalance(event.TokenAmounts[:], event.Fees[:], event.TokenSupply)
 	c.VirtualPrice = c.virtualPrice() // cache the new virtual price

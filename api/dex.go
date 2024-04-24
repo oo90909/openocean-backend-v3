@@ -103,9 +103,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{code: name.Synapse, showable: true},
-		{},
+		{code: name.KyberSwapBsc, showable: true},
 		{code: name.JetSwap, showable: true},
-		{},
+		{}, // deprecated 1inch placeholder
 		{}, // deprecated wooV1 placeholder
 		{code: name.DodoV1Bsc, showable: true},
 		{}, // deprecated internal innoswap
@@ -116,14 +116,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{},
+		{code: name.AnnexBsc, showable: true},
 		{}, // deprecated KyberElastic
 		{code: name.IzumiBsc, showable: true},
 		{code: name.Nomiswap, showable: true},
-		{},
-		{},
+		{}, // deprecated nomiswapStable placeholder
+		{code: name.BabyDoge, showable: true},
 		{code: name.WooV2Bsc, showable: true},
-		{},
+		{code: name.EllipsisV2, showable: true},
 		{code: name.Thena, showable: true},
 		{}, // deprecated Level placeholder
 		{code: name.UniswapV3Bsc, showable: true},
@@ -131,7 +131,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ThenaFusion, showable: true},
 		{code: name.Lif3Bsc, showable: true},
 		{code: name.Lif3V2Bsc, showable: true},
-		{},
+		{code: name.PancakeStableSwap, showable: true},
 		{code: name.TraderJoeV21Bsc, showable: true},
 		{code: name.OvernightBsc, showable: true},
 		{code: name.Usdfi, showable: true},
@@ -327,6 +327,20 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.LynexFusion, showable: true},
 		{code: name.Nile, showable: true},
 		{code: name.NileCL, showable: true},
+	},
+	chain.Optimism: {
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
+		{},
 	},
 }
 
