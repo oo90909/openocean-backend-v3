@@ -2,6 +2,7 @@ package algebra
 
 import (
 	"math/big"
+	"sync/atomic"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/algebra"
@@ -9,6 +10,8 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/uniswap/entities"
+	"backend.v3/protocol/uniswap/math"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -16,12 +19,29 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+const maxBitmapQueryRange int32 = 4096 // TODO variable according to tick spacing
+
 type algebraProtocol struct {
 	protocol.BaseStatefulProtocol[algebraState]
 
-	token0 token.Token
-	token1 token.Token
-	config *Config
+	token0      token.Token
+	token1      token.Token
+	config      *Config
+	bitmapRange atomic.Int32
+}
+
+func (p *algebraProtocol) amplifyBitmapQueryRange(current int32) bool {
+	target := min(current*2, maxBitmapQueryRange)
+	if target > current {
+		return p.bitmapRange.CompareAndSwap(current, min(current*2, maxBitmapQueryRange))
+	}
+	return false
+}
+
+func (p *algebraProtocol) NillableOnError(err error) bool {
+	// TODO check error type
+	p.bitmapRange.Store(p.defaultBitmapQueryRange()) // reset the query range to avoid `out of gas`
+	return false
 }
 
 func (p *algebraProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -30,10 +50,17 @@ func (p *algebraProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	if normalizer == nil {
 		normalizer = AlgebraStatePoolNormalizer
 	}
+	pool := normalizer(raws[0], p.config.FlatTicks).Ensure(p.bitmapQueryRange())
+	br := p.bitmapRange.Load()
+	if pool.Ticks.Empty() {
+		p.amplifyBitmapQueryRange(br)
+		return nil
+	}
 	return &algebraState{
-		Pool:     normalizer(raws[0], p.config.FlatTicks).Ensure(p.bitmapQueryRange()),
-		Balance0: raws[1].(*big.Int),
-		Balance1: raws[2].(*big.Int),
+		Pool:        pool,
+		Balance0:    raws[1].(*big.Int),
+		Balance1:    raws[2].(*big.Int),
+		BitmapRange: br,
 	}
 }
 
@@ -58,6 +85,19 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *algebraProtocol) bitmapQueryRange() int16 {
+	br := p.bitmapRange.Load()
+	if br == 0 {
+		if s := p.StaleState(); s != nil && s.BitmapRange != 0 {
+			br = s.BitmapRange
+		} else {
+			br = p.defaultBitmapQueryRange()
+		}
+		p.bitmapRange.Store(br)
+	}
+	return int16(br)
+}
+
+func (p *algebraProtocol) defaultBitmapQueryRange() int32 {
 	if p.config.FlatTicks {
 		return 1200 // TODO may need enlarge
 	}
@@ -90,13 +130,16 @@ func (p *algebraProtocol) Compute(from token.Token, to token.Token, blockNumber 
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		if err != nil {
-			return nil, nil, err
+		if (err == math.ErrInvalidTick || err == entities.ErrTickNotFound) && !p.Invalid() {
+			// TODO check remaing amount
+			if p.amplifyBitmapQueryRange(state.BitmapRange) {
+				p.Invalidate()
+			}
 		}
 		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}
-		return output, gas, nil
+		return output, gas, err
 	}
 }
 

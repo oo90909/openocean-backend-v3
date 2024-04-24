@@ -37,9 +37,10 @@ func (ps *poolState) Swap(sqrtPriceX96, tick, liquidity *big.Int) (*poolState, e
 }
 
 type algebraState struct {
-	Pool     *poolState `json:"pool"`
-	Balance0 *big.Int   `json:"b0"`
-	Balance1 *big.Int   `json:"b1"`
+	Pool        *poolState `json:"pool"`
+	Balance0    *big.Int   `json:"b0"`
+	Balance1    *big.Int   `json:"b1"`
+	BitmapRange int32      `json:"br"`
 }
 
 func (s *algebraState) onMint(event *algebra.AlgebraPoolMint) (*algebraState, error) {
@@ -51,9 +52,10 @@ func (s *algebraState) onMint(event *algebra.AlgebraPoolMint) (*algebraState, er
 		return nil, err
 	}
 	return &algebraState{
-		Pool:     pool,
-		Balance0: new(big.Int).Add(s.Balance0, event.Amount0),
-		Balance1: new(big.Int).Add(s.Balance1, event.Amount1),
+		Pool:        pool,
+		Balance0:    new(big.Int).Add(s.Balance0, event.Amount0),
+		Balance1:    new(big.Int).Add(s.Balance1, event.Amount1),
+		BitmapRange: s.BitmapRange,
 	}, nil
 }
 
@@ -66,25 +68,28 @@ func (s *algebraState) onBurn(event *algebra.AlgebraPoolBurn) (*algebraState, er
 		return nil, err
 	}
 	return &algebraState{
-		Pool:     pool,
-		Balance0: s.Balance0,
-		Balance1: s.Balance1,
+		Pool:        pool,
+		Balance0:    s.Balance0,
+		Balance1:    s.Balance1,
+		BitmapRange: s.BitmapRange,
 	}, nil
 }
 
 func (s *algebraState) onFlash(event *algebra.AlgebraPoolFlash) (*algebraState, error) {
 	return &algebraState{
-		Pool:     s.Pool,
-		Balance0: new(big.Int).Add(s.Balance0, event.Paid0),
-		Balance1: new(big.Int).Add(s.Balance1, event.Paid1),
+		Pool:        s.Pool,
+		Balance0:    new(big.Int).Add(s.Balance0, event.Paid0),
+		Balance1:    new(big.Int).Add(s.Balance1, event.Paid1),
+		BitmapRange: s.BitmapRange,
 	}, nil
 }
 
 func (s *algebraState) onCollect(event *algebra.AlgebraPoolCollect) (*algebraState, error) {
 	return &algebraState{
-		Pool:     s.Pool,
-		Balance0: new(big.Int).Sub(s.Balance0, event.Amount0),
-		Balance1: new(big.Int).Sub(s.Balance1, event.Amount1),
+		Pool:        s.Pool,
+		Balance0:    new(big.Int).Sub(s.Balance0, event.Amount0),
+		Balance1:    new(big.Int).Sub(s.Balance1, event.Amount1),
+		BitmapRange: s.BitmapRange,
 	}, nil
 }
 
@@ -102,8 +107,9 @@ func (s *algebraState) onTickSpacing(event *algebra.AlgebraPoolTickSpacing) (*al
 			},
 			Fees: s.Pool.Fees,
 		},
-		Balance0: s.Balance0,
-		Balance1: s.Balance1,
+		Balance0:    s.Balance0,
+		Balance1:    s.Balance1,
+		BitmapRange: s.BitmapRange,
 	}
 	return state, nil
 }
@@ -114,8 +120,9 @@ func (s *algebraState) onFees(fees []uint64) (*algebraState, error) {
 			PoolState: s.Pool.PoolState,
 			Fees:      fees,
 		},
-		Balance0: s.Balance0,
-		Balance1: s.Balance1,
+		Balance0:    s.Balance0,
+		Balance1:    s.Balance1,
+		BitmapRange: s.BitmapRange,
 	}, nil
 }
 
@@ -130,8 +137,9 @@ func (s *algebraState) onSwap(event *algebra.AlgebraPoolSwap) (*algebraState, er
 		return nil, err
 	}
 	return &algebraState{
-		Pool:     pool,
-		Balance0: new(big.Int).Add(s.Balance0, amount0),
-		Balance1: new(big.Int).Add(s.Balance1, amount1),
+		Pool:        pool,
+		Balance0:    new(big.Int).Add(s.Balance0, amount0),
+		Balance1:    new(big.Int).Add(s.Balance1, amount1),
+		BitmapRange: s.BitmapRange,
 	}, nil
 }
