@@ -19,8 +19,6 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-const maxBitmapQueryRange int32 = 4096 // TODO variable according to tick spacing
-
 type algebraProtocol struct {
 	protocol.BaseStatefulProtocol[algebraState]
 
@@ -31,16 +29,21 @@ type algebraProtocol struct {
 }
 
 func (p *algebraProtocol) amplifyBitmapQueryRange(current int32) bool {
+	maxBitmapQueryRange := math.MaxBitmapQueryRange
+	if s := p.StaleState(); s != nil {
+		maxBitmapQueryRange = s.Pool.MaxBitmapQueryRange()
+	}
 	target := min(current*2, maxBitmapQueryRange)
 	if target > current {
-		return p.bitmapRange.CompareAndSwap(current, min(current*2, maxBitmapQueryRange))
+		return p.bitmapRange.CompareAndSwap(current, target)
 	}
 	return false
 }
 
 func (p *algebraProtocol) NillableOnError(err error) bool {
 	// TODO check error type
-	p.bitmapRange.Store(p.defaultBitmapQueryRange()) // reset the query range to avoid `out of gas`
+	br := max(entities.ShrinkBitmapQueryRange(p.bitmapRange.Load()), p.defaultBitmapQueryRange())
+	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
 	return false
 }
 
@@ -101,7 +104,7 @@ func (p *algebraProtocol) defaultBitmapQueryRange() int32 {
 	if p.config.FlatTicks {
 		return 1200 // TODO may need enlarge
 	}
-	return 120 // should be adequate?
+	return 60 // should be adequate?
 }
 
 func (p *algebraProtocol) Supports(t token.Token) bool {
@@ -130,7 +133,7 @@ func (p *algebraProtocol) Compute(from token.Token, to token.Token, blockNumber 
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		if (err == math.ErrInvalidTick || err == entities.ErrTickNotFound) && !p.Invalid() {
+		if entities.BitmapRangeError(err) && !p.Invalid() {
 			// TODO check remaing amount
 			if p.amplifyBitmapQueryRange(state.BitmapRange) {
 				p.Invalidate()

@@ -26,6 +26,7 @@ type StepComputations struct {
 }
 
 type SwapState struct {
+	amountRemaining  *big.Int
 	amountCalculated *big.Int
 	sqrtPriceX96     *big.Int
 	tick             int
@@ -97,13 +98,9 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
  * @returns tickCurrent
  */
 func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
-	// if sqrtPriceLimitX96 == nil {
-	// 	if zeroForOne {
-	// 		sqrtPriceLimitX96 = new(big.Int).Add(math.MinSqrtRatio, constants.BigOne)
-	// 	} else {
-	// 		sqrtPriceLimitX96 = new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne)
-	// 	}
-	// }
+	state.amountRemaining = new(big.Int).Set(amountSpecified)
+	state.amountCalculated = new(big.Int)
+
 	if sqrtPriceLimitX96 == nil {
 		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
 			return
@@ -130,11 +127,8 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		}
 	}
 
-	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
-
 	// keep track of swap state
-	amountRemaining := new(big.Int).Set(amountSpecified)
-	state.amountCalculated = new(big.Int)
+	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
 	state.sqrtPriceX96 = new(big.Int).Set(p.sqrtRatioX96)
 	state.tick = p.tickCurrent
 	state.liquidity = new(big.Int).Set(p.liquidity)
@@ -147,7 +141,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 	var step StepComputations
 	// start swap while loop
-	for amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
+	for state.amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
 		step.sqrtPriceStartX96 = state.sqrtPriceX96
 
 		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)
@@ -183,16 +177,16 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			}
 		}
 
-		state.sqrtPriceX96, step.amountIn, step.amountOut, step.feeAmount, err = math.ComputeSwapStep(state.sqrtPriceX96, targetValue, state.liquidity, amountRemaining, p.fee)
+		state.sqrtPriceX96, step.amountIn, step.amountOut, step.feeAmount, err = math.ComputeSwapStep(state.sqrtPriceX96, targetValue, state.liquidity, state.amountRemaining, p.fee)
 		if err != nil {
 			return
 		}
 
 		if exactInput {
-			amountRemaining = amountRemaining.Sub(amountRemaining, new(big.Int).Add(step.amountIn, step.feeAmount))
+			state.amountRemaining = state.amountRemaining.Sub(state.amountRemaining, new(big.Int).Add(step.amountIn, step.feeAmount))
 			state.amountCalculated = state.amountCalculated.Sub(state.amountCalculated, step.amountOut)
 		} else {
-			amountRemaining = amountRemaining.Add(amountRemaining, step.amountOut)
+			state.amountRemaining = state.amountRemaining.Add(state.amountRemaining, step.amountOut)
 			state.amountCalculated = state.amountCalculated.Add(state.amountCalculated, new(big.Int).Add(step.amountIn, step.feeAmount))
 		}
 
