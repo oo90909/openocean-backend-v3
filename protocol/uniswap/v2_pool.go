@@ -18,6 +18,10 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+var (
+	maxUint112 = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 112), constants.BigOne)
+)
+
 type uniswapV2State struct {
 	Reserve0 *big.Int `json:"rsv0"`
 	Reserve1 *big.Int `json:"rsv1"`
@@ -83,6 +87,9 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		if new(big.Int).Add(inReserve, input).Cmp(maxUint112) > 0 {
+			return constants.BigZero, gas, nil
+		}
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
@@ -105,8 +112,9 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
 	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{
-		Frax: p.Name() == string(name.Frax), // affect all chains with the same name 'FraxFinance'
-	}) // TODO handle options
+		Frax:       p.Name() == string(name.Frax),   // affect all chains with the same name 'FraxFinance'
+		NoCalldata: p.Name() == string(name.Bakery), // TODO zenlink
+	})
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
