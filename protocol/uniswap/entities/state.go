@@ -31,12 +31,12 @@ func (ps *PoolState) Ensure(bitmapQueryRange int16) *PoolState {
 	var startBitmap int16
 	if ps.FlatTicks {
 		startBitmap, _ = ps.TickBitmap.position(tick)
-		ps.LowestTick = int(startBitmap-bitmapQueryRange) << 8
-		ps.HighestTick = (int(startBitmap+bitmapQueryRange) << 8) + 255
+		ps.LowestTick = max(math.MinTick, int(startBitmap-bitmapQueryRange)<<8)
+		ps.HighestTick = min(math.MaxTick, (int(startBitmap+bitmapQueryRange)<<8)+255)
 	} else {
 		startBitmap, _ = ps.TickBitmap.position(tick / tickSpacing)
-		ps.LowestTick = (int(startBitmap-bitmapQueryRange) << 8) * tickSpacing
-		ps.HighestTick = ((int(startBitmap+bitmapQueryRange) << 8) + 255) * tickSpacing
+		ps.LowestTick = max(math.MinTick, (int(startBitmap-bitmapQueryRange)<<8)*tickSpacing)
+		ps.HighestTick = min(math.MaxTick, ((int(startBitmap+bitmapQueryRange)<<8)+255)*tickSpacing)
 	}
 	return ps
 }
@@ -107,4 +107,17 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 			ps.Ticks.clear(tickUpper)
 		}
 	}
+}
+
+func (ps *PoolState) MaxBitmapQueryRange() int32 {
+	tick := int32(ps.Slot0.Tick.Int64())
+	if tick < 0 {
+		tick = -tick
+	}
+	tick += math.MaxTick
+	if ps.FlatTicks {
+		return min(math.MaxFlatBitmapQueryRange, tick>>8)
+	}
+	tickSpacing := int32(ps.TickSpacing.Int64())
+	return min(math.MaxBitmapQueryRange, (tick>>8)/tickSpacing)
 }

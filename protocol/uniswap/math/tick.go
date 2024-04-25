@@ -11,6 +11,9 @@ import (
 const (
 	MinTick = -887272  // The minimum tick that can be used on any pool.
 	MaxTick = -MinTick // The maximum tick that can be used on any pool.
+
+	MaxBitmapQueryRange     int32 = 1024
+	MaxFlatBitmapQueryRange       = MaxBitmapQueryRange * 4
 )
 
 var (

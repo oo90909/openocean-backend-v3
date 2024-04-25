@@ -228,3 +228,11 @@ func (ticks Ticks) clear(tick int) {
 		v.Value.Initialized = false
 	}
 }
+
+func BitmapRangeError(err error) bool {
+	return err == math.ErrInvalidTick
+}
+
+func ShrinkBitmapQueryRange(current int32) int32 {
+	return current * 3 / 4
+}

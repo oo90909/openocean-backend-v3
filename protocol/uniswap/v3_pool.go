@@ -22,8 +22,6 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-const maxBitmapQueryRange int32 = 1024 // TODO variable according to tick spacing
-
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
@@ -35,16 +33,21 @@ type uniswapV3Protocol struct {
 }
 
 func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
+	maxBitmapQueryRange := math.MaxBitmapQueryRange
+	if s := p.StaleState(); s != nil {
+		maxBitmapQueryRange = s.Pool.MaxBitmapQueryRange()
+	}
 	target := min(current*2, maxBitmapQueryRange)
 	if target > current {
-		return p.bitmapRange.CompareAndSwap(current, min(current*2, maxBitmapQueryRange))
+		return p.bitmapRange.CompareAndSwap(current, target)
 	}
 	return false
 }
 
 func (p *uniswapV3Protocol) NillableOnError(err error) bool {
 	// TODO check error type
-	p.bitmapRange.Store(p.defaultBitmapQueryRange()) // reset the query range to avoid `out of gas`
+	br := max(entities.ShrinkBitmapQueryRange(p.bitmapRange.Load()), p.defaultBitmapQueryRange())
+	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
 	return false
 }
 
@@ -129,7 +132,7 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		if (err == math.ErrInvalidTick || err == entities.ErrTickNotFound) && !p.Invalid() {
+		if entities.BitmapRangeError(err) && !p.Invalid() {
 			// TODO check remaing amount
 			if p.amplifyBitmapQueryRange(state.BitmapRange) {
 				p.Invalidate()
