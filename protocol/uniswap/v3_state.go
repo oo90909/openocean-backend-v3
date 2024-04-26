@@ -85,3 +85,20 @@ func (s *uniswapV3State) onSwap(event *uniswap.UniswapV3PoolSwap) (*uniswapV3Sta
 		Balance1: new(big.Int).Add(s.Balance1, amount1),
 	}, nil
 }
+
+func (s *uniswapV3State) onSwap0(event *uniswap.UniswapV3PoolSwap0) (*uniswapV3State, error) {
+	amount0 := event.Amount0
+	amount1 := event.Amount1
+	if amount0.Cmp(constants.BigZero) < 0 && amount1.Cmp(constants.BigZero) < 0 { // could be possible?
+		return nil, state.ErrInvalidLogReceived
+	}
+	pool, err := s.Pool.Swap(event.SqrtPriceX96, event.Tick, event.Liquidity)
+	if err != nil {
+		return nil, err
+	}
+	return &uniswapV3State{
+		Pool:     pool,
+		Balance0: new(big.Int).Add(s.Balance0, amount0),
+		Balance1: new(big.Int).Add(s.Balance1, amount1),
+	}, nil
+}
