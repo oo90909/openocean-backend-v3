@@ -13,6 +13,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -120,7 +121,7 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	method := "exchange"
 	if len(p.config.Underlyings) > 0 {
 		method = "exchange_underlying"
-	} else if from.Native() || to.Native() {
+	} else if p.Name() == string(name.PancakeStableSwap) {
 		method = "exchange0"
 	}
 	data, _ := p.Abi.Pack(method, big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
