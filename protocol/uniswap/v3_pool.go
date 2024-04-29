@@ -205,6 +205,12 @@ func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header
 			return nil, err
 		}
 		return s.onSwap(event)
+	case p.Abi.Events["Swap0"].ID:
+		event := new(uniswap.UniswapV3PoolSwap0)
+		if err := state.Unpack(event, "Swap0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onSwap0(event)
 	default:
 		return nil, nil
 	}
