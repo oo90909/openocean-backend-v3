@@ -38,6 +38,8 @@ var stableTokens = set.NewMapSet([]string{
 	"crvUSD",
 	"FDUSD",
 	"TUSD",
+	"USD+",
+	"DAI+",
 }...)
 
 var nativeSymbolAndNames = map[chain.ChainId][2]string{
