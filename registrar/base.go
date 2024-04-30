@@ -8,11 +8,14 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
@@ -395,4 +398,32 @@ func registerBaseCurves(ctx protocol.Context) {
 			curve.V2Config{Gas: 200_000},
 		),
 	)
+
+	// ClipperRfq
+	ctx.MustRegisterFactory(
+		clipper.NewClipperRfqProtocolFactory(
+			ctx,
+			name.ClipperRfqBase,
+			common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
+			"https://api.clipper.exchange",
+		),
+	)
+
+	// VelocimeterGraphene
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.VelocimeterGraphene,
+			common.HexToAddress("0xfbF069Dbbf453C1ab23042083CFa980B3a672BbA"),
+		),
+	)
+
+	// E3
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.E3,
+		common.HexToAddress("0x8597dB3ba8dE6BAAdEDa8cBa4dAC653E24a0e57B"),
+		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+		[]uint64{1, 2, 5, 10, 15, 20, 25},
+	))
 }
