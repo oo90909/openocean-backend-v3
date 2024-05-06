@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/slices"
@@ -46,7 +47,11 @@ func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
 
 func (p *uniswapV3Protocol) NillableOnError(err error) bool {
 	// TODO check error type
-	br := max(entities.ShrinkBitmapQueryRange(p.bitmapRange.Load()), p.defaultBitmapQueryRange())
+	var threshold int32
+	if p.ChainId() != chain.Arbitrum {
+		threshold = p.defaultBitmapQueryRange()
+	}
+	br := max(entities.ShrinkBitmapQueryRange(p.bitmapRange.Load()), threshold)
 	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
 	return false
 }
