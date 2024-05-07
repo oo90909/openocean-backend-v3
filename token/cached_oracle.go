@@ -63,18 +63,20 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 }
 
 func (o *cachedOracle) pricesToNativeUncachedInRedis(key string, tokens ...Token) []Token {
-	fields := make([]string, len(tokens))
-	for i, t := range tokens {
-		fields[i] = t.Address().Hex()
-	}
-	results, _ := rdb.GetMultiFromHash(key, fields...)
 	uncached := make([]Token, 0)
-	for i, result := range results {
-		if s, ok := result.(string); ok && s != "" && s != "0" {
-			price, _ := new(big.Int).SetString(s, 10)
-			o.pricesToNative.Store(tokens[i].Address(), price)
-		} else {
-			uncached = append(uncached, tokens[i])
+	if len(tokens) > 0 {
+		fields := make([]string, len(tokens))
+		for i, t := range tokens {
+			fields[i] = t.Address().Hex()
+		}
+		results, _ := rdb.GetMultiFromHash(key, fields...)
+		for i, result := range results {
+			if s, ok := result.(string); ok && s != "" && s != "0" {
+				price, _ := new(big.Int).SetString(s, 10)
+				o.pricesToNative.Store(tokens[i].Address(), price)
+			} else {
+				uncached = append(uncached, tokens[i])
+			}
 		}
 	}
 	return uncached
@@ -119,18 +121,20 @@ func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 }
 
 func (o *cachedOracle) pricesToUsdUncachedInRedis(key string, tokens ...Token) []Token {
-	fields := make([]string, len(tokens))
-	for i, t := range tokens {
-		fields[i] = t.Address().Hex()
-	}
-	results, _ := rdb.GetMultiFromHash(key, fields...)
 	uncached := make([]Token, 0)
-	for i, result := range results {
-		if s, ok := result.(string); ok && s != "" {
-			price, _ := strconv.ParseFloat(s, 64)
-			o.pricesToUsd.Store(tokens[i].Address(), price)
-		} else {
-			uncached = append(uncached, tokens[i])
+	if len(tokens) > 0 {
+		fields := make([]string, len(tokens))
+		for i, t := range tokens {
+			fields[i] = t.Address().Hex()
+		}
+		results, _ := rdb.GetMultiFromHash(key, fields...)
+		for i, result := range results {
+			if s, ok := result.(string); ok && s != "" {
+				price, _ := strconv.ParseFloat(s, 64)
+				o.pricesToUsd.Store(tokens[i].Address(), price)
+			} else {
+				uncached = append(uncached, tokens[i])
+			}
 		}
 	}
 	return uncached
