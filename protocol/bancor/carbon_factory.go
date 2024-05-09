@@ -96,9 +96,11 @@ func (f *BancorCarbonProtocolFactory) registerPairs() (err error) {
 		pairs[i] = fmt.Sprintf("%s%s%s", p[0], constants.PairSep, p[1])
 		f.pairs.Add(pairs[i])
 	}
-	value, _ := json.Marshal(pairs)
-	_, err = rdb.AddToHash("bancor:carbon", "pairs", value)
 	return
+}
+
+func (f *BancorCarbonProtocolFactory) redisKey() string {
+	return fmt.Sprintf("carbon:%d:%s", f.ChainId(), f.ProtocolName())
 }
 
 func (f *BancorCarbonProtocolFactory) GetProtocols(from, to token.Token) []protocol.Protocol {
@@ -179,7 +181,7 @@ func (f *BancorCarbonProtocolFactory) registerProtocols(token0, token1 token.Tok
 		ps[i] = f.createProtocol(strategies[i].Id, token0, token1)
 	}
 	value, _ := json.Marshal(ids)
-	rdb.AddToHash(fmt.Sprintf("bancor:%d:carbon", f.ChainId()), pair, value)
+	rdb.AddToHash(f.redisKey(), pair, value)
 	return f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) { return ps, nil })
 }
 
@@ -242,7 +244,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 					ids[i] = p.(*bancorCarbonProtocol).strategyId
 				}
 				value, _ := json.Marshal(ids)
-				go rdb.AddToHash("bancor:carbon", pair, value)
+				go rdb.AddToHash(f.redisKey(), pair, value)
 			}
 			return current, nil
 		})
@@ -285,7 +287,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 				ids[i] = p.(*bancorCarbonProtocol).strategyId
 			}
 			value, _ := json.Marshal(ids)
-			go rdb.AddToHash("bancor:carbon", pair, value)
+			go rdb.AddToHash(f.redisKey(), pair, value)
 			// delete protocol in registry
 			f.Context().DeleteProtocol(p.Id())
 		}
