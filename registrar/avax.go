@@ -15,7 +15,6 @@ import (
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
-	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -238,12 +237,12 @@ func registerAvaxFactories(ctx protocol.Context) {
 	))
 
 	// WooV2
-	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-		ctx,
-		name.WooV2Avax,
-		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-		common.HexToAddress("0x020630613E296c3E9b06186f630D1bF97A2B6Ad1"),
-	))
+	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+	// 	ctx,
+	// 	name.WooV2Avax,
+	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+	// 	common.HexToAddress("0x020630613E296c3E9b06186f630D1bF97A2B6Ad1"),
+	// ))
 
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)

@@ -18,7 +18,6 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -244,12 +243,12 @@ func registerBaseFactories(ctx protocol.Context) {
 	))
 
 	// WooV2
-	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-		ctx,
-		name.WooV2Base,
-		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-		common.HexToAddress("0xC4E9B633685461E7B7A807D12a246C81f96F31B8"),
-	))
+	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+	// 	ctx,
+	// 	name.WooV2Base,
+	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+	// 	common.HexToAddress("0xC4E9B633685461E7B7A807D12a246C81f96F31B8"),
+	// ))
 
 	// Equalizer
 	ctx.MustRegisterFactory(

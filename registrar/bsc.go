@@ -22,7 +22,6 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -334,12 +333,12 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// WooV2
-	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-		ctx,
-		name.WooV2Bsc,
-		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-		common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
-	))
+	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+	// 	ctx,
+	// 	name.WooV2Bsc,
+	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+	// 	common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
+	// ))
 
 	// Nomiswap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
