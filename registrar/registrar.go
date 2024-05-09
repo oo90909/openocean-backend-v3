@@ -15,13 +15,14 @@ type register struct {
 }
 
 var registers = map[chain.ChainId]*register{
-	chain.Eth:      {f: registerEthFactories},
-	chain.Bsc:      {f: registerBscFactories},
-	chain.Polygon:  {f: registerPolygonFactories},
-	chain.Arbitrum: {f: registerArbitrumFactories},
-	chain.Base:     {f: registerBaseFactories},
-	chain.Telos:    {f: registerTelosFactories},
-	chain.Linea:    {f: registerLineaFactories},
+	chain.Eth:       {f: registerEthFactories},
+	chain.Bsc:       {f: registerBscFactories},
+	chain.Polygon:   {f: registerPolygonFactories},
+	chain.Arbitrum:  {f: registerArbitrumFactories},
+	chain.Base:      {f: registerBaseFactories},
+	chain.Telos:     {f: registerTelosFactories},
+	chain.Linea:     {f: registerLineaFactories},
+	chain.Avalanche: {f: registerAvaxFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

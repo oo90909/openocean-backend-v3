@@ -34,4 +34,5 @@ const (
 	ClipperRfqBase      ProtocolName = "ClipperRFQ"
 	VelocimeterGraphene ProtocolName = "VelocimeterGraphene"
 	E3                  ProtocolName = "E3"
+	OvernightBase       ProtocolName = "Overnight"
 )

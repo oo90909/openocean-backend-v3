@@ -1,0 +1,30 @@
+package name
+
+// Avalanche
+var (
+	Wavax            ProtocolName = "WAVAX"
+	SushiSwapAvax    ProtocolName = "SushiSwap"
+	Pangolin         ProtocolName = "Pangolin"
+	TraderJoe        ProtocolName = "TraderJoe"
+	Lydia            ProtocolName = "Lydia"
+	Baguette         ProtocolName = "Baguette"
+	InnoswapAvax     ProtocolName = "OpenOcean"
+	Canary           ProtocolName = "Canary"
+	KyberSwapAvax    ProtocolName = "KyberSwap"
+	Elk              ProtocolName = "Elk"
+	Olive            ProtocolName = "Olive"
+	YetiSwap         ProtocolName = "YetiSwap"
+	FraxAvax         ProtocolName = "FraxFinance"
+	TraderJoeV2Avax  ProtocolName = "TraderJoeV2"
+	TraderJoeV21Avax ProtocolName = "TraderJoeV2.1"
+	SynapseAvax      ProtocolName = "Synapse"
+	Axial            ProtocolName = "Axial"
+	AaveV2Avax       ProtocolName = "AaveV2"
+	AaveV3Avax       ProtocolName = "AaveV3"
+	Gmx              ProtocolName = "GMX"
+	SoliSnek         ProtocolName = "SoliSnek"
+	Glacier          ProtocolName = "Glacier"
+	HashflowV3Avax   ProtocolName = "HashflowV3"
+	NativeAvax       ProtocolName = "Native"
+	WooV2Avax        ProtocolName = "WOOFiV2"
+)

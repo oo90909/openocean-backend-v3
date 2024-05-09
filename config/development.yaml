@@ -49,7 +49,8 @@ arbitrum:
 
 base:
     websocketUrl: "wss://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://base-mainnet.g.alchemy.com/v2/onxMdDVgwCRMb7mjxGVEHJPqLapK-clN"
+    # jsonRpcUrl: "https://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
@@ -65,6 +66,26 @@ bsc:
     callerContract: "0x43412489Fe93404f9A60F1BF654A26256aa74565"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x394767C060fC000f7AE5fbe907C442fbC5f6d1B9"
+    useOffchainOracle: true
+    pollingInterval: 15
+    debug: true
+
+linea:
+    websocketUrl: "wss://linea-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://linea-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    callerContract: "0x396871457fC7769F7eB850A096527eD7e8652Ade"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
+    pollingInterval: 15
+    debug: true
+
+avax:
+    websocketUrl: "wss://ava-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a/ext/bc/C/ws"
+    jsonRpcUrl: "https://ava-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a/ext/bc/C/rpc"
+    offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
+    callerContract: "0x74d307aBB01372E47bd7bE90a5F991331E05cCcF"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     useOffchainOracle: true
     pollingInterval: 15
     debug: true

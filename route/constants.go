@@ -89,4 +89,13 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Optimism),
 		token.EtherOnChain(chain.Optimism).Wrapped(),
 	},
+	chain.Avalanche: {
+		token.EtherOnChain(chain.Avalanche),
+		token.EtherOnChain(chain.Avalanche).Wrapped(),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xc7198437980c041c805A1EDcbA50c1Ce5db95118"), 6, "USDT.e", "Tether USD"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xA7D7079b0FEaD91F3e65f86E8915Cb59c1a4C664"), 6, "USDC.e", "USD Coin"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xd586e7f844cea2f87f50152665bcbc2c279d8d70"), 18, "DAI.e", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7"), 6, "USDt", "TetherToken"),
+	},
 }
