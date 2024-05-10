@@ -358,7 +358,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SynapseAvax, showable: true},
 		{},
 		{code: name.Axial, showable: true},
-		{},
+		{code: name.CurveAvax, showable: true},
 		{code: name.AaveV2Avax, showable: true},
 		{code: name.Canary, showable: true},
 		{code: name.Elk, showable: true},
@@ -372,10 +372,10 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.FraxAvax, showable: true},
 		{code: name.TraderJoeV2Avax, showable: true},
-		{code: name.WooV2Avax, showable: false},
+		{code: name.WooV2Avax, showable: true},
 		{}, // deprecated kyberElastic placeholder
 		{}, // no tvl baymax
-		{},
+		{code: name.CurveV2Avax, showable: true},
 		{code: name.SoliSnek, showable: true},
 		{code: name.TraderJoeV21Avax, showable: true},
 		{code: name.Glacier, showable: true},
@@ -385,7 +385,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HashflowV3Avax, showable: true},
 		{},
 		{code: name.NativeAvax, showable: true},
-		{},
+		{code: name.PharaohV3, showable: true},
 	},
 }
 

@@ -27,4 +27,7 @@ var (
 	HashflowV3Avax   ProtocolName = "HashflowV3"
 	NativeAvax       ProtocolName = "Native"
 	WooV2Avax        ProtocolName = "WOOFiV2"
+	CurveAvax        ProtocolName = "Curve"
+	CurveV2Avax      ProtocolName = "CurveV2"
+	PharaohV3        ProtocolName = "PharaohV3"
 )

@@ -2,10 +2,12 @@ package registrar
 
 import (
 	"math/big"
+	"time"
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
@@ -15,6 +17,8 @@ import (
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -29,6 +33,7 @@ var avaxTokens = map[string]token.Token{
 	"usdc":   token.NewPartialToken(chain.Avalanche, common.HexToAddress("0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"), 6),
 	"weth.e": token.NewPartialToken(chain.Avalanche, common.HexToAddress("0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB"), 18),
 	"wbtc.e": token.NewPartialToken(chain.Avalanche, common.HexToAddress("0x50b7545627a5162f82a992c33b87adc75187b218"), 8),
+	"usdt":   token.NewPartialToken(chain.Avalanche, common.HexToAddress("0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7"), 6),
 }
 
 func registerAvaxFactories(ctx protocol.Context) {
@@ -237,15 +242,31 @@ func registerAvaxFactories(ctx protocol.Context) {
 	))
 
 	// WooV2
-	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-	// 	ctx,
-	// 	name.WooV2Avax,
-	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-	// 	common.HexToAddress("0x020630613E296c3E9b06186f630D1bF97A2B6Ad1"),
-	// ))
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Avax,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x020630613E296c3E9b06186f630D1bF97A2B6Ad1"),
+	))
+
+	// PharaohV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PharaohV3,
+			common.HexToAddress("0xAAA32926fcE6bE95ea2c51cB4Fcb60836D320C42"),
+			append(uniswap.DefaultV3Fees, 50, 250),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Pharaoh,
+				StateMulticall: common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
+			},
+		),
+	)
 
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
+	registerAvaxCurves(ctx)
 }
 
 func registerAvaxNerves(ctx protocol.Context) {
@@ -296,6 +317,7 @@ func registerAvaxNerves(ctx protocol.Context) {
 func registerAvaxGambits(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Avalanche)
 
+	// Gmx
 	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
 		ctx,
 		name.Gmx,
@@ -308,4 +330,83 @@ func registerAvaxGambits(ctx protocol.Context) {
 		avaxTokens["wbtc.e"],
 		avaxTokens["usdc.e"],
 	))
+}
+
+func registerAvaxCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Avalanche)
+
+	av3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"), 18)
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveAvax,
+			common.HexToAddress("0xb17b674D9c5CB2e441F8e196a2f048A81355d031"),
+		).Add(
+			common.HexToAddress("0xAEA2E71b631fA93683BCF256A8689dFa0e094fcD"),
+			avaxTokens["mim"], avaxTokens["usdt.e"], avaxTokens["usdc.e"],
+		).AddWithConfig(
+			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x47AFa96Cdc9fAb46904A55a6ad4bf6660B53c38a"), 18),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x46A51127C3ce23fb7AB1DE06226147F446e4a857"), 6),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x532E6537FEA298397212F09A61e03311686f548e"), 6),
+			},
+			curve.V1Config{
+				PoolToken:     common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"),
+				Underlyings:   []token.Token{avaxTokens["dai.e"], avaxTokens["usdc.e"], avaxTokens["usdt.e"]},
+				DynamicFee:    true,
+				Gas:           600_000,
+				PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
+			},
+		).AddMetaWithConfig(
+			common.HexToAddress("0x6BF6fc7EaF84174bb7e1610Efd865f0eBD2AA96D"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xF14f4CE569cB3679E99d5059909E23B07bd2F387"), 18),
+				av3crv,
+			},
+			curve.V1Config{MetaExecutor: common.HexToAddress("0x001E3BA199B4FF4B5B6e97aCD96daFC0E2e4156e"), Gas: 900_000},
+		).AddMetaWithConfig(
+			common.HexToAddress("0xb0d2eb3c2ca3c6916fab8dcbf9d9c165649231ae"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5c49b268c9841AFF1Cc3B0a418ff5c3442eE3F3b"), 18),
+				av3crv,
+			},
+			curve.V1Config{MetaExecutor: common.HexToAddress("0x001E3BA199B4FF4B5B6e97aCD96daFC0E2e4156e"), Gas: 900_000},
+		).Add(
+			common.HexToAddress("0x3a43A5851A3e3E0e25A3c1089670269786be1577"),
+			avaxTokens["usdc.e"], avaxTokens["usdc"],
+		).Add(
+			common.HexToAddress("0xD79138c49c49200a1Afc935171D1bDAd084FDc95"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb599c3590F42f8F995ECfa0f85D2980B76862fc1"), 6), // UST
+			avaxTokens["usdc"], avaxTokens["usdt"],
+		).Add(
+			common.HexToAddress("0x1da20Ac34187b2d9c74F729B85acB225D3341b25"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x111111111111ed1D73f860F57b2798b683f2d325"), 18), // YUSD
+			avaxTokens["usdc"], avaxTokens["usdt"],
+		).Add(
+			common.HexToAddress("0x37C9Be6C81990398e9B87494484Afc6a4608C25d"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6807eD4369d9399847F306D7d835538915fA749d"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC25Ff1aF397b76252D6975b4D7649b35C0E60F69"), 6),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x18cb11C9F2B6F45A7ac0A95eFD322ED4cf9EEEBF"), 6),
+		).Add(
+			common.HexToAddress("0xd7bb79aee866672419999a0496d99c54741d67b5"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfaB550568C688d5D8A52C7d794cb93Edc26eC0eC"), 6), // axlUSDC
+			avaxTokens["usdc"],
+		),
+	)
+
+	// CurveV2
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV2ProtocolFactory(
+			ctx,
+			name.CurveV2Avax,
+			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
+		).AddMetaWithConfig(
+			common.HexToAddress("0xb755b949c126c04e0348dd881a5cf55d424742b2"),
+			[]token.Token{av3crv, avaxTokens["wbtc.e"], avaxTokens["weth.e"]},
+			curve.V2Config{MetaExecutor: common.HexToAddress("0x58e57cA18B7A47112b877E31929798Cd3D703b0f"), Gas: 1_200_000},
+		),
+	)
 }
