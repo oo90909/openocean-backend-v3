@@ -13,6 +13,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -156,10 +157,18 @@ func (p *curveV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	j := goslices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(to) })
 
 	var data []byte
-	if slices.Some(p.tokens, func(_ int, e token.Token) bool { return e.Native() }) {
-		data, _ = p.Abi.Pack("exchange0", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero, true)
+	if p.Name() == string(name.EllipsisV2) {
+		if slices.Some(p.tokens, func(_ int, e token.Token) bool { return e.Native() }) {
+			data, _ = p.Abi.Pack("exchange2", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero, true)
+		} else {
+			data, _ = p.Abi.Pack("exchange1", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+		}
 	} else {
-		data, _ = p.Abi.Pack("exchange", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+		if slices.Some(p.tokens, func(_ int, e token.Token) bool { return e.Native() }) {
+			data, _ = p.Abi.Pack("exchange0", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero, true)
+		} else {
+			data, _ = p.Abi.Pack("exchange", big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
+		}
 	}
 	var call openocean.IOpenOceanCallerCallDescription
 	if from.Native() {
