@@ -319,14 +319,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{},
+		{}, // deprecated
 		{code: name.SushiSwapV3Linea, showable: true},
 		{code: name.KyberSwapLinea, showable: true},
 		{code: name.PancakeV2Linea, showable: true},
 		{code: name.PancakeV3Linea, showable: true},
 		{code: name.MetavaultLinea, showable: true},
 		{},
-		{},
+		{}, // deprecated
 		{code: name.LynexV2, showable: true},
 		{code: name.LynexFusion, showable: true},
 		{code: name.Nile, showable: true},
@@ -386,6 +386,51 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.NativeAvax, showable: true},
 		{code: name.PharaohV3, showable: true},
+	},
+	chain.Fantom: {
+		{code: name.Wftm, showable: false, fixed: true},
+		{code: name.SpiritSwap, showable: true},
+		{code: name.SpookySwap, showable: true},
+		{code: name.SushiSwapFtm, showable: true},
+		{code: name.CurveFtm, showable: true},
+		{}, // deprecated waka
+		{}, // deprecated synapse
+		{code: name.JetSwapFtm, showable: true},
+		{},
+		{code: name.HyperJumpFtm, showable: true},
+		{code: name.PaintSwap, showable: true},
+		{}, // low tvl iron
+		{code: name.SolidlyFtm, showable: true},
+		{}, // deprecated protoFi
+		{code: name.WigoSwap, showable: true},
+		{}, // deprecated saddle
+		{code: name.Yoshi, showable: true},
+		{}, // deprecated morpheusSwap
+		{code: name.DarkKnight, showable: true},
+		{code: name.Geist, showable: false},
+		{code: name.SoulSwap, showable: true},
+		{code: name.Excalibur, showable: true},
+		{}, // deprecated wooV1
+		{code: name.Tomb, showable: true},
+		{code: name.KyberSwapFtm, showable: true},
+		{code: name.SpiritSwapV2, showable: true},
+		{code: name.FraxFtm, showable: true},
+		{}, // deprecated kyberElastic
+		{code: name.Equalizer, showable: true},
+		{code: name.Mummy, showable: true},
+		{}, // deprecated wooV2
+		{}, // deprecated fusd
+		{code: name.AaveV3Ftm, showable: true},
+		{code: name.CurveV2Ftm, showable: true},
+		{code: name.Morphex, showable: true},
+		{code: name.Lif3Ftm, showable: true},
+		{code: name.MummyV2, showable: true},
+		{code: name.Equity, showable: true},
+		{code: name.Skeleton, showable: true},
+		{code: name.Fvm, showable: true},
+		{},
+		{code: name.Thick, showable: true},
+		{code: name.E3Ftm, showable: true},
 	},
 }
 

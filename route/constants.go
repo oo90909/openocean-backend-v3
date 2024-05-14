@@ -103,4 +103,15 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x60781C2586D68229fde47564546784ab3fACA982"), 18, "PNG", "Pangolin"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x6e84a6216eA6dACC71eE8E6b0a5B7322EEbC0fDd"), 18, "JOE", "JoeToken"),
 	},
+	chain.Fantom: {
+		token.EtherOnChain(chain.Fantom),
+		token.EtherOnChain(chain.Fantom).Wrapped(),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0x04068da6c83afcfa0e13ba15a6696662335d5b75"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0x8d11ec38a3eb5e956b052f67da8bdc9bef8abf3e"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0x049d68029688eabf473097a2fc38ef61633a3c7a"), 6, "fUSDT", "Frapped USDT"),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0xad84341756bf337f5a0164515b1f6f993d194e1f"), 18, "FUSD", "Fantom USD"),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0x82f0B8B456c1A451378467398982d4834b6829c1"), 18, "MIM", "Magic Internet Money"),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0xdc301622e621166BD8E82f2cA0A26c13Ad0BE355"), 18, "FRAX", "Frax"),
+		token.NewCachedToken(chain.Fantom, common.HexToAddress("0x888EF71766ca594DED1F0FA3AE64eD2941740A20"), 18, "SOLID", "Solidly"),
+	},
 }
