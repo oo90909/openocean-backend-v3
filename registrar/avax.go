@@ -398,15 +398,15 @@ func registerAvaxCurves(ctx protocol.Context) {
 	)
 
 	// CurveV2
-	ctx.MustRegisterFactory(
-		curve.NewStaticCurveV2ProtocolFactory(
-			ctx,
-			name.CurveV2Avax,
-			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
-		).AddMetaWithConfig(
-			common.HexToAddress("0xb755b949c126c04e0348dd881a5cf55d424742b2"),
-			[]token.Token{av3crv, avaxTokens["wbtc.e"], avaxTokens["weth.e"]},
-			curve.V2Config{MetaExecutor: common.HexToAddress("0x58e57cA18B7A47112b877E31929798Cd3D703b0f"), Gas: 1_200_000},
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	curve.NewStaticCurveV2ProtocolFactory(
+	// 		ctx,
+	// 		name.CurveV2Avax,
+	// 		common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3C79f67"),
+	// 	).AddMetaWithConfig(
+	// 		common.HexToAddress("0xb755b949c126c04e0348dd881a5cf55d424742b2"),
+	// 		[]token.Token{av3crv, avaxTokens["wbtc.e"], avaxTokens["weth.e"]},
+	// 		curve.V2Config{MetaExecutor: common.HexToAddress("0x58e57cA18B7A47112b877E31929798Cd3D703b0f"), Gas: 1_200_000},
+	// 	),
+	// )
 }
