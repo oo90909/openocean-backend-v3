@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
@@ -189,4 +190,20 @@ func registerLineaFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// SyncSwapClassic
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapClassicProtocolFactory(
+		ctx,
+		name.SyncSwapClassicLinea,
+		common.HexToAddress("0x37BAc764494c8db4e54BDE72f6965beA9fa0AC2d"),
+		common.HexToAddress("0x7160570BB153Edd0Ea1775EC2b2Ac9b65F1aB61B"),
+	))
+
+	// SyncSwapStable
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapStableProtocolFactory(
+		ctx,
+		name.SyncSwapStableLinea,
+		common.HexToAddress("0xE4CF807E351b56720B17A59094179e7Ed9dD3727"),
+		common.HexToAddress("0x7160570BB153Edd0Ea1775EC2b2Ac9b65F1aB61B"),
+	))
 }
