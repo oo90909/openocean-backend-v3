@@ -84,6 +84,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Linea, common.HexToAddress("0x4AF15ec2A0BD43Db75dd04E62FAA3B8EF36b00d5"), 18, "DAI", "Dai Stablecoin"),
 		token.NewCachedToken(chain.Linea, common.HexToAddress("0x3aAB2285ddcDdaD8edf438C1bAB47e1a9D05a9b4"), 8, "WBTC", "Wrapped BTC"),
 		token.NewCachedToken(chain.Linea, common.HexToAddress("0x7d43AABC515C356145049227CeE54B608342c0ad"), 18, "BUSD", "Binance USD"),
+		token.NewCachedToken(chain.Linea, common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6, "USD+", "USD+"),
 	},
 	chain.Optimism: {
 		token.EtherOnChain(chain.Optimism),
