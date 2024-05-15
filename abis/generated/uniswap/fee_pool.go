@@ -31,7 +31,7 @@ var (
 
 // FeePoolMetaData contains all meta data concerning the FeePool contract.
 var FeePoolMetaData = &bind.MetaData{
-	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"feeAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeePoolABI is the input ABI used to generate the binding from.
@@ -209,6 +209,37 @@ func (_FeePool *FeePoolSession) Fee() (*big.Int, error) {
 // Solidity: function fee() view returns(uint256)
 func (_FeePool *FeePoolCallerSession) Fee() (*big.Int, error) {
 	return _FeePool.Contract.Fee(&_FeePool.CallOpts)
+}
+
+// FeeAmount is a free data retrieval call binding the contract method 0x69e15404.
+//
+// Solidity: function feeAmount() view returns(uint256)
+func (_FeePool *FeePoolCaller) FeeAmount(opts *bind.CallOpts) (*big.Int, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "feeAmount")
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// FeeAmount is a free data retrieval call binding the contract method 0x69e15404.
+//
+// Solidity: function feeAmount() view returns(uint256)
+func (_FeePool *FeePoolSession) FeeAmount() (*big.Int, error) {
+	return _FeePool.Contract.FeeAmount(&_FeePool.CallOpts)
+}
+
+// FeeAmount is a free data retrieval call binding the contract method 0x69e15404.
+//
+// Solidity: function feeAmount() view returns(uint256)
+func (_FeePool *FeePoolCallerSession) FeeAmount() (*big.Int, error) {
+	return _FeePool.Contract.FeeAmount(&_FeePool.CallOpts)
 }
 
 // SwapFee is a free data retrieval call binding the contract method 0x54cf2aeb.

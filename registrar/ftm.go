@@ -127,7 +127,14 @@ func registerFantomFactories(ctx protocol.Context) {
 		ctx,
 		name.Excalibur,
 		common.HexToAddress("0x08b3CCa975a82cFA6f912E0eeDdE53A629770D3f"),
-		&uniswap.Fee{Numerator: 150, Denominator: 100000},
+		&uniswap.Fee{
+			Numerator:   150,
+			Denominator: 100000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return mc.Call("feeAmount")
+			},
+		},
 		uniswap.UniswapV2FactoryAbi,
 	))
 
