@@ -115,4 +115,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Fantom, common.HexToAddress("0xdc301622e621166BD8E82f2cA0A26c13Ad0BE355"), 18, "FRAX", "Frax"),
 		token.NewCachedToken(chain.Fantom, common.HexToAddress("0x888EF71766ca594DED1F0FA3AE64eD2941740A20"), 18, "SOLID", "Solidly"),
 	},
+	chain.Kava: {
+		token.EtherOnChain(chain.Kava),
+		token.EtherOnChain(chain.Kava).Wrapped(),
+		token.NewCachedToken(chain.Kava, common.HexToAddress("0x919c1c267bc06a7039e03fcc2ef738525769109c"), 6, "USDt", "Tether USDt"),
+		token.NewCachedToken(chain.Kava, common.HexToAddress("0xDb0E1e86B01c4ad25241b1843E407Efc4D615248"), 18, "USX", "dForce USD"),
+	},
 }

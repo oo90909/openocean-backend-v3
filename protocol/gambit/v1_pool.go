@@ -244,7 +244,11 @@ func (p *gambitV1Protocol) initialize() (err error) {
 	calls = make([]*multicall.ContractCall, len(p.tokens)+1)
 	calls[0] = mc.Call("secondaryPriceFeed")
 	for i, t := range p.tokens {
-		calls[i+1] = mc.Call("priceFeeds", t.Address())
+		if p.variant == V1VariantKinetix {
+			calls[i+1] = mc.Call("priceFeedProxies", t.Address())
+		} else {
+			calls[i+1] = mc.Call("priceFeeds", t.Address())
+		}
 	}
 	ctx, cancel = config.RpcContext()
 	defer cancel()

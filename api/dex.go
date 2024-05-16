@@ -432,6 +432,16 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Thick, showable: true},
 		{code: name.E3Ftm, showable: true},
 	},
+	chain.Kava: {
+		{code: name.Wkava, showable: false, fixed: true},
+		{code: name.CurveKava, showable: true},
+		{code: name.Equilibre, showable: true},
+		{code: name.SushiTridentKava, showable: true},
+		{code: name.SushiStableKava, showable: true},
+		{code: name.Kinetix, showable: true},
+		{code: name.KinetixV3, showable: true},
+		{code: name.KinetixPerp, showable: false},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
