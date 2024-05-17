@@ -388,7 +388,7 @@ func registerFantomCurves(ctx protocol.Context) {
 			common.HexToAddress("0x686d67265703D1f124c45E33d47d794c566889Ba"),
 		).Add(
 			common.HexToAddress("0x2dd7C9371965472E5A5fD28fbE165007c61439E1"),
-			ftmTokens["mim"], ftmTokens["usdc"], ftmTokens["fusdt"],
+			ftmTokens["mim"], ftmTokens["fusdt"], ftmTokens["usdc"],
 		).AddWithPoolToken(
 			common.HexToAddress("0x3ef6a01a0f81d6046290f3e2a8c5b843e738e604"),
 			[]token.Token{
