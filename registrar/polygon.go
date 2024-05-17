@@ -25,6 +25,7 @@ import (
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -390,12 +391,12 @@ func registerPolygonFactories(ctx protocol.Context) {
 	)
 
 	// WooV2
-	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-	// 	ctx,
-	// 	name.WooV2Polygon,
-	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-	// 	common.HexToAddress("0x7Ba560eB735AbDCf9a3a5692272652A0cc81850d"),
-	// ))
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Polygon,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x7Ba560eB735AbDCf9a3a5692272652A0cc81850d"),
+	))
 
 	// Native
 	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
