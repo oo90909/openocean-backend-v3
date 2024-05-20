@@ -25,6 +25,9 @@ type bancorCarbonProtocol struct {
 }
 
 func (p *bancorCarbonProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		return &bancorCarbonState{Deleted: true}
+	}
 	raws := raw.([]any)
 	strategy := new(bancor.Strategy)
 	state := &bancorCarbonState{
@@ -41,6 +44,11 @@ func (p *bancorCarbonProtocol) Calls() []*multicall.ContractCall {
 		mc.Call("pairTradingFeePPM", p.token0.Address(), p.token1.Address()),
 	}
 	return calls
+}
+
+// implements state.NillableStateful
+func (p *bancorCarbonProtocol) NillableOnError(err error) bool {
+	return true
 }
 
 func (p *bancorCarbonProtocol) Supports(t token.Token) bool {
