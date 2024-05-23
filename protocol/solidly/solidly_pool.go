@@ -18,11 +18,11 @@ import (
 type solidlyLikeProtocol struct {
 	protocol.BaseStatefulProtocol[solidlyState]
 
-	token0         token.Token
-	token1         token.Token
-	fee            *Fee
-	stable         bool
-	camelotVariant bool
+	token0  token.Token
+	token1  token.Token
+	fee     *Fee
+	stable  bool
+	variant int
 }
 
 func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -31,7 +31,7 @@ func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	state := &solidlyState{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
 	state.Stable = p.stable
 
-	if p.camelotVariant {
+	if p.variant == variantCamelot {
 		state.Stable = raws[1].(bool)
 		state.FeeNumerators = []*big.Int{
 			new(big.Int).SetUint64(uint64(reserves[2].(uint16))),
@@ -53,7 +53,7 @@ func (p *solidlyLikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 func (p *solidlyLikeProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	calls := []*multicall.ContractCall{mc.Call("getReserves")}
-	if p.camelotVariant {
+	if p.variant == variantCamelot {
 		// the fees of camelot variant protocols are fetched by `getReserves`
 		calls = append(calls, mc.Call("stableSwap"))
 	} else if p.fee.FeeCalls != nil {
@@ -77,7 +77,7 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(from, to, input, p.camelotVariant), gas, nil
+		return state.compute(from, to, input, p.variant == variantCamelot), gas, nil
 	}
 }
 
@@ -89,7 +89,7 @@ func (p *solidlyLikeProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	receiver := p.Receiver(b, args)
 
 	state := p.StaleState()
-	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), p.camelotVariant)
+	call := b.SolidlyCall(p.Address(), from, to, receiver, state.encodedFee(from.SortsBefore(to)), p.variant)
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
 		b.Append(call)
