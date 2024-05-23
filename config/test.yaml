@@ -37,7 +37,7 @@ base:
     websocketUrl: "wss://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
+    callerContract: "0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true
