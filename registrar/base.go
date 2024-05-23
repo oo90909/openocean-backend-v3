@@ -252,7 +252,7 @@ func registerBaseFactories(ctx protocol.Context) {
 
 	// Equalizer
 	ctx.MustRegisterFactory(
-		solidly.NewSolidlyLikeProtocolFactory(
+		solidly.NewSolidlyLikeProtocolFactoryWithVariant(
 			ctx,
 			name.EqualizerBase,
 			common.HexToAddress("0xed8db60acc29e14bc867a497d94ca6e3ceb5ec04"),
@@ -262,10 +262,11 @@ func registerBaseFactories(ctx protocol.Context) {
 					return []*multicall.ContractCall{mc.Call("getRealFee", pool)}
 				},
 				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
-					return []*big.Int{new(big.Int).Div(result[0].(*big.Int), constants.BigPows[13])}, constants.BigPows[5]
+					return []*big.Int{result[0].(*big.Int)}, constants.BigPows[18]
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+			solidly.VariantEqualizer,
 		),
 	)
 

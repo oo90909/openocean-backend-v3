@@ -23,6 +23,12 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
+const (
+	_ = iota
+	variantCamelot
+	VariantEqualizer
+)
+
 var (
 	SolidlyFactoryAbi = abis.Get(solidly.SolidlyFactoryABI)
 	SolidlyPoolAbi    = abis.Get(solidly.SolidlyPoolABI)
@@ -45,11 +51,11 @@ type Fee struct {
 type SolidlyLikeProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
-	fee            *Fee
-	nils           set.Set[string]
-	nilsInStorage  set.Set[string]
-	protocols      *cache.LoadableSimpleCache[string, protocol.Protocol]
-	camelotVariant bool
+	fee           *Fee
+	nils          set.Set[string]
+	nilsInStorage set.Set[string]
+	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	variant       int
 }
 
 func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
@@ -65,12 +71,26 @@ func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	return f
 }
 
+func NewSolidlyLikeProtocolFactoryWithVariant(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI, variant int) protocol.Factory {
+	f := &SolidlyLikeProtocolFactory{
+		fee:           fee,
+		nils:          set.NewSyncMapSet[string](),
+		nilsInStorage: set.NewSyncMapSet[string](),
+		variant:       variant,
+	}
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
+	f.Abi = abi
+	return f
+}
+
 func NewCamelotLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, abi *abi.ABI) protocol.Factory {
 	f := &SolidlyLikeProtocolFactory{
-		fee:            &Fee{},
-		nils:           set.NewSyncMapSet[string](),
-		nilsInStorage:  set.NewSyncMapSet[string](),
-		camelotVariant: true,
+		fee:           &Fee{},
+		nils:          set.NewSyncMapSet[string](),
+		nilsInStorage: set.NewSyncMapSet[string](),
+		variant:       variantCamelot,
 	}
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
@@ -90,7 +110,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 
 	ps := make([]protocol.Protocol, 0, 2)
 	flags := []string{"0", "1"}
-	if f.camelotVariant {
+	if f.variant == variantCamelot {
 		flags = []string{"0"}
 	}
 	for _, stable := range flags {
@@ -148,17 +168,17 @@ func (f *SolidlyLikeProtocolFactory) identifier(token0 token.Token, token1 token
 
 func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, stable, persist bool) *solidlyLikeProtocol {
 	p := &solidlyLikeProtocol{
-		token0:         token0,
-		token1:         token1,
-		fee:            f.fee,
-		stable:         stable,
-		camelotVariant: f.camelotVariant,
+		token0:  token0,
+		token1:  token1,
+		fee:     f.fee,
+		stable:  stable,
+		variant: f.variant,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	p.Flgs.Recievable = true
-	if f.camelotVariant {
+	if f.variant == variantCamelot {
 		p.Abi = CamelotPoolAbi
 	} else {
 		p.Abi = SolidlyPoolAbi
@@ -232,7 +252,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token
 	calls := make([]*multicall.ContractCall, 0, 2)
 	c := multicall.NewContract(f.Address, f.Abi)
 	flags := []string{"0", "1"}
-	if f.camelotVariant {
+	if f.variant == variantCamelot {
 		flags = []string{"0"}
 	}
 	for _, stable := range flags {
@@ -240,7 +260,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			if f.ProtocolName() == string(name.Aerodrome) {
 				calls = append(calls, c.Call("getPool", from.Address(), to.Address(), stable == "1"))
-			} else if f.camelotVariant {
+			} else if f.variant == variantCamelot {
 				calls = append(calls, c.Call("getPair", from.Address(), to.Address()))
 			} else {
 				calls = append(calls, c.Call("getPair", from.Address(), to.Address(), stable == "1"))
