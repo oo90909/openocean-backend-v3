@@ -119,6 +119,7 @@ func (f *HashflowV3ProtocolFactory) refreshPriceLevels(ch <-chan []string, marke
 					p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.Address, mm))
 					p.SkipSubscribe()
 					p.Abi = abis.Get(hashflow.HashflowV3RouterABI)
+					p.Flgs.RequireExactInput = true
 					f.protocols.Store(mm, p)
 				}
 				if config.Master() {

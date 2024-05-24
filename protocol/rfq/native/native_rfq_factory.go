@@ -74,6 +74,7 @@ func (f *NativeRfqProtocolFactory) initializeProtocol() (err error) {
 					p.SkipSubscribe()
 					p.Abi = abis.Get(native.NativeRouterABI)
 					p.Flgs.Sendable = true
+					p.Flgs.RequireExactInput = true
 					f.protocol.Store(p)
 					return
 				}

@@ -101,7 +101,7 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 		widgetFeeSignature, _ := hex.DecodeString(sign.WidgetFeeSignature[2:])
 		data, _ = p.Abi.Pack(sign.FunctionCall, native.INativeRouterExactInputParams{
 			Orders:           calldata,
-			Recipient:        b.Request.Caller,
+			Recipient:        receiver,
 			AmountIn:         amountIn,
 			AmountOutMinimum: constants.BigZero,
 			WidgetFee: native.INativeRouterWidgetFee{

@@ -44,6 +44,7 @@ func NewSwaapRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, ad
 	p.SkipSubscribe()
 	p.Abi = abis.Get(swaap.SwaapVaultABI)
 	p.Flgs.Sendable = true
+	p.Flgs.RequireExactInput = true
 
 	f.protocol.Store(p)
 	return f

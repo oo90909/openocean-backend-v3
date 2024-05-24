@@ -560,8 +560,8 @@ func (s *maverickV2State) onAddLiquidity(event *maverick.MaverickPoolAddLiquidit
 	for _, d := range event.BinDeltas {
 		bid := d.BinId.String()
 		if b, ok := c.Bins[bid]; ok {
-			b.ReserveA = max(d.DeltaA, constants.BigZero)
-			b.ReserveB = max(d.DeltaB, constants.BigZero)
+			b.ReserveA = new(big.Int).Add(b.ReserveA, max(d.DeltaA, constants.BigZero))
+			b.ReserveB = new(big.Int).Add(b.ReserveB, max(d.DeltaB, constants.BigZero))
 			c.Bins[bid] = b
 		} else {
 			c.BinCounter = new(big.Int).Add(c.BinCounter, constants.BigOne)
