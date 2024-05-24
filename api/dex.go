@@ -497,20 +497,14 @@ func findDexes(chainId chain.ChainId, predicate func(i int, dex Dex) bool) set.S
 
 func DexOutputs(chainId chain.ChainId, outputs map[string]*big.Int) []trade.DexOutput {
 	dexes := ShowableDexes(chainId)
-	result := make([]trade.DexOutput, len(dexes))
-	for i, dex := range dexes {
+	result := make([]trade.DexOutput, 0, len(dexes))
+	for _, dex := range dexes {
 		if output, ok := outputs[dex.Name]; ok {
-			result[i] = trade.DexOutput{
+			result = append(result, trade.DexOutput{
 				Index:  dex.Index,
 				Code:   dex.Name,
 				Amount: output.String(),
-			}
-		} else {
-			result[i] = trade.DexOutput{
-				Index:  dex.Index,
-				Code:   dex.Name,
-				Amount: "0",
-			}
+			})
 		}
 	}
 	return result
