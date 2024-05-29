@@ -381,6 +381,15 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-v2",
+		nil,
+	))
+
 	// Curve
 	registerCurves(ctx)
 }

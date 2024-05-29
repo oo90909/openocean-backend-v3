@@ -27,12 +27,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2, showable: true},
 		{code: name.SushiSwap, showable: true},
 		{code: name.Weth, showable: false, fixed: true},
-		{},                                  // Aave
-		{code: name.AaveV2, showable: true}, // AaveV2
+		{}, // Aave
+		{code: name.AaveV2, showable: true},
 		{code: name.UniswapV3, showable: true},
 		{code: name.Curve, showable: true},
-		{},                                     // BalancerV2
-		{code: name.KyberSwap, showable: true}, // KyberSwap
+		{code: name.BalancerV2, showable: true},
+		{code: name.KyberSwap, showable: true},
 		{code: name.ShibaSwap, showable: true},
 		{code: name.DodoV2, showable: true},
 		{},
@@ -112,9 +112,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KnightSwap, showable: true},
 		{code: name.AutoShark, showable: true},
 		{}, // FraxBsc few tvl
+		{}, // deprecated altonomy
 		{},
-		{},
-		{},
+		{}, // deprecated hashflow
 		{},
 		{code: name.AnnexBsc, showable: true},
 		{}, // deprecated KyberElastic
@@ -165,12 +165,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DodoV2Polygon, showable: true},
 		{code: name.Gravity, showable: true},
 		{}, // TODO Dfx few tvls
-		{},
-		{},
+		{}, // deprecated hashflow
+		{}, // deprecated altonomy
 		{code: name.MeshSwap, showable: true},
 		{code: name.Dystopia, showable: true},
-		{}, // deprecated wooV2 placeholder
-		{},
+		{}, // deprecated wooV1 placeholder
+		{}, // deprecated clipperCove
 		{code: name.FraxPolygon, showable: true},
 		{code: name.QuickSwapV3, showable: true},
 		{code: name.KyberElasticPolygon, showable: false},
@@ -369,7 +369,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{}, // deprecated wooV1 placeholder
 		{code: name.AaveV3Avax, showable: true},
-		{},
+		{}, // deprecated hashflow
 		{code: name.FraxAvax, showable: true},
 		{code: name.TraderJoeV2Avax, showable: true},
 		{code: name.WooV2Avax, showable: true},

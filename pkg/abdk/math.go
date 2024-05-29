@@ -11,7 +11,7 @@ var (
 
 func Sqrt(x *big.Int) *big.Int {
 	if x.Cmp(zero) == 0 {
-		return zero
+		return new(big.Int)
 	}
 
 	// Set the initial guess to the least power of two that is greater than or equal to sqrt(x).

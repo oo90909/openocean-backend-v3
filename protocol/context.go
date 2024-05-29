@@ -158,7 +158,7 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 			if ctx.registerProtocol(d) {
 				if bp, ok := d.(ProtocolWithBackends); ok {
 					for _, b := range bp.Backends() {
-						ctx.registerProtocol(b)
+						ctx.RegisterProtocol(b)
 					}
 				}
 			}
@@ -166,7 +166,7 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 	} else if ctx.registerProtocol(p) {
 		if bp, ok := p.(ProtocolWithBackends); ok {
 			for _, b := range bp.Backends() {
-				ctx.registerProtocol(b)
+				ctx.RegisterProtocol(b)
 			}
 		}
 	}

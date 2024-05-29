@@ -112,12 +112,10 @@ func (f *BalancerV1ProtocolFactory) addProtocols(q *v1Query, protocols map[strin
 		if !f.poolIds.Has(string(pool.Id)) {
 			tokens := make([]token.Token, len(pool.Tokens))
 			for i := range pool.Tokens {
-				tokens[i] = token.NewCachedToken(
+				tokens[i] = token.NewPartialToken(
 					f.ChainId(),
 					common.HexToAddress(string(pool.Tokens[i].Address)),
 					uint8(pool.Tokens[i].Decimals),
-					string(pool.Tokens[i].Symbol),
-					string(pool.Tokens[i].Name),
 				)
 			}
 			p := f.createProtocol(string(pool.Id), tokens)
