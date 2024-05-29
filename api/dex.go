@@ -396,7 +396,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated waka
 		{}, // deprecated synapse
 		{code: name.JetSwapFtm, showable: true},
-		{},
+		{code: name.BeethovenX, showable: true},
 		{code: name.HyperJumpFtm, showable: true},
 		{code: name.PaintSwap, showable: true},
 		{}, // low tvl iron

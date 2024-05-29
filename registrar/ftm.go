@@ -6,6 +6,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
@@ -293,6 +294,15 @@ func registerFantomFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// BeethovenX
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BeethovenX,
+		common.HexToAddress("0x20dd72Ed959b6147912C2e529F0a0C651c33c9ce"),
+		"https://api.thegraph.com/subgraphs/name/beethovenxfi/beethovenx",
+		nil,
+	))
 
 	registerFantomGambits(ctx)
 	registerFantomCurves(ctx)

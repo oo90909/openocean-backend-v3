@@ -33,4 +33,5 @@ var (
 	Thick        ProtocolName = "Thick"
 	CurveFtm     ProtocolName = "Curve"
 	CurveV2Ftm   ProtocolName = "CurveV2"
+	BeethovenX   ProtocolName = "BeethovenX"
 )
