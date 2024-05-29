@@ -8,6 +8,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
@@ -317,6 +318,15 @@ func registerBaseFactories(ctx protocol.Context) {
 		name.CitadelSwap,
 		common.HexToAddress("0xbe720274c24b5Ec773559b8C7e28c2503DaC7645"),
 		solidly.CamelotFactoryAbi,
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Base,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.studio.thegraph.com/query/24660/balancer-base-v2/version/latest",
+		nil,
 	))
 
 	registerBaseGambits(ctx)

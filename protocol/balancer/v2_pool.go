@@ -40,12 +40,8 @@ type V2GraphPool struct {
 		Decimals graphql.Int
 		Symbol   graphql.String
 		Name     graphql.String
-		Weight   graphql.String
 	}
-	TokensList   []graphql.String
-	TotalWeight  graphql.String
-	MainIndex    graphql.Int
-	WrappedIndex graphql.Int
+	TokensList []graphql.String
 }
 
 type V2Pool struct {

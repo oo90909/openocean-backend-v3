@@ -61,7 +61,7 @@ func (s *v2ComposableStableState) compute(i, j int, input *big.Int) (output *big
 		}
 		output = s.exitSwap(balances, idx, input)
 	}
-	output = divDownFixed(output, rates[j])
+	output = divDownFixed(output, s.Rates[j])
 	return
 }
 

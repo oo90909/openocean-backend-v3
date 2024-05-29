@@ -47,4 +47,5 @@ const (
 	MantisSwap          ProtocolName = "MantisSwap"
 	SynapsePolygon      ProtocolName = "Synapse"
 	CrowdSwap           ProtocolName = "CrowdSwap"
+	BalancerV2Polygon   ProtocolName = "BalancerV2"
 )

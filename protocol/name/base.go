@@ -35,4 +35,5 @@ const (
 	VelocimeterGraphene ProtocolName = "VelocimeterGraphene"
 	E3                  ProtocolName = "E3"
 	OvernightBase       ProtocolName = "Overnight"
+	BalancerV2Base      ProtocolName = "BalancerV2"
 )

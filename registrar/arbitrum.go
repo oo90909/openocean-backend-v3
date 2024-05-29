@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -633,6 +634,15 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
 		},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Arb,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-arbitrum-v2",
+		nil,
 	))
 
 	registerArbGambits(ctx)

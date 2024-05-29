@@ -159,5 +159,3 @@ func (p *balancerV2ComposableStableProtocol) computeExit(t token.Token, blockNum
 		return output, constants.BigZero, err
 	}
 }
-
-var _ composableBalancerV2Protocol = (*balancerV2ComposableStableProtocol)(nil)

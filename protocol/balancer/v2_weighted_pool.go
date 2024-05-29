@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"backend.v3/abis/generated/balancer"
+	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -20,10 +21,15 @@ type balancerV2WeightedProtocol struct {
 
 func (p *balancerV2WeightedProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
+	rates := make([]*big.Int, len(p.tokens))
+	for i, t := range p.tokens {
+		rates[i] = constants.BigPows[36-t.Decimals()]
+	}
 	return &v2WeightedState{
 		Balances: raws[0].([]any)[1].([]*big.Int),
 		Weights:  raws[1].([]*big.Int),
 		SwapFee:  raws[2].(*big.Int),
+		Rates:    rates,
 	}
 }
 

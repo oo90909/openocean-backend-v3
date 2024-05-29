@@ -30,4 +30,5 @@ var (
 	CurveAvax        ProtocolName = "Curve"
 	CurveV2Avax      ProtocolName = "CurveV2"
 	PharaohV3        ProtocolName = "PharaohV3"
+	BalancerV2Avax   ProtocolName = "BalancerV2"
 )

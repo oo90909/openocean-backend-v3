@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
@@ -312,6 +313,15 @@ func registerAvaxNerves(ctx protocol.Context) {
 			avaxTokens["mim"], avaxTokens["usdc.e"], avaxTokens["dai.e"],
 		),
 	)
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Avax,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-avalanche-v2",
+		nil,
+	))
 }
 
 func registerAvaxGambits(ctx protocol.Context) {
