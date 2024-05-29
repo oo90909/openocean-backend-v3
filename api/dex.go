@@ -299,6 +299,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelocimeterGraphene, showable: true},
 		{code: name.ClipperRfqBase, showable: true},
 		{code: name.E3, showable: true},
+		{code: name.UniswapV2Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

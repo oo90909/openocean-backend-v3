@@ -329,6 +329,15 @@ func registerBaseFactories(ctx protocol.Context) {
 		nil,
 	))
 
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2Base,
+		common.HexToAddress("0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }

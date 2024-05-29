@@ -36,4 +36,5 @@ const (
 	E3                  ProtocolName = "E3"
 	OvernightBase       ProtocolName = "Overnight"
 	BalancerV2Base      ProtocolName = "BalancerV2"
+	UniswapV2Base       ProtocolName = "UniswapV2"
 )
