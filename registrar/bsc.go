@@ -8,6 +8,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ankr"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -519,6 +520,15 @@ func registerBscFactories(ctx protocol.Context) {
 		name.AnkrBsc,
 		common.HexToAddress("0x9e347Af362059bf2E55839002c699F7A5BaFE86E"),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x52F24a5e03aee338Da5fd9Df68D2b6FAe1178827"), 18),
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.Acsi,
+		common.HexToAddress("0xa82f327BBbF0667356D2935C6532d164b06cEced"),
+		"https://api.thegraph.com/subgraphs/name/acryptosx/balancer-v2",
+		nil,
 	))
 
 	registerBscNerves(ctx)

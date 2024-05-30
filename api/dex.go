@@ -101,7 +101,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Babyswap, showable: true},
 		{code: name.Biswap, showable: true},
 		{},
-		{},
+		{code: name.Acsi, showable: true},
 		{code: name.Synapse, showable: true},
 		{code: name.KyberSwapBsc, showable: true},
 		{code: name.JetSwap, showable: true},

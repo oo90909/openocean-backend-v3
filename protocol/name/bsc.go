@@ -51,4 +51,5 @@ const (
 	AnnexBsc          ProtocolName = "Annex"
 	PancakeStableSwap ProtocolName = "PancakeStableSwap"
 	AnkrBsc           ProtocolName = "Ankr"
+	Acsi              ProtocolName = "Acsi.Finance"
 )

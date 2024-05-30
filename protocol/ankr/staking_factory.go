@@ -1,6 +1,8 @@
 package ankr
 
 import (
+	"time"
+
 	"backend.v3/abis"
 	"backend.v3/abis/generated/ankr"
 	"backend.v3/protocol"
@@ -23,6 +25,7 @@ func NewAnkrStakingProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	p.EnsureStatefulLogSubscriber(ctx, []common.Address{pool}, nil) // TODO
 	p.EnsureBaseProtocol(f, pool)
 	p.Abi = abis.Get(ankr.AnkrStakingPoolABI)
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Minute)
 	f.protocol = p
 
 	return f
