@@ -26,7 +26,8 @@ import (
 )
 
 var (
-	V19StateMulticallAbi = abis.Get(algebra.AlgebraV19StateMulticallABI)
+	V19StateMulticallAbi      = abis.Get(algebra.AlgebraV19StateMulticallABI)
+	SpiritV3StateMultciallAbi = abis.Get(algebra.SpiritV3StateMulticallABI)
 )
 
 type Config struct {
@@ -94,6 +95,45 @@ var (
 				FlatTicks:   flatTicks,
 			},
 			Fees: []uint64{uint64(pool.GlobalState.FeeZto), uint64(pool.GlobalState.FeeOtz)},
+		}
+		state.Slot0.SqrtPriceX96 = pool.GlobalState.Price
+		state.Slot0.Tick = pool.GlobalState.Tick
+
+		return state
+	}
+
+	SpiritV3StatePoolNormalizer func(result any, flatTicks bool) *poolState = func(result any, flatTicks bool) *poolState {
+		pool := new(algebra.ISpiritV3StateMulticallStateResult)
+		pool = abi.ConvertType(result, pool).(*algebra.ISpiritV3StateMulticallStateResult)
+
+		p := new(pivot)
+		p = abi.ConvertType(struct {
+			TickBitmap []algebra.ISpiritV3StateMulticallTickBitMapMappings
+		}{
+			TickBitmap: pool.TickBitmap,
+		}, p).(*pivot)
+
+		var ticks entities.Ticks
+		for i := range pool.Ticks {
+			tick := &pool.Ticks[i]
+			ticks = append(ticks, entities.TickMapping{
+				Index: tick.Index,
+				Value: entities.Tick{
+					LiquidityGross: tick.Value.LiquidityTotal,
+					LiquidityNet:   tick.Value.LiquidityDelta,
+				},
+			})
+		}
+
+		state := &poolState{
+			PoolState: &entities.PoolState{
+				Liquidity:   pool.Liquidity,
+				TickSpacing: pool.TickSpacing,
+				TickBitmap:  p.TickBitmap,
+				Ticks:       ticks,
+				FlatTicks:   flatTicks,
+			},
+			Fees: []uint64{uint64(pool.GlobalState.LastFee)},
 		}
 		state.Slot0.SqrtPriceX96 = pool.GlobalState.Price
 		state.Slot0.Tick = pool.GlobalState.Tick

@@ -432,6 +432,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.Thick, showable: true},
 		{code: name.E3Ftm, showable: true},
+		{code: name.SpiritSwapV3, showable: true},
 	},
 	chain.Kava: {
 		{code: name.Wkava, showable: false, fixed: true},

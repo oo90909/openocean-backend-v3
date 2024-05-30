@@ -1,0 +1,855 @@
+[
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_oracletwap",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "constructor"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "contract IAlgebraFactory",
+                "name": "factory",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenIn",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenOut",
+                "type": "address"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapStart",
+                "type": "int16"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapEnd",
+                "type": "int16"
+            }
+        ],
+        "name": "getAdditionalBitmapWithTicks",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "int16",
+                        "name": "index",
+                        "type": "int16"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "value",
+                        "type": "uint256"
+                    }
+                ],
+                "internalType": "struct ISpiritV3StateMulticall.TickBitMapMappings[]",
+                "name": "tickBitmap",
+                "type": "tuple[]"
+            },
+            {
+                "components": [
+                    {
+                        "internalType": "int24",
+                        "name": "index",
+                        "type": "int24"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "uint256",
+                                "name": "liquidityTotal",
+                                "type": "uint256"
+                            },
+                            {
+                                "internalType": "int128",
+                                "name": "liquidityDelta",
+                                "type": "int128"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "prevTick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "nextTick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint256",
+                                "name": "outerFeeGrowth0Token",
+                                "type": "uint256"
+                            },
+                            {
+                                "internalType": "uint256",
+                                "name": "outerFeeGrowth1Token",
+                                "type": "uint256"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickInfo",
+                        "name": "value",
+                        "type": "tuple"
+                    }
+                ],
+                "internalType": "struct ISpiritV3StateMulticall.TickInfoMappings[]",
+                "name": "ticks",
+                "type": "tuple[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "contract IAlgebraFactory",
+                "name": "factory",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenIn",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenOut",
+                "type": "address"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapStart",
+                "type": "int16"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapEnd",
+                "type": "int16"
+            }
+        ],
+        "name": "getAdditionalBitmapWithoutTicks",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "int16",
+                        "name": "index",
+                        "type": "int16"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "value",
+                        "type": "uint256"
+                    }
+                ],
+                "internalType": "struct ISpiritV3StateMulticall.TickBitMapMappings[]",
+                "name": "tickBitmap",
+                "type": "tuple[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "contract IAlgebraFactory",
+                "name": "factory",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenIn",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenOut",
+                "type": "address"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapStart",
+                "type": "int16"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapEnd",
+                "type": "int16"
+            }
+        ],
+        "name": "getFullState",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "contract IAlgebraPool",
+                        "name": "pool",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "blockTimestamp",
+                        "type": "uint256"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "uint160",
+                                "name": "price",
+                                "type": "uint160"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "tick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "lastFee",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint8",
+                                "name": "pluginConfig",
+                                "type": "uint8"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "communityFee",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "feeZto",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "feeOtz",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "timepointIndex",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "bool",
+                                "name": "unlocked",
+                                "type": "bool"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.GlobalState",
+                        "name": "globalState",
+                        "type": "tuple"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "liquidity",
+                        "type": "uint128"
+                    },
+                    {
+                        "internalType": "int24",
+                        "name": "tickSpacing",
+                        "type": "int24"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "maxLiquidityPerTick",
+                        "type": "uint128"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "bool",
+                                "name": "initialized",
+                                "type": "bool"
+                            },
+                            {
+                                "internalType": "uint32",
+                                "name": "blockTimestamp",
+                                "type": "uint32"
+                            },
+                            {
+                                "internalType": "int56",
+                                "name": "tickCumulative",
+                                "type": "int56"
+                            },
+                            {
+                                "internalType": "uint88",
+                                "name": "volatilityCumulative",
+                                "type": "uint88"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "tick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "averageTick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "windowStartIndex",
+                                "type": "uint16"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.Timepoints",
+                        "name": "timepoints",
+                        "type": "tuple"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "int16",
+                                "name": "index",
+                                "type": "int16"
+                            },
+                            {
+                                "internalType": "uint256",
+                                "name": "value",
+                                "type": "uint256"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickBitMapMappings[]",
+                        "name": "tickBitmap",
+                        "type": "tuple[]"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "int24",
+                                "name": "index",
+                                "type": "int24"
+                            },
+                            {
+                                "components": [
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "liquidityTotal",
+                                        "type": "uint256"
+                                    },
+                                    {
+                                        "internalType": "int128",
+                                        "name": "liquidityDelta",
+                                        "type": "int128"
+                                    },
+                                    {
+                                        "internalType": "int24",
+                                        "name": "prevTick",
+                                        "type": "int24"
+                                    },
+                                    {
+                                        "internalType": "int24",
+                                        "name": "nextTick",
+                                        "type": "int24"
+                                    },
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "outerFeeGrowth0Token",
+                                        "type": "uint256"
+                                    },
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "outerFeeGrowth1Token",
+                                        "type": "uint256"
+                                    }
+                                ],
+                                "internalType": "struct ISpiritV3StateMulticall.TickInfo",
+                                "name": "value",
+                                "type": "tuple"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickInfoMappings[]",
+                        "name": "ticks",
+                        "type": "tuple[]"
+                    }
+                ],
+                "internalType": "struct ISpiritV3StateMulticall.StateResult",
+                "name": "state",
+                "type": "tuple"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "contract IAlgebraFactory",
+                "name": "factory",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenIn",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenOut",
+                "type": "address"
+            },
+            {
+                "internalType": "int16",
+                "name": "leftBitmapAmount",
+                "type": "int16"
+            },
+            {
+                "internalType": "int16",
+                "name": "rightBitmapAmount",
+                "type": "int16"
+            }
+        ],
+        "name": "getFullStateWithRelativeBitmaps",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "contract IAlgebraPool",
+                        "name": "pool",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "blockTimestamp",
+                        "type": "uint256"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "uint160",
+                                "name": "price",
+                                "type": "uint160"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "tick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "lastFee",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint8",
+                                "name": "pluginConfig",
+                                "type": "uint8"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "communityFee",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "feeZto",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "feeOtz",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "timepointIndex",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "bool",
+                                "name": "unlocked",
+                                "type": "bool"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.GlobalState",
+                        "name": "globalState",
+                        "type": "tuple"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "liquidity",
+                        "type": "uint128"
+                    },
+                    {
+                        "internalType": "int24",
+                        "name": "tickSpacing",
+                        "type": "int24"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "maxLiquidityPerTick",
+                        "type": "uint128"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "bool",
+                                "name": "initialized",
+                                "type": "bool"
+                            },
+                            {
+                                "internalType": "uint32",
+                                "name": "blockTimestamp",
+                                "type": "uint32"
+                            },
+                            {
+                                "internalType": "int56",
+                                "name": "tickCumulative",
+                                "type": "int56"
+                            },
+                            {
+                                "internalType": "uint88",
+                                "name": "volatilityCumulative",
+                                "type": "uint88"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "tick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "averageTick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "windowStartIndex",
+                                "type": "uint16"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.Timepoints",
+                        "name": "timepoints",
+                        "type": "tuple"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "int16",
+                                "name": "index",
+                                "type": "int16"
+                            },
+                            {
+                                "internalType": "uint256",
+                                "name": "value",
+                                "type": "uint256"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickBitMapMappings[]",
+                        "name": "tickBitmap",
+                        "type": "tuple[]"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "int24",
+                                "name": "index",
+                                "type": "int24"
+                            },
+                            {
+                                "components": [
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "liquidityTotal",
+                                        "type": "uint256"
+                                    },
+                                    {
+                                        "internalType": "int128",
+                                        "name": "liquidityDelta",
+                                        "type": "int128"
+                                    },
+                                    {
+                                        "internalType": "int24",
+                                        "name": "prevTick",
+                                        "type": "int24"
+                                    },
+                                    {
+                                        "internalType": "int24",
+                                        "name": "nextTick",
+                                        "type": "int24"
+                                    },
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "outerFeeGrowth0Token",
+                                        "type": "uint256"
+                                    },
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "outerFeeGrowth1Token",
+                                        "type": "uint256"
+                                    }
+                                ],
+                                "internalType": "struct ISpiritV3StateMulticall.TickInfo",
+                                "name": "value",
+                                "type": "tuple"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickInfoMappings[]",
+                        "name": "ticks",
+                        "type": "tuple[]"
+                    }
+                ],
+                "internalType": "struct ISpiritV3StateMulticall.StateResult",
+                "name": "state",
+                "type": "tuple"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "contract IAlgebraFactory",
+                "name": "factory",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenIn",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "tokenOut",
+                "type": "address"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapStart",
+                "type": "int16"
+            },
+            {
+                "internalType": "int16",
+                "name": "tickBitmapEnd",
+                "type": "int16"
+            }
+        ],
+        "name": "getFullStateWithoutTicks",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "contract IAlgebraPool",
+                        "name": "pool",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "blockTimestamp",
+                        "type": "uint256"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "uint160",
+                                "name": "price",
+                                "type": "uint160"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "tick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "lastFee",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint8",
+                                "name": "pluginConfig",
+                                "type": "uint8"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "communityFee",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "feeZto",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "feeOtz",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "timepointIndex",
+                                "type": "uint16"
+                            },
+                            {
+                                "internalType": "bool",
+                                "name": "unlocked",
+                                "type": "bool"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.GlobalState",
+                        "name": "globalState",
+                        "type": "tuple"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "liquidity",
+                        "type": "uint128"
+                    },
+                    {
+                        "internalType": "int24",
+                        "name": "tickSpacing",
+                        "type": "int24"
+                    },
+                    {
+                        "internalType": "uint128",
+                        "name": "maxLiquidityPerTick",
+                        "type": "uint128"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "bool",
+                                "name": "initialized",
+                                "type": "bool"
+                            },
+                            {
+                                "internalType": "uint32",
+                                "name": "blockTimestamp",
+                                "type": "uint32"
+                            },
+                            {
+                                "internalType": "int56",
+                                "name": "tickCumulative",
+                                "type": "int56"
+                            },
+                            {
+                                "internalType": "uint88",
+                                "name": "volatilityCumulative",
+                                "type": "uint88"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "tick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "int24",
+                                "name": "averageTick",
+                                "type": "int24"
+                            },
+                            {
+                                "internalType": "uint16",
+                                "name": "windowStartIndex",
+                                "type": "uint16"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.Timepoints",
+                        "name": "timepoints",
+                        "type": "tuple"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "int16",
+                                "name": "index",
+                                "type": "int16"
+                            },
+                            {
+                                "internalType": "uint256",
+                                "name": "value",
+                                "type": "uint256"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickBitMapMappings[]",
+                        "name": "tickBitmap",
+                        "type": "tuple[]"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "int24",
+                                "name": "index",
+                                "type": "int24"
+                            },
+                            {
+                                "components": [
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "liquidityTotal",
+                                        "type": "uint256"
+                                    },
+                                    {
+                                        "internalType": "int128",
+                                        "name": "liquidityDelta",
+                                        "type": "int128"
+                                    },
+                                    {
+                                        "internalType": "int24",
+                                        "name": "prevTick",
+                                        "type": "int24"
+                                    },
+                                    {
+                                        "internalType": "int24",
+                                        "name": "nextTick",
+                                        "type": "int24"
+                                    },
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "outerFeeGrowth0Token",
+                                        "type": "uint256"
+                                    },
+                                    {
+                                        "internalType": "uint256",
+                                        "name": "outerFeeGrowth1Token",
+                                        "type": "uint256"
+                                    }
+                                ],
+                                "internalType": "struct ISpiritV3StateMulticall.TickInfo",
+                                "name": "value",
+                                "type": "tuple"
+                            }
+                        ],
+                        "internalType": "struct ISpiritV3StateMulticall.TickInfoMappings[]",
+                        "name": "ticks",
+                        "type": "tuple[]"
+                    }
+                ],
+                "internalType": "struct ISpiritV3StateMulticall.StateResult",
+                "name": "state",
+                "type": "tuple"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "oracleTwap",
+        "outputs": [
+            {
+                "internalType": "contract IAlgebraOracleV1TWAP",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
+]

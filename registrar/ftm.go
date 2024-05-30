@@ -6,6 +6,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
@@ -302,6 +303,20 @@ func registerFantomFactories(ctx protocol.Context) {
 		common.HexToAddress("0x20dd72Ed959b6147912C2e529F0a0C651c33c9ce"),
 		"https://api.thegraph.com/subgraphs/name/beethovenxfi/beethovenx",
 		nil,
+	))
+
+	// SpiritSwapV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.SpiritSwapV3,
+		common.HexToAddress("0xb860200BD68dc39cEAfd6ebb82883f189f4CdA76"),
+		algebra.Config{
+			Variant:             variant.SpiritSwapV3,
+			StateMulticall:      common.HexToAddress("0x1742e72F2e08827F73F3ce98d6c5D72BfC62C5aD"),
+			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
+			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
+			FlatTicks:           true,
+		},
 	))
 
 	registerFantomGambits(ctx)

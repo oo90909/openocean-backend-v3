@@ -47,4 +47,5 @@ const (
 	Fenix
 	Zebra
 	Keller
+	SpiritSwapV3
 )

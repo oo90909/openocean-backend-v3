@@ -34,4 +34,5 @@ var (
 	CurveFtm     ProtocolName = "Curve"
 	CurveV2Ftm   ProtocolName = "CurveV2"
 	BeethovenX   ProtocolName = "BeethovenX"
+	SpiritSwapV3 ProtocolName = "SpiritSwapV3"
 )
