@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/ankr"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -510,6 +511,14 @@ func registerBscFactories(ctx protocol.Context) {
 			},
 		},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Ankr
+	ctx.MustRegisterFactory(ankr.NewAnkrStakingProtocolFactory(
+		ctx,
+		name.AnkrBsc,
+		common.HexToAddress("0x9e347Af362059bf2E55839002c699F7A5BaFE86E"),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x52F24a5e03aee338Da5fd9Df68D2b6FAe1178827"), 18),
 	))
 
 	registerBscNerves(ctx)

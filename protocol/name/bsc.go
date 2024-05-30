@@ -50,4 +50,5 @@ const (
 	BabyDoge          ProtocolName = "BabyDoge"
 	AnnexBsc          ProtocolName = "Annex"
 	PancakeStableSwap ProtocolName = "PancakeStableSwap"
+	AnkrBsc           ProtocolName = "Ankr"
 )

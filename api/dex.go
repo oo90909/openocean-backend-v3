@@ -115,7 +115,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated altonomy
 		{},
 		{}, // deprecated hashflow
-		{},
+		{code: name.AnkrBsc, showable: true},
 		{code: name.AnnexBsc, showable: true},
 		{}, // deprecated KyberElastic
 		{code: name.IzumiBsc, showable: true},
