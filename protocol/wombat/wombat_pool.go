@@ -191,7 +191,38 @@ func (p *WombatProtocol) processLog(s *wombatState, log *types.Log, header *type
 			return nil, err
 		}
 		return s.onSetHaircutRate(event)
-	case p.Abi.Events["Deposit"].ID, p.Abi.Events["FillPool"].ID, p.Abi.Events["Swap"].ID, p.Abi.Events["Withdraw"].ID, p.Abi.Events["SetFee"].ID:
+	case p.Abi.Events["FillPool"].ID:
+		event := new(wombat.WombatPoolFillPool)
+		if err := state.Unpack(event, "FillPool", p.Abi, log); err != nil {
+			return nil, err
+		}
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.Token })
+		if i < 0 {
+			return nil, state.ErrInvalidLogReceived
+		}
+		return s.onFillPool(i, event)
+	case p.Abi.Events["Deposit"].ID:
+		event := new(wombat.WombatPoolDeposit)
+		if err := state.Unpack(event, "Deposit", p.Abi, log); err != nil {
+			return nil, err
+		}
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.Token })
+		if i < 0 {
+			return nil, state.ErrInvalidLogReceived
+		}
+		return s.onDeposit(i, event)
+	case p.Abi.Events["Swap"].ID:
+		event := new(wombat.WombatPoolSwap)
+		if err := state.Unpack(event, "Swap", p.Abi, log); err != nil {
+			return nil, err
+		}
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.FromToken })
+		j := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.ToToken })
+		if i < 0 || j < 0 {
+			return nil, state.ErrInvalidLogReceived
+		}
+		return s.onSwap(i, j, event)
+	case p.Abi.Events["Withdraw"].ID, p.Abi.Events["SetFee"].ID:
 		// TODO update states
 		return nil, state.ErrInvalidLogReceived
 	default:

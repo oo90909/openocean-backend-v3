@@ -367,7 +367,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.YetiSwap, showable: true},
 		{},
 		{code: name.Gmx, showable: true},
-		{},
+		{}, // disable EMBR
 		{}, // deprecated wooV1 placeholder
 		{code: name.AaveV3Avax, showable: true},
 		{}, // deprecated hashflow

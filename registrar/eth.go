@@ -22,6 +22,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wombat"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -235,16 +236,29 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// Wombat
-	// ctx.MustRegisterFactory(
-	// 	wombat.NewWombatProtocolFactory(
-	// 		ctx,
-	// 		name.Wombat,
-	// 		common.HexToAddress("0x5781b4fe4fAdB61ea2483eEDD9498388F9b353b1"),
-	// 		common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
-	// 	).Add(
-	// 		common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"), ethTokens["ageur"], ethTokens["eure"],
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		wombat.NewWombatProtocolFactory(
+			ctx,
+			name.Wombat,
+			common.HexToAddress("0x5781b4fe4fAdB61ea2483eEDD9498388F9b353b1"),
+			common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+		).Add(
+			common.HexToAddress("0x0020A8890e723CD94660A5404C4BCCBB91680db6"), ethTokens["ageur"], ethTokens["eure"],
+		).AddDynamic(
+			common.HexToAddress("0x3161f40EA6c0C4cC8b2433d6D530EF255816E854"),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5E8422345238F34275888049021821E8E08CAa1f"), 18), // frxETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xac3E018457B222d93114458476f3E3416Abbe38F"), 18), // sfrxETH
+		).AddDynamic(
+			common.HexToAddress("0xF8E32cA46AC28799c8FB7DCe1Ac11A4541160734"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18), // wstETH
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		).AddDynamic(
+			common.HexToAddress("0x647CC8816C2d60A5fF4d1ffeF27a5b3637d5ac81"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA35b1B31Ce002FBF2058D22F30f95D405200A15b"), 18), // ETHx
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		),
+	)
 
 	// KyberElastic
 	// ctx.MustRegisterFactory(
