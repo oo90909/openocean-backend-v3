@@ -37,7 +37,6 @@ type gambitV1Fee struct {
 }
 
 type gambitV1PriceToken struct {
-	ChainlinkPrice        *big.Int `json:"clp"`
 	StrictStable          bool     `json:"st"`
 	SpreadBasisPoints     *big.Int `json:"sbp"`
 	AdjustmentAdditive    bool     `json:"aa"`
@@ -45,6 +44,7 @@ type gambitV1PriceToken struct {
 	PriceDecimals         *big.Int `json:"pdec"`
 	FavorFastPrice        bool     `json:"ffp"` // TODO this flag could be unstable
 	FastPrice             *big.Int `json:"fp"`
+	OraclePrice           *big.Int `json:"clp"`
 }
 
 type gambitV1Price struct {
@@ -107,7 +107,7 @@ func (p *gambitV1Price) getPriceV1(token *gambitV1PriceToken, maximize bool) *bi
 }
 
 func (p *gambitV1Price) getPrimaryPrice(token *gambitV1PriceToken) *big.Int {
-	price := new(big.Int).Set(token.ChainlinkPrice)
+	price := new(big.Int).Set(token.OraclePrice)
 	decimals := uint8(token.PriceDecimals.Uint64()) // should be safe
 	return price.Mul(price, pricePrecision).Div(price, constants.BigPows[decimals])
 }
@@ -206,7 +206,7 @@ func (s *gambitV1State) clone() *gambitV1State {
 	c.Price.Tokens = make([]*gambitV1PriceToken, len(s.Price.Tokens))
 	for i, t := range s.Price.Tokens {
 		c.Price.Tokens[i] = &gambitV1PriceToken{
-			ChainlinkPrice:        t.ChainlinkPrice,
+			OraclePrice:           t.OraclePrice,
 			StrictStable:          t.StrictStable,
 			SpreadBasisPoints:     t.SpreadBasisPoints,
 			AdjustmentAdditive:    t.AdjustmentAdditive,

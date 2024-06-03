@@ -442,7 +442,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiStableKava, showable: true},
 		{code: name.Kinetix, showable: true},
 		{code: name.KinetixV3, showable: true},
-		{code: name.KinetixPerp, showable: false},
+		{code: name.KinetixPerp, showable: true},
 	},
 }
 

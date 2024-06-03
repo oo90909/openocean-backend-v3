@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/sushi"
@@ -91,18 +92,18 @@ func registerKavaFactories(ctx protocol.Context) {
 	)
 
 	// KinetixPerp
-	// ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-	// 	ctx,
-	// 	name.KinetixPerp,
-	// 	common.HexToAddress("0xa721f9f61CECf902B2BCBDDbd83E71c191dEcd8b"),
-	// 	gambit.V1VariantKinetix,
-	// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x15932E26f5BD4923d46a2b205191C4b5d5f43FE3"), 6), // ATOM
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1a35EE4640b0A3B87705B0A4B45D227Ba60Ca2ad"), 8), // axlWBTC
-	// 	kavaTokens["usdt"],
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb829b68f57CC546dA7E5806A929e53bE32a4625D"), 18), // axlETH
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2DfD4dE5AE386Cd3f4fC8e2cb39240852E47F5E8"), 18), // WETH
-	// ))
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.KinetixPerp,
+		common.HexToAddress("0xa721f9f61CECf902B2BCBDDbd83E71c191dEcd8b"),
+		gambit.V1VariantKinetix,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x15932E26f5BD4923d46a2b205191C4b5d5f43FE3"), 6), // ATOM
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1a35EE4640b0A3B87705B0A4B45D227Ba60Ca2ad"), 8), // axlWBTC
+		kavaTokens["usdt"],
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb829b68f57CC546dA7E5806A929e53bE32a4625D"), 18), // axlETH
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2DfD4dE5AE386Cd3f4fC8e2cb39240852E47F5E8"), 18), // WETH
+	))
 
 	// Curve
 	ctx.MustRegisterFactory(

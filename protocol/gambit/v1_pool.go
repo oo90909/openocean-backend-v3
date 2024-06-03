@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"backend.v3/abis"
+	"backend.v3/abis/generated/abi3"
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/gambit"
 	"backend.v3/config"
@@ -21,6 +22,7 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -28,7 +30,45 @@ import (
 	"github.com/rs/zerolog"
 )
 
-func (v V1Variant) calls(vault, chainlink, pf, fast *multicall.Contract, variantFastPriceFeed bool, token common.Address) []*multicall.ContractCall {
+var (
+	abi3ServerV1    = common.HexToAddress("0x709944a48cAf83535e43471680fDA4905FB3920a") // TODO fixed fow Kinetix/kava
+	abi3ServerV1Abi = abis.Get(abi3.Abi3ServerV1ABI)
+	dataFeedAbi, _  = abi.JSON(strings.NewReader(`[
+        {
+			"inputs": [],
+			"name": "dapiNameHash",
+			"outputs": [
+				{
+					"internalType": "bytes32",
+					"name": "",
+					"type": "bytes32"
+				}
+			],
+			"stateMutability": "view",
+			"type": "function"
+		},
+		{
+			"inputs": [],
+			"name": "read",
+			"outputs": [
+				{
+					"internalType": "int224",
+					"name": "value",
+					"type": "int224"
+				},
+				{
+					"internalType": "uint32",
+					"name": "timestamp",
+					"type": "uint32"
+				}
+			],
+			"stateMutability": "view",
+			"type": "function"
+		}
+    ]`))
+)
+
+func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variantFastPriceFeed bool, token common.Address) []*multicall.ContractCall {
 	calls := []*multicall.ContractCall{
 		vault.Call("stableTokens", token),      // set by governor, no event
 		vault.Call("whitelistedTokens", token), // set by governor, no event
@@ -38,13 +78,17 @@ func (v V1Variant) calls(vault, chainlink, pf, fast *multicall.Contract, variant
 		vault.Call("poolAmounts", token),
 		vault.Call("reservedAmounts", token),
 		vault.Call("tokenWeights", token), // set by governor, no event
-		chainlink.Call("latestAnswer"),
 		pf.Call("strictStableTokens", token),
 		pf.Call("spreadBasisPoints", token),
 		pf.Call("isAdjustmentAdditive", token),
 		pf.Call("adjustmentBasisPoints", token),
 		pf.Call("priceDecimals", token),
 		fast.Call("prices", token),
+	}
+	if v != V1VariantKinetix {
+		calls = append(calls, oracle.Call("latestAnswer"))
+	} else {
+		calls = append(calls, oracle.Call("read"))
 	}
 	if variantFastPriceFeed {
 		return append(calls, fast.Call("favorFastPrice0"))
@@ -65,6 +109,10 @@ type gambitV1Protocol struct {
 	fastPriceEvents common.Address
 	chainlinks      []common.Address
 	chainlinkEvents []common.Address
+
+	// for Kinetix/kava
+	dataFeeds   []common.Address
+	dataFeedIds []common.Hash
 }
 
 func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -113,15 +161,28 @@ func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 			ReservedAmounts: raws[i*16+bias+7].(*big.Int),
 			Weights:         raws[i*16+bias+8].(*big.Int),
 		}
-		state.Price.Tokens[i] = &gambitV1PriceToken{
-			ChainlinkPrice:        raws[i*16+bias+9].(*big.Int),
-			StrictStable:          raws[i*16+bias+10].(bool),
-			SpreadBasisPoints:     raws[i*16+bias+11].(*big.Int),
-			AdjustmentAdditive:    raws[i*16+bias+12].(bool),
-			AdjustmentBasisPoints: raws[i*16+bias+13].(*big.Int),
-			PriceDecimals:         raws[i*16+bias+14].(*big.Int),
-			FastPrice:             raws[i*16+bias+15].(*big.Int),
-			FavorFastPrice:        raws[i*16+bias+16].(bool),
+		if p.variant == V1VariantKinetix {
+			state.Price.Tokens[i] = &gambitV1PriceToken{
+				StrictStable:          raws[i*16+bias+9].(bool),
+				SpreadBasisPoints:     raws[i*16+bias+10].(*big.Int),
+				AdjustmentAdditive:    raws[i*16+bias+11].(bool),
+				AdjustmentBasisPoints: raws[i*16+bias+12].(*big.Int),
+				PriceDecimals:         raws[i*16+bias+13].(*big.Int),
+				FastPrice:             raws[i*16+bias+14].(*big.Int),
+				OraclePrice:           raws[i*16+bias+15].([]any)[0].(*big.Int),
+				FavorFastPrice:        raws[i*16+bias+16].(bool),
+			}
+		} else {
+			state.Price.Tokens[i] = &gambitV1PriceToken{
+				StrictStable:          raws[i*16+bias+9].(bool),
+				SpreadBasisPoints:     raws[i*16+bias+10].(*big.Int),
+				AdjustmentAdditive:    raws[i*16+bias+11].(bool),
+				AdjustmentBasisPoints: raws[i*16+bias+12].(*big.Int),
+				PriceDecimals:         raws[i*16+bias+13].(*big.Int),
+				FastPrice:             raws[i*16+bias+14].(*big.Int),
+				OraclePrice:           raws[i*16+bias+15].(*big.Int),
+				FavorFastPrice:        raws[i*16+bias+16].(bool),
+			}
 		}
 		state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
 		state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
@@ -162,8 +223,13 @@ func (p *gambitV1Protocol) Calls() []*multicall.ContractCall {
 		)
 	}
 	for i, token := range p.tokens {
-		chainlink := multicall.NewContract(p.chainlinks[i], &abis.ChainlinkAbi)
-		calls = append(calls, p.variant.calls(vault, chainlink, pf, fast, p.variantFastPriceFeed(), token.Address())...)
+		if p.variant == V1VariantKinetix {
+			dataFeed := multicall.NewContract(p.dataFeeds[i], &dataFeedAbi)
+			calls = append(calls, p.variant.calls(vault, pf, fast, dataFeed, p.variantFastPriceFeed(), token.Address())...)
+		} else {
+			chainlink := multicall.NewContract(p.chainlinks[i], &abis.ChainlinkAbi)
+			calls = append(calls, p.variant.calls(vault, pf, fast, chainlink, p.variantFastPriceFeed(), token.Address())...)
+		}
 	}
 	return calls
 }
@@ -269,16 +335,31 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		return
 	}
 
+	p.LogSubscriberConfig.Collaterals = []common.Address{p.gambit, p.fastPriceEvents}
+	if p.variant == V1VariantKinetix {
+		err = p.initializeDatafeeds(m, raws[1:])
+	} else {
+		err = p.initializeChainlinks(m, raws[1:])
+	}
+	if err != nil {
+		return
+	}
+
+	p.initialized.Store(true)
+	return
+}
+
+func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []any) (err error) {
 	chainlinks := make([]common.Address, len(p.tokens))
-	calls = make([]*multicall.ContractCall, len(p.tokens))
-	for i, raw := range raws[1:] {
+	calls := make([]*multicall.ContractCall, len(p.tokens))
+	for i, raw := range raws {
 		chainlink := raw.(common.Address)
 		chainlinks[i] = chainlink
 		calls[i] = multicall.NewContract(chainlink, &abis.ChainlinkAbi).Call("aggregator") // get the underlying chainlink aggregator
 	}
 	p.chainlinks = chainlinks
 
-	ctx, cancel = config.RpcContext()
+	ctx, cancel := config.RpcContext()
 	defer cancel()
 	_, raws, err = m.Aggregate(ctx, calls...)
 	if err != nil {
@@ -289,9 +370,43 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		chainlinkEvents[i] = raw.(common.Address)
 	}
 	p.chainlinkEvents = chainlinkEvents
+	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, p.chainlinkEvents...)
+	return
+}
 
-	p.LogSubscriberConfig.Collaterals = append([]common.Address{p.gambit, p.fastPriceEvents}, p.chainlinkEvents...)
-	p.initialized.Store(true)
+func (p *gambitV1Protocol) initializeDatafeeds(m *multicall.Multicall, raws []any) (err error) {
+	dataFeeds := make([]common.Address, len(raws))
+	calls := make([]*multicall.ContractCall, len(raws))
+	for i, raw := range raws {
+		dataFeeds[i] = raw.(common.Address)
+		calls[i] = multicall.NewContract(raw.(common.Address), &dataFeedAbi).Call("dapiNameHash")
+	}
+	p.dataFeeds = dataFeeds
+
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	_, raws, err = m.Aggregate(ctx, calls...)
+	if err != nil {
+		return
+	}
+
+	mc := multicall.NewContract(abi3ServerV1, abi3ServerV1Abi)
+	for i, raw := range raws {
+		calls[i] = mc.Call("dapiNameHashToDataFeedId", raw.([32]byte))
+	}
+	ctx, cancel = config.RpcContext()
+	defer cancel()
+	_, raws, err = m.Aggregate(ctx, calls...)
+	if err != nil {
+		return
+	}
+
+	dataFeedIds := make([]common.Hash, len(raws))
+	for i, raw := range raws {
+		dataFeedIds[i] = raw.([32]byte)
+	}
+	p.dataFeedIds = dataFeedIds
+	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, abi3ServerV1)
 	return
 }
 
@@ -328,10 +443,22 @@ func (p *gambitV1Protocol) processLog(s *gambitV1State, log *types.Log, header *
 				return c, nil
 			}
 			return nil, nil
+		} else if log.Address == abi3ServerV1 && log.Topics[0] == abi3ServerV1Abi.Events["UpdatedBeaconWithSignedData"].ID {
+			event := new(abi3.Abi3ServerV1UpdatedBeaconWithSignedData)
+			if err := state.Unpack(event, "UpdatedBeaconWithSignedData", abi3ServerV1Abi, log); err != nil {
+				return nil, err
+			}
+			if i := slices.Index(p.dataFeedIds, event.BeaconId); i >= 0 {
+				c := s.clone()
+				c.Price.Tokens[i].OraclePrice = event.Value
+				c.Tokens[i].MinPrice = c.Price.getPrice(i, false)
+				c.Tokens[i].MaxPrice = c.Price.getPrice(i, true)
+				return c, nil
+			}
 		} else if i := slices.IndexFunc(p.chainlinkEvents, func(a common.Address) bool { return a == log.Address }); i >= 0 && log.Topics[0] == constants.ChainlinkAnswerUpdatedEventId {
 			// handle chainlink events
 			c := s.clone()
-			c.Price.Tokens[i].ChainlinkPrice = log.Topics[1].Big()
+			c.Price.Tokens[i].OraclePrice = log.Topics[1].Big()
 			c.Tokens[i].MinPrice = c.Price.getPrice(i, false)
 			c.Tokens[i].MaxPrice = c.Price.getPrice(i, true)
 			return c, nil
