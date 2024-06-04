@@ -122,7 +122,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Nomiswap, showable: true},
 		{}, // deprecated nomiswapStable placeholder
 		{code: name.BabyDoge, showable: true},
-		{code: name.WooV2Bsc, showable: false},
+		{code: name.WooV2Bsc, showable: true},
 		{code: name.EllipsisV2, showable: true},
 		{code: name.Thena, showable: true},
 		{}, // deprecated Level placeholder
@@ -176,7 +176,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KyberElasticPolygon, showable: false},
 		{code: name.Metavault, showable: true},
 		{code: name.MmfPolygon, showable: true},
-		{code: name.WooV2Polygon, showable: false},
+		{code: name.WooV2Polygon, showable: true},
 		{code: name.DodoV1Polygon, showable: true},
 		{code: name.AaveV3Polygon, showable: true},
 		{code: name.SushiTridentPolygon, showable: true},
@@ -210,7 +210,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Arb, showable: true},
 		{code: name.FraxArb, showable: true},
 		{}, // deprecated saddle placeholder
-		{code: name.WooV2Arb, showable: false},
+		{code: name.WooV2Arb, showable: true},
 		{}, // deprecated kyberElastic placeholder
 		{},
 		{}, // deprecated clipperCove
@@ -287,7 +287,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DackieV2, showable: true},
 		{code: name.DackieV3, showable: true},
 		{code: name.RocketSwap, showable: true},
-		{code: name.WooV2Base, showable: false},
+		{code: name.WooV2Base, showable: true},
 		{code: name.EqualizerBase, showable: true},
 		{code: name.MoonBase, showable: true},
 		{code: name.Area, showable: true},
