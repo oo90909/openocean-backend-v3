@@ -17,4 +17,5 @@ var (
 	NileCL               ProtocolName = "NileCL"
 	SyncSwapClassicLinea ProtocolName = "SyncSwapClassic"
 	SyncSwapStableLinea  ProtocolName = "SyncSwapStable"
+	VelocoreVolatile     ProtocolName = "VelocoreVolatile"
 )

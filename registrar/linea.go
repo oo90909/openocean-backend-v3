@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/velocore"
 	"backend.v3/protocol/wrapper"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -205,5 +206,13 @@ func registerLineaFactories(ctx protocol.Context) {
 		name.SyncSwapStableLinea,
 		common.HexToAddress("0xE4CF807E351b56720B17A59094179e7Ed9dD3727"),
 		common.HexToAddress("0x7160570BB153Edd0Ea1775EC2b2Ac9b65F1aB61B"),
+	))
+
+	// VelocoreVolatile
+	ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
+		ctx,
+		name.VelocoreVolatile,
+		common.HexToAddress("0xBe6c6A389b82306e88d74d1692B67285A9db9A47"),
+		common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
 	))
 }
