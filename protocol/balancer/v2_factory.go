@@ -63,13 +63,14 @@ func NewBalancerV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 		pools:     make(map[string]*V2Pool),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
-	f.EnsureStatefulLogSubscriber(f.Context(), []common.Address{vault}, f.processLog)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{vault}, f.processLog)
 	f.EnsureBaseFactory(ctx, vault, name)
 	f.Abi = v2VaultAbi
 	return f
 }
 
-func (f *BalancerV2ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
+func (f *BalancerV2ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
+	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
 	go f.registerProtocols()
 }
 
