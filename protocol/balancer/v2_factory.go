@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"backend.v3/abis"
@@ -67,13 +66,13 @@ func NewBalancerV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{vault}, f.processLog)
 	f.EnsureBaseFactory(ctx, vault, name)
 	f.Abi = v2VaultAbi
-	f.AfterInvalidate = func(valid *atomic.Bool) {
+	f.BeforeInvalidate = func() bool {
 		f.protocolsById.Range(func(_, value any) bool {
 			p := value.(state.LogSubscriber)
 			p.Invalidate()
 			return true
 		})
-		valid.Store(true)
+		return false
 	}
 	return f
 }

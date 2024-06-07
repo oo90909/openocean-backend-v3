@@ -6,7 +6,6 @@ import (
 	"math/big"
 	"slices"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"backend.v3/abis"
@@ -44,13 +43,13 @@ func NewBancorCarbonProtocolFactory(ctx protocol.Context, name name.ProtocolName
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{controller}, f.processLog)
 	f.EnsureBaseFactory(ctx, controller, name)
 	f.Abi = abis.Get(bancor.BancorCarbonControllerABI)
-	f.AfterInvalidate = func(valid *atomic.Bool) {
+	f.BeforeInvalidate = func() bool {
 		f.protocolsByStrategyId.Range(func(_, value any) bool {
 			p := value.(*bancorCarbonProtocol)
 			p.Invalidate()
 			return true
 		})
-		valid.Store(true)
+		return false
 	}
 	return f
 }
