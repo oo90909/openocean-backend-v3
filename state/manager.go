@@ -238,7 +238,7 @@ func appendSubscribers(subscribers [][]common.Address, capacity int, addresses .
 }
 
 func (m *ShardingBlockManager) pollLogs() {
-	var from, to uint64
+	var from, to, failures uint64
 	var err error
 	filter := set.NewMapSet[common.Address]()
 	subscribers := make([][]common.Address, 0)
@@ -248,6 +248,14 @@ Infinite:
 		if err != nil {
 			time.Sleep(time.Second)
 			err = nil
+		}
+
+		if failures > 30 { // TODO configurable threshold
+			for _, d := range m.dispatchers {
+				d.logChan <- nil // send nil value to notify dispatchers for gap error
+			}
+			from = 0
+			failures = 0
 		}
 
 		if from == 0 {
@@ -286,6 +294,7 @@ Infinite:
 				for i, subscriber := range subscribers {
 					if logs[i], err = filterLogs(m.c, subscriber, from, to); err != nil {
 						m.Logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscriber)).Err(err).Msg("failed to fetch logs")
+						failures++
 						continue Infinite
 					}
 				}
@@ -295,6 +304,7 @@ Infinite:
 					}
 				}
 				from = to + 1
+				failures = 0
 			}
 		}
 
