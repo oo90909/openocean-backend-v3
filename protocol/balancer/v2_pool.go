@@ -379,8 +379,10 @@ func (p *baseBalanceV2Protocol) processBalances(balances []*big.Int, log *types.
 		if err := state.Unpack(event, "PoolBalanceChanged", v2VaultAbi, log); err != nil {
 			return err
 		}
-		for i := range balances {
-			balances[i] = new(big.Int).Add(balances[i], new(big.Int).Sub(event.Deltas[i], event.ProtocolFeeAmounts[i]))
+		for i, t := range event.Tokens {
+			if idx := goslices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Address() == t }); idx >= 0 {
+				balances[idx] = new(big.Int).Add(balances[idx], new(big.Int).Sub(event.Deltas[i], event.ProtocolFeeAmounts[i]))
+			}
 		}
 	}
 
