@@ -17,6 +17,12 @@ type volatileState struct {
 }
 
 func (s *volatileState) compute(i, j int, input *big.Int) (c volatileState, output *big.Int) {
+	defer func() {
+		if r := recover(); r != nil {
+			output = constants.BigZero
+		}
+	}()
+
 	a := []*big.Int{
 		new(big.Int).Add(s.Balances[j], constants.BigOne),
 		new(big.Int).Add(s.Balances[i], constants.BigOne),

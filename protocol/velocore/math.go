@@ -13,6 +13,8 @@ var (
 	maxSd59x18, _   = new(big.Int).SetString("57896044618658097711785492504343953926634992332820282019728_792003956564819967", 0)
 	minExp2Input, _ = new(big.Int).SetString("-59_794705707972522261", 0)
 	maxExp2Input    = new(big.Int).Sub(new(big.Int).Mul(big.NewInt(192), constants.BigPows[18]), constants.BigOne)
+
+	maxUint128, _ = new(big.Int).SetString("340282366920938463463374607431768211455", 0)
 )
 
 func rpow(x, n, base *big.Int) (z *big.Int) {
@@ -68,8 +70,10 @@ func sqrt(x *big.Int) *big.Int {
 
 	value := new(big.Int).Set(x)
 	result := new(big.Int)
+	t := new(big.Int)
 	for _, power := range []int64{128, 64, 32, 16, 8, 4, 2, 1} {
-		if value.Rsh(value, uint(power)).Cmp(constants.BigZero) > 0 {
+		if t.Rsh(value, uint(power)).Cmp(constants.BigZero) > 0 {
+			value = value.Rsh(value, uint(power))
 			result = result.Add(result, big.NewInt(power))
 		}
 	}

@@ -318,7 +318,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Echo, showable: true},
 		{},
 		{},
-		{},
+		{code: name.VelocoreStable, showable: true},
 		{code: name.VelocoreVolatile, showable: true},
 		{}, // deprecated
 		{code: name.SushiSwapV3Linea, showable: true},

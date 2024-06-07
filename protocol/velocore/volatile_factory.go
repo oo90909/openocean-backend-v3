@@ -46,6 +46,14 @@ func NewVelocoreVolatileFactory(ctx protocol.Context, name name.ProtocolName, fa
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(velocore.ConstantProductFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.BeforeInvalidate = func() bool {
+		f.protocolsById.Range(func(_, value any) bool {
+			p := value.(*volatileProtocol)
+			p.Invalidate()
+			return true
+		})
+		return false
+	}
 	return f
 }
 

@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
@@ -15,8 +16,13 @@ import (
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/velocore"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var lineaTokens = map[string]token.Token{
+	"usdc": token.NewPartialToken(chain.Linea, common.HexToAddress("0x176211869cA2b568f2A7D4EE941E073a821EE1ff"), 6),
+}
 
 func registerLineaFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethLinea, nil))
@@ -215,4 +221,35 @@ func registerLineaFactories(ctx protocol.Context) {
 		common.HexToAddress("0xBe6c6A389b82306e88d74d1692B67285A9db9A47"),
 		common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
 	))
+
+	// VelocoreStable
+	ctx.MustRegisterFactory(
+		velocore.NewVelocoreStableProtocolFactory(
+			ctx,
+			name.VelocoreStable,
+			common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
+			common.HexToAddress("0xaA18cDb16a4DD88a59f4c2f45b5c91d009549e06"),
+		).Add(
+			common.HexToAddress("0x61cb3a0C59825464474Ebb287A3e7D2b9b59D093"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7d43AABC515C356145049227CeE54B608342c0ad"), 18),
+			lineaTokens["usdc"],
+		).Add(
+			common.HexToAddress("0x131D56758351C9885862ADA09A6a7071735C83b3"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4AF15ec2A0BD43Db75dd04E62FAA3B8EF36b00d5"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA219439258ca9da29E9Cc4cE5596924745e12B93"), 6),
+			lineaTokens["usdc"],
+		).Add(
+			common.HexToAddress("0x1D312eedd57E8d43bcb6369E4b8f02d3C18AAf13"),
+			lineaTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3F006B0493ff32B33be2809367F5F6722CB84a7b"), 6),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB30e7A2E6f7389cA5dDc714Da4c991b7A1dCC88e"), 6),
+		).Add(
+			common.HexToAddress("0x3ed94458E1C64359472F3e12592E3B64dAEDf24F"),
+			lineaTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb20116eE399f15647BB1eEf9A74f6ef3b58bc951"), 18),
+		).Add(
+			common.HexToAddress("0x82407468Da3c5dF510Ac460bd74684b8D876D88D"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x894134a25a5faC1c2C26F1d8fBf05111a3CB9487"), 18),
+		),
+	)
 }

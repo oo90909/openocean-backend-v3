@@ -17,7 +17,7 @@ type MantisToken struct {
 }
 
 type MantisProtocolFactory struct {
-	protocol.BaseStatefulProtocolFactory[protocol.NilState]
+	protocol.BaseFactory
 
 	protocol *mantisProtocol
 }
