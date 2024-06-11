@@ -80,16 +80,19 @@ func (p *balancerV2WeightedProtocol) Compute(from token.Token, to token.Token, b
 
 func (p *balancerV2WeightedProtocol) processLog(s *v2WeightedState, log *types.Log, header *types.Header) (*v2WeightedState, error) {
 	if log.Address == p.Factory().(*BalancerV2ProtocolFactory).Address {
-		balances := make([]*big.Int, len(s.Balances))
-		copy(balances, s.Balances)
-		if err := p.processBalances(balances, log); err != nil {
-			return nil, err
+		if (log.Topics[0] == v2VaultAbi.Events["Swap"].ID || log.Topics[0] == v2VaultAbi.Events["PoolBalanceChanged"].ID) && log.Topics[1] == p.poolId {
+			balances := make([]*big.Int, len(s.Balances))
+			copy(balances, s.Balances)
+			if err := p.processBalances(balances, log); err != nil {
+				return nil, err
+			}
+			return &v2WeightedState{
+				Balances: balances,
+				Weights:  s.Weights,
+				SwapFee:  s.SwapFee,
+			}, nil
 		}
-		return &v2WeightedState{
-			Balances: balances,
-			Weights:  s.Weights,
-			SwapFee:  s.SwapFee,
-		}, nil
+		return nil, nil
 	}
 
 	if log.Topics[0] == p.Abi.Events["SwapFeePercentageChanged"].ID {

@@ -164,7 +164,7 @@ func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }
 
 func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {

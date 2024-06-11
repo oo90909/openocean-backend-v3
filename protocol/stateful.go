@@ -49,15 +49,15 @@ type BaseStatefulProtocolFactory[S any] struct {
 }
 
 func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
-	// set the initial state with zero blockNumber and zero state value
-	var zero S
-	f.Initialize(0, state.StatefulInitialization[S]{State: &zero})
 	if f.BeforeInvalidate == nil {
 		f.BeforeInvalidate = func() bool {
 			// stateful factories will never be invalid
 			return false
 		}
 	}
+	// set the initial state with zero blockNumber and zero state value
+	var zero S
+	f.Initialize(0, state.StatefulInitialization[S]{State: &zero})
 }
 
 type BaseStatefulProtocol[S any] struct {

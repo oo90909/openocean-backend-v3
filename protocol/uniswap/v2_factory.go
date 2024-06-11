@@ -169,7 +169,7 @@ func (f *UniswapV2LikeProtocolFactory) processLog(s *protocol.NilState, log *typ
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }
 
 func (f *UniswapV2LikeProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {

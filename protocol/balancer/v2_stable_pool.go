@@ -91,17 +91,20 @@ func (p *balancerV2StableProtocol) Compute(from token.Token, to token.Token, blo
 
 func (p *balancerV2StableProtocol) processLog(s *v2StableState, log *types.Log, header *types.Header) (*v2StableState, error) {
 	if log.Address == p.Factory().(*BalancerV2ProtocolFactory).Address {
-		balances := make([]*big.Int, len(s.Balances))
-		copy(balances, s.Balances)
-		if err := p.processBalances(balances, log); err != nil {
-			return nil, err
+		if (log.Topics[0] == v2VaultAbi.Events["Swap"].ID || log.Topics[0] == v2VaultAbi.Events["PoolBalanceChanged"].ID) && log.Topics[1] == p.poolId {
+			balances := make([]*big.Int, len(s.Balances))
+			copy(balances, s.Balances)
+			if err := p.processBalances(balances, log); err != nil {
+				return nil, err
+			}
+			return &v2StableState{
+				Balances: balances,
+				Amp:      s.Amp,
+				SwapFee:  s.SwapFee,
+				Rates:    s.Rates,
+			}, nil
 		}
-		return &v2StableState{
-			Balances: balances,
-			Amp:      s.Amp,
-			SwapFee:  s.SwapFee,
-			Rates:    s.Rates,
-		}, nil
+		return nil, nil
 	}
 
 	switch log.Topics[0] {

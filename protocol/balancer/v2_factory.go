@@ -13,10 +13,8 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
-	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
 	"github.com/shurcooL/graphql"
@@ -42,7 +40,7 @@ var (
 )
 
 type BalancerV2ProtocolFactory struct {
-	protocol.BaseStatefulProtocolFactory[protocol.NilState]
+	protocol.BaseFactory
 
 	client        *graphql.Client
 	query         PoolQuery
@@ -63,22 +61,11 @@ func NewBalancerV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 		pools:     make(map[string]*V2Pool),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{vault}, f.processLog)
 	f.EnsureBaseFactory(ctx, vault, name)
-	f.Abi = v2VaultAbi
-	f.BeforeInvalidate = func() bool {
-		f.protocolsById.Range(func(_, value any) bool {
-			p := value.(state.LogSubscriber)
-			p.Invalidate()
-			return true
-		})
-		return false
-	}
 	return f
 }
 
 func (f *BalancerV2ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
 	go f.registerProtocols()
 }
 
@@ -152,21 +139,4 @@ func (f *BalancerV2ProtocolFactory) GetProtocols(from token.Token, to token.Toke
 	}
 	ps, _ := f.protocols.Get(pair)
 	return ps
-}
-
-func (f *BalancerV2ProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == v2VaultAbi.Events["Swap"].ID || log.Topics[0] == v2VaultAbi.Events["PoolBalanceChanged"].ID {
-		poolId := log.Topics[1]
-		if p, ok := f.protocolsById.Load(poolId); ok {
-			dispatchLog(p.(state.LogSubscriber), log, header)
-		}
-	}
-
-	return s, nil
-}
-
-func dispatchLog(p state.LogSubscriber, log *types.Log, header *types.Header) {
-	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
-		p.Invalidate()
-	}
 }
