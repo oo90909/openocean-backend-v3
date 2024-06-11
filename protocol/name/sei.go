@@ -1,0 +1,8 @@
+package name
+
+// Sei
+var (
+	Wsei       ProtocolName = "WSEI"
+	DragonSwap ProtocolName = "DragonSwap"
+	Jellyverse ProtocolName = "Jellyverse"
+)

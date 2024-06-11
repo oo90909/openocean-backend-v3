@@ -121,4 +121,12 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Kava, common.HexToAddress("0x919c1c267bc06a7039e03fcc2ef738525769109c"), 6, "USDt", "Tether USDt"),
 		token.NewCachedToken(chain.Kava, common.HexToAddress("0xDb0E1e86B01c4ad25241b1843E407Efc4D615248"), 18, "USX", "dForce USD"),
 	},
+	chain.Zksync: {
+		token.EtherOnChain(chain.Zksync),
+		token.EtherOnChain(chain.Zksync).Wrapped(),
+	},
+	chain.Sei: {
+		token.EtherOnChain(chain.Sei),
+		token.EtherOnChain(chain.Sei).Wrapped(),
+	},
 }
