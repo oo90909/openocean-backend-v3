@@ -194,6 +194,7 @@ func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0
 	p.EnsureBaseProtocolWithId(f, f.Address, bancorCarbonId(strategyId))
 	p.SkipSubscribe() // logs will be handled in factory
 	p.Abi = f.Abi
+	p.LogSubscriberConfig.Serialized = true
 	v, _ := f.protocolsByStrategyId.LoadOrStore(strategyId.String(), p)
 	return v.(*bancorCarbonProtocol)
 }
@@ -308,7 +309,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }
 
 func dispatchLog(p *bancorCarbonProtocol, log *types.Log, header *types.Header) {

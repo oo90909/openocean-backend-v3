@@ -197,5 +197,5 @@ func (f *SyncSwapProtocolFactory) processLog(s *protocol.NilState, log *types.Lo
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }

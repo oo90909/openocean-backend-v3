@@ -83,21 +83,24 @@ func (p *balancerV2ComposableStableProtocol) Compute(from token.Token, to token.
 
 func (p *balancerV2ComposableStableProtocol) processLog(s *v2ComposableStableState, log *types.Log, header *types.Header) (*v2ComposableStableState, error) {
 	if log.Address == p.Factory().(*BalancerV2ProtocolFactory).Address {
-		balances := make([]*big.Int, len(s.Balances))
-		copy(balances, s.Balances)
-		if err := p.processBalances(balances, log); err != nil {
-			return nil, err
+		if (log.Topics[0] == v2VaultAbi.Events["Swap"].ID || log.Topics[0] == v2VaultAbi.Events["PoolBalanceChanged"].ID) && log.Topics[1] == p.poolId {
+			balances := make([]*big.Int, len(s.Balances))
+			copy(balances, s.Balances)
+			if err := p.processBalances(balances, log); err != nil {
+				return nil, err
+			}
+			return &v2ComposableStableState{
+				v2StableState: v2StableState{
+					Balances: balances,
+					Amp:      s.Amp,
+					SwapFee:  s.SwapFee,
+					Rates:    s.Rates,
+				},
+				BptIndex: s.BptIndex,
+				Supply:   s.Supply,
+			}, nil
 		}
-		return &v2ComposableStableState{
-			v2StableState: v2StableState{
-				Balances: balances,
-				Amp:      s.Amp,
-				SwapFee:  s.SwapFee,
-				Rates:    s.Rates,
-			},
-			BptIndex: s.BptIndex,
-			Supply:   s.Supply,
-		}, nil
+		return nil, nil
 	}
 
 	switch log.Topics[0] {

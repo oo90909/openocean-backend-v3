@@ -143,7 +143,7 @@ func (f *MeshProtocolFactory) processLog(s *protocol.NilState, log *types.Log, h
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }
 
 func (f *MeshProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {

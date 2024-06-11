@@ -254,7 +254,7 @@ Infinite:
 			for _, d := range m.dispatchers {
 				d.logChan <- nil // send nil value to notify dispatchers for gap error
 			}
-			from = 0
+			from = to
 			failures = 0
 		}
 
