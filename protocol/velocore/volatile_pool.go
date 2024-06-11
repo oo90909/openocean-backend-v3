@@ -143,17 +143,21 @@ func (p *volatileProtocol) processLog(s *volatileState, log *types.Log, header *
 	if log.Address == p.Factory().(*VelocoreVolatileFactory).facet {
 		switch log.Topics[0] {
 		case facetAbi.Events["Swap"].ID:
-			event := new(velocore.VelocoreFacetSwap)
-			if err := state.Unpack(event, "Swap", facetAbi, log); err != nil {
-				return nil, err
+			if p.Address() == common.BytesToAddress(log.Topics[1][:]) {
+				event := new(velocore.VelocoreFacetSwap)
+				if err := state.Unpack(event, "Swap", facetAbi, log); err != nil {
+					return nil, err
+				}
+				return s.delta(p.indicesOfTokenRef(event.TokenRef), event.Delta), nil
 			}
-			return s.delta(p.indicesOfTokenRef(event.TokenRef), event.Delta), nil
 		case facetAbi.Events["Gauge"].ID:
-			event := new(velocore.VelocoreFacetGauge)
-			if err := state.Unpack(event, "Gauge", facetAbi, log); err != nil {
-				return nil, err
+			if p.Address() == common.BytesToAddress(log.Topics[1][:]) {
+				event := new(velocore.VelocoreFacetGauge)
+				if err := state.Unpack(event, "Gauge", facetAbi, log); err != nil {
+					return nil, err
+				}
+				return s.delta(p.indicesOfTokenRef(event.TokenRef), event.Delta), nil
 			}
-			return s.delta(p.indicesOfTokenRef(event.TokenRef), event.Delta), nil
 		}
 		return nil, nil
 	}

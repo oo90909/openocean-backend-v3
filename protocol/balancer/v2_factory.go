@@ -3,7 +3,6 @@ package balancer
 import (
 	"context"
 	"fmt"
-	"sync"
 	"time"
 
 	"backend.v3/abis"
@@ -42,12 +41,11 @@ var (
 type BalancerV2ProtocolFactory struct {
 	protocol.BaseFactory
 
-	client        *graphql.Client
-	query         PoolQuery
-	poolIds       set.Set[string]
-	pools         map[string]*V2Pool
-	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
-	protocolsById sync.Map
+	client    *graphql.Client
+	query     PoolQuery
+	poolIds   set.Set[string]
+	pools     map[string]*V2Pool
+	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
 func NewBalancerV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string, query PoolQuery) protocol.Factory {

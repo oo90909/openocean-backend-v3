@@ -126,8 +126,6 @@ func (p *V2Pool) addProtocolTo(f *BalancerV2ProtocolFactory, protocols map[strin
 					protocols[pair] = append(ps, p.pr)
 				}
 			}
-
-			f.protocolsById.LoadOrStore(common.HexToHash(string(p.Id)), p.pr)
 		}
 	}
 	return p.pr

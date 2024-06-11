@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"strings"
-	"sync"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/velocore"
@@ -32,7 +31,6 @@ type VelocoreVolatileFactory struct {
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
-	protocolsById sync.Map
 }
 
 func NewVelocoreVolatileFactory(ctx protocol.Context, name name.ProtocolName, factory, facet common.Address) protocol.Factory {
@@ -46,14 +44,6 @@ func NewVelocoreVolatileFactory(ctx protocol.Context, name name.ProtocolName, fa
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(velocore.ConstantProductFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
-	f.BeforeInvalidate = func() bool {
-		f.protocolsById.Range(func(_, value any) bool {
-			p := value.(*volatileProtocol)
-			p.Invalidate()
-			return true
-		})
-		return false
-	}
 	return f
 }
 
@@ -112,15 +102,11 @@ func (f *VelocoreVolatileFactory) identifier(token0 token.Token, token1 token.To
 }
 
 func (f *VelocoreVolatileFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) protocol.Protocol {
-	// if a, b := velocoreToken(token1), velocoreToken(token0); bytes.Compare(a[:], b[:]) < 0 {
-	// 	token0, token1 = token1, token0
-	// }
 	p := &volatileProtocol{tokens: []token.Token{token0, token1}}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(velocore.ConstantProductPoolABI)
-	// p.LogSubscriberConfig.Collaterals = []common.Address{f.facet}
-	f.protocolsById.LoadOrStore(address, p)
+	p.LogSubscriberConfig.Collaterals = []common.Address{f.facet}
 
 	if persist {
 		go func() {
@@ -176,16 +162,6 @@ func (f *VelocoreVolatileFactory) AfterCalled(from token.Token, to token.Token, 
 }
 
 func (f *VelocoreVolatileFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Address == f.facet {
-		switch log.Topics[0] {
-		case facetAbi.Events["Swap"].ID, facetAbi.Events["Gauge"].ID:
-			if v, ok := f.protocolsById.Load(common.BytesToAddress(log.Topics[1][:])); ok {
-				dispatchLog(v.(*volatileProtocol), log, header)
-			}
-		}
-		return s, nil
-	}
-
 	if log.Topics[0] == f.Abi.Events["PoolCreated"].ID {
 		event := new(velocore.ConstantProductFactoryPoolCreated)
 		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
@@ -214,13 +190,7 @@ func (f *VelocoreVolatileFactory) processLog(s *protocol.NilState, log *types.Lo
 		})
 	}
 
-	return s, nil
-}
-
-func dispatchLog(p *volatileProtocol, log *types.Log, header *types.Header) {
-	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
-		p.Invalidate()
-	}
+	return nil, nil
 }
 
 func velocoreToken(t token.Token) [32]byte {
