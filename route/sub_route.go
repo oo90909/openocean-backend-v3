@@ -94,7 +94,21 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 			if compute == nil {
 				outputs[i] = distribution.NewEmptyComputationOutputs(p)
 			} else {
-				outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
+				if t, ok := sr.from.(token.TaxableToken); ok {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
+						return compute(i, t.Input(input))
+					})
+				} else if t, ok := sr.to.(token.TaxableToken); ok {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
+						output, gas, err := compute(i, input)
+						if err == nil {
+							output = t.Output(output)
+						}
+						return output, gas, err
+					})
+				} else {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
+				}
 			}
 		}
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)

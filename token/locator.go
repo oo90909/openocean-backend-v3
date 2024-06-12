@@ -37,7 +37,7 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 
 	key := fmt.Sprintf("%d-%s", tl.chainId, address)
 	if cached, ok := tokenCache.Load(key); ok {
-		return cached.(*token), nil
+		return cached.(Token), nil
 	}
 
 	if t, err := tl.s.FetchToken(address); err == nil && !t.Blank() {
