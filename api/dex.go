@@ -317,7 +317,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SyncSwapStableLinea, showable: true},
 		{code: name.Echo, showable: true},
 		{}, // deprecated wooV2
-		{},
+		{code: name.Vooi, showable: true},
 		{code: name.VelocoreStable, showable: true},
 		{code: name.VelocoreVolatile, showable: true},
 		{}, // deprecated

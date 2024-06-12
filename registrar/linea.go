@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/velocore"
+	"backend.v3/protocol/wombat"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -23,6 +24,8 @@ import (
 
 var lineaTokens = map[string]token.Token{
 	"usdc": token.NewPartialToken(chain.Linea, common.HexToAddress("0x176211869cA2b568f2A7D4EE941E073a821EE1ff"), 6),
+	"usdt": token.NewPartialToken(chain.Linea, common.HexToAddress("0xA219439258ca9da29E9Cc4cE5596924745e12B93"), 6),
+	"dai":  token.NewPartialToken(chain.Linea, common.HexToAddress("0x4AF15ec2A0BD43Db75dd04E62FAA3B8EF36b00d5"), 18),
 }
 
 func registerLineaFactories(ctx protocol.Context) {
@@ -236,9 +239,7 @@ func registerLineaFactories(ctx protocol.Context) {
 			lineaTokens["usdc"],
 		).Add(
 			common.HexToAddress("0x131D56758351C9885862ADA09A6a7071735C83b3"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4AF15ec2A0BD43Db75dd04E62FAA3B8EF36b00d5"), 18),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA219439258ca9da29E9Cc4cE5596924745e12B93"), 6),
-			lineaTokens["usdc"],
+			lineaTokens["dai"], lineaTokens["usdt"], lineaTokens["usdc"],
 		).Add(
 			common.HexToAddress("0x1D312eedd57E8d43bcb6369E4b8f02d3C18AAf13"),
 			lineaTokens["usdc"],
@@ -261,4 +262,16 @@ func registerLineaFactories(ctx protocol.Context) {
 		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
 		common.HexToAddress("0x7e1996945eA8866DE873179DC1677E93A4380107"),
 	))
+
+	// Vooi
+	ctx.MustRegisterFactory(
+		wombat.NewVooiProtocolFactory(
+			ctx,
+			name.Vooi,
+			common.HexToAddress("0x00F86E7076895C1598ad0b9Ee8caBA6F008a3F98"), // pool implementation
+		).Add(
+			common.HexToAddress("0xBc7f67fA9C72f9fcCf917cBCEe2a50dEb031462A"),
+			lineaTokens["usdc"], lineaTokens["usdt"], lineaTokens["dai"],
+		),
+	)
 }

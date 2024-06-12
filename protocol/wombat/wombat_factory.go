@@ -46,7 +46,7 @@ func (f *WombatProtocolFactory) AddDynamic(address common.Address, tokens ...tok
 }
 
 func (f *WombatProtocolFactory) add(address common.Address, dynamic bool, tokens []token.Token) {
-	p := &WombatProtocol{dynamic: dynamic, tokens: tokens}
+	p := &wombatProtocol{dynamic: dynamic, tokens: tokens}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(wombat.WombatPoolABI)
