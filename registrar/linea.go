@@ -274,4 +274,12 @@ func registerLineaFactories(ctx protocol.Context) {
 			lineaTokens["usdc"], lineaTokens["usdt"], lineaTokens["dai"],
 		),
 	)
+
+	// XFai
+	ctx.MustRegisterFactory(uniswap.NewXFaiProtocolFactory(
+		ctx,
+		name.XFai,
+		common.HexToAddress("0xa5136eAd459F0E61C99Cec70fe8F5C24cF3ecA26"),
+		common.HexToAddress("0x8D58ee2D23f7920eA32e534aAD8d6753c88bc01A"),
+	))
 }

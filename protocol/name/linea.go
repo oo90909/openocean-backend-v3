@@ -21,4 +21,5 @@ var (
 	VelocoreStable       ProtocolName = "VelocoreStable"
 	WooV2Linea           ProtocolName = "WOOFiV2"
 	Vooi                 ProtocolName = "Vooi"
+	XFai                 ProtocolName = "XFai"
 )

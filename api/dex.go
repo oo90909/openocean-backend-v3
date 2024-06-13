@@ -326,7 +326,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV2Linea, showable: true},
 		{code: name.PancakeV3Linea, showable: true},
 		{code: name.MetavaultLinea, showable: true},
-		{},
+		{code: name.XFai, showable: true},
 		{}, // deprecated
 		{code: name.LynexV2, showable: true},
 		{code: name.LynexFusion, showable: true},
