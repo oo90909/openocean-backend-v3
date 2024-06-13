@@ -56,4 +56,5 @@ const (
 	ZyberSwap       ProtocolName = "ZyberSwap"
 	CrowdSwapArb    ProtocolName = "CrowdSwap"
 	BalancerV2Arb   ProtocolName = "BalancerV2"
+	TraderJoeV22Arb ProtocolName = "TraderJoeV2.2"
 )

@@ -262,6 +262,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.InnoswapArb, showable: false},
 		{code: name.Horiza, showable: true},
 		{code: name.CamelotArb, showable: true},
+		{code: name.TraderJoeV22Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -388,6 +389,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.NativeAvax, showable: true},
 		{code: name.PharaohV3, showable: true},
+		{code: name.TraderJoeV22Avax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},

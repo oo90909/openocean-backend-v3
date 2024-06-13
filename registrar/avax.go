@@ -164,6 +164,15 @@ func registerAvaxFactories(ctx protocol.Context) {
 		traderjoe.DefaultBinSteps,
 	))
 
+	// TraderJoeV2.2
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV22Avax,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
+		traderjoe.DefaultBinSteps,
+	))
+
 	// Aave
 	ctx.MustRegisterFactory(
 		wrapper.NewAaveProtocolFactory(

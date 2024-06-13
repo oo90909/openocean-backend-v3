@@ -453,6 +453,13 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
 		traderjoe.DefaultBinSteps,
 	))
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV22Arb,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+		traderjoe.DefaultBinSteps,
+	))
 
 	// Aave
 	ctx.MustRegisterFactory(
