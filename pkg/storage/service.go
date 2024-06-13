@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"runtime"
 	"time"
 
 	"backend.v3/config"
@@ -100,8 +101,8 @@ func ServiceStorageOfChain(chainId chain.ChainId) Storage {
 func init() {
 	client = &http.Client{
 		Transport: &http.Transport{
-			MaxConnsPerHost:     32,
-			MaxIdleConnsPerHost: 16,
+			MaxConnsPerHost:     runtime.NumCPU() - 1,
+			MaxIdleConnsPerHost: runtime.NumCPU() / 2,
 		},
 		Timeout: time.Second,
 	}
