@@ -29,6 +29,8 @@ const (
 	poolTypeMetaStable       = "MetaStable"
 	poolTypeWeighted         = "Weighted"
 	poolTypeComposableStable = "ComposableStable"
+
+	poolTypeGyro2 = "Gyro2"
 )
 
 type V2GraphPool struct {
@@ -227,6 +229,23 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.Abi = abis.Get(balancer.BalancerV2ComposableStablePoolABI)
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
 		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(5 * time.Minute)
+		return pr
+    
+    case poolTypeGyro2:
+		pr := &gyro2Protocol{
+			baseBalanceV2Protocol: baseBalanceV2Protocol{
+				vault:    f.Address,
+				poolId:   common.HexToHash(string(p.Id)),
+				poolType: string(p.PoolType),
+				tokens:   p.tokens,
+				backends: backends,
+			},
+		}
+		pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
+		pr.EnsureBaseProtocol(f, address)
+		pr.Flgs.Sendable = true
+		pr.Abi = abis.Get(balancer.BalancerV2Gyro2PoolABI)
+		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
 		return pr
 	}
 
