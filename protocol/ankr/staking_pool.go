@@ -112,7 +112,7 @@ func (p *ankrStakingProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 		call := b.BuildCallWithTarget(data, p.Address())
 		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
 		if b.FirstInRoute {
-			b.Append(call, approve)
+			b.Append(approve, call)
 		} else {
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, big.NewInt(4)})
 		}

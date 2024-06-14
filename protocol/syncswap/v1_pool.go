@@ -146,7 +146,7 @@ func (p *syncSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		approve, approveBias := b.SafeApproveCall(from, vault, amount)
 
 		if b.FirstInRoute {
-			b.Append(deposit, approve, swap)
+			b.Append(approve, deposit, swap)
 		} else {
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, deposit}, []*big.Int{approveBias, depositBias}).Append(swap)
 		}

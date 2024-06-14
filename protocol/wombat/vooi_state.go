@@ -145,7 +145,7 @@ func (s *vooiState) onSwap(i, j int, event *wombat.VooiPoolSwap) (*vooiState, er
 				Active:    asset.Active,
 			})
 		} else {
-			assets = append(assets, s.Assets[j])
+			assets = append(assets, asset)
 		}
 	}
 	return &vooiState{

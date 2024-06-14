@@ -321,7 +321,7 @@ func (s *wombatState) onSwap(i, j int, event *wombat.WombatPoolSwap) (*wombatSta
 				RelativePrice: asset.RelativePrice,
 			})
 		} else {
-			assets = append(assets, s.Assets[j])
+			assets = append(assets, asset)
 		}
 	}
 	return &wombatState{
