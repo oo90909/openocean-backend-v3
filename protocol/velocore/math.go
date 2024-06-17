@@ -237,9 +237,13 @@ func powReciprocal(x, n *big.Int) (*big.Int, *big.Int) {
 		}
 		return new(big.Int).Div(constants.BigPows[36], ss), ceilDiv(constants.BigPows[36], s)
 	}
-	raw := pow(x, new(big.Int).Div(unit, n))
+	raw := pow(x, new(big.Int).Div(unit, convert(n)))
 	maxError := new(big.Int).Add(ceilDiv(new(big.Int).Mul(raw, big.NewInt(10000)), unit), constants.BigOne)
 	return math.BigMax(new(big.Int).Sub(raw, maxError), constants.BigZero), new(big.Int).Add(raw, maxError)
+}
+
+func convert(x *big.Int) *big.Int {
+	return new(big.Int).Mul(x, constants.BigPows[18])
 }
 
 func u256(v *big.Int) *big.Int {
