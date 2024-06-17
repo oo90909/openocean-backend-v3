@@ -497,7 +497,7 @@ func (m *ShardingBlockManager) setHeader(header *types.Header) uint64 {
 			gap = 0
 		}
 	}
-	if gap == 1 {
+	if m.pollingHeaders || gap == 1 {
 		m.header.Store(header)
 		for _, d := range m.dispatchers {
 			d.headerChan <- header
