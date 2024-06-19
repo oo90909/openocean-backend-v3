@@ -4,6 +4,7 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"backend.v3/pkg/abdk"
 	umath "backend.v3/protocol/uniswap/math"
 	"github.com/ethereum/go-ethereum/common/math"
 )
@@ -259,34 +260,7 @@ func sqrt(x *big.Int) *big.Int {
 	if x.Cmp(constants.BigZero) == 0 {
 		return new(big.Int)
 	}
-	x = new(big.Int).Mul(x, Unit)
-
-	// Set the initial guess to the least power of two that is greater than or equal to sqrt(x).
-	guess := new(big.Int).Set(x)
-	result := big.NewInt(1)
-	aux := new(big.Int)
-	for _, power := range []int64{64, 32, 16, 8, 4, 2, 1} {
-		if power == 1 {
-			if guess.Cmp(aux.SetInt64(8)) >= 0 {
-				result.Lsh(result, 1)
-			}
-		} else {
-			if guess.Cmp(aux.Lsh(constants.BigOne, uint(power*2))) >= 0 {
-				guess.Rsh(guess, uint(power*2))
-				result.Lsh(result, uint(power))
-			}
-		}
-	}
-
-	roundDown := new(big.Int)
-	for i := 0; i < 7; i++ { // Seven iterations should be enough
-		roundDown.Div(x, result)
-		result.Add(result, roundDown).Rsh(result, 1)
-	}
-	if result.Cmp(roundDown.Div(x, result)) >= 0 {
-		return roundDown
-	}
-	return result
+	return abdk.Sqrt(new(big.Int).Mul(x, Unit))
 }
 
 func min(a, b *big.Int) *big.Int {

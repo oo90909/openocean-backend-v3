@@ -135,7 +135,7 @@ func (f *SmarProtocolFactory) processLog(s *protocol.NilState, log *types.Log, h
 		f.addProtocol(event.Token0, event.Token1, event.Pair)
 	}
 
-	return s, nil
+	return nil, nil
 }
 
 func (f *SmarProtocolFactory) addProtocol(t0, t1, address common.Address) {

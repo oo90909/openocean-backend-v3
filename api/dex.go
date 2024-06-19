@@ -27,12 +27,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2, showable: true},
 		{code: name.SushiSwap, showable: true},
 		{code: name.Weth, showable: false, fixed: true},
-		{},                                  // Aave
-		{code: name.AaveV2, showable: true}, // AaveV2
+		{}, // Aave
+		{code: name.AaveV2, showable: true},
 		{code: name.UniswapV3, showable: true},
 		{code: name.Curve, showable: true},
-		{},                                     // BalancerV2
-		{code: name.KyberSwap, showable: true}, // KyberSwap
+		{code: name.BalancerV2, showable: true},
+		{code: name.KyberSwap, showable: true},
 		{code: name.ShibaSwap, showable: true},
 		{code: name.DodoV2, showable: true},
 		{},
@@ -101,7 +101,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Babyswap, showable: true},
 		{code: name.Biswap, showable: true},
 		{},
-		{},
+		{code: name.Acsi, showable: true},
 		{code: name.Synapse, showable: true},
 		{code: name.KyberSwapBsc, showable: true},
 		{code: name.JetSwap, showable: true},
@@ -112,17 +112,17 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KnightSwap, showable: true},
 		{code: name.AutoShark, showable: true},
 		{}, // FraxBsc few tvl
+		{}, // deprecated altonomy
 		{},
-		{},
-		{},
-		{},
+		{}, // deprecated hashflow
+		{code: name.AnkrBsc, showable: true},
 		{code: name.AnnexBsc, showable: true},
 		{}, // deprecated KyberElastic
 		{code: name.IzumiBsc, showable: true},
 		{code: name.Nomiswap, showable: true},
 		{}, // deprecated nomiswapStable placeholder
 		{code: name.BabyDoge, showable: true},
-		{code: name.WooV2Bsc, showable: false},
+		{code: name.WooV2Bsc, showable: true},
 		{code: name.EllipsisV2, showable: true},
 		{code: name.Thena, showable: true},
 		{}, // deprecated Level placeholder
@@ -154,7 +154,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WaultswapPolygon, showable: true},
 		{code: name.KyberSwapPolygon, showable: true},
 		{code: name.JetSwapPolygon, showable: true},
-		{},
+		{code: name.BalancerV2Polygon, showable: true},
 		{code: name.SynapsePolygon, showable: true},
 		{code: name.PolyCat, showable: true},
 		{code: name.PolyDex, showable: true},
@@ -165,12 +165,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DodoV2Polygon, showable: true},
 		{code: name.Gravity, showable: true},
 		{}, // TODO Dfx few tvls
-		{},
-		{},
+		{}, // deprecated hashflow
+		{}, // deprecated altonomy
 		{code: name.MeshSwap, showable: true},
 		{code: name.Dystopia, showable: true},
-		{}, // deprecated wooV2 placeholder
-		{},
+		{}, // deprecated wooV1 placeholder
+		{}, // deprecated clipperCove
 		{code: name.FraxPolygon, showable: true},
 		{code: name.QuickSwapV3, showable: true},
 		{code: name.KyberElasticPolygon, showable: false},
@@ -198,7 +198,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},
 		{code: name.SushiSwapArb, showable: true},
-		{},
+		{code: name.BalancerV2Arb, showable: true},
 		{code: name.UniswapV3Arb, showable: true},
 		{code: name.CurveArb, showable: true},
 		{code: name.DodoV1Arb, showable: true},
@@ -210,7 +210,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Arb, showable: true},
 		{code: name.FraxArb, showable: true},
 		{}, // deprecated saddle placeholder
-		{code: name.WooV2Arb, showable: false},
+		{code: name.WooV2Arb, showable: true},
 		{}, // deprecated kyberElastic placeholder
 		{},
 		{}, // deprecated clipperCove
@@ -262,13 +262,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.InnoswapArb, showable: false},
 		{code: name.Horiza, showable: true},
 		{code: name.CamelotArb, showable: true},
+		{code: name.TraderJoeV22Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
 		{code: name.BaseSwap, showable: true},
 		{code: name.SushiSwapV3Base, showable: true},
 		{code: name.UniswapV3Base, showable: true},
-		{},
+		{code: name.BalancerV2Base, showable: true},
 		{code: name.MaverickV2Base, showable: true},
 		{code: name.AlienBase, showable: true},
 		{code: name.SwapBased, showable: true},
@@ -287,7 +288,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DackieV2, showable: true},
 		{code: name.DackieV3, showable: true},
 		{code: name.RocketSwap, showable: true},
-		{code: name.WooV2Base, showable: false},
+		{code: name.WooV2Base, showable: true},
 		{code: name.EqualizerBase, showable: true},
 		{code: name.MoonBase, showable: true},
 		{code: name.Area, showable: true},
@@ -299,6 +300,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelocimeterGraphene, showable: true},
 		{code: name.ClipperRfqBase, showable: true},
 		{code: name.E3, showable: true},
+		{code: name.UniswapV2Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -312,25 +314,26 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WethLinea, showable: false, fixed: true},
 		{code: name.IzumiLinea, showable: true},
 		{code: name.Horizon, showable: true},
-		{},
-		{},
+		{code: name.SyncSwapClassicLinea, showable: true},
+		{code: name.SyncSwapStableLinea, showable: true},
 		{code: name.Echo, showable: true},
-		{},
-		{},
-		{},
-		{},
-		{},
+		{}, // deprecated wooV2
+		{code: name.Vooi, showable: true},
+		{code: name.VelocoreStable, showable: true},
+		{code: name.VelocoreVolatile, showable: true},
+		{}, // deprecated
 		{code: name.SushiSwapV3Linea, showable: true},
 		{code: name.KyberSwapLinea, showable: true},
 		{code: name.PancakeV2Linea, showable: true},
 		{code: name.PancakeV3Linea, showable: true},
 		{code: name.MetavaultLinea, showable: true},
-		{},
-		{},
+		{code: name.XFai, showable: true},
+		{}, // deprecated
 		{code: name.LynexV2, showable: true},
 		{code: name.LynexFusion, showable: true},
 		{code: name.Nile, showable: true},
 		{code: name.NileCL, showable: true},
+		{code: name.WooV2Linea, showable: true},
 	},
 	chain.Optimism: {
 		{},
@@ -358,7 +361,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SynapseAvax, showable: true},
 		{},
 		{code: name.Axial, showable: true},
-		{},
+		{code: name.CurveAvax, showable: true},
 		{code: name.AaveV2Avax, showable: true},
 		{code: name.Canary, showable: true},
 		{code: name.Elk, showable: true},
@@ -366,26 +369,88 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.YetiSwap, showable: true},
 		{},
 		{code: name.Gmx, showable: true},
-		{},
+		{}, // disable EMBR
 		{}, // deprecated wooV1 placeholder
 		{code: name.AaveV3Avax, showable: true},
-		{},
+		{}, // deprecated hashflow
 		{code: name.FraxAvax, showable: true},
 		{code: name.TraderJoeV2Avax, showable: true},
-		{code: name.WooV2Avax, showable: false},
+		{code: name.WooV2Avax, showable: true},
 		{}, // deprecated kyberElastic placeholder
 		{}, // no tvl baymax
-		{},
+		{code: name.CurveV2Avax, showable: true},
 		{code: name.SoliSnek, showable: true},
 		{code: name.TraderJoeV21Avax, showable: true},
 		{code: name.Glacier, showable: true},
-		{},
+		{code: name.BalancerV2Avax, showable: true},
 		{},
 		{},
 		{code: name.HashflowV3Avax, showable: true},
 		{},
 		{code: name.NativeAvax, showable: true},
+		{code: name.PharaohV3, showable: true},
+		{code: name.TraderJoeV22Avax, showable: true},
+	},
+	chain.Fantom: {
+		{code: name.Wftm, showable: false, fixed: true},
+		{code: name.SpiritSwap, showable: true},
+		{code: name.SpookySwap, showable: true},
+		{code: name.SushiSwapFtm, showable: true},
+		{code: name.CurveFtm, showable: true},
+		{}, // deprecated waka
+		{}, // deprecated synapse
+		{code: name.JetSwapFtm, showable: true},
+		{code: name.BeethovenX, showable: true},
+		{code: name.HyperJumpFtm, showable: true},
+		{code: name.PaintSwap, showable: true},
+		{}, // low tvl iron
+		{code: name.SolidlyFtm, showable: true},
+		{}, // deprecated protoFi
+		{code: name.WigoSwap, showable: true},
+		{}, // deprecated saddle
+		{code: name.Yoshi, showable: true},
+		{}, // deprecated morpheusSwap
+		{code: name.DarkKnight, showable: true},
+		{code: name.Geist, showable: false},
+		{code: name.SoulSwap, showable: true},
+		{code: name.Excalibur, showable: true},
+		{}, // deprecated wooV1
+		{code: name.Tomb, showable: true},
+		{code: name.KyberSwapFtm, showable: true},
+		{code: name.SpiritSwapV2, showable: true},
+		{code: name.FraxFtm, showable: true},
+		{}, // deprecated kyberElastic
+		{code: name.Equalizer, showable: true},
+		{code: name.Mummy, showable: true},
+		{}, // deprecated wooV2
+		{}, // deprecated fusd
+		{code: name.AaveV3Ftm, showable: true},
+		{code: name.CurveV2Ftm, showable: true},
+		{code: name.Morphex, showable: true},
+		{code: name.Lif3Ftm, showable: true},
+		{code: name.MummyV2, showable: true},
+		{code: name.Equity, showable: true},
+		{code: name.Skeleton, showable: true},
+		{code: name.Fvm, showable: true},
 		{},
+		{code: name.Thick, showable: true},
+		{code: name.E3Ftm, showable: true},
+		{code: name.SpiritSwapV3, showable: true},
+	},
+	chain.Kava: {
+		{code: name.Wkava, showable: false, fixed: true},
+		{code: name.CurveKava, showable: true},
+		{code: name.Equilibre, showable: true},
+		{code: name.SushiTridentKava, showable: true},
+		{code: name.SushiStableKava, showable: true},
+		{code: name.Kinetix, showable: true},
+		{code: name.KinetixV3, showable: true},
+		{code: name.KinetixPerp, showable: true},
+	},
+	chain.Sei: {
+		{code: name.Wsei, showable: false, fixed: true},
+		{code: name.DragonSwap, showable: true},
+		{code: name.Jellyverse, showable: true},
 	},
 }
 
@@ -442,20 +507,14 @@ func findDexes(chainId chain.ChainId, predicate func(i int, dex Dex) bool) set.S
 
 func DexOutputs(chainId chain.ChainId, outputs map[string]*big.Int) []trade.DexOutput {
 	dexes := ShowableDexes(chainId)
-	result := make([]trade.DexOutput, len(dexes))
-	for i, dex := range dexes {
+	result := make([]trade.DexOutput, 0, len(dexes))
+	for _, dex := range dexes {
 		if output, ok := outputs[dex.Name]; ok {
-			result[i] = trade.DexOutput{
+			result = append(result, trade.DexOutput{
 				Index:  dex.Index,
 				Code:   dex.Name,
 				Amount: output.String(),
-			}
-		} else {
-			result[i] = trade.DexOutput{
-				Index:  dex.Index,
-				Code:   dex.Name,
-				Amount: "0",
-			}
+			})
 		}
 	}
 	return result

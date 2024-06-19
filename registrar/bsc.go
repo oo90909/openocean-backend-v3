@@ -7,6 +7,8 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/ankr"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -22,6 +24,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -333,12 +336,12 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// WooV2
-	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-	// 	ctx,
-	// 	name.WooV2Bsc,
-	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-	// 	common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
-	// ))
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Bsc,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
+	))
 
 	// Nomiswap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -510,6 +513,23 @@ func registerBscFactories(ctx protocol.Context) {
 			},
 		},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Ankr
+	ctx.MustRegisterFactory(ankr.NewAnkrStakingProtocolFactory(
+		ctx,
+		name.AnkrBsc,
+		common.HexToAddress("0x9e347Af362059bf2E55839002c699F7A5BaFE86E"),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x52F24a5e03aee338Da5fd9Df68D2b6FAe1178827"), 18),
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.Acsi,
+		common.HexToAddress("0xa82f327BBbF0667356D2935C6532d164b06cEced"),
+		"https://api.thegraph.com/subgraphs/name/acryptosx/balancer-v2",
+		nil,
 	))
 
 	registerBscNerves(ctx)

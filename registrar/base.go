@@ -8,6 +8,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
@@ -18,6 +19,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -243,12 +245,12 @@ func registerBaseFactories(ctx protocol.Context) {
 	))
 
 	// WooV2
-	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-	// 	ctx,
-	// 	name.WooV2Base,
-	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-	// 	common.HexToAddress("0xC4E9B633685461E7B7A807D12a246C81f96F31B8"),
-	// ))
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Base,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0xC4E9B633685461E7B7A807D12a246C81f96F31B8"),
+	))
 
 	// Equalizer
 	ctx.MustRegisterFactory(
@@ -317,6 +319,24 @@ func registerBaseFactories(ctx protocol.Context) {
 		name.CitadelSwap,
 		common.HexToAddress("0xbe720274c24b5Ec773559b8C7e28c2503DaC7645"),
 		solidly.CamelotFactoryAbi,
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Base,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.studio.thegraph.com/query/24660/balancer-base-v2/version/latest",
+		nil,
+	))
+
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2Base,
+		common.HexToAddress("0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
 	))
 
 	registerBaseGambits(ctx)

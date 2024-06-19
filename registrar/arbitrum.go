@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -24,6 +25,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -132,12 +134,12 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	)
 
 	// WooV2
-	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-	// 	ctx,
-	// 	name.WooV2Arb,
-	// 	common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
-	// 	common.HexToAddress("0x28D2B949024FE50627f1EbC5f0Ca3Ca721148E40"),
-	// ))
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Arb,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x28D2B949024FE50627f1EbC5f0Ca3Ca721148E40"),
+	))
 
 	// Camelot
 	ctx.MustRegisterFactory(solidly.NewCamelotLikeProtocolFactory(
@@ -451,6 +453,13 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
 		traderjoe.DefaultBinSteps,
 	))
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV22Arb,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+		traderjoe.DefaultBinSteps,
+	))
 
 	// Aave
 	ctx.MustRegisterFactory(
@@ -633,6 +642,15 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
 		},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Arb,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-arbitrum-v2",
+		nil,
 	))
 
 	registerArbGambits(ctx)

@@ -44,8 +44,8 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 	for _, po := range pos {
 		name := po.Backend().Name()
 		output, _, err := po.Output(po.Partition() - 1)
-		if err != nil {
-			output = constants.BigZero
+		if err != nil || output.Cmp(constants.BigZero) == 0 {
+			continue
 		}
 		if max, ok := b.po[name]; !ok || max.Cmp(output) < 0 {
 			b.po[name] = output

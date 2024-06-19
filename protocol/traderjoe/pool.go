@@ -184,7 +184,7 @@ func (p *traderJoeProtocol) processBlockLogs(s *traderJoeState, logs []*types.Lo
 	if len(ids) > 0 {
 		return s.onSwaps(ids, amountsIn, amountsOut, activeId, volatilityAccumulator, header)
 	}
-	return s, nil
+	return nil, nil
 }
 
 func (p *traderJoeProtocol) processLog(s *traderJoeState, log *types.Log, header *types.Header) (*traderJoeState, error) {
@@ -238,6 +238,7 @@ func (p *traderJoeProtocol) processLog(s *traderJoeState, log *types.Log, header
 		return s.onV21FlashLoan(event.ActiveId, new(big.Int).SetBytes(event.TotalFees[:]), new(big.Int).SetBytes(event.ProtocolFees[:]))
 
 	default:
+		// cannot return nil here due to overriden ProcessBlockLogsFunc
 		return s, nil
 	}
 }

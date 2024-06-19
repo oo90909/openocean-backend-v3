@@ -93,14 +93,14 @@ var (
 ]`))
 )
 
-type WombatProtocol struct {
+type wombatProtocol struct {
 	protocol.BaseStatefulProtocol[wombatState]
 
 	dynamic bool
 	tokens  []token.Token
 }
 
-func (p *WombatProtocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *wombatProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	first := raws[0].([]any)
 	state := &wombatState{
@@ -124,7 +124,7 @@ func (p *WombatProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	return state
 }
 
-func (p *WombatProtocol) Calls() []*multicall.ContractCall {
+func (p *wombatProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Factory().(*WombatProtocolFactory).state, &statAbi)
 	calls := make([]*multicall.ContractCall, 0, len(p.tokens)+2)
 	calls = append(calls, mc.Call("wombatPoolState", p.Address()))
@@ -136,11 +136,11 @@ func (p *WombatProtocol) Calls() []*multicall.ContractCall {
 	return calls
 }
 
-func (p *WombatProtocol) Supports(t token.Token) bool {
+func (p *wombatProtocol) Supports(t token.Token) bool {
 	return slices.IndexFunc(p.tokens, func(e token.Token) bool { return e.Equals(t) }) >= 0
 }
 
-func (p *WombatProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *wombatProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil || state.Paused {
 		return nil
@@ -154,7 +154,7 @@ func (p *WombatProtocol) Compute(from token.Token, to token.Token, blockNumber u
 	}
 }
 
-func (p *WombatProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *wombatProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	receiver := p.Receiver(b, args)
 	amount := constants.BigOne
 	if b.FirstInRoute {
@@ -173,7 +173,7 @@ func (p *WombatProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 	}
 }
 
-func (p *WombatProtocol) processLog(s *wombatState, log *types.Log, header *types.Header) (*wombatState, error) {
+func (p *wombatProtocol) processLog(s *wombatState, log *types.Log, header *types.Header) (*wombatState, error) {
 	switch log.Topics[0] {
 	case p.Abi.Events["Paused"].ID:
 		return s.onPaused()
@@ -191,7 +191,38 @@ func (p *WombatProtocol) processLog(s *wombatState, log *types.Log, header *type
 			return nil, err
 		}
 		return s.onSetHaircutRate(event)
-	case p.Abi.Events["Deposit"].ID, p.Abi.Events["FillPool"].ID, p.Abi.Events["Swap"].ID, p.Abi.Events["Withdraw"].ID, p.Abi.Events["SetFee"].ID:
+	case p.Abi.Events["FillPool"].ID:
+		event := new(wombat.WombatPoolFillPool)
+		if err := state.Unpack(event, "FillPool", p.Abi, log); err != nil {
+			return nil, err
+		}
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.Token })
+		if i < 0 {
+			return nil, state.ErrInvalidLogReceived
+		}
+		return s.onFillPool(i, event)
+	case p.Abi.Events["Deposit"].ID:
+		event := new(wombat.WombatPoolDeposit)
+		if err := state.Unpack(event, "Deposit", p.Abi, log); err != nil {
+			return nil, err
+		}
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.Token })
+		if i < 0 {
+			return nil, state.ErrInvalidLogReceived
+		}
+		return s.onDeposit(i, event)
+	case p.Abi.Events["Swap"].ID:
+		event := new(wombat.WombatPoolSwap)
+		if err := state.Unpack(event, "Swap", p.Abi, log); err != nil {
+			return nil, err
+		}
+		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.FromToken })
+		j := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == event.ToToken })
+		if i < 0 || j < 0 {
+			return nil, state.ErrInvalidLogReceived
+		}
+		return s.onSwap(i, j, event)
+	case p.Abi.Events["Withdraw"].ID, p.Abi.Events["SetFee"].ID:
 		// TODO update states
 		return nil, state.ErrInvalidLogReceived
 	default:

@@ -184,5 +184,5 @@ func (f *VirtuSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }

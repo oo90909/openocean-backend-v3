@@ -26,6 +26,9 @@ const (
 	Optimism  ChainId = 10
 	Fantom    ChainId = 250
 	Avalanche ChainId = 43114
+	Kava      ChainId = 2222
+	Sei       ChainId = 1329
+	Zksync    ChainId = 324
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -38,6 +41,8 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Linea,
 	Fantom,
 	Avalanche,
+	Kava,
+	Sei,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -62,6 +67,9 @@ var (
 		Optimism:  "optimism",
 		Fantom:    "ftm",
 		Avalanche: "avax",
+		Kava:      "kava",
+		Sei:       "sei",
+		Zksync:    "zksync",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -74,6 +82,9 @@ var (
 		Optimism:  "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Fantom:    "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Avalanche: "0x1d820E9EECE13DDAd03dfDED61eBda273b937a85",
+		Kava:      "0x30A62aA52Fa099C4B227869EB6aeaDEda054d121",
+		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
@@ -86,6 +97,9 @@ var (
 		Optimism:  2 * time.Second,
 		Fantom:    3 * time.Second, // approximate
 		Avalanche: 2 * time.Second,
+		Kava:      6 * time.Second,
+		Sei:       time.Second,
+		Zksync:    time.Second,
 	}
 )
 

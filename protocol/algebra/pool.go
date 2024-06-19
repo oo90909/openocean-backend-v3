@@ -42,7 +42,7 @@ func (p *algebraProtocol) amplifyBitmapQueryRange(current int32) bool {
 
 func (p *algebraProtocol) NillableOnError(err error) bool {
 	// TODO check error type
-	br := max(entities.ShrinkBitmapQueryRange(p.bitmapRange.Load()), p.defaultBitmapQueryRange())
+	br := entities.ShrinkBitmapQueryRange(p.bitmapRange.Load())
 	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
 	return false
 }

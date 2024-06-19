@@ -55,12 +55,6 @@ func (b *Builder) findProtocols(
 	to token.Token,
 	involved map[string]set.Set[common.Address],
 ) []protocol.Protocol {
-	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
-	protocols, ok := b.protocols[pair]
-	if ok {
-		return protocols
-	}
-
 	predicate := b.predicate.And(func(p protocol.Protocol) bool {
 		for _, rp := range protocol.RealProtocols(p) {
 			tokens, ok := involved[rp.Id()]
@@ -87,13 +81,26 @@ func (b *Builder) findProtocols(
 		return true
 	})
 
-	protocols = reg.FindProtocols(from, to, b.disabled, predicate)
-	slices.SortStableFunc(protocols, func(a, b protocol.Protocol) int {
-		return strings.Compare(a.Id(), b.Id())
-	})
+	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
+	protocols, ok := b.protocols[pair]
+	if !ok {
+		protocols = reg.FindProtocols(from, to, b.disabled, nil)
+		slices.SortStableFunc(protocols, func(a, b protocol.Protocol) int {
+			return strings.Compare(a.Id(), b.Id())
+		})
+		b.protocols[pair] = protocols
+	}
 
-	b.protocols[pair] = protocols
-	return protocols
+	if len(protocols) == 0 {
+		return protocols
+	}
+	ps := make([]protocol.Protocol, 0, len(protocols))
+	for _, p := range protocols {
+		if predicate(p) {
+			ps = append(ps, p)
+		}
+	}
+	return ps
 }
 
 func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *subRoute {

@@ -2,7 +2,7 @@ package dodo
 
 import (
 	"math/big"
-	"slices"
+	goslices "slices"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/dodo"
@@ -12,6 +12,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/state"
 	"backend.v3/token"
@@ -67,6 +68,13 @@ func (p *dodoV1Protocol) Supports(t token.Token) bool {
 }
 
 func (p *dodoV1Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	if from.Equals(p.quote) {
+		if slices.Some(args.Prev, func(_ int, e protocol.Protocol) bool {
+			return !e.Flags().Slipless
+		}) {
+			return nil
+		}
+	}
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
@@ -138,7 +146,7 @@ func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, hea
 	for _, i := range indices {
 		move := i - idx
 		replace := append([]*types.Log{logs[i]}, logs[i-move:i]...)
-		logs = slices.Replace(logs, i-move, i+1, replace...)
+		logs = goslices.Replace(logs, i-move, i+1, replace...)
 		idx = i + 1
 	}
 	return p.ProcessLogs(state, logs, header)

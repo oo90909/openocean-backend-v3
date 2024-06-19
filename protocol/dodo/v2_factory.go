@@ -209,6 +209,6 @@ func (f *DodoV2ProtocolFactory) processLog(s *protocol.NilState, log *types.Log,
 		return s, f.add(event.Dpp, event.BaseToken, event.QuoteToken)
 		// TODO Remove events may be unnecessary
 	default:
-		return s, nil
+		return nil, nil
 	}
 }

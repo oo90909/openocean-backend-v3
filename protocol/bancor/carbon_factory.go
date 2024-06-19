@@ -6,7 +6,6 @@ import (
 	"math/big"
 	"slices"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"backend.v3/abis"
@@ -44,13 +43,13 @@ func NewBancorCarbonProtocolFactory(ctx protocol.Context, name name.ProtocolName
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{controller}, f.processLog)
 	f.EnsureBaseFactory(ctx, controller, name)
 	f.Abi = abis.Get(bancor.BancorCarbonControllerABI)
-	f.AfterInvalidate = func(valid *atomic.Bool) {
+	f.BeforeInvalidate = func() bool {
 		f.protocolsByStrategyId.Range(func(_, value any) bool {
 			p := value.(*bancorCarbonProtocol)
 			p.Invalidate()
 			return true
 		})
-		valid.Store(true)
+		return false
 	}
 	return f
 }
@@ -195,6 +194,7 @@ func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0
 	p.EnsureBaseProtocolWithId(f, f.Address, bancorCarbonId(strategyId))
 	p.SkipSubscribe() // logs will be handled in factory
 	p.Abi = f.Abi
+	p.LogSubscriberConfig.Serialized = true
 	v, _ := f.protocolsByStrategyId.LoadOrStore(strategyId.String(), p)
 	return v.(*bancorCarbonProtocol)
 }
@@ -309,7 +309,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 		})
 	}
 
-	return s, nil
+	return nil, nil
 }
 
 func dispatchLog(p *bancorCarbonProtocol, log *types.Log, header *types.Header) {

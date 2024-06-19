@@ -89,3 +89,23 @@ avax:
     useOffchainOracle: true
     pollingInterval: 15
     debug: true
+
+ftm:
+    websocketUrl: "wss://fantom-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://fantom-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
+    callerContract: "0x1E82AD8A12068A85fCb96368463B434e77b21201"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
+    useOffchainOracle: true
+    pollingInterval: 15
+    debug: true
+
+kava:
+    websocketUrl: "wss://lb.drpc.org/ogws?network=kava&dkey=AqeTeBFVGU5MtWj47enX4AJi0PzyEZcR77flsvbGyHm5"
+    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=kava&dkey=AqeTeBFVGU5MtWj47enX4AJi0PzyEZcR77flsvbGyHm5"
+    callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0xB45373129B4220160b92bd2320869f44d48eCd01"
+    pollingInterval: 15
+    debug: true
