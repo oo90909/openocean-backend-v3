@@ -89,6 +89,15 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Optimism: {
 		token.EtherOnChain(chain.Optimism),
 		token.EtherOnChain(chain.Optimism).Wrapped(),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x7F5c764cBc14f9669B88837ca1490cCa17c31607"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x94b008aA00579c1307B0EF2c499aD98a8ce58e58"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x68f180fcCe6836688e9084f035309E29Bf0A2095"), 8, "WBTC", "Wrapped BTC"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x350a791Bfc2C21F9Ed5d10980Dad2e2638ffa7f6"), 18, "LINK", "ChainLink Token"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x8c6f28f2F1A3C87F0f938b96d27520d9751ec8d9"), 18, "sUSD", "Synth sUSD"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0xE405de8F52ba7559f9df3C368500B6E6ae6Cee49"), 18, "sETH", "Synth sETH"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"), 6, "USD+", "USD+"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x970D50d09F3a656b43E11B0D45241a84e3a6e011"), 6, "DAI+", "DAI+"),
 	},
 	chain.Avalanche: {
 		token.EtherOnChain(chain.Avalanche),

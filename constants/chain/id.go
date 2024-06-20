@@ -43,6 +43,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Avalanche,
 	Kava,
 	Sei,
+	Optimism,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
