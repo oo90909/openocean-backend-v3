@@ -68,7 +68,16 @@ var (
     ]`))
 )
 
-func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variantFastPriceFeed bool, token common.Address) []*multicall.ContractCall {
+type priceFeedVariant int
+
+const (
+	_ priceFeedVariant = iota
+	priceFeedVariantKinetix
+	priceFeedVaraintMycelium
+	priceFeedVaraintZkera
+)
+
+func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variant priceFeedVariant, token common.Address) []*multicall.ContractCall {
 	calls := []*multicall.ContractCall{
 		vault.Call("stableTokens", token),      // set by governor, no event
 		vault.Call("whitelistedTokens", token), // set by governor, no event
@@ -83,17 +92,21 @@ func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variantFas
 		pf.Call("isAdjustmentAdditive", token),
 		pf.Call("adjustmentBasisPoints", token),
 		pf.Call("priceDecimals", token),
-		fast.Call("prices", token),
 	}
-	if v != V1VariantKinetix {
-		calls = append(calls, oracle.Call("latestAnswer"))
-	} else {
-		calls = append(calls, oracle.Call("read"))
+
+	// handle price feed varaints
+	switch variant {
+	case priceFeedVariantKinetix:
+		calls = append(calls, oracle.Call("read"), fast.Call("prices", token), fast.Call("favorFastPrice", token))
+	case priceFeedVaraintMycelium:
+		calls = append(calls, oracle.Call("latestAnswer"), fast.Call("prices", token), fast.Call("favorFastPrice0"))
+	case priceFeedVaraintZkera:
+		calls = append(calls, vault.Call("getMinPrice", token), vault.Call("getMaxPrice", token))
+	default:
+		calls = append(calls, oracle.Call("latestAnswer"), fast.Call("prices", token), fast.Call("favorFastPrice", token))
 	}
-	if variantFastPriceFeed {
-		return append(calls, fast.Call("favorFastPrice0"))
-	}
-	return append(calls, fast.Call("favorFastPrice", token))
+
+	return calls
 }
 
 type gambitV1Protocol struct {
@@ -132,60 +145,70 @@ func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 
 	state.Price.SecondaryPriceEnabled = raws[9].(bool)
 	state.Price.MaxStrictPriceDeviation = raws[10].(*big.Int)
-	state.Price.PriceDuration = raws[11].(*big.Int)
-	state.Price.LastUpdatedAt = raws[12].(*big.Int)
-	state.Price.MaxDeviationBasisPoints = raws[13].(*big.Int)
 
-	var bias int
-	if p.variantFastPriceFeed() {
+	// handle price feed varaints
+	var bias, offset int
+	switch p.priceFeedVariant() {
+	case priceFeedVaraintMycelium:
+		state.Price.PriceDuration = raws[11].(*big.Int)
+		state.Price.LastUpdatedAt = raws[12].(*big.Int)
+		state.Price.MaxDeviationBasisPoints = raws[13].(*big.Int)
 		state.Price.VariantFastPriceFeed = true
 		state.Price.VolBasisPoints = raws[14].(*big.Int)
 		bias = 14
-	} else {
+		offset = 16
+	case priceFeedVaraintZkera:
+		bias = 10
+		offset = 15
+	default:
+		state.Price.PriceDuration = raws[11].(*big.Int)
+		state.Price.LastUpdatedAt = raws[12].(*big.Int)
+		state.Price.MaxDeviationBasisPoints = raws[13].(*big.Int)
 		state.Price.SpreadBasisPointsIfInactive = raws[14].(*big.Int)
 		state.Price.SpreadBasisPointsIfChainError = raws[15].(*big.Int)
 		state.Price.MaxPriceUpdateDelay = raws[16].(*big.Int)
 		bias = 16
+		offset = 16
 	}
 
 	state.Tokens = make([]*gambitV1Token, len(p.tokens))
 	state.Price.Tokens = make([]*gambitV1PriceToken, len(p.tokens))
 	for i := range p.tokens {
 		state.Tokens[i] = &gambitV1Token{
-			Stable:          raws[i*16+bias+1].(bool),
-			Whitelisted:     raws[i*16+bias+2].(bool),
-			Amounts:         raws[i*16+bias+3].(*big.Int),
-			MaxAmounts:      raws[i*16+bias+4].(*big.Int),
-			BufferAmounts:   raws[i*16+bias+5].(*big.Int),
-			PoolAmounts:     raws[i*16+bias+6].(*big.Int),
-			ReservedAmounts: raws[i*16+bias+7].(*big.Int),
-			Weights:         raws[i*16+bias+8].(*big.Int),
+			Stable:          raws[i*offset+bias+1].(bool),
+			Whitelisted:     raws[i*offset+bias+2].(bool),
+			Amounts:         raws[i*offset+bias+3].(*big.Int),
+			MaxAmounts:      raws[i*offset+bias+4].(*big.Int),
+			BufferAmounts:   raws[i*offset+bias+5].(*big.Int),
+			PoolAmounts:     raws[i*offset+bias+6].(*big.Int),
+			ReservedAmounts: raws[i*offset+bias+7].(*big.Int),
+			Weights:         raws[i*offset+bias+8].(*big.Int),
 		}
-		if p.variant == V1VariantKinetix {
-			state.Price.Tokens[i] = &gambitV1PriceToken{
-				StrictStable:          raws[i*16+bias+9].(bool),
-				SpreadBasisPoints:     raws[i*16+bias+10].(*big.Int),
-				AdjustmentAdditive:    raws[i*16+bias+11].(bool),
-				AdjustmentBasisPoints: raws[i*16+bias+12].(*big.Int),
-				PriceDecimals:         raws[i*16+bias+13].(*big.Int),
-				FastPrice:             raws[i*16+bias+14].(*big.Int),
-				OraclePrice:           raws[i*16+bias+15].([]any)[0].(*big.Int),
-				FavorFastPrice:        raws[i*16+bias+16].(bool),
-			}
-		} else {
-			state.Price.Tokens[i] = &gambitV1PriceToken{
-				StrictStable:          raws[i*16+bias+9].(bool),
-				SpreadBasisPoints:     raws[i*16+bias+10].(*big.Int),
-				AdjustmentAdditive:    raws[i*16+bias+11].(bool),
-				AdjustmentBasisPoints: raws[i*16+bias+12].(*big.Int),
-				PriceDecimals:         raws[i*16+bias+13].(*big.Int),
-				FastPrice:             raws[i*16+bias+14].(*big.Int),
-				OraclePrice:           raws[i*16+bias+15].(*big.Int),
-				FavorFastPrice:        raws[i*16+bias+16].(bool),
-			}
+		state.Price.Tokens[i] = &gambitV1PriceToken{
+			StrictStable:          raws[i*offset+bias+9].(bool),
+			SpreadBasisPoints:     raws[i*offset+bias+10].(*big.Int),
+			AdjustmentAdditive:    raws[i*offset+bias+11].(bool),
+			AdjustmentBasisPoints: raws[i*offset+bias+12].(*big.Int),
+			PriceDecimals:         raws[i*offset+bias+13].(*big.Int),
 		}
-		state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
-		state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
+
+		switch p.priceFeedVariant() {
+		case priceFeedVariantKinetix:
+			state.Price.Tokens[i].OraclePrice = raws[i*offset+bias+14].([]any)[0].(*big.Int)
+			state.Price.Tokens[i].FastPrice = raws[i*offset+bias+15].(*big.Int)
+			state.Price.Tokens[i].FavorFastPrice = raws[i*offset+bias+16].(bool)
+			state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
+			state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
+		case priceFeedVaraintZkera:
+			state.Tokens[i].MinPrice = raws[i*offset+bias+14].(*big.Int)
+			state.Tokens[i].MaxPrice = raws[i*offset+bias+15].(*big.Int)
+		default:
+			state.Price.Tokens[i].OraclePrice = raws[i*offset+bias+14].(*big.Int)
+			state.Price.Tokens[i].FastPrice = raws[i*offset+bias+15].(*big.Int)
+			state.Price.Tokens[i].FavorFastPrice = raws[i*offset+bias+16].(bool)
+			state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
+			state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
+		}
 	}
 
 	return state
@@ -209,33 +232,57 @@ func (p *gambitV1Protocol) Calls() []*multicall.ContractCall {
 		vault.Call("hasDynamicFees"),
 		pf.Call("isSecondaryPriceEnabled"),
 		pf.Call("maxStrictPriceDeviation"),
-		fast.Call("priceDuration"),
-		fast.Call("lastUpdatedAt"),
-		fast.Call("maxDeviationBasisPoints"),
 	}
-	if p.variantFastPriceFeed() {
-		calls = append(calls, fast.Call("volBasisPoints"))
-	} else {
+
+	// handle price feed varaints
+	switch p.priceFeedVariant() {
+	case priceFeedVaraintMycelium:
 		calls = append(calls,
+			fast.Call("priceDuration"),
+			fast.Call("lastUpdatedAt"),
+			fast.Call("maxDeviationBasisPoints"),
+			fast.Call("volBasisPoints"),
+		)
+	case priceFeedVaraintZkera:
+		break
+	default:
+		calls = append(calls,
+			fast.Call("priceDuration"),
+			fast.Call("lastUpdatedAt"),
+			fast.Call("maxDeviationBasisPoints"),
 			fast.Call("spreadBasisPointsIfInactive"),
 			fast.Call("spreadBasisPointsIfChainError"),
 			fast.Call("maxPriceUpdateDelay"),
 		)
 	}
+
 	for i, token := range p.tokens {
-		if p.variant == V1VariantKinetix {
+		switch p.priceFeedVariant() {
+		case priceFeedVariantKinetix:
 			dataFeed := multicall.NewContract(p.dataFeeds[i], &dataFeedAbi)
-			calls = append(calls, p.variant.calls(vault, pf, fast, dataFeed, p.variantFastPriceFeed(), token.Address())...)
-		} else {
+			calls = append(calls, p.variant.calls(vault, pf, fast, dataFeed, p.priceFeedVariant(), token.Address())...)
+		case priceFeedVaraintZkera:
+			calls = append(calls, p.variant.calls(vault, pf, fast, nil, p.priceFeedVariant(), token.Address())...)
+		default:
 			chainlink := multicall.NewContract(p.chainlinks[i], &abis.ChainlinkAbi)
-			calls = append(calls, p.variant.calls(vault, pf, fast, chainlink, p.variantFastPriceFeed(), token.Address())...)
+			calls = append(calls, p.variant.calls(vault, pf, fast, chainlink, p.priceFeedVariant(), token.Address())...)
 		}
 	}
 	return calls
 }
 
-func (p *gambitV1Protocol) variantFastPriceFeed() bool {
-	return p.Name() == string(name.Mycelium) // TODO Mycelium have different implementation of FastPriceFeed
+func (p *gambitV1Protocol) priceFeedVariant() priceFeedVariant {
+	if p.variant == V1VariantKinetix {
+		return priceFeedVariantKinetix
+	}
+	switch p.Name() {
+	case string(name.Mycelium):
+		return priceFeedVaraintMycelium
+	case string(name.Zkera):
+		return priceFeedVaraintZkera
+	default:
+		return 0
+	}
 }
 
 func (p *gambitV1Protocol) Supports(t token.Token) bool {
@@ -328,17 +375,23 @@ func (p *gambitV1Protocol) initialize() (err error) {
 	if err != nil {
 		return
 	}
-	ctx, cancel = config.RpcContext()
-	defer cancel()
-	p.fastPriceEvents, err = c.FastPriceEvents(&bind.CallOpts{Context: ctx})
-	if err != nil {
-		return
+	p.LogSubscriberConfig.Collaterals = []common.Address{p.gambit}
+	if p.fastPriceFeed != constants.ZeroAddress {
+		ctx, cancel = config.RpcContext()
+		defer cancel()
+		p.fastPriceEvents, err = c.FastPriceEvents(&bind.CallOpts{Context: ctx})
+		if err != nil {
+			return
+		}
+		p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, p.fastPriceEvents)
 	}
 
-	p.LogSubscriberConfig.Collaterals = []common.Address{p.gambit, p.fastPriceEvents}
-	if p.variant == V1VariantKinetix {
+	switch p.priceFeedVariant() {
+	case priceFeedVariantKinetix:
 		err = p.initializeDatafeeds(m, raws[1:])
-	} else {
+	case priceFeedVaraintZkera:
+		p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Minute)
+	default:
 		err = p.initializeChainlinks(m, raws[1:])
 	}
 	if err != nil {
@@ -428,7 +481,7 @@ func (p *gambitV1Protocol) processLog(s *gambitV1State, log *types.Log, header *
 				c.GambitSupply = new(big.Int).Sub(c.GambitSupply, event.Value)
 			}
 			return c, nil
-		} else if log.Address == p.fastPriceEvents && log.Topics[0] == fastPriceFeedAbi.Events["PriceUpdate"].ID {
+		} else if p.fastPriceEvents != constants.ZeroAddress && log.Address == p.fastPriceEvents && log.Topics[0] == fastPriceFeedAbi.Events["PriceUpdate"].ID {
 			// handle fastPriceFeed events
 			event := new(gambit.FastPriceFeedPriceUpdate)
 			if err := state.Unpack(event, "PriceUpdate", fastPriceFeedAbi, log); err != nil {

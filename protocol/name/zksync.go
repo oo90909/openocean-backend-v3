@@ -1,0 +1,24 @@
+package name
+
+// Zksync
+var (
+	WethZk             ProtocolName = "WETH"
+	VelocoreVolatileZk ProtocolName = "VelocoreVolatileV2"
+	Mute               ProtocolName = "Mute"
+	SyncSwapClassic    ProtocolName = "SyncSwapClassic"
+	SyncSwapStable     ProtocolName = "SyncSwapStable"
+	SpaceFi            ProtocolName = "SpaceFi"
+	Velocore           ProtocolName = "Velocore"
+	IzumiZk            ProtocolName = "iZUMi"
+	IzumiNewZk         ProtocolName = "iZUMiNew"
+	MaverickV2Zk       ProtocolName = "MaverickV2"
+	OvernightZk        ProtocolName = "Overnight"
+	WooV2Zk            ProtocolName = "WOOFiV2"
+	EZKalibur          ProtocolName = "eZKalibur"
+	PancakeV2Zk        ProtocolName = "PancakeV2"
+	PancakeV3Zk        ProtocolName = "PancakeV3"
+	VeSync             ProtocolName = "veSync"
+	ZkSwap             ProtocolName = "zkSwap"
+	VelocoreStableZk   ProtocolName = "VelocoreStable"
+	Zkera              ProtocolName = "Zkera"
+)

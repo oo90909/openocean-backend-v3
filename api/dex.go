@@ -464,6 +464,31 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DragonSwap, showable: true},
 		{code: name.Jellyverse, showable: true},
 	},
+	chain.Zksync: {
+		{code: name.WethZk, showable: false, fixed: true},
+		{code: name.Mute, showable: true},
+		{code: name.SyncSwapClassic, showable: true},
+		{code: name.SyncSwapStable, showable: true},
+		{code: name.SpaceFi, showable: true},
+		{code: name.Velocore, showable: true},
+		{}, // deprecated gemswap
+		{code: name.IzumiZk, showable: true},
+		{code: name.MaverickV2Zk, showable: true},
+		{code: name.OvernightZk, showable: true},
+		{code: name.WooV2Zk, showable: true},
+		{code: name.EZKalibur, showable: true},
+		{code: name.IzumiNewZk, showable: true},
+		{code: name.PancakeV2Zk, showable: true},
+		{},
+		{code: name.VeSync, showable: true},
+		{code: name.ZkSwap, showable: true},
+		{code: name.VelocoreStableZk, showable: true},
+		{code: name.VelocoreVolatileZk, showable: true},
+		{code: name.Zkera, showable: true},
+		{},
+		{},
+		{},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
