@@ -137,7 +137,7 @@ func (c ChainId) MulticallContract() common.Address {
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc, Arbitrum, Base, Linea:
+	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress
