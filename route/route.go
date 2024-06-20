@@ -257,7 +257,7 @@ func DirectRoutes(routes []*Route, from token.Token, to token.Token) []*Route {
 	directs := make([]*Route, 0)
 	for _, r := range routes {
 		if len(r.subRoutes) <= 2 {
-			if sr := r.subRoutes[0]; sr.from.Equals(from) && sr.to.Equals(to) || sr.to.Equals(from.Wrapped()) || sr.to.Equals(to.Wrapped()) {
+			if sr := r.subRoutes[0]; sr.from.Equals(from) && sr.to.Equals(to) || equivalent(sr.to, from) || equivalent(sr.to, to) {
 				directs = append(directs, r)
 			}
 		}
@@ -270,11 +270,15 @@ func DirectOutputs(routes []*Route, from token.Token, to token.Token) []distribu
 	subRoutes := set.NewMapSet[*subRoute]()
 	for _, r := range routes {
 		for _, sr := range r.subRoutes {
-			if (sr.from.Equals(from) || sr.from.Equals(from.Wrapped())) && (sr.to.Equals(to) || sr.to.Equals(to.Wrapped())) && !subRoutes.Has(sr) {
+			if equivalent(sr.from, from) && equivalent(sr.to, to) && !subRoutes.Has(sr) {
 				outputs = append(outputs, sr.maximums...)
 				subRoutes.Add(sr)
 			}
 		}
 	}
 	return outputs
+}
+
+func equivalent(a, b token.Token) bool {
+	return a.Equals(b) || a.Equals(b.Wrapped()) || b.Equals(a.Wrapped())
 }
