@@ -141,7 +141,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 			ctx,
 			name.OvernightOp,
 			common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"),
-			opTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"), 6),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"), 6), // USD+
 		),
 	)
