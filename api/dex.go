@@ -483,7 +483,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.EZKalibur, showable: true},
 		{code: name.IzumiNewZk, showable: true},
 		{code: name.PancakeV2Zk, showable: true},
-		{},
+		{code: name.PancakeV3Zk, showable: true},
 		{code: name.VeSync, showable: true},
 		{code: name.ZkSwap, showable: true},
 		{code: name.VelocoreStableZk, showable: true},

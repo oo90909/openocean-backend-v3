@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/velocore"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
@@ -190,21 +191,21 @@ func registerZksyncFactories(ctx protocol.Context) {
 	))
 
 	// PancakeV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.PancakeV3Zk,
-	// 		common.HexToAddress("0x1BB72E0CbbEA93c08f535fc7856E0338D7F7a8aB"),
-	// 		uniswap.DefaultPancakeV3Fees,
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:             variant.PancakeV3,
-	// 			StateMulticall:      common.HexToAddress(""),
-	// 			StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
-	// 			StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
-	// 		},
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PancakeV3Zk,
+			common.HexToAddress("0x1BB72E0CbbEA93c08f535fc7856E0338D7F7a8aB"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.PancakeV3,
+				StateMulticall:      common.HexToAddress("0xFBa3DF3A4Bfb70D1aD4A56CFC0b5A5Afa2D8f180"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
 
 	// ZkSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
