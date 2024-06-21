@@ -147,4 +147,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0x818ec0A7Fe18Ff94269904fCED6AE3DaE6d6dC0b"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0xA0fB8cd450c8Fd3a11901876cD5f17eB47C6bc50"), 18, "ETH", "Ether"),
 	},
+	chain.Scroll: {
+		token.EtherOnChain(chain.Scroll),
+		token.EtherOnChain(chain.Scroll).Wrapped(),
+		token.NewCachedToken(chain.Scroll, common.HexToAddress("0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Scroll, common.HexToAddress("0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df"), 6, "USDT", "Tether USD"),
+	},
 }

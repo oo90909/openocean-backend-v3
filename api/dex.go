@@ -493,6 +493,19 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 	},
+	chain.Scroll: {
+		{code: name.WethScroll, showable: false, fixed: true},
+		{code: name.SyncSwapClassicScroll, showable: true},
+		{code: name.SyncSwapStableScroll, showable: true},
+		{code: name.IzumiScroll, showable: true},
+		{},
+		{},
+		{code: name.MetavaultScroll, showable: true},
+		{code: name.Zebra, showable: true},
+		{},
+		{code: name.Keller, showable: true},
+		{},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
