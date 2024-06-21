@@ -506,6 +506,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Keller, showable: true},
 		{},
 	},
+	chain.Celo: {
+		{code: name.Ubeswap, showable: true},
+		{code: name.UniswapV3Celo, showable: true},
+		{code: name.CurveCelo, showable: true},
+		{code: name.Mobius, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

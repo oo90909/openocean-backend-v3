@@ -153,4 +153,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Scroll, common.HexToAddress("0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Scroll, common.HexToAddress("0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df"), 6, "USDT", "Tether USD"),
 	},
+	chain.Celo: {
+		token.NewCachedToken(chain.Celo, common.HexToAddress("0x471EcE3750Da237f93B8E339c536989b8978a438"), 18, "CELO", "Celo native asset"),
+		token.NewCachedToken(chain.Celo, common.HexToAddress("0x765DE816845861e75A25fCA122bb6898B8B1282a"), 18, "cUSD", "Celo Dollar"),
+		token.NewCachedToken(chain.Celo, common.HexToAddress("0x37f750B7cC259A2f741AF45294f6a16572CF5cAd"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Celo, common.HexToAddress("0x617f3112bf5397D0467D315cC709EF968D9ba546"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Celo, common.HexToAddress("0x66803FB87aBd4aaC3cbB3fAd7C3aa01f6F3FB207"), 18, "WETH", "Wrapped Ether"),
+	},
 }

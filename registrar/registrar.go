@@ -29,6 +29,7 @@ var registers = map[chain.ChainId]*register{
 	chain.Optimism:  {f: registerOptimismFactories},
 	chain.Zksync:    {f: registerZksyncFactories},
 	chain.Scroll:    {f: registerScrollFactories},
+	chain.Celo:      {f: registerCeloFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

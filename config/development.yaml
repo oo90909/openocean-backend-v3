@@ -159,3 +159,12 @@ scroll:
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     pollingInterval: 15
     debug: true
+
+celo:
+    websocketUrl: "wss://lb.drpc.org/ogws?network=celo&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=celo&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
+    pollingInterval: 15
+    debug: true
