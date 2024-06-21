@@ -598,7 +598,7 @@ func registerBscCurves(ctx protocol.Context) {
 				bscTokens["ust"],
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"), 18),
 			},
-			curve.V1Config{CacheVirtualPrice: true},
+			curve.V1Config{CacheVirtualPrice: true, LegacyMetaPool: true},
 		),
 	)
 

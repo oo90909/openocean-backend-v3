@@ -423,9 +423,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
 			[]token.Token{ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"]},
 			common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"),
-		).AddMeta(
+		).AddMetaWithConfig(
 			common.HexToAddress("0xd632f22692fac7611d2aa1c0d552930d43caed3b"),
-			ethTokens["frax"], crv3,
+			[]token.Token{ethTokens["frax"], crv3},
+			curve.V1Config{LegacyMetaPool: true},
 		).AddWithPoolToken(
 			common.HexToAddress("0xDcEF968d416a41Cdac0ED8702fAC8128A64241A2"),
 			[]token.Token{ethTokens["frax"], ethTokens["usdc"]},
