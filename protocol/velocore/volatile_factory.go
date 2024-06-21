@@ -52,7 +52,7 @@ func (f *VelocoreVolatileFactory) GetProtocols(from token.Token, to token.Token)
 		return nil
 	}
 	token0, token1 := from, to
-	if from.Native() || to.SortsBefore(from) {
+	if from.Native() || !to.Native() && to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
@@ -125,7 +125,7 @@ func (f *VelocoreVolatileFactory) GetProtocolCalls(from token.Token, to token.To
 		return nil
 	}
 	token0, token1 := from, to
-	if from.Native() || to.SortsBefore(from) {
+	if from.Native() || !to.Native() && to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
@@ -139,7 +139,7 @@ func (f *VelocoreVolatileFactory) GetProtocolCalls(from token.Token, to token.To
 func (f *VelocoreVolatileFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
 	if len(results) == 1 && results[0] != nil {
 		token0, token1 := from, to
-		if from.Native() || to.SortsBefore(from) {
+		if from.Native() || !to.Native() && to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
 		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
