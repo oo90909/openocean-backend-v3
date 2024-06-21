@@ -58,6 +58,7 @@ type IzumiProtocolFactory struct {
 }
 
 func (f *IzumiProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
+	f.EnsureBaseStatefulProtocolFactory()
 	f.Initialize(0, state.StatefulInitialization[izumiFees]{State: &izumiFees{Fees: f.fees}})
 }
 
