@@ -134,7 +134,7 @@ type UniswapV3ProtocolFactory struct {
 }
 
 func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
-	// TODO update redis cache
+	f.EnsureBaseStatefulProtocolFactory()
 	f.Initialize(0, state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{Fees: f.fees}})
 }
 

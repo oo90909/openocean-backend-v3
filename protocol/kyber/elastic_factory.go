@@ -54,7 +54,7 @@ type KyberElasticProtocolFactory struct {
 }
 
 func (f *KyberElasticProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
-	// TODO update redis cache
+	f.EnsureBaseStatefulProtocolFactory()
 	f.Initialize(0, state.StatefulInitialization[elasticFees]{State: &elasticFees{Fees: f.fees}})
 }
 
