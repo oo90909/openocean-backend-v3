@@ -26,9 +26,10 @@ func (args *ComputeArguments) PrevSupportExactOutput() bool {
 	if _, ok := args.PrevValues()[InvalidateExactOutput]; ok {
 		return false
 	}
-	return slices.Every(args.PrevDistribution, func(i int, e uint8) bool {
-		return e == 0 || args.Prev[i].Flags().SupportExactOutput
-	})
+	return false
+	// return slices.Every(args.PrevDistribution, func(i int, e uint8) bool {
+	// 	return e == 0 || args.Prev[i].Flags().SupportExactOutput
+	// })
 }
 
 type SwapArguments struct {
