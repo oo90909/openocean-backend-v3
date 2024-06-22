@@ -17,3 +17,15 @@ func Some[S ~[]E, E any](s S, predicate func(i int, e E) bool) bool {
 	}
 	return false
 }
+
+func Flat[S ~[][]E, E any](s S) []E {
+	var size int
+	for _, e := range s {
+		size += len(e)
+	}
+	result := make([]E, 0, size)
+	for _, e := range s {
+		result = append(result, e...)
+	}
+	return result
+}
