@@ -164,6 +164,7 @@ celo:
     stateContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     pollingInterval: 15
     debug: true
+
 # aurora:
 #     websocketUrl: "wss://lb.drpc.org/ogws?network=aurora&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
 #     jsonRpcUrl: "https://mainnet.aurora.dev/"
@@ -172,3 +173,12 @@ celo:
 #     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
 #     pollingInterval: 15
 #     debug: true
+
+cronos:
+    websocketUrl: "wss://cronos.blockpi.network/v1/ws/125579f5168e95cd035a6cbfa4327c6b25efa11b"
+    jsonRpcUrl: "https://cronos.blockpi.network/v1/rpc/125579f5168e95cd035a6cbfa4327c6b25efa11b"
+    callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
+    pollingInterval: 15
+    debug: true

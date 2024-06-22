@@ -530,6 +530,15 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.Arctic, showable: true},
 	},
+	chain.Cronos: {
+		{code: name.Wcro, showable: false, fixed: true},
+		{code: name.Vvs, showable: true},
+		{code: name.MmfCronos, showable: true},
+		{code: name.CronaSwap, showable: true},
+		{code: name.Crodex, showable: true},
+		{code: name.AnnexCronos, showable: true},
+		{code: name.Ferro, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

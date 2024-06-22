@@ -32,6 +32,7 @@ const (
 	Scroll    ChainId = 534352
 	Celo      ChainId = 42220
 	Aurora    ChainId = 1313161554
+	Cronos    ChainId = 25
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -51,6 +52,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Scroll,
 	Celo,
 	Aurora,
+	Cronos,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -81,6 +83,7 @@ var (
 		Scroll:    "scroll",
 		Celo:      "celo",
 		Aurora:    "aurora",
+		Cronos:    "cronos",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -114,6 +117,7 @@ var (
 		Scroll:    3 * time.Second,
 		Celo:      5 * time.Second,
 		Aurora:    time.Second,
+		Cronos:    6 * time.Second,
 	}
 )
 

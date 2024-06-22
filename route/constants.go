@@ -170,4 +170,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Aurora, common.HexToAddress("0x0017Be3E7e36ABF49FE67a78D08bf465bB755120"), 18, "IZA", "Izanagi Token"),
 		token.NewCachedToken(chain.Aurora, common.HexToAddress("0x885f8CF6E45bdd3fdcDc644efdcd0AC93880c781"), 18, "PAD", "NearPad Token"),
 	},
+	chain.Cronos: {
+		token.EtherOnChain(chain.Cronos),
+		token.EtherOnChain(chain.Cronos).Wrapped(),
+		token.NewCachedToken(chain.Cronos, common.HexToAddress("0xc21223249CA28397B4B6541dfFaEcC539BfF0c59"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Cronos, common.HexToAddress("0x66e428c3f67a68878562e79A0234c1F83c208770"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Cronos, common.HexToAddress("0xF2001B145b43032AAF5Ee2884e456CCd805F677D"), 6, "DAI", "Dai Stablecoin"),
+	},
 }
