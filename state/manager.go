@@ -1,16 +1,19 @@
 package state
 
 import (
+	"cmp"
 	"container/list"
 	"context"
 	goerrors "errors"
 	"math/big"
+	goslices "slices"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"backend.v3/config"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/slices"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/common"
@@ -298,11 +301,19 @@ Infinite:
 						continue Infinite
 					}
 				}
-				for _, lgs := range logs {
-					for i := range lgs {
-						m.dispatchLog(&lgs[i])
+
+				// the order of logs is critical!!!
+				lgs := slices.Flat(logs)
+				goslices.SortStableFunc(lgs, func(a, b types.Log) int {
+					if a.BlockNumber == b.BlockNumber {
+						return cmp.Compare(a.Index, b.Index)
 					}
+					return cmp.Compare(a.BlockNumber, b.BlockNumber)
+				})
+				for i := range lgs {
+					m.dispatchLog(&lgs[i])
 				}
+
 				from = to + 1
 				failures = 0
 			}
