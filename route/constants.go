@@ -160,4 +160,14 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Celo, common.HexToAddress("0x617f3112bf5397D0467D315cC709EF968D9ba546"), 6, "USDT", "Tether USD"),
 		token.NewCachedToken(chain.Celo, common.HexToAddress("0x66803FB87aBd4aaC3cbB3fAd7C3aa01f6F3FB207"), 18, "WETH", "Wrapped Ether"),
 	},
+	chain.Aurora: {
+		token.EtherOnChain(chain.Aurora),
+		token.EtherOnChain(chain.Aurora).Wrapped(),
+		token.NewCachedToken(chain.Aurora, common.HexToAddress("0xB12BFcA5A55806AaF64E99521918A4bf0fC40802"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Aurora, common.HexToAddress("0x4988a896b1227218e4A686fdE5EabdcAbd91571f"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Aurora, common.HexToAddress("0xe3520349F477A5F6EB06107066048508498A291b"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Aurora, common.HexToAddress("0xC42C30aC6Cc15faC9bD938618BcaA1a1FaE8501d"), 24, "NEAR", "NEAR"),
+		token.NewCachedToken(chain.Aurora, common.HexToAddress("0x0017Be3E7e36ABF49FE67a78D08bf465bB755120"), 18, "IZA", "Izanagi Token"),
+		token.NewCachedToken(chain.Aurora, common.HexToAddress("0x885f8CF6E45bdd3fdcDc644efdcd0AC93880c781"), 18, "PAD", "NearPad Token"),
+	},
 }

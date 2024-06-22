@@ -512,6 +512,24 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveCelo, showable: true},
 		{code: name.Mobius, showable: true},
 	},
+	chain.Aurora: {
+		{code: name.WethAurora, showable: false, fixed: true},
+		{code: name.WannaSwap, showable: true},
+		{code: name.Trisolaris, showable: true},
+		{code: name.TrisolarisStable, showable: true},
+		{code: name.Amaterasu, showable: true},
+		{code: name.Rose, showable: true},
+		{code: name.SynapseAurora, showable: true},
+		{code: name.DodoV1Aurora, showable: true},
+		{code: name.DodoV2Aurora, showable: true},
+		{code: name.AuroraSwap, showable: true},
+		{code: name.Nearpad, showable: true},
+		{code: name.FraxAurora, showable: true},
+		{code: name.Bastion, showable: true},
+		{code: name.CurveAurora, showable: true},
+		{},
+		{code: name.Arctic, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
