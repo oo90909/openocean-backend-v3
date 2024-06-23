@@ -33,6 +33,7 @@ const (
 	Celo      ChainId = 42220
 	Aurora    ChainId = 1313161554
 	Cronos    ChainId = 25
+	Harmony   ChainId = 1666600000
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -53,6 +54,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Celo,
 	Aurora,
 	Cronos,
+	Harmony,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -84,6 +86,7 @@ var (
 		Celo:      "celo",
 		Aurora:    "aurora",
 		Cronos:    "cronos",
+		Harmony:   "harmony",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -99,6 +102,7 @@ var (
 		Kava:      "0x30A62aA52Fa099C4B227869EB6aeaDEda054d121",
 		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
+		Harmony:   "0x34b415f4d3b332515e66f70595ace1dcf36254c5",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
@@ -118,6 +122,7 @@ var (
 		Celo:      5 * time.Second,
 		Aurora:    time.Second,
 		Cronos:    6 * time.Second,
+		Harmony:   2 * time.Second,
 	}
 )
 

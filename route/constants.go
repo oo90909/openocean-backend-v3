@@ -177,4 +177,12 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Cronos, common.HexToAddress("0x66e428c3f67a68878562e79A0234c1F83c208770"), 6, "USDT", "Tether USD"),
 		token.NewCachedToken(chain.Cronos, common.HexToAddress("0xF2001B145b43032AAF5Ee2884e456CCd805F677D"), 6, "DAI", "Dai Stablecoin"),
 	},
+	chain.Harmony: {
+		token.EtherOnChain(chain.Harmony),
+		token.EtherOnChain(chain.Harmony).Wrapped(),
+		token.NewCachedToken(chain.Harmony, common.HexToAddress("0x985458E523dB3d53125813eD68c274899e9DfAb4"), 6, "1USDC", "USD Coin"),
+		token.NewCachedToken(chain.Harmony, common.HexToAddress("0x3C2B8Be99c50593081EAA2A724F0B8285F5aba8f"), 6, "1USDT", "Tether USD"),
+		token.NewCachedToken(chain.Harmony, common.HexToAddress("0xEf977d2f931C1978Db5F6747666fa1eACB0d0339"), 18, "1DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Harmony, common.HexToAddress("0x6983D1E6DEf3690C4d616b13597A09e6193EA013"), 18, "1ETH", "ETH"),
+	},
 }

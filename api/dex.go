@@ -539,6 +539,17 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AnnexCronos, showable: true},
 		{code: name.Ferro, showable: true},
 	},
+	chain.Harmony: {
+		{code: name.Wone, showable: false, fixed: true},
+		{code: name.SynapaseHarmony, showable: true},
+		{code: name.CurveHarmony, showable: true},
+		{code: name.CurveV2Harmony, showable: true},
+		{code: name.SushiSwapHarmony, showable: true},
+		{code: name.FoxSwap, showable: true},
+		{code: name.ViperSwap, showable: true},
+		{code: name.DeFiKingdoms, showable: true},
+		{code: name.Defira, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
