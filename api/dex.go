@@ -317,7 +317,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 	chain.Linea: {
 		{code: name.WethLinea, showable: false, fixed: true},
 		{code: name.IzumiLinea, showable: true},
-		{code: name.Horizon, showable: true},
+		{code: name.Horizon, showable: false},
 		{code: name.SyncSwapClassicLinea, showable: true},
 		{code: name.SyncSwapStableLinea, showable: true},
 		{code: name.Echo, showable: true},
