@@ -33,6 +33,7 @@ var registers = map[chain.ChainId]*register{
 	chain.Aurora:    {f: registerAuroraFactories},
 	chain.Cronos:    {f: registerCronosFactories},
 	chain.Harmony:   {f: registerHarmonyFactories},
+	chain.Metis:     {f: registerMetisFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

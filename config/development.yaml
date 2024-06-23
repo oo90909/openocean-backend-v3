@@ -196,3 +196,12 @@ harmony:
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
     pollingInterval: 15
     debug: true
+
+metis:
+    websocketUrl: "wss://metis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://metis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    callerContract: "0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
+    pollingInterval: 15
+    debug: true

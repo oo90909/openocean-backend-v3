@@ -550,6 +550,18 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DeFiKingdoms, showable: true},
 		{code: name.Defira, showable: true},
 	},
+	chain.Metis: {
+		{code: name.Metis, showable: false, fixed: true},
+		{code: name.Wmetis, showable: false, fixed: true},
+		{code: name.Netswap, showable: true},
+		{code: name.Hermes, showable: true},
+		{code: name.Hummus, showable: false},
+		{code: name.Tethys, showable: true},
+		{code: name.WmetisHercules, showable: false, fixed: true},
+		{code: name.Hercules, showable: true},
+		{code: name.Wagmi, showable: true},
+		{code: name.HerculesV2, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

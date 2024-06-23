@@ -185,4 +185,12 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Harmony, common.HexToAddress("0xEf977d2f931C1978Db5F6747666fa1eACB0d0339"), 18, "1DAI", "Dai Stablecoin"),
 		token.NewCachedToken(chain.Harmony, common.HexToAddress("0x6983D1E6DEf3690C4d616b13597A09e6193EA013"), 18, "1ETH", "ETH"),
 	},
+	chain.Metis: {
+		token.EtherOnChain(chain.Metis),
+		token.EtherOnChain(chain.Metis).Wrapped(),
+		token.NewCachedToken(chain.Metis, common.HexToAddress("0x71802e8F394BB9d05a1b8E9d0562917609FD7325"), 18, "WMETIS", "Wrapped METIS"),
+		token.NewCachedToken(chain.Metis, common.HexToAddress("0x75cb093E4D61d2A2e65D8e0BBb01DE8d89b53481"), 18, "WMETIS", "Wrapped METIS"),
+		token.NewCachedToken(chain.Metis, common.HexToAddress("0xEA32A96608495e54156Ae48931A7c20f0dcc1a21"), 6, "m.USDC", "USDC Token"),
+		token.NewCachedToken(chain.Metis, common.HexToAddress("0xbB06DCA3AE6887fAbF931640f67cab3e3a16F4dC"), 6, "m.USDT", "USDT Token"),
+	},
 }
