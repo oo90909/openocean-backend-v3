@@ -26,7 +26,7 @@ func NewWooV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, pool,
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
 	p.Abi = abis.Get(woo.WooPoolV2ABI)
-	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Minute) // auto re-poll state
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute) // auto re-poll state in one minute
 	f.protocol = p
 
 	return f
