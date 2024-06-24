@@ -15,6 +15,7 @@ var (
 	metavaultAbi      = abis.Get(gambit.MetavaultABI)
 	equityAbi         = abis.Get(gambit.EquityABI)
 	kinetixAbi        = abis.Get(gambit.KinetixABI)
+	quickAbi          = abis.Get(gambit.QuickABI)
 	vaultPriceFeedAbi = abis.Get(gambit.VaultPriceFeedABI)
 	fastPriceFeedAbi  = abis.Get(gambit.FastPriceFeedABI)
 )
@@ -37,6 +38,8 @@ func (v V1Variant) abi() *abi.ABI {
 		return equityAbi
 	case V1VariantKinetix:
 		return kinetixAbi
+	case V1VariantQuick:
+		return quickAbi
 	default:
 		return vaultAbi
 	}

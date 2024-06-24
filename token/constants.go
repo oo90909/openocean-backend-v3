@@ -25,6 +25,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Cronos:    NewCachedToken(chain.Cronos, common.HexToAddress("0x5C7F8A570d578ED84E63fdFA7b1eE72dEae1AE23"), 18, "WCRO", "Wrapped CRO"),
 	chain.Harmony:   NewCachedToken(chain.Harmony, common.HexToAddress("0xcf664087a5bb0237a0bad6742852ec6c8d69a27a"), 18, "WONE", "Wrapped ONE"),
 	chain.Metis:     NewCachedToken(chain.Metis, common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"), 18, "Metis", "Metis Token"),
+	chain.PolygonZk: NewCachedToken(chain.PolygonZk, common.HexToAddress("0x4F9A0e7FD2Bf6067db6994CF12E4495Df938E6e9"), 18, "WETH", "Wrapped Ether"),
 }
 
 var stableTokens = set.NewMapSet([]string{

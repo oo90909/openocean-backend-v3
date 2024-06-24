@@ -31,7 +31,7 @@ import (
 )
 
 var (
-	abi3ServerV1    = common.HexToAddress("0x709944a48cAf83535e43471680fDA4905FB3920a") // TODO fixed fow Kinetix/kava
+	abi3ServerV1    = common.HexToAddress("0x709944a48cAf83535e43471680fDA4905FB3920a") // TODO fixed fow kava/polygonZk
 	abi3ServerV1Abi = abis.Get(abi3.Abi3ServerV1ABI)
 	dataFeedAbi, _  = abi.JSON(strings.NewReader(`[
         {
@@ -272,7 +272,7 @@ func (p *gambitV1Protocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *gambitV1Protocol) priceFeedVariant() priceFeedVariant {
-	if p.variant == V1VariantKinetix {
+	if p.variant == V1VariantKinetix || p.variant == V1VariantQuick {
 		return priceFeedVariantKinetix
 	}
 	switch p.Name() {
@@ -357,7 +357,7 @@ func (p *gambitV1Protocol) initialize() (err error) {
 	calls = make([]*multicall.ContractCall, len(p.tokens)+1)
 	calls[0] = mc.Call("secondaryPriceFeed")
 	for i, t := range p.tokens {
-		if p.variant == V1VariantKinetix {
+		if p.variant == V1VariantKinetix || p.variant == V1VariantQuick {
 			calls[i+1] = mc.Call("priceFeedProxies", t.Address())
 		} else {
 			calls[i+1] = mc.Call("priceFeeds", t.Address())

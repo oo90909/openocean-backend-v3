@@ -562,6 +562,19 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Wagmi, showable: true},
 		{code: name.HerculesV2, showable: true},
 	},
+	chain.PolygonZk: {
+		{code: name.WethPolygonZk, showable: false, fixed: true},
+		{code: name.QuickSwapV3PolygonZk, showable: true},
+		{code: name.DoveSwapV3, showable: true},
+		{}, // mantis out of service
+		{code: name.BalancerV2PolygonZk, showable: true},
+		{code: name.Kokonut, showable: false}, // TODO kokonut
+		{},                                    // wooV2 no tvl
+		{code: name.PancakeV2PolygonZk, showable: true},
+		{code: name.PancakeV3PolygonZk, showable: true},
+		{code: name.QuickSwapPerp, showable: true},
+		{code: name.SushiSwapV3PolygonZk, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

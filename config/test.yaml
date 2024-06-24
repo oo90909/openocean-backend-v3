@@ -183,14 +183,14 @@ cronos:
     pollingInterval: 15
     debug: true
 
-# harmony:
-#     websocketUrl: "wss://lb.drpc.org/ogws?network=harmony-0&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-#     jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=harmony-0&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-#     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
-#     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-#     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
-#     pollingInterval: 15
-#     debug: true
+harmony:
+    websocketUrl: "wss://lb.drpc.org/ogws?network=harmony-0&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    jsonRpcUrl: "https://api.harmony.one"
+    callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
+    pollingInterval: 15
+    debug: true
 
 metis:
     websocketUrl: "wss://metis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
@@ -198,5 +198,14 @@ metis:
     callerContract: "0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
+    pollingInterval: 15
+    debug: true
+
+polygon_zk:
+    websocketUrl: "wss://polygon-zkevm.blockpi.network/v1/ws/1673e7b9df343c2fcdf6e28dedefc123736c8d52"
+    jsonRpcUrl: "https://polygon-zkevm.blockpi.network/v1/rpc/1673e7b9df343c2fcdf6e28dedefc123736c8d52"
+    callerContract: "0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"
+    exchangeContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
+    stateContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
     pollingInterval: 15
     debug: true

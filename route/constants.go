@@ -175,7 +175,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Cronos).Wrapped(),
 		token.NewCachedToken(chain.Cronos, common.HexToAddress("0xc21223249CA28397B4B6541dfFaEcC539BfF0c59"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Cronos, common.HexToAddress("0x66e428c3f67a68878562e79A0234c1F83c208770"), 6, "USDT", "Tether USD"),
-		token.NewCachedToken(chain.Cronos, common.HexToAddress("0xF2001B145b43032AAF5Ee2884e456CCd805F677D"), 6, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.Cronos, common.HexToAddress("0xF2001B145b43032AAF5Ee2884e456CCd805F677D"), 18, "DAI", "Dai Stablecoin"),
 	},
 	chain.Harmony: {
 		token.EtherOnChain(chain.Harmony),
@@ -192,5 +192,13 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0x75cb093E4D61d2A2e65D8e0BBb01DE8d89b53481"), 18, "WMETIS", "Wrapped METIS"),
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0xEA32A96608495e54156Ae48931A7c20f0dcc1a21"), 6, "m.USDC", "USDC Token"),
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0xbB06DCA3AE6887fAbF931640f67cab3e3a16F4dC"), 6, "m.USDT", "USDT Token"),
+	},
+	chain.PolygonZk: {
+		token.EtherOnChain(chain.PolygonZk),
+		token.EtherOnChain(chain.PolygonZk).Wrapped(),
+		token.NewCachedToken(chain.PolygonZk, common.HexToAddress("0xA8CE8aee21bC2A48a5EF670afCc9274C7bbbC035"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.PolygonZk, common.HexToAddress("0x1E4a5963aBFD975d8c9021ce480b42188849D41d"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.PolygonZk, common.HexToAddress("0xC5015b9d9161Dca7e18e32f6f25C4aD850731Fd4"), 18, "DAI", "Dai Stablecoin"),
+		token.NewCachedToken(chain.PolygonZk, common.HexToAddress("0x68286607A1d43602d880D349187c3c48c0fD05E6"), 18, "QUICK", "QuickSwap"),
 	},
 }
