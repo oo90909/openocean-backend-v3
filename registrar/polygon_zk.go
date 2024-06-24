@@ -115,7 +115,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 		name.QuickSwapPerp,
 		common.HexToAddress("0x99B31498B0a1Dae01fc3433e3Cb60F095340935C"),
 		gambit.V1VariantQuick,
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4F9A0e7FD2Bf6067db6994CF12E4495Df938E6e9"), 18), // WETH
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		polygonZkTokens["usdc"],
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xEA034fb02eB1808C2cc3adbC15f447B93CbE08e1"), 8),  // WBTC
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa2036f0538221a77A3937F1379699f44945018d0"), 18), // MATIC

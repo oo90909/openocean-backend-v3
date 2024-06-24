@@ -214,3 +214,14 @@ polygon_zk:
     stateContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
     pollingInterval: 15
     debug: true
+
+gnosis:
+    websocketUrl: "wss://gnosis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://gnosis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
+    callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
+    useOffchainOracle: true
+    pollingInterval: 15
+    debug: true

@@ -201,4 +201,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.PolygonZk, common.HexToAddress("0xC5015b9d9161Dca7e18e32f6f25C4aD850731Fd4"), 18, "DAI", "Dai Stablecoin"),
 		token.NewCachedToken(chain.PolygonZk, common.HexToAddress("0x68286607A1d43602d880D349187c3c48c0fD05E6"), 18, "QUICK", "QuickSwap"),
 	},
+	chain.Gnosis: {
+		token.EtherOnChain(chain.Gnosis),
+		token.EtherOnChain(chain.Gnosis).Wrapped(),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83"), 6, "USDC", "USD//C on xDai"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x4ECaBa5870353805a9F068101A40E0f32ed605C6"), 6, "USDT", "Tether USD on xDai"),
+	},
 }

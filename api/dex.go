@@ -575,6 +575,15 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.QuickSwapPerp, showable: true},
 		{code: name.SushiSwapV3PolygonZk, showable: true},
 	},
+	chain.Gnosis: {
+		{code: name.Wxdai, showable: false, fixed: true},
+		{code: name.SushiSwapGnosis, showable: true},
+		{code: name.Honeyswap, showable: true},
+		{code: name.SwaprGnosis, showable: true},
+		{code: name.CurveGnosis, showable: true},
+		{code: name.CurveV2Gnosis, showable: true},
+		{code: name.BalancerV2Gnosis, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

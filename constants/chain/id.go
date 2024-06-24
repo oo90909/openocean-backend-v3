@@ -36,6 +36,7 @@ const (
 	Harmony   ChainId = 1666600000
 	Metis     ChainId = 1088
 	PolygonZk ChainId = 1101
+	Gnosis    ChainId = 100
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -59,6 +60,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	// Harmony,
 	Metis,
 	PolygonZk,
+	Gnosis,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -93,6 +95,7 @@ var (
 		Harmony:   "harmony",
 		Metis:     "metis",
 		PolygonZk: "polygon_zk",
+		Gnosis:    "gnosis",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -130,6 +133,7 @@ var (
 		Harmony:   2 * time.Second,
 		Metis:     4 * time.Second,
 		PolygonZk: 3 * time.Second,
+		Gnosis:    5 * time.Second,
 	}
 )
 

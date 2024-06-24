@@ -26,6 +26,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Harmony:   NewCachedToken(chain.Harmony, common.HexToAddress("0xcf664087a5bb0237a0bad6742852ec6c8d69a27a"), 18, "WONE", "Wrapped ONE"),
 	chain.Metis:     NewCachedToken(chain.Metis, common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"), 18, "Metis", "Metis Token"),
 	chain.PolygonZk: NewCachedToken(chain.PolygonZk, common.HexToAddress("0x4F9A0e7FD2Bf6067db6994CF12E4495Df938E6e9"), 18, "WETH", "Wrapped Ether"),
+	chain.Gnosis:    NewCachedToken(chain.Gnosis, common.HexToAddress("0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"), 18, "WXDAI", "Wrapped XDAI"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -65,6 +66,7 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Cronos:    {"CRO", "Cronos"},
 	chain.Harmony:   {"ONE", "Harmony Token"},
 	chain.Metis:     {"Metis", "Metis Token"},
+	chain.Gnosis:    {"xDAI", "Gnosis Token"},
 }
 
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18, "MKR", "Maker")
