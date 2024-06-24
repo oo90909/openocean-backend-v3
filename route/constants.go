@@ -207,4 +207,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83"), 6, "USDC", "USD//C on xDai"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x4ECaBa5870353805a9F068101A40E0f32ed605C6"), 6, "USDT", "Tether USD on xDai"),
 	},
+	chain.OpBnb: {
+		token.EtherOnChain(chain.OpBnb),
+		token.EtherOnChain(chain.OpBnb).Wrapped(),
+	},
 }

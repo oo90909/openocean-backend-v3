@@ -36,6 +36,7 @@ var registers = map[chain.ChainId]*register{
 	chain.Metis:     {f: registerMetisFactories},
 	chain.PolygonZk: {f: registerPolygonZkFactories},
 	chain.Gnosis:    {f: registerGnosisFactories},
+	chain.OpBnb:     {f: registerOpBnbFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

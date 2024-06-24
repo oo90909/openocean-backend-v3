@@ -584,6 +584,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Gnosis, showable: true},
 		{code: name.BalancerV2Gnosis, showable: true},
 	},
+	chain.OpBnb: {
+		{code: name.WbnbOp, showable: false, fixed: true},
+		{code: name.BinarySwap, showable: true},
+		{code: name.LuigiSwap, showable: true},
+		{code: name.CubiSwap, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
