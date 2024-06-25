@@ -48,4 +48,5 @@ const (
 	Zebra
 	Keller
 	SpiritSwapV3
+	Blade
 )

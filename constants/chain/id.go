@@ -40,6 +40,7 @@ const (
 	OpBnb     ChainId = 204
 	Mantle    ChainId = 5000
 	Manta     ChainId = 169
+	Blast     ChainId = 81457
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -67,6 +68,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	OpBnb,
 	Mantle,
 	Manta,
+	Blast,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -105,6 +107,7 @@ var (
 		OpBnb:     "opbnb",
 		Mantle:    "mantle",
 		Manta:     "manta",
+		Blast:     "blast",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -146,6 +149,7 @@ var (
 		OpBnb:     time.Second,
 		Mantle:    2 * time.Second,
 		Manta:     10 * time.Second,
+		Blast:     2 * time.Second,
 	}
 )
 
@@ -182,7 +186,7 @@ func (c ChainId) MulticallContract() common.Address {
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta:
+	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta, Blast:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress

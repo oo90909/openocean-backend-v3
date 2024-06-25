@@ -224,4 +224,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Manta, common.HexToAddress("0x95CeF13441Be50d20cA4558CC0a27B601aC544E5"), 18, "MANTA", "Manta"),
 		token.NewCachedToken(chain.Manta, common.HexToAddress("0xb73603c5d87fa094b7314c74ace2e64d165016fb"), 6, "USDC", "USD Coin"),
 	},
+	chain.Blast: {
+		token.EtherOnChain(chain.Blast),
+		token.EtherOnChain(chain.Blast).Wrapped(),
+	},
 }

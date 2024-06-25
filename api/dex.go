@@ -614,6 +614,19 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.IzumiManta, showable: true},
 		{code: name.QuickSwapManta, showable: true},
 	},
+	chain.Blast: {
+		{code: name.WethBlast, showable: false, fixed: true},
+		{},
+		{code: name.Thruster, showable: true},
+		{code: name.ThrusterV2, showable: true},
+		{code: name.ThrusterV3, showable: true},
+		{code: name.IzumiBlast, showable: true},
+		{code: name.BlasterSwap, showable: true},
+		{},
+		{},
+		{code: name.FenixV3, showable: true},
+		{code: name.UniswapV3Blast, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
