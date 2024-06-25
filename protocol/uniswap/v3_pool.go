@@ -62,11 +62,18 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	if pool.Ticks.Empty() && p.amplifyBitmapQueryRange(br) {
 		return nil
 	}
+
+	fee := new(big.Int)
+	if p.config.Fee != nil {
+		fee = p.config.Fee.Normalizer(raws[3])
+	}
+
 	return &uniswapV3State{
 		Pool:        pool,
 		Balance0:    raws[1].(*big.Int),
 		Balance1:    raws[2].(*big.Int),
 		BitmapRange: br,
+		Fee:         fee.Uint64(),
 	}
 }
 
@@ -76,7 +83,7 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 		abi = abis.Get(uniswap.V3StateMulticallABI)
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
-	return []*multicall.ContractCall{
+	calls := []*multicall.ContractCall{
 		mc.Call(
 			"getFullStateWithRelativeBitmaps",
 			p.Factory().(*UniswapV3ProtocolFactory).Address,
@@ -89,6 +96,10 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
+	if p.config.Fee != nil {
+		calls = append(calls, p.config.Fee.NumeratorCall(p.Address()))
+	}
+	return calls
 }
 
 func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
@@ -121,7 +132,11 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 		return nil
 	}
 	gas := gasstation.GetOrDefault(p, 120_000)
-	pool := state.Pool.NewPool(p.token0, p.token1, p.fee)
+	fee := p.fee
+	if state.Fee > 0 {
+		fee = state.Fee
+	}
+	pool := state.Pool.NewPool(p.token0, p.token1, fee)
 	var targetBalance *big.Int
 	if from.SortsBefore(to) {
 		targetBalance = state.Balance1
@@ -210,6 +225,18 @@ func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header
 			return nil, err
 		}
 		return s.onSwap0(event)
+	case p.Abi.Events["FeeAdjustment"].ID:
+		event := new(uniswap.UniswapV3PoolFeeAdjustment)
+		if err := state.Unpack(event, "FeeAdjustment", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return &uniswapV3State{
+			Pool:        s.Pool,
+			Balance0:    s.Balance0,
+			Balance1:    s.Balance1,
+			BitmapRange: s.BitmapRange,
+			Fee:         event.NewFee.Uint64(),
+		}, nil
 	default:
 		return nil, nil
 	}

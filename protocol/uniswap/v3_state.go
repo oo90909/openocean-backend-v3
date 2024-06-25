@@ -14,6 +14,7 @@ type uniswapV3State struct {
 	Balance0    *big.Int            `json:"b0"`
 	Balance1    *big.Int            `json:"b1"`
 	BitmapRange int32               `json:"br"`
+	Fee         uint64              `json:"fee"`
 }
 
 func (s *uniswapV3State) onMint(event *uniswap.UniswapV3PoolMint) (*uniswapV3State, error) {
@@ -29,6 +30,7 @@ func (s *uniswapV3State) onMint(event *uniswap.UniswapV3PoolMint) (*uniswapV3Sta
 		Balance0:    new(big.Int).Add(s.Balance0, event.Amount0),
 		Balance1:    new(big.Int).Add(s.Balance1, event.Amount1),
 		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
 
@@ -45,6 +47,7 @@ func (s *uniswapV3State) onBurn(event *uniswap.UniswapV3PoolBurn) (*uniswapV3Sta
 		Balance0:    s.Balance0,
 		Balance1:    s.Balance1,
 		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
 
@@ -54,6 +57,7 @@ func (s *uniswapV3State) onFlash(event *uniswap.UniswapV3PoolFlash) (*uniswapV3S
 		Balance0:    new(big.Int).Add(s.Balance0, event.Paid0),
 		Balance1:    new(big.Int).Add(s.Balance1, event.Paid1),
 		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
 
@@ -63,6 +67,7 @@ func (s *uniswapV3State) onCollect(event *uniswap.UniswapV3PoolCollect) (*uniswa
 		Balance0:    new(big.Int).Sub(s.Balance0, event.Amount0),
 		Balance1:    new(big.Int).Sub(s.Balance1, event.Amount1),
 		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
 
@@ -72,6 +77,7 @@ func (s *uniswapV3State) onCollectProtocol(event *uniswap.UniswapV3PoolCollectPr
 		Balance0:    new(big.Int).Sub(s.Balance0, event.Amount0),
 		Balance1:    new(big.Int).Sub(s.Balance1, event.Amount1),
 		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
 
@@ -90,6 +96,7 @@ func (s *uniswapV3State) onSwap(event *uniswap.UniswapV3PoolSwap) (*uniswapV3Sta
 		Balance0:    new(big.Int).Add(s.Balance0, amount0),
 		Balance1:    new(big.Int).Add(s.Balance1, amount1),
 		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
 
@@ -104,8 +111,10 @@ func (s *uniswapV3State) onSwap0(event *uniswap.UniswapV3PoolSwap0) (*uniswapV3S
 		return nil, err
 	}
 	return &uniswapV3State{
-		Pool:     pool,
-		Balance0: new(big.Int).Add(s.Balance0, amount0),
-		Balance1: new(big.Int).Add(s.Balance1, amount1),
+		Pool:        pool,
+		Balance0:    new(big.Int).Add(s.Balance0, amount0),
+		Balance1:    new(big.Int).Add(s.Balance1, amount1),
+		BitmapRange: s.BitmapRange,
+		Fee:         s.Fee,
 	}, nil
 }
