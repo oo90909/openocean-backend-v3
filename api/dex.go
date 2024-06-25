@@ -637,6 +637,13 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KimV4, showable: true},
 		{code: name.VelodromeV2Mode, showable: true},
 	},
+	chain.Rootstock: {
+		{code: name.Wrbtc, showable: false, fixed: true},
+		{code: name.OkuRsk, showable: true},
+		{},
+		{code: name.SushiSwapRsk, showable: true},
+		{code: name.SushiSwapV3Rsk, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

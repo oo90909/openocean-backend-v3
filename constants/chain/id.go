@@ -42,6 +42,7 @@ const (
 	Manta     ChainId = 169
 	Blast     ChainId = 81457
 	Mode      ChainId = 34443
+	Rootstock ChainId = 30
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -71,6 +72,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Manta,
 	Blast,
 	Mode,
+	Rootstock,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -111,6 +113,7 @@ var (
 		Manta:     "manta",
 		Blast:     "blast",
 		Mode:      "mode",
+		Rootstock: "rsk",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -126,6 +129,7 @@ var (
 		Kava:      "0x30A62aA52Fa099C4B227869EB6aeaDEda054d121",
 		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
+		Rootstock: "0x996a9858cDfa45Ad68E47c9A30a7201E29c6a386", // deployed by oku
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
@@ -154,6 +158,7 @@ var (
 		Manta:     10 * time.Second,
 		Blast:     2 * time.Second,
 		Mode:      2 * time.Second,
+		Rootstock: 30 * time.Second, // approximate
 	}
 )
 
@@ -190,7 +195,7 @@ func (c ChainId) MulticallContract() common.Address {
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta, Blast, Mode:
+	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta, Blast, Mode, Rootstock:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress

@@ -232,4 +232,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Mode),
 		token.EtherOnChain(chain.Mode).Wrapped(),
 	},
+	chain.Rootstock: {
+		token.EtherOnChain(chain.Rootstock),
+		token.EtherOnChain(chain.Rootstock).Wrapped(),
+	},
 }

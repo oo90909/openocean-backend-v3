@@ -261,3 +261,12 @@ mode:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true
+
+rsk:
+    websocketUrl: "wss://lb.drpc.org/ogws?network=rootstock&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=rootstock&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0x81f30003e1d02901b160dd9c9a4f4209febdac39"
+    pollingInterval: 15
+    debug: true
