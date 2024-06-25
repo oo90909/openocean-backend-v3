@@ -135,6 +135,15 @@ func registerMantleFactories(ctx protocol.Context) {
 			uniswap.V3Config{
 				Variant:        variant.Pharaoh,
 				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("currentFee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
 			},
 		),
 	)
