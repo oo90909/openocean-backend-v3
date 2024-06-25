@@ -97,7 +97,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x8c6f28f2F1A3C87F0f938b96d27520d9751ec8d9"), 18, "sUSD", "Synth sUSD"),
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0xE405de8F52ba7559f9df3C368500B6E6ae6Cee49"), 18, "sETH", "Synth sETH"),
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"), 6, "USD+", "USD+"),
-		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x970D50d09F3a656b43E11B0D45241a84e3a6e011"), 6, "DAI+", "DAI+"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x970D50d09F3a656b43E11B0D45241a84e3a6e011"), 18, "DAI+", "DAI+"),
 	},
 	chain.Avalanche: {
 		token.EtherOnChain(chain.Avalanche),
