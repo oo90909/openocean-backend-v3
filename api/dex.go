@@ -627,6 +627,16 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FenixV3, showable: true},
 		{code: name.UniswapV3Blast, showable: true},
 	},
+	chain.Mode: {
+		{code: name.WethMode, showable: false, fixed: true},
+		{code: name.SupSwapV2, showable: true},
+		{code: name.SupSwapV3, showable: true},
+		{code: name.SwapModeV2, showable: true},
+		{code: name.SwapModeV3, showable: true},
+		{code: name.KimV2, showable: true},
+		{code: name.KimV4, showable: true},
+		{code: name.VelodromeV2Mode, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
