@@ -198,6 +198,15 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.V3Config{
 				Variant:        variant.Pharaoh,
 				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("currentFee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
 			},
 		),
 	)
