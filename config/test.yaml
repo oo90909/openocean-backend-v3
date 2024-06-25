@@ -237,3 +237,11 @@ mantle:
     stateContract: "0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"
     pollingInterval: 15
     debug: true
+
+manta:
+    websocketUrl: "wss://lb.drpc.org/ogws?network=manta-pacific&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=manta-pacific&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    debug: true

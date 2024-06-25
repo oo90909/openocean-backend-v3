@@ -608,6 +608,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WooV2Mantle, showable: true},
 		{code: name.NativeMantle, showable: true},
 	},
+	chain.Manta: {
+		{code: name.WethManta, showable: false, fixed: true},
+		{code: name.Aperture, showable: true},
+		{code: name.IzumiManta, showable: true},
+		{code: name.QuickSwapManta, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

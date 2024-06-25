@@ -218,4 +218,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x5bE26527e817998A7206475496fDE1E68957c5A6"), 18, "USDY", "Ondo U.S. Dollar Yield"),
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xcDA86A272531e8640cD7F1a92c01839911B90bb0"), 18, "mETH", "mETH"),
 	},
+	chain.Manta: {
+		token.EtherOnChain(chain.Manta),
+		token.EtherOnChain(chain.Manta).Wrapped(),
+		token.NewCachedToken(chain.Manta, common.HexToAddress("0x95CeF13441Be50d20cA4558CC0a27B601aC544E5"), 18, "MANTA", "Manta"),
+		token.NewCachedToken(chain.Manta, common.HexToAddress("0xb73603c5d87fa094b7314c74ace2e64d165016fb"), 6, "USDC", "USD Coin"),
+	},
 }

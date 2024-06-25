@@ -29,6 +29,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Gnosis:    NewCachedToken(chain.Gnosis, common.HexToAddress("0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"), 18, "WXDAI", "Wrapped XDAI"),
 	chain.OpBnb:     NewCachedToken(chain.OpBnb, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WBNB", "Wrapped BNB"),
 	chain.Mantle:    NewCachedToken(chain.Mantle, common.HexToAddress("0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8"), 18, "WMNT", "Wrapped Mantle"),
+	chain.Manta:     NewCachedToken(chain.Manta, common.HexToAddress("0x0Dc808adcE2099A9F62AA87D9670745AbA741746"), 18, "WETH", "Wrapped Ether"),
 }
 
 var stableTokens = set.NewMapSet([]string{
