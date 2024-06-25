@@ -67,11 +67,7 @@ func registerMantleFactories(ctx protocol.Context) {
 			&solidly.Fee{
 				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
 					mc := multicall.NewContract(common.HexToAddress("0xAAA16c016BF556fcD620328f0759252E29b1AB57"), solidly.FeeFactoryAbi)
-					if stable {
-						return []*multicall.ContractCall{mc.Call("stableFee")}
-					} else {
-						return []*multicall.ContractCall{mc.Call("volatileFee")}
-					}
+					return []*multicall.ContractCall{mc.Call("pairFee", pool)}
 				},
 				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
 					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
