@@ -12,7 +12,7 @@ import (
 	"backend.v3/protocol"
 )
 
-const StateDuration = 30 * time.Second
+const StateDuration = 10 * time.Second
 
 func Normalize(value *big.Int, decimals uint8) *big.Float {
 	v := new(big.Float).SetInt(value)
