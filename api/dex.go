@@ -590,6 +590,24 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.LuigiSwap, showable: true},
 		{code: name.CubiSwap, showable: true},
 	},
+	chain.Mantle: {
+		{code: name.Wmnt, showable: false, fixed: true},
+		{code: name.IzumiMantle, showable: true},
+		{code: name.AgniFinance, showable: true},
+		{code: name.FusionX, showable: true},
+		{code: name.SwapSicleMantle, showable: true},
+		{},
+		{code: name.Ondo, showable: false},
+		{code: name.MerchantMoe, showable: true},
+		{code: name.VelocimeterMantle, showable: true},
+		{code: name.Cleo, showable: true},
+		{},
+		{code: name.CleoV2, showable: true},
+		{code: name.MethLab, showable: true},
+		{code: name.MerchantMoeV22, showable: true},
+		{code: name.WooV2Mantle, showable: true},
+		{code: name.NativeMantle, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

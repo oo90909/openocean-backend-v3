@@ -211,4 +211,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.OpBnb),
 		token.EtherOnChain(chain.OpBnb).Wrapped(),
 	},
+	chain.Mantle: {
+		token.EtherOnChain(chain.Mantle),
+		token.EtherOnChain(chain.Mantle).Wrapped(),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x09Bc4E0D864854c6aFB6eB9A9cdF58aC190D0dF9"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x5bE26527e817998A7206475496fDE1E68957c5A6"), 18, "USDY", "Ondo U.S. Dollar Yield"),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xcDA86A272531e8640cD7F1a92c01839911B90bb0"), 18, "mETH", "mETH"),
+	},
 }

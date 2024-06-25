@@ -38,6 +38,7 @@ const (
 	PolygonZk ChainId = 1101
 	Gnosis    ChainId = 100
 	OpBnb     ChainId = 204
+	Mantle    ChainId = 5000
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -58,11 +59,12 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Celo,
 	// Aurora,
 	Cronos,
-	// Harmony,
+	Harmony,
 	Metis,
 	PolygonZk,
 	Gnosis,
 	OpBnb,
+	Mantle,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -99,6 +101,7 @@ var (
 		PolygonZk: "polygon_zk",
 		Gnosis:    "gnosis",
 		OpBnb:     "opbnb",
+		Mantle:    "mantle",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -138,6 +141,7 @@ var (
 		PolygonZk: 3 * time.Second,
 		Gnosis:    5 * time.Second,
 		OpBnb:     time.Second,
+		Mantle:    2 * time.Second,
 	}
 )
 

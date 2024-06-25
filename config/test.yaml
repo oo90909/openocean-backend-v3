@@ -228,3 +228,12 @@ opbnb:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true
+
+mantle:
+    websocketUrl: "wss://mantle-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://mantle-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    callerContract: "0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    stateContract: "0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"
+    pollingInterval: 15
+    debug: true
