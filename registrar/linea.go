@@ -165,6 +165,9 @@ func registerLineaFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		).Disable(
+			common.HexToAddress("0x79B2593E1e8fF882A6F26bC2cb4854b68751887d"),
+			common.HexToAddress("0xba4BeCDB0394d3db69BcA50f70caCB7d2BAB0Ea9"),
 		),
 	)
 
