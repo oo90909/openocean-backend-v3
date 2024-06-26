@@ -301,7 +301,7 @@ func registerFantomFactories(ctx protocol.Context) {
 		ctx,
 		name.BeethovenX,
 		common.HexToAddress("0x20dd72Ed959b6147912C2e529F0a0C651c33c9ce"),
-		"https://api.thegraph.com/subgraphs/name/beethovenxfi/beethovenx",
+		"https://api.studio.thegraph.com/query/73674/beethovenx-v2-fantom/version/latest",
 		nil,
 	))
 
