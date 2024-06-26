@@ -28,7 +28,7 @@ func (s *elasticState) NewPool(token0, token1 token.Token, fee uint64) *entities
 }
 
 func (s *elasticState) NewUniswapPool(token0, token1 token.Token, fee uint64) *ue.Pool {
-	return ue.NewPool(token0, token1, fee, s.SqrtP, s.BaseLiquidity, int(s.CurrentTick.Int64()), int(s.TickDistance.Int64()), s.Ticks, s.Ticks)
+	return ue.NewPool(token0, token1, fee, s.SqrtP, s.BaseLiquidity, int(s.CurrentTick.Int64()), int(s.TickDistance.Int64()), s.Ticks, s.Ticks, false)
 }
 
 func (s *elasticState) onMint(event *kyber.KyberElasticPoolMint) (*elasticState, error) {

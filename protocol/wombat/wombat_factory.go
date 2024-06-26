@@ -2,6 +2,7 @@ package wombat
 
 import (
 	"fmt"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/wombat"
@@ -45,11 +46,14 @@ func (f *WombatProtocolFactory) AddDynamic(address common.Address, tokens ...tok
 }
 
 func (f *WombatProtocolFactory) add(address common.Address, dynamic bool, tokens []token.Token) {
-	p := &WombatProtocol{dynamic: dynamic, tokens: tokens}
+	p := &wombatProtocol{dynamic: dynamic, tokens: tokens}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(wombat.WombatPoolABI)
 	p.Flgs.Sendable = true
+	if dynamic {
+		p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Second)
+	}
 
 	for i := 0; i < len(tokens); i++ {
 		for j := i + 1; j < len(tokens); j++ {

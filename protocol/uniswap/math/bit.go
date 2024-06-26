@@ -18,9 +18,10 @@ func MostSignificantBit(x *big.Int) (int64, error) {
 		return 0, ErrInvalidInput
 	}
 	x = new(big.Int).Set(x)
+	min := new(big.Int)
 	var msb int64
 	for _, power := range []int64{128, 64, 32, 16, 8, 4, 2, 1} {
-		min := new(big.Int).Lsh(constants.BigOne, uint(power))
+		min = min.Lsh(constants.BigOne, uint(power))
 		if x.Cmp(min) >= 0 {
 			x = x.Rsh(x, uint(power))
 			msb += power
@@ -37,10 +38,10 @@ func LeastSignificantBit(x *big.Int) (int64, error) {
 		return 0, ErrInvalidInput
 	}
 	x = new(big.Int).Set(x)
+	max := new(big.Int)
 	var lsb int64 = 255
 	for _, power := range []int64{128, 64, 32, 16, 8, 4, 2, 1} {
-		max := new(big.Int).Lsh(constants.BigOne, uint(power))
-		max = max.Sub(max, constants.BigOne)
+		max = max.Lsh(constants.BigOne, uint(power)).Sub(max, constants.BigOne)
 		if new(big.Int).And(x, max).Cmp(constants.BigZero) > 0 {
 			lsb -= power
 		} else {

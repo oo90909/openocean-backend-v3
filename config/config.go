@@ -2,61 +2,111 @@ package config
 
 import (
 	"context"
+	"flag"
 	"io"
 	"net/url"
 	"os"
-	"path/filepath"
+	"strings"
 	"time"
 
+	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/pkgerrors"
 	"gopkg.in/yaml.v3"
 )
 
 type ChainConfig struct {
-	WsUrl                  string `yaml:"websocketUrl"`
-	RpcUrl                 string `yaml:"jsonRpcUrl"`
-	ExchangeContract       string `yaml:"exchangeContract"`
-	CallerContract         string `yaml:"callerContract"`
-	StateContract          string `yaml:"stateContract"`
-	UseOffchainOracle      bool   `yaml:"useOffchainOracle"`
-	OffchainOracleContract string `yaml:"offchainOracleContract"`
-	Debug                  bool   `yaml:"debug"`
+	WsUrl                  string   `yaml:"websocketUrl"`
+	RpcUrl                 string   `yaml:"jsonRpcUrl"`
+	CollaborateRpcUrls     []string `yaml:"collaborateRpcUrls"`
+	ExchangeContract       string   `yaml:"exchangeContract"`
+	CallerContract         string   `yaml:"callerContract"`
+	StateContract          string   `yaml:"stateContract"`
+	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
+	OffchainOracleContract string   `yaml:"offchainOracleContract"`
+	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
+	PollingInterval        int64    `yaml:"pollingInterval"`
+	PollingHeaders         bool     `yaml:"pollingHeaders"`
+	Debug                  bool     `yaml:"debug"`
 }
 
 type config struct {
-	Mysql struct {
-		Host     string `yaml:"host"`
-		User     string `yaml:"user"`
-		Password string `yaml:"password"`
-		Database string `yaml:"database"`
-	} `yaml:"mysql"`
+	Host  string `yaml:"host"`
 	Redis struct {
 		Host     string `yaml:"host"`
 		Password string `yaml:"password"`
 	} `yaml:"redis"`
-	StorageServer string                 `yaml:"storageServer"`
-	Chains        map[string]ChainConfig `yaml:",inline"`
+	StorageServer string `yaml:"storageServer"`
+	Log           struct {
+		Path  string        `yaml:"path"`
+		Level zerolog.Level `yaml:"level"`
+	} `yaml:"log"`
+	Gin struct {
+		Log      string `yaml:"log"`
+		ErrorLog string `yaml:"errorLog"`
+		Disabled bool   `yaml:"disabled"`
+	} `yaml:"gin"`
+	PidFile string                 `yaml:"pidFile"`
+	Chains  map[string]ChainConfig `yaml:",inline"`
 }
 
-var (
-	globalConfig config
+const (
+	EnvProduction  = "production"
+	EnvTest        = "test"
+	EnvDevelopment = "development"
 )
 
-func global() *config {
+const (
+	TimeFormat = "2006-01-02_15:04:05.000"
+)
+
+var globalConfig config
+
+func Global() *config {
 	return &globalConfig
 }
 
-func Load(location string) error {
-	if f, err := os.Open(location); err != nil {
-		return err
-	} else if data, err := io.ReadAll(f); err != nil {
-		return err
-	} else {
-		return yaml.Unmarshal(data, &globalConfig)
+func (conf *config) InitGlobalLogger() {
+	InitGlobalLogger(conf.Log.Path, conf.Log.Level)
+}
+
+func Env() string {
+	env := os.Getenv("GO_ENV")
+	switch strings.ToLower(env) {
+	case "prod", "production":
+		return EnvProduction
+	case "test":
+		return EnvTest
+	default:
+		return EnvDevelopment
 	}
 }
 
+func Development() bool {
+	return Env() == EnvDevelopment
+}
+
+func Test() bool {
+	return Env() == EnvTest
+}
+
+func Production() bool {
+	return Env() == EnvProduction
+}
+
+func Host() string {
+	conf := Global()
+	return conf.Host
+}
+
+func Redis() (host string, password string) {
+	conf := Global()
+	host, password = conf.Redis.Host, conf.Redis.Password
+	return
+}
+
 func StorageServer() *url.URL {
-	conf := global()
+	conf := Global()
 	if u, err := url.Parse(conf.StorageServer); err != nil {
 		panic(err)
 	} else {
@@ -64,28 +114,128 @@ func StorageServer() *url.URL {
 	}
 }
 
-func Chain(name string) (conf ChainConfig, ok bool) {
-	conf, ok = global().Chains[name]
-	return
+var globalLogger zerolog.Logger
+
+func InitGlobalLogger(path string, level zerolog.Level) {
+	var w io.Writer
+	if path != "" {
+		f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+		if err != nil {
+			panic(err)
+		}
+		if Development() {
+			w = io.MultiWriter(f, os.Stdout)
+		} else {
+			w = f
+		}
+	} else {
+		w = os.Stdout
+	}
+	globalLogger = zerolog.New(w).Level(level).With().Timestamp().Logger()
 }
 
-func Redis() (host string, password string) {
-	conf := global()
-	host, password = conf.Redis.Host, conf.Redis.Password
+func GlobalLogger() *zerolog.Logger {
+	return &globalLogger
+}
+
+func GinLog() io.Writer {
+	conf := Global()
+	if conf.Gin.Disabled {
+		return nil
+	} else if conf.Gin.Log == "" {
+		return gin.DefaultWriter
+	}
+	gin.DisableConsoleColor()
+	f, err := os.OpenFile(conf.Gin.Log, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+	if err != nil {
+		panic(err)
+	}
+	if Development() {
+		return io.MultiWriter(f, gin.DefaultWriter)
+	}
+	return f
+}
+
+func GinErrorLog() io.Writer {
+	conf := Global()
+	if conf.Gin.Disabled {
+		return nil
+	} else if conf.Gin.ErrorLog == "" {
+		return gin.DefaultErrorWriter
+	}
+	f, err := os.OpenFile(conf.Gin.ErrorLog, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+	if err != nil {
+		panic(err)
+	}
+	if Development() {
+		return io.MultiWriter(f, gin.DefaultErrorWriter)
+	}
+	return f
+}
+
+func PidFile() *os.File {
+	conf := Global()
+	if conf.PidFile != "" {
+		f, err := os.OpenFile(conf.PidFile, os.O_RDWR|os.O_CREATE, 0644)
+		if err != nil {
+			panic(err)
+		}
+		return f
+	}
+	return nil
+}
+
+func Chain(name string) (conf ChainConfig, ok bool) {
+	conf, ok = Global().Chains[name]
 	return
 }
 
 func RpcContext() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 5*time.Second) // TODO default timeout is 5 seconds
+	return context.WithTimeout(context.Background(), 6*time.Second)
+}
+
+func load() error {
+	switch Env() {
+	case EnvProduction:
+		return yaml.Unmarshal(production, &globalConfig)
+	case EnvTest:
+		return yaml.Unmarshal(test, &globalConfig)
+	default:
+		return yaml.Unmarshal(development, &globalConfig)
+	}
+}
+
+var master bool
+var chains string
+
+// If running as master node
+func Master() bool {
+	return Development() || master
+}
+
+func Slave() bool {
+	return !Master()
+}
+
+func Chains() []string {
+	if chains == "" {
+		return nil
+	}
+	return strings.Split(chains, ",")
+}
+
+func MaxConnectors() int {
+	return 5 // TODO fixed for now
 }
 
 func init() {
-	p, err := filepath.Abs("./development.yaml") // TODO only for test
+	err := load()
 	if err != nil {
 		panic(err)
 	}
-	err = Load(p)
-	if err != nil {
-		panic(err)
-	}
+	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
+	zerolog.TimeFieldFormat = TimeFormat
+
+	flag.BoolVar(&master, "master", false, "running as master node, `default slave node`")
+	flag.StringVar(&chains, "chains", "", "only support specified `chain ids`, otherwise support all chains")
 }

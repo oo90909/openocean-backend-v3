@@ -7,7 +7,10 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/protocol"
+	"backend.v3/token"
 	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
 )
 
 type SwapBuilder struct {
@@ -16,6 +19,8 @@ type SwapBuilder struct {
 	pf    *pathFinder
 	data  []byte
 	built bool
+
+	RfqDeadline uint64
 }
 
 func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
@@ -23,12 +28,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		return b
 	}
 
-	// TODO handle referrer fee
-	// referrer := b.Request.Referrer
-	// referrerFee := b.Request.ReferrerFee
-	// referrerFeeShare := b.Request.ReferrerFeeShare
-	amount := b.Request.Amount
-
+	amount, fee, feeShare := b.Request.AmountAndFees()
 	if b.pf == nil {
 		b.pf = newPathFinder(
 			ctx,
@@ -38,37 +38,86 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
 			b.Request.Disabled,
-			nil, // TODO
+			protocolPredicate(&b.Request.QuoteRequest),
 		)
 	}
 	b.pf = b.pf.ensure()
 	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
-	if b.Output().Cmp(constants.BigZero) > 0 {
+	if b.Request.Account != constants.ZeroAddress && b.Output().Cmp(constants.BigZero) > 0 {
+		if b.Request.PriorityReferrerFee > 0 && b.pf.WithinProtocols(b.Request.PriorityProtocols) {
+			amount, fee, feeShare = b.Request.AmountAndPriorityFees()
+		}
+
 		cb := &trade.CallsBuilder{
 			Request:     b.Request,
+			Amount:      amount,
 			Flags:       b.Request.Flags,
 			SrcReceiver: b.Request.Caller,
 		}
-		b.pf.BuildCalls(cb)
 
-		flags := new(big.Int)
-		if !b.Request.In.Native() {
-			flags.SetInt64(2) // TODO more flags?
+		// update flags before building process
+		if fee != nil && fee.Cmp(constants.BigZero) > 0 {
+			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableDirectRoute)
 		}
-		desc := openocean.OpenOceanExchangeSwapDescription{
-			SrcToken:         b.Request.In.Address(),
-			DstToken:         b.Request.Out.Address(),
-			SrcReceiver:      cb.SrcReceiver,
-			DstReceiver:      cb.DstReceiver(),
-			Amount:           b.Request.Amount,
-			MinReturnAmount:  b.MinOutput(),
-			GuaranteedAmount: b.Output(),
-			Flags:            flags,
-			Referrer:         b.Request.Referrer,
-			Permit:           []byte{}, // TODO
+		if cb.Flags.IsSet(trade.DisableSlippageCollection) {
+			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization)
 		}
-		b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+		if trade.CoordinateToken(b.Request.Out) {
+			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableSlippageCollection)
+		}
+		cb.Flags = trade.FlagsOfReferrer(cb.Flags, b.Request.Referrer)
+
+		cb = b.pf.BuildCalls(cb)
+		cb.Settle(trade.Settlement{
+			Output:       b.Output(),
+			CollectRatio: 0, // TODO the caller contract has been modified to adapt trading fee, so set 0 to collect positive slippage only
+			Collector:    constants.RebateAccount,
+			Fee:          fee,
+			FeeShare:     feeShare,
+		})
+
+		if !cb.Flags.IsSet(trade.DisableUniswapV2Caller) {
+			pools := make([][32]byte, len(cb.UniswapV2Pools))
+			for i, p := range cb.UniswapV2Pools {
+				if i == 0 {
+					slippage := new(big.Int).SetInt64(int64(b.Request.Slippage))
+					p = slippage.Add(p, slippage.Lsh(slippage, 232))
+				}
+				var pool [32]byte
+				copy(pool[:], math.PaddedBigBytes(p, 32))
+				pools[i] = pool
+			}
+			// TODO boba chain
+			b.data, _ = abis.ExchangeAbi.Pack("callUniswapTo",
+				uniswapCallerToken(b.Request.In), b.Request.Amount, b.MinOutput(), pools, b.Request.Account,
+			)
+		} else if !cb.Flags.IsSet(trade.DisableUniswapV3Caller) {
+			pools := cb.UniswapV3Pools
+			slippage := new(big.Int).SetInt64(int64(b.Request.Slippage))
+			pools[0] = slippage.Add(pools[0], slippage.Lsh(slippage, 232))
+			b.data, _ = abis.ExchangeAbi.Pack("uniswapV3SwapTo", b.Request.Account, b.Request.Amount, b.MinOutput(), pools)
+		} else {
+			flags := new(big.Int)
+			if !b.Request.In.Native() {
+				flags.SetInt64(2) // TODO more flags?
+			}
+			desc := openocean.OpenOceanExchangeSwapDescription{
+				SrcToken:         b.Request.In.Address(),
+				DstToken:         b.Request.Out.Address(),
+				SrcReceiver:      cb.SrcReceiver,
+				DstReceiver:      cb.DstReceiver(),
+				Amount:           b.Request.Amount,
+				MinReturnAmount:  b.MinOutput(),
+				GuaranteedAmount: b.Output(),
+				Flags:            flags,
+				Referrer:         b.Request.Referrer,
+				Permit:           []byte{}, // TODO
+			}
+			b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+		}
+
+		b.RfqDeadline = cb.RfqDeadline()
 	}
 
 	b.built = true
@@ -76,7 +125,6 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 }
 
 func (b *SwapBuilder) Output() *big.Int {
-	// TODO trading fee
 	output := b.pf.output()
 	if output == nil {
 		output = constants.BigZero
@@ -86,7 +134,7 @@ func (b *SwapBuilder) Output() *big.Int {
 
 func (b *SwapBuilder) MinOutput() *big.Int {
 	output := new(big.Int).Set(b.Output())
-	return output.Mul(output, big.NewInt(int64(b.Request.Slippage))).Div(output, big.NewInt(10000))
+	return output.Mul(output, big.NewInt(int64(10000-b.Request.Slippage))).Div(output, big.NewInt(10000))
 }
 
 func (b *SwapBuilder) Value() *big.Int {
@@ -98,13 +146,16 @@ func (b *SwapBuilder) Value() *big.Int {
 }
 
 func (b *SwapBuilder) EstimatedGas() *big.Int {
-	gas := b.pf.estimatedGas()
-	if gas == nil {
-		gas = constants.BigZero
-	}
-	return gas
+	return estimatedGas(b.pf)
 }
 
 func (b *SwapBuilder) Data() []byte {
 	return b.data
+}
+
+func uniswapCallerToken(t token.Token) common.Address {
+	if t.Native() {
+		return constants.ZeroAddress
+	}
+	return t.Address()
 }

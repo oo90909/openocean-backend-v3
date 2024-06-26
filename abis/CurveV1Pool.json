@@ -54,6 +54,43 @@
         "type": "event"
     },
     {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "buyer",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "sold_id",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "tokens_sold",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "bought_id",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "tokens_bought",
+                "type": "uint256"
+            }
+        ],
+        "name": "TokenExchange",
+        "type": "event"
+    },
+    {
         "name": "TokenExchangeUnderlying",
         "inputs": [
             {
@@ -182,6 +219,38 @@
         "type": "event"
     },
     {
+        "name": "AddLiquidity",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[5]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[5]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "invariant",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
         "name": "RemoveLiquidity",
         "inputs": [
             {
@@ -263,6 +332,33 @@
         "type": "event"
     },
     {
+        "name": "RemoveLiquidity",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[5]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[5]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
         "name": "RemoveLiquidityOne",
         "inputs": [
             {
@@ -309,6 +405,37 @@
             }
         ],
         "anonymous": false,
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "provider",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "index",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "token_amount",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "coin_amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "RemoveLiquidityOne",
         "type": "event"
     },
     {
@@ -390,6 +517,38 @@
             },
             {
                 "type": "uint256[4]",
+                "name": "fees",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "invariant",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "token_supply",
+                "indexed": false
+            }
+        ],
+        "anonymous": false,
+        "type": "event"
+    },
+    {
+        "name": "RemoveLiquidityImbalance",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "provider",
+                "indexed": true
+            },
+            {
+                "type": "uint256[5]",
+                "name": "token_amounts",
+                "indexed": false
+            },
+            {
+                "type": "uint256[5]",
                 "name": "fees",
                 "indexed": false
             },
@@ -708,7 +867,49 @@
         "inputs": [
             {
                 "name": "_amounts",
+                "type": "uint256[2]"
+            },
+            {
+                "name": "_min_mint_amount",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256"
+            }
+        ]
+    },
+    {
+        "stateMutability": "nonpayable",
+        "type": "function",
+        "name": "add_liquidity",
+        "inputs": [
+            {
+                "name": "_amounts",
                 "type": "uint256[3]"
+            },
+            {
+                "name": "_min_mint_amount",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256"
+            }
+        ]
+    },
+    {
+        "stateMutability": "nonpayable",
+        "type": "function",
+        "name": "add_liquidity",
+        "inputs": [
+            {
+                "name": "_amounts",
+                "type": "uint256[4]"
             },
             {
                 "name": "_min_mint_amount",
@@ -775,36 +976,6 @@
         "gas": 5358005
     },
     {
-        "stateMutability": "nonpayable",
-        "type": "function",
-        "name": "exchange",
-        "inputs": [
-            {
-                "name": "i",
-                "type": "int128"
-            },
-            {
-                "name": "j",
-                "type": "int128"
-            },
-            {
-                "name": "dx",
-                "type": "uint256"
-            },
-            {
-                "name": "min_dy",
-                "type": "uint256"
-            }
-        ],
-        "outputs": [
-            {
-                "name": "",
-                "type": "uint256"
-            }
-        ],
-        "gas": 5525027
-    },
-    {
         "stateMutability": "payable",
         "type": "function",
         "name": "exchange",
@@ -832,6 +1003,34 @@
                 "type": "uint256"
             }
         ]
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "uint256",
+                "name": "i",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "j",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "dx",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "min_dy",
+                "type": "uint256"
+            }
+        ],
+        "name": "exchange",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
     },
     {
         "stateMutability": "nonpayable",

@@ -13,6 +13,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -25,7 +26,7 @@ type curveV1Protocol struct {
 
 	tokens []token.Token
 	metas  set.Set[common.Address]
-	config *V1Config
+	config V1Config
 
 	// this will only be accessed in processLog(), so no lock is required
 	lastTransfer common.Address
@@ -37,7 +38,7 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		A:         raws[0].(*big.Int),
 		Fee:       raws[1].(*big.Int),
 		AdminFee:  raws[2].(*big.Int),
-		Constants: newConstants(p.tokens),
+		Constants: newV1Constants(p.tokens, p.config),
 	}
 
 	bias := 3
@@ -96,7 +97,12 @@ func (p *curveV1Protocol) Compute(from token.Token, to token.Token, blockNumber 
 
 	i := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) })
-	gas := big.NewInt(140_000) // TODO
+	var gas *big.Int
+	if p.config.Gas > 0 {
+		gas = new(big.Int).SetUint64(p.config.Gas)
+	} else {
+		gas = big.NewInt(130_000)
+	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		dy, _ := state.getDy(i, j, input)
@@ -113,13 +119,15 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(from) })
 	j := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(to) })
 	method := "exchange"
-	if p.config.Native {
+	if len(p.config.Underlyings) > 0 {
+		method = "exchange_underlying"
+	} else if p.Name() == string(name.PancakeStableSwap) || p.Name() == string(name.ArbswapStable) {
 		method = "exchange0"
 	}
 	data, _ := p.Abi.Pack(method, big.NewInt(int64(i)), big.NewInt(int64(j)), amount, constants.BigZero)
 
 	value := constants.BigZero
-	if p.config.Native {
+	if from.Native() {
 		value = amount
 	}
 	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
@@ -144,7 +152,7 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
-		state.(*curveV1State).Constants = newConstants(p.tokens)
+		state.(*curveV1State).Constants = newV1Constants(p.tokens, p.config)
 	}
 	return state, blockNumber, err
 }
@@ -181,6 +189,7 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onNewFee0(event)
+
 	case p.Abi.Events["AddLiquidity"].ID:
 		event := new(curve.CurveV1PoolAddLiquidity)
 		if err := state.Unpack(event, "AddLiquidity", p.Abi, log); err != nil {
@@ -202,6 +211,14 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		p.processInMeta(s, log, event.Provider)
 		return s.onAddLiquidity1(event)
+	case p.Abi.Events["AddLiquidity2"].ID:
+		event := new(curve.CurveV1PoolAddLiquidity2)
+		if err := state.Unpack(event, "AddLiquidity2", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Provider)
+		return s.onAddLiquidity2(event)
+
 	case p.Abi.Events["RemoveLiquidity"].ID:
 		event := new(curve.CurveV1PoolRemoveLiquidity)
 		if err := state.Unpack(event, "RemoveLiquidity", p.Abi, log); err != nil {
@@ -220,6 +237,13 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidity1(event)
+	case p.Abi.Events["RemoveLiquidity2"].ID:
+		event := new(curve.CurveV1PoolRemoveLiquidity2)
+		if err := state.Unpack(event, "RemoveLiquidity2", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidity2(event)
+
 	case p.Abi.Events["RemoveLiquidityImbalance"].ID:
 		event := new(curve.CurveV1PoolRemoveLiquidityImbalance)
 		if err := state.Unpack(event, "RemoveLiquidityImbalance", p.Abi, log); err != nil {
@@ -238,11 +262,18 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onRemoveLiquidityImbalance1(event)
+	case p.Abi.Events["RemoveLiquidityImbalance2"].ID:
+		event := new(curve.CurveV1PoolRemoveLiquidityImbalance2)
+		if err := state.Unpack(event, "RemoveLiquidityImbalance2", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onRemoveLiquidityImbalance2(event)
+
 	case p.Abi.Events["RemoveLiquidityOne"].ID:
-		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := p.lastTransferIndex()
 		if i < 0 {
-			// TODO logging error
-			return nil, nil
+			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
+			return nil, state.ErrInvalidLogReceived
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne)
 		if err := state.Unpack(event, "RemoveLiquidityOne", p.Abi, log); err != nil {
@@ -254,10 +285,10 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}()
 		return s.onRemoveLiquidityOne(event, i)
 	case p.Abi.Events["RemoveLiquidityOne0"].ID:
-		i := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+		i := p.lastTransferIndex()
 		if i < 0 {
-			// TODO logging error
-			return nil, nil
+			p.Logger.Warn().Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("invalid RemoveLiquidityOne log")
+			return nil, state.ErrInvalidLogReceived
 		}
 		event := new(curve.CurveV1PoolRemoveLiquidityOne0)
 		if err := state.Unpack(event, "RemoveLiquidityOne0", p.Abi, log); err != nil {
@@ -268,6 +299,14 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 			p.lastTransfer = p.Factory().ChainId().NativeAddress()
 		}()
 		return s.onRemoveLiquidityOne0(event, i)
+	case p.Abi.Events["RemoveLiquidityOne1"].ID:
+		event := new(curve.CurveV1PoolRemoveLiquidityOne1)
+		if err := state.Unpack(event, "RemoveLiquidityOne1", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Provider)
+		return s.onRemoveLiquidityOne1(event)
+
 	case p.Abi.Events["TokenExchange"].ID:
 		event := new(curve.CurveV1PoolTokenExchange)
 		if err := state.Unpack(event, "TokenExchange", p.Abi, log); err != nil {
@@ -275,20 +314,44 @@ func (p *curveV1Protocol) processLog(s *curveV1State, log *types.Log, header *ty
 		}
 		p.processInMeta(s, log, event.Buyer)
 		return s.onTokenExchange(event)
+	case p.Abi.Events["TokenExchange0"].ID:
+		event := new(curve.CurveV1PoolTokenExchange0)
+		if err := state.Unpack(event, "TokenExchange0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Buyer)
+		return s.onTokenExchange0(event)
+	case p.Abi.Events["TokenExchangeUnderlying"].ID:
+		event := new(curve.CurveV1PoolTokenExchangeUnderlying)
+		if err := state.Unpack(event, "TokenExchangeUnderlying", p.Abi, log); err != nil {
+			return nil, err
+		}
+		p.processInMeta(s, log, event.Buyer)
+		return s.onTokenExchangeUnderlying(event)
 
 	case p.Abi.Events["RampA"].ID:
 		return nil, state.ErrInvalidLogReceived
 	default:
+		if _, err := abis.Erc20Abi.EventByID(log.Topics[0]); err != nil {
+			// filter erc20 events if the pool token address is the same as the pool address
+			p.Logger.Warn().Uint64("block", log.BlockNumber).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("unrecognized log")
+		}
 		return nil, nil
 	}
+}
 
+func (p *curveV1Protocol) lastTransferIndex() int {
+	i := slices.IndexFunc(p.LogSubscriberConfig.Transfers, func(t token.Token) bool { return t.Address() == p.lastTransfer })
+	if i >= len(p.tokens) {
+		i = i - len(p.tokens)
+	}
+	return i
 }
 
 func (p *curveV1Protocol) processInMeta(s *curveV1State, log *types.Log, address common.Address) {
 	if p.metas.Has(address) {
 		if value, ok := p.Factory().Context().GetProtocol(address.Hex()); ok {
-			meta := value.(*curveV1MetaProtocol)
-			if !meta.Invalid() && meta.StateBlockNumber() <= log.BlockNumber {
+			if meta, ok := value.(*curveV1MetaProtocol); ok && !meta.Invalid() && meta.StateBlockNumber() <= log.BlockNumber {
 				meta.baseState = s
 			}
 		}

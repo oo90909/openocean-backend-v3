@@ -82,7 +82,7 @@ func (t *token) Blank() bool {
 }
 
 func (t *token) Stable() bool {
-	return false // TODO
+	return stableTokens.Has(t.symbol)
 }
 
 func NewToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {
@@ -112,4 +112,13 @@ func NewCachedToken(chainId chain.ChainId, address common.Address, decimals uint
 	}
 	stored, _ := tokenCache.LoadOrStore(key, NewToken(chainId, address, decimals, symbol, name))
 	return stored.(*token)
+}
+
+func NewCachedTokenFunc(chainId chain.ChainId, address common.Address, f func() Token) Token {
+	key := fmt.Sprintf("%d-%s", chainId, address)
+	if cached, ok := tokenCache.Load(key); ok {
+		return cached.(*token)
+	}
+	stored, _ := tokenCache.LoadOrStore(key, f())
+	return stored.(Token)
 }

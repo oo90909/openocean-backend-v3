@@ -1,14 +1,47 @@
 package registrar
 
 import (
-	"backend.v3/abis"
-	uni "backend.v3/abis/generated/uniswap"
+	"math/big"
+
+	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
+	"backend.v3/protocol/curve"
+	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/gambit"
+	"backend.v3/protocol/izumi"
+	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
+	"backend.v3/protocol/rfq/swaap"
+	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/sushi"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var arbTokens = map[string]token.Token{
+	"usdt":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"), 6),
+	"usdc.e": token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8"), 6),
+	"usdc":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xaf88d065e77c8cC2239327C5EDb3A432268e5831"), 6),
+	"dai":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1"), 18),
+	"wbtc":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f"), 8),
+	"frax":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x17FC002b466eEc40DaE837Fc4bE5c67993ddBd6F"), 18),
+	"link":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xf97f4df75117a78c1A5a0DBb814Af92458539FB4"), 18),
+	"uni":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFa7F8980b0f1E64A2062791cc3b0871572f1F7f0"), 18),
+	"arb":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x912CE59144191C1204E64559FE8253a0e49E6548"), 18),
+}
 
 func registerArbitrumFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethArb, nil))
@@ -19,6 +52,686 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		name.SushiSwapArb,
 		common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		abis.Get(uni.UniswapV2FactoryABI),
+		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Arb,
+			common.HexToAddress("0x1F98431c8aD98523631AE4a59f267346ea31F984"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+			},
+		),
+	)
+
+	// DodoV1
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV1ProtocolFactory(
+			ctx,
+			name.DodoV1Arb,
+			common.HexToAddress("0xBcC3401E16C25EaF4d3FeD632ce3288503883B1f"),
+		),
+	)
+	// DodoV2
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Arb,
+			common.HexToAddress("0xC8fE2440744dcd733246a4dB14093664DEFD5A53"), // DSP factory
+			common.HexToAddress("0x6C4E795f3f844010096563449AcbcCD8681A5E45"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Arb,
+			common.HexToAddress("0xDa4c4411c55B0785e501332354A036c04833B72b"), // DVM factory
+			common.HexToAddress("0x6C4E795f3f844010096563449AcbcCD8681A5E45"),
+		),
+	)
+
+	// Swapr
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SwaprArb,
+		common.HexToAddress("0x359F20Ad0F42D75a5077e65F30274cABe6f4F01a"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// KyberSwap
+	ctx.MustRegisterFactory(
+		kyber.NewKyberSwapProtocolFactory(
+			ctx,
+			name.KyberSwapArb,
+			common.HexToAddress("0x51e8d106c646ca58caf32a47812e95887c071a62"),
+		),
+	)
+
+	// Frax
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.FraxArb,
+			common.HexToAddress("0x5Ca135cB8527d76e932f34B5145575F9d8cbE08E"),
+			&uniswap.Fee{Numerator: 3, Denominator: 1000},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
+
+	// WooV2
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Arb,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x28D2B949024FE50627f1EbC5f0Ca3Ca721148E40"),
+	))
+
+	// Camelot
+	ctx.MustRegisterFactory(solidly.NewCamelotLikeProtocolFactory(
+		ctx,
+		name.CamelotArb,
+		common.HexToAddress("0x6EcCab422D763aC031210895C81787E87B43A652"),
+		solidly.CamelotFactoryAbi,
+	))
+
+	// ClipperRfq
+	ctx.MustRegisterFactory(
+		clipper.NewClipperRfqProtocolFactory(
+			ctx,
+			name.ClipperRfqArb,
+			common.HexToAddress("0x769728b5298445BA2828c0f3F5384227fbF590C5"),
+			"https://api.clipper.exchange",
+		),
+	)
+
+	// SwapFish
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SwapFish,
+		common.HexToAddress("0x71539D09D3890195dDa87A6198B98B75211b72F3"),
+		&uniswap.Fee{
+			Numerator:   17,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// ZyberSwapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ZyberSwapV2,
+		common.HexToAddress("0xaC2ee06A14c52570Ef3B9812Ed240BCe359772e7"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Sterling
+	ctx.MustRegisterFactory(solidly.NewSolidlyLikeProtocolFactory(
+		ctx,
+		name.Sterling,
+		common.HexToAddress("0xF7A23B9A9dCB8d0aff67012565C5844C20C11AFC"),
+		&solidly.Fee{
+			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+				mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+				return []*multicall.ContractCall{mc.Call("swapFeeChosen")}
+			},
+			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+				return []*big.Int{solidly.DefaultFeeNumerator}, result[0].(*big.Int)
+			},
+		},
+		solidly.SolidlyFactoryAbi,
+	))
+
+	// SolidLizard
+	ctx.MustRegisterFactory(solidly.NewSolidlyLikeProtocolFactory(
+		ctx,
+		name.SolidLizard,
+		common.HexToAddress("0x734d84631f00dC0d3FCD18b04b6cf42BFd407074"),
+		&solidly.Fee{
+			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+				mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+				return []*multicall.ContractCall{mc.Call("swapFee")}
+			},
+			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+				return []*big.Int{solidly.DefaultFeeNumerator}, result[0].(*big.Int)
+			},
+		},
+		solidly.SolidlyFactoryAbi,
+	))
+
+	// MMFinanceV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MmfV2Arb,
+		common.HexToAddress("0xfe3699303D3Eb460638e8aDA2bf1cFf092C33F22"),
+		&uniswap.Fee{
+			Numerator:   17,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// MMFinanceV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.MmfV3Arb,
+			common.HexToAddress("0x947bc57CEFDd22420C9a6d61387FE4D4cf8A090d"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.MMFinanceV3,
+				StateMulticall:      common.HexToAddress("0xF8498aCeD3aFa417653415B8e32BAE9d764FBFf5"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
+	// ArbiDex
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ArbiDex,
+		common.HexToAddress("0x1C6E968f2E6c9DEC61DB874E28589fd5CE3E1f2c"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// ArbiDexV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ArbiDexV3,
+			common.HexToAddress("0x855F2c70cf5cb1D56C15ed309a4DfEfb88ED909E"),
+			[]uint64{80, 450, 2500, 10000},
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.ArbiDexV3,
+				StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+			},
+		),
+	)
+
+	// Chronos
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Chronos,
+			common.HexToAddress("0xCe9240869391928253Ed9cc9Bcb8cb98CB5B0722"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xCe9240869391928253Ed9cc9Bcb8cb98CB5B0722"), solidly.FeeFactoryAbi)
+					if stable {
+						return []*multicall.ContractCall{mc.Call("stableFee")}
+					} else {
+						return []*multicall.ContractCall{mc.Call("volatileFee")}
+					}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// Apeswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ApeswapArb,
+		common.HexToAddress("0xCf083Be4164828f00cAE704EC15a36D711491284"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Ramses
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Ramses,
+			common.HexToAddress("0xAAA20D08e59F6561f242b08513D36266C5A29415"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xAAA20D08e59F6561f242b08513D36266C5A29415"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("pairFee", pool)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// SpartaDex
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SpartaDex,
+		common.HexToAddress("0xFe8EC10Fe07A6a6f4A2584f8cD9FE232930eAF55"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// SmarDex
+	ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
+		ctx,
+		name.SmarDexArb,
+		common.HexToAddress("0x41A00e3FbE7F479A99bA6822704d9c5dEB611F22"),
+		common.HexToAddress("0xdd4536dD9636564D891c919416880a3e250f975A"),
+	))
+
+	// PancakeV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PancakeV2Arb,
+		common.HexToAddress("0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// PancakeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PancakeV3Arb,
+			common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.PancakeV3,
+				StateMulticall:      common.HexToAddress("0xF8498aCeD3aFa417653415B8e32BAE9d764FBFf5"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
+	// ChronosV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ChronosV3,
+			common.HexToAddress("0x4Db9D624F67E00dbF8ef7AE0e0e8eE54aF1dee49"),
+			append([]uint64{20000}, uniswap.DefaultV3Fees...),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.ChronosV3,
+				StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+			},
+		),
+	)
+
+	// Magic
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Magic,
+		common.HexToAddress("0x015e379Ce0Ff195228b3A9eBDFA13F9afC155Dd7"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// HashflowV3
+	ctx.MustRegisterFactory(hashflow.NewHashflowV3ProtocolFactory(
+		ctx,
+		name.HashflowV3Arb,
+		common.HexToAddress("0x55084eE0fEf03f14a305cd24286359A35D735151"),
+		"https://api.hashflow.com",
+		"f1c17c5d-5b40-412d-9b08-1091df8658fe",
+	))
+
+	// Arbswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Arbswap,
+		common.HexToAddress("0xd394e9cc20f43d2651293756f8d320668e850f1b"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Innoswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.InnoswapArb,
+		common.HexToAddress("0x01Ec93c289cB003e741f621cDD4FE837243f8905"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// TraderJoe
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV2ProtocolFactory(
+		ctx,
+		name.TraderJoeV2Arb,
+		common.HexToAddress("0x1886D09C9Ade0c5DB822D85D21678Db67B6c2982"),
+		common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
+		traderjoe.DefaultBinSteps,
+	))
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV21Arb,
+		common.HexToAddress("0x8e42f2F4101563bF679975178e880FD87d3eFd4e"),
+		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+		traderjoe.DefaultBinSteps,
+	))
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.TraderJoeV22Arb,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+		traderjoe.DefaultBinSteps,
+	))
+
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Arb,
+			common.HexToAddress("0x794a61358D6845594F94dc1DB02A252b5b4814aD"),
+			3,
+		),
+	)
+
+	// ZyberSwapV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.ZyberSwapV3,
+		common.HexToAddress("0x9C2ABD632771b433E5E7507BcaA41cA3b25D8544"),
+		algebra.Config{
+			Variant:        variant.ZyberswapV3,
+			StateMulticall: common.HexToAddress("0xcd7C50ba57136b6B461168D1f634E2CffA4c298D"),
+		},
+	))
+
+	// SushiTrident
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiTridentArb,
+		common.HexToAddress("0xc79Ae87E9f55761c08e346B98dDdf070C9872787"),
+		common.HexToAddress("0xf0E1f962e3e6D8E2aF8190B2798c1b4f018fE48D"),
+		common.HexToAddress("0x74c764D41B77DBbb4fe771daB1939B00b146894A"),
+		false,
+	))
+	ctx.MustRegisterFactory(sushi.NewTridentProtocolFactory(
+		ctx,
+		name.SushiStableArb,
+		common.HexToAddress("0xc2fB256ABa36852DCcEA92181eC6b355f09A0288"),
+		common.HexToAddress("0xf0E1f962e3e6D8E2aF8190B2798c1b4f018fE48D"),
+		common.HexToAddress("0x74c764D41B77DBbb4fe771daB1939B00b146894A"),
+		true,
+	))
+
+	// Horiza
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Horiza,
+			common.HexToAddress("0x5b1C257B88537d1Ce2AF55a1760336288CcD28B6"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Horiza,
+				StateMulticall: common.HexToAddress("0xaBB58098A7B5172A9b0B38a1925A522dbf0b4FC3"),
+			},
+		),
+	)
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiNewArb,
+		common.HexToAddress("0xCFD8A067e1fa03474e79Be646c5f6b6A27847399"),
+		common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
+		izumi.DefaultFees,
+	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightArb,
+			common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"),
+			arbTokens["usdc.e"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightArb,
+			common.HexToAddress("0xc8261DC93428F0D2dC04D675b7852CdCdC19d4fd"),
+			arbTokens["dai"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xeb8E93A0c7504Bffd8A8fFa56CD754c63aAeBFe8"), 18),
+		),
+	)
+
+	// Native
+	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+		ctx,
+		name.NativeArb,
+		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+		"https://newapi.native.org",
+		"589a9336226d9847a2e798314245cb11a030746d",
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Arb,
+		common.HexToAddress("0xd315a9C38eC871068FEC378E4Ce78AF528C76293"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
+	))
+
+	// CamelotV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.CamelotV3Arb,
+		common.HexToAddress("0x1a3c9B1d2F0529D97f2afC5136Cc23e58f1FD35B"),
+		algebra.Config{
+			Variant:             variant.CamelotV3,
+			StateMulticall:      common.HexToAddress("0x2cB568442a102dF518b3D37CBD0d2884523C940B"),
+			StateMulticallAbi:   algebra.V19StateMulticallAbi,
+			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
+
+	// RamsesCL
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.RamsesCL,
+			common.HexToAddress("0xAA2cd7477c451E703f3B9Ba5663334914763edF8"),
+			append(uniswap.DefaultV3Fees, 50, 250),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.RamsesV2,
+				StateMulticall: common.HexToAddress("0xEc11395462BC83e7A2a313F20C816593831fe5c2"),
+			},
+		),
+	)
+
+	// Synapse
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.SynapseArb,
+			common.HexToAddress("0x9695FA23b27022c7DD752B7d64bB5900677ECC21"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0xa067668661C84476aFcDc6fA5D758C4c01C34352"),
+			common.HexToAddress("0xD70A52248e546A3B260849386410C7170c7BD1E9"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3ea9B0ab55F34Fb188824Ee288CeaEfC63cf908e"), 18), // nETH
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		).Add(
+			common.HexToAddress("0x0Db3FE3B770c95A0B99D1Ed6F2627933466c0Dd8"),
+			common.HexToAddress("0xADeac0343C2Ac62DFE5A5f51E896AefFF5Ab513E"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2913E812Cf0dcCA30FB28E6Cac3d2DCFF4497688"), 18), // nUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFEa7a6a0B346362BF88A9e4A88416B77a57D6c2A"), 18), // MIM
+			arbTokens["usdc.e"], arbTokens["usdt"],
+		),
+	)
+
+	// ZyberSwap
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.ZyberSwap,
+			common.HexToAddress("0xc25E230aFb1B67162350cD405adD199a002c6aBd"), // SwapDeployer
+			nerve.SynapseAbi,
+		).Add(
+			common.HexToAddress("0x969f7699fbb9c79d8b61315630cdeed95977cfb8"),
+			common.HexToAddress("0x1A90A043751A364447110FF95CCa05AE752d85BE"),
+			arbTokens["usdc.e"], arbTokens["usdt"], arbTokens["dai"],
+		),
+	)
+
+	// CrowdSwap
+	ctx.MustRegisterFactory(uniswap.NewRestrictedUniswapV2LikeProtocolFactory(
+		ctx,
+		name.CrowdSwapArb,
+		common.HexToAddress("0xd61B1c7974DFBC4eD60ea5625f0Ba08E7C80D99a"),
+		common.HexToAddress("0xc6CEcB48f22E4E94580c521050635E2A961e431C"),
+		&uniswap.Fee{
+			Numerator:   3,
+			Denominator: 1000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Arb,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-arbitrum-v2",
+		nil,
+	))
+
+	registerArbGambits(ctx)
+	registerArbCurves(ctx)
+}
+
+func registerArbGambits(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Arbitrum)
+
+	// Gmx
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.GmxArb,
+		common.HexToAddress("0x489ee077994B6658eAfA855C308275EAd8097C4A"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		arbTokens["usdc.e"],
+		arbTokens["wbtc"],
+		arbTokens["dai"],
+		arbTokens["usdt"],
+		arbTokens["usdc"],
+		arbTokens["frax"],
+		arbTokens["link"],
+		arbTokens["uni"],
+	))
+
+	// Mycelium
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Mycelium,
+		common.HexToAddress("0xDfbA8AD57d2c62F61F0a60B2C508bCdeb182f855"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		arbTokens["usdc.e"],
+		arbTokens["wbtc"],
+		arbTokens["dai"],
+		arbTokens["usdt"],
+		arbTokens["link"],
+	))
+
+	// Mummy
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.MummyArb,
+		common.HexToAddress("0x304951d7172bCAdA54ccAC1E4674862b3d5b3d5b"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		arbTokens["usdc.e"],
+		arbTokens["wbtc"],
+		arbTokens["dai"],
+		arbTokens["usdt"],
+		arbTokens["link"],
+		arbTokens["arb"],
+	))
+}
+
+func registerArbCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Arbitrum)
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveArb,
+			common.HexToAddress("0xb17b674d9c5cb2e441f8e196a2f048a81355d031"),
+		).Add(
+			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
+			arbTokens["usdc.e"], arbTokens["usdt"],
+		),
+	)
+
+	// ArbswapStable
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.ArbswapStable,
+			common.HexToAddress("0x3a52e9200ed7403d9d21664fdee540c2d02c099d"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x3c3d5D32c7B0c61Aab03177dA5Cf1360AA43d0Aa"),
+			[]token.Token{arbTokens["frax"], arbTokens["usdc"]},
+			common.HexToAddress("0xb05CFFF3748B778023BdD83CafC1d66808a909C4"),
+		),
+	)
 }

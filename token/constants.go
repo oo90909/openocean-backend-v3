@@ -2,11 +2,73 @@ package token
 
 import (
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/set"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 var nativeWrappers = map[chain.ChainId]Token{
-	chain.Eth:      NewCachedToken(chain.Eth, common.HexToAddress("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"), 18, "WETH", "Wrapped Ether"),
-	chain.Bsc:      NewCachedToken(chain.Bsc, common.HexToAddress("0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"), 18, "WBNB", "Wrapped BNB"),
-	chain.Arbitrum: NewCachedToken(chain.Arbitrum, common.HexToAddress("0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"), 18, "WETH", "Wrapped Ether"),
+	chain.Eth:       NewCachedToken(chain.Eth, common.HexToAddress("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"), 18, "WETH", "Wrapped Ether"),
+	chain.Bsc:       NewCachedToken(chain.Bsc, common.HexToAddress("0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"), 18, "WBNB", "Wrapped BNB"),
+	chain.Polygon:   NewCachedToken(chain.Polygon, common.HexToAddress("0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"), 18, "WMATIC", "Wrapped MATIC"),
+	chain.Arbitrum:  NewCachedToken(chain.Arbitrum, common.HexToAddress("0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"), 18, "WETH", "Wrapped Ether"),
+	chain.Base:      NewCachedToken(chain.Base, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
+	chain.Telos:     NewCachedToken(chain.Telos, common.HexToAddress("0xD102cE6A4dB07D247fcc28F366A623Df0938CA9E"), 18, "WTLOS", "Wrapped TLOS"),
+	chain.Linea:     NewCachedToken(chain.Linea, common.HexToAddress("0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"), 18, "WETH", "Wrapped Ether"),
+	chain.Optimism:  NewCachedToken(chain.Optimism, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
+	chain.Fantom:    NewCachedToken(chain.Fantom, common.HexToAddress("0x21be370D5312f44cB42ce377BC9b8a0cEF1A4C83"), 18, "WFTM", "Wrapped FTM"),
+	chain.Avalanche: NewCachedToken(chain.Avalanche, common.HexToAddress("0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"), 18, "WAVAX", "Wrapped AVAX"),
+	chain.Kava:      NewCachedToken(chain.Kava, common.HexToAddress("0xc86c7C0eFbd6A49B35E8714C5f59D99De09A225b"), 18, "WKAVA", "Wrapped KAVA"),
+	chain.Zksync:    NewCachedToken(chain.Zksync, common.HexToAddress("0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"), 18, "WETH", "Wrapped Ether"),
+	chain.Sei:       NewCachedToken(chain.Sei, common.HexToAddress("0xE30feDd158A2e3b13e9badaeABaFc5516e95e8C7"), 18, "WSEI", "Wrapped SEI"),
+	chain.Scroll:    NewCachedToken(chain.Scroll, common.HexToAddress("0x5300000000000000000000000000000000000004"), 18, "WETH", "Wrapped Ether"),
+	chain.Aurora:    NewCachedToken(chain.Aurora, common.HexToAddress("0xC9BdeEd33CD01541e1eeD10f90519d2C06Fe3feB"), 18, "WETH", "Wrapped Ether"),
+	chain.Cronos:    NewCachedToken(chain.Cronos, common.HexToAddress("0x5C7F8A570d578ED84E63fdFA7b1eE72dEae1AE23"), 18, "WCRO", "Wrapped CRO"),
+	chain.Harmony:   NewCachedToken(chain.Harmony, common.HexToAddress("0xcf664087a5bb0237a0bad6742852ec6c8d69a27a"), 18, "WONE", "Wrapped ONE"),
+	chain.Metis:     NewCachedToken(chain.Metis, common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"), 18, "Metis", "Metis Token"),
+	chain.PolygonZk: NewCachedToken(chain.PolygonZk, common.HexToAddress("0x4F9A0e7FD2Bf6067db6994CF12E4495Df938E6e9"), 18, "WETH", "Wrapped Ether"),
+	chain.Gnosis:    NewCachedToken(chain.Gnosis, common.HexToAddress("0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"), 18, "WXDAI", "Wrapped XDAI"),
+	chain.OpBnb:     NewCachedToken(chain.OpBnb, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WBNB", "Wrapped BNB"),
 }
+
+var stableTokens = set.NewMapSet([]string{
+	"USDT",
+	"USDC",
+	"DAI",
+	"BUSD",
+	"UST",
+	"PAX",
+	"USDT.e",
+	"USDC.e",
+	"DAI.e",
+	"FUSD",
+	"fUSDT",
+	"MIM",
+	"USDP",
+	"XDAI",
+	"WXDAI",
+	"FRAX",
+	"sUSD",
+	"USDt",
+	"crvUSD",
+	"FDUSD",
+	"TUSD",
+	"USD+",
+	"DAI+",
+}...)
+
+var nativeSymbolAndNames = map[chain.ChainId][2]string{
+	chain.Bsc:       {"BNB", "Binance Coin"},
+	chain.Polygon:   {"MATIC", "Matic Token"},
+	chain.Telos:     {"TLOS", "Telos"},
+	chain.Fantom:    {"FTM", "Fantom Token"},
+	chain.Avalanche: {"AVAX", "Avalanche Token"},
+	chain.Kava:      {"KAVA", "Kava"},
+	chain.Sei:       {"SEI", "Sei Token"},
+	chain.Cronos:    {"CRO", "Cronos"},
+	chain.Harmony:   {"ONE", "Harmony Token"},
+	chain.Metis:     {"Metis", "Metis Token"},
+	chain.Gnosis:    {"xDAI", "Gnosis Token"},
+	chain.OpBnb:     {"BNB", "Binance Coin"},
+}
+
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18, "MKR", "Maker")

@@ -31,7 +31,7 @@ var (
 
 // FeeFactoryMetaData contains all meta data concerning the FeeFactory contract.
 var FeeFactoryMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[],\"name\":\"stableFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"volatileFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[],\"name\":\"stableFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"volatileFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"pairFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"pool\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"_stable\",\"type\":\"bool\"}],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pair\",\"type\":\"address\"}],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pair\",\"type\":\"address\"}],\"name\":\"getRealFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"_stable\",\"type\":\"bool\"}],\"name\":\"getPairFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeeFactoryABI is the input ABI used to generate the binding from.
@@ -178,6 +178,161 @@ func (_FeeFactory *FeeFactoryTransactorRaw) Transfer(opts *bind.TransactOpts) (*
 // Transact invokes the (paid) contract method with params as input values.
 func (_FeeFactory *FeeFactoryTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
 	return _FeeFactory.Contract.contract.Transact(opts, method, params...)
+}
+
+// GetFee is a free data retrieval call binding the contract method 0xcc56b2c5.
+//
+// Solidity: function getFee(address pool, bool _stable) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) GetFee(opts *bind.CallOpts, pool common.Address, _stable bool) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "getFee", pool, _stable)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// GetFee is a free data retrieval call binding the contract method 0xcc56b2c5.
+//
+// Solidity: function getFee(address pool, bool _stable) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) GetFee(pool common.Address, _stable bool) (*big.Int, error) {
+	return _FeeFactory.Contract.GetFee(&_FeeFactory.CallOpts, pool, _stable)
+}
+
+// GetFee is a free data retrieval call binding the contract method 0xcc56b2c5.
+//
+// Solidity: function getFee(address pool, bool _stable) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) GetFee(pool common.Address, _stable bool) (*big.Int, error) {
+	return _FeeFactory.Contract.GetFee(&_FeeFactory.CallOpts, pool, _stable)
+}
+
+// GetFee0 is a free data retrieval call binding the contract method 0xb88c9148.
+//
+// Solidity: function getFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) GetFee0(opts *bind.CallOpts, _pair common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "getFee0", _pair)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// GetFee0 is a free data retrieval call binding the contract method 0xb88c9148.
+//
+// Solidity: function getFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) GetFee0(_pair common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.GetFee0(&_FeeFactory.CallOpts, _pair)
+}
+
+// GetFee0 is a free data retrieval call binding the contract method 0xb88c9148.
+//
+// Solidity: function getFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) GetFee0(_pair common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.GetFee0(&_FeeFactory.CallOpts, _pair)
+}
+
+// GetPairFee is a free data retrieval call binding the contract method 0xae07f627.
+//
+// Solidity: function getPairFee(address pair, bool _stable) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) GetPairFee(opts *bind.CallOpts, pair common.Address, _stable bool) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "getPairFee", pair, _stable)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// GetPairFee is a free data retrieval call binding the contract method 0xae07f627.
+//
+// Solidity: function getPairFee(address pair, bool _stable) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) GetPairFee(pair common.Address, _stable bool) (*big.Int, error) {
+	return _FeeFactory.Contract.GetPairFee(&_FeeFactory.CallOpts, pair, _stable)
+}
+
+// GetPairFee is a free data retrieval call binding the contract method 0xae07f627.
+//
+// Solidity: function getPairFee(address pair, bool _stable) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) GetPairFee(pair common.Address, _stable bool) (*big.Int, error) {
+	return _FeeFactory.Contract.GetPairFee(&_FeeFactory.CallOpts, pair, _stable)
+}
+
+// GetRealFee is a free data retrieval call binding the contract method 0x6652f0bf.
+//
+// Solidity: function getRealFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) GetRealFee(opts *bind.CallOpts, _pair common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "getRealFee", _pair)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// GetRealFee is a free data retrieval call binding the contract method 0x6652f0bf.
+//
+// Solidity: function getRealFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) GetRealFee(_pair common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.GetRealFee(&_FeeFactory.CallOpts, _pair)
+}
+
+// GetRealFee is a free data retrieval call binding the contract method 0x6652f0bf.
+//
+// Solidity: function getRealFee(address _pair) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) GetRealFee(_pair common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.GetRealFee(&_FeeFactory.CallOpts, _pair)
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x841fa66b.
+//
+// Solidity: function pairFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactoryCaller) PairFee(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
+	var out []interface{}
+	err := _FeeFactory.contract.Call(opts, &out, "pairFee", arg0)
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x841fa66b.
+//
+// Solidity: function pairFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactorySession) PairFee(arg0 common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.PairFee(&_FeeFactory.CallOpts, arg0)
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x841fa66b.
+//
+// Solidity: function pairFee(address ) view returns(uint256)
+func (_FeeFactory *FeeFactoryCallerSession) PairFee(arg0 common.Address) (*big.Int, error) {
+	return _FeeFactory.Contract.PairFee(&_FeeFactory.CallOpts, arg0)
 }
 
 // StableFee is a free data retrieval call binding the contract method 0x40bbd775.

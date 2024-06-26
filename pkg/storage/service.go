@@ -3,21 +3,27 @@ package storage
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"runtime"
 	"time"
 
 	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
+
+var client *http.Client
 
 type serviceStorage struct {
 	chainId chain.ChainId
 	c       *http.Client
 	base    *url.URL
+	logger  zerolog.Logger
+	pc      chan *LoadedProtocols
+	tc      chan *Token
 }
 
 func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*StoredProtocol, error) {
@@ -28,7 +34,6 @@ func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*Stor
 	u.RawQuery = q.Encode()
 	res, err := s.c.Get(u.String())
 	if err != nil {
-		fmt.Println(err)
 		return nil, err
 	}
 
@@ -48,6 +53,13 @@ func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*Stor
 }
 
 func (s *serviceStorage) PersistProtocols(name string, identifier string, protocols *LoadedProtocols) error {
+	protocols.name = name
+	protocols.identifier = identifier
+	s.pc <- protocols
+	return nil
+}
+
+func (s *serviceStorage) persistProtocols(name string, identifier string, protocols *LoadedProtocols) error {
 	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-protocol")
 	q := u.Query()
 	q.Set("name", name)
@@ -65,7 +77,6 @@ func (s *serviceStorage) FetchToken(address common.Address) (*Token, error) {
 	u.RawQuery = q.Encode()
 	res, err := s.c.Get(u.String())
 	if err != nil {
-		fmt.Println(err)
 		return nil, err
 	}
 
@@ -84,6 +95,11 @@ func (s *serviceStorage) FetchToken(address common.Address) (*Token, error) {
 }
 
 func (s *serviceStorage) PersistToken(t *Token) error {
+	s.tc <- t
+	return nil
+}
+
+func (s *serviceStorage) persistToken(t *Token) error {
 	u := s.base.JoinPath("internal", "v2", s.chainId.String(), "stored-token")
 	data, _ := json.Marshal(t)
 	_, err := s.c.Post(u.String(), "application/json", bytes.NewReader(data))
@@ -91,17 +107,41 @@ func (s *serviceStorage) PersistToken(t *Token) error {
 }
 
 var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*serviceStorage, error) {
-	transport := &http.Transport{
-		MaxConnsPerHost:     32,
-		MaxIdleConnsPerHost: 16,
+	s := &serviceStorage{
+		chainId: chainId,
+		c:       client,
+		base:    config.StorageServer(),
+		logger:  chainId.Logger().With().Str("scope", "storage").Logger(),
+		pc:      make(chan *LoadedProtocols),
+		tc:      make(chan *Token),
 	}
-	client := &http.Client{
-		Transport: transport,
-		Timeout:   500 * time.Millisecond,
-	}
-	return &serviceStorage{chainId: chainId, c: client, base: config.StorageServer()}, nil
+	go func() {
+		for p := range s.pc {
+			if err := s.persistProtocols(p.name, p.identifier, p); err != nil {
+				s.logger.Error().Str("protocol", p.name).Str("identifier", p.identifier).Err(err).Msg("failed to persist protocol")
+			}
+		}
+	}()
+	go func() {
+		for t := range s.tc {
+			if err := s.persistToken(t); err != nil {
+				s.logger.Error().Str("token", t.Address).Err(err).Msg("failed to persist token")
+			}
+		}
+	}()
+	return s, nil
 })
 
 func ServiceStorageOfChain(chainId chain.ChainId) Storage {
 	return serviceStorageInstances.InstanceOf(chainId)
+}
+
+func init() {
+	client = &http.Client{
+		Transport: &http.Transport{
+			MaxConnsPerHost:     runtime.NumCPU() - 1,
+			MaxIdleConnsPerHost: runtime.NumCPU() / 2,
+		},
+		Timeout: time.Second,
+	}
 }

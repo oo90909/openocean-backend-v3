@@ -24,10 +24,16 @@ func (e *ether) Decimals() uint8 {
 }
 
 func (e *ether) Symbol() string {
+	if value, ok := nativeSymbolAndNames[e.chainId]; ok {
+		return value[0]
+	}
 	return "ETH"
 }
 
 func (e *ether) Name() string {
+	if value, ok := nativeSymbolAndNames[e.chainId]; ok {
+		return value[1]
+	}
 	return "Ether"
 }
 

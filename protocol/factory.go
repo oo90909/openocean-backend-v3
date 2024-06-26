@@ -2,12 +2,14 @@ package protocol
 
 import (
 	"fmt"
+	"sync"
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	pm "backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
 
 type FactoryRegistry interface {
@@ -56,12 +58,14 @@ type BaseFactory struct {
 
 	Address common.Address
 	Flgs    FactoryFlags
+	Logger  zerolog.Logger
 }
 
 func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name pm.ProtocolName) {
 	f.ctx = ctx
-	f.Address = address
 	f.name = name
+	f.Address = address
+	f.Logger = ctx.ChainId().Logger().With().Str("factory", f.ProtocolName()).Str("id", f.Id()).Logger()
 }
 
 func (f *BaseFactory) Context() Context {
@@ -90,7 +94,8 @@ func (f *BaseFactory) String() string {
 
 type BaseWrappingFactory struct {
 	Flgs      FactoryFlags
-	Wrappings map[common.Address]token.Token
+	Wrappings sync.Map
+	Logger    zerolog.Logger
 }
 
 func (f *BaseWrappingFactory) Flags() *FactoryFlags {
@@ -98,7 +103,10 @@ func (f *BaseWrappingFactory) Flags() *FactoryFlags {
 }
 
 func (f *BaseWrappingFactory) UnderlyingOf(wrapper token.Token) token.Token {
-	return f.Wrappings[wrapper.Address()]
+	if v, ok := f.Wrappings.Load(wrapper.Address()); ok {
+		return v.(token.Token)
+	}
+	return nil
 }
 
 type FactoryWithBackends interface {

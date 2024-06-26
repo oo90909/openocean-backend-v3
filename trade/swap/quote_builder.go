@@ -21,12 +21,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		return b
 	}
 
-	// TODO handle referrer fee
-	// referrer := b.Request.Referrer
-	// referrerFee := b.Request.ReferrerFee
-	// referrerFeeShare := b.Request.ReferrerFeeShare
-	amount := b.Request.Amount
-
+	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
 		b.pf = newPathFinder(
 			ctx,
@@ -36,7 +31,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
 			b.Request.Disabled,
-			nil, // TODO
+			protocolPredicate(&b.Request),
 		)
 	}
 	b.pf = b.pf.ensure()
@@ -49,8 +44,8 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 	for _, po := range pos {
 		name := po.Backend().Name()
 		output, _, err := po.Output(po.Partition() - 1)
-		if err != nil {
-			output = constants.BigZero
+		if err != nil || output.Cmp(constants.BigZero) == 0 {
+			continue
 		}
 		if max, ok := b.po[name]; !ok || max.Cmp(output) < 0 {
 			b.po[name] = output
@@ -70,11 +65,7 @@ func (b *QuoteBuilder) Output() *big.Int {
 }
 
 func (b *QuoteBuilder) EstimatedGas() *big.Int {
-	gas := b.pf.estimatedGas()
-	if gas == nil {
-		gas = constants.BigZero
-	}
-	return gas
+	return estimatedGas(b.pf)
 }
 
 func (b *QuoteBuilder) ProtocolOutputs() map[string]*big.Int {

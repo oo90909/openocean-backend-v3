@@ -27,7 +27,7 @@ func (args *ComputeArguments) PrevSupportExactOutput() bool {
 		return false
 	}
 	return slices.Every(args.PrevDistribution, func(i int, e uint8) bool {
-		return e == 0 || args.Prev[i].Flags().SupportExactOutput
+		return e == 0 || args.Prev[i].Flags().Slipless
 	})
 }
 

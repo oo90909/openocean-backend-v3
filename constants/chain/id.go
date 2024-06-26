@@ -3,47 +3,141 @@ package chain
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/set"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/rs/zerolog"
 )
 
 type ChainId uint
 
 const (
-	Eth      ChainId = 1
-	Bsc      ChainId = 56
-	Polygon  ChainId = 137
-	Arbitrum ChainId = 42161
+	Eth       ChainId = 1
+	Bsc       ChainId = 56
+	Polygon   ChainId = 137
+	Arbitrum  ChainId = 42161
+	Base      ChainId = 8453
+	Telos     ChainId = 40
+	Linea     ChainId = 59144
+	Optimism  ChainId = 10
+	Fantom    ChainId = 250
+	Avalanche ChainId = 43114
+	Kava      ChainId = 2222
+	Sei       ChainId = 1329
+	Zksync    ChainId = 324
+	Scroll    ChainId = 534352
+	Celo      ChainId = 42220
+	Aurora    ChainId = 1313161554
+	Cronos    ChainId = 25
+	Harmony   ChainId = 1666600000
+	Metis     ChainId = 1088
+	PolygonZk ChainId = 1101
+	Gnosis    ChainId = 100
+	OpBnb     ChainId = 204
 )
 
-var all = []ChainId{
+var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Eth,
 	Bsc,
 	Polygon,
 	Arbitrum,
-}
-var All set.Set[ChainId]
+	Base,
+	Telos,
+	Linea,
+	Fantom,
+	Avalanche,
+	Kava,
+	Sei,
+	Optimism,
+	Zksync,
+	Scroll,
+	Celo,
+	// Aurora,
+	Cronos,
+	// Harmony,
+	Metis,
+	PolygonZk,
+	Gnosis,
+	OpBnb,
+}...)
 
 func UnsupportedChainError(chainId ChainId) error {
 	return fmt.Errorf("unsupported chain %d", chainId)
 }
 
+func Assert(chainId, expect ChainId) {
+	if chainId != expect {
+		panic(UnsupportedChainError(chainId))
+	}
+}
+
 var (
-	configPrefixes = map[ChainId]string{
-		Eth:      "eth",
-		Bsc:      "bsc",
-		Polygon:  "polygon",
-		Arbitrum: "arbitrum",
+	names = map[ChainId]string{
+		Eth:       "eth",
+		Bsc:       "bsc",
+		Polygon:   "polygon",
+		Arbitrum:  "arbitrum",
+		Base:      "base",
+		Telos:     "telos",
+		Linea:     "linea",
+		Optimism:  "optimism",
+		Fantom:    "ftm",
+		Avalanche: "avax",
+		Kava:      "kava",
+		Sei:       "sei",
+		Zksync:    "zksync",
+		Scroll:    "scroll",
+		Celo:      "celo",
+		Aurora:    "aurora",
+		Cronos:    "cronos",
+		Harmony:   "harmony",
+		Metis:     "metis",
+		PolygonZk: "polygon_zk",
+		Gnosis:    "gnosis",
+		OpBnb:     "opbnb",
 	}
 	multicallContracts = map[ChainId]string{
-		Eth:      "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
-		Bsc:      "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
-		Polygon:  "0x275617327c958bD06b5D6b871E7f491D76113dd8",
-		Arbitrum: "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
+		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
+		Bsc:       "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
+		Polygon:   "0x275617327c958bD06b5D6b871E7f491D76113dd8",
+		Arbitrum:  "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
+		Base:      "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Telos:     "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Linea:     "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Optimism:  "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Fantom:    "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Avalanche: "0x1d820E9EECE13DDAd03dfDED61eBda273b937a85",
+		Kava:      "0x30A62aA52Fa099C4B227869EB6aeaDEda054d121",
+		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
+		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
+	}
+	blockSpeed = map[ChainId]time.Duration{
+		Eth:       12 * time.Second,
+		Bsc:       3 * time.Second,
+		Polygon:   2 * time.Second,
+		Arbitrum:  250 * time.Millisecond,
+		Base:      2 * time.Second,
+		Telos:     500 * time.Millisecond,
+		Linea:     3 * time.Second,
+		Optimism:  2 * time.Second,
+		Fantom:    3 * time.Second, // approximate
+		Avalanche: 2 * time.Second,
+		Kava:      6 * time.Second,
+		Sei:       time.Second,
+		Zksync:    time.Second,
+		Scroll:    3 * time.Second,
+		Celo:      5 * time.Second,
+		Aurora:    time.Second,
+		Cronos:    6 * time.Second,
+		Harmony:   2 * time.Second,
+		Metis:     4 * time.Second,
+		PolygonZk: 3 * time.Second,
+		Gnosis:    5 * time.Second,
+		OpBnb:     time.Second,
 	}
 )
 
@@ -63,8 +157,8 @@ func (c ChainId) String() string {
 	return strconv.Itoa(int(c))
 }
 
-func (c ChainId) ConfigPrefix() string {
-	if prefix, ok := configPrefixes[c]; ok {
+func (c ChainId) Name() string {
+	if prefix, ok := names[c]; ok {
 		return prefix
 	}
 	panic(UnsupportedChainError(c))
@@ -74,12 +168,13 @@ func (c ChainId) MulticallContract() common.Address {
 	if contract, ok := multicallContracts[c]; ok {
 		return common.HexToAddress(contract)
 	}
-	panic(UnsupportedChainError(c))
+	// https://www.multicall3.com/deployments
+	return common.HexToAddress("0xcA11bde05977b3631167028862bE2a173976CA11")
 }
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc:
+	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress
@@ -88,43 +183,99 @@ func (c ChainId) NativeAddress() common.Address {
 	}
 }
 
+func (c ChainId) DisableUniswapV2Call() bool {
+	return c != Eth && c != Arbitrum // TODO other chains and config field
+}
+
+func (c ChainId) DisableUniswapV3Call() bool {
+	return c != Eth && c != Arbitrum // TODO other chains and config field
+}
+
 func (c ChainId) WsUrl() string {
-	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
+	if chain, ok := config.Chain(c.Name()); ok {
 		return chain.WsUrl
 	}
 	panic(UnsupportedChainError(c))
 }
 
-func (c ChainId) RpcUrl() string {
-	if chain, ok := config.Chain(c.ConfigPrefix()); ok {
-		return chain.RpcUrl
-	}
-	panic(UnsupportedChainError(c))
-}
-
-var wsClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
+var wsClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	return ethclient.DialContext(ctx, chainId.WsUrl())
 })
 
 func (c ChainId) WsClient() *ethclient.Client {
-	return wsClientInstances.InstanceOf(c)
+	if config.Master() && !c.PollingHeaders() {
+		return wsClientInstances.InstanceOf(c)
+	}
+	return rpcClientInstances.InstanceOf(c)
 }
 
-var rpcClientInstances = NewChainInstances[*ethclient.Client](func(chainId ChainId) (*ethclient.Client, error) {
-	ctx, cancel := config.RpcContext()
-	defer cancel()
-	return ethclient.DialContext(ctx, chainId.RpcUrl())
+var rpcClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
+	return ethclient.Dial(chainId.RpcUrl())
 })
+
+func (c ChainId) RpcUrl() string {
+	if chain, ok := config.Chain(c.Name()); ok {
+		return chain.RpcUrl
+	}
+	panic(UnsupportedChainError(c))
+}
 
 func (c ChainId) RpcClient() *ethclient.Client {
 	return rpcClientInstances.InstanceOf(c)
 }
 
-func init() {
-	All = set.NewMapSet[ChainId]()
-	for _, id := range all {
-		All.Add(id)
+var collaborateRpcClientsInstances = NewChainInstances(func(chainId ChainId) ([]*ethclient.Client, error) {
+	urls := chainId.CollaborateRpcUrls()
+	clients := make([]*ethclient.Client, len(urls))
+	for i, url := range urls {
+		clients[i], _ = ethclient.Dial(url)
 	}
+	return clients, nil
+})
+
+func (c ChainId) CollaborateRpcUrls() []string {
+	if chain, ok := config.Chain(c.Name()); ok {
+		return chain.CollaborateRpcUrls
+	}
+	panic(UnsupportedChainError(c))
+}
+
+func (c ChainId) CollaborateRpcClients() []*ethclient.Client {
+	return collaborateRpcClientsInstances.InstanceOf(c)
+}
+
+func (c ChainId) Logger() zerolog.Logger {
+	logger := config.GlobalLogger().With().Str("chain", c.Name()).Logger()
+	if chain, ok := config.Chain(c.Name()); ok && chain.Debug && logger.GetLevel() > zerolog.DebugLevel {
+		// if the debug is configured, override the global log level
+		logger = logger.Level(zerolog.DebugLevel)
+	}
+	return logger
+}
+
+func (c ChainId) BlockSpeed() time.Duration {
+	if conf, ok := config.Chain(c.Name()); ok && conf.BlockSpeed > 0 {
+		return time.Duration(conf.BlockSpeed) * time.Millisecond
+	}
+	return blockSpeed[c]
+}
+
+func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
+	return uint64(d/c.BlockSpeed()) + 1
+}
+
+func (c ChainId) PollingInterval() time.Duration {
+	if conf, ok := config.Chain(c.Name()); ok {
+		return time.Duration(conf.PollingInterval) * time.Second
+	}
+	return 0
+}
+
+func (c ChainId) PollingHeaders() bool {
+	if conf, ok := config.Chain(c.Name()); ok {
+		return conf.PollingHeaders
+	}
+	return false
 }

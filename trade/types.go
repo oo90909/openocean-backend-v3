@@ -1,8 +1,11 @@
 package trade
 
 import (
+	"fmt"
 	"math/big"
+	"slices"
 
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/storage"
@@ -22,10 +25,23 @@ type QuoteRequest struct {
 	Disabled         set.Set[name.ProtocolName]
 	DeepLevel        uint8
 	Referrer         common.Address
-	ReferrerFee      uint64
-	ReferrerFeeShare uint64
+	ReferrerFee      int
+	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
+}
+
+func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
+	amount = new(big.Int).Set(r.Amount)
+	if r.Referrer != constants.ZeroAddress && r.ReferrerFee > 0 {
+		fee = new(big.Int).SetInt64(int64(min(r.ReferrerFee, 1000)))
+		fee = fee.Mul(amount, fee).Div(fee, constants.FeeDenominator)
+		amount = amount.Sub(amount, fee)
+		feeShare = new(big.Int).SetInt64(int64(min(max(r.ReferrerFeeShare, 0), 10000)))
+		feeShare = feeShare.Mul(fee, feeShare).Div(feeShare, constants.FeeDenominator)
+		fee = fee.Sub(fee, feeShare)
+	}
+	return
 }
 
 type SwapRequest struct {
@@ -34,18 +50,27 @@ type SwapRequest struct {
 	Caller              common.Address
 	Account             common.Address
 	Slippage            int
-	PriorityReferrerFee int64
+	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
 }
 
-func (r *SwapRequest) amountWithoutFee() *big.Int {
-	return new(big.Int).Set(r.Amount) // TODO
+func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
+	amount = new(big.Int).Set(r.Amount)
+	if r.Referrer != constants.ZeroAddress {
+		fee = new(big.Int).SetInt64(int64(min(r.PriorityReferrerFee, r.ReferrerFee, 1000)))
+		fee = fee.Mul(amount, fee).Div(fee, constants.FeeDenominator)
+		amount = amount.Sub(amount, fee)
+		feeShare = new(big.Int).SetInt64(int64(min(max(r.ReferrerFeeShare, 0), 10000)))
+		feeShare = feeShare.Mul(fee, feeShare).Div(feeShare, constants.FeeDenominator)
+		fee = fee.Sub(fee, feeShare)
+	}
+	return
 }
 
 type SwapFlags uint64
 
 const (
-	DisableSlippageCollection SwapFlags = 1 << iota
+	DisableSlippageCollection SwapFlags = 1 << iota // slippage collection is enabled by default
 	DisableGasOptimization
 	DisableTradingFee
 )
@@ -54,6 +79,8 @@ const (
 	DisableUniswapV2Caller SwapFlags = 1 << 63
 	DisableUniswapV3Caller SwapFlags = 1 << 62
 	DisableDirectRoute     SwapFlags = 1 << 61
+	DisableRfqProtocols    SwapFlags = 1 << 60
+	EnableGmxV2            SwapFlags = 1 << 59
 )
 
 func (sf SwapFlags) IsSet(f SwapFlags) bool {
@@ -65,6 +92,23 @@ func (sf SwapFlags) Set(flags ...SwapFlags) SwapFlags {
 		sf = sf | f
 	}
 	return sf
+}
+
+func (sf SwapFlags) String() string {
+	flags := make([]string, 0)
+	if sf.IsSet(DisableSlippageCollection) {
+		flags = append(flags, "SlippageCollectionDisabled")
+	}
+	if sf.IsSet(DisableGasOptimization) {
+		flags = append(flags, "GasOptimizationDisabled")
+	}
+	if sf.IsSet(DisableDirectRoute) {
+		flags = append(flags, "DirectRouteDisabled")
+	}
+	if sf.IsSet(EnableGmxV2) {
+		flags = append(flags, "GmxV2Enabled")
+	}
+	return fmt.Sprintln(flags)
 }
 
 type DexOutput struct {
@@ -114,11 +158,32 @@ type Quote struct {
 type Swap struct {
 	Quote
 
-	MinOutput string        `json:"minOutAmount"`
-	From      string        `json:"from"`
-	To        string        `json:"to"`
-	Value     string        `json:"value"`
-	GasPrice  string        `json:"gasPrice"`
-	Data      string        `json:"data"`
-	ChainId   chain.ChainId `json:"chainId"`
+	MinOutput   string        `json:"minOutAmount"`
+	From        string        `json:"from"`
+	To          string        `json:"to"`
+	Value       string        `json:"value"`
+	GasPrice    string        `json:"gasPrice"`
+	Data        string        `json:"data"`
+	ChainId     chain.ChainId `json:"chainId"`
+	RfqDeadline uint64        `json:"rfqDeadline"`
+}
+
+var (
+	deprecatedOoe    = token.NewPartialToken(chain.Eth, common.HexToAddress("0x7778360F035C589fCE2f4eA5786CbD8B36e5396B"), 18)
+	deprecatedOoeBsc = token.NewPartialToken(chain.Bsc, common.HexToAddress("0x9029FdFAe9A03135846381c7cE16595C3554e10A"), 18)
+
+	coordinateTokens = []token.Token{
+		token.NewPartialToken(chain.Eth, common.HexToAddress("0x173E552Bf97BBD50b455514ac52991Ef639ba703"), 9),  // SHIDO
+		token.NewPartialToken(chain.Eth, common.HexToAddress("0xeD354cAE598148846aa9694254C854fc7051163c"), 18), // SHIDO
+		token.NewPartialToken(chain.Bsc, common.HexToAddress("0x733Af324146DCfe743515D8D77DC25140a07F9e0"), 9),  // SHIDO
+		token.NewPartialToken(chain.Bsc, common.HexToAddress("0x0B842c7b18bef85DAeA11F23E1daBe0d6671c19a"), 18), // SHIDO
+	}
+)
+
+func DeprecatedToken(t token.Token) bool {
+	return deprecatedOoe.Equals(t) || deprecatedOoeBsc.Equals(t)
+}
+
+func CoordinateToken(t token.Token) bool {
+	return slices.IndexFunc(coordinateTokens, func(v token.Token) bool { return v.Equals(t) }) >= 0
 }

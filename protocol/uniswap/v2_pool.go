@@ -7,11 +7,19 @@ import (
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/wrapper"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/core/types"
+)
+
+var (
+	maxUint112 = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 112), constants.BigOne)
 )
 
 type uniswapV2State struct {
@@ -51,6 +59,9 @@ func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
 	if p.fee.NumeratorCall != nil {
 		calls = append(calls, p.fee.NumeratorCall(p.Address()))
 	}
+	if p.fee.NumeratorCallTokens != nil {
+		calls = append(calls, p.fee.NumeratorCallTokens(p.token0, p.token1))
+	}
 	return calls
 }
 
@@ -76,37 +87,26 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		fn = new(big.Int).SetUint64(p.fee.Numerator)
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	gas := big.NewInt(140_000) // TODO
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		if new(big.Int).Add(inReserve, input).Cmp(maxUint112) > 0 {
+			return constants.BigZero, gas, nil
+		}
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-		output := new(big.Int)
-		if denominator.Cmp(output) > 0 {
-			output = output.Div(numerator, denominator)
-		}
+		output := new(big.Int).Div(numerator, denominator)
 		return output, gas, nil
 	}
 }
 
 func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, directRoute := b.SingleAndDirectRoute()
+	_, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
 		b.SrcReceiver = p.Address()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	state := p.StaleState() // should never be nil if the BuildCalls() is called
 	fn := state.Fee
@@ -114,7 +114,10 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 		fn = new(big.Int).SetUint64(p.fee.Numerator)
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{}) // TODO handle options
+	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{
+		Frax:       p.Name() == string(name.Frax),   // affect all chains with the same name 'FraxFinance'
+		NoCalldata: p.Name() == string(name.Bakery), // TODO zenlink
+	})
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
 		// already transferred into this pool
@@ -142,4 +145,33 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 		return result, nil
 	}
 	return nil, nil
+}
+
+func (p *uniswapV2LikeProtocol) DisableUniswapV2Call() bool {
+	return p.ChainId().DisableUniswapV2Call() || p.Name() == string(name.Frax) || p.Name() == string(name.Bakery) // TODO zenlink
+}
+
+func (p *uniswapV2LikeProtocol) AppendUniswapV2Pool(b *trade.CallsBuilder, from, to token.Token, next any) {
+	if !b.Flags.IsSet(trade.DisableUniswapV2Caller) {
+		if b.UniswapV2Pools == nil {
+			b.UniswapV2Pools = make([]*big.Int, 0)
+		}
+		state := p.StaleState() // should never be nil if the BuildCalls() is called
+		fn := state.Fee
+		if fn == nil {
+			fn = new(big.Int).SetUint64(p.fee.Numerator)
+		}
+		fd := new(big.Int).SetUint64(p.fee.Denominator)
+		pool := trade.EncodeUniswapV2Pool(
+			p.Address(),
+			from,
+			to,
+			trade.UniswapV2Fee{Numerator: fn, Denominator: fd},
+			trade.UniswapV2CallOption{Unwrap: to.Equals(b.Request.Out.Wrapped()) && slices.Every(next.([]protocol.Protocol), func(_ int, p protocol.Protocol) bool {
+				_, ok := p.(*wrapper.NativeWrapper)
+				return ok
+			})},
+		)
+		b.UniswapV2Pools = append(b.UniswapV2Pools, pool)
+	}
 }

@@ -15,9 +15,28 @@ type register struct {
 }
 
 var registers = map[chain.ChainId]*register{
-	chain.Eth:      {f: registerEthFactories},
-	chain.Bsc:      {f: registerBscFactories},
-	chain.Arbitrum: {f: registerArbitrumFactories},
+	chain.Eth:       {f: registerEthFactories},
+	chain.Bsc:       {f: registerBscFactories},
+	chain.Polygon:   {f: registerPolygonFactories},
+	chain.Arbitrum:  {f: registerArbitrumFactories},
+	chain.Base:      {f: registerBaseFactories},
+	chain.Telos:     {f: registerTelosFactories},
+	chain.Linea:     {f: registerLineaFactories},
+	chain.Avalanche: {f: registerAvaxFactories},
+	chain.Fantom:    {f: registerFantomFactories},
+	chain.Kava:      {f: registerKavaFactories},
+	chain.Sei:       {f: registerSeiFactories},
+	chain.Optimism:  {f: registerOptimismFactories},
+	chain.Zksync:    {f: registerZksyncFactories},
+	chain.Scroll:    {f: registerScrollFactories},
+	chain.Celo:      {f: registerCeloFactories},
+	chain.Aurora:    {f: registerAuroraFactories},
+	chain.Cronos:    {f: registerCronosFactories},
+	chain.Harmony:   {f: registerHarmonyFactories},
+	chain.Metis:     {f: registerMetisFactories},
+	chain.PolygonZk: {f: registerPolygonZkFactories},
+	chain.Gnosis:    {f: registerGnosisFactories},
+	chain.OpBnb:     {f: registerOpBnbFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {

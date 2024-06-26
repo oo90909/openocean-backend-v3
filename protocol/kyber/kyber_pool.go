@@ -11,6 +11,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -73,7 +74,7 @@ func (p *kyberSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	}
 	fn := state.Fee
 	fd := constants.BigPows[18]
-	gas := big.NewInt(140_000) // TODO
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))
@@ -92,22 +93,11 @@ func (p *kyberSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 }
 
 func (p *kyberSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, directRoute := b.SingleAndDirectRoute()
+	_, directRoute := b.SingleAndDirectRoute()
 	if directRoute {
 		b.SrcReceiver = p.Address()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	call := b.KyberSwapCall(p.Address(), from, to, receiver)
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {

@@ -8,6 +8,11 @@ import (
 	"backend.v3/pkg/multicall"
 )
 
+type NillableStateful interface {
+	// if nil result can be consumed
+	NillableOnError(error) bool
+}
+
 func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (int, int) {
 	if slice == 0 {
 		return len(callCounts), len(calls)
@@ -16,8 +21,8 @@ func sliceWhere(callCounts []int, calls []*multicall.ContractCall, slice int) (i
 	size := 0
 	for i, count := range callCounts {
 		size += count
-		if size > slice {
-			return i + 1, size
+		if i > 0 && size > slice {
+			return i, size - count
 		}
 		idx = i + 1
 	}
@@ -61,12 +66,19 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 				}
 
 				if err != nil {
+					m.Logger.Debug().Str("scope", "multicall").Int("slice", slice).Int("consumers", len(consumers)).Int("calls", len(calls)).Err(err).Send()
 					if len(consumers) > 1 {
 						Fetch(m, consumers, callCounts, calls, len(calls)/2, consume, bn) // recursive call
 						return
 					} else {
-						// TODO loggin error
-						fmt.Printf("multicall %s failed: %s", calls, err)
+						stringers := make([]fmt.Stringer, len(calls))
+						for i, call := range calls {
+							stringers[i] = call
+						}
+						m.Logger.Error().Str("scope", "multicall").Stringers("calls", stringers).Err(err).Send()
+						if stateful, ok := any(consumers[0]).(NillableStateful); ok && stateful.NillableOnError(err) {
+							consume(consumers[0], nil, 0)
+						}
 						return
 					}
 				}

@@ -1,17 +1,22 @@
 package state
 
 import (
-	"errors"
+	goerrors "errors"
 	"sync/atomic"
 
+	"backend.v3/config"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 const maxStateHistoryBlocks = 3
 
 var (
-	ErrInvalidLogReceived = errors.New("invalid log received")
+	ErrInvalidLogReceived = goerrors.New("invalid log received")
+	ErrSubscirberInvalid  = goerrors.New("subscriber is invalid")
+	ErrLogProcessPanic    = goerrors.New("log process panic")
 )
 
 type StatefulLogSubscriber[S any] struct {
@@ -29,18 +34,20 @@ type StatefulLogSubscriber[S any] struct {
 	// optional
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
 	AfterStateSet        func(state *S, blockNumber uint64) // state set callback
-	AfterInvalidate      func(valid *atomic.Bool)           // invalidation callback
+	BeforeInvalidate     func() bool                        // invalidation precondition, return false to interrupt invalidation
 	LogSubscriberConfig  LogSubscriberConfig
 }
 
 type StatefulInitialization[S any] struct {
 	State         *S
-	Nillable      bool
 	CacheLoaded   bool // whether the state is loaded from cache, e.g. redis
 	SkipSubscribe bool
 }
 
 func (sls *StatefulLogSubscriber[S]) EnsureStatefulLogSubscriber(manager BlockManager, addresses []common.Address, processLog func(state *S, log *types.Log, header *types.Header) (*S, error)) {
+	if len(addresses) > 1 {
+		panic("todo: multiple subscribe not supported now")
+	}
 	sls.manager = manager
 	sls.addresses = addresses
 	sls.stateHistory = NewHistory[*S]()
@@ -104,6 +111,7 @@ func (sls *StatefulLogSubscriber[S]) ProcessLogs(state *S, logs []*types.Log, bl
 
 func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockHeader *types.Header) (*S, error) {
 	if sls.processLogFunc != nil {
+		config.GlobalLogger().Trace().Stringer("addr", log.Address).Stringer("hash", log.TxHash).Stringer("log", log.Topics[0]).Msg("processing log")
 		return sls.processLogFunc(state, log, blockHeader)
 	}
 	return nil, nil
@@ -111,14 +119,16 @@ func (sls *StatefulLogSubscriber[S]) ProcessLog(state *S, log *types.Log, blockH
 
 // *** may block ***
 func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option StatefulInitialization[S]) error {
-	if option.State != nil && option.CacheLoaded {
-		// not clearing the invalid flag and not calling state set callback
-		sls.setStateHistory(option.State, blockNumber)
-		sls.setState(option.State, blockNumber)
-	} else if option.State != nil || option.Nillable {
-		sls.SetState(option.State, blockNumber)
+	if option.State != nil {
+		if option.CacheLoaded {
+			// not clearing the invalid flag and not calling state set callback
+			sls.setStateHistory(option.State, blockNumber)
+			sls.setState(option.State, blockNumber)
+		} else {
+			sls.SetState(option.State, blockNumber)
+		}
 	}
-	if option.SkipSubscribe {
+	if config.Slave() || option.SkipSubscribe {
 		sls.SetTracking(true)
 		return nil
 	}
@@ -126,28 +136,30 @@ func (sls *StatefulLogSubscriber[S]) Initialize(blockNumber uint64, option State
 }
 
 // *** may block ***
-func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) error {
+func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[uint64]*types.Header) (err error) {
+	var blockNumber uint64
+	defer func() {
+		if r := recover(); r != nil {
+			config.GlobalLogger().WithLevel(zerolog.PanicLevel).Str("scope", "subscriber").Uint64("block", blockNumber).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			err = ErrLogProcessPanic
+		}
+	}()
 	if sls.valid.Load() {
 		for i := 0; i < len(logs); {
-			blockNumber := logs[i].BlockNumber
+			blockNumber = logs[i].BlockNumber
 			if logs[i].BlockNumber < blockNumber {
-				return errors.New("received blocks out of order")
+				return goerrors.New("received blocks out of order")
 			}
 			blockHeader := blockHeaders[blockNumber]
-			if blockHeader == nil {
-				return errors.New("missing block header")
-			}
-
 			logIndex := logs[i].Index
 			j := i + 1
 			for j < len(logs) && logs[j].BlockNumber == blockNumber {
 				if logs[j].Index <= logIndex {
-					return errors.New("received logs out of order")
+					return goerrors.New("received logs out of order")
 				}
 				logIndex = logs[j].Index
 				j++
 			}
-
 			if state, ok := sls.stateHistory.GetBefore(blockNumber, sls.LogSubscriberConfig.Serialized); ok {
 				next, err := sls.ProcessBlockLogs(state, logs[i:j], blockHeader)
 				if err != nil {
@@ -157,11 +169,11 @@ func (sls *StatefulLogSubscriber[S]) Update(logs []*types.Log, blockHeaders map[
 					sls.SetState(next, blockNumber)
 				}
 			}
-
 			i = j
 		}
+		return nil
 	}
-	return nil
+	return ErrSubscirberInvalid
 }
 
 func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
@@ -169,9 +181,8 @@ func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
 }
 
 func (sls *StatefulLogSubscriber[S]) Invalidate() {
-	sls.valid.Store(false)
-	if sls.AfterInvalidate != nil {
-		sls.AfterInvalidate(&sls.valid)
+	if sls.BeforeInvalidate == nil || sls.BeforeInvalidate() {
+		sls.valid.Store(false)
 	}
 }
 

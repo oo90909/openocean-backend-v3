@@ -100,14 +100,14 @@ func quote(cx, cy, lx, ly, dx, a *big.Int) *big.Int {
 
 func wmul(x, y *big.Int) *big.Int {
 	r := new(big.Int).Mul(x, y)
-	r = r.Add(r, new(big.Int).Div(wad, big.NewInt(2)))
-	return r.Div(r, wad)
+	r = r.Add(r, new(big.Int).Quo(wad, big.NewInt(2)))
+	return r.Quo(r, wad)
 }
 
 func wdiv(x, y *big.Int) *big.Int {
 	r := new(big.Int).Mul(x, wad)
-	r = r.Add(r, new(big.Int).Div(y, big.NewInt(2)))
-	return r.Div(r, y)
+	r = r.Add(r, new(big.Int).Quo(y, big.NewInt(2)))
+	return r.Quo(r, y)
 }
 
 func sqrt(y, guess *big.Int) *big.Int {
@@ -140,11 +140,11 @@ func sqrt(y, guess *big.Int) *big.Int {
 		} else {
 			z.Set(y)
 		}
-		x := new(big.Int).Div(y, z)
-		x = x.Add(x, z).Div(x, two)
+		x := new(big.Int).Quo(y, z)
+		x = x.Add(x, z).Quo(x, two)
 		for x.Cmp(z) != 0 {
 			z.Set(x)
-			x = x.Add(new(big.Int).Div(y, x), x).Div(x, two)
+			x = x.Add(new(big.Int).Quo(y, x), x).Quo(x, two)
 		}
 		return z
 	} else if y.Cmp(zero) != 0 {
@@ -159,7 +159,32 @@ func solveQuad(b, c *big.Int) *big.Int {
 	y := big.NewInt(4)
 	y = y.Mul(c, y).Mul(y, wad)
 	r := sqrt(y.Add(x, y), b)
-	return r.Sub(r, b).Div(r, big.NewInt(2))
+	return r.Sub(r, b).Quo(r, big.NewInt(2))
+}
+
+func exactDepositLiquidityInEquilImpl(delta, cash, liability, amp *big.Int) *big.Int {
+	r := new(big.Int)
+	if liability.Cmp(constants.BigZero) == 0 {
+		return r.Set(delta)
+	}
+
+	// int256 r_i = A_i.wdiv(L_i);
+	// int256 k = D_i + A_i;
+	// int256 b = k.wmul(WAD_I - A) + 2 * A.wmul(L_i);
+	// int256 c = k.wmul(A_i - (A * L_i) / r_i) - k.wmul(k) + A.wmul(L_i).wmul(L_i);
+	// int256 l = b * b - 4 * A * c;
+	// return (-b + l.sqrt(b)).wdiv(A) / 2;
+
+	ri := wdiv(cash, liability)
+	k := new(big.Int).Add(delta, cash)
+	b := new(big.Int).Add(wmul(k, new(big.Int).Sub(constants.BigPows[18], amp)), new(big.Int).Mul(constants.BigTwo, wmul(liability, amp)))
+	c := new(big.Int).Mul(amp, liability)
+	c = wmul(k, c.Quo(c, ri).Sub(cash, c))
+	c = c.Sub(c, wmul(k, k)).Add(c, wmul(wmul(amp, liability), liability))
+	l := new(big.Int).Mul(b, b)
+	l = l.Sub(l, new(big.Int).Mul(new(big.Int).Mul(big.NewInt(4), amp), c))
+	r = wdiv(r.Neg(b).Add(r, sqrt(l, b)), amp)
+	return r.Quo(r, constants.BigTwo)
 }
 
 // event handlers
@@ -204,5 +229,107 @@ func (s *wombatState) onSetHaircutRate(event *wombat.WombatPoolSetHaircutRate) (
 		HaircutRate: event.Value,
 		EndCovRatio: s.EndCovRatio,
 		Assets:      s.Assets,
+	}, nil
+}
+
+func (s *wombatState) onFillPool(i int, event *wombat.WombatPoolFillPool) (*wombatState, error) {
+	assets := make([]*wombatAssetState, 0, len(s.Assets))
+	for j, asset := range s.Assets {
+		if i == j {
+			assets = append(assets, &wombatAssetState{
+				Decimals:      asset.Decimals,
+				Cash:          new(big.Int).Add(asset.Cash, event.Amount),
+				Liability:     asset.Liability,
+				RelativePrice: asset.RelativePrice,
+			})
+		} else {
+			assets = append(assets, asset)
+		}
+	}
+	return &wombatState{
+		Dynamic:     s.Dynamic,
+		Paused:      s.Paused,
+		Amp:         s.Amp,
+		HaircutRate: s.HaircutRate,
+		EndCovRatio: s.EndCovRatio,
+		Assets:      assets,
+	}, nil
+}
+
+func (s *wombatState) onDeposit(i int, event *wombat.WombatPoolDeposit) (*wombatState, error) {
+	asset := s.Assets[i]
+	amount := asset.toWad(event.Amount)
+	liability := exactDepositLiquidityInEquilImpl(amount, asset.Cash, asset.Liability, s.Amp)
+	if liability.Cmp(amount) < 0 {
+		liability = amount
+	}
+	assets := make([]*wombatAssetState, 0, len(s.Assets))
+	for j := range s.Assets {
+		if i == j {
+			assets = append(assets, &wombatAssetState{
+				Decimals:      asset.Decimals,
+				Cash:          new(big.Int).Add(asset.Cash, amount),
+				Liability:     new(big.Int).Add(asset.Liability, liability),
+				RelativePrice: asset.RelativePrice,
+			})
+		} else {
+			assets = append(assets, s.Assets[j])
+		}
+	}
+	return &wombatState{
+		Dynamic:     s.Dynamic,
+		Paused:      s.Paused,
+		Amp:         s.Amp,
+		HaircutRate: s.HaircutRate,
+		EndCovRatio: s.EndCovRatio,
+		Assets:      assets,
+	}, nil
+}
+
+func (s *wombatState) onSwap(i, j int, event *wombat.WombatPoolSwap) (*wombatState, error) {
+	from := s.Assets[i]
+	to := s.Assets[j]
+
+	fromCash := new(big.Int).Set(from.Cash)
+	fromLiability := new(big.Int).Set(from.Liability)
+	fromAmount := from.toWad(event.FromAmount)
+	if s.Dynamic {
+		scale := new(big.Int).Mul(wad, from.RelativePrice)
+		scale = scale.Div(scale, to.RelativePrice)
+		if scale.Cmp(wad) != 0 {
+			fromCash = fromCash.Mul(fromCash, scale).Div(fromCash, wad)
+			fromLiability = fromLiability.Mul(fromLiability, scale).Div(fromLiability, wad)
+			fromAmount = fromAmount.Mul(fromAmount, scale).Div(fromAmount, wad)
+		}
+	}
+	toAmount := quote(fromCash, to.Cash, fromLiability, to.Liability, fromAmount, s.Amp)
+
+	assets := make([]*wombatAssetState, 0, len(s.Assets))
+	for k, asset := range s.Assets {
+		if k == i {
+			assets = append(assets, &wombatAssetState{
+				Decimals:      asset.Decimals,
+				Cash:          new(big.Int).Add(asset.Cash, fromAmount),
+				Liability:     asset.Liability,
+				RelativePrice: asset.RelativePrice,
+			})
+		} else if k == j {
+			assets = append(assets, &wombatAssetState{
+				Decimals:      asset.Decimals,
+				Cash:          new(big.Int).Sub(asset.Cash, toAmount),
+				Liability:     asset.Liability,
+				RelativePrice: asset.RelativePrice,
+			})
+		} else {
+			assets = append(assets, asset)
+		}
+	}
+	return &wombatState{
+		Dynamic:     s.Dynamic,
+		Paused:      s.Paused,
+		Amp:         s.Amp,
+		HaircutRate: s.HaircutRate,
+		EndCovRatio: s.EndCovRatio,
+		Assets:      assets,
 	}, nil
 }

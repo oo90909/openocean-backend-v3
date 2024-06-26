@@ -2,6 +2,7 @@ package swap
 
 import (
 	"math/big"
+	"math/rand"
 
 	"backend.v3/constants"
 	"backend.v3/distribution"
@@ -13,6 +14,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -29,6 +31,7 @@ type pathFinder struct {
 	toConnector    token.Token
 	pricesToNative map[common.Address]*big.Int
 	routes         []*route.Route
+	directRoutes   []*route.Route
 
 	distribution distribution.Distribution
 }
@@ -69,7 +72,7 @@ func (pf *pathFinder) estimatedGas() *big.Int {
 }
 
 func (pf *pathFinder) protocolOutputs() []distribution.ComputationOutputs[protocol.Protocol] {
-	return route.DirectOutputs(pf.routes, pf.from, pf.to)
+	return route.DirectOutputs(pf.directRoutes, pf.from, pf.to)
 }
 
 func (pf *pathFinder) ensure() *pathFinder {
@@ -99,7 +102,7 @@ func (pf *pathFinder) ensurePricesToNative() {
 	if pf.pricesToNative == nil {
 		connectors, _ := pf.connectors.AddLast(pf.to, pf.fromConnector, pf.toConnector)
 		prices := pf.ctx.Oracle().PricesToNative(connectors...)
-		pricesToNative := make(map[common.Address]*big.Int, 0)
+		pricesToNative := make(map[common.Address]*big.Int)
 		for i, p := range prices {
 			pricesToNative[connectors[i].Address()] = p
 		}
@@ -133,7 +136,8 @@ func (pf *pathFinder) ensureRoutes() {
 			for _, c := range cs {
 				hash := c.Hash()
 				if !hashes.Has(hash) {
-					r := route.NewRoute(pf.from, pf.to, 10, pf.pricesToNative, pf.gasPrice).EnsureOrDispose(pf.ctx, c, 20, pf.builder)
+					r := route.NewRoute(pf.from, pf.to, route.DefaultRoutePartition, pf.pricesToNative, pf.gasPrice)
+					r = r.EnsureOrDispose(pf.ctx, c, route.DefaultSubRoutePartition, pf.builder)
 					if r != nil {
 						routes = append(routes, r)
 					}
@@ -143,6 +147,7 @@ func (pf *pathFinder) ensureRoutes() {
 		}
 
 		pf.routes = routes
+		pf.directRoutes = route.DirectRoutes(routes, pf.from, pf.to)
 	}
 }
 
@@ -172,7 +177,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 		for i, r := range routes {
 			outputs[i] = r.Outputs()
 		}
-		dist := distribution.NewComputationOutputsDistribution(outputs, 10) // TODO not fixed
+		dist := distribution.NewComputationOutputsDistribution(outputs, route.DefaultRoutePartition)
 		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}
@@ -199,7 +204,7 @@ func (pf *pathFinder) BuildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 		b.SetRouteDistribution(cd)
 		value.BuildCalls(b, part)
 	})
-	return b.Settle()
+	return b
 }
 
 func (pf *pathFinder) description() trade.Path {
@@ -214,7 +219,31 @@ func (pf *pathFinder) description() trade.Path {
 	return trade.Path{
 		From:   pf.from.Address().Hex(),
 		To:     pf.to.Address().Hex(),
-		Parts:  10, // TODO fixed for now
+		Parts:  route.DefaultRoutePartition,
 		Routes: routes,
 	}
+}
+
+func protocolPredicate(r *trade.QuoteRequest) protocol.Predicate {
+	if r.Flags.IsSet(trade.DisableRfqProtocols) {
+		return func(p protocol.Protocol) bool {
+			return !p.Factory().Flags().Rfq
+		}
+	}
+	return nil
+}
+
+func estimatedGas(pf *pathFinder) *big.Int {
+	gas := pf.estimatedGas()
+	if gas == nil {
+		gas = constants.BigZero
+	}
+	if base, ok := gasstation.Base(pf.ctx.ChainId()); ok {
+		gas = base.Add(base, gas)
+	}
+	return randomizeGas(gas)
+}
+
+func randomizeGas(gas *big.Int) *big.Int {
+	return new(big.Int).Add(gas, big.NewInt(rand.Int63n(2000)+9000)) // gas + rand[9000, 11000)
 }

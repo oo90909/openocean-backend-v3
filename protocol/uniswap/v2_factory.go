@@ -32,11 +32,14 @@ var (
 )
 
 type Fee struct {
-	Numerator     uint64
-	Denominator   uint64
-	NumeratorCall func(pool common.Address) *multicall.ContractCall
-	Normalizer    func(fee any) *big.Int
+	Numerator           uint64
+	Denominator         uint64
+	NumeratorCall       func(pool common.Address) *multicall.ContractCall
+	NumeratorCallTokens func(token0, token1 token.Token) *multicall.ContractCall
+	Normalizer          func(fee any) *big.Int
 }
+
+type uniswapV2LikeProtocolBuilder func(f *UniswapV2LikeProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol
 
 type UniswapV2LikeProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
@@ -45,6 +48,7 @@ type UniswapV2LikeProtocolFactory struct {
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	builder       uniswapV2LikeProtocolBuilder
 }
 
 func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
@@ -52,11 +56,24 @@ func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolNam
 		fee:           fee,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		builder: func(f *UniswapV2LikeProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol {
+			p := &uniswapV2LikeProtocol{
+				token0: token0,
+				token1: token1,
+				fee:    f.fee,
+			}
+			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+			p.EnsureBaseProtocol(f, address)
+			p.Flgs.Sendable = true
+			p.Flgs.Recievable = true
+			p.Abi = UniswapV2PoolAbi
+			return p
+		},
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
-	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
 
@@ -74,7 +91,13 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 	}
 	p, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return []protocol.Protocol{p}
@@ -108,25 +131,17 @@ func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 tok
 	return crypto.Keccak256Hash(data).Hex()
 }
 
-func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *uniswapV2LikeProtocol {
-	p := &uniswapV2LikeProtocol{
-		token0: token0,
-		token1: token1,
-		fee:    f.fee,
-	}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Flgs.Sendable = true
-	p.Flgs.Recievable = true
-	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
-
+func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) protocol.Protocol {
+	p := f.builder(f, address, token0, token1)
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+			identifier := f.identifier(token0, token1)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
+				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
-
 	return p
 }
 

@@ -7,7 +7,24 @@ import (
 	"backend.v3/token"
 )
 
-func (s *solidlyState) compute(from token.Token, to token.Token, input *big.Int) (output *big.Int) {
+type solidlyState struct {
+	Reserve0       *big.Int   `json:"rsv0"`
+	Reserve1       *big.Int   `json:"rsv1"`
+	FeeNumerators  []*big.Int `json:"feeN,omitempty"`
+	FeeDenominator *big.Int   `json:"feeD,omitempty"`
+	Stable         bool       `json:"stable"` // some pool has dynamic stable flag, e.g. Camelot
+}
+
+func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
+	fn := s.FeeNumerators[0]
+	if len(s.FeeNumerators) > 1 && !zeroForOne {
+		fn = s.FeeNumerators[1]
+	}
+	fee := new(big.Int).Set(s.FeeDenominator)
+	return fee.Lsh(fee, 12).Add(fee, fn)
+}
+
+func (s *solidlyState) compute(from token.Token, to token.Token, amount *big.Int, camelotVariant bool) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			output = constants.BigZero
@@ -26,9 +43,9 @@ func (s *solidlyState) compute(from token.Token, to token.Token, input *big.Int)
 	}
 	fd := s.FeeDenominator
 
-	fee := new(big.Int).Set(input)
+	fee := new(big.Int).Set(amount)
 	fee = fee.Mul(fee, fn).Div(fee, fd)
-	input = new(big.Int).Sub(input, fee)
+	input := new(big.Int).Sub(amount, fee)
 	if s.Stable {
 		scale := constants.BigPows[18]
 		decimal0, decimal1 := from.Decimals(), to.Decimals()
@@ -45,6 +62,17 @@ func (s *solidlyState) compute(from token.Token, to token.Token, input *big.Int)
 		input = input.Mul(input, constants.BigPows[18-from.Decimals()])
 		y := new(big.Int).Sub(outReserve, getY(input.Add(inReserve, input), k, outReserve))
 		output = y.Mul(y, constants.BigPows[to.Decimals()]).Div(y, scale)
+		return
+	} else if camelotVariant {
+		// volatile pool of camelot variant, same as UniswapV2
+		inReserve, outReserve := s.Reserve0, s.Reserve1
+		if to.SortsBefore(from) {
+			inReserve, outReserve = outReserve, inReserve
+		}
+		input = new(big.Int).Mul(amount, new(big.Int).Sub(fd, fn))
+		numerator := new(big.Int).Mul(input, outReserve)
+		denominator := new(big.Int).Add(input, new(big.Int).Mul(inReserve, fd))
+		output = new(big.Int).Div(numerator, denominator)
 		return
 	}
 	// Volatile

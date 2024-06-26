@@ -1,18 +1,23 @@
 package token
 
 import (
+	"errors"
 	"fmt"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/config"
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/storage"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
+
+var ErrTokenNotFound = errors.New("token not found")
 
 type TokenLocator interface {
 	Locate(address common.Address) (Token, error)
@@ -22,17 +27,18 @@ type onchainTokenLocator struct {
 	chainId chain.ChainId
 	s       storage.Storage
 	m       *multicall.Multicall
+	logger  zerolog.Logger
 }
 
 func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
-	if tl.chainId.NativeAddress() == address {
-		// TODO handle all valid native addresses
+	if tl.chainId != chain.Celo && address == constants.EthAddress || address == constants.ZeroAddress || address == constants.MaticAddress {
+		// Celo chain has no native token
 		return EtherOnChain(tl.chainId), nil
 	}
 
 	key := fmt.Sprintf("%d-%s", tl.chainId, address)
 	if cached, ok := tokenCache.Load(key); ok {
-		return cached.(*token), nil
+		return cached.(Token), nil
 	}
 
 	if t, err := tl.s.FetchToken(address); err == nil && !t.Blank() {
@@ -50,14 +56,18 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	defer cancel()
 	_, results, err := tl.m.Aggregate(ctx, calls...)
 	if err != nil {
-		// TODO logging error
+		tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to locate token")
 		return nil, err
 	}
 	decimals := results[0].(uint8)
 	symbol := results[1].(string)
 	name := results[2].(string)
 
-	go tl.s.PersistToken(&storage.Token{Address: address.Hex(), Decimals: decimals, Symbol: symbol, Name: name})
+	go func() {
+		if err := tl.s.PersistToken(&storage.Token{Address: address.Hex(), Decimals: decimals, Symbol: symbol, Name: name}); err != nil {
+			tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to persist token")
+		}
+	}()
 
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
@@ -70,12 +80,12 @@ type cachedTokenLocator struct {
 
 func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
 	if tl.nils.Has(address) {
-		return nil, nil
+		return nil, ErrTokenNotFound
 	}
-	token, _ := tl.cache.Get(address)
-	if token == nil {
+	token, err := tl.cache.Get(address)
+	if err != nil {
 		tl.nils.Add(address)
-		return nil, nil
+		return nil, ErrTokenNotFound
 	}
 	return token, nil
 }
@@ -84,16 +94,17 @@ func (tl *cachedTokenLocator) locate(address common.Address) (Token, error) {
 	return tl.tl.Locate(address)
 }
 
-var tokenLocatorInstances = chain.NewChainInstances[TokenLocator](func(chainId chain.ChainId) (TokenLocator, error) {
+var tokenLocatorInstances = chain.NewChainInstances(func(chainId chain.ChainId) (TokenLocator, error) {
 	tl := &cachedTokenLocator{
 		tl: &onchainTokenLocator{
 			chainId: chainId,
 			s:       storage.ServiceStorageOfChain(chainId),
 			m:       multicall.MulticallOfChain(chainId),
+			logger:  chainId.Logger().With().Str("scope", "locator").Logger(),
 		},
 		nils: set.NewSyncMapSet[common.Address](),
 	}
-	tl.cache = cache.NewLoadableSimpleCache[common.Address, Token](tl.locate)
+	tl.cache = cache.NewLoadableSimpleCache(tl.locate)
 	return tl, nil
 })
 

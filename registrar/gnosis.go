@@ -1,0 +1,106 @@
+package registrar
+
+import (
+	"math/big"
+
+	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
+	"backend.v3/protocol"
+	"backend.v3/protocol/balancer"
+	"backend.v3/protocol/curve"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerGnosisFactories(ctx protocol.Context) {
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wxdai, nil))
+
+	// SushiSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SushiSwapGnosis,
+		common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Honeyswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Honeyswap,
+		common.HexToAddress("0xA818b4F111Ccac7AA31D0BCc0806d64F2E0737D7"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Swapr
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SwaprGnosis,
+		common.HexToAddress("0x5D48C95AdfFD4B40c1AAADc4e08fc44117E02179"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BalancerV2
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BalancerV2Gnosis,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-gnosis-chain-v2",
+		nil,
+	))
+
+	registerGnosisCurves(ctx)
+}
+
+func registerGnosisCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Gnosis)
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveGnosis,
+			common.HexToAddress("0xD19Baeadc667Cf2015e395f2B08668Ef120f41F5"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
+			[]token.Token{
+				token.EtherOnChain(ctx.ChainId()).Wrapped(),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83"), 6),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4ECaBa5870353805a9F068101A40E0f32ed605C6"), 6),
+			},
+			common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"),
+		).Add(
+			common.HexToAddress("0xBdF4488Dcf7165788D438b62B4C8A333879B7078"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA4eF9Da5BA71Cc0D2e5E877a910A37eC43420445"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb"), 18),
+		),
+	)
+
+	// CurveV2
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV2ProtocolFactory(
+			ctx,
+			name.CurveV2Gnosis,
+			common.HexToAddress("0xCBAf0A32F5a16B326F00607421857F68FC72e508"),
+		).AddMeta(
+			common.HexToAddress("0x056C6C5e684CeC248635eD86033378Cc444459B0"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcB444e90D8198415266c6a2724b7900fb12FC56E"), 18),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"), 18),
+			},
+		),
+	)
+}

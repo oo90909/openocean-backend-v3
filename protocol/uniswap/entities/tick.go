@@ -22,8 +22,10 @@ type UniswapTicks interface {
 }
 
 type Tick struct {
-	LiquidityGross                 *big.Int `json:"liqG"`
-	LiquidityNet                   *big.Int `json:"liqN"`
+	LiquidityGross *big.Int `json:"liqG"`
+	LiquidityNet   *big.Int `json:"liqN"`
+
+	// below fields are useless for computation, only convenient for fields conversion
 	TickCumulativeOutside          *big.Int `json:"-"`
 	SecondsPerLiquidityOutsideX128 *big.Int `json:"-"`
 	SecondsOutside                 uint32   `json:"-"`
@@ -35,7 +37,7 @@ type TickBitmapMapping struct {
 	Value *big.Int `json:"v"`
 }
 
-type TickBitmap []TickBitmapMapping // TODO struct vs pointer?
+type TickBitmap []TickBitmapMapping
 
 func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
 	compressed := tick / tickSpacing
@@ -97,8 +99,11 @@ func (bitmap TickBitmap) value(wordPos int16) *big.Int {
 	return constants.BigZero
 }
 
-func (bitmap TickBitmap) flipTick(tick int, tickSpacing int) TickBitmap {
-	wordPos, bitPos := bitmap.position(tick / tickSpacing)
+func (bitmap TickBitmap) flipTick(tick int, tickSpacing int, flatTicks bool) TickBitmap {
+	if !flatTicks {
+		tick = tick / tickSpacing
+	}
+	wordPos, bitPos := bitmap.position(tick)
 	i, ok := slices.BinarySearchFunc(bitmap, wordPos, func(m TickBitmapMapping, v int16) int {
 		return int(m.Index - v)
 	})
@@ -130,7 +135,7 @@ type TickMapping struct {
 	Value Tick     `json:"v"`
 }
 
-type Ticks []TickMapping // TODO struct vs pointer?
+type Ticks []TickMapping
 
 func (ticks Ticks) Empty() bool {
 	return len(ticks) == 0
@@ -222,4 +227,12 @@ func (ticks Ticks) clear(tick int) {
 		v.Value.SecondsOutside = 0
 		v.Value.Initialized = false
 	}
+}
+
+func BitmapRangeError(err error) bool {
+	return err == math.ErrInvalidTick
+}
+
+func ShrinkBitmapQueryRange(current int32) int32 {
+	return current * 3 / 4
 }

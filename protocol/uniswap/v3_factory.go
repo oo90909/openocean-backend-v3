@@ -54,12 +54,6 @@ type V3Config struct {
 }
 
 type pivot struct {
-	Observation struct {
-		BlockTimestamp                    uint32
-		TickCumulative                    *big.Int
-		SecondsPerLiquidityCumulativeX128 *big.Int
-		Initialized                       bool `json:"initialized"`
-	}
 	TickBitmap entities.TickBitmap
 	Ticks      entities.Ticks
 }
@@ -71,13 +65,11 @@ var (
 
 		p := new(pivot)
 		p = abi.ConvertType(struct {
-			Observation uniswap.IUniswapV3StateMulticallObservation
-			TickBitmap  []uniswap.IUniswapV3StateMulticallTickBitMapMappings
-			Ticks       []uniswap.IUniswapV3StateMulticallTickInfoMappings
+			TickBitmap []uniswap.IUniswapV3StateMulticallTickBitMapMappings
+			Ticks      []uniswap.IUniswapV3StateMulticallTickInfoMappings
 		}{
-			Observation: pool.Observation,
-			TickBitmap:  pool.TickBitmap,
-			Ticks:       pool.Ticks,
+			TickBitmap: pool.TickBitmap,
+			Ticks:      pool.Ticks,
 		}, p).(*pivot)
 
 		state := &entities.PoolState{
@@ -98,13 +90,11 @@ var (
 
 		p := new(pivot)
 		p = abi.ConvertType(struct {
-			Observation uniswap.IPancakeV3StateMulticallObservation
-			TickBitmap  []uniswap.IPancakeV3StateMulticallTickBitMapMappings
-			Ticks       []uniswap.IPancakeV3StateMulticallTickInfoMappings
+			TickBitmap []uniswap.IPancakeV3StateMulticallTickBitMapMappings
+			Ticks      []uniswap.IPancakeV3StateMulticallTickInfoMappings
 		}{
-			Observation: pool.Observation,
-			TickBitmap:  pool.TickBitmap,
-			Ticks:       pool.Ticks,
+			TickBitmap: pool.TickBitmap,
+			Ticks:      pool.Ticks,
 		}, p).(*pivot)
 
 		state := &entities.PoolState{
@@ -121,14 +111,14 @@ var (
 )
 
 type uniswapV3Fees struct {
-	fees []uint64
+	Fees []uint64 `json:"fees"`
 }
 
 func (s *uniswapV3Fees) addFee(fee uint64) *uniswapV3Fees {
-	fees := s.fees
+	fees := s.Fees
 	if !goslices.Contains(fees, fee) {
 		fees = append(fees, fee)
-		return &uniswapV3Fees{fees: fees}
+		return &uniswapV3Fees{Fees: fees}
 	}
 	return s
 }
@@ -144,8 +134,8 @@ type UniswapV3ProtocolFactory struct {
 }
 
 func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
-	// TODO update redis cache
-	f.Initialize(f.Context().LatestBlockNumber(), state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{fees: f.fees}, CacheLoaded: true})
+	f.EnsureBaseStatefulProtocolFactory()
+	f.Initialize(0, state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{Fees: f.fees}})
 }
 
 func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
@@ -158,7 +148,7 @@ func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, f
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
-	f.protocols = cache.NewLoadableSimpleCache[string, protocol.Protocol](f.getProtocol)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
 
@@ -171,7 +161,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		token0, token1 = token1, token0
 	}
 
-	fees := f.StaleState().fees
+	fees := f.StaleState().Fees
 	ps := make([]protocol.Protocol, 0, len(fees))
 	for _, fee := range fees {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
@@ -180,8 +170,14 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
 			ps = append(ps, p)
+		} else if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Uint64("fee", fee).
+				Err(err).
+				Msg("failed to get protocol")
 		}
-		// TODO logging error
 	}
 
 	return ps
@@ -231,7 +227,10 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1, fee), &storage.LoadedProtocols{Ids: []string{p.Id()}}) // TODO logging error
+			identifier := f.identifier(token0, token1, fee)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
+				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 
@@ -284,7 +283,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 
-	fees := f.StaleState().fees
+	fees := f.StaleState().Fees
 	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, fee := range fees {

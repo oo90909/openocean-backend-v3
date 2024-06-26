@@ -2,26 +2,53 @@ package uniswap
 
 import (
 	"math/big"
+	"sync/atomic"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/entities"
+	"backend.v3/protocol/uniswap/math"
+	"backend.v3/protocol/wrapper"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
-	token0 token.Token
-	token1 token.Token
-	fee    uint64
-	config *V3Config
+	token0      token.Token
+	token1      token.Token
+	fee         uint64
+	config      *V3Config
+	bitmapRange atomic.Int32
+}
+
+func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
+	maxBitmapQueryRange := math.MaxBitmapQueryRange
+	if s := p.StaleState(); s != nil {
+		maxBitmapQueryRange = s.Pool.MaxBitmapQueryRange()
+	}
+	target := min(current*2, maxBitmapQueryRange)
+	if target > current {
+		return p.bitmapRange.CompareAndSwap(current, target)
+	}
+	return false
+}
+
+func (p *uniswapV3Protocol) NillableOnError(err error) bool {
+	// TODO check error type
+	br := entities.ShrinkBitmapQueryRange(p.bitmapRange.Load())
+	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
+	return false
 }
 
 func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -30,10 +57,16 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	if normalizer == nil {
 		normalizer = UniswapV3StatePoolNormalizer
 	}
+	pool := normalizer(raws[0]).Ensure(p.bitmapQueryRange())
+	br := p.bitmapRange.Load()
+	if pool.Ticks.Empty() && p.amplifyBitmapQueryRange(br) {
+		return nil
+	}
 	return &uniswapV3State{
-		Pool:     normalizer(raws[0]).Ensure(p.bitmapQueryRange()),
-		Balance0: raws[1].(*big.Int),
-		Balance1: raws[2].(*big.Int),
+		Pool:        pool,
+		Balance0:    raws[1].(*big.Int),
+		Balance1:    raws[2].(*big.Int),
+		BitmapRange: br,
 	}
 }
 
@@ -59,10 +92,21 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
-	if p.fee <= 100 {
+	br := p.bitmapRange.Load()
+	if br == 0 {
+		if s := p.StaleState(); s != nil && s.BitmapRange != 0 {
+			br = s.BitmapRange
+		} else {
+			br = p.defaultBitmapQueryRange()
+		}
+		p.bitmapRange.Store(br)
+	}
+	return int16(br)
+}
+
+func (p *uniswapV3Protocol) defaultBitmapQueryRange() int32 {
+	if p.fee <= 500 {
 		return 20 // TODO smallest fee/tickSpacing
-	} else if p.fee <= 500 {
-		return 20
 	}
 	return 12 // should be adequate for large tickSpacing
 }
@@ -76,7 +120,7 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := gasstation.GetOrDefault(p, 120_000)
 	pool := state.Pool.NewPool(p.token0, p.token1, p.fee)
 	var targetBalance *big.Int
 	if from.SortsBefore(to) {
@@ -87,18 +131,20 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		if err != nil {
-			return nil, nil, err
+		if entities.BitmapRangeError(err) && !p.Invalid() {
+			// TODO check remaing amount
+			if p.amplifyBitmapQueryRange(state.BitmapRange) {
+				p.Invalidate()
+			}
 		}
-		if output.Cmp(targetBalance) >= 0 {
+		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}
-		return output, gas, nil
+		return output, gas, err
 	}
 }
 
 func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, _ := b.SingleAndDirectRoute()
 	amount := constants.BigOne
 	exactOuput := args.NextRequireExactInput()
 	if exactOuput {
@@ -106,18 +152,7 @@ func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 	} else if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
+	receiver := p.Receiver(b, args)
 
 	call, bias := b.UniswapV3Call(p.Address(), from, to, p.fee, amount, receiver, int(p.config.Variant))
 	if exactOuput || b.FirstInRoute {
@@ -169,7 +204,38 @@ func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header
 			return nil, err
 		}
 		return s.onSwap(event)
+	case p.Abi.Events["Swap0"].ID:
+		event := new(uniswap.UniswapV3PoolSwap0)
+		if err := state.Unpack(event, "Swap0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onSwap0(event)
 	default:
 		return nil, nil
+	}
+}
+
+func (p *uniswapV3Protocol) DisableUniswapV3Call() bool {
+	return p.ChainId().DisableUniswapV3Call() || p.Name() != string(name.UniswapV3) // TODO support PancakeV3 and other v3 clones
+}
+
+func (p *uniswapV3Protocol) AppendUniswapV3Pool(b *trade.CallsBuilder, from, to token.Token, prev, next any) {
+	if !b.Flags.IsSet(trade.DisableUniswapV3Caller) {
+		if b.UniswapV3Pools == nil {
+			b.UniswapV3Pools = make([]*big.Int, 0)
+		}
+		pool := trade.EncodeUniswapV3Pool(
+			p.Address(),
+			from.SortsBefore(to),
+			from.Equals(b.Request.In.Wrapped()) && slices.Every(prev.([]protocol.Protocol), func(_ int, p protocol.Protocol) bool {
+				_, ok := p.(*wrapper.NativeWrapper)
+				return ok
+			}),
+			to.Equals(b.Request.Out.Wrapped()) && slices.Every(next.([]protocol.Protocol), func(_ int, p protocol.Protocol) bool {
+				_, ok := p.(*wrapper.NativeWrapper)
+				return ok
+			}),
+		)
+		b.UniswapV3Pools = append(b.UniswapV3Pools, pool)
 	}
 }

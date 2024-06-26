@@ -7,6 +7,9 @@ import (
 type LoadedProtocols struct {
 	Ids     []string `json:"protocolIds"`
 	Timeout int64    `json:"timeout"`
+
+	name       string
+	identifier string
 }
 
 type StoredProtocol struct {

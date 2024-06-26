@@ -33,4 +33,19 @@ const (
 	QuickSwap // not algebra
 	Hercules
 	Metavault
+	Pharaoh
+	Horiza
+	Wagmi
+	Thruster
+	Oku
+	SupSwapV3
+	SwapModeV3
+	KimV4
+	VelodromeV3
+	Methlab
+	Thick
+	Fenix
+	Zebra
+	Keller
+	SpiritSwapV3
 )

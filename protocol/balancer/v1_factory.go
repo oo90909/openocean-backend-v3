@@ -14,6 +14,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 	"github.com/shurcooL/graphql"
 )
 
@@ -28,7 +30,7 @@ type BalancerV1ProtocolFactory struct {
 func NewBalancerV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string) protocol.Factory {
 	f := &BalancerV1ProtocolFactory{
 		client:    graphql.NewClient(graphUrl, nil),
-		poolIds:   set.NewSyncMapSet[string](),
+		poolIds:   set.NewMapSet[string](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureBaseFactory(ctx, vault, name)
@@ -39,7 +41,7 @@ func (f *BalancerV1ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) 
 	go f.registerProtocols()
 }
 
-type query struct {
+type v1Query struct {
 	Pools []struct {
 		Id     graphql.String
 		Tokens []struct {
@@ -51,8 +53,8 @@ type query struct {
 	} `graphql:"pools(first: 1000, skip: $skip, orderBy: liquidity, orderDirection: desc, where: {active: true, publicSwap: true, liquidity_gt: 100000})"`
 }
 
-func (f *BalancerV1ProtocolFactory) query(skip int) (*query, error) {
-	var q query
+func (f *BalancerV1ProtocolFactory) query(skip int) (*v1Query, error) {
+	var q v1Query
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	err := f.client.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
@@ -65,14 +67,24 @@ func (f *BalancerV1ProtocolFactory) query(skip int) (*query, error) {
 func (f *BalancerV1ProtocolFactory) registerProtocols() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
-			// TODO logging error
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
 			go func() {
-				time.Sleep(30 * time.Second) // TODO retry after 30 seconds
-				f.registerProtocols()        // TODO auto refresh
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerProtocols()
+			}()
+		} else {
+			go func() {
+				time.Sleep(time.Hour) // auto refresh after an hour
+				f.registerProtocols()
 			}()
 		}
 	}()
 
+	f.Logger.Info().Msg("register all protocols")
 	protocols := make(map[string][]protocol.Protocol)
 	for skip := 0; ; skip += 1000 {
 		q, err := f.query(skip)
@@ -92,22 +104,21 @@ func (f *BalancerV1ProtocolFactory) registerProtocols() (err error) {
 			return append(current, ps...), nil
 		})
 	}
-	return nil
+	return
 }
 
-func (f *BalancerV1ProtocolFactory) addProtocols(q *query, protocols map[string][]protocol.Protocol) {
+func (f *BalancerV1ProtocolFactory) addProtocols(q *v1Query, protocols map[string][]protocol.Protocol) {
 	for _, pool := range q.Pools {
 		if !f.poolIds.Has(string(pool.Id)) {
 			tokens := make([]token.Token, len(pool.Tokens))
 			for i := range pool.Tokens {
-				tokens[i] = token.NewCachedToken(
+				tokens[i] = token.NewPartialToken(
 					f.ChainId(),
 					common.HexToAddress(string(pool.Tokens[i].Address)),
 					uint8(pool.Tokens[i].Decimals),
-					string(pool.Tokens[i].Symbol),
-					string(pool.Tokens[i].Name),
 				)
 			}
+			p := f.createProtocol(string(pool.Id), tokens)
 			for i := 0; i < len(tokens); i++ {
 				for j := i + 1; j < len(tokens); j++ {
 					token0 := tokens[i]
@@ -120,7 +131,7 @@ func (f *BalancerV1ProtocolFactory) addProtocols(q *query, protocols map[string]
 					if !ok {
 						ps = make([]protocol.Protocol, 0, 1)
 					}
-					protocols[pair] = append(ps, f.createProtocol(string(pool.Id), tokens))
+					protocols[pair] = append(ps, p)
 				}
 			}
 			f.poolIds.Add(string(pool.Id))

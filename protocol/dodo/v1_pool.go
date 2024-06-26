@@ -2,19 +2,22 @@ package dodo
 
 import (
 	"math/big"
-	"slices"
+	goslices "slices"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/dodo"
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -65,11 +68,18 @@ func (p *dodoV1Protocol) Supports(t token.Token) bool {
 }
 
 func (p *dodoV1Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	if from.Equals(p.quote) {
+		if slices.Some(args.Prev, func(_ int, e protocol.Protocol) bool {
+			return !e.Flags().Slipless
+		}) {
+			return nil
+		}
+	}
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
@@ -107,6 +117,16 @@ func (p *dodoV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 	}
 }
 
+func (p *dodoV1Protocol) normalizeOraclePrice(price *big.Int) *big.Int {
+	// patch for some pools
+	if p.ChainId() == chain.Eth {
+		if p.Address() == common.HexToAddress("0x1A7fE5D6f0BB2D071E16BDD52C863233BBFd38e9") {
+			return price.Div(constants.BigPows[24], price)
+		}
+	}
+	return price.Mul(price, constants.BigPows[18-p.base.Decimals()]).Div(price, big.NewInt(100))
+}
+
 func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, header *types.Header) (*v1State, error) {
 	// find all indices of SellBaseToken event and BuyBaseToken event
 	indices := make([]int, 0)
@@ -115,16 +135,19 @@ func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, hea
 			indices = append(indices, i)
 		}
 	}
-	var move int
-	if state.MtFeeRate.Cmp(constants.BigZero) > 0 {
-		move = 5
-	} else {
-		move = 3
-	}
+	// var move int
+	// if state.MtFeeRate.Cmp(constants.BigZero) > 0 {
+	// 	move = 5
+	// } else {
+	// 	move = 3
+	// }
+	idx := 0
 	// process SellBaseToken event and BuyBaseToken event before any related transfers
 	for _, i := range indices {
+		move := i - idx
 		replace := append([]*types.Log{logs[i]}, logs[i-move:i]...)
-		logs = slices.Replace(logs, i-move, i+1, replace...)
+		logs = goslices.Replace(logs, i-move, i+1, replace...)
+		idx = i + 1
 	}
 	return p.ProcessLogs(state, logs, header)
 }
@@ -133,7 +156,8 @@ func (p *dodoV1Protocol) processLog(s *v1State, log *types.Log, header *types.He
 	if log.Address == p.oracle {
 		if log.Topics[0] == constants.ChainlinkAnswerUpdatedEventId {
 			c := s.clone()
-			c.OraclePrice = new(big.Int).Div(log.Topics[1].Big(), big.NewInt(100))
+			price := log.Topics[1].Big()
+			c.OraclePrice = p.normalizeOraclePrice(price)
 			return c, nil
 		}
 	} else if log.Address != p.Address() {

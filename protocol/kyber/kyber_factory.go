@@ -38,7 +38,7 @@ func NewKyberSwapProtocolFactory(ctx protocol.Context, name name.ProtocolName, f
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(kyber.KyberSwapFactoryABI)
-	f.protocols = cache.NewLoadableSimpleCache[string, []protocol.Protocol](f.getProtocol)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
 
@@ -58,7 +58,13 @@ func (f *KyberSwapProtocolFactory) GetProtocols(from token.Token, to token.Token
 	}
 	ps, err := f.protocols.Get(pair)
 	if err != nil {
-		// TODO logging error
+		if err != cache.ErrCanNotLoadValue {
+			f.Logger.Error().
+				Stringer("token0", token0.Address()).
+				Stringer("token1", token1.Address()).
+				Err(err).
+				Msg("failed to get protocol")
+		}
 		return nil
 	}
 	return ps
@@ -116,7 +122,14 @@ func (f *KyberSwapProtocolFactory) createProtocols(addresses []common.Address, t
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())
-			s.PersistProtocols(f.ProtocolName(), f.identifier(token0, token1), &storage.LoadedProtocols{Ids: ids}) // TODO logging error
+			identifier := f.identifier(token0, token1)
+			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
+				addrs := make([]fmt.Stringer, len(addresses))
+				for i, addr := range addresses {
+					addrs[i] = addr
+				}
+				f.Logger.Error().Stringers("addrs", addrs).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
 		}()
 	}
 
@@ -130,7 +143,6 @@ func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 			return nil, err
 		}
 		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
-		// TODO async or sync?
 		go f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 			defer f.nils.Remove(pair)
 
@@ -164,7 +176,7 @@ func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-	if f.nils.Has(pair) {
+	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
 

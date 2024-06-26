@@ -33,19 +33,28 @@ func (s *curveV1State) getDyUnderlying(base *curveV1State, i int, j int, dx *big
 
 	x := new(big.Int)
 	if iBase < 0 {
-		x = x.Set(dx).Mul(x, s.Constants.PrecisionMul[i]).Add(x, xp[i])
+		x = x.Set(dx).Mul(x, s.Constants.Rates[i]).Div(x, s.Constants.Precision).Add(x, xp[i])
 	} else {
 		if jBase < 0 {
 			baseInputs := make([]*big.Int, len(base.Constants.Rates))
 			baseInputs[iBase] = dx
 			x.Set(base.calcTokenAmount(baseInputs, true))
-			if d != nil {
+			if s.Constants.Config.LegacyMetaPool && d != nil {
+				// for new factory pools, the dx in the events are always represent the meta pool balances change
 				d.dx = new(big.Int).Set(x)
 			}
-			x = x.Mul(x, rates[maxCoins]).Div(x, s.Constants.Precision).Add(x, xp[maxCoins])
+			x = x.Mul(x, rates[maxCoins]).Div(x, s.Constants.Precision)
+			// approximation in get_dy_underlying, for testing purpose
+			// fee := new(big.Int).Mul(x, base.Fee)
+			// x = x.Sub(x, fee.Div(fee, new(big.Int).Mul(constants.BigTwo, s.Constants.FeeDenominator)))
+			x = x.Add(x, xp[maxCoins])
 		} else {
 			return base.getDy(iBase, jBase, dx)
 		}
+	}
+
+	if !s.Constants.Config.LegacyMetaPool && d != nil {
+		x = x.Set(dx).Mul(x, s.Constants.Rates[d.i]).Div(x, s.Constants.Precision).Add(x, xp[d.i])
 	}
 
 	y := s.getY(iMeta, jMeta, xp, s.A, x)
@@ -284,6 +293,7 @@ func (s *curveV1State) onMetaTokenExchangeUnderlying(event *curve.CurveV1MetaPoo
 	dx := event.TokensSold
 	d := &delta{i: i, j: j, dx: dx, dy: event.TokensBought}
 	_, adminFee := s.getDyUnderlying(base, i, j, dx, d)
+
 	c.Balances[d.i] = c.Balances[d.i].Add(c.Balances[d.i], d.dx)
 	c.Balances[d.j] = c.Balances[d.j].Sub(c.Balances[d.j], d.dy).Sub(c.Balances[d.j], adminFee)
 	return c.ensureBaseVirtualPrice(base, header), nil

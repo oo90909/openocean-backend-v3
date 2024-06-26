@@ -2,7 +2,6 @@ package protocol
 
 import (
 	"fmt"
-	"math/big"
 
 	"backend.v3/constants/chain"
 	"backend.v3/distribution"
@@ -11,6 +10,7 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/rs/zerolog"
 )
 
 type Predicate func(Protocol) bool
@@ -49,6 +49,7 @@ type Flags struct {
 	SupportExactOutput bool
 	RequireExactInput  bool
 	Exclusive          bool
+	Slipless           bool // if this protocol has no slippage
 }
 
 type Protocol interface {
@@ -79,8 +80,6 @@ type WrappingProtocol interface {
 	Underlying() token.Token
 
 	Wrapper() token.Token
-
-	Rate() *big.Int
 }
 
 type ProtocolWithBackends interface {
@@ -102,18 +101,19 @@ type BaseProtocol struct {
 	address common.Address
 	id      string
 
-	Flgs Flags
+	Flgs   Flags
+	Logger zerolog.Logger
 }
 
 func (p *BaseProtocol) EnsureBaseProtocol(factory Factory, address common.Address) {
-	p.factory = factory
-	p.address = address
+	p.EnsureBaseProtocolWithId(factory, address, address.Hex())
 }
 
 func (p *BaseProtocol) EnsureBaseProtocolWithId(factory Factory, address common.Address, id string) {
 	p.factory = factory
 	p.address = address
 	p.id = id
+	p.Logger = factory.ChainId().Logger().With().Str("protocol", p.Name()).Str("id", id).Logger()
 }
 
 func (p *BaseProtocol) ChainId() chain.ChainId {
@@ -125,10 +125,7 @@ func (p *BaseProtocol) Address() common.Address {
 }
 
 func (p *BaseProtocol) Id() string {
-	if p.id != "" {
-		return p.id
-	}
-	return p.address.Hex()
+	return p.id
 }
 
 func (p *BaseProtocol) Name() string {
@@ -149,6 +146,26 @@ func (p *BaseProtocol) Exclusive() bool {
 
 func (p *BaseProtocol) String() string {
 	return fmt.Sprintf("%s protocol %s on chain %d", p.Name(), p.Id(), p.ChainId())
+}
+
+func (p *BaseProtocol) Receiver(b *trade.CallsBuilder, args SwapArguments) (receiver common.Address) {
+	if !p.Flgs.Sendable {
+		panic("protocol must be sendable")
+	}
+	receiver = b.Request.Caller
+
+	singleRoute, _ := b.SingleAndDirectRoute()
+	sendable := args.EverySiblings(func(p Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
+	if singleRoute && sendable && args.Next == nil {
+		receiver = b.Receiver()
+		if b.Distribution().Single() {
+			// last protocol in the current phase
+			b.Settled()
+		}
+	} else if sendable && args.SingleNextReceivable() {
+		receiver = args.Next[0].Address()
+	}
+	return
 }
 
 func RealProtocols(p Protocol) []Protocol {

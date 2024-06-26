@@ -3,17 +3,20 @@ package protocol
 import (
 	"fmt"
 	"sync"
+	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
-	"backend.v3/pkg/rdb"
 	"backend.v3/pkg/set"
-	pm "backend.v3/protocol/name"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type Context interface {
@@ -32,25 +35,45 @@ type Context interface {
 	UpdateStates(protocols ...Protocol)
 }
 
-var contextInstances = chain.NewChainInstances[*protocolContext](func(chainId chain.ChainId) (*protocolContext, error) {
+var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*protocolContext, error) {
 	ws := chainId.WsClient()
 	c := chainId.RpcClient()
 	m := multicall.MulticallOfChain(chainId)
-	oracle := token.NewCachedOracle(token.NewOffchainOracle(chainId, m)) // TODO do not hold oracle?
+	oracle := token.CachedOracle(token.OracleOfChain(chainId))
+	bm := state.NewShardingBlockManager(state.ShardingBlockManangerConfig{
+		Ws:              ws,
+		C:               c,
+		PollingInterval: chainId.PollingInterval(),
+		PollingHeaders:  chainId.PollingHeaders(),
+	})
+	bm.Logger = chainId.Logger().With().Str("scope", "dispatcher").Logger()
 	ctx := &protocolContext{
-		bm:                state.NewShardingBlockManager(ws, c),
+		bm:                bm,
 		c:                 c,
 		m:                 m,
 		oracle:            oracle,
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
-		callablesChan:     make(chan callablesTask, 4),
+		callablesChan:     make(chan *callablesTask, 4),
 		awaresChan:        make(chan []state.MulticallStateAware, 4),
+		logger:            chainId.Logger().With().Str("scope", "context").Logger(),
 	}
-	go ctx.handleCallables()
-	go ctx.handleAwares()
-	go ctx.bm.Subscribe()
+	if config.Master() {
+		go ctx.handleCallables()
+		go ctx.handleAwares()
+		go ctx.bm.Subscribe()
+	} else {
+		state.RedisCacheOfChain(ctx.chainId).SubscribeProtocolStates(func(id, value string) {
+			ctx.logger.Trace().Str("id", id).Str("value", value).Msg("received protocol state message")
+			if p, ok := ctx.GetProtocol(id); ok {
+				if aware, ok := p.(state.ListenableRedisStateAware); ok {
+					// TODO check race condition
+					aware.OnChannelPayload("", value, redisStateUnmarshaler(aware.UnmarshalStateInRedis))
+				}
+			}
+		})
+	}
 	return ctx, nil
 })
 
@@ -66,8 +89,9 @@ type protocolContext struct {
 	chainId           chain.ChainId
 	factories         map[string]Factory
 	wrappingFactories []WrappingFactory
-	callablesChan     chan callablesTask
+	callablesChan     chan *callablesTask
 	awaresChan        chan []state.MulticallStateAware
+	logger            zerolog.Logger
 
 	protocols sync.Map
 	mutex     multicall.MulticallMutex
@@ -102,7 +126,6 @@ func (ctx *protocolContext) RegisterFactory(f Factory) error {
 	if cb, ok := f.(FactoryRegistryCallback); ok {
 		cb.AfterRegistered(ctx)
 	}
-	// TODO rfq
 	if wf, ok := f.(WrappingFactory); ok {
 		ctx.wrappingFactories = append(ctx.wrappingFactories, wf)
 	}
@@ -135,7 +158,7 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 			if ctx.registerProtocol(d) {
 				if bp, ok := d.(ProtocolWithBackends); ok {
 					for _, b := range bp.Backends() {
-						ctx.registerProtocol(b)
+						ctx.RegisterProtocol(b)
 					}
 				}
 			}
@@ -143,7 +166,7 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 	} else if ctx.registerProtocol(p) {
 		if bp, ok := p.(ProtocolWithBackends); ok {
 			for _, b := range bp.Backends() {
-				ctx.registerProtocol(b)
+				ctx.RegisterProtocol(b)
 			}
 		}
 	}
@@ -153,10 +176,6 @@ func (ctx *protocolContext) RegisterProtocol(p Protocol) error {
 func (ctx *protocolContext) registerProtocol(p Protocol) bool {
 	id := p.Id()
 	if _, loaded := ctx.protocols.LoadOrStore(id, p); loaded {
-		// TODO replace exist protocol?
-		// if exist != p {
-		// 	return ctx.protocols.CompareAndSwap(id, exist, p)
-		// }
 		return false
 	} else {
 		if _, ok := p.(state.RedisStateAware); !ok {
@@ -181,30 +200,38 @@ func (ctx *protocolContext) DeleteProtocol(id string) bool {
 	return ok
 }
 
-func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[pm.ProtocolName], predicate Predicate) []Protocol {
+func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disabled set.Set[name.ProtocolName], predicate Predicate) []Protocol {
 	found := make([]Protocol, 0, 16)
 	callables := make([]CallableFactory, 0, 16)
 
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+
 	for _, f := range ctx.factories {
-		if disabled == nil || !disabled.Has(pm.ProtocolName(f.ProtocolName())) {
+		if disabled == nil || !disabled.Has(name.ProtocolName(f.ProtocolName())) {
 			protocols := f.GetProtocols(from, to)
 			for _, p := range protocols {
+				ctx.RegisterProtocol(p)
 				if predicate == nil || predicate(p) {
 					found = append(found, p)
-					ctx.RegisterProtocol(p)
 				}
 			}
-
-			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(from.Address(), to.Address(), cf.Id())) {
+			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id())) {
 				callables = append(callables, cf)
 			}
 		}
 	}
 
-	if len(callables) > 0 {
+	if config.Master() && len(callables) > 0 {
 		go func() {
-			ctx.callablesChan <- callablesTask{from, to, callables, predicate}
+			ctx.callablesChan <- &callablesTask{from, to, callables}
 		}()
+	} else {
+		for _, cf := range callables {
+			ctx.mutex.Unlock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id()))
+		}
 	}
 
 	return found
@@ -214,29 +241,64 @@ type callablesTask struct {
 	from      token.Token
 	to        token.Token
 	callables []CallableFactory
-	predicate Predicate
 }
 
-func (ctx *protocolContext) handleCallables() {
-	for task := range ctx.callablesChan {
-		func() {
-			from, to, callables, predicate := task.from, task.to, task.callables, task.predicate
-			// wrap in a anonymous function so the defer logic will always be called
-			defer func() {
-				recover() // TODO logging the panic reason?
-				for _, cf := range callables {
-					ctx.mutex.Unlock(fmt.Sprint(from.Address(), to.Address(), cf.Id()))
-				}
-			}()
+const (
+	callableTasksThreshold = 20
+	callableTasksDuration  = 5 * time.Second
+)
 
-			fetcher := &MulticallProtocolFetcher{m: ctx.m, from: from, to: to, callables: callables}
-			protocols := fetcher.Fetch()
-			for _, p := range protocols {
-				if predicate == nil || predicate(p) {
-					ctx.RegisterProtocol(p)
-				}
+func (ctx *protocolContext) handleCallables() {
+	tasks := make([]*callablesTask, 0, callableTasksThreshold*6/5)
+	t := time.NewTimer(callableTasksDuration)
+	h := func(stop bool) {
+		ids := make([]string, 0)
+		defer func() {
+			if r := recover(); r != nil {
+				ctx.logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			}
+			for _, id := range ids {
+				ctx.mutex.Unlock(id)
+			}
+			tasks = make([]*callablesTask, 0, callableTasksThreshold*6/5)
+			if stop && !t.Stop() {
+				<-t.C
+			}
+			t.Reset(callableTasksDuration)
 		}()
+
+		fetches := make([]*protocolFetch, 0)
+		for _, task := range tasks {
+			token0, token1 := task.from, task.to
+			if token1.SortsBefore(token0) {
+				token0, token1 = token1, token0
+			}
+			for _, callable := range task.callables {
+				ids = append(ids, fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), callable.Id()))
+				fetches = append(fetches, &protocolFetch{from: task.from, to: task.to, callable: callable})
+			}
+		}
+		fetcher := &MulticallProtocolFetcher{m: ctx.m, fetches: fetches}
+		protocols := fetcher.Fetch()
+		for _, p := range protocols {
+			ctx.RegisterProtocol(p)
+		}
+	}
+
+	for {
+		select {
+		case task := <-ctx.callablesChan:
+			tasks = append(tasks, task)
+			if len(tasks) >= callableTasksThreshold {
+				h(true)
+			}
+		case <-t.C:
+			if len(tasks) > 0 {
+				h(false)
+			} else {
+				t.Reset(callableTasksDuration)
+			}
+		}
 	}
 }
 
@@ -274,7 +336,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 	}
 	cached = ctx.fetchStateInRedis(redisAwares, cached)
 
-	if len(awares) > 0 {
+	if config.Master() && len(awares) > 0 {
 		eagerAwares := make([]state.MulticallStateAware, 0, len(awares)-cached.Size())
 		lazyAwares := make([]state.MulticallStateAware, 0, cached.Size())
 		for _, aware := range awares {
@@ -292,46 +354,79 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 		}()
 		ctx.preflight(eagerAwares)
 		fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
-		fetcher.FetchSlice(50) // TODO fetch slice?
+		fetcher.FetchSlice(50)
 
 		go func() {
 			ctx.awaresChan <- lazyAwares
 		}()
+	} else {
+		for _, aware := range awares {
+			ctx.mutex.Unlock(aware.(Protocol).Id())
+		}
 	}
 }
 
+const (
+	awaresThreshold = 200
+	awaresDuration  = 2 * time.Second
+)
+
 func (ctx *protocolContext) handleAwares() {
-	for awares := range ctx.awaresChan {
-		func() {
-			defer func() {
-				recover()
-				for _, aware := range awares {
-					ctx.mutex.Unlock(aware.(Protocol).Id())
-				}
-			}()
-			ctx.preflight(awares)
-			fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
-			fetcher.FetchSlice(50) // TODO fetch slice?
+	awares := make([]state.MulticallStateAware, 0, awaresThreshold*6/5) // expand 20%
+	t := time.NewTimer(awaresDuration)
+	h := func(stop bool) {
+		defer func() {
+			if r := recover(); r != nil {
+				ctx.logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			}
+			for _, aware := range awares {
+				ctx.mutex.Unlock(aware.(Protocol).Id())
+			}
+			awares = make([]state.MulticallStateAware, 0, awaresThreshold*6/5)
+			if stop && !t.Stop() {
+				<-t.C
+			}
+			t.Reset(awaresDuration)
 		}()
+		ctx.preflight(awares)
+		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
+		fetcher.FetchSlice(50)
+	}
+
+	for {
+		select {
+		case value := <-ctx.awaresChan:
+			awares = append(awares, value...)
+			if len(awares) >= awaresThreshold {
+				h(true)
+			}
+		case <-t.C:
+			if len(awares) > 0 {
+				h(false)
+			} else {
+				t.Reset(awaresDuration)
+			}
+		}
 	}
 }
 
 func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, cached set.Set[string]) set.Set[string] {
 	if len(awares) > 0 {
-		fields := make([]string, len(awares))
+		ids := make([]string, len(awares))
 		for i, aware := range awares {
-			fields[i] = aware.(Protocol).Id()
+			ids[i] = aware.(Protocol).Id()
 		}
-		values, _ := rdb.GetMultiFromHash(fmt.Sprintf("protocol:%d:states", ctx.chainId), fields...)
+		values, _ := state.RedisCacheOfChain(ctx.chainId).GetProtocolStates(ids...)
 		for i, value := range values {
 			s, ok := value.(string)
 			if !ok || s == "" {
 				awares[i].InitializeState(nil, 0) // fallback logic in the ctx.registerProtocol()
 			} else {
-				state, blockNumber, err := awares[i].UnmarshalStateInRedis(s) // TODO logging error
-				awares[i].InitializeState(state, blockNumber)
-				if err == nil {
-					cached.Add(fields[i])
+				if state, blockNumber, err := awares[i].UnmarshalStateInRedis(s); err == nil {
+					awares[i].InitializeState(state, blockNumber)
+					cached.Add(ids[i])
+				} else {
+					ctx.logger.Error().Str("field", ids[i]).Str("value", s).Err(err).Msg("failed to unmarshall state in redis")
 				}
 			}
 		}

@@ -12,8 +12,8 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 type NativeWrapperFactory struct {
@@ -38,7 +38,7 @@ func NewNativeWrapperFactory(ctx protocol.Context, name name.ProtocolName, wrapp
 		wrapper: wrapper,
 	}
 	f.Flgs.Wrapping = true
-	f.Wrappings = map[common.Address]token.Token{wrapper.Address(): native}
+	f.Wrappings.Store(wrapper.Address(), native)
 	f.protocol = newNativeWrapper(f)
 	return f
 }
@@ -82,6 +82,7 @@ func newNativeWrapper(factory *NativeWrapperFactory) *NativeWrapper {
 	}
 	w.EnsureBaseProtocol(factory, factory.wrapper.Address())
 	w.Flgs.SupportExactOutput = true
+	w.Flgs.Slipless = true
 	return w
 }
 
@@ -90,7 +91,14 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 }
 
 func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	gas := constants.BigZero // TODO
+	gas := gasstation.GetInSliceOrDefault(w, 0, 45_000)
+	if to.Native() {
+		gas = gasstation.GetInSliceOrDefault(w, 1, 30_000)
+	}
+	if w.ChainId() == chain.Metis && w.wrapper.Equals(token.EtherOnChain(chain.Metis).Wrapped()) {
+		// default metis wrapper will auto wrap
+		gas = constants.BigZero
+	}
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v
@@ -99,6 +107,11 @@ func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber ui
 }
 
 func (w *NativeWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	if w.ChainId() == chain.Metis && w.wrapper.Equals(token.EtherOnChain(chain.Metis).Wrapped()) {
+		// default metis wrapper will auto wrap
+		return
+	}
+
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
@@ -134,8 +147,4 @@ func (w *NativeWrapper) Underlying() token.Token {
 
 func (w *NativeWrapper) Wrapper() token.Token {
 	return w.wrapper
-}
-
-func (w *NativeWrapper) Rate() *big.Int {
-	return big.NewInt(1)
 }

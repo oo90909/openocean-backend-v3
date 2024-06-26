@@ -15,6 +15,7 @@ import (
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
+	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/core/types"
 )
@@ -140,7 +141,7 @@ func (p *kyberElasticProtocol) Compute(from token.Token, to token.Token, blockNu
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000) // TODO
+	gas := gasstation.GetOrDefault(p, 140_000)
 	pool := state.NewPool(p.token0, p.token1, p.fee)
 	var targetBalance *big.Int
 	if from.SortsBefore(to) {
@@ -154,7 +155,7 @@ func (p *kyberElasticProtocol) Compute(from token.Token, to token.Token, blockNu
 		if err != nil {
 			return nil, nil, err
 		}
-		if output.Cmp(targetBalance) >= 0 {
+		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}
 		return output, gas, nil
@@ -162,7 +163,6 @@ func (p *kyberElasticProtocol) Compute(from token.Token, to token.Token, blockNu
 }
 
 func (p *kyberElasticProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	singleRoute, _ := b.SingleAndDirectRoute()
 	amount := constants.BigOne
 	exactOuput := args.NextRequireExactInput()
 	if exactOuput {
@@ -170,20 +170,9 @@ func (p *kyberElasticProtocol) BuildCalls(from token.Token, to token.Token, b *t
 	} else if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
+	receiver := p.Receiver(b, args)
 
-	receiver := b.Request.Caller
-	sendable := args.EverySiblings(func(p protocol.Protocol) bool { return p.Flags().Sendable }) // all protocols in the current part is sendable
-	if singleRoute && sendable && args.Next == nil {
-		receiver = b.Receiver()
-		if b.Distribution().Single() {
-			// last protocol in the current phase
-			b.Settled()
-		}
-	} else if sendable && args.SingleNextReceivable() {
-		receiver = args.Next[0].Address()
-	}
-
-	call, bias := b.KyberElasticCall(p.Address(), from, to, p.fee, amount, receiver, 0)
+	call, bias := b.KyberElasticCall(p.Address(), from, to, p.fee, amount, receiver, p.Factory().(*KyberElasticProtocolFactory).variant)
 	if exactOuput || b.FirstInRoute {
 		b.Append(call)
 	} else {

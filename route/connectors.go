@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/constants/chain"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
 	"golang.org/x/exp/slices"
 )
 
@@ -127,6 +128,18 @@ func (c Connectors) Hash() string {
 	return string(h)
 }
 
-func DefaultConnectorsOfChain(chainId chain.ChainId) Connectors {
+func DefaultConnectors(chainId chain.ChainId) Connectors {
 	return defaultConnectors[chainId]
+}
+
+func CustomizedConnectors(chainId chain.ChainId, tokens []common.Address) Connectors {
+	tl := token.TokenLocatorOfChain(chainId)
+	connectors := make([]token.Token, 0, len(tokens))
+	for _, t := range tokens {
+		if c, err := tl.Locate(t); err == nil {
+			connectors = append(connectors, c)
+		}
+	}
+	cs, _ := defaultConnectors[chainId].AddFirst(connectors...)
+	return cs
 }

@@ -94,7 +94,21 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 			if compute == nil {
 				outputs[i] = distribution.NewEmptyComputationOutputs(p)
 			} else {
-				outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
+				if t, ok := sr.from.(token.TaxableToken); ok {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
+						return compute(i, t.Input(input))
+					})
+				} else if t, ok := sr.to.(token.TaxableToken); ok {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
+						output, gas, err := compute(i, input)
+						if err == nil {
+							output = t.Output(output)
+						}
+						return output, gas, err
+					})
+				} else {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
+				}
 			}
 		}
 		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)
@@ -153,7 +167,7 @@ func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute,
 			Values: func() map[string]any { return sr.vals(idx) },
 			PrevValues: func() map[string]any {
 				if prev == nil {
-					return nil
+					return make(map[string]any)
 				}
 				return prev.vals(idx)
 			},
@@ -177,13 +191,33 @@ func (sr *subRoute) preBuild(
 	prev []protocol.Protocol,
 	next []protocol.Protocol,
 ) *trade.CallsBuilder {
-	if !cd.All() {
-		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
-	} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {
+	b.FirstInRoute = len(prev) == 0 || (b.Direct && slices.Every(prev, func(_ int, e protocol.Protocol) bool {
+		return e.Flags().Slipless
+	})) // the mutation order is important, must set before `Direct`
+	b.Direct = len(prev) == 0
+	b.SetDistribution(cd)
+
+	singleRoute, _ := b.SingleAndDirectRoute()
+	if singleRoute && !b.Flags.IsSet(trade.DisableGasOptimization) {
+		if !cd.All() {
+			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
+		} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {
+			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
+		}
+		if c, ok := p.(trade.UniswapV2Caller); !ok || c.DisableUniswapV2Call() {
+			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller)
+		} else {
+			c.AppendUniswapV2Pool(b, sr.from, sr.to, next)
+		}
+		if c, ok := p.(trade.UniswapV3Caller); !ok || c.DisableUniswapV3Call() {
+			b.Flags = b.Flags.Set(trade.DisableUniswapV3Caller)
+		} else {
+			c.AppendUniswapV3Pool(b, sr.from, sr.to, prev, next)
+		}
+	} else {
 		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
 	}
-	b.FirstInRoute = len(prev) == 0
-	b.SetDistribution(cd)
+
 	return b
 }
 
@@ -219,7 +253,7 @@ func (sr *subRoute) description(idx uint8) trade.SubRoute {
 				Name:       p.Name(),
 				Id:         p.Id(),
 				Parts:      parts,
-				Percentage: float32(parts) * 100 / float32(sr.partition), // TODO format
+				Percentage: float32(parts) * 100 / float32(sr.partition),
 				Native:     ok && parts == sr.partition,
 			})
 		}

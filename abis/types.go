@@ -1,6 +1,8 @@
 package abis
 
 import (
+	"strings"
+
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/openocean"
 	"github.com/ethereum/go-ethereum/accounts/abi"
@@ -10,11 +12,54 @@ var (
 	AddressType, _ = abi.NewType("address", "", nil)
 	BoolType, _    = abi.NewType("bool", "", nil)
 	BytesType, _   = abi.NewType("bytes", "", nil)
+	Uint8Type, _   = abi.NewType("uint8", "", nil)
 	Uint24Type, _  = abi.NewType("uint24", "", nil)
+	Uint256Type, _ = abi.NewType("uint256", "", nil)
 )
 
 var (
-	Erc20Abi    = Get(erc20.ERC20ABI)
-	CallerAbi   = Get(openocean.OpenOceanCallerABI)
-	ExchangeAbi = Get(openocean.OpenOceanExchangeABI)
+	Erc20Abi        = Get(erc20.ERC20ABI)
+	CallerAbi       = Get(openocean.OpenOceanCallerABI)
+	ExchangeAbi     = Get(openocean.OpenOceanExchangeABI)
+	ChainlinkAbi, _ = abi.JSON(strings.NewReader(`[
+        {
+            "inputs": [],
+            "name": "latestAnswer",
+            "outputs": [
+                {
+                    "internalType": "int256",
+                    "name": "",
+                    "type": "int256"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        },
+        {
+            "inputs": [],
+            "name": "aggregator",
+            "outputs": [
+                {
+                    "internalType": "address",
+                    "name": "",
+                    "type": "address"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        },
+        {
+            "inputs": [],
+            "name": "decimals",
+            "outputs": [
+                {
+                    "internalType": "uint8",
+                    "name": "",
+                    "type": "uint8"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        }
+    ]`))
 )

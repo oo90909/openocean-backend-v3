@@ -26,6 +26,7 @@ type StepComputations struct {
 }
 
 type SwapState struct {
+	amountRemaining  *big.Int
 	amountCalculated *big.Int
 	sqrtPriceX96     *big.Int
 	tick             int
@@ -43,6 +44,7 @@ type Pool struct {
 	tickSpacing  int
 	ticks        UniswapTicks
 	tickBitmap   UniswapTickBitmap
+	flatTicks    bool
 }
 
 /**
@@ -55,7 +57,7 @@ type Pool struct {
  * @param tickCurrent The current tick of the pool
  * @param ticks The current state of the pool ticks or a data provider that can return tick data
  */
-func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *big.Int, tickCurrent, tickSpacing int, ticks UniswapTicks, tickBitmap UniswapTickBitmap) *Pool {
+func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *big.Int, tickCurrent, tickSpacing int, ticks UniswapTicks, tickBitmap UniswapTickBitmap, flatTicks bool) *Pool {
 	return &Pool{
 		token0:       token0,
 		token1:       token1,
@@ -66,6 +68,7 @@ func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *bi
 		tickSpacing:  tickSpacing,
 		ticks:        ticks,
 		tickBitmap:   tickBitmap,
+		flatTicks:    flatTicks,
 	}
 }
 
@@ -81,10 +84,7 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
 	}
 	zeroForOne := from.Equals(p.token0)
 	state, err := p.swap(zeroForOne, amount, sqrtPriceLimitX96)
-	if err != nil {
-		return nil, err
-	}
-	return state.amountCalculated.Neg(state.amountCalculated), nil
+	return state.amountCalculated.Neg(state.amountCalculated), err
 }
 
 /**
@@ -98,13 +98,9 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
  * @returns tickCurrent
  */
 func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
-	// if sqrtPriceLimitX96 == nil {
-	// 	if zeroForOne {
-	// 		sqrtPriceLimitX96 = new(big.Int).Add(math.MinSqrtRatio, constants.BigOne)
-	// 	} else {
-	// 		sqrtPriceLimitX96 = new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne)
-	// 	}
-	// }
+	state.amountRemaining = new(big.Int).Set(amountSpecified)
+	state.amountCalculated = new(big.Int)
+
 	if sqrtPriceLimitX96 == nil {
 		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
 			return
@@ -131,24 +127,27 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		}
 	}
 
-	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
-
 	// keep track of swap state
-	amountRemaining := new(big.Int).Set(amountSpecified)
-	state.amountCalculated = new(big.Int)
+	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
 	state.sqrtPriceX96 = new(big.Int).Set(p.sqrtRatioX96)
 	state.tick = p.tickCurrent
 	state.liquidity = new(big.Int).Set(p.liquidity)
 
+	tickSpacing := p.tickSpacing
+	if p.flatTicks {
+		// use uncompressed tick
+		tickSpacing = 1
+	}
+
 	var step StepComputations
 	// start swap while loop
-	for amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
+	for state.amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
 		step.sqrtPriceStartX96 = state.sqrtPriceX96
 
 		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)
 		// by simply traversing to the next available tick, we instead need to exactly replicate
 		// tickBitmap.nextInitializedTickWithinOneWord
-		step.tickNext, step.initialized, err = p.tickBitmap.NextInitializedTickWithinOneWord(state.tick, p.tickSpacing, zeroForOne)
+		step.tickNext, step.initialized, err = p.tickBitmap.NextInitializedTickWithinOneWord(state.tick, tickSpacing, zeroForOne)
 		if err != nil {
 			return
 		}
@@ -178,20 +177,19 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			}
 		}
 
-		state.sqrtPriceX96, step.amountIn, step.amountOut, step.feeAmount, err = math.ComputeSwapStep(state.sqrtPriceX96, targetValue, state.liquidity, amountRemaining, p.fee)
+		state.sqrtPriceX96, step.amountIn, step.amountOut, step.feeAmount, err = math.ComputeSwapStep(state.sqrtPriceX96, targetValue, state.liquidity, state.amountRemaining, p.fee)
 		if err != nil {
 			return
 		}
 
 		if exactInput {
-			amountRemaining = amountRemaining.Sub(amountRemaining, new(big.Int).Add(step.amountIn, step.feeAmount))
+			state.amountRemaining = state.amountRemaining.Sub(state.amountRemaining, new(big.Int).Add(step.amountIn, step.feeAmount))
 			state.amountCalculated = state.amountCalculated.Sub(state.amountCalculated, step.amountOut)
 		} else {
-			amountRemaining = amountRemaining.Add(amountRemaining, step.amountOut)
+			state.amountRemaining = state.amountRemaining.Add(state.amountRemaining, step.amountOut)
 			state.amountCalculated = state.amountCalculated.Add(state.amountCalculated, new(big.Int).Add(step.amountIn, step.feeAmount))
 		}
 
-		// TODO
 		if state.sqrtPriceX96.Cmp(step.sqrtPriceNextX96) == 0 {
 			// if the tick is initialized, run the tick transition
 			if step.initialized {
