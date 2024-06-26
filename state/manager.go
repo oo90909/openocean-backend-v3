@@ -108,10 +108,10 @@ func (m *ShardingBlockManager) SubscribeToLogs(subscriber LogSubscriber, address
 		if sf == nil {
 			sf = func() int { return int(address.Big().Int64()) }
 		}
+		m.subscribed.Add(address)
 		if err := m.getDispatcher(sf).subscribeToLogs(subscriber, address, blockNumber); err != nil {
 			return err
 		}
-		m.subscribed.Add(address)
 	}
 	return nil
 }
@@ -190,6 +190,15 @@ func (m *ShardingBlockManager) Deliver(logs []types.Log, headers []*types.Header
 	}
 }
 
+func (m *ShardingBlockManager) Subscribed() []common.Address {
+	result := make([]common.Address, 0, m.subscribed.Size())
+	m.subscribed.Range(func(address common.Address) bool {
+		result = append(result, address)
+		return true
+	})
+	return result
+}
+
 func (m *ShardingBlockManager) pollHeaders() {
 	// TODO tuning polling header logic
 	f := func() (*types.Header, error) {
@@ -257,8 +266,9 @@ Infinite:
 			for _, d := range m.dispatchers {
 				d.logChan <- nil // send nil value to notify dispatchers for gap error
 			}
-			from = to
+			from = to - 1
 			failures = 0
+			m.Logger.Warn().Uint64("block", from).Msg("reset log polling block")
 		}
 
 		if from == 0 {
@@ -328,9 +338,6 @@ func (m *ShardingBlockManager) dispatch() {
 	headersChan := make(chan []*types.Header)
 	headerGapped := false
 
-	var logIndex uint
-	logger := m.Logger.Sample(&zerolog.BasicSampler{N: 5})
-
 	for {
 		select {
 		case header := <-m.headerChan:
@@ -374,14 +381,6 @@ func (m *ShardingBlockManager) dispatch() {
 
 		case log := <-m.logChan:
 			m.Logger.Trace().Uint64("block", log.BlockNumber).Uint("index", log.Index).Msg("received log")
-			if log.Index != 0 && log.Index-logIndex > 1 {
-				logger.Warn().Uint("current", logIndex).Uint("received", log.Index).Msg("log gapped")
-				for _, d := range m.dispatchers {
-					d.logChan <- nil // send nil value to notify dispatchers for gap error
-				}
-				continue
-			}
-			logIndex = log.Index
 			m.dispatchLog(&log)
 
 		case err := <-m.errChan:
@@ -739,14 +738,12 @@ func (s *subscription) deliver(log *types.Log) bool {
 		return false
 	}
 	if !s.serialized {
-		logs, ok := s.logs[bn]
-		if ok {
-			logs = append(logs, log)
-		} else {
-			logs = make([]*types.Log, 0, 1)
-			logs = append(logs, log)
+		logs := s.logs[bn]
+		if goslices.ContainsFunc(logs, func(l *types.Log) bool { return l.Index == log.Index }) {
+			// ignore duplicate log
+			return false
 		}
-		s.logs[bn] = logs
+		s.logs[bn] = append(logs, log)
 	}
 	return true
 }

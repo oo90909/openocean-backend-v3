@@ -420,7 +420,7 @@ func (ctx *protocolContext) fetchStateInRedis(awares []state.RedisStateAware, ca
 		for i, value := range values {
 			s, ok := value.(string)
 			if !ok || s == "" {
-				awares[i].InitializeState(nil, 0) // fallback logic in the ctx.registerProtocol()
+				awares[i].InitializeState(nil, ctx.LatestBlockNumber()) // fallback logic in the ctx.registerProtocol()
 			} else {
 				if state, blockNumber, err := awares[i].UnmarshalStateInRedis(s); err == nil {
 					awares[i].InitializeState(state, blockNumber)

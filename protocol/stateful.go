@@ -101,7 +101,7 @@ func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
 	}
 	if !p.initialized.Load() {
 		cast := s.(*S)
-		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: s != nil, SkipSubscribe: p.skipSubscribe})
+		p.Initialize(blockNumber, state.StatefulInitialization[S]{State: cast, CacheLoaded: true, SkipSubscribe: p.skipSubscribe})
 		p.fallback.Store(cast)
 		p.initialized.Store(true)
 	}
