@@ -41,12 +41,12 @@ var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*pro
 	m := multicall.MulticallOfChain(chainId)
 	oracle := token.CachedOracle(token.OracleOfChain(chainId))
 	bm := state.NewShardingBlockManager(state.ShardingBlockManangerConfig{
+		ChainId:         chainId,
 		Ws:              ws,
 		C:               c,
 		PollingInterval: chainId.PollingInterval(),
 		PollingHeaders:  chainId.PollingHeaders(),
 	})
-	bm.Logger = chainId.Logger().With().Str("scope", "dispatcher").Logger()
 	ctx := &protocolContext{
 		bm:                bm,
 		c:                 c,

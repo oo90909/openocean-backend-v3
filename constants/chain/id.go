@@ -63,7 +63,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Zksync,
 	Scroll,
 	Celo,
-	// Aurora,
+	Aurora,
 	Cronos,
 	Harmony,
 	Metis,

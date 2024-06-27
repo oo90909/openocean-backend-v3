@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"backend.v3/config"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/slices"
 	"backend.v3/token"
@@ -24,6 +25,7 @@ import (
 )
 
 type ShardingBlockManangerConfig struct {
+	ChainId         chain.ChainId
 	Ws              *ethclient.Client
 	C               *ethclient.Client
 	PollingInterval time.Duration
@@ -32,7 +34,7 @@ type ShardingBlockManangerConfig struct {
 }
 
 type ShardingBlockManager struct {
-	Logger zerolog.Logger
+	logger zerolog.Logger
 
 	ws *ethclient.Client
 	c  *ethclient.Client
@@ -52,6 +54,7 @@ type ShardingBlockManager struct {
 	pollingInterval time.Duration
 	pollingHeaders  bool
 	subscribed      set.Set[common.Address]
+	blockSpeed      time.Duration
 }
 
 func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockManager {
@@ -59,6 +62,8 @@ func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockMan
 		panic("cannot poll headers only")
 	}
 	m := &ShardingBlockManager{
+		logger: conf.ChainId.Logger().With().Str("scope", "dispatcher").Logger(),
+
 		ws:          conf.Ws,
 		c:           conf.C,
 		dispatchers: make([]*logSubscriberDispatcher, max(conf.Shards, 1)),
@@ -69,6 +74,7 @@ func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockMan
 		pollingInterval: conf.PollingInterval,
 		pollingHeaders:  conf.PollingHeaders,
 		subscribed:      set.NewSyncMapSet[common.Address](),
+		blockSpeed:      conf.ChainId.BlockSpeed(),
 	}
 	for i := range m.dispatchers {
 		m.dispatchers[i] = m.initDispatcher()
@@ -128,9 +134,9 @@ func (m *ShardingBlockManager) Subscribe() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
 			if r != nil {
-				m.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+				m.logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			} else {
-				m.Logger.Error().Err(err).Send()
+				m.logger.Error().Err(err).Send()
 			}
 			go func() {
 				time.Sleep(30 * time.Second) // retry after 30 seconds
@@ -207,11 +213,22 @@ func (m *ShardingBlockManager) pollHeaders() {
 		return m.c.HeaderByNumber(ctx, nil)
 	}
 
+	last := m.header.Load()
 	for {
 		if h, err := f(); err == nil {
+			if last != nil {
+				// mock headers
+				for bn := last.Number.Uint64() + 1; bn < h.Number.Uint64(); bn++ {
+					m.headerChan <- &types.Header{
+						Number: new(big.Int).SetUint64(bn),
+						Time:   min(last.Time+uint64(m.blockSpeed/time.Second)*(bn-last.Number.Uint64()), h.Time),
+					}
+				}
+			}
+			last = h
 			m.headerChan <- h
 		} else {
-			m.Logger.Error().Err(err).Msg("failed to fetch latest header")
+			m.logger.Error().Err(err).Msg("failed to fetch latest header")
 		}
 
 		<-time.NewTimer(m.pollingInterval / 3).C
@@ -268,21 +285,21 @@ Infinite:
 			}
 			from = to - 1
 			failures = 0
-			m.Logger.Warn().Uint64("block", from).Msg("reset log polling block")
+			m.logger.Warn().Uint64("block", from).Msg("reset log polling block")
 		}
 
 		if from == 0 {
 			if h := m.header.Load(); h != nil {
 				from = h.Number.Uint64()
 			} else if from, err = blockNumber(m.c); err != nil {
-				m.Logger.Error().Err(err).Msg("failed to fetch block number")
+				m.logger.Error().Err(err).Msg("failed to fetch block number")
 				continue
 			}
 		}
 
 		if m.subscribed.Size() > filter.Size() {
 			size := m.subscribed.Size()
-			m.Logger.Debug().Int("subscribed", size).Int("filtered", filter.Size()).Msg("filling the filter")
+			m.logger.Debug().Int("subscribed", size).Int("filtered", filter.Size()).Msg("filling the filter")
 			addresses := make([]common.Address, 0, size-filter.Size())
 			m.subscribed.Range(func(address common.Address) bool {
 				if filter.Add(address) {
@@ -297,16 +314,16 @@ Infinite:
 			if h := m.header.Load(); h != nil {
 				to = h.Number.Uint64()
 			} else if to, err = blockNumber(m.c); err != nil {
-				m.Logger.Error().Err(err).Msg("failed to fetch block number")
+				m.logger.Error().Err(err).Msg("failed to fetch block number")
 				continue
 			}
 
 			if to > from {
-				m.Logger.Debug().Uint64("from", from).Uint64("to", to).Msg("polling logs")
+				m.logger.Debug().Uint64("from", from).Uint64("to", to).Msg("polling logs")
 				logs := make([][]types.Log, len(subscribers))
 				for i, subscriber := range subscribers {
 					if logs[i], err = filterLogs(m.c, subscriber, from, to); err != nil {
-						m.Logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscriber)).Err(err).Msg("failed to fetch logs")
+						m.logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscriber)).Err(err).Msg("failed to fetch logs")
 						failures++
 						continue Infinite
 					}
@@ -380,7 +397,7 @@ func (m *ShardingBlockManager) dispatch() {
 			}
 
 		case log := <-m.logChan:
-			m.Logger.Trace().Uint64("block", log.BlockNumber).Uint("index", log.Index).Msg("received log")
+			m.logger.Trace().Uint64("block", log.BlockNumber).Uint("index", log.Index).Msg("received log")
 			m.dispatchLog(&log)
 
 		case err := <-m.errChan:
@@ -388,7 +405,7 @@ func (m *ShardingBlockManager) dispatch() {
 				// quit normally e.g unsubscribed
 				return
 			}
-			m.Logger.Error().Err(err).Msg("subscription failure")
+			m.logger.Error().Err(err).Msg("subscription failure")
 			for _, d := range m.dispatchers {
 				d.logChan <- nil // send nil value to notify dispatchers for subscription error
 			}
@@ -489,7 +506,7 @@ func (m *ShardingBlockManager) fetchBlockHeaders(from uint64, to uint64, ch chan
 	for height := from; height <= to; height++ {
 		header, err := m.c.HeaderByNumber(context.Background(), new(big.Int).SetUint64(height))
 		if err != nil {
-			m.Logger.Error().Uint64("from", from).Uint64("to", to).Err(err).Msg("failed to fetch block headers")
+			m.logger.Error().Uint64("from", from).Uint64("to", to).Err(err).Msg("failed to fetch block headers")
 			return headers, err
 		}
 		headers = append(headers, header)
@@ -662,7 +679,7 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 	if first > last {
 		return
 	}
-	d.m.Logger.Debug().Uint64("from", first).Uint64("to", last).Msg("flushing logs")
+	d.m.logger.Debug().Uint64("from", first).Uint64("to", last).Msg("flushing logs")
 
 	subs := make(map[common.Address]*subscription)
 	for address, sub := range d.subs {
