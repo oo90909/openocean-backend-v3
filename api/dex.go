@@ -644,6 +644,22 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiSwapRsk, showable: true},
 		{code: name.SushiSwapV3Rsk, showable: true},
 	},
+	chain.OntEvm: {
+		{code: name.Wone, showable: false, fixed: true},
+		{code: name.IzumiOnt, showable: true},
+	},
+	chain.Moonriver: {
+		{code: name.Wmovr, showable: false, fixed: true},
+		{code: name.WmovrSushi, showable: false, fixed: true},
+		{code: name.DodoV1Movr, showable: true},
+		{code: name.DodoV2Movr, showable: true},
+		{code: name.SushiSwapMovr, showable: true},
+		{code: name.Zenlink, showable: true},
+		{code: name.Huckleberry, showable: true},
+		{code: name.Solarbeam, showable: true},
+		{code: name.OneBeam, showable: true},
+		{code: name.FraxMovr, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

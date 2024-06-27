@@ -117,7 +117,6 @@ sei:
     callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
-    pollingHeaders: true
     debug: true
 
 optimism:
@@ -274,5 +273,23 @@ rsk:
     callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x81f30003e1d02901b160dd9c9a4f4209febdac39"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
+
+# ontevm:
+#     websocketUrl: "https://dappnode4.ont.io:10339"
+#     jsonRpcUrl: "https://dappnode4.ont.io:10339"
+#     callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
+#     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+#     pollingInterval: 30
+#     pollingHeaders: true
+#     debug: true
+
+moonriver:
+    websocketUrl: "wss://moonriver.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://moonriver.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true

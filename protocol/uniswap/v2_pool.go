@@ -55,7 +55,12 @@ func (p *uniswapV2LikeProtocol) NormalizeState(raw any, blockNumber uint64) any 
 
 func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	calls := []*multicall.ContractCall{mc.Call("getReserves")}
+	var calls []*multicall.ContractCall
+	if p.Name() == string(name.Zenlink) {
+		calls = []*multicall.ContractCall{mc.Call("getReserves0")}
+	} else {
+		calls = []*multicall.ContractCall{mc.Call("getReserves")}
+	}
 	if p.fee.NumeratorCall != nil {
 		calls = append(calls, p.fee.NumeratorCall(p.Address()))
 	}
@@ -115,8 +120,9 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
 	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{
-		Frax:       p.Name() == string(name.Frax),   // affect all chains with the same name 'FraxFinance'
-		NoCalldata: p.Name() == string(name.Bakery), // TODO zenlink
+		Frax:           p.Name() == string(name.Frax), // affect all chains with the same name 'FraxFinance'
+		NoCalldata:     p.Name() == string(name.Bakery) || p.Name() == string(name.Zenlink),
+		SimpleReserves: p.Name() == string(name.Zenlink),
 	})
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {

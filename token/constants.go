@@ -33,6 +33,8 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Blast:     NewCachedToken(chain.Blast, common.HexToAddress("0x4300000000000000000000000000000000000004"), 18, "WETH", "Wrapped Ether"),
 	chain.Mode:      NewCachedToken(chain.Mode, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 	chain.Rootstock: NewCachedToken(chain.Rootstock, common.HexToAddress("0x542fDA317318eBF1d3DEAf76E0b632741A7e677d"), 18, "WRBTC", "Wrapped RBTC"),
+	chain.OntEvm:    NewCachedToken(chain.OntEvm, common.HexToAddress("0xd8bc24cfd45452ef2c8bc7618e32330b61f2691b"), 18, "WONG", "Wrapped ONG"),
+	chain.Moonriver: NewCachedToken(chain.Moonriver, common.HexToAddress("0x98878B06940aE243284CA214f92Bb71a2b032B8A"), 18, "WMOVR", "Wrapped MOVR"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -76,6 +78,9 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.OpBnb:     {"BNB", "Binance Coin"},
 	chain.Mantle:    {"MNT", "Mantle"},
 	chain.Rootstock: {"RBTC", "RBTC"},
+	chain.OntEvm:    {"ONG", "ONG"},
+	chain.Moonriver: {"MOVR", "Moonriver Token"},
 }
 
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18, "MKR", "Maker")
+var _ = NewCachedToken(chain.OntEvm, common.HexToAddress("0x72b0f5612802d473a13716db71a0348bcf631d98"), 6, "USDT", "Ontology USDT Token")

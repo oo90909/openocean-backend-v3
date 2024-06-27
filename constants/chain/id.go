@@ -43,6 +43,8 @@ const (
 	Blast     ChainId = 81457
 	Mode      ChainId = 34443
 	Rootstock ChainId = 30
+	OntEvm    ChainId = 58
+	Moonriver ChainId = 1285
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -73,6 +75,8 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Blast,
 	Mode,
 	Rootstock,
+	// OntEvm,
+	Moonriver,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -114,6 +118,8 @@ var (
 		Blast:     "blast",
 		Mode:      "mode",
 		Rootstock: "rsk",
+		OntEvm:    "ontevm",
+		Moonriver: "moonriver",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -130,6 +136,7 @@ var (
 		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
 		Rootstock: "0x996a9858cDfa45Ad68E47c9A30a7201E29c6a386", // deployed by oku
+		OntEvm:    "0x9f92b2706c643ae6fdf2e9ca472f0e48497385f1",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
@@ -159,6 +166,8 @@ var (
 		Blast:     2 * time.Second,
 		Mode:      2 * time.Second,
 		Rootstock: 30 * time.Second, // approximate
+		OntEvm:    30 * time.Second,
+		Moonriver: 6 * time.Second,
 	}
 )
 
