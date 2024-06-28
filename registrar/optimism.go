@@ -197,6 +197,30 @@ func registerOptimismFactories(ctx protocol.Context) {
 		),
 	)
 
+	// VelodromeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.VelodromeV3,
+			common.HexToAddress("0x548118C7E0B865C2CfA94D15EC86B666468ac758"),
+			[]uint64{1, 50, 100, 200, 2000}, // VelodromeV3 identifies pool with tickSpacing instead of fee
+			uniswap.CanonicalFactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.VelodromeV3,
+				StateMulticall: common.HexToAddress("0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(common.HexToAddress("0x548118C7E0B865C2CfA94D15EC86B666468ac758"), uniswap.CanonicalFactoryAbi)
+						return mc.Call("getSwapFee", pool)
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
 	registerOpCurves(ctx)
 	registerOpGambits(ctx)
 }

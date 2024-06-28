@@ -35,7 +35,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KyberSwap, showable: true},
 		{code: name.ShibaSwap, showable: true},
 		{code: name.DodoV2, showable: true},
-		{},
+		{}, // deprecated 1inch
 		{code: name.DeFiSwap, showable: true},
 		{}, // deprecated clipper(legacy) placeholder
 		{code: name.SynapseEth, showable: true},
@@ -44,11 +44,11 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2, showable: true},
 		{code: name.ClipperRfq, showable: true},
 		{},
+		{}, // deprecated hashflow
 		{},
 		{},
 		{},
-		{},
-		{},
+		{}, // deprecated altonomy
 		{},
 		{},
 		{code: name.Frax, showable: true},
@@ -363,7 +363,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelodromeV2, showable: true},
 		{code: name.HashflowV3Op, showable: true},
 		{},
-		{},
+		{code: name.VelodromeV3, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
