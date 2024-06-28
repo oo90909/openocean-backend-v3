@@ -531,6 +531,27 @@ func registerBscFactories(ctx protocol.Context) {
 	// 	nil,
 	// ))
 
+	// Fraxswap
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.Fraxswap,
+			common.HexToAddress("0xf89e6CA06121B6d4370f4B196Ae458e8b969A011"),
+			&uniswap.Fee{
+				Numerator:   30,
+				Denominator: 10000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return mc.Call("fee")
+				},
+				Normalizer: func(fee any) *big.Int {
+					return new(big.Int).Sub(big.NewInt(10000), fee.(*big.Int))
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
+
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)
 }

@@ -120,7 +120,7 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 	}
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
 	call := b.UniswapV2Call(p.Address(), from, to, trade.UniswapV2Fee{Numerator: fn, Denominator: fd}, receiver, trade.UniswapV2CallOption{
-		Frax:           p.Name() == string(name.Frax), // affect all chains with the same name 'FraxFinance'
+		Frax:           p.Name() == string(name.Frax) || p.Name() == string(name.Fraxswap),
 		NoCalldata:     p.Name() == string(name.Bakery) || p.Name() == string(name.Zenlink),
 		SimpleReserves: p.Name() == string(name.Zenlink),
 	})
@@ -150,11 +150,27 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 		}
 		return result, nil
 	}
+	if log.Topics[0] == FeePoolAbi.Events["LpFeeUpdated"].ID {
+		event := new(uniswap.FeePoolLpFeeUpdated)
+		if err := state.Unpack(event, "LpFeeUpdated", FeePoolAbi, log); err != nil {
+			return nil, err
+		}
+		return &uniswapV2State{
+			Reserve0: s.Reserve0,
+			Reserve1: s.Reserve1,
+			Fee:      event.Fee,
+		}, nil
+	}
 	return nil, nil
 }
 
 func (p *uniswapV2LikeProtocol) DisableUniswapV2Call() bool {
-	return p.ChainId().DisableUniswapV2Call() || p.Name() == string(name.Frax) || p.Name() == string(name.Bakery) // TODO zenlink
+	switch p.Name() {
+	case string(name.Frax), string(name.Bakery), string(name.Zenlink), string(name.Fraxswap):
+		return true
+	default:
+		return p.ChainId().DisableUniswapV2Call()
+	}
 }
 
 func (p *uniswapV2LikeProtocol) AppendUniswapV2Pool(b *trade.CallsBuilder, from, to token.Token, next any) {

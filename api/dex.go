@@ -141,6 +141,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ApeswapV3, showable: true},
 		{code: name.HashflowV3Bsc, showable: true},
 		{code: name.NativeBsc, showable: true},
+		{code: name.Fraxswap, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
