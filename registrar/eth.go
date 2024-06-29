@@ -404,6 +404,30 @@ func registerEthFactories(ctx protocol.Context) {
 		nil,
 	))
 
+	// SolidlyV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3,
+			common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0x018feadd83a8f2ad4d2508469a3a3215483c4377"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
 	// Curve
 	registerCurves(ctx)
 }

@@ -3,7 +3,7 @@ package variant
 type UniswapV3Variant int
 
 const (
-	NoVariant UniswapV3Variant = iota
+	NoVariant UniswapV3Variant = iota // KyberElastic or SolidlyV3
 	UniswapV3
 	QuickswapV3
 	PancakeV3

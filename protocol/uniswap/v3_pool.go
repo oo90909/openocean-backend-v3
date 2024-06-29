@@ -5,6 +5,7 @@ import (
 	"sync/atomic"
 
 	"backend.v3/abis"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/distribution"
@@ -237,6 +238,18 @@ func (p *uniswapV3Protocol) processLog(s *uniswapV3State, log *types.Log, header
 			BitmapRange: s.BitmapRange,
 			Fee:         event.NewFee.Uint64(),
 		}, nil
+	case SolidlyV3PoolAbi.Events["SetFee"].ID:
+		event := new(uniswap.SolidlyV3PoolSetFee)
+		if err := state.Unpack(event, "SetFee", SolidlyV3PoolAbi, log); err != nil {
+			return nil, err
+		}
+		return &uniswapV3State{
+			Pool:        s.Pool,
+			Balance0:    s.Balance0,
+			Balance1:    s.Balance1,
+			BitmapRange: s.BitmapRange,
+			Fee:         event.FeeNew.Uint64(),
+		}, nil
 	default:
 		return nil, nil
 	}
@@ -264,5 +277,35 @@ func (p *uniswapV3Protocol) AppendUniswapV3Pool(b *trade.CallsBuilder, from, to 
 			}),
 		)
 		b.UniswapV3Pools = append(b.UniswapV3Pools, pool)
+	}
+}
+
+type solidlyV3Protocol struct {
+	*uniswapV3Protocol
+}
+
+func (p *solidlyV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
+	receiver := p.Receiver(b, args)
+
+	zeroForOne := from.SortsBefore(to)
+	var limit *big.Int
+	if zeroForOne {
+		limit = new(big.Int).Add(math.MinSqrtRatio, constants.BigOne)
+	} else {
+		limit = new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne)
+	}
+	data, _ := p.Abi.Pack("swap6", receiver, zeroForOne, amount, limit)
+	call := b.BuildCallWithTarget(data, p.Address())
+	bias := big.NewInt(4 + 32*2)
+
+	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+	if b.FirstInRoute {
+		b.Append(approve, call)
+	} else {
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 	}
 }

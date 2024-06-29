@@ -214,13 +214,13 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 }
 
 func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
-	if f.ProtocolName() == string(name.SolidlyV3) {
+	if f.config.Variant == variant.NoVariant { // solidlyV3
 		return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3), math.PaddedBigBytes(constants.BigOne, 3)).Hex()
 	}
 	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
 }
 
-func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, fee uint64, persist bool) *uniswapV3Protocol {
+func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, fee uint64, persist bool) protocol.Protocol {
 	p := &uniswapV3Protocol{
 		token0: token0,
 		token1: token1,
@@ -230,8 +230,12 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
-	p.Flgs.SupportExactOutput = true // TODO solidilyV3
-	p.Abi = abis.Get(uniswap.UniswapV3PoolABI)
+	if p.config.Variant == variant.NoVariant {
+		p.Abi = SolidlyV3PoolAbi
+	} else {
+		p.Flgs.SupportExactOutput = true
+		p.Abi = abis.Get(uniswap.UniswapV3PoolABI)
+	}
 
 	if persist {
 		go func() {
@@ -243,6 +247,9 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 		}()
 	}
 
+	if p.config.Variant == variant.NoVariant {
+		return &solidlyV3Protocol{p}
+	}
 	return p
 }
 
@@ -254,6 +261,9 @@ func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, 
 			return nil, err
 		}
 		fee := event.Fee.Uint64()
+		if f.config.Variant == variant.NoVariant {
+			fee = event.TickSpacing.Uint64()
+		}
 		return s.addFee(fee), nil
 	case UniswapV3FactoryAbi.Events["PoolCreated"].ID:
 		event := new(uniswap.UniswapV3FactoryPoolCreated)
@@ -261,6 +271,9 @@ func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, 
 			return nil, err
 		}
 		fee := event.Fee.Uint64()
+		if f.config.Variant == variant.NoVariant {
+			fee = event.TickSpacing.Uint64()
+		}
 		pair := fmt.Sprintf("%s%s%s%s%d", event.Token0, constants.PairSep, event.Token1, constants.PairSep, fee)
 		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
 			defer f.nils.Remove(pair)
