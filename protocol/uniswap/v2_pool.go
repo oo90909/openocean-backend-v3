@@ -3,6 +3,7 @@ package uniswap
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	"backend.v3/distribution"
@@ -25,6 +26,8 @@ var (
 type uniswapV2State struct {
 	Reserve0 *big.Int `json:"rsv0"`
 	Reserve1 *big.Int `json:"rsv1"`
+	Balance0 *big.Int `json:"b0"`
+	Balance1 *big.Int `json:"b1"`
 	Fee      *big.Int `json:"fee,omitempty"`
 }
 
@@ -41,9 +44,14 @@ type uniswapV2LikeProtocol struct {
 func (p *uniswapV2LikeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	reserves := raws[0].([]any)
-	state := &uniswapV2State{Reserve0: reserves[0].(*big.Int), Reserve1: reserves[1].(*big.Int)}
-	if len(raws) > 1 {
-		fee := raws[1]
+	state := &uniswapV2State{
+		Reserve0: reserves[0].(*big.Int),
+		Reserve1: reserves[1].(*big.Int),
+		Balance0: raws[1].(*big.Int),
+		Balance1: raws[2].(*big.Int),
+	}
+	if len(raws) > 3 {
+		fee := raws[3]
 		if p.fee.Normalizer != nil {
 			state.Fee = p.fee.Normalizer(fee)
 		} else {
@@ -61,6 +69,10 @@ func (p *uniswapV2LikeProtocol) Calls() []*multicall.ContractCall {
 	} else {
 		calls = []*multicall.ContractCall{mc.Call("getReserves")}
 	}
+	calls = append(calls,
+		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+	)
 	if p.fee.NumeratorCall != nil {
 		calls = append(calls, p.fee.NumeratorCall(p.Address()))
 	}
@@ -84,8 +96,13 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 	}
 
 	inReserve, outReserve := state.Reserve0, state.Reserve1
+	targetBalance := state.Balance1
 	if from.Equals(p.token1) {
 		inReserve, outReserve = outReserve, inReserve
+		targetBalance = state.Balance0
+	}
+	if targetBalance != nil && targetBalance.Cmp(constants.BigZero) <= 0 {
+		return nil
 	}
 	fn := state.Fee
 	if fn == nil {
@@ -102,6 +119,9 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
 		output := new(big.Int).Div(numerator, denominator)
+		if targetBalance != nil && output.Cmp(targetBalance) > 0 {
+			output = constants.BigZero
+		}
 		return output, gas, nil
 	}
 }
@@ -144,11 +164,13 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
 			return nil, err
 		}
-		result := &uniswapV2State{Reserve0: sync.Reserve0, Reserve1: sync.Reserve1}
-		if s != nil {
-			result.Fee = s.Fee
-		}
-		return result, nil
+		return &uniswapV2State{
+			Reserve0: sync.Reserve0,
+			Reserve1: sync.Reserve1,
+			Balance0: sync.Reserve0,
+			Balance1: sync.Reserve1,
+			Fee:      s.Fee,
+		}, nil
 	}
 	if log.Topics[0] == FeePoolAbi.Events["LpFeeUpdated"].ID {
 		event := new(uniswap.FeePoolLpFeeUpdated)
@@ -158,6 +180,8 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 		return &uniswapV2State{
 			Reserve0: s.Reserve0,
 			Reserve1: s.Reserve1,
+			Balance0: s.Balance0,
+			Balance1: s.Balance1,
 			Fee:      event.Fee,
 		}, nil
 	}
