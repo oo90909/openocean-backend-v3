@@ -106,11 +106,7 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
 	br := p.bitmapRange.Load()
 	if br == 0 {
-		if s := p.StaleState(); s != nil && s.BitmapRange != 0 {
-			br = s.BitmapRange
-		} else {
-			br = p.defaultBitmapQueryRange()
-		}
+		br = p.defaultBitmapQueryRange()
 		p.bitmapRange.Store(br)
 	}
 	return int16(br)
