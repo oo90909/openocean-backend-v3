@@ -213,7 +213,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated saddle placeholder
 		{code: name.WooV2Arb, showable: true},
 		{}, // deprecated kyberElastic placeholder
-		{},
+		{}, // deprecated shellV2
 		{}, // deprecated clipperCove
 		{code: name.ClipperRfqArb, showable: true},
 		{code: name.SwapFish, showable: true},
@@ -247,7 +247,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV2Arb, showable: true},
 		{code: name.PancakeV3Arb, showable: true},
 		{code: name.ChronosV3, showable: true},
-		{},
+		{}, // deprecated lighter
 		{code: name.RamsesCL, showable: true},
 		{}, // deprecated LevelV2 placeholder
 		{code: name.Magic, showable: true},
@@ -363,7 +363,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiStableOp, showable: true},
 		{code: name.VelodromeV2, showable: true},
 		{code: name.HashflowV3Op, showable: true},
-		{},
+		{code: name.WombatOp, showable: true},
 		{code: name.VelodromeV3, showable: true},
 		{code: name.VelodromeV3New, showable: true},
 	},
