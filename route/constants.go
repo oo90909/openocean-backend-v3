@@ -135,7 +135,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Zksync).Wrapped(),
 		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x493257fD37EDB34451f62EDf8D2a0C418852bA4C"), 6, "USDT", "Tether USD"),
-		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6, "USD+", "USD+"),
+		// token.NewCachedToken(chain.Zksync, common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6, "USD+", "USD+"),
 	},
 	chain.Sei: {
 		token.EtherOnChain(chain.Sei),
