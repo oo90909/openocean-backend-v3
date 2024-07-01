@@ -137,6 +137,7 @@ type UniswapV3ProtocolFactory struct {
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 	config        V3Config
+	disabled      set.Set[string]
 }
 
 func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
@@ -144,17 +145,25 @@ func (f *UniswapV3ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 	f.Initialize(0, state.StatefulInitialization[uniswapV3Fees]{State: &uniswapV3Fees{Fees: f.fees}})
 }
 
-func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) protocol.Factory {
+func NewUniswapV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fees []uint64, abi *abi.ABI, config V3Config) *UniswapV3ProtocolFactory {
 	f := &UniswapV3ProtocolFactory{
 		fees:          fees,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 		config:        config,
+		disabled:      set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	return f
+}
+
+func (f *UniswapV3ProtocolFactory) Disable(pools ...common.Address) *UniswapV3ProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
 	return f
 }
 
@@ -175,7 +184,9 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 			continue
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
-			ps = append(ps, p)
+			if !f.disabled.Has(p.Id()) {
+				ps = append(ps, p)
+			}
 		} else if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
 				Stringer("token0", token0.Address()).

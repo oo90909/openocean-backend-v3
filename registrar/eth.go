@@ -166,6 +166,8 @@ func registerEthFactories(ctx protocol.Context) {
 				Variant:        variant.UniswapV3,
 				StateMulticall: common.HexToAddress("0x9c764D2e92dA68E4CDfD784B902283A095ff8b63"),
 			},
+		).Disable(
+			common.HexToAddress("0xf5Dae9E48D268f1b607f19D8bf22f0DFb904147D"),
 		),
 	)
 
