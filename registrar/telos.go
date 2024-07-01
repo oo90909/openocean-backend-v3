@@ -8,9 +8,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/velocore"
 	"backend.v3/protocol/wrapper"
-	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -36,26 +34,26 @@ func registerTelosFactories(ctx protocol.Context) {
 	))
 
 	// VelocoreVolatile
-	ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
-		ctx,
-		name.VelocoreVolatileTelos,
-		common.HexToAddress("0x92791129124e78097874E9a465beA205cf3598D7"),
-		common.HexToAddress("0x0117A9094c29e5A3D24ae608264Ce63B15b631d9"),
-	))
+	// ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
+	// 	ctx,
+	// 	name.VelocoreVolatileTelos,
+	// 	common.HexToAddress("0x92791129124e78097874E9a465beA205cf3598D7"),
+	// 	common.HexToAddress("0x0117A9094c29e5A3D24ae608264Ce63B15b631d9"),
+	// ))
 
 	// VelocoreStable
-	ctx.MustRegisterFactory(
-		velocore.NewVelocoreStableProtocolFactory(
-			ctx,
-			name.VelocoreStableTelos,
-			common.HexToAddress("0x0117A9094c29e5A3D24ae608264Ce63B15b631d9"),
-			common.HexToAddress("0x5123EE9A02b7435988D4B120633d045EF6a0159B"),
-		).Add(
-			common.HexToAddress("0x3c82fA372DD51cBfDD929dCb4f1b92fe752f0d56"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8D97Cea50351Fb4329d591682b148D43a0C3611b"), 6), // USDC
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x975ed13fa16857e83e7c493c7741d556eaad4a3f"), 6), // USDT
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	velocore.NewVelocoreStableProtocolFactory(
+	// 		ctx,
+	// 		name.VelocoreStableTelos,
+	// 		common.HexToAddress("0x0117A9094c29e5A3D24ae608264Ce63B15b631d9"),
+	// 		common.HexToAddress("0x5123EE9A02b7435988D4B120633d045EF6a0159B"),
+	// 	).Add(
+	// 		common.HexToAddress("0x3c82fA372DD51cBfDD929dCb4f1b92fe752f0d56"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8D97Cea50351Fb4329d591682b148D43a0C3611b"), 6), // USDC
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x975ed13fa16857e83e7c493c7741d556eaad4a3f"), 6), // USDT
+	// 	),
+	// )
 
 	// Symmetric
 	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(

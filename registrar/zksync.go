@@ -15,7 +15,6 @@ import (
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/velocore"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -30,12 +29,12 @@ func registerZksyncFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethZk, nil))
 
 	// VelocoreVolatile
-	ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
-		ctx,
-		name.VelocoreVolatileZk,
-		common.HexToAddress("0x544D7D954f7c8f3dF1b0ffCE0736647Eab6a5232"),
-		common.HexToAddress("0xf5E67261CB357eDb6C7719fEFAFaaB280cB5E2A6"),
-	))
+	// ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
+	// 	ctx,
+	// 	name.VelocoreVolatileZk,
+	// 	common.HexToAddress("0x544D7D954f7c8f3dF1b0ffCE0736647Eab6a5232"),
+	// 	common.HexToAddress("0xf5E67261CB357eDb6C7719fEFAFaaB280cB5E2A6"),
+	// ))
 
 	// Mute
 	ctx.MustRegisterFactory(
@@ -225,26 +224,26 @@ func registerZksyncFactories(ctx protocol.Context) {
 	))
 
 	// VelocoreStable
-	ctx.MustRegisterFactory(
-		velocore.NewVelocoreStableProtocolFactory(
-			ctx,
-			name.VelocoreStableZk,
-			common.HexToAddress("0xf5E67261CB357eDb6C7719fEFAFaaB280cB5E2A6"),
-			common.HexToAddress("0xf55150000aac457eCC88b34dA9291e3F6E7DB165"),
-		).Add(
-			common.HexToAddress("0xFC35C6a59654F71D77a73Ad4Dcc1A08e7F066DB7"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6), // USD+
-			zkTokens["usdc"],
-		).Add(
-			common.HexToAddress("0xF880D0B0CB38641381d54661c1C7F62341Ef779E"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2039bb4116B4EFc145Ec4f0e2eA75012D6C0f181"), 18), // BUSD
-			zkTokens["usdc"],
-		).Add(
-			common.HexToAddress("0x9306EcB2Cd439b4E16b3640061Cc3dB4bAb09025"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x493257fD37EDB34451f62EDf8D2a0C418852bA4C"), 6), // USDT
-			zkTokens["usdc"],
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	velocore.NewVelocoreStableProtocolFactory(
+	// 		ctx,
+	// 		name.VelocoreStableZk,
+	// 		common.HexToAddress("0xf5E67261CB357eDb6C7719fEFAFaaB280cB5E2A6"),
+	// 		common.HexToAddress("0xf55150000aac457eCC88b34dA9291e3F6E7DB165"),
+	// 	).Add(
+	// 		common.HexToAddress("0xFC35C6a59654F71D77a73Ad4Dcc1A08e7F066DB7"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6), // USD+
+	// 		zkTokens["usdc"],
+	// 	).Add(
+	// 		common.HexToAddress("0xF880D0B0CB38641381d54661c1C7F62341Ef779E"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2039bb4116B4EFc145Ec4f0e2eA75012D6C0f181"), 18), // BUSD
+	// 		zkTokens["usdc"],
+	// 	).Add(
+	// 		common.HexToAddress("0x9306EcB2Cd439b4E16b3640061Cc3dB4bAb09025"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x493257fD37EDB34451f62EDf8D2a0C418852bA4C"), 6), // USDT
+	// 		zkTokens["usdc"],
+	// 	),
+	// )
 
 	// Zkera
 	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
