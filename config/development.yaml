@@ -124,7 +124,7 @@ optimism:
     # jsonRpcUrl: "https://optimism-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://opt-mainnet.g.alchemy.com/v2/IJtgkeaqETPQbiONKbRBDkodcnYNqsqe"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x7E19B0d2d2D3A9C8dD05c72acE0EA5398c09d381"
+    callerContract: "0x2691f337ABEB0146F16441ca4f82F363275851d5"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
     useOffchainOracle: true

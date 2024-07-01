@@ -365,6 +365,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HashflowV3Op, showable: true},
 		{},
 		{code: name.VelodromeV3, showable: true},
+		{code: name.VelodromeV3New, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},

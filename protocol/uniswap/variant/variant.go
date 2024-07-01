@@ -49,4 +49,5 @@ const (
 	Keller
 	SpiritSwapV3
 	Blade
+	VelodromeV3New
 )
