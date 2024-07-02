@@ -587,6 +587,15 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			uniswap.V3Config{
 				Variant:        variant.RamsesV2,
 				StateMulticall: common.HexToAddress("0xEc11395462BC83e7A2a313F20C816593831fe5c2"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("currentFee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
 			},
 		),
 	)
@@ -649,7 +658,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		ctx,
 		name.BalancerV2Arb,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-arbitrum-v2",
+		"https://api.studio.thegraph.com/query/75376/balancer-arbitrum-v2/version/latest",
 		nil,
 	))
 

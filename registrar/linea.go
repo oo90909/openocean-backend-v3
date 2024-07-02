@@ -41,16 +41,16 @@ func registerLineaFactories(ctx protocol.Context) {
 	))
 
 	// Horizon
-	ctx.MustRegisterFactory(
-		kyber.NewVariantKyberElasticProtocolFactory(
-			ctx,
-			name.Horizon,
-			common.HexToAddress("0x9Fe607e5dCd0Ea318dBB4D8a7B04fa553d6cB2c5"),
-			common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
-			[]uint64{8, 10, 40, 300, 1000},
-			variant.Horizon,
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	kyber.NewVariantKyberElasticProtocolFactory(
+	// 		ctx,
+	// 		name.Horizon,
+	// 		common.HexToAddress("0x9Fe607e5dCd0Ea318dBB4D8a7B04fa553d6cB2c5"),
+	// 		common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+	// 		[]uint64{8, 10, 40, 300, 1000},
+	// 		variant.Horizon,
+	// 	),
+	// )
 
 	// Echo
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -165,6 +165,9 @@ func registerLineaFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		).Disable(
+			common.HexToAddress("0x79B2593E1e8fF882A6F26bC2cb4854b68751887d"),
+			common.HexToAddress("0xba4BeCDB0394d3db69BcA50f70caCB7d2BAB0Ea9"),
 		),
 	)
 
@@ -198,6 +201,15 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.V3Config{
 				Variant:        variant.Pharaoh,
 				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("currentFee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
 			},
 		),
 	)

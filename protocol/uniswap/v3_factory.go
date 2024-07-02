@@ -51,6 +51,7 @@ type V3Config struct {
 	StateMulticall      common.Address
 	StateMulticallAbi   *abi.ABI
 	StatePoolNormalizer func(result any) *entities.PoolState
+	Fee                 *Fee // reuse to get overwritten fee
 }
 
 type pivot struct {
