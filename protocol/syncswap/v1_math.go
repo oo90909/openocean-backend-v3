@@ -11,6 +11,7 @@ type syncSwapState struct {
 	Reserve0 *big.Int   `json:"rsv0"`
 	Reserve1 *big.Int   `json:"rsv1"`
 	Fees     []*big.Int `json:"fees"`
+	Amp      *big.Int   `json:"a,omitempty"`
 }
 
 func (s *syncSwapState) compute(from, to token.Token, stable bool, input *big.Int) *big.Int {
@@ -46,7 +47,7 @@ func (s *syncSwapState) computeStable(from, to token.Token, input *big.Int) *big
 	}
 	fd := constants.BigPows[5]
 
-	d := getD(reserve0, reserve1)
+	d := getD(s.Amp, reserve0, reserve1)
 	fee := new(big.Int).Mul(input, fn)
 	input = fee.Div(fee, fd).Sub(input, fee)
 	x := input.Mul(input, constants.BigPows[18-from.Decimals()]).Add(inReserve, input)
@@ -55,27 +56,30 @@ func (s *syncSwapState) computeStable(from, to token.Token, input *big.Int) *big
 	return output.Sub(output, constants.BigOne).Div(output, constants.BigPows[18-to.Decimals()])
 }
 
-func getD(xp0, xp1 *big.Int) *big.Int {
+func getD(amp, xp0, xp1 *big.Int) *big.Int {
 	s := new(big.Int).Add(xp0, xp1)
 	if s.Cmp(constants.BigZero) == 0 {
 		return new(big.Int)
+	}
+	if amp == nil {
+		amp = big.NewInt(1000)
 	}
 
 	prevD := new(big.Int)
 	d := new(big.Int).Set(s)
 	four := big.NewInt(4)
 	three := big.NewInt(3)
-	thousand := big.NewInt(2000)
-	nineteen := big.NewInt(1999)
+	a := new(big.Int).Mul(amp, constants.BigTwo)
+	subA := new(big.Int).Sub(a, constants.BigOne)
 	for i := 0; i < 256; i++ {
 		// dP = (((d * d) / xp0) * d) / xp1 / 4
 		dp := new(big.Int).Mul(d, d)
 		dp = dp.Div(dp, xp0).Mul(dp, d).Div(dp, xp1).Div(dp, four)
 		prevD.Set(d)
 		// d = (((2000 * s) + 2 * dP) * d) / ((2000 - 1) * d + 3 * dP)
-		t := new(big.Int).Mul(thousand, s)
+		t := new(big.Int).Mul(a, s)
 		t = t.Add(t, new(big.Int).Mul(constants.BigTwo, dp)).Mul(t, d)
-		d = t.Div(t, new(big.Int).Add(new(big.Int).Mul(nineteen, d), new(big.Int).Mul(three, dp)))
+		d = t.Div(t, new(big.Int).Add(new(big.Int).Mul(subA, d), new(big.Int).Mul(three, dp)))
 
 		if prevD.Abs(prevD.Sub(prevD, d)).Cmp(constants.BigOne) <= 0 {
 			break

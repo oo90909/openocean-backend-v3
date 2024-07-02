@@ -21,4 +21,6 @@ var (
 	ZkSwap             ProtocolName = "zkSwap"
 	VelocoreStableZk   ProtocolName = "VelocoreStable"
 	Zkera              ProtocolName = "Zkera"
+	SyncSwapClassicV2  ProtocolName = "SyncSwapClassicV2"
+	SyncSwapStableV2   ProtocolName = "SyncSwapStableV2"
 )

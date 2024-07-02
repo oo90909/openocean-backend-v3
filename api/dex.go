@@ -491,8 +491,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelocoreStableZk, showable: true},
 		{code: name.VelocoreVolatileZk, showable: true},
 		{code: name.Zkera, showable: true},
-		{},
-		{},
+		{code: name.SyncSwapClassicV2, showable: true},
+		{code: name.SyncSwapStableV2, showable: true},
 		{},
 	},
 	chain.Scroll: {

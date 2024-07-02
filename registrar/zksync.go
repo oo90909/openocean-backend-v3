@@ -255,4 +255,18 @@ func registerZksyncFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xBBeB516fb02a01611cBBE0453Fe3c580D7281011"), 8), // WBTC
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 	))
+
+	// SyncSwapClassicV2
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapV2ClassicProtocolFactory(
+		ctx,
+		name.SyncSwapClassicV2,
+		common.HexToAddress("0x0a34FBDf37C246C0B401da5f00ABd6529d906193"),
+	))
+
+	// SyncSwapStableV2
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapV2StableProtocolFactory(
+		ctx,
+		name.SyncSwapStableV2,
+		common.HexToAddress("0x81251524898774F5F2FCaE7E7ae86112Cb5C317f"),
+	))
 }
