@@ -14,7 +14,6 @@ import (
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/velocore"
 	"backend.v3/protocol/wombat"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
@@ -165,6 +164,9 @@ func registerLineaFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		).Disable(
+			common.HexToAddress("0x79B2593E1e8fF882A6F26bC2cb4854b68751887d"),
+			common.HexToAddress("0xba4BeCDB0394d3db69BcA50f70caCB7d2BAB0Ea9"),
 		),
 	)
 
@@ -198,6 +200,15 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.V3Config{
 				Variant:        variant.Pharaoh,
 				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("currentFee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
 			},
 		),
 	)
@@ -219,41 +230,41 @@ func registerLineaFactories(ctx protocol.Context) {
 	))
 
 	// VelocoreVolatile
-	ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
-		ctx,
-		name.VelocoreVolatile,
-		common.HexToAddress("0xBe6c6A389b82306e88d74d1692B67285A9db9A47"),
-		common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
-	))
+	// ctx.MustRegisterFactory(velocore.NewVelocoreVolatileFactory(
+	// 	ctx,
+	// 	name.VelocoreVolatile,
+	// 	common.HexToAddress("0xBe6c6A389b82306e88d74d1692B67285A9db9A47"),
+	// 	common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
+	// ))
 
 	// VelocoreStable
-	ctx.MustRegisterFactory(
-		velocore.NewVelocoreStableProtocolFactory(
-			ctx,
-			name.VelocoreStable,
-			common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
-			common.HexToAddress("0xaA18cDb16a4DD88a59f4c2f45b5c91d009549e06"),
-		).Add(
-			common.HexToAddress("0x61cb3a0C59825464474Ebb287A3e7D2b9b59D093"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7d43AABC515C356145049227CeE54B608342c0ad"), 18),
-			lineaTokens["usdc"],
-		).Add(
-			common.HexToAddress("0x131D56758351C9885862ADA09A6a7071735C83b3"),
-			lineaTokens["dai"], lineaTokens["usdt"], lineaTokens["usdc"],
-		).Add(
-			common.HexToAddress("0x1D312eedd57E8d43bcb6369E4b8f02d3C18AAf13"),
-			lineaTokens["usdc"],
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3F006B0493ff32B33be2809367F5F6722CB84a7b"), 6),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB30e7A2E6f7389cA5dDc714Da4c991b7A1dCC88e"), 6),
-		).Add(
-			common.HexToAddress("0x3ed94458E1C64359472F3e12592E3B64dAEDf24F"),
-			lineaTokens["usdc"],
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb20116eE399f15647BB1eEf9A74f6ef3b58bc951"), 18),
-		).Add(
-			common.HexToAddress("0x82407468Da3c5dF510Ac460bd74684b8D876D88D"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x894134a25a5faC1c2C26F1d8fBf05111a3CB9487"), 18),
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	velocore.NewVelocoreStableProtocolFactory(
+	// 		ctx,
+	// 		name.VelocoreStable,
+	// 		common.HexToAddress("0x1d0188c4B276A09366D05d6Be06aF61a73bC7535"),
+	// 		common.HexToAddress("0xaA18cDb16a4DD88a59f4c2f45b5c91d009549e06"),
+	// 	).Add(
+	// 		common.HexToAddress("0x61cb3a0C59825464474Ebb287A3e7D2b9b59D093"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7d43AABC515C356145049227CeE54B608342c0ad"), 18),
+	// 		lineaTokens["usdc"],
+	// 	).Add(
+	// 		common.HexToAddress("0x131D56758351C9885862ADA09A6a7071735C83b3"),
+	// 		lineaTokens["dai"], lineaTokens["usdt"], lineaTokens["usdc"],
+	// 	).Add(
+	// 		common.HexToAddress("0x1D312eedd57E8d43bcb6369E4b8f02d3C18AAf13"),
+	// 		lineaTokens["usdc"],
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3F006B0493ff32B33be2809367F5F6722CB84a7b"), 6),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB30e7A2E6f7389cA5dDc714Da4c991b7A1dCC88e"), 6),
+	// 	).Add(
+	// 		common.HexToAddress("0x3ed94458E1C64359472F3e12592E3B64dAEDf24F"),
+	// 		lineaTokens["usdc"],
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb20116eE399f15647BB1eEf9A74f6ef3b58bc951"), 18),
+	// 	).Add(
+	// 		common.HexToAddress("0x82407468Da3c5dF510Ac460bd74684b8D876D88D"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x894134a25a5faC1c2C26F1d8fBf05111a3CB9487"), 18),
+	// 	),
+	// )
 
 	// WooV2
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(

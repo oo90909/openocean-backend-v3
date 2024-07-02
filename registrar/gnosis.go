@@ -58,7 +58,7 @@ func registerGnosisFactories(ctx protocol.Context) {
 		ctx,
 		name.BalancerV2Gnosis,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer-gnosis-chain-v2",
+		"https://api.studio.thegraph.com/query/75376/balancer-gnosis-chain-v2/version/latest",
 		nil,
 	))
 

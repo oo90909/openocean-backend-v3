@@ -97,7 +97,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x8c6f28f2F1A3C87F0f938b96d27520d9751ec8d9"), 18, "sUSD", "Synth sUSD"),
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0xE405de8F52ba7559f9df3C368500B6E6ae6Cee49"), 18, "sETH", "Synth sETH"),
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"), 6, "USD+", "USD+"),
-		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x970D50d09F3a656b43E11B0D45241a84e3a6e011"), 6, "DAI+", "DAI+"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x970D50d09F3a656b43E11B0D45241a84e3a6e011"), 18, "DAI+", "DAI+"),
 	},
 	chain.Avalanche: {
 		token.EtherOnChain(chain.Avalanche),
@@ -135,7 +135,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Zksync).Wrapped(),
 		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x493257fD37EDB34451f62EDf8D2a0C418852bA4C"), 6, "USDT", "Tether USD"),
-		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6, "USD+", "USD+"),
+		// token.NewCachedToken(chain.Zksync, common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6, "USD+", "USD+"),
 	},
 	chain.Sei: {
 		token.EtherOnChain(chain.Sei),
@@ -210,5 +210,35 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.OpBnb: {
 		token.EtherOnChain(chain.OpBnb),
 		token.EtherOnChain(chain.OpBnb).Wrapped(),
+	},
+	chain.Mantle: {
+		token.EtherOnChain(chain.Mantle),
+		token.EtherOnChain(chain.Mantle).Wrapped(),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x09Bc4E0D864854c6aFB6eB9A9cdF58aC190D0dF9"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x5bE26527e817998A7206475496fDE1E68957c5A6"), 18, "USDY", "Ondo U.S. Dollar Yield"),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xcDA86A272531e8640cD7F1a92c01839911B90bb0"), 18, "mETH", "mETH"),
+	},
+	chain.Manta: {
+		token.EtherOnChain(chain.Manta),
+		token.EtherOnChain(chain.Manta).Wrapped(),
+		token.NewCachedToken(chain.Manta, common.HexToAddress("0x95CeF13441Be50d20cA4558CC0a27B601aC544E5"), 18, "MANTA", "Manta"),
+		token.NewCachedToken(chain.Manta, common.HexToAddress("0xb73603c5d87fa094b7314c74ace2e64d165016fb"), 6, "USDC", "USD Coin"),
+	},
+	chain.Blast: {
+		token.EtherOnChain(chain.Blast),
+		token.EtherOnChain(chain.Blast).Wrapped(),
+		token.NewCachedToken(chain.Blast, common.HexToAddress("0x4300000000000000000000000000000000000003"), 18, "USDB", "USDB"),
+	},
+	chain.Mode: {
+		token.EtherOnChain(chain.Mode),
+		token.EtherOnChain(chain.Mode).Wrapped(),
+	},
+	chain.Rootstock: {
+		token.EtherOnChain(chain.Rootstock),
+		token.EtherOnChain(chain.Rootstock).Wrapped(),
+	},
+	chain.OntEvm: {
+		token.EtherOnChain(chain.OntEvm),
+		token.EtherOnChain(chain.OntEvm).Wrapped(),
 	},
 }

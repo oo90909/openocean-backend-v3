@@ -119,7 +119,7 @@ func registerAuroraCurves(ctx protocol.Context) {
 			common.HexToAddress("0x7EeAC6CDdbd1D0B8aF061742D41877D7F707289a"),
 		).Add(
 			common.HexToAddress("0xbF7E49483881C76487b0989CD7d9A8239B20CA41"),
-			auroraTokens["dai"], auroraTokens["usdt"], auroraTokens["usdc"],
+			auroraTokens["dai"], auroraTokens["usdc"], auroraTokens["usdt"],
 		),
 	)
 

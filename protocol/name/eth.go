@@ -36,4 +36,5 @@ const (
 	TraderJoeV21 ProtocolName = "TraderJoeV2.1"
 	SynapseEth   ProtocolName = "Synapse"
 	BalancerV2   ProtocolName = "BalancerV2"
+	SolidlyV3    ProtocolName = "SolidlyV3"
 )

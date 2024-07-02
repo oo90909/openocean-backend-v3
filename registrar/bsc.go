@@ -8,7 +8,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ankr"
-	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -523,14 +522,35 @@ func registerBscFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x52F24a5e03aee338Da5fd9Df68D2b6FAe1178827"), 18),
 	))
 
-	// BalancerV2
-	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
-		ctx,
-		name.Acsi,
-		common.HexToAddress("0xa82f327BBbF0667356D2935C6532d164b06cEced"),
-		"https://api.thegraph.com/subgraphs/name/acryptosx/balancer-v2",
-		nil,
-	))
+	// Acsi
+	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+	// 	ctx,
+	// 	name.Acsi,
+	// 	common.HexToAddress("0xa82f327BBbF0667356D2935C6532d164b06cEced"),
+	// 	"https://api.thegraph.com/subgraphs/name/acryptosx/balancer-v2",
+	// 	nil,
+	// ))
+
+	// Fraxswap
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.Fraxswap,
+			common.HexToAddress("0xf89e6CA06121B6d4370f4B196Ae458e8b969A011"),
+			&uniswap.Fee{
+				Numerator:   30,
+				Denominator: 10000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return mc.Call("fee")
+				},
+				Normalizer: func(fee any) *big.Int {
+					return new(big.Int).Sub(big.NewInt(10000), fee.(*big.Int))
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
 
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)

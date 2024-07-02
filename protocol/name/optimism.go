@@ -19,4 +19,8 @@ var (
 	Opx            ProtocolName = "OPX"
 	MummyOp        ProtocolName = "Mummy"
 	CurveOp        ProtocolName = "Curve"
+	VelodromeV3    ProtocolName = "VelodromeSlipstream"
+	SolidlyV3Op    ProtocolName = "SolidlyV3"
+	VelodromeV3New ProtocolName = "VelodromeSlipstreamNew"
+	WombatOp       ProtocolName = "Wombat"
 )

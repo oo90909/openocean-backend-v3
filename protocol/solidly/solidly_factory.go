@@ -56,13 +56,15 @@ type SolidlyLikeProtocolFactory struct {
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 	variant       int
+	disabled      set.Set[string]
 }
 
-func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
+func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) *SolidlyLikeProtocolFactory {
 	f := &SolidlyLikeProtocolFactory{
 		fee:           fee,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		disabled:      set.NewMapSet[string](),
 	}
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
@@ -71,12 +73,13 @@ func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	return f
 }
 
-func NewSolidlyLikeProtocolFactoryWithVariant(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI, variant int) protocol.Factory {
+func NewSolidlyLikeProtocolFactoryWithVariant(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI, variant int) *SolidlyLikeProtocolFactory {
 	f := &SolidlyLikeProtocolFactory{
 		fee:           fee,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 		variant:       variant,
+		disabled:      set.NewMapSet[string](),
 	}
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
@@ -85,17 +88,25 @@ func NewSolidlyLikeProtocolFactoryWithVariant(ctx protocol.Context, name name.Pr
 	return f
 }
 
-func NewCamelotLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, abi *abi.ABI) protocol.Factory {
+func NewCamelotLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, abi *abi.ABI) *SolidlyLikeProtocolFactory {
 	f := &SolidlyLikeProtocolFactory{
 		fee:           &Fee{},
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 		variant:       variantCamelot,
+		disabled:      set.NewMapSet[string](),
 	}
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
+	return f
+}
+
+func (f *SolidlyLikeProtocolFactory) Disable(pools ...common.Address) *SolidlyLikeProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
 	return f
 }
 
@@ -119,7 +130,9 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 			continue
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
-			ps = append(ps, p)
+			if !f.disabled.Has(p.Id()) {
+				ps = append(ps, p)
+			}
 		} else if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
 				Stringer("token0", token0.Address()).
@@ -258,7 +271,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token
 	for _, stable := range flags {
 		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
-			if f.ProtocolName() == string(name.Aerodrome) {
+			if f.ProtocolName() == string(name.Aerodrome) || f.ProtocolName() == string(name.VelodromeV2) {
 				calls = append(calls, c.Call("getPool", from.Address(), to.Address(), stable == "1"))
 			} else if f.variant == variantCamelot {
 				calls = append(calls, c.Call("getPair", from.Address(), to.Address()))

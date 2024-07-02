@@ -35,7 +35,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KyberSwap, showable: true},
 		{code: name.ShibaSwap, showable: true},
 		{code: name.DodoV2, showable: true},
-		{},
+		{}, // deprecated 1inch
 		{code: name.DeFiSwap, showable: true},
 		{}, // deprecated clipper(legacy) placeholder
 		{code: name.SynapseEth, showable: true},
@@ -44,11 +44,11 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2, showable: true},
 		{code: name.ClipperRfq, showable: true},
 		{},
+		{}, // deprecated hashflow
 		{},
 		{},
 		{},
-		{},
-		{},
+		{}, // deprecated altonomy
 		{},
 		{},
 		{code: name.Frax, showable: true},
@@ -72,7 +72,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Wombat, showable: true},
 		{}, // deprecated smarDex(legacy) placeholder
 		{code: name.TraderJoeV21, showable: true},
-		{},
+		{code: name.SolidlyV3, showable: true},
 		{},
 		{code: name.HashflowV3, showable: true},
 		{},
@@ -141,6 +141,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ApeswapV3, showable: true},
 		{code: name.HashflowV3Bsc, showable: true},
 		{code: name.NativeBsc, showable: true},
+		{code: name.Fraxswap, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -212,7 +213,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated saddle placeholder
 		{code: name.WooV2Arb, showable: true},
 		{}, // deprecated kyberElastic placeholder
-		{},
+		{}, // deprecated shellV2
 		{}, // deprecated clipperCove
 		{code: name.ClipperRfqArb, showable: true},
 		{code: name.SwapFish, showable: true},
@@ -246,7 +247,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV2Arb, showable: true},
 		{code: name.PancakeV3Arb, showable: true},
 		{code: name.ChronosV3, showable: true},
-		{},
+		{}, // deprecated lighter
 		{code: name.RamsesCL, showable: true},
 		{}, // deprecated LevelV2 placeholder
 		{code: name.Magic, showable: true},
@@ -362,8 +363,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiStableOp, showable: true},
 		{code: name.VelodromeV2, showable: true},
 		{code: name.HashflowV3Op, showable: true},
-		{},
-		{},
+		{code: name.WombatOp, showable: true},
+		{code: name.VelodromeV3, showable: true},
+		{code: name.VelodromeV3New, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
@@ -448,7 +450,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Equity, showable: true},
 		{code: name.Skeleton, showable: true},
 		{code: name.Fvm, showable: true},
-		{},
+		{code: name.SolidlyV3Ftm, showable: true},
 		{code: name.Thick, showable: true},
 		{code: name.E3Ftm, showable: true},
 		{code: name.SpiritSwapV3, showable: true},
@@ -589,6 +591,76 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BinarySwap, showable: true},
 		{code: name.LuigiSwap, showable: true},
 		{code: name.CubiSwap, showable: true},
+	},
+	chain.Mantle: {
+		{code: name.Wmnt, showable: false, fixed: true},
+		{code: name.IzumiMantle, showable: true},
+		{code: name.AgniFinance, showable: true},
+		{code: name.FusionX, showable: true},
+		{code: name.SwapSicleMantle, showable: true},
+		{},
+		{code: name.Ondo, showable: false},
+		{code: name.MerchantMoe, showable: true},
+		{code: name.VelocimeterMantle, showable: true},
+		{code: name.Cleo, showable: true},
+		{},
+		{code: name.CleoV2, showable: true},
+		{code: name.MethLab, showable: true},
+		{code: name.MerchantMoeV22, showable: true},
+		{code: name.WooV2Mantle, showable: true},
+		{code: name.NativeMantle, showable: true},
+	},
+	chain.Manta: {
+		{code: name.WethManta, showable: false, fixed: true},
+		{code: name.Aperture, showable: true},
+		{code: name.IzumiManta, showable: true},
+		{code: name.QuickSwapManta, showable: true},
+	},
+	chain.Blast: {
+		{code: name.WethBlast, showable: false, fixed: true},
+		{},
+		{code: name.Thruster, showable: true},
+		{code: name.ThrusterV2, showable: true},
+		{code: name.ThrusterV3, showable: true},
+		{code: name.IzumiBlast, showable: true},
+		{code: name.BlasterSwap, showable: true},
+		{},
+		{},
+		{code: name.FenixV3, showable: true},
+		{code: name.UniswapV3Blast, showable: true},
+	},
+	chain.Mode: {
+		{code: name.WethMode, showable: false, fixed: true},
+		{code: name.SupSwapV2, showable: true},
+		{code: name.SupSwapV3, showable: true},
+		{code: name.SwapModeV2, showable: true},
+		{code: name.SwapModeV3, showable: true},
+		{code: name.KimV2, showable: true},
+		{code: name.KimV4, showable: true},
+		{code: name.VelodromeV2Mode, showable: true},
+	},
+	chain.Rootstock: {
+		{code: name.Wrbtc, showable: false, fixed: true},
+		{code: name.OkuRsk, showable: true},
+		{},
+		{code: name.SushiSwapRsk, showable: true},
+		{code: name.SushiSwapV3Rsk, showable: true},
+	},
+	chain.OntEvm: {
+		{code: name.Wone, showable: false, fixed: true},
+		{code: name.IzumiOnt, showable: true},
+	},
+	chain.Moonriver: {
+		{code: name.Wmovr, showable: false, fixed: true},
+		{code: name.WmovrSushi, showable: false, fixed: true},
+		{code: name.DodoV1Movr, showable: true},
+		{code: name.DodoV2Movr, showable: true},
+		{code: name.SushiSwapMovr, showable: true},
+		{code: name.Zenlink, showable: true},
+		{code: name.Huckleberry, showable: true},
+		{code: name.Solarbeam, showable: true},
+		{code: name.OneBeam, showable: true},
+		{code: name.FraxMovr, showable: true},
 	},
 }
 
