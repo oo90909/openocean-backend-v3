@@ -53,6 +53,10 @@ func (s *v2State) querySellBase(amount *big.Int) (output *big.Int) {
 		}
 	}()
 
+	if new(big.Int).Add(s.B, amount).Cmp(constants.MaxUint112) > 0 {
+		return constants.BigZero
+	}
+
 	if s.R == RStatusOne {
 		output = s.rOneSellBaseToken(amount)
 	} else if s.R == RStatusAboveOne {
@@ -85,6 +89,10 @@ func (s *v2State) querySellQuote(amount *big.Int) (output *big.Int) {
 			output = constants.BigZero
 		}
 	}()
+
+	if new(big.Int).Add(s.Q, amount).Cmp(constants.MaxUint112) > 0 {
+		return constants.BigZero
+	}
 
 	if s.R == RStatusOne {
 		output = s.rOneSellQuoteToken(amount)

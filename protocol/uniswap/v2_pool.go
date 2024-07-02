@@ -19,10 +19,6 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-var (
-	maxUint112 = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 112), constants.BigOne)
-)
-
 type uniswapV2State struct {
 	Reserve0 *big.Int `json:"rsv0"`
 	Reserve1 *big.Int `json:"rsv1"`
@@ -112,7 +108,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		if new(big.Int).Add(inReserve, input).Cmp(maxUint112) > 0 {
+		if new(big.Int).Add(inReserve, input).Cmp(constants.MaxUint112) > 0 {
 			return constants.BigZero, gas, nil
 		}
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)

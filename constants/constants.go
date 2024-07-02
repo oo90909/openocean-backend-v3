@@ -40,8 +40,9 @@ var (
 )
 
 var (
-	Q96  = new(big.Int).Exp(big.NewInt(2), big.NewInt(96), nil)
-	Q192 = new(big.Int).Exp(Q96, big.NewInt(2), nil)
+	Q96        = new(big.Int).Exp(big.NewInt(2), big.NewInt(96), nil)
+	Q192       = new(big.Int).Exp(Q96, big.NewInt(2), nil)
+	MaxUint112 = new(big.Int).Sub(new(big.Int).Lsh(BigOne, 112), BigOne)
 )
 
 func init() {
