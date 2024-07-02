@@ -3,8 +3,13 @@ package syncswap
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
+	"backend.v3/protocol"
+	"backend.v3/token"
+	"backend.v3/trade"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 )
 
 type syncSwapV2Protocol struct {
@@ -36,4 +41,32 @@ func (p *syncSwapV2Protocol) Calls() []*multicall.ContractCall {
 		calls = append(calls, mc.Call("getA"))
 	}
 	return calls
+}
+
+func (p *syncSwapV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	_, directRoute := b.SingleAndDirectRoute()
+	if directRoute {
+		b.SrcReceiver = p.Address()
+	}
+	receiver := p.Receiver(b, args)
+
+	input := from.Address()
+	if from.Native() {
+		input = constants.ZeroAddress
+	}
+	arguments := abi.Arguments{
+		abi.Argument{Type: abis.AddressType},
+		abi.Argument{Type: abis.AddressType},
+		abi.Argument{Type: abis.Uint8Type},
+	}
+	calldata, _ := arguments.Pack(input, receiver, uint8(2))
+	data, _ := p.Abi.Pack("swap", calldata, b.Request.Caller, constants.ZeroAddress, []byte{})
+	call := b.BuildCallWithTarget(data, p.Address())
+
+	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
+		b.Append(call)
+	} else {
+		transfer, bias := b.SafeTransferCall(from, p.Address(), constants.BigOne)
+		b.SingleDistributionCall(from, transfer, bias).Append(call)
+	}
 }

@@ -22,6 +22,7 @@ func NewSyncSwapV2ClassicProtocolFactory(ctx protocol.Context, name name.Protoco
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 			p.EnsureBaseProtocol(f, address)
 			p.Flgs.Sendable = true
+			p.Flgs.Recievable = true
 			p.Abi = abis.Get(syncswap.SyncSwapV2PoolABI)
 			return p
 		},
@@ -45,6 +46,7 @@ func NewSyncSwapV2StableProtocolFactory(ctx protocol.Context, name name.Protocol
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 			p.EnsureBaseProtocol(f, address)
 			p.Flgs.Sendable = true
+			p.Flgs.Recievable = true
 			p.Abi = abis.Get(syncswap.SyncSwapV2PoolABI)
 			return p
 		},
