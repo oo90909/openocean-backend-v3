@@ -493,7 +493,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Zkera, showable: true},
 		{code: name.SyncSwapClassicV2, showable: true},
 		{code: name.SyncSwapStableV2, showable: true},
-		{},
+		{code: name.SyncSwapAquaV2, showable: true},
 	},
 	chain.Scroll: {
 		{code: name.WethScroll, showable: false, fixed: true},

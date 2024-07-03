@@ -23,4 +23,5 @@ var (
 	Zkera              ProtocolName = "Zkera"
 	SyncSwapClassicV2  ProtocolName = "SyncSwapClassicV2"
 	SyncSwapStableV2   ProtocolName = "SyncSwapStableV2"
+	SyncSwapAquaV2     ProtocolName = "SyncSwapAquaV2"
 )

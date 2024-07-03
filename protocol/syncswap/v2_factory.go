@@ -57,3 +57,25 @@ func NewSyncSwapV2StableProtocolFactory(ctx protocol.Context, name name.Protocol
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	return f
 }
+
+func NewSyncSwapAquaProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, fee common.Address) protocol.Factory {
+	f := &SyncSwapProtocolFactory{
+		stable:        true,
+		nils:          set.NewSyncMapSet[string](),
+		nilsInStorage: set.NewSyncMapSet[string](),
+		builder: func(f *SyncSwapProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol {
+			p := &syncSwapAquaProtocol{token0: token0, token1: token1, fee: fee}
+			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+			p.EnsureBaseProtocol(f, address)
+			p.Flgs.Sendable = true
+			p.Flgs.Recievable = true
+			p.Abi = abis.Get(syncswap.SyncSwapAquaPoolABI)
+			return p
+		},
+	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
+	f.Abi = abis.Get(syncswap.SyncSwapFactoryABI)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	return f
+}

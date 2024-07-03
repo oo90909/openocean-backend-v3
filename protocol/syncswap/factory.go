@@ -1,7 +1,6 @@
 package syncswap
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 
@@ -125,8 +124,7 @@ func (f *SyncSwapProtocolFactory) getProtocol(pair string) (protocol.Protocol, e
 }
 
 func (f *SyncSwapProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *SyncSwapProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) protocol.Protocol {
