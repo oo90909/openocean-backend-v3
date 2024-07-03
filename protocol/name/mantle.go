@@ -15,6 +15,6 @@ var (
 	CleoV2            ProtocolName = "CLEOV2"
 	MethLab           ProtocolName = "MethLab"
 	MerchantMoeV22    ProtocolName = "MerchantMoeV2.2"
-	WooV2Mantle       ProtocolName = "WOOFiV2"
+	WooV2Mantle       ProtocolName = "WOOFiV2.1"
 	NativeMantle      ProtocolName = "Native"
 )

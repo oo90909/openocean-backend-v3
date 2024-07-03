@@ -13,7 +13,7 @@ var (
 	IzumiNewZk         ProtocolName = "iZUMiNew"
 	MaverickV1Zk       ProtocolName = "MaverickV1"
 	OvernightZk        ProtocolName = "Overnight"
-	WooV2Zk            ProtocolName = "WOOFiV2"
+	WooV2Zk            ProtocolName = "WOOFiV2.1"
 	EZKalibur          ProtocolName = "eZKalibur"
 	PancakeV2Zk        ProtocolName = "PancakeV2"
 	PancakeV3Zk        ProtocolName = "PancakeV3"

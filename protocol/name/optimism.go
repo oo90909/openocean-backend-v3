@@ -8,7 +8,7 @@ var (
 	ClipperRfqOp   ProtocolName = "ClipperRFQ"
 	Velodrome      ProtocolName = "Velodrome"
 	BeethovenXOp   ProtocolName = "BeethovenX"
-	WooV2Op        ProtocolName = "WOOFiV2"
+	WooV2Op        ProtocolName = "WOOFiV2.1"
 	AaveV3Op       ProtocolName = "AaveV3"
 	OvernightOp    ProtocolName = "Overnight"
 	HashflowV3Op   ProtocolName = "HashflowV3"

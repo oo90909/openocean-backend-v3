@@ -21,7 +21,7 @@ const (
 	DackieV2            ProtocolName = "DackieV2"
 	DackieV3            ProtocolName = "DackieV3"
 	RocketSwap          ProtocolName = "RocketSwap.cc"
-	WooV2Base           ProtocolName = "WOOFiV2"
+	WooV2Base           ProtocolName = "WOOFiV2.1"
 	EqualizerBase       ProtocolName = "Equalizer"
 	MoonBase            ProtocolName = "MoonBase"
 	Area                ProtocolName = "Area"
