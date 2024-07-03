@@ -277,4 +277,12 @@ func registerZksyncFactories(ctx protocol.Context) {
 		common.HexToAddress("0x20b28B1e4665FFf290650586ad76E977EAb90c5D"),
 		common.HexToAddress("0x63ad090242B4399691D3C1e2E9df4c2d88906EBb"),
 	))
+
+	// SyncSwapAquaV2.1
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapAquaProtocolFactory(
+		ctx,
+		name.SyncSwapAquaV21,
+		common.HexToAddress("0x0754870C1aAb00eDCFABDF4e6FEbDD30e90f327d"),
+		common.HexToAddress("0x63ad090242B4399691D3C1e2E9df4c2d88906EBb"),
+	))
 }

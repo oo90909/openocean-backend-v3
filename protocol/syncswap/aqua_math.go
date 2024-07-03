@@ -5,10 +5,12 @@ import (
 	"slices"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/protocol/curve"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/pkg/errors"
 )
 
 var (
@@ -58,17 +60,25 @@ func (s *syncSwapAquaState) clone() *syncSwapAquaState {
 }
 
 func (s *syncSwapAquaState) compute(from, to token.Token, input *big.Int) (output *big.Int) {
+	defer func() {
+		if r := recover(); r != nil {
+			config.GlobalLogger().Trace().Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			output = constants.BigZero
+		}
+	}()
+
 	balance0, balance1 := s.Reserve0, s.Reserve1 // supposed to be equal
+	token0, token1 := from, to
 	if from.SortsBefore(to) {
 		balance0 = new(big.Int).Add(balance0, input)
 	} else {
 		balance1 = new(big.Int).Add(balance1, input)
+		token0, token1 = to, from
 	}
-
 	pows := constants.BigPows
 
-	xp0 := new(big.Int).Mul(balance0, pows[18-from.Decimals()])
-	scale := new(big.Int).Mul(s.PriceScale, pows[18-to.Decimals()])
+	xp0 := new(big.Int).Mul(balance0, pows[18-token0.Decimals()])
+	scale := new(big.Int).Mul(s.PriceScale, pows[18-token1.Decimals()])
 	xp1 := new(big.Int).Mul(balance1, scale)
 	xp1 = xp1.Div(xp1, pows[18])
 
@@ -77,7 +87,7 @@ func (s *syncSwapAquaState) compute(from, to token.Token, input *big.Int) (outpu
 	a, gamma, futureTime := s.params(nil)
 	if futureTime.Cmp(big.NewInt(time.Now().Unix())) > 0 {
 		if from.SortsBefore(to) {
-			y = y.Mul(s.Reserve0, pows[18-from.Decimals()])
+			y = y.Mul(s.Reserve0, pows[18-token0.Decimals()])
 			invariant = s.computeD(a, gamma, y, xp1)
 		} else {
 			y = y.Mul(s.Reserve1, scale).Div(y, pows[18])
@@ -94,7 +104,7 @@ func (s *syncSwapAquaState) compute(from, to token.Token, input *big.Int) (outpu
 	} else {
 		y = s.getY(a, gamma, xp0, xp1, invariant, 0)
 		output = new(big.Int).Sub(xp0, y)
-		output = output.Sub(output, constants.BigOne).Div(output, pows[18-to.Decimals()])
+		output = output.Sub(output, constants.BigOne).Div(output, pows[18-token0.Decimals()])
 	}
 	fee := s.getFee(from, to, xp0, xp1)
 	fee = new(big.Int).Mul(fee, output)
