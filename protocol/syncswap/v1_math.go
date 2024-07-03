@@ -51,7 +51,7 @@ func (s *syncSwapState) computeStable(from, to token.Token, input *big.Int) *big
 	fee := new(big.Int).Mul(input, fn)
 	input = fee.Div(fee, fd).Sub(input, fee)
 	x := input.Mul(input, constants.BigPows[18-from.Decimals()]).Add(inReserve, input)
-	y := getY(x, d)
+	y := getY(s.Amp, x, d)
 	output := new(big.Int).Sub(outReserve, y)
 	return output.Sub(output, constants.BigOne).Div(output, constants.BigPows[18-to.Decimals()])
 }
@@ -88,14 +88,18 @@ func getD(amp, xp0, xp1 *big.Int) *big.Int {
 	return d
 }
 
-func getY(x, d *big.Int) *big.Int {
+func getY(amp, x, d *big.Int) *big.Int {
+	if amp == nil {
+		amp = big.NewInt(1000)
+	}
+
 	// c = (d * d) / (x * 2)
 	c := new(big.Int).Mul(d, d)
 	c = c.Div(c, new(big.Int).Mul(x, constants.BigTwo))
 	// c = (c * d) / 4000
-	c = c.Mul(c, d).Div(c, big.NewInt(4000))
+	c = c.Mul(c, d).Div(c, new(big.Int).Mul(amp, big.NewInt(4)))
 	// b = x + (d / 2000)
-	b := new(big.Int).Div(d, big.NewInt(2000))
+	b := new(big.Int).Div(d, new(big.Int).Mul(amp, constants.BigTwo))
 	b = b.Add(x, b)
 
 	prevY := new(big.Int)
