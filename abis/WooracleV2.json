@@ -24,6 +24,29 @@
         "type": "event"
     },
     {
+        "stateMutability": "nonpayable",
+        "type": "fallback"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "uint8",
+                "name": "",
+                "type": "uint8"
+            }
+        ],
+        "name": "basesMap",
+        "outputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
         "inputs": [],
         "name": "bound",
         "outputs": [
@@ -69,26 +92,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
-                "type": "address"
-            }
-        ],
-        "name": "cloAddress",
-        "outputs": [
-            {
-                "internalType": "address",
-                "name": "clo",
-                "type": "address"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             }
         ],
@@ -112,7 +116,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "",
                 "type": "address"
             }
         ],
@@ -124,7 +128,39 @@
                 "type": "uint8"
             }
         ],
+        "stateMutability": "pure",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "uint8",
+                "name": "_id",
+                "type": "uint8"
+            }
+        ],
+        "name": "getBase",
+        "outputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
         "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "stuckToken",
+                "type": "address"
+            }
+        ],
+        "name": "inCaseTokenGotStuck",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
     },
     {
@@ -179,7 +215,26 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "name": "isGuardian",
+        "outputs": [
+            {
+                "internalType": "bool",
+                "name": "",
+                "type": "bool"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_base",
                 "type": "address"
             }
         ],
@@ -211,13 +266,18 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             },
             {
                 "internalType": "uint128",
-                "name": "newPrice",
+                "name": "_price",
                 "type": "uint128"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_ts",
+                "type": "uint256"
             }
         ],
         "name": "postPrice",
@@ -229,16 +289,16 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             },
             {
                 "internalType": "uint128",
-                "name": "newPrice",
+                "name": "_price",
                 "type": "uint128"
             }
         ],
-        "name": "postPriceLegacy",
+        "name": "postPrice",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -247,13 +307,18 @@
         "inputs": [
             {
                 "internalType": "address[]",
-                "name": "bases",
+                "name": "_bases",
                 "type": "address[]"
             },
             {
                 "internalType": "uint128[]",
-                "name": "newPrices",
+                "name": "_prices",
                 "type": "uint128[]"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_ts",
+                "type": "uint256"
             }
         ],
         "name": "postPriceList",
@@ -265,34 +330,31 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             },
             {
-                "internalType": "uint64",
-                "name": "newSpread",
-                "type": "uint64"
-            }
-        ],
-        "name": "postSpread",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address[]",
-                "name": "bases",
-                "type": "address[]"
+                "internalType": "uint128",
+                "name": "_price",
+                "type": "uint128"
             },
             {
-                "internalType": "uint64[]",
-                "name": "newSpreads",
-                "type": "uint64[]"
+                "internalType": "uint64",
+                "name": "_spread",
+                "type": "uint64"
+            },
+            {
+                "internalType": "uint64",
+                "name": "_coeff",
+                "type": "uint64"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_ts",
+                "type": "uint256"
             }
         ],
-        "name": "postSpreadList",
+        "name": "postState",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -301,22 +363,22 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             },
             {
                 "internalType": "uint128",
-                "name": "newPrice",
+                "name": "_price",
                 "type": "uint128"
             },
             {
                 "internalType": "uint64",
-                "name": "newSpread",
+                "name": "_spread",
                 "type": "uint64"
             },
             {
                 "internalType": "uint64",
-                "name": "newCoeff",
+                "name": "_coeff",
                 "type": "uint64"
             }
         ],
@@ -329,23 +391,28 @@
         "inputs": [
             {
                 "internalType": "address[]",
-                "name": "bases",
+                "name": "_bases",
                 "type": "address[]"
             },
             {
                 "internalType": "uint128[]",
-                "name": "newPrices",
+                "name": "_prices",
                 "type": "uint128[]"
             },
             {
                 "internalType": "uint64[]",
-                "name": "newSpreads",
+                "name": "_spreads",
                 "type": "uint64[]"
             },
             {
                 "internalType": "uint64[]",
-                "name": "newCoeffs",
+                "name": "_coeffs",
                 "type": "uint64[]"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_ts",
+                "type": "uint256"
             }
         ],
         "name": "postStateList",
@@ -357,7 +424,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             }
         ],
@@ -372,6 +439,30 @@
                 "internalType": "bool",
                 "name": "feasible",
                 "type": "bool"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "name": "priceRanges",
+        "outputs": [
+            {
+                "internalType": "uint128",
+                "name": "min",
+                "type": "uint128"
+            },
+            {
+                "internalType": "uint128",
+                "name": "max",
+                "type": "uint128"
             }
         ],
         "stateMutability": "view",
@@ -401,16 +492,34 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "addr",
+                "name": "_addr",
                 "type": "address"
             },
             {
                 "internalType": "bool",
-                "name": "flag",
+                "name": "_flag",
                 "type": "bool"
             }
         ],
         "name": "setAdmin",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "uint8",
+                "name": "_id",
+                "type": "uint8"
+            },
+            {
+                "internalType": "address",
+                "name": "_base",
+                "type": "address"
+            }
+        ],
+        "name": "setBase",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -432,7 +541,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "token",
+                "name": "_token",
                 "type": "address"
             },
             {
@@ -455,7 +564,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "token",
+                "name": "_token",
                 "type": "address"
             },
             {
@@ -465,6 +574,24 @@
             }
         ],
         "name": "setCloPreferred",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_addr",
+                "type": "address"
+            },
+            {
+                "internalType": "bool",
+                "name": "_flag",
+                "type": "bool"
+            }
+        ],
+        "name": "setGuardian",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -490,8 +617,31 @@
     {
         "inputs": [
             {
+                "internalType": "address",
+                "name": "_base",
+                "type": "address"
+            },
+            {
+                "internalType": "uint128",
+                "name": "_min",
+                "type": "uint128"
+            },
+            {
+                "internalType": "uint128",
+                "name": "_max",
+                "type": "uint128"
+            }
+        ],
+        "name": "setRange",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "uint256",
-                "name": "newStaleDuration",
+                "name": "_staleDuration",
                 "type": "uint256"
             }
         ],
@@ -530,7 +680,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             }
         ],
@@ -559,7 +709,7 @@
                         "type": "bool"
                     }
                 ],
-                "internalType": "struct IWooracleV2.State",
+                "internalType": "struct IWooracleV2_2.State",
                 "name": "",
                 "type": "tuple"
             }
@@ -597,69 +747,7 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "base",
-                "type": "address"
-            }
-        ],
-        "name": "woCoeff",
-        "outputs": [
-            {
-                "internalType": "uint64",
-                "name": "",
-                "type": "uint64"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "base",
-                "type": "address"
-            }
-        ],
-        "name": "woPrice",
-        "outputs": [
-            {
-                "internalType": "uint128",
-                "name": "priceOut",
-                "type": "uint128"
-            },
-            {
-                "internalType": "uint256",
-                "name": "priceTimestampOut",
-                "type": "uint256"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "base",
-                "type": "address"
-            }
-        ],
-        "name": "woSpread",
-        "outputs": [
-            {
-                "internalType": "uint64",
-                "name": "",
-                "type": "uint64"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "base",
+                "name": "_base",
                 "type": "address"
             }
         ],
@@ -688,7 +776,7 @@
                         "type": "bool"
                     }
                 ],
-                "internalType": "struct IWooracleV2.State",
+                "internalType": "struct IWooracleV2_2.State",
                 "name": "",
                 "type": "tuple"
             }

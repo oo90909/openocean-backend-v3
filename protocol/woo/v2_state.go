@@ -12,46 +12,71 @@ var (
 )
 
 type wooV2Token struct {
-	Reserve  *big.Int `json:"rsv"`
-	FeeRate  *big.Int `json:"fee"`
-	P        *big.Int `json:"p"`
-	S        *big.Int `json:"s"`
-	K        *big.Int `json:"k"`
-	Feasible bool     `json:"feas"`
-	Decimals uint8    `json:"dec"`
+	Reserve         *big.Int `json:"rsv"`
+	FeeRate         *big.Int `json:"fee"`
+	MaxGamma        *big.Int `json:"mg"`
+	MaxNotionalSwap *big.Int `json:"mns"`
+	P               *big.Int `json:"p"`
+	S               *big.Int `json:"s"`
+	K               *big.Int `json:"k"`
+	Feasible        bool     `json:"feas"`
+	Decimals        uint8    `json:"dec"`
 }
 
 func (base *wooV2Token) sellBase(amount *big.Int, quote *wooV2Token, spread *big.Int) *big.Int {
-	if !base.Feasible {
-		return big.NewInt(0)
+	if !base.Feasible || base.P.Cmp(constants.BigZero) <= 0 {
+		return new(big.Int)
 	}
 	if spread == nil {
 		spread = base.S
 	}
 
+	pows := constants.BigPows
 	p := base.P
 	k := base.K
-	coef := new(big.Int).Mul(k, amount)
-	coef = coef.Mul(coef, p).Div(coef, constants.BigPows[base.Decimals]).Div(coef, constants.BigPows[8]).Sub(one, coef).Sub(coef, spread)
-	r := new(big.Int).Mul(amount, constants.BigPows[quote.Decimals])
-	r = r.Mul(r, p).Div(r, constants.BigPows[8]).Mul(r, coef).Div(r, one).Div(r, constants.BigPows[base.Decimals])
+
+	notionalSwap := new(big.Int).Mul(amount, p)
+	notionalSwap = notionalSwap.Mul(notionalSwap, pows[quote.Decimals]).Div(notionalSwap, pows[base.Decimals]).Div(notionalSwap, pows[8])
+	if base.MaxNotionalSwap != nil && notionalSwap.Cmp(base.MaxNotionalSwap) > 0 {
+		return new(big.Int)
+	}
+
+	gamma := new(big.Int).Mul(k, amount)
+	gamma = gamma.Mul(gamma, p).Div(gamma, pows[8]).Div(gamma, pows[base.Decimals])
+	if base.MaxGamma != nil && gamma.Cmp(base.MaxGamma) > 0 {
+		return new(big.Int)
+	}
+
+	gamma = gamma.Sub(one, gamma).Sub(gamma, spread)
+	r := new(big.Int).Mul(amount, pows[quote.Decimals])
+	r = r.Mul(r, p).Div(r, pows[8]).Mul(r, gamma).Div(r, one).Div(r, pows[base.Decimals])
 	return r
 }
 
 func (base *wooV2Token) sellQuote(amount *big.Int, quote *wooV2Token, spread *big.Int) *big.Int {
-	if !base.Feasible {
-		return big.NewInt(0)
+	if !base.Feasible || base.P.Cmp(constants.BigZero) <= 0 {
+		return new(big.Int)
+	}
+	if base.MaxNotionalSwap != nil && amount.Cmp(base.MaxNotionalSwap) > 0 {
+		return new(big.Int)
 	}
 	if spread == nil {
 		spread = base.S
 	}
 
+	pows := constants.BigPows
 	p := base.P
 	k := base.K
-	coef := new(big.Int).Mul(k, amount)
-	coef = coef.Div(coef, constants.BigPows[quote.Decimals]).Sub(one, coef).Sub(coef, spread)
-	r := new(big.Int).Mul(amount, constants.BigPows[base.Decimals])
-	r = r.Mul(r, constants.BigPows[8]).Div(r, p).Mul(r, coef).Div(r, one).Div(r, constants.BigPows[quote.Decimals])
+
+	gamma := new(big.Int).Mul(k, amount)
+	gamma = gamma.Div(gamma, pows[quote.Decimals])
+	if base.MaxGamma != nil && gamma.Cmp(base.MaxGamma) > 0 {
+		return new(big.Int)
+	}
+
+	gamma.Sub(one, gamma).Sub(gamma, spread)
+	r := new(big.Int).Mul(amount, pows[base.Decimals])
+	r = r.Mul(r, pows[8]).Div(r, p).Mul(r, gamma).Div(r, one).Div(r, pows[quote.Decimals])
 	return r
 }
 

@@ -115,6 +115,25 @@
         "anonymous": false,
         "inputs": [
             {
+                "indexed": true,
+                "internalType": "address",
+                "name": "addr",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "bool",
+                "name": "flag",
+                "type": "bool"
+            }
+        ],
+        "name": "PauseRoleUpdated",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
                 "indexed": false,
                 "internalType": "address",
                 "name": "account",
@@ -400,6 +419,25 @@
                 "type": "address"
             }
         ],
+        "name": "isPauseRole",
+        "outputs": [
+            {
+                "internalType": "bool",
+                "name": "",
+                "type": "bool"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
         "name": "lendManagers",
         "outputs": [
             {
@@ -534,12 +572,60 @@
         "inputs": [
             {
                 "internalType": "address",
+                "name": "repaidToken",
+                "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "repayLegacy",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "repaidToken",
+                "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "principalAmount",
+                "type": "uint256"
+            }
+        ],
+        "name": "repayPrincipal",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "repaidAmount",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
                 "name": "wantToken",
                 "type": "address"
             }
         ],
         "name": "repayWeeklyLending",
-        "outputs": [],
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "repaidAmount",
+                "type": "uint256"
+            }
+        ],
         "stateMutability": "nonpayable",
         "type": "function"
     },
@@ -601,6 +687,88 @@
             }
         ],
         "name": "setLendManager",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "internalType": "uint128",
+                "name": "maxGamma",
+                "type": "uint128"
+            }
+        ],
+        "name": "setMaxGamma",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "internalType": "uint128",
+                "name": "maxNotionalSwap",
+                "type": "uint128"
+            }
+        ],
+        "name": "setMaxNotionalSwap",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "addr",
+                "type": "address"
+            },
+            {
+                "internalType": "bool",
+                "name": "flag",
+                "type": "bool"
+            }
+        ],
+        "name": "setPauseRole",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "internalType": "uint16",
+                "name": "_feeRate",
+                "type": "uint16"
+            },
+            {
+                "internalType": "uint128",
+                "name": "_maxGamma",
+                "type": "uint128"
+            },
+            {
+                "internalType": "uint128",
+                "name": "_maxNotionalSwap",
+                "type": "uint128"
+            }
+        ],
+        "name": "setTokenInfo",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -720,6 +888,16 @@
                 "internalType": "uint16",
                 "name": "feeRate",
                 "type": "uint16"
+            },
+            {
+                "internalType": "uint128",
+                "name": "maxGamma",
+                "type": "uint128"
+            },
+            {
+                "internalType": "uint128",
+                "name": "maxNotionalSwap",
+                "type": "uint128"
             }
         ],
         "stateMutability": "view",
@@ -823,7 +1001,7 @@
         "name": "wooracle",
         "outputs": [
             {
-                "internalType": "contract IWooracleV2",
+                "internalType": "contract IWooracleV2_2",
                 "name": "",
                 "type": "address"
             }
