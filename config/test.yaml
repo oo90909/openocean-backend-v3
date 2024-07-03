@@ -202,8 +202,8 @@ metis:
     debug: true
 
 polygon_zk:
-    websocketUrl: "wss://polygon-zkevm.blockpi.network/v1/ws/1673e7b9df343c2fcdf6e28dedefc123736c8d52"
-    jsonRpcUrl: "https://polygon-zkevm.blockpi.network/v1/rpc/1673e7b9df343c2fcdf6e28dedefc123736c8d52"
+    websocketUrl: "wss://polygon-zkevm-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://polygon-zkevm-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     callerContract: "0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"
     exchangeContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     stateContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
