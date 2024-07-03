@@ -77,9 +77,9 @@ func registerBaseFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2Base,
+			name.MaverickV1Base,
 			common.HexToAddress("0xB2855783a346735e4AAe0c1eb894DEf861Fa9b45"),
 			common.HexToAddress("0x6E230D0e457Ea2398FB3A22FB7f9B7F68F06a14d"),
 			"https://api.studio.thegraph.com/query/42519/maverick-base/version/latest",

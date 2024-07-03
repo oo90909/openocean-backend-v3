@@ -320,12 +320,12 @@ func registerEthFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2,
+			name.MaverickV1,
 			common.HexToAddress("0xEb6625D65a0553c9dBc64449e56abFe519bd9c9B"),
 			common.HexToAddress("0xADc6ceD7666779EDe88E82c95E363450aC59bfd3"),
-			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-mainnet",
+			"https://gateway-arbitrum.network.thegraph.com/api/d18ab2f2349132c30868e39b40a6e23a/subgraphs/id/EntUFEoStXKonWNwr12bcvJ2qH8x5Wbyjck9fApWEm1J",
 		),
 	)
 

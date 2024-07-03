@@ -11,7 +11,7 @@ var (
 	Velocore           ProtocolName = "Velocore"
 	IzumiZk            ProtocolName = "iZUMi"
 	IzumiNewZk         ProtocolName = "iZUMiNew"
-	MaverickV2Zk       ProtocolName = "MaverickV2"
+	MaverickV1Zk       ProtocolName = "MaverickV1"
 	OvernightZk        ProtocolName = "Overnight"
 	WooV2Zk            ProtocolName = "WOOFiV2"
 	EZKalibur          ProtocolName = "eZKalibur"

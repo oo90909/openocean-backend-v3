@@ -6,7 +6,7 @@ const (
 	BaseSwap            ProtocolName = "BaseSwap"
 	SushiSwapV3Base     ProtocolName = "SushiSwapV3"
 	UniswapV3Base       ProtocolName = "UniswapV3"
-	MaverickV2Base      ProtocolName = "MaverickV2"
+	MaverickV1Base      ProtocolName = "MaverickV1"
 	AlienBase           ProtocolName = "AlienBase"
 	SwapBased           ProtocolName = "SwapBased"
 	SwapBasedV3         ProtocolName = "SwapBasedV3"

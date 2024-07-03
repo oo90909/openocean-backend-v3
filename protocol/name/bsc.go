@@ -42,7 +42,7 @@ const (
 	DodoV2Bsc         ProtocolName = "DODOv2"
 	EllipsisV2        ProtocolName = "EllipsisV2"
 	ThenaFusion       ProtocolName = "ThenaFusion"
-	MaverickV2Bsc     ProtocolName = "MaverickV2"
+	MaverickV1Bsc     ProtocolName = "MaverickV1"
 	SmarDexBsc        ProtocolName = "SmarDex"
 	HashflowV3Bsc     ProtocolName = "HashflowV3"
 	NativeBsc         ProtocolName = "Native"

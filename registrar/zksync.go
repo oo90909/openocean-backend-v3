@@ -144,9 +144,9 @@ func registerZksyncFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2Zk,
+			name.MaverickV1Zk,
 			common.HexToAddress("0x2C1a605f843A2E18b7d7772f0Ce23c236acCF7f5"),
 			common.HexToAddress("0x77eE88B1c9CCe741eC35553730Eb1F19cD45a379"),
 			"https://api.studio.thegraph.com/query/42519/maverick-zksync-new-2/version/latest",
