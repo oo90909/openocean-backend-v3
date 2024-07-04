@@ -58,7 +58,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KyberElastic, showable: false},
 		{},
 		{},
-		{},
+		{code: name.RocketPool, showable: true},
 		{code: name.StakeWise, showable: false},
 		{code: name.DodoV1, showable: true},
 		{},

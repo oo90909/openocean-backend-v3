@@ -39,4 +39,5 @@ const (
 	SolidlyV3    ProtocolName = "SolidlyV3"
 	Psm          ProtocolName = "PSM"
 	StakeWise    ProtocolName = "StakeWise"
+	RocketPool   ProtocolName = "RocketPool"
 )

@@ -20,6 +20,7 @@ import (
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -451,6 +452,14 @@ func registerEthFactories(ctx protocol.Context) {
 	// 	common.HexToAddress("0xC874b064f465bdD6411D45734b56fac750Cda29A"),
 	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFe2e637202056d30016725477c5da089Ab0A043A"), 18),
 	// ))
+
+	// RocketPool
+	ctx.MustRegisterFactory(staking.NewRocketProtocolFactory(
+		ctx,
+		name.RocketPool,
+		common.HexToAddress("0x2cac916b2A963Bf162f076C0a8a4a8200BCFBfb4"),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae78736Cd615f374D3085123A210448E74Fc6393"), 18),
+	))
 
 	// Curve
 	registerCurves(ctx)
