@@ -37,4 +37,5 @@ const (
 	SynapseEth   ProtocolName = "Synapse"
 	BalancerV2   ProtocolName = "BalancerV2"
 	SolidlyV3    ProtocolName = "SolidlyV3"
+	Psm          ProtocolName = "PSM"
 )

@@ -339,6 +339,34 @@ func registerBaseFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// ClipperRfq
+	ctx.MustRegisterFactory(
+		clipper.NewClipperRfqProtocolFactory(
+			ctx,
+			name.ClipperRfqBase,
+			common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
+			"https://api.clipper.exchange",
+		),
+	)
+
+	// VelocimeterGraphene
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.VelocimeterGraphene,
+			common.HexToAddress("0xfbF069Dbbf453C1ab23042083CFa980B3a672BbA"),
+		),
+	)
+
+	// E3
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.E3,
+		common.HexToAddress("0x8597dB3ba8dE6BAAdEDa8cBa4dAC653E24a0e57B"),
+		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+		[]uint64{1, 2, 5, 10, 15, 20, 25},
+	))
+
 	// SolidlyV3
 	// ctx.MustRegisterFactory(
 	// 	uniswap.NewUniswapV3ProtocolFactory(
@@ -442,32 +470,4 @@ func registerBaseCurves(ctx protocol.Context) {
 			curve.V2Config{Gas: 200_000},
 		),
 	)
-
-	// ClipperRfq
-	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
-			ctx,
-			name.ClipperRfqBase,
-			common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
-			"https://api.clipper.exchange",
-		),
-	)
-
-	// VelocimeterGraphene
-	ctx.MustRegisterFactory(
-		bancor.NewBancorCarbonProtocolFactory(
-			ctx,
-			name.VelocimeterGraphene,
-			common.HexToAddress("0xfbF069Dbbf453C1ab23042083CFa980B3a672BbA"),
-		),
-	)
-
-	// E3
-	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
-		ctx,
-		name.E3,
-		common.HexToAddress("0x8597dB3ba8dE6BAAdEDa8cBa4dAC653E24a0e57B"),
-		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
-		[]uint64{1, 2, 5, 10, 15, 20, 25},
-	))
 }

@@ -50,7 +50,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{}, // deprecated altonomy
 		{},
-		{},
+		{code: name.Psm, showable: true},
 		{code: name.Frax, showable: true},
 		{code: name.Verse, showable: true},
 		{code: name.PancakeV2Eth, showable: true},

@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -427,6 +428,19 @@ func registerEthFactories(ctx protocol.Context) {
 					},
 				},
 			},
+		),
+	)
+
+	// Psm
+	ctx.MustRegisterFactory(
+		psm.NewPsmProtocolFactory(
+			ctx,
+			name.Psm,
+			common.HexToAddress("0x89B78CfA322F6C5dE0aBcEecab66Aee45393cC5A"),
+			ethTokens["dai"],
+		).Add(
+			ethTokens["usdc"],
+			common.HexToAddress("0x0A59649758aa4d66E25f08Dd01271e891fe52199"),
 		),
 	)
 
