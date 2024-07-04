@@ -444,6 +444,14 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// StakeWise
+	// ctx.MustRegisterFactory(staking.NewStakeWiseProtocolFactory(
+	// 	ctx,
+	// 	name.StakeWise,
+	// 	common.HexToAddress("0xC874b064f465bdD6411D45734b56fac750Cda29A"),
+	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFe2e637202056d30016725477c5da089Ab0A043A"), 18),
+	// ))
+
 	// Curve
 	registerCurves(ctx)
 }

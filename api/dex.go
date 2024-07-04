@@ -59,7 +59,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{},
-		{},
+		{code: name.StakeWise, showable: false},
 		{code: name.DodoV1, showable: true},
 		{},
 		{code: name.AaveV3, showable: true},

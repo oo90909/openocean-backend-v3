@@ -103,7 +103,7 @@ func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber ui
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v
 	}
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return input, gas, nil }
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return new(big.Int).Set(input), gas, nil }
 }
 
 func (w *NativeWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
