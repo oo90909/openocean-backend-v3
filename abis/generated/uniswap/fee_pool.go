@@ -31,7 +31,7 @@ var (
 
 // FeePoolMetaData contains all meta data concerning the FeePool contract.
 var FeePoolMetaData = &bind.MetaData{
-	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"feeAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"feeAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getSwapFee\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"name\":\"LpFeeUpdated\",\"type\":\"event\"}]",
 }
 
 // FeePoolABI is the input ABI used to generate the binding from.
@@ -242,6 +242,37 @@ func (_FeePool *FeePoolCallerSession) FeeAmount() (*big.Int, error) {
 	return _FeePool.Contract.FeeAmount(&_FeePool.CallOpts)
 }
 
+// GetSwapFee is a free data retrieval call binding the contract method 0xd4cadf68.
+//
+// Solidity: function getSwapFee() view returns(uint16)
+func (_FeePool *FeePoolCaller) GetSwapFee(opts *bind.CallOpts) (uint16, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "getSwapFee")
+
+	if err != nil {
+		return *new(uint16), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(uint16)).(*uint16)
+
+	return out0, err
+
+}
+
+// GetSwapFee is a free data retrieval call binding the contract method 0xd4cadf68.
+//
+// Solidity: function getSwapFee() view returns(uint16)
+func (_FeePool *FeePoolSession) GetSwapFee() (uint16, error) {
+	return _FeePool.Contract.GetSwapFee(&_FeePool.CallOpts)
+}
+
+// GetSwapFee is a free data retrieval call binding the contract method 0xd4cadf68.
+//
+// Solidity: function getSwapFee() view returns(uint16)
+func (_FeePool *FeePoolCallerSession) GetSwapFee() (uint16, error) {
+	return _FeePool.Contract.GetSwapFee(&_FeePool.CallOpts)
+}
+
 // SwapFee is a free data retrieval call binding the contract method 0x54cf2aeb.
 //
 // Solidity: function swapFee() view returns(uint32)
@@ -302,4 +333,138 @@ func (_FeePool *FeePoolSession) TotalFee() (*big.Int, error) {
 // Solidity: function totalFee() view returns(uint256)
 func (_FeePool *FeePoolCallerSession) TotalFee() (*big.Int, error) {
 	return _FeePool.Contract.TotalFee(&_FeePool.CallOpts)
+}
+
+// FeePoolLpFeeUpdatedIterator is returned from FilterLpFeeUpdated and is used to iterate over the raw logs and unpacked data for LpFeeUpdated events raised by the FeePool contract.
+type FeePoolLpFeeUpdatedIterator struct {
+	Event *FeePoolLpFeeUpdated // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *FeePoolLpFeeUpdatedIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(FeePoolLpFeeUpdated)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(FeePoolLpFeeUpdated)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *FeePoolLpFeeUpdatedIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *FeePoolLpFeeUpdatedIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// FeePoolLpFeeUpdated represents a LpFeeUpdated event raised by the FeePool contract.
+type FeePoolLpFeeUpdated struct {
+	Fee *big.Int
+	Raw types.Log // Blockchain specific contextual infos
+}
+
+// FilterLpFeeUpdated is a free log retrieval operation binding the contract event 0x2ade3fe6cec488ed9b13e36f5179edfbca9998fecc5926cf57335558671d5f95.
+//
+// Solidity: event LpFeeUpdated(uint256 fee)
+func (_FeePool *FeePoolFilterer) FilterLpFeeUpdated(opts *bind.FilterOpts) (*FeePoolLpFeeUpdatedIterator, error) {
+
+	logs, sub, err := _FeePool.contract.FilterLogs(opts, "LpFeeUpdated")
+	if err != nil {
+		return nil, err
+	}
+	return &FeePoolLpFeeUpdatedIterator{contract: _FeePool.contract, event: "LpFeeUpdated", logs: logs, sub: sub}, nil
+}
+
+// WatchLpFeeUpdated is a free log subscription operation binding the contract event 0x2ade3fe6cec488ed9b13e36f5179edfbca9998fecc5926cf57335558671d5f95.
+//
+// Solidity: event LpFeeUpdated(uint256 fee)
+func (_FeePool *FeePoolFilterer) WatchLpFeeUpdated(opts *bind.WatchOpts, sink chan<- *FeePoolLpFeeUpdated) (event.Subscription, error) {
+
+	logs, sub, err := _FeePool.contract.WatchLogs(opts, "LpFeeUpdated")
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(FeePoolLpFeeUpdated)
+				if err := _FeePool.contract.UnpackLog(event, "LpFeeUpdated", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParseLpFeeUpdated is a log parse operation binding the contract event 0x2ade3fe6cec488ed9b13e36f5179edfbca9998fecc5926cf57335558671d5f95.
+//
+// Solidity: event LpFeeUpdated(uint256 fee)
+func (_FeePool *FeePoolFilterer) ParseLpFeeUpdated(log types.Log) (*FeePoolLpFeeUpdated, error) {
+	event := new(FeePoolLpFeeUpdated)
+	if err := _FeePool.contract.UnpackLog(event, "LpFeeUpdated", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
 }

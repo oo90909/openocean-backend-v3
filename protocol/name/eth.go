@@ -26,7 +26,7 @@ const (
 	DodoV2       ProtocolName = "DODOv2"
 	AaveV2       ProtocolName = "AaveV2"
 	AaveV3       ProtocolName = "AaveV3"
-	MaverickV2   ProtocolName = "MaverickV2"
+	MaverickV1   ProtocolName = "MaverickV1"
 	ClipperRfq   ProtocolName = "ClipperRFQ"
 	SmarDexV2    ProtocolName = "SmarDexV2"
 	Native       ProtocolName = "Native"
@@ -36,5 +36,8 @@ const (
 	TraderJoeV21 ProtocolName = "TraderJoeV2.1"
 	SynapseEth   ProtocolName = "Synapse"
 	BalancerV2   ProtocolName = "BalancerV2"
+	SolidlyV3    ProtocolName = "SolidlyV3"
+	Psm          ProtocolName = "PSM"
+	StakeWise    ProtocolName = "StakeWise"
 	Lido         ProtocolName = "Lido"
 )

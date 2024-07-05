@@ -1,0 +1,53 @@
+package registrar
+
+import (
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wrapper"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerRootstockFactories(ctx protocol.Context) {
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wrbtc, nil))
+
+	// SushiSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SushiSwapRsk,
+		common.HexToAddress("0xB45e53277a7e0F1D35f2a77160e91e25507f1763"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// SushiSwapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SushiSwapV3Rsk,
+			common.HexToAddress("0x46B3fDF7b5CDe91Ac049936bF0bDb12c5d22202e"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SushiSwapV3,
+				StateMulticall: common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+			},
+		),
+	)
+
+	// Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OkuRsk,
+			common.HexToAddress("0xaF37EC98A00FD63689CF3060BF3B6784E00caD82"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Oku,
+				StateMulticall: common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+			},
+		),
+	)
+}

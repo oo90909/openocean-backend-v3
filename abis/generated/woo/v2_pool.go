@@ -38,7 +38,7 @@ type WooPPV2DecimalInfo struct {
 
 // WooPoolV2MetaData contains all meta data concerning the WooPoolV2 contract.
 var WooPoolV2MetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_quoteToken\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addr\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"flag\",\"type\":\"bool\"}],\"name\":\"AdminUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Deposit\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newFeeAddr\",\"type\":\"address\"}],\"name\":\"FeeAddrUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Migrate\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Paused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Unpaused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Withdraw\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"toAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"rebateTo\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"swapVol\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"swapFee\",\"type\":\"uint256\"}],\"name\":\"WooSwap\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newWooracle\",\"type\":\"address\"}],\"name\":\"WooracleUpdated\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"balance\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"claimFee\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"baseToken\",\"type\":\"address\"}],\"name\":\"decimalInfo\",\"outputs\":[{\"components\":[{\"internalType\":\"uint64\",\"name\":\"priceDec\",\"type\":\"uint64\"},{\"internalType\":\"uint64\",\"name\":\"quoteDec\",\"type\":\"uint64\"},{\"internalType\":\"uint64\",\"name\":\"baseDec\",\"type\":\"uint64\"}],\"internalType\":\"structWooPPV2.DecimalInfo\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"deposit\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"depositAll\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeAddr\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"stuckToken\",\"type\":\"address\"}],\"name\":\"inCaseTokenGotStuck\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_wooracle\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_feeAddr\",\"type\":\"address\"}],\"name\":\"init\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"isAdmin\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"lendManagers\",\"outputs\":[{\"internalType\":\"contractIWooLendingManager\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"newPool\",\"type\":\"address\"}],\"name\":\"migrateToNewPool\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"poolSize\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"}],\"name\":\"query\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"toAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"quoteToken\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"wantToken\",\"type\":\"address\"}],\"name\":\"repayWeeklyLending\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"addr\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"flag\",\"type\":\"bool\"}],\"name\":\"setAdmin\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_feeAddr\",\"type\":\"address\"}],\"name\":\"setFeeAddr\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint16\",\"name\":\"rate\",\"type\":\"uint16\"}],\"name\":\"setFeeRate\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"contractIWooLendingManager\",\"name\":\"_lendManager\",\"type\":\"address\"}],\"name\":\"setLendManager\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_wooracle\",\"type\":\"address\"}],\"name\":\"setWooracle\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"skim\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address[]\",\"name\":\"tokens\",\"type\":\"address[]\"}],\"name\":\"skimMulTokens\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minToAmount\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"rebateTo\",\"type\":\"address\"}],\"name\":\"swap\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"realToAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"sync\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"tokenInfos\",\"outputs\":[{\"internalType\":\"uint192\",\"name\":\"reserve\",\"type\":\"uint192\"},{\"internalType\":\"uint16\",\"name\":\"feeRate\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"}],\"name\":\"tryQuery\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"toAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unclaimedFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unpause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"withdrawAll\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"wooracle\",\"outputs\":[{\"internalType\":\"contractIWooracleV2\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_quoteToken\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addr\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"flag\",\"type\":\"bool\"}],\"name\":\"AdminUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Deposit\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newFeeAddr\",\"type\":\"address\"}],\"name\":\"FeeAddrUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Migrate\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addr\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"flag\",\"type\":\"bool\"}],\"name\":\"PauseRoleUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Paused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Unpaused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Withdraw\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"toAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"rebateTo\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"swapVol\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"swapFee\",\"type\":\"uint256\"}],\"name\":\"WooSwap\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newWooracle\",\"type\":\"address\"}],\"name\":\"WooracleUpdated\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"balance\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"claimFee\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"baseToken\",\"type\":\"address\"}],\"name\":\"decimalInfo\",\"outputs\":[{\"components\":[{\"internalType\":\"uint64\",\"name\":\"priceDec\",\"type\":\"uint64\"},{\"internalType\":\"uint64\",\"name\":\"quoteDec\",\"type\":\"uint64\"},{\"internalType\":\"uint64\",\"name\":\"baseDec\",\"type\":\"uint64\"}],\"internalType\":\"structWooPPV2.DecimalInfo\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"deposit\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"depositAll\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeAddr\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"stuckToken\",\"type\":\"address\"}],\"name\":\"inCaseTokenGotStuck\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_wooracle\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"_feeAddr\",\"type\":\"address\"}],\"name\":\"init\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"isAdmin\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"isPauseRole\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"lendManagers\",\"outputs\":[{\"internalType\":\"contractIWooLendingManager\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"newPool\",\"type\":\"address\"}],\"name\":\"migrateToNewPool\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"poolSize\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"}],\"name\":\"query\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"toAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"quoteToken\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"repaidToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"repayLegacy\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"repaidToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"principalAmount\",\"type\":\"uint256\"}],\"name\":\"repayPrincipal\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"repaidAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"wantToken\",\"type\":\"address\"}],\"name\":\"repayWeeklyLending\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"repaidAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"addr\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"flag\",\"type\":\"bool\"}],\"name\":\"setAdmin\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_feeAddr\",\"type\":\"address\"}],\"name\":\"setFeeAddr\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint16\",\"name\":\"rate\",\"type\":\"uint16\"}],\"name\":\"setFeeRate\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"contractIWooLendingManager\",\"name\":\"_lendManager\",\"type\":\"address\"}],\"name\":\"setLendManager\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"maxGamma\",\"type\":\"uint128\"}],\"name\":\"setMaxGamma\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint128\",\"name\":\"maxNotionalSwap\",\"type\":\"uint128\"}],\"name\":\"setMaxNotionalSwap\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"addr\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"flag\",\"type\":\"bool\"}],\"name\":\"setPauseRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint16\",\"name\":\"_feeRate\",\"type\":\"uint16\"},{\"internalType\":\"uint128\",\"name\":\"_maxGamma\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"_maxNotionalSwap\",\"type\":\"uint128\"}],\"name\":\"setTokenInfo\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_wooracle\",\"type\":\"address\"}],\"name\":\"setWooracle\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"skim\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address[]\",\"name\":\"tokens\",\"type\":\"address[]\"}],\"name\":\"skimMulTokens\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minToAmount\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"rebateTo\",\"type\":\"address\"}],\"name\":\"swap\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"realToAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"sync\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"tokenInfos\",\"outputs\":[{\"internalType\":\"uint192\",\"name\":\"reserve\",\"type\":\"uint192\"},{\"internalType\":\"uint16\",\"name\":\"feeRate\",\"type\":\"uint16\"},{\"internalType\":\"uint128\",\"name\":\"maxGamma\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"maxNotionalSwap\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"fromToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"toToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"fromAmount\",\"type\":\"uint256\"}],\"name\":\"tryQuery\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"toAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unclaimedFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unpause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"withdrawAll\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"wooracle\",\"outputs\":[{\"internalType\":\"contractIWooracleV2_2\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // WooPoolV2ABI is the input ABI used to generate the binding from.
@@ -311,6 +311,37 @@ func (_WooPoolV2 *WooPoolV2CallerSession) IsAdmin(arg0 common.Address) (bool, er
 	return _WooPoolV2.Contract.IsAdmin(&_WooPoolV2.CallOpts, arg0)
 }
 
+// IsPauseRole is a free data retrieval call binding the contract method 0x002259b4.
+//
+// Solidity: function isPauseRole(address ) view returns(bool)
+func (_WooPoolV2 *WooPoolV2Caller) IsPauseRole(opts *bind.CallOpts, arg0 common.Address) (bool, error) {
+	var out []interface{}
+	err := _WooPoolV2.contract.Call(opts, &out, "isPauseRole", arg0)
+
+	if err != nil {
+		return *new(bool), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(bool)).(*bool)
+
+	return out0, err
+
+}
+
+// IsPauseRole is a free data retrieval call binding the contract method 0x002259b4.
+//
+// Solidity: function isPauseRole(address ) view returns(bool)
+func (_WooPoolV2 *WooPoolV2Session) IsPauseRole(arg0 common.Address) (bool, error) {
+	return _WooPoolV2.Contract.IsPauseRole(&_WooPoolV2.CallOpts, arg0)
+}
+
+// IsPauseRole is a free data retrieval call binding the contract method 0x002259b4.
+//
+// Solidity: function isPauseRole(address ) view returns(bool)
+func (_WooPoolV2 *WooPoolV2CallerSession) IsPauseRole(arg0 common.Address) (bool, error) {
+	return _WooPoolV2.Contract.IsPauseRole(&_WooPoolV2.CallOpts, arg0)
+}
+
 // LendManagers is a free data retrieval call binding the contract method 0xb2e693d3.
 //
 // Solidity: function lendManagers(address ) view returns(address)
@@ -499,17 +530,21 @@ func (_WooPoolV2 *WooPoolV2CallerSession) QuoteToken() (common.Address, error) {
 
 // TokenInfos is a free data retrieval call binding the contract method 0xba46ae72.
 //
-// Solidity: function tokenInfos(address ) view returns(uint192 reserve, uint16 feeRate)
+// Solidity: function tokenInfos(address ) view returns(uint192 reserve, uint16 feeRate, uint128 maxGamma, uint128 maxNotionalSwap)
 func (_WooPoolV2 *WooPoolV2Caller) TokenInfos(opts *bind.CallOpts, arg0 common.Address) (struct {
-	Reserve *big.Int
-	FeeRate uint16
+	Reserve         *big.Int
+	FeeRate         uint16
+	MaxGamma        *big.Int
+	MaxNotionalSwap *big.Int
 }, error) {
 	var out []interface{}
 	err := _WooPoolV2.contract.Call(opts, &out, "tokenInfos", arg0)
 
 	outstruct := new(struct {
-		Reserve *big.Int
-		FeeRate uint16
+		Reserve         *big.Int
+		FeeRate         uint16
+		MaxGamma        *big.Int
+		MaxNotionalSwap *big.Int
 	})
 	if err != nil {
 		return *outstruct, err
@@ -517,6 +552,8 @@ func (_WooPoolV2 *WooPoolV2Caller) TokenInfos(opts *bind.CallOpts, arg0 common.A
 
 	outstruct.Reserve = *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
 	outstruct.FeeRate = *abi.ConvertType(out[1], new(uint16)).(*uint16)
+	outstruct.MaxGamma = *abi.ConvertType(out[2], new(*big.Int)).(**big.Int)
+	outstruct.MaxNotionalSwap = *abi.ConvertType(out[3], new(*big.Int)).(**big.Int)
 
 	return *outstruct, err
 
@@ -524,20 +561,24 @@ func (_WooPoolV2 *WooPoolV2Caller) TokenInfos(opts *bind.CallOpts, arg0 common.A
 
 // TokenInfos is a free data retrieval call binding the contract method 0xba46ae72.
 //
-// Solidity: function tokenInfos(address ) view returns(uint192 reserve, uint16 feeRate)
+// Solidity: function tokenInfos(address ) view returns(uint192 reserve, uint16 feeRate, uint128 maxGamma, uint128 maxNotionalSwap)
 func (_WooPoolV2 *WooPoolV2Session) TokenInfos(arg0 common.Address) (struct {
-	Reserve *big.Int
-	FeeRate uint16
+	Reserve         *big.Int
+	FeeRate         uint16
+	MaxGamma        *big.Int
+	MaxNotionalSwap *big.Int
 }, error) {
 	return _WooPoolV2.Contract.TokenInfos(&_WooPoolV2.CallOpts, arg0)
 }
 
 // TokenInfos is a free data retrieval call binding the contract method 0xba46ae72.
 //
-// Solidity: function tokenInfos(address ) view returns(uint192 reserve, uint16 feeRate)
+// Solidity: function tokenInfos(address ) view returns(uint192 reserve, uint16 feeRate, uint128 maxGamma, uint128 maxNotionalSwap)
 func (_WooPoolV2 *WooPoolV2CallerSession) TokenInfos(arg0 common.Address) (struct {
-	Reserve *big.Int
-	FeeRate uint16
+	Reserve         *big.Int
+	FeeRate         uint16
+	MaxGamma        *big.Int
+	MaxNotionalSwap *big.Int
 }, error) {
 	return _WooPoolV2.Contract.TokenInfos(&_WooPoolV2.CallOpts, arg0)
 }
@@ -803,23 +844,65 @@ func (_WooPoolV2 *WooPoolV2TransactorSession) RenounceOwnership() (*types.Transa
 	return _WooPoolV2.Contract.RenounceOwnership(&_WooPoolV2.TransactOpts)
 }
 
+// RepayLegacy is a paid mutator transaction binding the contract method 0x637e10cb.
+//
+// Solidity: function repayLegacy(address repaidToken, uint256 amount) returns()
+func (_WooPoolV2 *WooPoolV2Transactor) RepayLegacy(opts *bind.TransactOpts, repaidToken common.Address, amount *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.contract.Transact(opts, "repayLegacy", repaidToken, amount)
+}
+
+// RepayLegacy is a paid mutator transaction binding the contract method 0x637e10cb.
+//
+// Solidity: function repayLegacy(address repaidToken, uint256 amount) returns()
+func (_WooPoolV2 *WooPoolV2Session) RepayLegacy(repaidToken common.Address, amount *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.RepayLegacy(&_WooPoolV2.TransactOpts, repaidToken, amount)
+}
+
+// RepayLegacy is a paid mutator transaction binding the contract method 0x637e10cb.
+//
+// Solidity: function repayLegacy(address repaidToken, uint256 amount) returns()
+func (_WooPoolV2 *WooPoolV2TransactorSession) RepayLegacy(repaidToken common.Address, amount *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.RepayLegacy(&_WooPoolV2.TransactOpts, repaidToken, amount)
+}
+
+// RepayPrincipal is a paid mutator transaction binding the contract method 0xfc60fb5d.
+//
+// Solidity: function repayPrincipal(address repaidToken, uint256 principalAmount) returns(uint256 repaidAmount)
+func (_WooPoolV2 *WooPoolV2Transactor) RepayPrincipal(opts *bind.TransactOpts, repaidToken common.Address, principalAmount *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.contract.Transact(opts, "repayPrincipal", repaidToken, principalAmount)
+}
+
+// RepayPrincipal is a paid mutator transaction binding the contract method 0xfc60fb5d.
+//
+// Solidity: function repayPrincipal(address repaidToken, uint256 principalAmount) returns(uint256 repaidAmount)
+func (_WooPoolV2 *WooPoolV2Session) RepayPrincipal(repaidToken common.Address, principalAmount *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.RepayPrincipal(&_WooPoolV2.TransactOpts, repaidToken, principalAmount)
+}
+
+// RepayPrincipal is a paid mutator transaction binding the contract method 0xfc60fb5d.
+//
+// Solidity: function repayPrincipal(address repaidToken, uint256 principalAmount) returns(uint256 repaidAmount)
+func (_WooPoolV2 *WooPoolV2TransactorSession) RepayPrincipal(repaidToken common.Address, principalAmount *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.RepayPrincipal(&_WooPoolV2.TransactOpts, repaidToken, principalAmount)
+}
+
 // RepayWeeklyLending is a paid mutator transaction binding the contract method 0xebc80f13.
 //
-// Solidity: function repayWeeklyLending(address wantToken) returns()
+// Solidity: function repayWeeklyLending(address wantToken) returns(uint256 repaidAmount)
 func (_WooPoolV2 *WooPoolV2Transactor) RepayWeeklyLending(opts *bind.TransactOpts, wantToken common.Address) (*types.Transaction, error) {
 	return _WooPoolV2.contract.Transact(opts, "repayWeeklyLending", wantToken)
 }
 
 // RepayWeeklyLending is a paid mutator transaction binding the contract method 0xebc80f13.
 //
-// Solidity: function repayWeeklyLending(address wantToken) returns()
+// Solidity: function repayWeeklyLending(address wantToken) returns(uint256 repaidAmount)
 func (_WooPoolV2 *WooPoolV2Session) RepayWeeklyLending(wantToken common.Address) (*types.Transaction, error) {
 	return _WooPoolV2.Contract.RepayWeeklyLending(&_WooPoolV2.TransactOpts, wantToken)
 }
 
 // RepayWeeklyLending is a paid mutator transaction binding the contract method 0xebc80f13.
 //
-// Solidity: function repayWeeklyLending(address wantToken) returns()
+// Solidity: function repayWeeklyLending(address wantToken) returns(uint256 repaidAmount)
 func (_WooPoolV2 *WooPoolV2TransactorSession) RepayWeeklyLending(wantToken common.Address) (*types.Transaction, error) {
 	return _WooPoolV2.Contract.RepayWeeklyLending(&_WooPoolV2.TransactOpts, wantToken)
 }
@@ -906,6 +989,90 @@ func (_WooPoolV2 *WooPoolV2Session) SetLendManager(_lendManager common.Address) 
 // Solidity: function setLendManager(address _lendManager) returns()
 func (_WooPoolV2 *WooPoolV2TransactorSession) SetLendManager(_lendManager common.Address) (*types.Transaction, error) {
 	return _WooPoolV2.Contract.SetLendManager(&_WooPoolV2.TransactOpts, _lendManager)
+}
+
+// SetMaxGamma is a paid mutator transaction binding the contract method 0x686f30b0.
+//
+// Solidity: function setMaxGamma(address token, uint128 maxGamma) returns()
+func (_WooPoolV2 *WooPoolV2Transactor) SetMaxGamma(opts *bind.TransactOpts, token common.Address, maxGamma *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.contract.Transact(opts, "setMaxGamma", token, maxGamma)
+}
+
+// SetMaxGamma is a paid mutator transaction binding the contract method 0x686f30b0.
+//
+// Solidity: function setMaxGamma(address token, uint128 maxGamma) returns()
+func (_WooPoolV2 *WooPoolV2Session) SetMaxGamma(token common.Address, maxGamma *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetMaxGamma(&_WooPoolV2.TransactOpts, token, maxGamma)
+}
+
+// SetMaxGamma is a paid mutator transaction binding the contract method 0x686f30b0.
+//
+// Solidity: function setMaxGamma(address token, uint128 maxGamma) returns()
+func (_WooPoolV2 *WooPoolV2TransactorSession) SetMaxGamma(token common.Address, maxGamma *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetMaxGamma(&_WooPoolV2.TransactOpts, token, maxGamma)
+}
+
+// SetMaxNotionalSwap is a paid mutator transaction binding the contract method 0xa8a4ff6a.
+//
+// Solidity: function setMaxNotionalSwap(address token, uint128 maxNotionalSwap) returns()
+func (_WooPoolV2 *WooPoolV2Transactor) SetMaxNotionalSwap(opts *bind.TransactOpts, token common.Address, maxNotionalSwap *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.contract.Transact(opts, "setMaxNotionalSwap", token, maxNotionalSwap)
+}
+
+// SetMaxNotionalSwap is a paid mutator transaction binding the contract method 0xa8a4ff6a.
+//
+// Solidity: function setMaxNotionalSwap(address token, uint128 maxNotionalSwap) returns()
+func (_WooPoolV2 *WooPoolV2Session) SetMaxNotionalSwap(token common.Address, maxNotionalSwap *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetMaxNotionalSwap(&_WooPoolV2.TransactOpts, token, maxNotionalSwap)
+}
+
+// SetMaxNotionalSwap is a paid mutator transaction binding the contract method 0xa8a4ff6a.
+//
+// Solidity: function setMaxNotionalSwap(address token, uint128 maxNotionalSwap) returns()
+func (_WooPoolV2 *WooPoolV2TransactorSession) SetMaxNotionalSwap(token common.Address, maxNotionalSwap *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetMaxNotionalSwap(&_WooPoolV2.TransactOpts, token, maxNotionalSwap)
+}
+
+// SetPauseRole is a paid mutator transaction binding the contract method 0x5905d23c.
+//
+// Solidity: function setPauseRole(address addr, bool flag) returns()
+func (_WooPoolV2 *WooPoolV2Transactor) SetPauseRole(opts *bind.TransactOpts, addr common.Address, flag bool) (*types.Transaction, error) {
+	return _WooPoolV2.contract.Transact(opts, "setPauseRole", addr, flag)
+}
+
+// SetPauseRole is a paid mutator transaction binding the contract method 0x5905d23c.
+//
+// Solidity: function setPauseRole(address addr, bool flag) returns()
+func (_WooPoolV2 *WooPoolV2Session) SetPauseRole(addr common.Address, flag bool) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetPauseRole(&_WooPoolV2.TransactOpts, addr, flag)
+}
+
+// SetPauseRole is a paid mutator transaction binding the contract method 0x5905d23c.
+//
+// Solidity: function setPauseRole(address addr, bool flag) returns()
+func (_WooPoolV2 *WooPoolV2TransactorSession) SetPauseRole(addr common.Address, flag bool) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetPauseRole(&_WooPoolV2.TransactOpts, addr, flag)
+}
+
+// SetTokenInfo is a paid mutator transaction binding the contract method 0x966fb4c3.
+//
+// Solidity: function setTokenInfo(address token, uint16 _feeRate, uint128 _maxGamma, uint128 _maxNotionalSwap) returns()
+func (_WooPoolV2 *WooPoolV2Transactor) SetTokenInfo(opts *bind.TransactOpts, token common.Address, _feeRate uint16, _maxGamma *big.Int, _maxNotionalSwap *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.contract.Transact(opts, "setTokenInfo", token, _feeRate, _maxGamma, _maxNotionalSwap)
+}
+
+// SetTokenInfo is a paid mutator transaction binding the contract method 0x966fb4c3.
+//
+// Solidity: function setTokenInfo(address token, uint16 _feeRate, uint128 _maxGamma, uint128 _maxNotionalSwap) returns()
+func (_WooPoolV2 *WooPoolV2Session) SetTokenInfo(token common.Address, _feeRate uint16, _maxGamma *big.Int, _maxNotionalSwap *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetTokenInfo(&_WooPoolV2.TransactOpts, token, _feeRate, _maxGamma, _maxNotionalSwap)
+}
+
+// SetTokenInfo is a paid mutator transaction binding the contract method 0x966fb4c3.
+//
+// Solidity: function setTokenInfo(address token, uint16 _feeRate, uint128 _maxGamma, uint128 _maxNotionalSwap) returns()
+func (_WooPoolV2 *WooPoolV2TransactorSession) SetTokenInfo(token common.Address, _feeRate uint16, _maxGamma *big.Int, _maxNotionalSwap *big.Int) (*types.Transaction, error) {
+	return _WooPoolV2.Contract.SetTokenInfo(&_WooPoolV2.TransactOpts, token, _feeRate, _maxGamma, _maxNotionalSwap)
 }
 
 // SetWooracle is a paid mutator transaction binding the contract method 0xa1ae8490.
@@ -1841,6 +2008,151 @@ func (_WooPoolV2 *WooPoolV2Filterer) WatchOwnershipTransferred(opts *bind.WatchO
 func (_WooPoolV2 *WooPoolV2Filterer) ParseOwnershipTransferred(log types.Log) (*WooPoolV2OwnershipTransferred, error) {
 	event := new(WooPoolV2OwnershipTransferred)
 	if err := _WooPoolV2.contract.UnpackLog(event, "OwnershipTransferred", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
+}
+
+// WooPoolV2PauseRoleUpdatedIterator is returned from FilterPauseRoleUpdated and is used to iterate over the raw logs and unpacked data for PauseRoleUpdated events raised by the WooPoolV2 contract.
+type WooPoolV2PauseRoleUpdatedIterator struct {
+	Event *WooPoolV2PauseRoleUpdated // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *WooPoolV2PauseRoleUpdatedIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(WooPoolV2PauseRoleUpdated)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(WooPoolV2PauseRoleUpdated)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *WooPoolV2PauseRoleUpdatedIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *WooPoolV2PauseRoleUpdatedIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// WooPoolV2PauseRoleUpdated represents a PauseRoleUpdated event raised by the WooPoolV2 contract.
+type WooPoolV2PauseRoleUpdated struct {
+	Addr common.Address
+	Flag bool
+	Raw  types.Log // Blockchain specific contextual infos
+}
+
+// FilterPauseRoleUpdated is a free log retrieval operation binding the contract event 0x949c0260fa3a6145f57958b7bf0efeb5edb4d3e1e573353a16e69aea2450883d.
+//
+// Solidity: event PauseRoleUpdated(address indexed addr, bool flag)
+func (_WooPoolV2 *WooPoolV2Filterer) FilterPauseRoleUpdated(opts *bind.FilterOpts, addr []common.Address) (*WooPoolV2PauseRoleUpdatedIterator, error) {
+
+	var addrRule []interface{}
+	for _, addrItem := range addr {
+		addrRule = append(addrRule, addrItem)
+	}
+
+	logs, sub, err := _WooPoolV2.contract.FilterLogs(opts, "PauseRoleUpdated", addrRule)
+	if err != nil {
+		return nil, err
+	}
+	return &WooPoolV2PauseRoleUpdatedIterator{contract: _WooPoolV2.contract, event: "PauseRoleUpdated", logs: logs, sub: sub}, nil
+}
+
+// WatchPauseRoleUpdated is a free log subscription operation binding the contract event 0x949c0260fa3a6145f57958b7bf0efeb5edb4d3e1e573353a16e69aea2450883d.
+//
+// Solidity: event PauseRoleUpdated(address indexed addr, bool flag)
+func (_WooPoolV2 *WooPoolV2Filterer) WatchPauseRoleUpdated(opts *bind.WatchOpts, sink chan<- *WooPoolV2PauseRoleUpdated, addr []common.Address) (event.Subscription, error) {
+
+	var addrRule []interface{}
+	for _, addrItem := range addr {
+		addrRule = append(addrRule, addrItem)
+	}
+
+	logs, sub, err := _WooPoolV2.contract.WatchLogs(opts, "PauseRoleUpdated", addrRule)
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(WooPoolV2PauseRoleUpdated)
+				if err := _WooPoolV2.contract.UnpackLog(event, "PauseRoleUpdated", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParsePauseRoleUpdated is a log parse operation binding the contract event 0x949c0260fa3a6145f57958b7bf0efeb5edb4d3e1e573353a16e69aea2450883d.
+//
+// Solidity: event PauseRoleUpdated(address indexed addr, bool flag)
+func (_WooPoolV2 *WooPoolV2Filterer) ParsePauseRoleUpdated(log types.Log) (*WooPoolV2PauseRoleUpdated, error) {
+	event := new(WooPoolV2PauseRoleUpdated)
+	if err := _WooPoolV2.contract.UnpackLog(event, "PauseRoleUpdated", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log

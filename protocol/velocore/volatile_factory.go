@@ -197,7 +197,9 @@ func velocoreToken(t token.Token) [32]byte {
 	var b [32]byte
 	if t.Native() {
 		copy(b[:12], bytes.Repeat([]byte{0xee}, 12))
+		copy(b[12:], constants.EthAddress.Bytes())
+	} else {
+		copy(b[12:], t.Address().Bytes())
 	}
-	copy(b[12:], t.Address().Bytes())
 	return b
 }

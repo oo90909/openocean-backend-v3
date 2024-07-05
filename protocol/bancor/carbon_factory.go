@@ -194,7 +194,7 @@ func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0
 	p.EnsureBaseProtocolWithId(f, f.Address, bancorCarbonId(strategyId))
 	p.SkipSubscribe() // logs will be handled in factory
 	p.Abi = f.Abi
-	p.LogSubscriberConfig.Serialized = true
+	p.LogSubscriberConfig.Serialized = true // hack do not remove
 	v, _ := f.protocolsByStrategyId.LoadOrStore(strategyId.String(), p)
 	return v.(*bancorCarbonProtocol)
 }

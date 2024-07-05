@@ -29,6 +29,22 @@ const (
 	Kava      ChainId = 2222
 	Sei       ChainId = 1329
 	Zksync    ChainId = 324
+	Scroll    ChainId = 534352
+	Celo      ChainId = 42220
+	Aurora    ChainId = 1313161554
+	Cronos    ChainId = 25
+	Harmony   ChainId = 1666600000
+	Metis     ChainId = 1088
+	PolygonZk ChainId = 1101
+	Gnosis    ChainId = 100
+	OpBnb     ChainId = 204
+	Mantle    ChainId = 5000
+	Manta     ChainId = 169
+	Blast     ChainId = 81457
+	Mode      ChainId = 34443
+	Rootstock ChainId = 30
+	OntEvm    ChainId = 58
+	Moonriver ChainId = 1285
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -43,6 +59,24 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Avalanche,
 	Kava,
 	Sei,
+	Optimism,
+	Zksync,
+	Scroll,
+	Celo,
+	Aurora,
+	Cronos,
+	Harmony,
+	Metis,
+	PolygonZk,
+	Gnosis,
+	OpBnb,
+	Mantle,
+	Manta,
+	Blast,
+	Mode,
+	Rootstock,
+	// OntEvm,
+	Moonriver,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -70,6 +104,22 @@ var (
 		Kava:      "kava",
 		Sei:       "sei",
 		Zksync:    "zksync",
+		Scroll:    "scroll",
+		Celo:      "celo",
+		Aurora:    "aurora",
+		Cronos:    "cronos",
+		Harmony:   "harmony",
+		Metis:     "metis",
+		PolygonZk: "polygon_zk",
+		Gnosis:    "gnosis",
+		OpBnb:     "opbnb",
+		Mantle:    "mantle",
+		Manta:     "manta",
+		Blast:     "blast",
+		Mode:      "mode",
+		Rootstock: "rsk",
+		OntEvm:    "ontevm",
+		Moonriver: "moonriver",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -85,6 +135,8 @@ var (
 		Kava:      "0x30A62aA52Fa099C4B227869EB6aeaDEda054d121",
 		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
+		Rootstock: "0x996a9858cDfa45Ad68E47c9A30a7201E29c6a386", // deployed by oku
+		OntEvm:    "0x9f92b2706c643ae6fdf2e9ca472f0e48497385f1",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
@@ -100,6 +152,22 @@ var (
 		Kava:      6 * time.Second,
 		Sei:       time.Second,
 		Zksync:    time.Second,
+		Scroll:    3 * time.Second,
+		Celo:      5 * time.Second,
+		Aurora:    time.Second,
+		Cronos:    6 * time.Second,
+		Harmony:   2 * time.Second,
+		Metis:     4 * time.Second,
+		PolygonZk: 3 * time.Second,
+		Gnosis:    5 * time.Second,
+		OpBnb:     time.Second,
+		Mantle:    2 * time.Second,
+		Manta:     10 * time.Second,
+		Blast:     2 * time.Second,
+		Mode:      2 * time.Second,
+		Rootstock: 30 * time.Second, // approximate
+		OntEvm:    30 * time.Second,
+		Moonriver: 6 * time.Second,
 	}
 )
 
@@ -130,12 +198,13 @@ func (c ChainId) MulticallContract() common.Address {
 	if contract, ok := multicallContracts[c]; ok {
 		return common.HexToAddress(contract)
 	}
-	panic(UnsupportedChainError(c))
+	// https://www.multicall3.com/deployments
+	return common.HexToAddress("0xcA11bde05977b3631167028862bE2a173976CA11")
 }
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc, Arbitrum, Base, Linea:
+	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta, Blast, Mode, Rootstock:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress

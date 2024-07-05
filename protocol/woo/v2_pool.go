@@ -50,11 +50,13 @@ func (p *wooV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	state.Tokens = make([]wooV2Token, len(tokens))
 	for i := 0; i < len(tokens); i++ {
 		info := raws[i*2].([]any)
-		var s woo.IWooracleV2State
+		var s woo.IWooracleV22State
 		abi.ConvertType(raws[i*2+1], &s)
 
 		state.Tokens[i].Reserve = info[0].(*big.Int)
 		state.Tokens[i].FeeRate = new(big.Int).SetUint64(uint64(info[1].(uint16)))
+		state.Tokens[i].MaxGamma = info[2].(*big.Int)
+		state.Tokens[i].MaxNotionalSwap = info[3].(*big.Int)
 		state.Tokens[i].P = s.Price
 		state.Tokens[i].S = new(big.Int).SetUint64(s.Spread)
 		state.Tokens[i].K = new(big.Int).SetUint64(s.Coeff)
@@ -66,7 +68,7 @@ func (p *wooV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 
 func (p *wooV2Protocol) Calls() []*multicall.ContractCall {
 	pool := multicall.NewContract(p.Address(), p.Abi)
-	oracle := multicall.NewContract(p.oracle, abis.Get(woo.WooralceV2ABI))
+	oracle := multicall.NewContract(p.oracle, abis.Get(woo.WooracleV2ABI))
 	calls := []*multicall.ContractCall{pool.Call("paused")}
 	for _, t := range p.tokens() {
 		calls = append(calls, pool.Call("tokenInfos", t.Address()), oracle.Call("state", t.Address()))

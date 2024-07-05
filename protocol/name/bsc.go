@@ -29,7 +29,7 @@ const (
 	Lif3Bsc           ProtocolName = "Lif3"
 	Lif3V2Bsc         ProtocolName = "Lif3V2"
 	TraderJoeV21Bsc   ProtocolName = "TraderJoeV2.1"
-	WooV2Bsc          ProtocolName = "WOOFiV2"
+	WooV2Bsc          ProtocolName = "WOOFiV2.1"
 	Nomiswap          ProtocolName = "Nomiswap"
 	OvernightBsc      ProtocolName = "Overnight"
 	JetSwap           ProtocolName = "JetSwap"
@@ -42,7 +42,7 @@ const (
 	DodoV2Bsc         ProtocolName = "DODOv2"
 	EllipsisV2        ProtocolName = "EllipsisV2"
 	ThenaFusion       ProtocolName = "ThenaFusion"
-	MaverickV2Bsc     ProtocolName = "MaverickV2"
+	MaverickV1Bsc     ProtocolName = "MaverickV1"
 	SmarDexBsc        ProtocolName = "SmarDex"
 	HashflowV3Bsc     ProtocolName = "HashflowV3"
 	NativeBsc         ProtocolName = "Native"
@@ -52,4 +52,5 @@ const (
 	PancakeStableSwap ProtocolName = "PancakeStableSwap"
 	AnkrBsc           ProtocolName = "Ankr"
 	Acsi              ProtocolName = "Acsi.Finance"
+	Fraxswap          ProtocolName = "Fraxswap"
 )

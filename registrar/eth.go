@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -172,6 +173,8 @@ func registerEthFactories(ctx protocol.Context) {
 				Variant:        variant.UniswapV3,
 				StateMulticall: common.HexToAddress("0x9c764D2e92dA68E4CDfD784B902283A095ff8b63"),
 			},
+		).Disable(
+			common.HexToAddress("0xf5Dae9E48D268f1b607f19D8bf22f0DFb904147D"),
 		),
 	)
 
@@ -324,12 +327,12 @@ func registerEthFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2,
+			name.MaverickV1,
 			common.HexToAddress("0xEb6625D65a0553c9dBc64449e56abFe519bd9c9B"),
 			common.HexToAddress("0xADc6ceD7666779EDe88E82c95E363450aC59bfd3"),
-			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-mainnet",
+			"https://gateway-arbitrum.network.thegraph.com/api/d18ab2f2349132c30868e39b40a6e23a/subgraphs/id/EntUFEoStXKonWNwr12bcvJ2qH8x5Wbyjck9fApWEm1J",
 		),
 	)
 
@@ -410,6 +413,51 @@ func registerEthFactories(ctx protocol.Context) {
 		nil,
 	))
 
+	// SolidlyV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3,
+			common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0x018feadd83a8f2ad4d2508469a3a3215483c4377"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// Psm
+	ctx.MustRegisterFactory(
+		psm.NewPsmProtocolFactory(
+			ctx,
+			name.Psm,
+			common.HexToAddress("0x89B78CfA322F6C5dE0aBcEecab66Aee45393cC5A"),
+			ethTokens["dai"],
+		).Add(
+			ethTokens["usdc"],
+			common.HexToAddress("0x0A59649758aa4d66E25f08Dd01271e891fe52199"),
+		),
+	)
+
+	// StakeWise
+	// ctx.MustRegisterFactory(staking.NewStakeWiseProtocolFactory(
+	// 	ctx,
+	// 	name.StakeWise,
+	// 	common.HexToAddress("0xC874b064f465bdD6411D45734b56fac750Cda29A"),
+	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFe2e637202056d30016725477c5da089Ab0A043A"), 18),
+	// ))
+
 	// Curve
 	registerCurves(ctx)
 
@@ -443,9 +491,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7"),
 			[]token.Token{ethTokens["dai"], ethTokens["usdc"], ethTokens["usdt"]},
 			common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"),
-		).AddMeta(
+		).AddMetaWithConfig(
 			common.HexToAddress("0xd632f22692fac7611d2aa1c0d552930d43caed3b"),
-			ethTokens["frax"], crv3,
+			[]token.Token{ethTokens["frax"], crv3},
+			curve.V1Config{LegacyMetaPool: true},
 		).AddWithPoolToken(
 			common.HexToAddress("0xDcEF968d416a41Cdac0ED8702fAC8128A64241A2"),
 			[]token.Token{ethTokens["frax"], ethTokens["usdc"]},

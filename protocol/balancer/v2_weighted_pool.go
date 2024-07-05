@@ -90,6 +90,7 @@ func (p *balancerV2WeightedProtocol) processLog(s *v2WeightedState, log *types.L
 				Balances: balances,
 				Weights:  s.Weights,
 				SwapFee:  s.SwapFee,
+				Rates:    s.Rates,
 			}, nil
 		}
 		return nil, nil
@@ -104,6 +105,7 @@ func (p *balancerV2WeightedProtocol) processLog(s *v2WeightedState, log *types.L
 			Balances: s.Balances,
 			Weights:  s.Weights,
 			SwapFee:  event.SwapFeePercentage,
+			Rates:    s.Rates,
 		}, nil
 	}
 

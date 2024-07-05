@@ -1,0 +1,109 @@
+package registrar
+
+import (
+	"math/big"
+
+	"backend.v3/pkg/multicall"
+	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wrapper"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerModeFactories(ctx protocol.Context) {
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethMode, nil))
+
+	// SupSwapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SupSwapV2,
+		common.HexToAddress("0x557f46f67a36e16ff27e0a39c5da6bfcb4ff89c0"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// SwapModeV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SwapModeV2,
+		common.HexToAddress("0xfb926356BAf861c93C3557D7327Dbe8734A71891"),
+		&uniswap.Fee{Numerator: 3, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// KimV2
+	ctx.MustRegisterFactory(solidly.NewCamelotLikeProtocolFactory(
+		ctx,
+		name.KimV2,
+		common.HexToAddress("0xc02155946dd8C89D3D3238A6c8A64D04E2CD4500"),
+		solidly.CamelotFactoryAbi,
+	))
+
+	// VelodromeV2
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.VelodromeV2Mode,
+			common.HexToAddress("0x31832f2a97Fd20664D76Cc421207669b55CE4BC0"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0x31832f2a97Fd20664D76Cc421207669b55CE4BC0"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// SupSwapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SupSwapV3,
+			common.HexToAddress("0xa0b018Fe0d00ed075fb9b0eEe26d25cf72e1F693"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.SupSwapV3,
+				StateMulticall:      common.HexToAddress("0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
+	// SwapModeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SwapModeV3,
+			common.HexToAddress("0x6E36FC34eA123044F278d3a9F3819027B21c9c32"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SwapModeV3,
+				StateMulticall: common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+			},
+		),
+	)
+
+	// KimV4
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.KimV4,
+		common.HexToAddress("0xb5f00c2c5f8821155d8ed27e31932cfd9db3c5d5"),
+		algebra.Config{
+			Variant:             variant.KimV4,
+			StateMulticall:      common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
+}

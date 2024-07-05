@@ -21,6 +21,7 @@ type V1Config struct {
 	MetaExecutor      common.Address
 	Gas               uint64
 	PollingBlocks     uint64
+	LegacyMetaPool    bool
 }
 
 type StaticCurveV1ProtocolFactory struct {

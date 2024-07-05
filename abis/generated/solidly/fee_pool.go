@@ -31,7 +31,7 @@ var (
 
 // FeePoolMetaData contains all meta data concerning the FeePool contract.
 var FeePoolMetaData = &bind.MetaData{
-	ABI: "[{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"newFee\",\"type\":\"uint256\"}],\"name\":\"SetFee\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeRatio\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"swapFeeChosen\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"newFee\",\"type\":\"uint256\"}],\"name\":\"SetFee\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeRatio\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"swapFeeChosen\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pairFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeePoolABI is the input ABI used to generate the binding from.
@@ -240,6 +240,37 @@ func (_FeePool *FeePoolSession) FeeRatio() (*big.Int, error) {
 // Solidity: function feeRatio() view returns(uint256)
 func (_FeePool *FeePoolCallerSession) FeeRatio() (*big.Int, error) {
 	return _FeePool.Contract.FeeRatio(&_FeePool.CallOpts)
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x218cf69a.
+//
+// Solidity: function pairFee() view returns(uint256)
+func (_FeePool *FeePoolCaller) PairFee(opts *bind.CallOpts) (*big.Int, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "pairFee")
+
+	if err != nil {
+		return *new(*big.Int), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
+
+	return out0, err
+
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x218cf69a.
+//
+// Solidity: function pairFee() view returns(uint256)
+func (_FeePool *FeePoolSession) PairFee() (*big.Int, error) {
+	return _FeePool.Contract.PairFee(&_FeePool.CallOpts)
+}
+
+// PairFee is a free data retrieval call binding the contract method 0x218cf69a.
+//
+// Solidity: function pairFee() view returns(uint256)
+func (_FeePool *FeePoolCallerSession) PairFee() (*big.Int, error) {
+	return _FeePool.Contract.PairFee(&_FeePool.CallOpts)
 }
 
 // SwapFee is a free data retrieval call binding the contract method 0x54cf2aeb.

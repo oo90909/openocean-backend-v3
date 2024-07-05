@@ -437,12 +437,12 @@ func registerBscFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2Bsc,
+			name.MaverickV1Bsc,
 			common.HexToAddress("0x76311728FF86054Ad4Ac52D2E9Ca005BC702f589"),
 			common.HexToAddress("0x9e10c5Ab6DCcD5F709D223EE60Ca912c2C2dbC56"),
-			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-bnb",
+			"https://gateway-arbitrum.network.thegraph.com/api/d18ab2f2349132c30868e39b40a6e23a/subgraphs/id/7v3Yz3Pxp3eK8mkYsgJXCNKQ7Vwm5LveMNLPMUdkfZfR",
 		),
 	)
 
@@ -531,6 +531,27 @@ func registerBscFactories(ctx protocol.Context) {
 	// 	nil,
 	// ))
 
+	// Fraxswap
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.Fraxswap,
+			common.HexToAddress("0xf89e6CA06121B6d4370f4B196Ae458e8b969A011"),
+			&uniswap.Fee{
+				Numerator:   30,
+				Denominator: 10000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return mc.Call("fee")
+				},
+				Normalizer: func(fee any) *big.Int {
+					return new(big.Int).Sub(big.NewInt(10000), fee.(*big.Int))
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
+
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)
 }
@@ -597,7 +618,7 @@ func registerBscCurves(ctx protocol.Context) {
 				bscTokens["ust"],
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x83D69Ef5c9837E21E2389D47d791714F5771F29b"), 18),
 			},
-			curve.V1Config{CacheVirtualPrice: true},
+			curve.V1Config{CacheVirtualPrice: true, LegacyMetaPool: true},
 		),
 	)
 

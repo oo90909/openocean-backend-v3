@@ -31,7 +31,8 @@ type onchainTokenLocator struct {
 }
 
 func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
-	if address == constants.EthAddress || address == constants.ZeroAddress || address == constants.MaticAddress {
+	if tl.chainId != chain.Celo && address == constants.EthAddress || address == constants.ZeroAddress || address == constants.MaticAddress {
+		// Celo chain has no native token
 		return EtherOnChain(tl.chainId), nil
 	}
 

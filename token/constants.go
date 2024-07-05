@@ -20,6 +20,21 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Kava:      NewCachedToken(chain.Kava, common.HexToAddress("0xc86c7C0eFbd6A49B35E8714C5f59D99De09A225b"), 18, "WKAVA", "Wrapped KAVA"),
 	chain.Zksync:    NewCachedToken(chain.Zksync, common.HexToAddress("0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"), 18, "WETH", "Wrapped Ether"),
 	chain.Sei:       NewCachedToken(chain.Sei, common.HexToAddress("0xE30feDd158A2e3b13e9badaeABaFc5516e95e8C7"), 18, "WSEI", "Wrapped SEI"),
+	chain.Scroll:    NewCachedToken(chain.Scroll, common.HexToAddress("0x5300000000000000000000000000000000000004"), 18, "WETH", "Wrapped Ether"),
+	chain.Aurora:    NewCachedToken(chain.Aurora, common.HexToAddress("0xC9BdeEd33CD01541e1eeD10f90519d2C06Fe3feB"), 18, "WETH", "Wrapped Ether"),
+	chain.Cronos:    NewCachedToken(chain.Cronos, common.HexToAddress("0x5C7F8A570d578ED84E63fdFA7b1eE72dEae1AE23"), 18, "WCRO", "Wrapped CRO"),
+	chain.Harmony:   NewCachedToken(chain.Harmony, common.HexToAddress("0xcf664087a5bb0237a0bad6742852ec6c8d69a27a"), 18, "WONE", "Wrapped ONE"),
+	chain.Metis:     NewCachedToken(chain.Metis, common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"), 18, "Metis", "Metis Token"),
+	chain.PolygonZk: NewCachedToken(chain.PolygonZk, common.HexToAddress("0x4F9A0e7FD2Bf6067db6994CF12E4495Df938E6e9"), 18, "WETH", "Wrapped Ether"),
+	chain.Gnosis:    NewCachedToken(chain.Gnosis, common.HexToAddress("0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"), 18, "WXDAI", "Wrapped XDAI"),
+	chain.OpBnb:     NewCachedToken(chain.OpBnb, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WBNB", "Wrapped BNB"),
+	chain.Mantle:    NewCachedToken(chain.Mantle, common.HexToAddress("0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8"), 18, "WMNT", "Wrapped Mantle"),
+	chain.Manta:     NewCachedToken(chain.Manta, common.HexToAddress("0x0Dc808adcE2099A9F62AA87D9670745AbA741746"), 18, "WETH", "Wrapped Ether"),
+	chain.Blast:     NewCachedToken(chain.Blast, common.HexToAddress("0x4300000000000000000000000000000000000004"), 18, "WETH", "Wrapped Ether"),
+	chain.Mode:      NewCachedToken(chain.Mode, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
+	chain.Rootstock: NewCachedToken(chain.Rootstock, common.HexToAddress("0x542fDA317318eBF1d3DEAf76E0b632741A7e677d"), 18, "WRBTC", "Wrapped RBTC"),
+	chain.OntEvm:    NewCachedToken(chain.OntEvm, common.HexToAddress("0xd8bc24cfd45452ef2c8bc7618e32330b61f2691b"), 18, "WONG", "Wrapped ONG"),
+	chain.Moonriver: NewCachedToken(chain.Moonriver, common.HexToAddress("0x98878B06940aE243284CA214f92Bb71a2b032B8A"), 18, "WMOVR", "Wrapped MOVR"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -56,6 +71,16 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Avalanche: {"AVAX", "Avalanche Token"},
 	chain.Kava:      {"KAVA", "Kava"},
 	chain.Sei:       {"SEI", "Sei Token"},
+	chain.Cronos:    {"CRO", "Cronos"},
+	chain.Harmony:   {"ONE", "Harmony Token"},
+	chain.Metis:     {"Metis", "Metis Token"},
+	chain.Gnosis:    {"xDAI", "Gnosis Token"},
+	chain.OpBnb:     {"BNB", "Binance Coin"},
+	chain.Mantle:    {"MNT", "Mantle"},
+	chain.Rootstock: {"RBTC", "RBTC"},
+	chain.OntEvm:    {"ONG", "ONG"},
+	chain.Moonriver: {"MOVR", "Moonriver Token"},
 }
 
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18, "MKR", "Maker")
+var _ = NewCachedToken(chain.OntEvm, common.HexToAddress("0x72b0f5612802d473a13716db71a0348bcf631d98"), 6, "USDT", "Ontology USDT Token")

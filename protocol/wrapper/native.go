@@ -95,14 +95,23 @@ func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber ui
 	if to.Native() {
 		gas = gasstation.GetInSliceOrDefault(w, 1, 30_000)
 	}
+	if w.ChainId() == chain.Metis && w.wrapper.Equals(token.EtherOnChain(chain.Metis).Wrapped()) {
+		// default metis wrapper will auto wrap
+		gas = constants.BigZero
+	}
 	if !args.PrevSupportExactOutput() {
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v
 	}
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return input, gas, nil }
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) { return new(big.Int).Set(input), gas, nil }
 }
 
 func (w *NativeWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	if w.ChainId() == chain.Metis && w.wrapper.Equals(token.EtherOnChain(chain.Metis).Wrapped()) {
+		// default metis wrapper will auto wrap
+		return
+	}
+
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()

@@ -1,0 +1,108 @@
+package registrar
+
+import (
+	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/izumi"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wrapper"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerBlastFactories(ctx protocol.Context) {
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethBlast, nil))
+
+	// Thruster
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Thruster,
+		common.HexToAddress("0xb4A7D971D0ADea1c73198C97d7ab3f9CE4aaFA13"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// ThrusterV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ThrusterV2,
+		common.HexToAddress("0x37836821a2c03c171fB1a595767f4a16e2b93Fc4"),
+		&uniswap.Fee{Numerator: 10, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BlasterSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.BlasterSwap,
+		common.HexToAddress("0x9CC1599D4378Ea41d444642D18AA9Be44f709ffD"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiBlast,
+		common.HexToAddress("0x5162f29E9626CF7186ec40ab97D92230B428ff2d"),
+		common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+		izumi.ExtendedFees,
+	))
+
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Blast,
+			common.HexToAddress("0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+			},
+		),
+	)
+
+	// ThrusterV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ThrusterV3,
+			common.HexToAddress("0x71b08f13B3c3aF35aAdEb3949AFEb1ded1016127"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Thruster,
+				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+			},
+		),
+	)
+
+	// FenixV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.FenixV3,
+		common.HexToAddress("0x7a44CD060afC1B6F4c80A2B9b37f4473E74E25Df"),
+		algebra.Config{
+			Variant:             variant.Fenix,
+			StateMulticall:      common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
+
+	// BladeSwapV3
+	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+	// 	ctx,
+	// 	name.BladeSwapV3,
+	// 	common.HexToAddress("0xA87DbF5082Af26c9A6Ab2B854E378f704638CCa5"),
+	// 	algebra.Config{
+	// 		Variant:             variant.Blade,
+	// 		StateMulticall:      common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+	// 		StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
+	// 		FlatTicks:           true,
+	// 	},
+	// ))
+}

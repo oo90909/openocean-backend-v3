@@ -247,7 +247,7 @@ func (d *Delta) adjustBin(bin *bin, binAmount, totalAmount *big.Int) *bin {
 	return bin
 }
 
-type maverickV2State struct {
+type maverickV1State struct {
 	ActiveTick       int32                          `json:"tick"`
 	Status           uint8                          `json:"st"`
 	BinCounter       *big.Int                       `json:"bc"`
@@ -263,7 +263,7 @@ type maverickV2State struct {
 	BalanceB         *big.Int                       `json:"b1"`
 }
 
-func (s *maverickV2State) setBins(raws []maverick.IPoolInformationBinInfo) *maverickV2State {
+func (s *maverickV1State) setBins(raws []maverick.IPoolInformationBinInfo) *maverickV1State {
 	bins := make(map[string]bin)
 	binPositions := make(map[string]map[string]*big.Int)
 	binMap := make(binMap)
@@ -308,7 +308,7 @@ func (s *maverickV2State) setBins(raws []maverick.IPoolInformationBinInfo) *mave
 	return s
 }
 
-func (s *maverickV2State) compute(from, to token.Token, input *big.Int) *big.Int {
+func (s *maverickV1State) compute(from, to token.Token, input *big.Int) *big.Int {
 	input = scaleFrom(input, from.Decimals())
 	output := s.getAmountOut(input, from.SortsBefore(to), nil)
 	output = scaleTo(output, to.Decimals())
@@ -324,7 +324,7 @@ func (s *maverickV2State) compute(from, to token.Token, input *big.Int) *big.Int
 	return output
 }
 
-func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, swap *maverick.MaverickPoolSwap) (output *big.Int) {
+func (s *maverickV1State) getAmountOut(amount *big.Int, tokenAIn bool, swap *maverick.MaverickPoolSwap) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			if swap == nil {
@@ -348,7 +348,7 @@ func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, swap *mav
 	return
 }
 
-func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (delta *Delta) {
+func (s *maverickV1State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (delta *Delta) {
 	activeTick := d.ActiveTick
 	if activeTick == nil {
 		activeTick = new(big.Int).SetInt64(int64(s.ActiveTick))
@@ -403,7 +403,7 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (d
 	return delta
 }
 
-func (s *maverickV2State) computeSwapExactIn(d *Delta, liquidity, reserveA, reserveB *big.Int) *Delta {
+func (s *maverickV1State) computeSwapExactIn(d *Delta, liquidity, reserveA, reserveB *big.Int) *Delta {
 	sqrtPrice := d.SqrtPrice
 	sqrtEdgePrice := d.sqrtEdgePrice()
 	amountIn := d.Excess
@@ -459,7 +459,7 @@ func (s *maverickV2State) computeSwapExactIn(d *Delta, liquidity, reserveA, rese
 	return delta
 }
 
-func (s *maverickV2State) computeSwapExactOut(d *Delta, liquidity, reserveA, reserveB *big.Int) *Delta {
+func (s *maverickV1State) computeSwapExactOut(d *Delta, liquidity, reserveA, reserveB *big.Int) *Delta {
 	amountOut := d.Excess
 	var available *big.Int
 	if d.TokenAIn {
@@ -495,7 +495,7 @@ func (s *maverickV2State) computeSwapExactOut(d *Delta, liquidity, reserveA, res
 	return delta
 }
 
-func (s *maverickV2State) currentTickLiquidity(activeTick *big.Int) (reserveA, reserveB, sqrtPrice, liquidity *big.Int, bins map[string]*bin) {
+func (s *maverickV1State) currentTickLiquidity(activeTick *big.Int) (reserveA, reserveB, sqrtPrice, liquidity *big.Int, bins map[string]*bin) {
 	reserveA = constants.BigZero
 	reserveB = constants.BigZero
 	bins = make(map[string]*bin)
@@ -523,8 +523,8 @@ func (s *maverickV2State) currentTickLiquidity(activeTick *big.Int) (reserveA, r
 	return
 }
 
-func (s *maverickV2State) clone() *maverickV2State {
-	c := &maverickV2State{
+func (s *maverickV1State) clone() *maverickV1State {
+	c := &maverickV1State{
 		ActiveTick:       s.ActiveTick,
 		Status:           s.Status,
 		BinCounter:       s.BinCounter,
@@ -555,7 +555,7 @@ func (s *maverickV2State) clone() *maverickV2State {
 	return c
 }
 
-func (s *maverickV2State) onAddLiquidity(event *maverick.MaverickPoolAddLiquidity) (*maverickV2State, error) {
+func (s *maverickV1State) onAddLiquidity(event *maverick.MaverickPoolAddLiquidity) (*maverickV1State, error) {
 	c := s.clone()
 	for _, d := range event.BinDeltas {
 		bid := d.BinId.String()
@@ -586,7 +586,7 @@ func (s *maverickV2State) onAddLiquidity(event *maverick.MaverickPoolAddLiquidit
 	return c, nil
 }
 
-func (s *maverickV2State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLiquidity) (*maverickV2State, error) {
+func (s *maverickV1State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLiquidity) (*maverickV1State, error) {
 	c := s.clone()
 	for _, d := range event.BinDeltas {
 		bid := d.BinId.String()
@@ -643,7 +643,7 @@ func (s *maverickV2State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLi
 	return c, nil
 }
 
-func (s *maverickV2State) onBinMerged(event *maverick.MaverickPoolBinMerged) (*maverickV2State, error) {
+func (s *maverickV1State) onBinMerged(event *maverick.MaverickPoolBinMerged) (*maverickV1State, error) {
 	c := s.clone()
 
 	bid := event.BinId.String()
@@ -672,7 +672,7 @@ func (s *maverickV2State) onBinMerged(event *maverick.MaverickPoolBinMerged) (*m
 	return c, nil
 }
 
-func (s *maverickV2State) onBinMoved(event *maverick.MaverickPoolBinMoved) (*maverickV2State, error) {
+func (s *maverickV1State) onBinMoved(event *maverick.MaverickPoolBinMoved) (*maverickV1State, error) {
 	c := s.clone()
 
 	bid := event.BinId.String()
@@ -699,7 +699,7 @@ func (s *maverickV2State) onBinMoved(event *maverick.MaverickPoolBinMoved) (*mav
 	return c, nil
 }
 
-func (s *maverickV2State) onSwap(event *maverick.MaverickPoolSwap, tokenA, tokenB token.Token) (*maverickV2State, error) {
+func (s *maverickV1State) onSwap(event *maverick.MaverickPoolSwap, tokenA, tokenB token.Token) (*maverickV1State, error) {
 	c := s.clone()
 
 	var amount *big.Int

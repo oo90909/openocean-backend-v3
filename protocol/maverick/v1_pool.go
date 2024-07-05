@@ -17,18 +17,18 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type maverickV2Protocol struct {
-	protocol.BaseStatefulProtocol[maverickV2State]
+type maverickV1Protocol struct {
+	protocol.BaseStatefulProtocol[maverickV1State]
 
 	tokenA token.Token
 	tokenB token.Token
 }
 
-func (p *maverickV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *maverickV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	state := abi.ConvertType(raws[0], new(maverick.IPoolState)).(*maverick.IPoolState)
 
-	s := &maverickV2State{
+	s := &maverickV1State{
 		ActiveTick:       state.ActiveTick,
 		Status:           state.Status,
 		BinCounter:       state.BinCounter,
@@ -45,9 +45,9 @@ func (p *maverickV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	return s
 }
 
-func (p *maverickV2Protocol) Calls() []*multicall.ContractCall {
+func (p *maverickV1Protocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	information := multicall.NewContract(p.Factory().(*MaverickV2ProtocolFactory).information, abis.Get(maverick.MaverickPoolInformationABI))
+	information := multicall.NewContract(p.Factory().(*MaverickV1ProtocolFactory).information, abis.Get(maverick.MaverickPoolInformationABI))
 	return []*multicall.ContractCall{
 		mc.Call("getState"),
 		mc.Call("tickSpacing"),
@@ -58,11 +58,11 @@ func (p *maverickV2Protocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-func (p *maverickV2Protocol) Supports(t token.Token) bool {
+func (p *maverickV1Protocol) Supports(t token.Token) bool {
 	return p.tokenA.Equals(t) || p.tokenB.Equals(t)
 }
 
-func (p *maverickV2Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *maverickV1Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
@@ -74,7 +74,7 @@ func (p *maverickV2Protocol) Compute(from token.Token, to token.Token, blockNumb
 	}
 }
 
-func (p *maverickV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *maverickV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	exactOuput := args.NextRequireExactInput()
 	if exactOuput {
@@ -84,7 +84,7 @@ func (p *maverickV2Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	}
 	receiver := p.Receiver(b, args)
 
-	call, bias := b.MaverickCall(p.Factory().(*MaverickV2ProtocolFactory).Address, p.Address(), from, to, amount, receiver)
+	call, bias := b.MaverickCall(p.Factory().(*MaverickV1ProtocolFactory).Address, p.Address(), from, to, amount, receiver)
 	if exactOuput || b.FirstInRoute {
 		b.Append(call)
 	} else {
@@ -92,7 +92,7 @@ func (p *maverickV2Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	}
 }
 
-func (p *maverickV2Protocol) processLog(s *maverickV2State, log *types.Log, header *types.Header) (*maverickV2State, error) {
+func (p *maverickV1Protocol) processLog(s *maverickV1State, log *types.Log, header *types.Header) (*maverickV1State, error) {
 	switch log.Topics[0] {
 	case p.Abi.Events["AddLiquidity"].ID:
 		event := new(maverick.MaverickPoolAddLiquidity)

@@ -19,7 +19,7 @@ import (
 	"github.com/shurcooL/graphql"
 )
 
-type MaverickV2ProtocolFactory struct {
+type MaverickV1ProtocolFactory struct {
 	protocol.BaseFactory
 
 	information common.Address
@@ -28,8 +28,8 @@ type MaverickV2ProtocolFactory struct {
 	protocols   *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
-func NewMaverickV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, information common.Address, graphUrl string) protocol.Factory {
-	f := &MaverickV2ProtocolFactory{
+func NewMaverickV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, information common.Address, graphUrl string) protocol.Factory {
+	f := &MaverickV1ProtocolFactory{
 		information: information,
 		client:      graphql.NewClient(graphUrl, nil),
 		poolIds:     set.NewMapSet[string](),
@@ -39,7 +39,7 @@ func NewMaverickV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 	return f
 }
 
-func (f *MaverickV2ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
+func (f *MaverickV1ProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 	go f.registerProtocols()
 }
 
@@ -61,7 +61,7 @@ type query struct {
 	} `graphql:"pools(first: 1000, skip: $skip, orderBy: balanceUSD, orderDirection: desc)"`
 }
 
-func (f *MaverickV2ProtocolFactory) query(skip int) (*query, error) {
+func (f *MaverickV1ProtocolFactory) query(skip int) (*query, error) {
 	var q query
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -72,7 +72,7 @@ func (f *MaverickV2ProtocolFactory) query(skip int) (*query, error) {
 	return &q, nil
 }
 
-func (f *MaverickV2ProtocolFactory) registerProtocols() (err error) {
+func (f *MaverickV1ProtocolFactory) registerProtocols() (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
 			if r != nil {
@@ -114,7 +114,7 @@ func (f *MaverickV2ProtocolFactory) registerProtocols() (err error) {
 	return
 }
 
-func (f *MaverickV2ProtocolFactory) addProtocols(q *query, protocols map[string][]protocol.Protocol) {
+func (f *MaverickV1ProtocolFactory) addProtocols(q *query, protocols map[string][]protocol.Protocol) {
 	for _, pool := range q.Pools {
 		if !f.poolIds.Has(string(pool.Id)) {
 			address := common.HexToAddress(string(pool.Id))
@@ -133,7 +133,7 @@ func (f *MaverickV2ProtocolFactory) addProtocols(q *query, protocols map[string]
 				string(pool.TokenB.Name),
 			)
 
-			p := &maverickV2Protocol{tokenA: token0, tokenB: token1}
+			p := &maverickV1Protocol{tokenA: token0, tokenB: token1}
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 			p.EnsureBaseProtocol(f, address)
 			p.Abi = abis.Get(maverick.MaverickPoolABI)
@@ -152,7 +152,7 @@ func (f *MaverickV2ProtocolFactory) addProtocols(q *query, protocols map[string]
 	}
 }
 
-func (f *MaverickV2ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+func (f *MaverickV1ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
 	if from.Equals(to) {
 		return nil
 	}

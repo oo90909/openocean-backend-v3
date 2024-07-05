@@ -16,6 +16,7 @@ import (
 var (
 	NerveAbi   = abis.Get(nerve.NerveABI)
 	SynapseAbi = abis.Get(nerve.SynapseABI)
+	OneBeamAbi = abis.Get(nerve.OneBeamABI)
 )
 
 type NerveProtocolFactory struct {

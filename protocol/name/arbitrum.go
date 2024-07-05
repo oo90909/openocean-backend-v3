@@ -13,7 +13,7 @@ const (
 	CurveV2Arb      ProtocolName = "CurveV2"
 	FraxArb         ProtocolName = "FraxFinance"
 	SwaprArb        ProtocolName = "Swapr"
-	WooV2Arb        ProtocolName = "WOOFiV2"
+	WooV2Arb        ProtocolName = "WOOFiV2.1"
 	CamelotArb      ProtocolName = "Camelot"
 	ClipperRfqArb   ProtocolName = "ClipperRFQ"
 	SwapFish        ProtocolName = "SwapFish"
@@ -57,4 +57,5 @@ const (
 	CrowdSwapArb    ProtocolName = "CrowdSwap"
 	BalancerV2Arb   ProtocolName = "BalancerV2"
 	TraderJoeV22Arb ProtocolName = "TraderJoeV2.2"
+	SolidlyV3Arb    ProtocolName = "SolidlyV3"
 )

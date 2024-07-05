@@ -1,0 +1,77 @@
+package registrar
+
+import (
+	"backend.v3/protocol"
+	"backend.v3/protocol/curve"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerCeloFactories(ctx protocol.Context) {
+	cusd := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x765DE816845861e75A25fCA122bb6898B8B1282a"), 18)
+
+	// Ubeswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Ubeswap,
+		common.HexToAddress("0x62d5b84bE28a183aBB507E125B384122D2C25fAE"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Celo,
+			common.HexToAddress("0xAfE208a311B21f13EF87E33A90049fC17A7acDEc"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
+			},
+		),
+	)
+
+	// Mobius
+	ctx.MustRegisterFactory(
+		nerve.NewNerveProtocolFactory(
+			ctx,
+			name.Mobius,
+			common.HexToAddress("0x59A6AbC89C158ef88d5872CaB4aC3B08474883D9"), // SwapDeployer
+			nerve.NerveAbi,
+		).Add(
+			common.HexToAddress("0xA5037661989789d0310aC2B796fa78F1B01F195D"),
+			common.HexToAddress("0xd7Bf6946b740930c60131044bD2F08787e1DdBd4"),
+			cusd,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2A3684e9Dc20B857375EA04235F2F7edBe818FA7"), 6), // USDC
+		),
+	)
+
+	// Curve
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveCelo,
+			common.HexToAddress("0x5277A0226d10392295E8D383E9724D6E416d6e6C"),
+		).Add(
+			common.HexToAddress("0xf4cab10dC19695AaCe14b7A16d7705b600ad5F73"),
+			cusd,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x37f750B7cC259A2f741AF45294f6a16572CF5cAd"), 6),
+		).Add(
+			common.HexToAddress("0x32fD7e563c6521Ab4D59CE3277bcfBe3317CFd63"),
+			cusd,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x37f750B7cC259A2f741AF45294f6a16572CF5cAd"), 6),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x617f3112bf5397D0467D315cC709EF968D9ba546"), 6),
+		).Add(
+			common.HexToAddress("0x9Be5da31c7A42d7e045189ac1822D1fA5838e635"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xEB466342C4d449BC9f53A865D5Cb90586f405215"), 6),
+			cusd,
+		),
+	)
+}

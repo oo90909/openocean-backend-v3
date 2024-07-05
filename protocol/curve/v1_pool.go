@@ -38,7 +38,7 @@ func (p *curveV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		A:         raws[0].(*big.Int),
 		Fee:       raws[1].(*big.Int),
 		AdminFee:  raws[2].(*big.Int),
-		Constants: newV1Constants(p.tokens),
+		Constants: newV1Constants(p.tokens, p.config),
 	}
 
 	bias := 3
@@ -152,7 +152,7 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
-		state.(*curveV1State).Constants = newV1Constants(p.tokens)
+		state.(*curveV1State).Constants = newV1Constants(p.tokens, p.config)
 	}
 	return state, blockNumber, err
 }

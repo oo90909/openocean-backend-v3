@@ -17,9 +17,10 @@ type curveV1Constants struct {
 	LendingPrecision *big.Int
 	APrecision       *big.Int
 	Rates            []*big.Int
+	Config           V1Config
 }
 
-func newV1Constants(tokens []token.Token) *curveV1Constants {
+func newV1Constants(tokens []token.Token, config V1Config) *curveV1Constants {
 	c := new(curveV1Constants)
 	c.NCoins = big.NewInt(int64(len(tokens)))
 	c.FeeDenominator = constants.BigPows[10]
@@ -35,6 +36,7 @@ func newV1Constants(tokens []token.Token) *curveV1Constants {
 	for i := range tokens {
 		c.Rates[i] = new(big.Int).Mul(c.PrecisionMul[i], c.LendingPrecision)
 	}
+	c.Config = config
 	return c
 }
 
