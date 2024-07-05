@@ -40,4 +40,5 @@ const (
 	Psm          ProtocolName = "PSM"
 	StakeWise    ProtocolName = "StakeWise"
 	Lido         ProtocolName = "Lido"
+	RocketPool   ProtocolName = "RocketPool"
 )
