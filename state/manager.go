@@ -317,6 +317,7 @@ Infinite:
 				m.logger.Error().Err(err).Msg("failed to fetch block number")
 				continue
 			}
+			to = to - max(uint64(5*time.Second/m.blockSpeed), 1)
 
 			if to > from {
 				m.logger.Debug().Uint64("from", from).Uint64("to", to).Msg("polling logs")
