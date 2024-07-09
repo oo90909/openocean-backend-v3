@@ -1,7 +1,6 @@
 package balancer
 
 import (
-	"fmt"
 	"math/big"
 	"slices"
 
@@ -259,8 +258,6 @@ func (p *gyroEProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 	if state == nil {
 		return nil
 	}
-
-	fmt.Println(state.Invariant.Y)
 
 	var indices = &struct {
 		i int

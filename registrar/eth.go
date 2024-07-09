@@ -11,7 +11,6 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/kyber"
-	"backend.v3/protocol/lido"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
@@ -40,11 +39,6 @@ var ethTokens = map[string]token.Token{
 	"eure":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
 	"wbtc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
 	"stg":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
-
-	"stETH":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
-	"wstETH":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18),
-	"stMatic": token.NewPartialToken(chain.Eth, common.HexToAddress("0x9ee91F9f426fA633d227f7a9b000E28b9dfd8599"), 18),
-	"matic":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -470,19 +464,39 @@ func registerEthFactories(ctx protocol.Context) {
 	// Curve
 	registerCurves(ctx)
 
-	ctx.MustRegisterFactory(
-		lido.NewLidoStakingProtocolFactory(
-			ctx,
-			name.Lido,
-			common.HexToAddress("0x0eeDCBB41FA4AFB539Bfd33184fC84fC52af6889"),
-		).AddStaking(
-			common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"),
-			[]token.Token{token.EtherOnChain(ctx.ChainId()), ethTokens["stETH"], ethTokens["wstETH"]},
-		).AddMaticStaking(
-			common.HexToAddress("0x9ee91F9f426fA633d227f7a9b000E28b9dfd8599"),
-			[]token.Token{ethTokens["stMatic"], ethTokens["matic"]},
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	lido.NewLidoStakingProtocolFactory(
+	// 		ctx,
+	// 		name.Lido,
+	// 		common.HexToAddress("0x0eeDCBB41FA4AFB539Bfd33184fC84fC52af6889"),
+	// 	).AddStaking(
+	// 		common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"),
+	// 		[]token.Token{token.EtherOnChain(ctx.ChainId()), ethTokens["stETH"], ethTokens["wstETH"]},
+	// 	).AddMaticStaking(
+	// 		common.HexToAddress("0x9ee91F9f426fA633d227f7a9b000E28b9dfd8599"),
+	// 		[]token.Token{ethTokens["stMatic"], ethTokens["matic"]},
+	// 	),
+	// )
+
+	// Lido
+	ctx.MustRegisterFactory(wrapper.NewLidoWrapperFactory(
+		ctx,
+		name.Lido,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18),
+	))
+	ctx.MustRegisterFactory(staking.NewLidoStakingProtocolFactory(
+		ctx,
+		name.Lido,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18),
+	))
+	ctx.MustRegisterFactory(staking.NewLidoMaticProtocolFactory(
+		ctx,
+		name.Lido,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9ee91F9f426fA633d227f7a9b000E28b9dfd8599"), 18),
+	))
 }
 
 func registerCurves(ctx protocol.Context) {
