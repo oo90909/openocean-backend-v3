@@ -57,7 +57,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated saddle placeholder
 		{code: name.KyberElastic, showable: false},
 		{},
-		{},
+		{code: name.Lido, showable: true},
 		{code: name.RocketPool, showable: true},
 		{code: name.StakeWise, showable: false},
 		{code: name.DodoV1, showable: true},
