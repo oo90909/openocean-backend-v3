@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/woo"
+	"backend.v3/constants/chain"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -26,7 +27,11 @@ func NewWooV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, pool,
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
 	p.Abi = abis.Get(woo.WooPoolV2ABI)
-	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute) // auto re-poll state in one minute
+	if p.ChainId() == chain.Arbitrum {
+		p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(10 * time.Second)
+	} else {
+		p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
+	}
 	f.protocol = p
 
 	return f

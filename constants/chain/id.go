@@ -293,7 +293,7 @@ func (c ChainId) BlockSpeed() time.Duration {
 }
 
 func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
-	return uint64(d/c.BlockSpeed()) + 1
+	return max(uint64(d/c.BlockSpeed()), 1)
 }
 
 func (c ChainId) PollingInterval() time.Duration {

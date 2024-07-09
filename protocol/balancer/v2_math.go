@@ -63,7 +63,10 @@ func mulUp(x, y *big.Int) *big.Int {
 	} else if r.Cmp(math.MaxBig256) > 0 {
 		panic("mulUp: overflow")
 	}
-	return r.Sub(r, constants.BigOne).Quo(r, constants.BigPows[18]).Add(r, constants.BigOne)
+	if r.Cmp(constants.BigZero) > 0 {
+		return r.Sub(r, constants.BigOne).Quo(r, constants.BigPows[18]).Add(r, constants.BigOne)
+	}
+	return r.Add(r, constants.BigOne).Quo(r, constants.BigPows[18]).Sub(r, constants.BigOne)
 }
 
 func mulDown(x, y *big.Int) *big.Int {

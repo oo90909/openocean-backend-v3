@@ -36,11 +36,11 @@ var (
 		constants.BigPows[17],
 		sqrtNeg1,
 	}
-)
 
-func calculateInvariant(balances []*big.Int, sqrtAlpha, sqrtBeta *big.Int) *big.Int {
-	return calculateQuadratic(calculateQuadraticTerms(balances, sqrtAlpha, sqrtBeta))
-}
+	oneXp        = new(big.Int).Mul(constants.BigPows[36], big.NewInt(100)) // 1e38
+	maxBalance   = constants.BigPows[34]                                    // 1e34
+	maxInvariant = new(big.Int).Mul(constants.BigPows[36], big.NewInt(30))  // 3e37
+)
 
 func calculateQuadraticTerms(balances []*big.Int, sqrtAlpha, sqrtBeta *big.Int) (a, mb, square, mc *big.Int) {
 	one := constants.BigPows[18]
@@ -109,4 +109,157 @@ func log2Halved(x *big.Int) uint {
 		}
 	}
 	return r
+}
+
+func calculateCubicTerms(balances []*big.Int, alpha *big.Int) (a, mb, mc, md *big.Int) {
+	one := constants.BigPows[18]
+	a = new(big.Int).Sub(one, mulDown(mulDown(alpha, alpha), alpha))
+	b := new(big.Int).Add(balances[0], balances[1])
+	mb = mulDown(mulDown(b.Add(b, balances[2]), alpha), alpha)
+	c := new(big.Int).Add(mulDown(balances[0], balances[1]), mulDown(balances[1], balances[2]))
+	mc = mulDown(c.Add(c, mulDown(balances[2], balances[0])), alpha)
+	md = mulDown(mulDown(balances[0], balances[1]), balances[2])
+	return
+}
+
+func calculateCubic(a, mb, mc, md, alpha *big.Int) *big.Int {
+	lower, root := calculateCubicStartingPoint(a, mb, mc, md)
+	root = runNewtonIteration(mb, mc, md, alpha, lower, root)
+	if root.Cmp(constants.BigPows[34]) > 0 {
+		panic("calculateCubic: root too large")
+	}
+	return root
+}
+
+func calculateCubicStartingPoint(a, mb, mc, _ *big.Int) (lower, root *big.Int) {
+	three := big.NewInt(3)
+	radic := new(big.Int).Add(mulUp(mb, mb), mulUp(a, new(big.Int).Mul(mc, three)))
+	lplus := divUpFixed(new(big.Int).Add(mb, sqrt(radic, big.NewInt(5))), new(big.Int).Mul(a, three))
+	alpha := new(big.Int).Sub(constants.BigPows[18], a)
+	if alpha.Cmp(new(big.Int).Mul(big.NewInt(5), constants.BigPows[17])) >= 0 { // 0.5e18
+		root = mulUp(lplus, new(big.Int).Mul(big.NewInt(15), constants.BigPows[17])) // 1.5e18
+	} else {
+		root = mulUp(lplus, new(big.Int).Mul(constants.BigTwo, constants.BigPows[18])) // 2e18
+	}
+	lower = mulUp(lplus, new(big.Int).Mul(big.NewInt(13), constants.BigPows[17])) // 1.3e18
+	return
+}
+
+func runNewtonIteration(mb, mc, md, alpha, lower, root *big.Int) *big.Int {
+	prevDelta := new(big.Int)
+	root = new(big.Int).Set(root)
+	for i := 0; i < 255; i++ {
+		delta, positive := calcNewtonDelta(mb, mc, md, alpha, lower, root)
+
+		if delta.Cmp(constants.BigOne) <= 0 {
+			return root
+		}
+		if i >= 5 && positive {
+			return root
+		}
+		if i >= 5 && delta.Cmp(prevDelta.Quo(prevDelta, big.NewInt(8))) >= 0 {
+			return root
+		}
+		prevDelta.Set(delta)
+		if positive {
+			root = root.Add(root, delta)
+		} else {
+			root = root.Sub(root, delta)
+		}
+	}
+	panic("runNewtonIteration: not converge")
+}
+
+func calcNewtonDelta(mb, mc, md, alpha, lower, root *big.Int) (delta *big.Int, positive bool) {
+	if root.Cmp(constants.BigPows[34]) > 0 || root.Cmp(lower) < 0 {
+		panic("calcNewtonDelta: invariant out of range")
+	}
+	df := mulDown(new(big.Int).Mul(root, big.NewInt(3)), root)
+	df = df.Sub(df, mulDown(mulDown(mulDown(df, alpha), alpha), alpha))
+	df = df.Sub(df, new(big.Int).Mul(constants.BigTwo, mulDown(root, mb))).Sub(df, mc)
+
+	root2 := mulDown(root, root)
+	deltaMinus := new(big.Int)
+	deltaPlus := new(big.Int)
+	if root.Cmp(new(big.Int).Mul(constants.BigTwo, constants.BigPows[31])) <= 0 { // 2e31
+		deltaMinus.Set(mulDown(root2, root))
+		deltaMinus = deltaMinus.Sub(deltaMinus, mulDown(mulDown(mulDown(deltaMinus, alpha), alpha), alpha))
+		deltaMinus = divDownFixed(deltaMinus, df)
+
+		deltaPlus.Set(mulDown(root2, mb))
+		deltaPlus = divDownFixed(deltaPlus.Add(deltaPlus, mulDown(root, mc)), df)
+		deltaPlus = deltaPlus.Add(deltaPlus, divDownFixed(md, df))
+	} else {
+		deltaMinus.Set(mulDownLargeSmall(root2, root))
+		deltaMinus = deltaMinus.Sub(deltaMinus, mulDownLargeSmall(mulDownLargeSmall(mulDownLargeSmall(deltaMinus, alpha), alpha), alpha))
+		deltaMinus = divDownLarge(deltaMinus, df, constants.BigPows[9], constants.BigPows[9])
+
+		deltaPlus.Set(mulDownLargeSmall(root2, mb))
+		deltaPlus = deltaPlus.Add(deltaPlus, mulDown(mc, root))
+		deltaPlus.Set(divDownLarge(deltaPlus, df, constants.BigPows[12], constants.BigPows[6]))
+		deltaPlus = deltaPlus.Add(deltaPlus, divDownFixed(md, df))
+	}
+
+	positive = deltaPlus.Cmp(deltaMinus) >= 0
+	delta = deltaPlus.Sub(deltaPlus, deltaMinus).Abs(deltaPlus)
+	return
+}
+
+func mulDownLargeSmall(a, b *big.Int) *big.Int {
+	r, rem := new(big.Int).QuoRem(a, constants.BigPows[18], new(big.Int))
+	return r.Mul(r, b).Add(r, mulDown(rem, b))
+}
+
+func divDownLarge(a, b, d, e *big.Int) *big.Int {
+	r := new(big.Int).Sub(b, constants.BigOne)
+	r = r.Quo(r, e).Add(constants.BigOne, r)
+	return r.Quo(new(big.Int).Mul(a, d), r)
+}
+
+func mulXp(a, b *big.Int) *big.Int {
+	r := new(big.Int).Mul(a, b)
+	return r.Quo(r, oneXp)
+}
+
+func divXp(a, b *big.Int) *big.Int {
+	r := new(big.Int).Mul(a, oneXp)
+	return r.Quo(r, b)
+}
+
+func mulUpXpToNp(a, b *big.Int) *big.Int {
+	base := constants.BigPows[19]
+	b1, b2 := new(big.Int).QuoRem(b, base, new(big.Int))
+	prod1 := new(big.Int).Mul(a, b1)
+	prod2 := new(big.Int).Mul(a, b2)
+	if prod1.Cmp(constants.BigZero) <= 0 && prod2.Cmp(constants.BigZero) <= 0 {
+		return prod2.Quo(prod2, base).Add(prod1, prod2).Quo(prod2, base)
+	}
+	return prod2.Quo(prod2, base).Add(prod1, prod2).Sub(prod2, constants.BigOne).Quo(prod2, base).Add(prod2, constants.BigOne)
+}
+
+func mulDownXpToNp(a, b *big.Int) *big.Int {
+	base := constants.BigPows[19]
+	b1, b2 := new(big.Int).QuoRem(b, base, new(big.Int))
+	prod1 := new(big.Int).Mul(a, b1)
+	prod2 := new(big.Int).Mul(a, b2)
+	if prod1.Cmp(constants.BigZero) >= 0 && prod2.Cmp(constants.BigZero) >= 0 {
+		return prod2.Quo(prod2, base).Add(prod1, prod2).Quo(prod2, base)
+	}
+	return prod2.Quo(prod2, base).Add(prod1, prod2).Add(prod2, constants.BigOne).Quo(prod2, base).Sub(prod2, constants.BigOne)
+}
+
+func divUpMag(a, b *big.Int) *big.Int {
+	r := new(big.Int)
+	if a.Cmp(constants.BigZero) == 0 {
+		return r
+	}
+	if b.Cmp(constants.BigZero) < 0 {
+		b = new(big.Int).Neg(b)
+		a = new(big.Int).Neg(a)
+	}
+	one := constants.BigPows[18]
+	if a.Cmp(constants.BigZero) > 0 {
+		return r.Mul(a, one).Sub(r, constants.BigOne).Quo(r, b).Add(r, constants.BigOne)
+	}
+	return r.Mul(a, one).Add(r, constants.BigOne).Quo(r, b).Sub(r, constants.BigOne)
 }
