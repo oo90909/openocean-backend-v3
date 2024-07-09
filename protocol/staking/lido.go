@@ -22,15 +22,14 @@ type LidoStakingProtocolFactory struct {
 
 	asset    token.Token
 	stake    token.Token
-	wrapper  token.Token
 	protocol protocol.Protocol
 }
 
-func NewLidoStakingProtocolFactory(ctx protocol.Context, name name.ProtocolName, stake, wrapper token.Token) *LidoStakingProtocolFactory {
-	f := &LidoStakingProtocolFactory{asset: token.EtherOnChain(ctx.ChainId()), stake: stake, wrapper: wrapper}
+func NewLidoStakingProtocolFactory(ctx protocol.Context, name name.ProtocolName, stake token.Token) *LidoStakingProtocolFactory {
+	f := &LidoStakingProtocolFactory{asset: token.EtherOnChain(ctx.ChainId()), stake: stake}
 	f.EnsureBaseFactory(ctx, stake.Address(), name)
 
-	p := &lidoStakingProtocol{stake: stake, wrapper: wrapper}
+	p := &lidoStakingProtocol{stake: stake}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{stake.Address()}, nil)
 	p.EnsureBaseProtocol(f, stake.Address())
 	p.Abi = abis.Get(lido.LidoStakingABI)
@@ -44,7 +43,7 @@ func (f *LidoStakingProtocolFactory) GetProtocols(from token.Token, to token.Tok
 	if !f.asset.Equals(from) {
 		return nil
 	}
-	if to.Equals(f.stake) || to.Equals(f.wrapper) {
+	if to.Equals(f.stake) {
 		return []protocol.Protocol{f.protocol}
 	}
 	return nil
@@ -53,8 +52,8 @@ func (f *LidoStakingProtocolFactory) GetProtocols(from token.Token, to token.Tok
 type lidoStakingProtocol struct {
 	protocol.BaseStatefulProtocol[big.Int]
 
-	stake   token.Token
-	wrapper token.Token
+	asset token.Token
+	stake token.Token
 }
 
 func (p *lidoStakingProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -68,7 +67,7 @@ func (p *lidoStakingProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *lidoStakingProtocol) Supports(t token.Token) bool {
-	return token.EtherOnChain(p.ChainId()).Equals(t) || p.stake.Equals(t) || p.wrapper.Equals(t)
+	return p.asset.Equals(t) || p.stake.Equals(t)
 }
 
 func (p *lidoStakingProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -90,13 +89,8 @@ func (p *lidoStakingProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 		amount = b.EffectiveInput()
 	}
 
-	var call openocean.IOpenOceanCallerCallDescription
-	if to.Equals(p.stake) {
-		data, _ := p.Abi.Pack("submit", common.HexToAddress("0x0eeDCBB41FA4AFB539Bfd33184fC84fC52af6889"))
-		call = b.BuildCallWithTargetAndValue(data, p.stake.Address(), amount)
-	} else {
-		call = b.BuildCallWithTargetAndValue([]byte{}, p.wrapper.Address(), amount)
-	}
+	data, _ := p.Abi.Pack("submit", common.HexToAddress("0x0eeDCBB41FA4AFB539Bfd33184fC84fC52af6889"))
+	call := b.BuildCallWithTargetAndValue(data, p.stake.Address(), amount)
 
 	if b.FirstInRoute {
 		b.Append(call)
@@ -109,7 +103,9 @@ func NewLidoMaticProtocolFactory(ctx protocol.Context, name name.ProtocolName, a
 	f := &LidoStakingProtocolFactory{asset: asset, stake: stake}
 	f.EnsureBaseFactory(ctx, stake.Address(), name)
 
-	p := &lidoMatickProtocol{asset: asset, stake: stake}
+	p := &lidoMatickProtocol{
+		lidoStakingProtocol: lidoStakingProtocol{asset: asset, stake: stake},
+	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{stake.Address()}, nil)
 	p.EnsureBaseProtocol(f, stake.Address())
 	p.Abi = abis.Get(lido.LidoMaticABI)
@@ -120,10 +116,7 @@ func NewLidoMaticProtocolFactory(ctx protocol.Context, name name.ProtocolName, a
 }
 
 type lidoMatickProtocol struct {
-	protocol.BaseStatefulProtocol[big.Int]
-
-	asset token.Token
-	stake token.Token
+	lidoStakingProtocol
 }
 
 func (p *lidoMatickProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -137,23 +130,6 @@ func (p *lidoMatickProtocol) Calls() []*multicall.ContractCall {
 	return []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("getTotalPooledMatic"),
-	}
-}
-
-func (p *lidoMatickProtocol) Supports(t token.Token) bool {
-	return p.asset.Equals(t) || p.stake.Equals(t)
-}
-
-func (p *lidoMatickProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	rate := p.State(blockNumber)
-	if rate == nil {
-		return nil
-	}
-	gas := big.NewInt(80_000)
-
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		output := new(big.Int).Mul(input, rate)
-		return output.Div(output, constants.BigPows[18]), gas, nil
 	}
 }
 
