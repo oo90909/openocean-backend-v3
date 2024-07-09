@@ -26,16 +26,25 @@ type MaverickV1ProtocolFactory struct {
 	client      *graphql.Client
 	poolIds     set.Set[string]
 	protocols   *cache.LoadableSimpleCache[string, []protocol.Protocol]
+	disabled    set.Set[string]
 }
 
-func NewMaverickV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, information common.Address, graphUrl string) protocol.Factory {
+func NewMaverickV1ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, information common.Address, graphUrl string) *MaverickV1ProtocolFactory {
 	f := &MaverickV1ProtocolFactory{
 		information: information,
 		client:      graphql.NewClient(graphUrl, nil),
 		poolIds:     set.NewMapSet[string](),
 		protocols:   cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
+		disabled:    set.NewMapSet[string](),
 	}
 	f.EnsureBaseFactory(ctx, factory, name)
+	return f
+}
+
+func (f *MaverickV1ProtocolFactory) Disable(pools ...common.Address) *MaverickV1ProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
 	return f
 }
 
@@ -116,8 +125,8 @@ func (f *MaverickV1ProtocolFactory) registerProtocols() (err error) {
 
 func (f *MaverickV1ProtocolFactory) addProtocols(q *query, protocols map[string][]protocol.Protocol) {
 	for _, pool := range q.Pools {
-		if !f.poolIds.Has(string(pool.Id)) {
-			address := common.HexToAddress(string(pool.Id))
+		address := common.HexToAddress(string(pool.Id))
+		if poolId := address.Hex(); !f.poolIds.Has(poolId) && !f.disabled.Has(poolId) {
 			token0 := token.NewCachedToken(
 				f.ChainId(),
 				common.HexToAddress(string(pool.TokenA.Id)),
@@ -147,7 +156,7 @@ func (f *MaverickV1ProtocolFactory) addProtocols(q *query, protocols map[string]
 			}
 			protocols[pair] = append(ps, p)
 
-			f.poolIds.Add(string(pool.Id))
+			f.poolIds.Add(poolId)
 		}
 	}
 }
