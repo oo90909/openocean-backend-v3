@@ -118,7 +118,7 @@ func (w *lidoWrapper) BuildCalls(from token.Token, to token.Token, b *trade.Call
 	call := b.BuildCallWithTarget(data, w.Address())
 	bias := big.NewInt(4)
 
-	if from.Equals(w.underlying) {
+	if from.Equals(w.wrapper) {
 		if b.FirstInRoute {
 			b.Append(call)
 		} else {
