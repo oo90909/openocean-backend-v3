@@ -65,7 +65,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveV3, showable: true},
 		{code: name.Solidly, showable: true},
 		{code: name.PancakeV3Eth, showable: true},
-		{code: name.BalancerV1, showable: true},
+		{code: name.BalancerV1, showable: false},
 		{code: name.ApeswapEth, showable: true},
 		{code: name.MaverickV1, showable: true},
 		{code: name.BancorCarbon, showable: true},
