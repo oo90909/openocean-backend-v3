@@ -5,7 +5,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
-	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/uniswap"
@@ -42,13 +41,13 @@ func registerAuroraFactories(ctx protocol.Context) {
 	))
 
 	// Amaterasu
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.Amaterasu,
-		common.HexToAddress("0x34696b6cE48051048f07f4cAfa39e3381242c3eD"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.Amaterasu,
+	// 	common.HexToAddress("0x34696b6cE48051048f07f4cAfa39e3381242c3eD"),
+	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
 	// AuroraSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -96,13 +95,13 @@ func registerAuroraFactories(ctx protocol.Context) {
 	)
 
 	// Arctic
-	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
-		ctx,
-		name.Arctic,
-		common.HexToAddress("0x156d8a0bE25FA232bb637Fc76255bCd00dEae9E9"),
-		common.HexToAddress("0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"),
-		izumi.DefaultFees,
-	))
+	// ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+	// 	ctx,
+	// 	name.Arctic,
+	// 	common.HexToAddress("0x156d8a0bE25FA232bb637Fc76255bCd00dEae9E9"),
+	// 	common.HexToAddress("0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"),
+	// 	izumi.DefaultFees,
+	// ))
 
 	registerAuroraCurves(ctx)
 	registerAuroraNerves(ctx)
@@ -200,47 +199,47 @@ func registerAuroraNerves(ctx protocol.Context) {
 	)
 
 	// Synapse
-	ctx.MustRegisterFactory(
-		nerve.NewNerveProtocolFactory(
-			ctx,
-			name.SynapseAurora,
-			common.HexToAddress("0x104127CCd4b1378898916894EB59c97E690b6E9E"),
-			nerve.SynapseAbi,
-		).Add(
-			common.HexToAddress("0xcEf6C2e20898C2604886b888552CA6CcF66933B0"),
-			common.HexToAddress("0xEAdC3524f3F007cdC5104BF28663b1141D3e3127"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x07379565cD8B0CaE7c60Dc78e7f601b34AF2A21c"), 18), // nUSD
-			auroraTokens["usdc"], auroraTokens["usdt"],
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	nerve.NewNerveProtocolFactory(
+	// 		ctx,
+	// 		name.SynapseAurora,
+	// 		common.HexToAddress("0x104127CCd4b1378898916894EB59c97E690b6E9E"),
+	// 		nerve.SynapseAbi,
+	// 	).Add(
+	// 		common.HexToAddress("0xcEf6C2e20898C2604886b888552CA6CcF66933B0"),
+	// 		common.HexToAddress("0xEAdC3524f3F007cdC5104BF28663b1141D3e3127"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x07379565cD8B0CaE7c60Dc78e7f601b34AF2A21c"), 18), // nUSD
+	// 		auroraTokens["usdc"], auroraTokens["usdt"],
+	// 	),
+	// )
 
 	// Frax
-	ctx.MustRegisterFactory(
-		nerve.NewNerveProtocolFactory(
-			ctx,
-			name.FraxAurora,
-			common.HexToAddress("0xcCC1BF43BB1a226Aee3D898ACB5f2B65e181Aeb5"),
-			nerve.SynapseAbi,
-		).Add(
-			common.HexToAddress("0x962f8Ee7189e6b77d798BeF941951F5c65DB001E"),
-			common.HexToAddress("0x35Aba9B269Af8261B797f48b74195f61a68d9F45"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE4B9e004389d91e4134a28F19BD833cBA1d994B6"), 18), // FRAX
-			auroraTokens["usdc"],
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	nerve.NewNerveProtocolFactory(
+	// 		ctx,
+	// 		name.FraxAurora,
+	// 		common.HexToAddress("0xcCC1BF43BB1a226Aee3D898ACB5f2B65e181Aeb5"),
+	// 		nerve.SynapseAbi,
+	// 	).Add(
+	// 		common.HexToAddress("0x962f8Ee7189e6b77d798BeF941951F5c65DB001E"),
+	// 		common.HexToAddress("0x35Aba9B269Af8261B797f48b74195f61a68d9F45"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE4B9e004389d91e4134a28F19BD833cBA1d994B6"), 18), // FRAX
+	// 		auroraTokens["usdc"],
+	// 	),
+	// )
 
 	// Bastion
-	ctx.MustRegisterFactory(
-		nerve.NewNerveProtocolFactory(
-			ctx,
-			name.Bastion,
-			common.HexToAddress("0x00000fc3E1d134BdC21E2A0dcD343CfE68e8610d"),
-			nerve.SynapseAbi,
-		).Add(
-			common.HexToAddress("0x6287e912a9Ccd4D5874aE15d3c89556b2a05f080"),
-			common.HexToAddress("0x0039f0641156cac478b0DebAb086D78B66a69a01"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x845E15A441CFC1871B7AC610b0E922019BaD9826"), 8), // cUSDT
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe5308dc623101508952948b141fD9eaBd3337D99"), 8), // cUSDC
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	nerve.NewNerveProtocolFactory(
+	// 		ctx,
+	// 		name.Bastion,
+	// 		common.HexToAddress("0x00000fc3E1d134BdC21E2A0dcD343CfE68e8610d"),
+	// 		nerve.SynapseAbi,
+	// 	).Add(
+	// 		common.HexToAddress("0x6287e912a9Ccd4D5874aE15d3c89556b2a05f080"),
+	// 		common.HexToAddress("0x0039f0641156cac478b0DebAb086D78B66a69a01"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x845E15A441CFC1871B7AC610b0E922019BaD9826"), 8), // cUSDT
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe5308dc623101508952948b141fD9eaBd3337D99"), 8), // cUSDC
+	// 	),
+	// )
 }

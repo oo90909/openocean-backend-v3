@@ -4,7 +4,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
-	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/token"
@@ -39,19 +38,19 @@ func registerCeloFactories(ctx protocol.Context) {
 	)
 
 	// Mobius
-	ctx.MustRegisterFactory(
-		nerve.NewNerveProtocolFactory(
-			ctx,
-			name.Mobius,
-			common.HexToAddress("0x59A6AbC89C158ef88d5872CaB4aC3B08474883D9"), // SwapDeployer
-			nerve.NerveAbi,
-		).Add(
-			common.HexToAddress("0xA5037661989789d0310aC2B796fa78F1B01F195D"),
-			common.HexToAddress("0xd7Bf6946b740930c60131044bD2F08787e1DdBd4"),
-			cusd,
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2A3684e9Dc20B857375EA04235F2F7edBe818FA7"), 6), // USDC
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	nerve.NewNerveProtocolFactory(
+	// 		ctx,
+	// 		name.Mobius,
+	// 		common.HexToAddress("0x59A6AbC89C158ef88d5872CaB4aC3B08474883D9"), // SwapDeployer
+	// 		nerve.NerveAbi,
+	// 	).Add(
+	// 		common.HexToAddress("0xA5037661989789d0310aC2B796fa78F1B01F195D"),
+	// 		common.HexToAddress("0xd7Bf6946b740930c60131044bD2F08787e1DdBd4"),
+	// 		cusd,
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2A3684e9Dc20B857375EA04235F2F7edBe818FA7"), 6), // USDC
+	// 	),
+	// )
 
 	// Curve
 	ctx.MustRegisterFactory(

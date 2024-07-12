@@ -21,13 +21,13 @@ func registerOpBnbFactories(ctx protocol.Context) {
 	))
 
 	// LuigiSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.LuigiSwap,
-		common.HexToAddress("0x0dAe6d22182c20AB9150a4DCB3160591Dc41027a"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.LuigiSwap,
+	// 	common.HexToAddress("0x0dAe6d22182c20AB9150a4DCB3160591Dc41027a"),
+	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
 	// CubiSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
