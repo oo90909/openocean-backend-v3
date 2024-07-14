@@ -60,11 +60,11 @@ func (s *nerveState) clone() *nerveState {
 }
 
 func (s *nerveState) calculateSwap(fromIndex int, toIndex int, dx *big.Int) (dy *big.Int) {
-	// defer func() {
-	// 	if r := recover(); r != nil {
-	// 		dy = constants.BigZero
-	// 	}
-	// }()
+	defer func() {
+		if r := recover(); r != nil {
+			dy = constants.BigZero
+		}
+	}()
 
 	xp := s.xp(s.Balances)
 	x := new(big.Int).Set(dx)
