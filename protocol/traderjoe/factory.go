@@ -135,7 +135,6 @@ func (f *TraderJoeProtocolFactory) createProtocol(address common.Address, token0
 		binStep: binStep,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.ProcessBlockLogsFunc = p.processBlockLogs
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Recievable = true
 	p.Flgs.Sendable = true
