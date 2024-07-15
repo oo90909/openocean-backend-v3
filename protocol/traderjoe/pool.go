@@ -133,60 +133,6 @@ func (p *traderJoeProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	}
 }
 
-func (p *traderJoeProtocol) processBlockLogs(s *traderJoeState, logs []*types.Log, header *types.Header) (*traderJoeState, error) {
-	// group swap events
-	ids := make([]*big.Int, 0)
-	amountsIn := make([]*big.Int, 0)
-	amountsOut := make([]*big.Int, 0)
-	var activeId, volatilityAccumulator *big.Int
-	var err error
-
-	for _, log := range logs {
-		if log.Topics[0] == v21PairAbi.Events["Swap"].ID {
-			event := new(traderjoe.TraderJoeV21PairSwap)
-			if err = state.Unpack(event, "Swap", v21PairAbi, log); err != nil {
-				return nil, err
-			}
-			ids = append(ids, event.Id)
-			amountsIn = append(amountsIn, new(big.Int).SetBytes(event.AmountsIn[:]))
-			amountsOut = append(amountsOut, new(big.Int).SetBytes(event.AmountsOut[:]))
-			activeId = event.Id
-			volatilityAccumulator = event.VolatilityAccumulator
-		} else if log.Topics[0] == v2PairAbi.Events["Swap"].ID {
-			event := new(traderjoe.TraderJoeV2PairSwap)
-			if err = state.Unpack(event, "Swap", v2PairAbi, log); err != nil {
-				return nil, err
-			}
-			ids = append(ids, event.Id)
-			if event.SwapForY {
-				amountsIn = append(amountsIn, event.AmountIn)
-				amountsOut = append(amountsOut, new(big.Int).Lsh(event.AmountOut, 128))
-			} else {
-				amountsIn = append(amountsIn, new(big.Int).Lsh(event.AmountIn, 128))
-				amountsOut = append(amountsOut, event.AmountOut)
-			}
-			activeId = event.Id
-			volatilityAccumulator = event.VolatilityAccumulated
-		} else {
-			if len(ids) > 0 {
-				if s, err = s.onSwaps(ids, amountsIn, amountsOut, activeId, volatilityAccumulator, header); err != nil {
-					return nil, err
-				}
-				ids = make([]*big.Int, 0)
-				amountsIn = make([]*big.Int, 0)
-				amountsOut = make([]*big.Int, 0)
-			}
-			if s, err = p.processLog(s, log, header); err != nil {
-				return nil, err
-			}
-		}
-	}
-	if len(ids) > 0 {
-		return s.onSwaps(ids, amountsIn, amountsOut, activeId, volatilityAccumulator, header)
-	}
-	return nil, nil
-}
-
 func (p *traderJoeProtocol) processLog(s *traderJoeState, log *types.Log, header *types.Header) (*traderJoeState, error) {
 	switch log.Topics[0] {
 	case p.Abi.Events["DepositedToBins"].ID:
@@ -237,8 +183,46 @@ func (p *traderJoeProtocol) processLog(s *traderJoeState, log *types.Log, header
 		}
 		return s.onV21FlashLoan(event.ActiveId, new(big.Int).SetBytes(event.TotalFees[:]), new(big.Int).SetBytes(event.ProtocolFees[:]))
 
+	case v21PairAbi.Events["Swap"].ID:
+		event := new(traderjoe.TraderJoeV21PairSwap)
+		if err := state.Unpack(event, "Swap", v21PairAbi, log); err != nil {
+			return nil, err
+		}
+		return s.onSwaps(
+			[]*big.Int{event.Id},
+			[]*big.Int{new(big.Int).SetBytes(event.AmountsIn[:])},
+			[]*big.Int{new(big.Int).SetBytes(event.AmountsOut[:])},
+			event.Id,
+			event.VolatilityAccumulator,
+			header,
+		)
+
+	case v2PairAbi.Events["Swap"].ID:
+		event := new(traderjoe.TraderJoeV2PairSwap)
+		if err := state.Unpack(event, "Swap", v2PairAbi, log); err != nil {
+			return nil, err
+		}
+		if event.SwapForY {
+			return s.onSwaps(
+				[]*big.Int{event.Id},
+				[]*big.Int{event.AmountIn},
+				[]*big.Int{new(big.Int).Lsh(event.AmountOut, 128)},
+				event.Id,
+				event.VolatilityAccumulated,
+				header,
+			)
+		} else {
+			return s.onSwaps(
+				[]*big.Int{event.Id},
+				[]*big.Int{new(big.Int).Lsh(event.AmountIn, 128)},
+				[]*big.Int{event.AmountOut},
+				event.Id,
+				event.VolatilityAccumulated,
+				header,
+			)
+		}
+
 	default:
-		// cannot return nil here due to overriden ProcessBlockLogsFunc
-		return s, nil
+		return nil, nil
 	}
 }
