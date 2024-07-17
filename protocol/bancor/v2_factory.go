@@ -365,5 +365,6 @@ func (f *BancorV2ProtocolFactory) getDelegate(pair string) (protocol.Protocol, e
 		p1: p1.(protocol.Protocol),
 	}
 	p.EnsureBaseProtocolWithId(f, f.network, fmt.Sprintf("%s-%s-%s", f.ProtocolName(), p.p0.Id(), p.p1.Id()))
+	p.Flgs.Sendable = true
 	return p, nil
 }
