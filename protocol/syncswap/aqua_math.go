@@ -5,12 +5,10 @@ import (
 	"slices"
 	"time"
 
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/protocol/curve"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common/math"
-	"github.com/pkg/errors"
 )
 
 var (
@@ -62,7 +60,6 @@ func (s *syncSwapAquaState) clone() *syncSwapAquaState {
 func (s *syncSwapAquaState) compute(from, to token.Token, input *big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
-			config.GlobalLogger().Trace().Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			output = constants.BigZero
 		}
 	}()
