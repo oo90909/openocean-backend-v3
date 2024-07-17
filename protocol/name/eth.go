@@ -41,4 +41,5 @@ const (
 	StakeWise    ProtocolName = "StakeWise"
 	Lido         ProtocolName = "Lido"
 	RocketPool   ProtocolName = "RocketPool"
+	BancorV2     ProtocolName = "BancorV2"
 )
