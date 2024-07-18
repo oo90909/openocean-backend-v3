@@ -82,5 +82,13 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Moonriver: {"MOVR", "Moonriver Token"},
 }
 
+// tokens with incompatible interface
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18, "MKR", "Maker")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x1b22C32cD936cB97C28C5690a0695a82Abf688e6"), 18, "WISH", "MyWish Token")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x89d24A6b4CcB1B6fAA2625fE562bDD9a23260359"), 18, "SAI", "Dai Stablecoin v1.0")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0xbdEB4b83251Fb146687fa19D1C660F99411eefe3"), 18, "SVD", "savedroid")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0xF1290473E210b2108A85237fbCd7b6eb42Cc654F"), 18, "HEDG", "HedgeTrade")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0xE0B7927c4aF23765Cb51314A0E0521A9645F0E2A"), 9, "DGO", "DGO")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x0Ba45A8b5d5575935B8158a88C631E9F9C95a2e5"), 18, "TT", "Tellor Tributes")
+
 var _ = NewCachedToken(chain.OntEvm, common.HexToAddress("0x72b0f5612802d473a13716db71a0348bcf631d98"), 6, "USDT", "Ontology USDT Token")

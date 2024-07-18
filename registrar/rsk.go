@@ -2,10 +2,12 @@ package registrar
 
 import (
 	"backend.v3/protocol"
+	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -50,4 +52,14 @@ func registerRootstockFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Sovryn
+	ctx.MustRegisterFactory(bancor.NewSovrynProtocolFactory(
+		ctx,
+		name.Sovryn,
+		common.HexToAddress("0x31A0f8400c75D52FdB413372233f28E3BDFb1c06"),
+		common.HexToAddress("0x98ace08d2b759a265ae326f010496bcd63c15afc"),
+		common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
+		token.EtherOnChain(ctx.ChainId()),
+	))
 }
