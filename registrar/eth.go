@@ -482,6 +482,16 @@ func registerEthFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9ee91F9f426fA633d227f7a9b000E28b9dfd8599"), 18),
 	))
+
+	// BancorV2
+	// ctx.MustRegisterFactory(bancor.NewBancorV2ProtocolFactory(
+	// 	ctx,
+	// 	name.BancorV2,
+	// 	common.HexToAddress("0xC0205e203F423Bcd8B2a4d6f8C8A154b0Aa60F19"),
+	// 	common.HexToAddress("0x2F9EC37d6CcFFf1caB21733BdaDEdE11c823cCB0"),
+	// 	common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+	// 	token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x1F573D6Fb3F13d689FF844B4cE37794d79a7FF1C"), 18, "BNT", "Bancor Network Token"),
+	// ))
 }
 
 func registerCurves(ctx protocol.Context) {

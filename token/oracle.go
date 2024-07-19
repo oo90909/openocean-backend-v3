@@ -129,7 +129,9 @@ var oracleInstances = chain.NewChainInstances(func(chainId chain.ChainId) (Oracl
 			mc:      multicall.NewContract(common.HexToAddress(conf.OffchainOracleContract), abis.Get(oracle.OffchainOracleABI)),
 		}, nil
 	}
-	// TODO coingecko oracle?
+	if _, ok := coinGeckoConfigs[chainId]; ok {
+		return newCoinGeckoOracle(chainId), nil
+	}
 	return &emptyOracle{chainId: chainId}, nil
 })
 

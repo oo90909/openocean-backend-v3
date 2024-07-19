@@ -46,7 +46,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{}, // deprecated hashflow
 		{},
-		{},
+		{code: name.BancorV2, showable: false},
 		{},
 		{}, // deprecated altonomy
 		{},
@@ -643,7 +643,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 	chain.Rootstock: {
 		{code: name.Wrbtc, showable: false, fixed: true},
 		{code: name.OkuRsk, showable: true},
-		{},
+		{code: name.Sovryn, showable: true},
 		{code: name.SushiSwapRsk, showable: true},
 		{code: name.SushiSwapV3Rsk, showable: true},
 	},
