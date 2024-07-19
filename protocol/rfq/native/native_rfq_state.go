@@ -72,7 +72,7 @@ type order struct {
 	EffectiveSellerTokenAmount string         `json:"effectiveSellerTokenAmount"`
 	SellerTokenAmount          string         `json:"sellerTokenAmount"`
 	BuyerTokenAmount           string         `json:"buyerTokenAmount"`
-	DeadlineTimestamp          *big.Int       `json:"deadlineTimestamp"`
+	DeadlineTimestamp          string         `json:"deadlineTimestamp"`
 	Nonce                      *big.Int       `json:"nonce"`
 	QuoteID                    string         `json:"quoteId"`
 	MultiHop                   bool           `json:"multiHop"`
