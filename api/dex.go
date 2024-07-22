@@ -630,6 +630,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.FenixV3, showable: true},
 		{code: name.UniswapV3Blast, showable: true},
+		{code: name.Fenix, showable: true},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},
