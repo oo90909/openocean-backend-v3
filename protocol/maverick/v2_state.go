@@ -144,9 +144,9 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 	}
 	if d.pastMaxTick(int32(activeTick.Int64())) {
 		if d.TokenAIn {
-			d.ActiveTick = new(big.Int).Add(activeTick, constants.BigNegOne)
-		} else {
 			d.ActiveTick = new(big.Int).Add(activeTick, constants.BigOne)
+		} else {
+			d.ActiveTick = new(big.Int).Add(activeTick, constants.BigNegOne)
 		}
 		return d
 	}
