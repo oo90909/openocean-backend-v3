@@ -184,11 +184,9 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 
 	if delta.Excess.Cmp(constants.BigZero) != 0 {
 		if d.TokenAIn {
-			if d.TokenAIn {
-				d.ActiveTick = new(big.Int).Add(d.ActiveTick, constants.BigOne)
-			} else {
-				d.ActiveTick = new(big.Int).Add(d.ActiveTick, constants.BigNegOne)
-			}
+			d.ActiveTick = new(big.Int).Add(d.ActiveTick, constants.BigOne)
+		} else {
+			d.ActiveTick = new(big.Int).Add(d.ActiveTick, constants.BigNegOne)
 		}
 	}
 	delta.ActiveTick = d.ActiveTick
