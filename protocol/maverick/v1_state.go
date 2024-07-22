@@ -149,6 +149,7 @@ type Delta struct {
 	DeltaOutErc        *big.Int
 	Excess             *big.Int
 	TokenAIn           bool
+	ExactOutput        bool // currently always false
 	EndSqrtPrice       *big.Int
 	SwappedToMaxPrice  bool
 	SkipCombine        bool
@@ -158,6 +159,10 @@ type Delta struct {
 	SqrtUpperTickPrice *big.Int
 	SqrtPrice          *big.Int
 	ActiveTick         *big.Int
+
+	// used by v2
+	TickLimit      int32
+	FractionalPart *big.Int
 }
 
 func newDelta(amount *big.Int, tokenAIn bool) *Delta {
@@ -186,6 +191,7 @@ func (d *Delta) combine(other *Delta) *Delta {
 	d.EndSqrtPrice = other.EndSqrtPrice
 	d.SwappedToMaxPrice = other.SwappedToMaxPrice
 	d.ActiveTick = other.ActiveTick
+	d.FractionalPart = other.FractionalPart
 	return d
 }
 
@@ -259,8 +265,6 @@ type maverickV1State struct {
 	BinMap           binMap                         `json:"bm"`
 	MinBinMapIndex   *big.Int                       `json:"minBmIdx"`
 	MaxBinMapIndex   *big.Int                       `json:"maxBmIdx"`
-	BalanceA         *big.Int                       `json:"b0"`
-	BalanceB         *big.Int                       `json:"b1"`
 }
 
 func (s *maverickV1State) setBins(raws []maverick.IPoolInformationBinInfo) *maverickV1State {
@@ -312,15 +316,6 @@ func (s *maverickV1State) compute(from, to token.Token, input *big.Int) *big.Int
 	input = scaleFrom(input, from.Decimals())
 	output := s.getAmountOut(input, from.SortsBefore(to), nil)
 	output = scaleTo(output, to.Decimals())
-	var targetBalance *big.Int
-	if from.SortsBefore(to) {
-		targetBalance = s.BalanceA
-	} else {
-		targetBalance = s.BalanceB
-	}
-	if output.Cmp(targetBalance) > 0 {
-		output = constants.BigZero
-	}
 	return output
 }
 
@@ -354,7 +349,7 @@ func (s *maverickV1State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (d
 		activeTick = new(big.Int).SetInt64(int64(s.ActiveTick))
 	}
 	if d.DecrementTick {
-		activeTick = activeTick.Sub(activeTick, constants.BigOne)
+		activeTick = new(big.Int).Sub(activeTick, constants.BigOne)
 	}
 
 	kind := s.BinMap.getKindAtTick(activeTick)
@@ -536,8 +531,6 @@ func (s *maverickV1State) clone() *maverickV1State {
 		BinMap:           make(binMap),
 		MinBinMapIndex:   s.MinBinMapIndex,
 		MaxBinMapIndex:   s.MaxBinMapIndex,
-		BalanceA:         s.BalanceA,
-		BalanceB:         s.BalanceB,
 	}
 
 	for k, v := range s.Bins {

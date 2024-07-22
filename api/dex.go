@@ -264,6 +264,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Horiza, showable: true},
 		{code: name.CamelotArb, showable: true},
 		{code: name.TraderJoeV22Arb, showable: true},
+		{code: name.MaverickV2Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},

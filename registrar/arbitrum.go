@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
+	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
@@ -685,6 +686,14 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	// 		},
 	// 	),
 	// )
+
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2Arb,
+		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+		common.HexToAddress("0x942646b0A8B42Af1e1044439013436a9a3e080b5"),
+	))
 
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)

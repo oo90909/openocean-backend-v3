@@ -35,8 +35,6 @@ func (p *maverickV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		ProtocolFeeRatio: state.ProtocolFeeRatio,
 		TickSpacing:      raws[1].(*big.Int),
 		Fee:              raws[2].(*big.Int),
-		BalanceA:         raws[4].(*big.Int),
-		BalanceB:         raws[5].(*big.Int),
 	}
 
 	var bins []maverick.IPoolInformationBinInfo
@@ -53,8 +51,6 @@ func (p *maverickV1Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("tickSpacing"),
 		mc.Call("fee"),
 		information.Call("getActiveBins", p.Address(), constants.BigZero, constants.BigZero),
-		multicall.NewContract(p.tokenA.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
-		multicall.NewContract(p.tokenB.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
 }
 
