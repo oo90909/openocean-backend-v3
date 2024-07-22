@@ -446,7 +446,7 @@ func (s *maverickV1State) computeSwapExactIn(d *Delta, liquidity, reserveA, rese
 		endSqrtPrice = inv(sqrtPrice)
 	}
 	endSqrtPrice = endSqrtPrice.Add(div(binAmountIn, liquidity), endSqrtPrice)
-	delta.DeltaOutErc = min(reserve, mulDiv(binAmountIn, price, endSqrtPrice, false))
+	delta.DeltaOutErc = bigMin(reserve, mulDiv(binAmountIn, price, endSqrtPrice, false))
 	delta.EndSqrtPrice = endSqrtPrice
 	if !delta.TokenAIn {
 		delta.EndSqrtPrice = inv(delta.EndSqrtPrice)
@@ -464,7 +464,7 @@ func (s *maverickV1State) computeSwapExactOut(d *Delta, liquidity, reserveA, res
 	}
 
 	delta := newDelta(constants.BigZero, d.TokenAIn)
-	delta.DeltaOutErc = min(amountOut, available)
+	delta.DeltaOutErc = bigMin(amountOut, available)
 
 	var price, endSqrtPrice *big.Int
 	if d.TokenAIn {
@@ -553,14 +553,14 @@ func (s *maverickV1State) onAddLiquidity(event *maverick.MaverickPoolAddLiquidit
 	for _, d := range event.BinDeltas {
 		bid := d.BinId.String()
 		if b, ok := c.Bins[bid]; ok {
-			b.ReserveA = new(big.Int).Add(b.ReserveA, max(d.DeltaA, constants.BigZero))
-			b.ReserveB = new(big.Int).Add(b.ReserveB, max(d.DeltaB, constants.BigZero))
+			b.ReserveA = new(big.Int).Add(b.ReserveA, bigMax(d.DeltaA, constants.BigZero))
+			b.ReserveB = new(big.Int).Add(b.ReserveB, bigMax(d.DeltaB, constants.BigZero))
 			c.Bins[bid] = b
 		} else {
 			c.BinCounter = new(big.Int).Add(c.BinCounter, constants.BigOne)
 			c.Bins[bid] = bin{
-				ReserveA:  max(d.DeltaA, constants.BigZero),
-				ReserveB:  max(d.DeltaB, constants.BigZero),
+				ReserveA:  bigMax(d.DeltaA, constants.BigZero),
+				ReserveB:  bigMax(d.DeltaB, constants.BigZero),
 				LowerTick: big.NewInt(int64(d.LowerTick)),
 				Kind:      big.NewInt(int64(d.Kind)),
 				MergeId:   constants.BigZero,
@@ -618,8 +618,8 @@ func (s *maverickV1State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLi
 			if d.DeltaB.Cmp(constants.BigZero) > 0 {
 				deltaB = new(big.Int).Add(d.DeltaB, constants.BigOne)
 			}
-			b.ReserveA = max(new(big.Int).Sub(b.ReserveA, deltaA), constants.BigZero)
-			b.ReserveB = max(new(big.Int).Sub(b.ReserveB, deltaB), constants.BigZero)
+			b.ReserveA = bigMax(new(big.Int).Sub(b.ReserveA, deltaA), constants.BigZero)
+			b.ReserveB = bigMax(new(big.Int).Sub(b.ReserveB, deltaB), constants.BigZero)
 			c.Bins[current] = b
 		}
 
@@ -658,8 +658,8 @@ func (s *maverickV1State) onBinMerged(event *maverick.MaverickPoolBinMerged) (*m
 	if !ok {
 		return nil, state.ErrInvalidLogReceived
 	}
-	merge.ReserveA = new(big.Int).Add(merge.ReserveA, max(event.ReserveA, constants.BigZero))
-	merge.ReserveB = new(big.Int).Add(merge.ReserveB, max(event.ReserveB, constants.BigZero))
+	merge.ReserveA = new(big.Int).Add(merge.ReserveA, bigMax(event.ReserveA, constants.BigZero))
+	merge.ReserveB = new(big.Int).Add(merge.ReserveB, bigMax(event.ReserveB, constants.BigZero))
 	c.Bins[mid] = merge
 
 	return c, nil

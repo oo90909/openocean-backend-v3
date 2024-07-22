@@ -261,14 +261,14 @@ func sqrt(x *big.Int) *big.Int {
 	return abdk.Sqrt(new(big.Int).Mul(x, Unit))
 }
 
-func min(a, b *big.Int) *big.Int {
+func bigMin(a, b *big.Int) *big.Int {
 	if a.Cmp(b) < 0 {
 		return a
 	}
 	return b
 }
 
-func max(a, b *big.Int) *big.Int {
+func bigMax(a, b *big.Int) *big.Int {
 	if a.Cmp(b) > 0 {
 		return a
 	}

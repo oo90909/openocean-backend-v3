@@ -1,6 +1,7 @@
 package maverick
 
 import (
+	"math"
 	"math/big"
 
 	"backend.v3/abis/generated/maverick"
@@ -50,7 +51,7 @@ func (d *Delta) computeEndPrice(nd *Delta, liquidity *big.Int) {
 	if !d.TokenAIn {
 		endSqrtPrice = inv(endSqrtPrice)
 	}
-	nd.FractionalPart = min(
+	nd.FractionalPart = bigMin(
 		constants.BigPows[8],
 		divDown(
 			clip(endSqrtPrice, d.SqrtLowerTickPrice),
@@ -99,9 +100,9 @@ type maverickV2State struct {
 func (s *maverickV2State) compute(from, to token.Token, input *big.Int) (output *big.Int) {
 	input = new(big.Int).Mul(input, constants.BigPows[18-from.Decimals()])
 	if from.SortsBefore(to) {
-		output, _ = s.getAmountOut(input, from.SortsBefore(to), s.ActiveTick+100, nil)
+		output, _ = s.getAmountOut(input, from.SortsBefore(to), int32(min(int(s.ActiveTick)+100, math.MaxInt32)), nil)
 	} else {
-		output, _ = s.getAmountOut(input, from.SortsBefore(to), s.ActiveTick-100, nil)
+		output, _ = s.getAmountOut(input, from.SortsBefore(to), int32(max(int(s.ActiveTick)-100, math.MinInt32)), nil)
 	}
 	output = output.Div(output, constants.BigPows[18-to.Decimals()])
 	return
@@ -144,9 +145,9 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 	}
 	if d.pastMaxTick(int32(activeTick.Int64())) {
 		if d.TokenAIn {
-			d.ActiveTick = new(big.Int).Add(activeTick, constants.BigOne)
-		} else {
 			d.ActiveTick = new(big.Int).Add(activeTick, constants.BigNegOne)
+		} else {
+			d.ActiveTick = new(big.Int).Add(activeTick, constants.BigOne)
 		}
 		return d
 	}
@@ -241,12 +242,12 @@ func (s *maverickV2State) computeSwapExactIn(d *Delta, input, liquidity, reserve
 
 	in := divUp(binInput, new(big.Int).Add(liquidity, constants.BigOne))
 	if d.TokenAIn {
-		delta.DeltaOutErc = min(
+		delta.DeltaOutErc = bigMin(
 			delta.DeltaOutErc,
 			mulDiv(binInput, inv(d.SqrtPrice), in.Add(in, d.SqrtPrice), false),
 		)
 	} else {
-		delta.DeltaOutErc = min(
+		delta.DeltaOutErc = bigMin(
 			delta.DeltaOutErc,
 			mulDiv(binInput, d.SqrtPrice, in.Add(in, invCeil(d.SqrtPrice)), false),
 		)

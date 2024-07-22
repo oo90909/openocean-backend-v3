@@ -17,7 +17,7 @@ func getTickSqrtPriceAndL2(reserveA, reserveB, sqrtLowerTickPrice, sqrtUpperTick
 	lower := mulDown(liquidity, sqrtLowerTickPrice)
 	upper := divDown(liquidity, sqrtUpperTickPrice)
 	sqrtPrice := sqrt2(new(big.Int).Mul(One, divDown(lower.Add(reserveA, lower), upper.Add(reserveB, upper))))
-	sqrtPrice = min(max(sqrtPrice, sqrtLowerTickPrice), sqrtUpperTickPrice)
+	sqrtPrice = bigMin(bigMax(sqrtPrice, sqrtLowerTickPrice), sqrtUpperTickPrice)
 	return sqrtPrice, liquidity
 }
 
