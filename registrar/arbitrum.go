@@ -530,7 +530,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			ctx,
 			name.OvernightArb,
 			common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"),
-			arbTokens["usdc.e"],
+			arbTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
 		),
 	)
