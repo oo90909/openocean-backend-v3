@@ -664,28 +664,28 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	))
 
 	// SolidlyV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.SolidlyV3Arb,
-	// 		common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
-	// 		[]uint64{1, 10, 50, 100},
-	// 		uniswap.SolidlyV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.NoVariant,
-	// 			StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
-	// 			Fee: &uniswap.Fee{
-	// 				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 					mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
-	// 					return mc.Call("slot0")
-	// 				},
-	// 				Normalizer: func(fee any) *big.Int {
-	// 					return fee.([]any)[2].(*big.Int)
-	// 				},
-	// 			},
-	// 		},
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3Arb,
+			common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
 
 	// MaverickV2
 	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(

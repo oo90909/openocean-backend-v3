@@ -265,6 +265,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CamelotArb, showable: true},
 		{code: name.TraderJoeV22Arb, showable: true},
 		{code: name.MaverickV2Arb, showable: true},
+		{code: name.SolidlyV3Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -303,6 +304,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ClipperRfqBase, showable: true},
 		{code: name.E3, showable: true},
 		{code: name.UniswapV2Base, showable: true},
+		{code: name.SolidlyV3Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -367,6 +369,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WombatOp, showable: true},
 		{code: name.VelodromeV3, showable: true},
 		{code: name.VelodromeV3New, showable: true},
+		{code: name.SolidlyV3Op, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},

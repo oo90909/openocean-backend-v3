@@ -276,28 +276,28 @@ func registerOptimismFactories(ctx protocol.Context) {
 	)
 
 	// SolidlyV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.SolidlyV3Op,
-	// 		common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
-	// 		[]uint64{1, 10, 50, 100},
-	// 		uniswap.SolidlyV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.NoVariant,
-	// 			StateMulticall: common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
-	// 			Fee: &uniswap.Fee{
-	// 				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 					mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
-	// 					return mc.Call("slot0")
-	// 				},
-	// 				Normalizer: func(fee any) *big.Int {
-	// 					return fee.([]any)[2].(*big.Int)
-	// 				},
-	// 			},
-	// 		},
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3Op,
+			common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
 
 	registerOpCurves(ctx)
 	registerOpGambits(ctx)
