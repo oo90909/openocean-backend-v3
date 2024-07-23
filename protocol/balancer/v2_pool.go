@@ -233,39 +233,39 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(time.Minute)
 		return pr
 
-		// case poolTypeGyro2:
-		// 	pr := &gyro2Protocol{
-		// 		baseBalanceV2Protocol: baseBalanceV2Protocol{
-		// 			vault:    f.Address,
-		// 			poolId:   common.HexToHash(string(p.Id)),
-		// 			poolType: string(p.PoolType),
-		// 			tokens:   p.tokens,
-		// 			backends: backends,
-		// 		},
-		// 	}
-		// 	pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
-		// 	pr.EnsureBaseProtocol(f, address)
-		// 	pr.Flgs.Sendable = true
-		// 	pr.Abi = abis.Get(balancer.BalancerV2Gyro2PoolABI)
-		// 	pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
-		// 	return pr
+	case poolTypeGyro2:
+		pr := &gyro2Protocol{
+			baseBalanceV2Protocol: baseBalanceV2Protocol{
+				vault:    f.Address,
+				poolId:   common.HexToHash(string(p.Id)),
+				poolType: string(p.PoolType),
+				tokens:   p.tokens,
+				backends: backends,
+			},
+		}
+		pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
+		pr.EnsureBaseProtocol(f, address)
+		pr.Flgs.Sendable = true
+		pr.Abi = abis.Get(balancer.BalancerV2Gyro2PoolABI)
+		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+		return pr
 
-		// case poolTypeGyro3:
-		// 	pr := &gyro3Protocol{
-		// 		baseBalanceV2Protocol: baseBalanceV2Protocol{
-		// 			vault:    f.Address,
-		// 			poolId:   common.HexToHash(string(p.Id)),
-		// 			poolType: string(p.PoolType),
-		// 			tokens:   p.tokens,
-		// 			backends: backends,
-		// 		},
-		// 	}
-		// 	pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
-		// 	pr.EnsureBaseProtocol(f, address)
-		// 	pr.Flgs.Sendable = true
-		// 	pr.Abi = abis.Get(balancer.BalancerV2Gyro3PoolABI)
-		// 	pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
-		// 	return pr
+	case poolTypeGyro3:
+		pr := &gyro3Protocol{
+			baseBalanceV2Protocol: baseBalanceV2Protocol{
+				vault:    f.Address,
+				poolId:   common.HexToHash(string(p.Id)),
+				poolType: string(p.PoolType),
+				tokens:   p.tokens,
+				backends: backends,
+			},
+		}
+		pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
+		pr.EnsureBaseProtocol(f, address)
+		pr.Flgs.Sendable = true
+		pr.Abi = abis.Get(balancer.BalancerV2Gyro3PoolABI)
+		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+		return pr
 
 	case poolTypeGyroE:
 		pr := &gyroEProtocol{
