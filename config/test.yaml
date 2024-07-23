@@ -15,7 +15,7 @@ eth:
     websocketUrl: "wss://eth-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://eth-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x43412489Fe93404f9A60F1BF654A26256aa74565"
+    callerContract: "0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
@@ -37,7 +37,7 @@ base:
     websocketUrl: "wss://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"
+    callerContract: "0xB45373129B4220160b92bd2320869f44d48eCd01"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true

@@ -492,6 +492,14 @@ func registerEthFactories(ctx protocol.Context) {
 	// 	common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
 	// 	token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x1F573D6Fb3F13d689FF844B4cE37794d79a7FF1C"), 18, "BNT", "Bancor Network Token"),
 	// ))
+
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2,
+		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+		common.HexToAddress("0x3a44e8C8B73E47aEEDF02761988A607FAe2fd929"),
+	))
 }
 
 func registerCurves(ctx protocol.Context) {

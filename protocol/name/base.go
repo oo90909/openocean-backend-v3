@@ -38,4 +38,5 @@ const (
 	BalancerV2Base      ProtocolName = "BalancerV2"
 	UniswapV2Base       ProtocolName = "UniswapV2"
 	SolidlyV3Base       ProtocolName = "SolidlyV3"
+	MaverickV2Base      ProtocolName = "MaverickV2"
 )

@@ -145,6 +145,10 @@ func (p *maverickV2Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	}
 }
 
+func (p *maverickV2Protocol) Identifier() string {
+	return p.Factory().(*MaverickV2ProtocolFactory).identifier(p.tokenA, p.tokenB)
+}
+
 func (p *maverickV2Protocol) Preflight() bool {
 	if p.binCounter > 0 {
 		return false

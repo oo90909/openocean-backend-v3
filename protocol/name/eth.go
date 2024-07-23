@@ -42,4 +42,5 @@ const (
 	Lido         ProtocolName = "Lido"
 	RocketPool   ProtocolName = "RocketPool"
 	BancorV2     ProtocolName = "BancorV2"
+	MaverickV2   ProtocolName = "MaverickV2"
 )

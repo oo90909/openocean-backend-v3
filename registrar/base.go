@@ -391,6 +391,14 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2Base,
+		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+		common.HexToAddress("0x5DeB1bAe837374f988d8a30Cc0Fbccbc63892Bb3"),
+	))
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }

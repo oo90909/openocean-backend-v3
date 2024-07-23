@@ -692,7 +692,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		ctx,
 		name.MaverickV2Arb,
 		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
-		common.HexToAddress("0x942646b0A8B42Af1e1044439013436a9a3e080b5"),
+		common.HexToAddress("0x3a44e8C8B73E47aEEDF02761988A607FAe2fd929"),
 	))
 
 	registerArbGambits(ctx)
