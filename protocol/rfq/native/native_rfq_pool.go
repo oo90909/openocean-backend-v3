@@ -81,7 +81,7 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 			EffectiveSellerTokenAmount: toBig(order.EffectiveSellerTokenAmount),
 			SellerTokenAmount:          toBig(order.SellerTokenAmount),
 			BuyerTokenAmount:           toBig(order.BuyerTokenAmount),
-			DeadlineTimestamp:          toBig(order.DeadlineTimestamp),
+			DeadlineTimestamp:          order.DeadlineTimestamp,
 			Nonce:                      order.Nonce,
 			QuoteId:                    quoteId,
 			MultiHop:                   order.MultiHop,
@@ -125,7 +125,7 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 		approve, _ := b.SafeApproveCall(from, p.Address(), amount)
 		b.Append(approve, call)
 	}
-	b.SetRfqDeadline(toBig(sign.Orders[0].DeadlineTimestamp).Uint64())
+	b.SetRfqDeadline(sign.Orders[0].DeadlineTimestamp.Uint64())
 }
 
 func (p *nativeRfqProtocol) setOrderBooks(orders []orderBook) {
