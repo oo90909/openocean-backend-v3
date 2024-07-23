@@ -293,4 +293,12 @@ func registerLineaFactories(ctx protocol.Context) {
 		common.HexToAddress("0xa5136eAd459F0E61C99Cec70fe8F5C24cF3ecA26"),
 		common.HexToAddress("0x8D58ee2D23f7920eA32e534aAD8d6753c88bc01A"),
 	))
+
+	// SyncSwapAquaV2.1
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapAquaProtocolFactory(
+		ctx,
+		name.SyncSwapAquaV21Linea,
+		common.HexToAddress("0x1080EE857D165186aF7F8d63e8ec510C28A6d1Ea"),
+		common.HexToAddress("0x45b3200D691AaFD19Ebf48208F7daF8401681301"),
+	))
 }

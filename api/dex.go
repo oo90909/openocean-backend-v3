@@ -342,6 +342,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Nile, showable: true},
 		{code: name.NileCL, showable: true},
 		{code: name.WooV2Linea, showable: true},
+		{code: name.SyncSwapAquaV21Linea, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -512,6 +513,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.Keller, showable: true},
 		{},
+		{code: name.SyncSwapAquaV21Scroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
