@@ -761,6 +761,10 @@ func registerArbCurves(ctx protocol.Context) {
 		).Add(
 			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
 			arbTokens["usdc.e"], arbTokens["usdt"],
+		).AddNg(
+			common.HexToAddress("0x4bD135524897333bec344e50ddD85126554E58B4"),
+			arbTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
 		),
 	)
 

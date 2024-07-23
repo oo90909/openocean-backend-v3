@@ -2,6 +2,7 @@ package curve
 
 import (
 	"fmt"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/curve"
@@ -10,6 +11,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -22,6 +24,7 @@ type V1Config struct {
 	Gas               uint64
 	PollingBlocks     uint64
 	LegacyMetaPool    bool
+	Abi               *abi.ABI
 }
 
 type StaticCurveV1ProtocolFactory struct {
@@ -83,11 +86,25 @@ func (f *StaticCurveV1ProtocolFactory) create(address common.Address, tokens []t
 	} else {
 		p.EnsureBaseProtocolWithId(f, address, config.PoolToken.Hex()) // using pool token address as protocol id
 	}
-	p.Abi = abis.Get(curve.CurveV1PoolABI)
+	if config.Abi != nil {
+		p.Abi = config.Abi
+	} else {
+		p.Abi = abis.Get(curve.CurveV1PoolABI)
+	}
 	return p
 }
 
-func (f *StaticCurveV1ProtocolFactory) add(p *curveV1Protocol, tokens []token.Token) {
+func (f *StaticCurveV1ProtocolFactory) AddNg(address common.Address, tokens ...token.Token) *StaticCurveV1ProtocolFactory {
+	p := f.create(address, tokens, V1Config{
+		DynamicFee:    true,
+		PollingBlocks: f.ChainId().BlocksInDuration(time.Minute), // TODO handle ng pool events
+		Abi:           abis.Get(curve.CurveNgPoolABI),
+	})
+	f.add(&curveNgProtocol{p}, tokens)
+	return f
+}
+
+func (f *StaticCurveV1ProtocolFactory) add(p protocol.Protocol, tokens []token.Token) {
 	for i := 0; i < len(tokens); i++ {
 		for j := i + 1; j < len(tokens); j++ {
 			token0 := tokens[i]
