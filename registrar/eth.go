@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/gsm"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
@@ -500,6 +501,21 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
 		common.HexToAddress("0x3a44e8C8B73E47aEEDF02761988A607FAe2fd929"),
 	))
+
+	// Gsm
+	ctx.MustRegisterFactory(
+		gsm.NewGsmProtocolFactory(
+			ctx,
+			name.Gsm,
+			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
+		).Add(
+			ethTokens["usdc"],
+			common.HexToAddress("0x0d8eFfC11dF3F229AA1EA0509BC9DFa632A13578"),
+		).Add(
+			ethTokens["usdt"],
+			common.HexToAddress("0x686F8D21520f4ecEc7ba577be08354F4d1EB8262"),
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {
