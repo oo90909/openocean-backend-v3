@@ -274,6 +274,30 @@ func registerAvaxFactories(ctx protocol.Context) {
 		),
 	)
 
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2Avax,
+		common.HexToAddress("0x9e5A52f57b3038F1B8EeE45F28b3C1967e22799C"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Avax,
+			common.HexToAddress("0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x30F6B9b6485ff0B67E881f5ac80D3F1c70A4B23d"),
+			},
+		),
+	)
+
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)

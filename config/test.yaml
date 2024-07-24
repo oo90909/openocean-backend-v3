@@ -79,7 +79,7 @@ avax:
     websocketUrl: "wss://ava-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a/ext/bc/C/ws"
     jsonRpcUrl: "https://ava-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a/ext/bc/C/rpc"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x74d307aBB01372E47bd7bE90a5F991331E05cCcF"
+    callerContract: "0x23eBCD701fd92867235aEB0174B7c444b9B2b3Ad"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     useOffchainOracle: true

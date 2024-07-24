@@ -32,4 +32,6 @@ var (
 	PharaohV3        ProtocolName = "PharaohV3"
 	BalancerV2Avax   ProtocolName = "BalancerV2"
 	TraderJoeV22Avax ProtocolName = "TraderJoeV2.2"
+	UniswapV2Avax    ProtocolName = "UniswapV2"
+	UniswapV3Avax    ProtocolName = "UniswapV3"
 )
