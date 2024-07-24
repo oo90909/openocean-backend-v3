@@ -223,7 +223,6 @@ func NewSovrynProtocolFactory(ctx protocol.Context, name name.ProtocolName, regi
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{converter}, nil) // TODO current polling
 			p.EnsureBaseProtocolWithId(f, converter, anchor.Hex())
 			p.Abi = abis.Get(bancor.SovrynConverterABI)
-			p.Flgs.Sendable = true
 			p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(time.Minute)
 			return p
 		},

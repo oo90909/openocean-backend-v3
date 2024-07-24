@@ -126,20 +126,16 @@ func (p *sovrynProtocol) Compute(from token.Token, to token.Token, blockNumber u
 }
 
 func (p *sovrynProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	receiver := p.Receiver(b, args)
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
 
 	data, _ := networkAbi.Pack(
-		"convertByPath",
+		"convertByPath0",
 		[]common.Address{sovrynToken(from), common.HexToAddress(p.Id()), sovrynToken(to)},
 		amount,
 		constants.BigOne,
-		receiver,
-		constants.ZeroAddress,
-		constants.BigZero,
 	)
 	bias := big.NewInt(4 + 32)
 	network := p.network
