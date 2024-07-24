@@ -16,6 +16,7 @@ import (
 type sovrynProtocol struct {
 	protocol.BaseStatefulProtocol[bancorV2State]
 
+	network       common.Address
 	token0        token.Token
 	token1        token.Token
 	version       uint16
@@ -141,7 +142,7 @@ func (p *sovrynProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 		constants.BigZero,
 	)
 	bias := big.NewInt(4 + 32)
-	network := p.Factory().(*BancorV2ProtocolFactory).network
+	network := p.network
 
 	if from.Native() {
 		call := b.BuildCallWithTargetAndValue(data, network, amount)

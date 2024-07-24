@@ -201,7 +201,7 @@ func NewBancorV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, re
 	return f
 }
 
-func NewSovrynProtocolFactory(ctx protocol.Context, name name.ProtocolName, registry, network, state common.Address, pivot token.Token) protocol.Factory {
+func NewSovrynProtocolFactory(ctx protocol.Context, name name.ProtocolName, registry, network, wrapper, state common.Address, pivot token.Token) protocol.Factory {
 	f := &BancorV2ProtocolFactory{
 		state:   state,
 		network: network,
@@ -215,6 +215,7 @@ func NewSovrynProtocolFactory(ctx protocol.Context, name name.ProtocolName, regi
 				token1 = ether
 			}
 			p := &sovrynProtocol{
+				network: wrapper,
 				token0:  token0,
 				token1:  token1,
 				version: version,

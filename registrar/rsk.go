@@ -59,6 +59,7 @@ func registerRootstockFactories(ctx protocol.Context) {
 		name.Sovryn,
 		common.HexToAddress("0x31A0f8400c75D52FdB413372233f28E3BDFb1c06"),
 		common.HexToAddress("0x98ace08d2b759a265ae326f010496bcd63c15afc"),
+		common.HexToAddress("0x2bEE6167f91d10Db23252e03dE039dA6B9047D49"),
 		common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
 		token.EtherOnChain(ctx.ChainId()),
 	))
