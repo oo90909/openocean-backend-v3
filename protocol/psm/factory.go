@@ -32,6 +32,7 @@ func (f *PsmProtocolFactory) Add(gem token.Token, join common.Address) *PsmProto
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{join}, p.processLog)
 	p.LogSubscriberConfig.Transfers = []token.Token{gem}
 	p.EnsureBaseProtocol(f, join)
+	p.Flgs.Sendable = true
 	p.Abi = abis.Get(psm.PsmABI)
 
 	ps, ok := f.protocols[gem.Address()]
