@@ -112,7 +112,7 @@ func (p *volatileProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		deposit,
 		[]velocore.VelocoreOperation{
 			{
-				PoolId:            p.Address().Hash(),
+				//PoolId:            p.Address().Hash(),
 				TokenInformations: [][32]byte{b0, b1},
 				Data:              []byte{},
 			},

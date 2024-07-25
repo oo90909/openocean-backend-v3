@@ -56,22 +56,22 @@ func (p *stableProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 func (p *stableProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	lens := multicall.NewContract(p.Factory().(*VelocoreStableProtocolFactory).lens, &lensAbi)
+	//lens := multicall.NewContract(p.Factory().(*VelocoreStableProtocolFactory).lens, &lensAbi)
 	calls := []*multicall.ContractCall{
 		mc.Call("poolParams"),
 	}
-	for i, t := range p.tokens {
-		b := [32]byte(t.Address().Hash())
-		lp := [32]byte(p.Address().Hash())
-		lp[0] = 2
-		lp[11] = byte(i)
-		calls = append(
-			calls,
-			mc.Call("tokenInfo", b),
-			lens.Call("getPoolBalance", p.Address(), b),
-			lens.Call("getPoolBalance", p.Address(), lp),
-		)
-	}
+	// for i, t := range p.tokens {
+	// 	b := [32]byte(t.Address().Hash())
+	// 	lp := [32]byte(p.Address().Hash())
+	// 	lp[0] = 2
+	// 	lp[11] = byte(i)
+	// 	calls = append(
+	// 		calls,
+	// 		mc.Call("tokenInfo", b),
+	// 		lens.Call("getPoolBalance", p.Address(), b),
+	// 		lens.Call("getPoolBalance", p.Address(), lp),
+	// 	)
+	// }
 	return calls
 }
 
@@ -110,7 +110,7 @@ func (p *stableProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 		[]*big.Int{constants.BigZero, amount},
 		[]velocore.VelocoreOperation{
 			{
-				PoolId: p.Address().Hash(),
+				//PoolId: p.Address(),
 				TokenInformations: [][32]byte{
 					common.HexToHash("0x000100000000000000000000000000007fffffffffffffffffffffffffffffff"),
 					common.HexToHash("0x010200000000000000000000000000007fffffffffffffffffffffffffffffff"),
