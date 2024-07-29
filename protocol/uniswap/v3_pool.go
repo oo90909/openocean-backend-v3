@@ -60,7 +60,7 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 	pool := normalizer(raws[0]).Ensure(p.bitmapQueryRange())
 	br := p.bitmapRange.Load()
-	if pool.Ticks.Empty() && p.amplifyBitmapQueryRange(br) {
+	if pool.RequireAmplifyBitmapQueryRange(br) && p.amplifyBitmapQueryRange(br) {
 		return nil
 	}
 

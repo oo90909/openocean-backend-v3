@@ -55,7 +55,7 @@ func (p *algebraProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 	pool := normalizer(raws[0], p.config.FlatTicks).Ensure(p.bitmapQueryRange())
 	br := p.bitmapRange.Load()
-	if pool.Ticks.Empty() && p.amplifyBitmapQueryRange(br) {
+	if pool.RequireAmplifyBitmapQueryRange(br) && p.amplifyBitmapQueryRange(br) {
 		return nil
 	}
 	return &algebraState{
