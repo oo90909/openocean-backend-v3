@@ -20,6 +20,9 @@ type SwapBuilder struct {
 	data  []byte
 	built bool
 
+	_gmx    bool
+	_gmxFee *big.Int
+
 	RfqDeadline uint64
 }
 
@@ -69,6 +72,12 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		cb.Flags = trade.FlagsOfReferrer(cb.Flags, b.Request.Referrer)
 
 		cb = b.pf.BuildCalls(cb)
+
+		if cb.GmxV2() {
+			b._gmx = true
+			b._gmxFee = cb.GmxExecutionFee()
+		}
+
 		cb.Settle(trade.Settlement{
 			Output:       b.Output(),
 			CollectRatio: 0, // TODO the caller contract has been modified to adapt trading fee, so set 0 to collect positive slippage only
@@ -114,7 +123,12 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 				Referrer:         b.Request.Referrer,
 				Permit:           []byte{}, // TODO
 			}
-			b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+
+			if b._gmx {
+				b.data, _ = abis.ExchangeAbi.Pack("swapGmxV2", b.Request.Caller, desc, cb.Calls())
+			} else {
+				b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+			}
 		}
 
 		b.RfqDeadline = cb.RfqDeadline()
@@ -133,6 +147,9 @@ func (b *SwapBuilder) Output() *big.Int {
 }
 
 func (b *SwapBuilder) MinOutput() *big.Int {
+	if b._gmx {
+		return constants.BigZero
+	}
 	output := new(big.Int).Set(b.Output())
 	return output.Mul(output, big.NewInt(int64(10000-b.Request.Slippage))).Div(output, big.NewInt(10000))
 }
@@ -158,4 +175,11 @@ func uniswapCallerToken(t token.Token) common.Address {
 		return constants.ZeroAddress
 	}
 	return t.Address()
+}
+
+func (b *SwapBuilder) GmxFee() *big.Int {
+	if b._gmx {
+		return b._gmxFee
+	}
+	return constants.BigZero
 }

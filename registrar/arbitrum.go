@@ -697,6 +697,17 @@ func registerArbitrumFactories(ctx protocol.Context) {
 
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
+
+	ctx.MustRegisterFactory(gambit.NewGmxV2ProtocolFactory(
+		ctx,
+		name.GmxV2Arb,
+		common.HexToAddress("0x69c527fc77291722b52649e45c838e41be8bf5d5"),
+		common.HexToAddress("0xFD70de6b91282D8017aA4E741e9Ae325CAb992d8"),
+		common.HexToAddress("0x31ef83a530fde1b38ee9a18093a333d8bbbc40d5"),
+		common.HexToAddress("0x7452c558d45f8afC8c83dAe62C3f8A5BE19c71f6"),
+		common.HexToAddress("0x5ca84c34a381434786738735265b9f3fd814b824"),
+		"https://arbitrum-api.gmxinfra.io/prices",
+	))
 }
 
 func registerArbGambits(ctx protocol.Context) {
