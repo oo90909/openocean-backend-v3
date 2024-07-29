@@ -22,6 +22,7 @@ var (
 
 var (
 	ChainlinkAnswerUpdatedEventId = common.HexToHash("0x0559884fd3a460db3073b7fc896cc77986f16e378210ded43186175bf646fc5f")
+	HashZero                      = common.HexToHash("0x0000000000000000000000000000000000000000000000000000000000000000")
 )
 
 var (
