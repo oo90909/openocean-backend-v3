@@ -174,7 +174,7 @@ func (p *GmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	initialCollateralToken := fromAddress
 	state := p.gmxV2State
 	executionFee := state.executionFee(len(path.path), b.Request.GasPrice)
-	b.SetGmxExecutionFee(executionFee)
+	b.GmxFee = executionFee
 
 	value := executionFee
 	if path.from.Native() {
