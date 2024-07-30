@@ -112,7 +112,7 @@ func (b *CallsBuilder) directRoute() bool {
 	return !b.Flags.IsSet(DisableDirectRoute) && b.Direct && b.routeDistribution.All() && b.distribution.All()
 }
 
-func (b *CallsBuilder) Settled() {
+func (b *CallsBuilder) Settled(settled bool) {
 	if b.settled {
 		panic("already settled")
 	}
