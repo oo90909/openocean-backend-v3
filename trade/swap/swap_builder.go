@@ -20,10 +20,8 @@ type SwapBuilder struct {
 	data  []byte
 	built bool
 
-	_gmx    bool
-	_gmxFee *big.Int
-
 	RfqDeadline uint64
+	GmxFee      *big.Int // GmxV2 fee, non nil value means path via GmxV2
 }
 
 func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
@@ -69,15 +67,8 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		if trade.CoordinateToken(b.Request.Out) {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableSlippageCollection)
 		}
-		cb.Flags = trade.FlagsOfReferrer(cb.Flags, b.Request.Referrer)
 
 		cb = b.pf.BuildCalls(cb)
-
-		if cb.GmxV2() {
-			b._gmx = true
-			b._gmxFee = cb.GmxExecutionFee()
-		}
-
 		cb.Settle(trade.Settlement{
 			Output:       b.Output(),
 			CollectRatio: 0, // TODO the caller contract has been modified to adapt trading fee, so set 0 to collect positive slippage only
@@ -85,6 +76,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			Fee:          fee,
 			FeeShare:     feeShare,
 		})
+		b.GmxFee = cb.GmxFee
 
 		if !cb.Flags.IsSet(trade.DisableUniswapV2Caller) {
 			pools := make([][32]byte, len(cb.UniswapV2Pools))
@@ -124,7 +116,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 				Permit:           []byte{}, // TODO
 			}
 
-			if b._gmx {
+			if b.GmxFee != nil {
 				b.data, _ = abis.ExchangeAbi.Pack("swapGmxV2", b.Request.Caller, desc, cb.Calls())
 			} else {
 				b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
@@ -147,7 +139,7 @@ func (b *SwapBuilder) Output() *big.Int {
 }
 
 func (b *SwapBuilder) MinOutput() *big.Int {
-	if b._gmx {
+	if b.GmxFee != nil {
 		return constants.BigZero
 	}
 	output := new(big.Int).Set(b.Output())
@@ -175,11 +167,4 @@ func uniswapCallerToken(t token.Token) common.Address {
 		return constants.ZeroAddress
 	}
 	return t.Address()
-}
-
-func (b *SwapBuilder) GmxFee() *big.Int {
-	if b._gmx {
-		return b._gmxFee
-	}
-	return constants.BigZero
 }

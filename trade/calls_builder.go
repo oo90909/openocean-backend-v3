@@ -49,11 +49,10 @@ type CallsBuilder struct {
 	calls       []openocean.IOpenOceanCallerCallDescription
 	rfqDeadline uint64
 
-	gmxExecutionFee *big.Int
-	gmxV2           bool
-
 	UniswapV2Pools []*big.Int
 	UniswapV3Pools []*big.Int
+
+	GmxFee *big.Int // GmxV2 fee, non nil value means path via GmxV2
 
 	settled bool
 }
@@ -92,7 +91,7 @@ func (b *CallsBuilder) EffectiveInput() *big.Int {
 }
 
 func (b *CallsBuilder) Receiver() common.Address {
-	if !b.Flags.IsSet(DisableSlippageCollection) && !b.gmxV2 {
+	if !b.Flags.IsSet(DisableSlippageCollection) && b.GmxFee == nil {
 		return b.Request.Caller
 	}
 	return b.Request.Account // TODO gmxV2
@@ -116,35 +115,39 @@ func (b *CallsBuilder) Settled() {
 	if b.settled {
 		panic("already settled")
 	}
-	b.settled = b.Flags.IsSet(DisableSlippageCollection) && !b.Request.Out.Native() // TODO gmxV2  && settled
+	b.settled = b.Flags.IsSet(DisableSlippageCollection) && !b.Request.Out.Native()
 }
 
 func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
-	// TODO gmxV2
-	if !b.gmxV2 && b.Request.ReferrerFee > 0 {
-		if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
-			call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
-			b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
-		}
-		if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
-			call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare)
-			b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
-		}
-	}
+	defer func() {
+		b.settled = true
+	}()
 
-	if !b.gmxV2 && !b.settled {
-		// slippage collection
-		if !b.Flags.IsSet(DisableSlippageCollection) {
-			amount := new(big.Int).SetUint64(s.CollectRatio)
-			amount = amount.Lsh(amount, 240).Add(amount, s.Output)
-			data, _ := abis.CallerAbi.Pack("collectSlippage", b.Request.Out.Address(), s.Collector, amount)
-			b.Append(b.BuildCall(data))
+	if b.GmxFee == nil {
+		if b.Request.ReferrerFee > 0 {
+			if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
+				call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
+				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
+			}
+			if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
+				call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare)
+				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
+			}
 		}
 
-		transfer, bias := b.SafeTransferCall(b.Request.Out, b.DstReceiver(), constants.BigOne)
-		b.SingleDistributionCall(b.Request.Out, transfer, bias) // the last distribution is alwasy single
+		if !b.settled {
+			// slippage collection
+			if !b.Flags.IsSet(DisableSlippageCollection) {
+				amount := new(big.Int).SetUint64(s.CollectRatio)
+				amount = amount.Lsh(amount, 240).Add(amount, s.Output)
+				data, _ := abis.CallerAbi.Pack("collectSlippage", b.Request.Out.Address(), s.Collector, amount)
+				b.Append(b.BuildCall(data))
+			}
+
+			transfer, bias := b.SafeTransferCall(b.Request.Out, b.DstReceiver(), constants.BigOne)
+			b.SingleDistributionCall(b.Request.Out, transfer, bias) // the last distribution is alwasy single
+		}
 	}
-	b.settled = true
 	return b
 }
 
@@ -407,19 +410,6 @@ func (b *CallsBuilder) SetRfqDeadline(rfqDeadline uint64) {
 	if b.rfqDeadline == 0 || b.rfqDeadline > rfqDeadline {
 		b.rfqDeadline = rfqDeadline
 	}
-}
-
-func (b *CallsBuilder) GmxV2() bool {
-	return b.gmxV2
-}
-
-func (b *CallsBuilder) GmxExecutionFee() *big.Int {
-	return b.gmxExecutionFee
-}
-
-func (b *CallsBuilder) SetGmxExecutionFee(fee *big.Int) {
-	b.gmxExecutionFee = fee
-	b.gmxV2 = true
 }
 
 func (b *CallsBuilder) IzumiCall(factory, pool common.Address, from, to token.Token, fee uint64, amount *big.Int, receiver common.Address) (openocean.IOpenOceanCallerCallDescription, *big.Int) {

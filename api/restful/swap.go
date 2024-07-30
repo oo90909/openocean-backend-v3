@@ -75,7 +75,9 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 			Data:        hexutil.Encode(b.Data()),
 			ChainId:     request.ChainId,
 			RfqDeadline: b.RfqDeadline,
-			GmxFee:      b.GmxFee().String(),
+		}
+		if b.GmxFee != nil {
+			swap.GmxFee = b.GmxFee.Uint64()
 		}
 		ch <- &swap
 	})
