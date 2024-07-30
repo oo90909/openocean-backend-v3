@@ -4,7 +4,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
-	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -16,13 +15,13 @@ func registerTelosFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wtlos, nil))
 
 	// SushiSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.SushiSwapTelos,
-		common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.SushiSwapTelos,
+	// 	common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
+	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
 	// WagyuSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -78,11 +77,11 @@ func registerTelosFactories(ctx protocol.Context) {
 	))
 
 	// VelocimeterCarbon
-	ctx.MustRegisterFactory(
-		bancor.NewBancorCarbonProtocolFactory(
-			ctx,
-			name.VelocimeterCarbon,
-			common.HexToAddress("0xb4A4f26eC3A4Fd405468A610ba811720Ecd9E4d4"),
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	bancor.NewBancorCarbonProtocolFactory(
+	// 		ctx,
+	// 		name.VelocimeterCarbon,
+	// 		common.HexToAddress("0xb4A4f26eC3A4Fd405468A610ba811720Ecd9E4d4"),
+	// 	),
+	// )
 }

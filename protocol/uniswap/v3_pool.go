@@ -60,7 +60,7 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 	pool := normalizer(raws[0]).Ensure(p.bitmapQueryRange())
 	br := p.bitmapRange.Load()
-	if pool.Ticks.Empty() && p.amplifyBitmapQueryRange(br) {
+	if pool.RequireAmplifyBitmapQueryRange(br) && p.amplifyBitmapQueryRange(br) {
 		return nil
 	}
 
@@ -106,7 +106,11 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 func (p *uniswapV3Protocol) bitmapQueryRange() int16 {
 	br := p.bitmapRange.Load()
 	if br == 0 {
-		br = p.defaultBitmapQueryRange()
+		if s := p.StaleState(); s != nil && s.BitmapRange != 0 {
+			br = s.BitmapRange
+		} else {
+			br = p.defaultBitmapQueryRange()
+		}
 		p.bitmapRange.Store(br)
 	}
 	return int16(br)
@@ -143,12 +147,12 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
-		if entities.BitmapRangeError(err) && !p.Invalid() {
-			// TODO check remaing amount
-			if p.amplifyBitmapQueryRange(state.BitmapRange) {
-				p.Invalidate()
-			}
-		}
+		// if entities.BitmapRangeError(err) && !p.Invalid() {
+		// 	// TODO check remaing amount
+		// 	if p.amplifyBitmapQueryRange(state.BitmapRange) {
+		// 		p.Invalidate()
+		// 	}
+		// }
 		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}

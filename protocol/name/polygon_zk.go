@@ -8,7 +8,7 @@ var (
 	MantisSwapPolygonZk  ProtocolName = "MantisSwap"
 	BalancerV2PolygonZk  ProtocolName = "BalancerV2"
 	Kokonut              ProtocolName = "Kokonut"
-	WooV2PolygonZk       ProtocolName = "WOOFiV2"
+	WooV2PolygonZk       ProtocolName = "WOOFiV2.1"
 	PancakeV2PolygonZk   ProtocolName = "PancakeV2"
 	PancakeV3PolygonZk   ProtocolName = "PancakeV3"
 	QuickSwapPerp        ProtocolName = "QuickSwapPerp"

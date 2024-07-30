@@ -97,4 +97,12 @@ func registerScrollFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SyncSwapAquaV2.1
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapAquaProtocolFactory(
+		ctx,
+		name.SyncSwapAquaV21Scroll,
+		common.HexToAddress("0x87aeb51d606056F48D241C4072f55ACd9D937018"),
+		common.HexToAddress("0xdfB26ACd0C1754194b0FbC9BCA681c4321132611"),
+	))
+
 }

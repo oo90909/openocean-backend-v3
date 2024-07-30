@@ -437,12 +437,12 @@ func registerBscFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2Bsc,
+			name.MaverickV1Bsc,
 			common.HexToAddress("0x76311728FF86054Ad4Ac52D2E9Ca005BC702f589"),
 			common.HexToAddress("0x9e10c5Ab6DCcD5F709D223EE60Ca912c2C2dbC56"),
-			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-bnb",
+			"https://gateway-arbitrum.network.thegraph.com/api/d18ab2f2349132c30868e39b40a6e23a/subgraphs/id/7v3Yz3Pxp3eK8mkYsgJXCNKQ7Vwm5LveMNLPMUdkfZfR",
 		),
 	)
 

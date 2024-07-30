@@ -6,7 +6,7 @@ const (
 	BaseSwap            ProtocolName = "BaseSwap"
 	SushiSwapV3Base     ProtocolName = "SushiSwapV3"
 	UniswapV3Base       ProtocolName = "UniswapV3"
-	MaverickV2Base      ProtocolName = "MaverickV2"
+	MaverickV1Base      ProtocolName = "MaverickV1"
 	AlienBase           ProtocolName = "AlienBase"
 	SwapBased           ProtocolName = "SwapBased"
 	SwapBasedV3         ProtocolName = "SwapBasedV3"
@@ -21,7 +21,7 @@ const (
 	DackieV2            ProtocolName = "DackieV2"
 	DackieV3            ProtocolName = "DackieV3"
 	RocketSwap          ProtocolName = "RocketSwap.cc"
-	WooV2Base           ProtocolName = "WOOFiV2"
+	WooV2Base           ProtocolName = "WOOFiV2.1"
 	EqualizerBase       ProtocolName = "Equalizer"
 	MoonBase            ProtocolName = "MoonBase"
 	Area                ProtocolName = "Area"
@@ -38,4 +38,5 @@ const (
 	BalancerV2Base      ProtocolName = "BalancerV2"
 	UniswapV2Base       ProtocolName = "UniswapV2"
 	SolidlyV3Base       ProtocolName = "SolidlyV3"
+	MaverickV2Base      ProtocolName = "MaverickV2"
 )

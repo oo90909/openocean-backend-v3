@@ -548,6 +548,7 @@ func registerPolygonCurves(ctx protocol.Context) {
 
 	am3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"), 18)
 
+	// CurveV1
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
 			ctx,
@@ -571,9 +572,14 @@ func registerPolygonCurves(ctx protocol.Context) {
 			common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),
 			[]token.Token{polygonTokens["miMATIC"], am3crv},
 			curve.V1Config{MetaExecutor: common.HexToAddress("0x5ab5c56b9db92ba45a0b46a207286cd83c15c939"), Gas: 800_000},
+		).AddNg(
+			common.HexToAddress("0xd8001cE95A13168AA4F7D70b5298962b7cADf6Dd"),
+			polygonTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
 		),
 	)
 
+	// CurveV2
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV2ProtocolFactory(
 			ctx,

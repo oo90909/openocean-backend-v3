@@ -22,6 +22,7 @@ var (
 
 var (
 	ChainlinkAnswerUpdatedEventId = common.HexToHash("0x0559884fd3a460db3073b7fc896cc77986f16e378210ded43186175bf646fc5f")
+	HashZero                      = common.HexToHash("0x0000000000000000000000000000000000000000000000000000000000000000")
 )
 
 var (
@@ -30,6 +31,8 @@ var (
 	BigOne    = big.NewInt(1)            // 1
 	BigTwo    = big.NewInt(2)            // 2
 	BigPows   = make(map[uint8]*big.Int) // 10 ** (0 ~ 36)
+
+	FloatOne = big.NewFloat(1)
 
 	FeeDenominator = big.NewInt(10000)
 )
@@ -40,8 +43,9 @@ var (
 )
 
 var (
-	Q96  = new(big.Int).Exp(big.NewInt(2), big.NewInt(96), nil)
-	Q192 = new(big.Int).Exp(Q96, big.NewInt(2), nil)
+	Q96        = new(big.Int).Exp(big.NewInt(2), big.NewInt(96), nil)
+	Q192       = new(big.Int).Exp(Q96, big.NewInt(2), nil)
+	MaxUint112 = new(big.Int).Sub(new(big.Int).Lsh(BigOne, 112), BigOne)
 )
 
 func init() {

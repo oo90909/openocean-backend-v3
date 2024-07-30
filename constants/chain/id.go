@@ -214,11 +214,11 @@ func (c ChainId) NativeAddress() common.Address {
 }
 
 func (c ChainId) DisableUniswapV2Call() bool {
-	return c != Eth && c != Arbitrum // TODO other chains and config field
+	return c != Eth && c != Arbitrum && c != Optimism // TODO other chains and config field
 }
 
 func (c ChainId) DisableUniswapV3Call() bool {
-	return c != Eth && c != Arbitrum // TODO other chains and config field
+	return c != Eth && c != Arbitrum && c != Optimism // TODO other chains and config field
 }
 
 func (c ChainId) WsUrl() string {
@@ -293,7 +293,7 @@ func (c ChainId) BlockSpeed() time.Duration {
 }
 
 func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
-	return uint64(d/c.BlockSpeed()) + 1
+	return max(uint64(d/c.BlockSpeed()), 1)
 }
 
 func (c ChainId) PollingInterval() time.Duration {

@@ -45,6 +45,9 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 	for i, t := range tokens {
 		if uncachedSet.Has(t.Address()) {
 			price := prices[idx]
+			if price == nil {
+				price = constants.BigZero
+			}
 			if ok := o.pricesToNative.CompareAndSwap(t.Address(), constants.BigNegOne, price); ok {
 				rdb.AddToHash(key, t.Address().Hex(), price.String())
 			}

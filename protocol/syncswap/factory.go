@@ -1,7 +1,6 @@
 package syncswap
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 
@@ -22,21 +21,30 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
+type syncSwapProtocolBuilder func(f *SyncSwapProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol
+
 type SyncSwapProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
 	stable        bool
-	vault         common.Address
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	builder       syncSwapProtocolBuilder
 }
 
 func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault common.Address) protocol.Factory {
 	f := &SyncSwapProtocolFactory{
-		vault:         vault,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		builder: func(f *SyncSwapProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol {
+			p := &syncSwapProtocol{token0: token0, token1: token1, vault: vault, stable: f.stable}
+			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+			p.EnsureBaseProtocol(f, address)
+			p.Flgs.Sendable = true
+			p.Abi = abis.Get(syncswap.SyncSwapPoolABI)
+			return p
+		},
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -48,9 +56,16 @@ func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolN
 func NewSyncSwapStableProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault common.Address) protocol.Factory {
 	f := &SyncSwapProtocolFactory{
 		stable:        true,
-		vault:         vault,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		builder: func(f *SyncSwapProtocolFactory, address common.Address, token0, token1 token.Token) protocol.Protocol {
+			p := &syncSwapProtocol{token0: token0, token1: token1, vault: vault, stable: f.stable}
+			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
+			p.EnsureBaseProtocol(f, address)
+			p.Flgs.Sendable = true
+			p.Abi = abis.Get(syncswap.SyncSwapPoolABI)
+			return p
+		},
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -109,17 +124,11 @@ func (f *SyncSwapProtocolFactory) getProtocol(pair string) (protocol.Protocol, e
 }
 
 func (f *SyncSwapProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *SyncSwapProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) protocol.Protocol {
-	p := &syncSwapProtocol{token0: token0, token1: token1, stable: f.stable}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Flgs.Sendable = true
-	p.Abi = abis.Get(syncswap.SyncSwapPoolABI)
-
+	p := f.builder(f, address, token0, token1)
 	if persist {
 		go func() {
 			s := storage.ServiceStorageOfChain(f.ChainId())

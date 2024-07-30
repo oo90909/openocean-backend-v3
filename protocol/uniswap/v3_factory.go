@@ -225,8 +225,10 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 }
 
 func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
-	if f.config.Variant == variant.NoVariant { // solidlyV3
-		return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3), math.PaddedBigBytes(constants.BigOne, 3)).Hex()
+	if v := f.config.Variant; v == variant.NoVariant { // solidlyV3
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
+	} else if v == variant.VelodromeV3 || v == variant.VelodromeV3New {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
 	}
 	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
 }

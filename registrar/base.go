@@ -77,9 +77,9 @@ func registerBaseFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2Base,
+			name.MaverickV1Base,
 			common.HexToAddress("0xB2855783a346735e4AAe0c1eb894DEf861Fa9b45"),
 			common.HexToAddress("0x6E230D0e457Ea2398FB3A22FB7f9B7F68F06a14d"),
 			"https://api.studio.thegraph.com/query/42519/maverick-base/version/latest",
@@ -339,29 +339,65 @@ func registerBaseFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// ClipperRfq
+	ctx.MustRegisterFactory(
+		clipper.NewClipperRfqProtocolFactory(
+			ctx,
+			name.ClipperRfqBase,
+			common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
+			"https://api.clipper.exchange",
+		),
+	)
+
+	// VelocimeterGraphene
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.VelocimeterGraphene,
+			common.HexToAddress("0xfbF069Dbbf453C1ab23042083CFa980B3a672BbA"),
+		),
+	)
+
+	// E3
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.E3,
+		common.HexToAddress("0x8597dB3ba8dE6BAAdEDa8cBa4dAC653E24a0e57B"),
+		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+		[]uint64{1, 2, 5, 10, 15, 20, 25},
+	))
+
 	// SolidlyV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.SolidlyV3Base,
-	// 		common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
-	// 		[]uint64{1, 10, 50, 100},
-	// 		uniswap.SolidlyV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.NoVariant,
-	// 			StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
-	// 			Fee: &uniswap.Fee{
-	// 				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 					mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
-	// 					return mc.Call("slot0")
-	// 				},
-	// 				Normalizer: func(fee any) *big.Int {
-	// 					return fee.([]any)[2].(*big.Int)
-	// 				},
-	// 			},
-	// 		},
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3Base,
+			common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2Base,
+		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+		common.HexToAddress("0x5DeB1bAe837374f988d8a30Cc0Fbccbc63892Bb3"),
+	))
 
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
@@ -424,6 +460,10 @@ func registerBaseCurves(ctx protocol.Context) {
 			common.Address(common.HexToAddress("0xda3de145054ED30Ee937865D31B500505C4bDfe7")),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6), // USD+
 			crvUsd,
+		).AddNg(
+			common.HexToAddress("0x63Eb7846642630456707C3efBb50A03c79B89D81"),
+			baseTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
 		),
 	)
 
@@ -442,32 +482,4 @@ func registerBaseCurves(ctx protocol.Context) {
 			curve.V2Config{Gas: 200_000},
 		),
 	)
-
-	// ClipperRfq
-	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
-			ctx,
-			name.ClipperRfqBase,
-			common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
-			"https://api.clipper.exchange",
-		),
-	)
-
-	// VelocimeterGraphene
-	ctx.MustRegisterFactory(
-		bancor.NewBancorCarbonProtocolFactory(
-			ctx,
-			name.VelocimeterGraphene,
-			common.HexToAddress("0xfbF069Dbbf453C1ab23042083CFa980B3a672BbA"),
-		),
-	)
-
-	// E3
-	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
-		ctx,
-		name.E3,
-		common.HexToAddress("0x8597dB3ba8dE6BAAdEDa8cBa4dAC653E24a0e57B"),
-		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
-		[]uint64{1, 2, 5, 10, 15, 20, 25},
-	))
 }

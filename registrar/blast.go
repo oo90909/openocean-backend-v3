@@ -1,10 +1,15 @@
 package registrar
 
 import (
+	"math/big"
+
+	"backend.v3/constants"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
@@ -92,6 +97,25 @@ func registerBlastFactories(ctx protocol.Context) {
 			FlatTicks:           true,
 		},
 	))
+
+	// Fenix
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Fenix,
+			common.HexToAddress("0xa19C51D91891D3DF7C13Ed22a2f89d328A82950f"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xa19C51D91891D3DF7C13Ed22a2f89d328A82950f"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[4]
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
 
 	// BladeSwapV3
 	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(

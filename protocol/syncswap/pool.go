@@ -17,6 +17,7 @@ import (
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -57,6 +58,7 @@ type syncSwapProtocol struct {
 
 	token0 token.Token
 	token1 token.Token
+	vault  common.Address
 	stable bool
 }
 
@@ -139,11 +141,10 @@ func (p *syncSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 			amount = b.EffectiveInput()
 		}
 
-		vault := p.Factory().(*SyncSwapProtocolFactory).vault
 		call, _ = vaultAbi.Pack("transferAndDeposit", input, p.Address(), amount)
-		deposit := b.BuildCallWithTarget(call, vault)
+		deposit := b.BuildCallWithTarget(call, p.vault)
 		depositBias := big.NewInt(4 + 32*2)
-		approve, approveBias := b.SafeApproveCall(from, vault, amount)
+		approve, approveBias := b.SafeApproveCall(from, p.vault, amount)
 
 		if b.FirstInRoute {
 			b.Append(approve, deposit, swap)

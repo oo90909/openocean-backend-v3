@@ -74,6 +74,9 @@ func (p *meshProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 	gas := gasstation.GetOrDefault(p, 140_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		if new(big.Int).Add(inReserve, input).Cmp(constants.MaxUint112) > 0 {
+			return constants.BigZero, gas, nil
+		}
 		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
 		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
 		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd

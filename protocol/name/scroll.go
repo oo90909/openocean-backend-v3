@@ -9,4 +9,5 @@ var (
 	MetavaultScroll       ProtocolName = "Metavault"
 	Zebra                 ProtocolName = "Zebra"
 	Keller                ProtocolName = "KellerFinance"
+	SyncSwapAquaV21Scroll ProtocolName = "SyncSwapAquaV2.1"
 )

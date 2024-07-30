@@ -266,6 +266,9 @@ func appendSubscribers(subscribers [][]common.Address, capacity int, addresses .
 	return subscribers
 }
 
+// marker for a complete log polling operation
+var period = &subscriberLog{}
+
 func (m *ShardingBlockManager) pollLogs() {
 	var from, to, failures uint64
 	var err error
@@ -313,6 +316,10 @@ Infinite:
 		if len(subscribers) > 0 {
 			if h := m.header.Load(); h != nil {
 				to = h.Number.Uint64()
+				d := time.Since(time.Unix(int64(h.Time), 0))
+				if d < 3*time.Second {
+					to = to - max(uint64(3*time.Second/m.blockSpeed), 1)
+				}
 			} else if to, err = blockNumber(m.c); err != nil {
 				m.logger.Error().Err(err).Msg("failed to fetch block number")
 				continue
@@ -340,6 +347,8 @@ Infinite:
 				for i := range lgs {
 					m.dispatchLog(&lgs[i])
 				}
+				// dispatch the period log
+				m.dispatchLog(nil)
 
 				from = to + 1
 				failures = 0
@@ -458,6 +467,13 @@ func (m *ShardingBlockManager) registerCollaterals(address common.Address, colla
 }
 
 func (m *ShardingBlockManager) dispatchLog(log *types.Log) {
+	if log == nil {
+		for _, d := range m.dispatchers {
+			d.logChan <- period
+		}
+		return
+	}
+
 	addresses := set.NewMapSet[common.Address]()
 	addresses.Add(log.Address)
 	if value, ok := m.transfers.Load(log.Address); ok {
@@ -619,6 +635,9 @@ func (d *logSubscriberDispatcher) dispatch() {
 				for _, s := range d.subs {
 					s.invalidate()
 				}
+				continue
+			} else if log == period {
+				blockNumber++
 				continue
 			}
 			if log.raw.Removed {

@@ -32,7 +32,6 @@ func NewRestrictedUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.P
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 			p.EnsureBaseProtocol(f, address)
 			p.Flgs.Sendable = true
-			p.Flgs.Recievable = true
 			p.Abi = UniswapV2PoolAbi
 			return p
 		},

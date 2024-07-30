@@ -10,15 +10,18 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/gsm"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -207,14 +210,14 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// BalancerV1
-	ctx.MustRegisterFactory(
-		balancer.NewBalancerV1ProtocolFactory(
-			ctx,
-			name.BalancerV1,
-			common.HexToAddress("0x6317c5e82a06e1d8bf200d21f4510ac2c038ac81"),
-			"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer",
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	balancer.NewBalancerV1ProtocolFactory(
+	// 		ctx,
+	// 		name.BalancerV1,
+	// 		common.HexToAddress("0x6317c5e82a06e1d8bf200d21f4510ac2c038ac81"),
+	// 		"https://api.thegraph.com/subgraphs/name/balancer-labs/balancer",
+	// 	),
+	// )
 
 	// Frax
 	ctx.MustRegisterFactory(
@@ -320,12 +323,12 @@ func registerEthFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2,
+			name.MaverickV1,
 			common.HexToAddress("0xEb6625D65a0553c9dBc64449e56abFe519bd9c9B"),
 			common.HexToAddress("0xADc6ceD7666779EDe88E82c95E363450aC59bfd3"),
-			"https://api.thegraph.com/subgraphs/name/maverickprotocol/maverick-mainnet",
+			"https://gateway-arbitrum.network.thegraph.com/api/d18ab2f2349132c30868e39b40a6e23a/subgraphs/id/EntUFEoStXKonWNwr12bcvJ2qH8x5Wbyjck9fApWEm1J",
 		),
 	)
 
@@ -430,8 +433,89 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Psm
+	ctx.MustRegisterFactory(
+		psm.NewPsmProtocolFactory(
+			ctx,
+			name.Psm,
+			common.HexToAddress("0x89B78CfA322F6C5dE0aBcEecab66Aee45393cC5A"),
+			ethTokens["dai"],
+		).Add(
+			ethTokens["usdc"],
+			common.HexToAddress("0x0A59649758aa4d66E25f08Dd01271e891fe52199"),
+		),
+	)
+
+	// StakeWise
+	// ctx.MustRegisterFactory(staking.NewStakeWiseProtocolFactory(
+	// 	ctx,
+	// 	name.StakeWise,
+	// 	common.HexToAddress("0xC874b064f465bdD6411D45734b56fac750Cda29A"),
+	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFe2e637202056d30016725477c5da089Ab0A043A"), 18),
+	// ))
+
+	// RocketPool
+	ctx.MustRegisterFactory(staking.NewRocketProtocolFactory(
+		ctx,
+		name.RocketPool,
+		common.HexToAddress("0x2cac916b2A963Bf162f076C0a8a4a8200BCFBfb4"),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae78736Cd615f374D3085123A210448E74Fc6393"), 18),
+	))
+
 	// Curve
 	registerCurves(ctx)
+
+	// Lido
+	ctx.MustRegisterFactory(wrapper.NewLidoWrapperFactory(
+		ctx,
+		name.Lido,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18),
+	))
+	ctx.MustRegisterFactory(staking.NewLidoStakingProtocolFactory(
+		ctx,
+		name.Lido,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
+	))
+	ctx.MustRegisterFactory(staking.NewLidoMaticProtocolFactory(
+		ctx,
+		name.Lido,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9ee91F9f426fA633d227f7a9b000E28b9dfd8599"), 18),
+	))
+
+	// BancorV2
+	// ctx.MustRegisterFactory(bancor.NewBancorV2ProtocolFactory(
+	// 	ctx,
+	// 	name.BancorV2,
+	// 	common.HexToAddress("0xC0205e203F423Bcd8B2a4d6f8C8A154b0Aa60F19"),
+	// 	common.HexToAddress("0x2F9EC37d6CcFFf1caB21733BdaDEdE11c823cCB0"),
+	// 	common.HexToAddress("0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"),
+	// 	token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x1F573D6Fb3F13d689FF844B4cE37794d79a7FF1C"), 18, "BNT", "Bancor Network Token"),
+	// ))
+
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2,
+		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+		common.HexToAddress("0x3a44e8C8B73E47aEEDF02761988A607FAe2fd929"),
+	))
+
+	// Gsm
+	ctx.MustRegisterFactory(
+		gsm.NewGsmProtocolFactory(
+			ctx,
+			name.Gsm,
+			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
+		).Add(
+			ethTokens["usdc"],
+			common.HexToAddress("0x0d8eFfC11dF3F229AA1EA0509BC9DFa632A13578"),
+		).Add(
+			ethTokens["usdt"],
+			common.HexToAddress("0x686F8D21520f4ecEc7ba577be08354F4d1EB8262"),
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {

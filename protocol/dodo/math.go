@@ -100,7 +100,10 @@ func solveQuadraticFunctionForTarget(v1, k, fairAmount *big.Int) *big.Int {
 }
 
 func solveQuadraticFunctionForTradeV2(v0, v1, delta, i, k *big.Int) *big.Int {
-	if v0.Cmp(constants.BigZero) <= 0 || delta.Cmp(constants.BigZero) == 0 {
+	if v0.Cmp(constants.BigZero) <= 0 {
+		panic("target is zero")
+	}
+	if delta.Cmp(constants.BigZero) == 0 {
 		return constants.BigZero
 	}
 
@@ -161,7 +164,7 @@ func solveQuadraticFunctionForTradeV2(v0, v1, delta, i, k *big.Int) *big.Int {
 
 func generalIntegrateV2(v0, v1, v2, i, k *big.Int) *big.Int {
 	if v0.Cmp(constants.BigZero) <= 0 {
-		return constants.BigZero
+		panic("target is zero")
 	}
 	fairAmount := new(big.Int).Sub(v1, v2)
 	fairAmount = fairAmount.Mul(i, fairAmount)

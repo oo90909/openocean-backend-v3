@@ -121,3 +121,17 @@ func (ps *PoolState) MaxBitmapQueryRange() int32 {
 	tickSpacing := int32(ps.TickSpacing.Int64())
 	return min(math.MaxBitmapQueryRange, (tick>>8)/tickSpacing)
 }
+
+func (ps *PoolState) RequireAmplifyBitmapQueryRange(br int32) bool {
+	if ps.Ticks.Empty() {
+		return true
+	}
+	tick := ps.Slot0.Tick.Int64()
+	if ps.LowestTick > math.MinTick && tick <= ps.Ticks[0].Index.Int64() {
+		return true
+	}
+	if ps.HighestTick < math.MaxTick && tick >= ps.Ticks[len(ps.Ticks)-1].Index.Int64() {
+		return true
+	}
+	return false
+}

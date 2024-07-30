@@ -162,7 +162,7 @@ func tickPrice(tickSpacing *big.Int, activeTick *big.Int) *big.Int {
 	}
 
 	if activeTick.Cmp(constants.BigZero) > 0 {
-		ratio.Div(math.MaxBig256, ratio)
+		ratio.Quo(math.MaxBig256, ratio)
 	}
 	return ratio.Mul(ratio, One).Rsh(ratio, 128)
 }
@@ -192,22 +192,20 @@ func getTickL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickPrice *big.In
 		reserve1 = new(big.Int).Lsh(reserve1, shift)
 	}
 
+	b := new(big.Int).Add(div(reserve0, sqrtUpperTickPrice), mul(reserve1, sqrtLowerTickPrice))
 	if reserve0.Cmp(constants.BigZero) == 0 || reserve1.Cmp(constants.BigZero) == 0 {
-		b := new(big.Int).Add(div(reserve0, sqrtUpperTickPrice), mul(reserve1, sqrtLowerTickPrice))
 		result := new(big.Int).Sub(sqrtUpperTickPrice, sqrtLowerTickPrice)
 		result = mulDiv(b, sqrtUpperTickPrice, result, false)
 		result = result.Rsh(result, shift)
 		return result
-	} else {
-		b := new(big.Int).Add(div(reserve0, sqrtUpperTickPrice), mul(reserve1, sqrtLowerTickPrice))
-		b = b.Rsh(b, 1)
-		diff := new(big.Int).Sub(sqrtUpperTickPrice, sqrtLowerTickPrice)
-		result := mulDiv(mul(reserve1, reserve0), diff, sqrtUpperTickPrice, false)
-		result = sqrt(result.Add(result, mul(b, b)))
-		result = mulDiv(result.Add(b, result), sqrtUpperTickPrice, diff, false)
-		result = result.Rsh(result, shift)
-		return result
 	}
+	b = b.Rsh(b, 1)
+	diff := new(big.Int).Sub(sqrtUpperTickPrice, sqrtLowerTickPrice)
+	result := mulDiv(mul(reserve1, reserve0), diff, sqrtUpperTickPrice, false)
+	result = sqrt(result.Add(result, mul(b, b)))
+	result = mulDiv(result.Add(b, result), sqrtUpperTickPrice, diff, false)
+	result = result.Rsh(result, shift)
+	return result
 }
 
 func lsb(x *big.Int) *big.Int {
@@ -224,7 +222,7 @@ func mulDiv(a, b, c *big.Int, ceiling bool) *big.Int {
 	product := new(big.Int).Mul(a, b)
 	if product.Cmp(constants.BigZero) != 0 {
 		mod := new(big.Int)
-		product, mod = product.DivMod(product, c, mod)
+		product, mod = product.QuoRem(product, c, mod)
 		if ceiling && mod.Cmp(constants.BigZero) != 0 {
 			product = product.Add(product, constants.BigOne)
 		}
@@ -252,7 +250,7 @@ func divDownFixed(a, b *big.Int) *big.Int {
 		return new(big.Int)
 	} else {
 		c := new(big.Int).Mul(a, One)
-		return c.Div(c, b)
+		return c.Quo(c, b)
 	}
 }
 
@@ -263,14 +261,14 @@ func sqrt(x *big.Int) *big.Int {
 	return abdk.Sqrt(new(big.Int).Mul(x, Unit))
 }
 
-func min(a, b *big.Int) *big.Int {
+func bigMin(a, b *big.Int) *big.Int {
 	if a.Cmp(b) < 0 {
 		return a
 	}
 	return b
 }
 
-func max(a, b *big.Int) *big.Int {
+func bigMax(a, b *big.Int) *big.Int {
 	if a.Cmp(b) > 0 {
 		return a
 	}
@@ -291,7 +289,7 @@ func mulUpFixed(a, b *big.Int) *big.Int {
 	product := new(big.Int).Mul(a, b)
 	neg := product.Sign() == -1
 	if product.Cmp(constants.BigZero) != 0 {
-		product = product.Abs(product).Sub(product, constants.BigOne).Div(product, One).Add(product, constants.BigOne)
+		product = product.Abs(product).Sub(product, constants.BigOne).Quo(product, One).Add(product, constants.BigOne)
 		if neg {
 			product = product.Neg(product)
 		}
@@ -301,7 +299,7 @@ func mulUpFixed(a, b *big.Int) *big.Int {
 
 func mulDownFixed(a, b *big.Int) *big.Int {
 	var product = new(big.Int).Mul(a, b)
-	return product.Div(product, One)
+	return product.Quo(product, One)
 }
 
 func scaleFrom(amount *big.Int, decimals uint8) *big.Int {

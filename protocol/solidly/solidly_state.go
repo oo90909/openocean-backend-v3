@@ -25,8 +25,11 @@ func (s *solidlyState) encodedFee(zeroForOne bool) *big.Int {
 }
 
 func (s *solidlyState) compute(from token.Token, to token.Token, amount *big.Int, camelotVariant bool) (output *big.Int) {
+	in := new(big.Int)
 	defer func() {
 		if r := recover(); r != nil {
+			output = constants.BigZero
+		} else if (!camelotVariant || s.Stable) && s.invalid(from, to, in, output) {
 			output = constants.BigZero
 		}
 	}()
@@ -46,6 +49,8 @@ func (s *solidlyState) compute(from token.Token, to token.Token, amount *big.Int
 	fee := new(big.Int).Set(amount)
 	fee = fee.Mul(fee, fn).Div(fee, fd)
 	input := new(big.Int).Sub(amount, fee)
+	in.Set(input)
+
 	if s.Stable {
 		scale := constants.BigPows[18]
 		decimal0, decimal1 := from.Decimals(), to.Decimals()
@@ -83,6 +88,22 @@ func (s *solidlyState) compute(from token.Token, to token.Token, amount *big.Int
 	output = new(big.Int).Mul(outReserve, input)
 	output = output.Div(output, input.Add(inReserve, input))
 	return
+}
+
+func (s *solidlyState) invalid(from, to token.Token, input, output *big.Int) bool {
+	balance0, balance1 := s.Reserve0, s.Reserve1
+	decimal0, decimal1 := from.Decimals(), to.Decimals()
+	if from.SortsBefore(to) {
+		balance0 = new(big.Int).Add(balance0, input)
+		balance1 = new(big.Int).Sub(balance1, output)
+	} else {
+		balance0 = new(big.Int).Sub(balance0, output)
+		balance1 = new(big.Int).Add(balance1, input)
+		decimal0, decimal1 = decimal1, decimal0
+	}
+	after := s.getK(balance0, balance1, decimal0, decimal1)
+	before := s.getK(s.Reserve0, s.Reserve1, decimal0, decimal1)
+	return after.Cmp(before) < 0
 }
 
 func (s *solidlyState) getK(x *big.Int, y *big.Int, decimal0 uint8, decimal1 uint8) *big.Int {

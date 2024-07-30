@@ -47,7 +47,7 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 
 	if lte {
 		wordPos, bitPos := bitmap.position(compressed)
-		if wordPos < bitmap[0].Index || wordPos > bitmap[len(bitmap)-1].Index {
+		if wordPos < bitmap[0].Index {
 			err = math.ErrInvalidTick
 			return
 		}
@@ -65,7 +65,7 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 		}
 	} else {
 		wordPos, bitPos := bitmap.position(compressed + 1)
-		if wordPos < bitmap[0].Index || wordPos > bitmap[len(bitmap)-1].Index {
+		if wordPos > bitmap[len(bitmap)-1].Index {
 			err = math.ErrInvalidTick
 			return
 		}

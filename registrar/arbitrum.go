@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
+	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
@@ -530,7 +531,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			ctx,
 			name.OvernightArb,
 			common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"),
-			arbTokens["usdc.e"],
+			arbTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
 		),
 	)
@@ -663,31 +664,50 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	))
 
 	// SolidlyV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.SolidlyV3Arb,
-	// 		common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
-	// 		[]uint64{1, 10, 50, 100},
-	// 		uniswap.SolidlyV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.NoVariant,
-	// 			StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
-	// 			Fee: &uniswap.Fee{
-	// 				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 					mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
-	// 					return mc.Call("slot0")
-	// 				},
-	// 				Normalizer: func(fee any) *big.Int {
-	// 					return fee.([]any)[2].(*big.Int)
-	// 				},
-	// 			},
-	// 		},
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3Arb,
+			common.HexToAddress("0x70Fe4a44EA505cFa3A57b95cF2862D4fd5F0f687"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2Arb,
+		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+		common.HexToAddress("0x3a44e8C8B73E47aEEDF02761988A607FAe2fd929"),
+	))
 
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
+
+	// ctx.MustRegisterFactory(gambit.NewGmxV2ProtocolFactory(
+	// 	ctx,
+	// 	name.GmxV2Arb,
+	// 	common.HexToAddress("0x69c527fc77291722b52649e45c838e41be8bf5d5"),
+	// 	common.HexToAddress("0xFD70de6b91282D8017aA4E741e9Ae325CAb992d8"),
+	// 	common.HexToAddress("0x31ef83a530fde1b38ee9a18093a333d8bbbc40d5"),
+	// 	common.HexToAddress("0x7452c558d45f8afC8c83dAe62C3f8A5BE19c71f6"),
+	// 	common.HexToAddress("0x5ca84c34a381434786738735265b9f3fd814b824"),
+	// 	"https://arbitrum-api.gmxinfra.io/prices",
+	// ))
 }
 
 func registerArbGambits(ctx protocol.Context) {
@@ -752,6 +772,10 @@ func registerArbCurves(ctx protocol.Context) {
 		).Add(
 			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
 			arbTokens["usdc.e"], arbTokens["usdt"],
+		).AddNg(
+			common.HexToAddress("0x4bD135524897333bec344e50ddD85126554E58B4"),
+			arbTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
 		),
 	)
 

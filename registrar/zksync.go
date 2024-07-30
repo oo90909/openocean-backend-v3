@@ -144,9 +144,9 @@ func registerZksyncFactories(ctx protocol.Context) {
 
 	// Maverick
 	ctx.MustRegisterFactory(
-		maverick.NewMaverickV2ProtocolFactory(
+		maverick.NewMaverickV1ProtocolFactory(
 			ctx,
-			name.MaverickV2Zk,
+			name.MaverickV1Zk,
 			common.HexToAddress("0x2C1a605f843A2E18b7d7772f0Ce23c236acCF7f5"),
 			common.HexToAddress("0x77eE88B1c9CCe741eC35553730Eb1F19cD45a379"),
 			"https://api.studio.thegraph.com/query/42519/maverick-zksync-new-2/version/latest",
@@ -254,5 +254,35 @@ func registerZksyncFactories(ctx protocol.Context) {
 		zkTokens["usdc"],
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xBBeB516fb02a01611cBBE0453Fe3c580D7281011"), 8), // WBTC
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+	))
+
+	// SyncSwapClassicV2
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapV2ClassicProtocolFactory(
+		ctx,
+		name.SyncSwapClassicV2,
+		common.HexToAddress("0x0a34FBDf37C246C0B401da5f00ABd6529d906193"),
+	))
+
+	// SyncSwapStableV2
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapV2StableProtocolFactory(
+		ctx,
+		name.SyncSwapStableV2,
+		common.HexToAddress("0x81251524898774F5F2FCaE7E7ae86112Cb5C317f"),
+	))
+
+	// SyncSwapAquaV2
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapAquaProtocolFactory(
+		ctx,
+		name.SyncSwapAquaV2,
+		common.HexToAddress("0x20b28B1e4665FFf290650586ad76E977EAb90c5D"),
+		common.HexToAddress("0x63ad090242B4399691D3C1e2E9df4c2d88906EBb"),
+	))
+
+	// SyncSwapAquaV2.1
+	ctx.MustRegisterFactory(syncswap.NewSyncSwapAquaProtocolFactory(
+		ctx,
+		name.SyncSwapAquaV21,
+		common.HexToAddress("0x0754870C1aAb00eDCFABDF4e6FEbDD30e90f327d"),
+		common.HexToAddress("0x63ad090242B4399691D3C1e2E9df4c2d88906EBb"),
 	))
 }

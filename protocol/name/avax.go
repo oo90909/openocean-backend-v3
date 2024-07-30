@@ -26,10 +26,12 @@ var (
 	Glacier          ProtocolName = "Glacier"
 	HashflowV3Avax   ProtocolName = "HashflowV3"
 	NativeAvax       ProtocolName = "Native"
-	WooV2Avax        ProtocolName = "WOOFiV2"
+	WooV2Avax        ProtocolName = "WOOFiV2.1"
 	CurveAvax        ProtocolName = "Curve"
 	CurveV2Avax      ProtocolName = "CurveV2"
 	PharaohV3        ProtocolName = "PharaohV3"
 	BalancerV2Avax   ProtocolName = "BalancerV2"
 	TraderJoeV22Avax ProtocolName = "TraderJoeV2.2"
+	UniswapV2Avax    ProtocolName = "UniswapV2"
+	UniswapV3Avax    ProtocolName = "UniswapV3"
 )

@@ -30,7 +30,7 @@ type ProtocolOutput struct {
 	Unpacker  func([]byte) (any, error)
 }
 
-func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint64, wait time.Duration) error {
+func (po *ProtocolOutput) Verify(t *testing.T, startBlock, skipBlock uint64, wait time.Duration) error {
 	ps := po.Ctx.FindProtocols(po.From, po.To, nil, nil)
 	i := slices.IndexFunc(ps, func(p protocol.Protocol) bool { return p.Id() == po.ProtocolId })
 	if i < 0 {
@@ -78,23 +78,39 @@ func (po *ProtocolOutput) Verify(t *testing.T, startBlock uint64, skipBlock uint
 	}
 	t.Logf("onchain result on block %d is %v", startBlock, result)
 
+	subscribed := append(po.Subscribe, po.Ctx.BlockManger().(*state.ShardingBlockManager).Subscribed()...)
 	endBlock := startBlock + skipBlock
-	logs, err := rpc.FilterLogs(context.Background(), ethereum.FilterQuery{
-		Addresses: po.Subscribe,
-		FromBlock: new(big.Int).SetUint64(startBlock + 1),
+	logs := make([]types.Log, 0)
+	for from := startBlock + 1; from < endBlock+1; {
+		to := min(from+2000, endBlock)
+		lgs, err := rpc.FilterLogs(context.Background(), ethereum.FilterQuery{
+			Addresses: subscribed,
+			FromBlock: new(big.Int).SetUint64(from),
+			ToBlock:   new(big.Int).SetUint64(to),
+		})
+		if err != nil {
+			return err
+		}
+		logs = append(logs, lgs...)
+		from = to + 1
+	}
+	if lgs, err := rpc.FilterLogs(context.Background(), ethereum.FilterQuery{
+		FromBlock: new(big.Int).SetUint64(endBlock + 1),
 		ToBlock:   new(big.Int).SetUint64(endBlock + 1),
-	})
-	if err != nil {
+	}); err != nil {
 		return err
+	} else {
+		logs = append(logs, lgs...)
 	}
 
 	headers := make([]*types.Header, 0)
 	for j := startBlock + 1; j <= endBlock+1; j++ {
-		if header, err := rpc.HeaderByNumber(context.Background(), new(big.Int).SetUint64(j)); err == nil {
-			headers = append(headers, header)
-		} else {
-			return err
-		}
+		// if header, err := rpc.HeaderByNumber(context.Background(), new(big.Int).SetUint64(j)); err == nil {
+		// 	headers = append(headers, header)
+		// } else {
+		// 	return err
+		// }
+		headers = append(headers, &types.Header{Number: big.NewInt(int64(j))})
 	}
 
 	bm := po.Ctx.BlockManger().(*state.ShardingBlockManager)

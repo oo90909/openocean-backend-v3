@@ -87,6 +87,8 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
+		).Disable(
+			common.HexToAddress("0x462f40F6426F90993caC0E240E7980c9Ef8b32B0"),
 		),
 	)
 
