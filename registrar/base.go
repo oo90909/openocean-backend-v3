@@ -396,7 +396,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		ctx,
 		name.MaverickV2Base,
 		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
-		common.HexToAddress("0x5DeB1bAe837374f988d8a30Cc0Fbccbc63892Bb3"),
+		common.HexToAddress("0x6A9EB38DE5D349Fe751E0aDb4c0D9D391f94cc8D"),
 	))
 
 	registerBaseGambits(ctx)
