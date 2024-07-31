@@ -132,7 +132,7 @@ func (p *wooV2Protocol) initialize() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(time.Hour) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
 				p.initialize()
 			}()
 		}

@@ -161,6 +161,7 @@ func NewAlgebraProtocolFactory(ctx protocol.Context, name name.ProtocolName, fac
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(algebra.AlgebraFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

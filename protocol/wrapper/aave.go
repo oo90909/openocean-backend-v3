@@ -127,7 +127,7 @@ func (f *AaveProtocolFactory) registerV2Markets() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(time.Hour) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
 				f.registerV2Markets()
 			}()
 		}
@@ -199,7 +199,7 @@ func (f *AaveProtocolFactory) registerV3Markets() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(time.Hour) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
 				f.registerV3Markets()
 			}()
 		}

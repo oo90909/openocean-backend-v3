@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -51,6 +52,15 @@ func NewBancorCarbonProtocolFactory(ctx protocol.Context, name name.ProtocolName
 		})
 		return false
 	}
+	f.Scale().OnNotification(f, func(value string) {
+		parts := strings.Split(value, constants.PairSep)
+		if len(parts) == 2 {
+			f.pairs.Add(value)
+		} else if len(parts) == 3 {
+			strategyId, _ := new(big.Int).SetString(parts[2], 10)
+			go f.add(common.HexToAddress(parts[0]), common.HexToAddress(parts[1]), strategyId)
+		}
+	})
 	return f
 }
 
@@ -71,11 +81,6 @@ func (f *BancorCarbonProtocolFactory) registerPairs() (err error) {
 				time.Sleep(30 * time.Second) // retry after 30 seconds
 				f.registerPairs()
 			}()
-		} else {
-			go func() {
-				time.Sleep(time.Hour) // auto refresh after an hour
-				f.registerPairs()
-			}()
 		}
 	}()
 
@@ -90,10 +95,9 @@ func (f *BancorCarbonProtocolFactory) registerPairs() (err error) {
 	if err != nil {
 		return
 	}
-	pairs := make([]string, len(ps))
-	for i, p := range ps {
-		pairs[i] = fmt.Sprintf("%s%s%s", p[0], constants.PairSep, p[1])
-		f.pairs.Add(pairs[i])
+	for _, p := range ps {
+		pair := fmt.Sprintf("%s%s%s", p[0], constants.PairSep, p[1])
+		f.pairs.Add(pair)
 	}
 	return
 }
@@ -173,15 +177,19 @@ func (f *BancorCarbonProtocolFactory) registerProtocols(token0, token1 token.Tok
 	}
 
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-	ids := make([]*big.Int, len(strategies))
 	ps := make([]protocol.Protocol, len(strategies))
 	for i := range strategies {
-		ids[i] = strategies[i].Id
 		ps[i] = f.createProtocol(strategies[i].Id, token0, token1)
 	}
-	value, _ := json.Marshal(ids)
-	rdb.AddToHash(f.redisKey(), pair, value)
-	return f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) { return ps, nil })
+	return f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+		if len(current) == 0 {
+			return ps, nil
+		}
+		ps = slices.DeleteFunc(ps, func(p protocol.Protocol) bool {
+			return slices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == p.Id() })
+		})
+		return append(current, ps...), nil
+	})
 }
 
 func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0, token1 token.Token) *bancorCarbonProtocol {
@@ -208,6 +216,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 		}
 		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
 		f.pairs.Add(pair)
+		go f.Scale().Notify(f, pair)
 
 	case f.Abi.Events["StrategyCreated"].ID:
 		event := new(bancor.BancorCarbonControllerStrategyCreated)
@@ -218,36 +227,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 		if t0.Cmp(t1) > 0 {
 			t0, t1 = t1, t0
 		}
-		pair := fmt.Sprintf("%s%s%s", t0, constants.PairSep, t1)
-		go f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(t0)
-			if err != nil {
-				return nil, err
-			}
-			token1, err := tl.Locate(t1)
-			if err != nil {
-				return nil, err
-			}
-			if len(current) == 0 {
-				current = make([]protocol.Protocol, 0, 1)
-			}
-			id := bancorCarbonId(event.Id)
-			// unnecessary check?
-			i := slices.IndexFunc(current, func(e protocol.Protocol) bool { return e.Id() == id })
-			if i < 0 {
-				p := f.createProtocol(event.Id, token0, token1)
-				current = append(current, p)
-				// update cache strategyIds in redis
-				ids := make([]*big.Int, len(current))
-				for i, p := range current {
-					ids[i] = p.(*bancorCarbonProtocol).strategyId
-				}
-				value, _ := json.Marshal(ids)
-				go rdb.AddToHash(f.redisKey(), pair, value)
-			}
-			return current, nil
-		})
+		go f.add(t0, t1, event.Id)
 
 	case f.Abi.Events["StrategyUpdated"].ID:
 		strategyId := log.Topics[1].Big().String()
@@ -310,6 +290,31 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 	}
 
 	return nil, nil
+}
+
+func (f *BancorCarbonProtocolFactory) add(t0, t1 common.Address, strategyId *big.Int) error {
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, err := tl.Locate(t0)
+	if err != nil {
+		return err
+	}
+	token1, err := tl.Locate(t1)
+	if err != nil {
+		return err
+	}
+
+	pair := fmt.Sprintf("%s%s%s", t0, constants.PairSep, t1)
+	f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+		id := bancorCarbonId(strategyId)
+		// unnecessary check?
+		if !slices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == id }) {
+			p := f.createProtocol(strategyId, token0, token1)
+			current = append(current, p)
+			go f.Scale().Notify(f, fmt.Sprintf("%s%s%s", pair, constants.PairSep, strategyId))
+		}
+		return current, nil
+	})
+	return nil
 }
 
 func dispatchLog(p *bancorCarbonProtocol, log *types.Log, header *types.Header) {

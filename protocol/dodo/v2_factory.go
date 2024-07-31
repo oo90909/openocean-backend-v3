@@ -2,6 +2,7 @@ package dodo
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"backend.v3/abis"
@@ -69,6 +70,12 @@ func NewDodoV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, fact
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = v2FactoryAbi
+	f.Scale().OnNotification(f, func(value string) {
+		parts := strings.Split(value, constants.PairSep)
+		if len(parts) == 3 {
+			go f.add(common.HexToAddress(parts[0]), common.HexToAddress(parts[1]), common.HexToAddress(parts[2]))
+		}
+	})
 	return f
 }
 
@@ -143,9 +150,19 @@ func (f *DodoV2ProtocolFactory) AfterCalled(from token.Token, to token.Token, ca
 			token0, token1 = token1, token0
 		}
 		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-		ps, _ = f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
-			return ps, nil
-		})
+		if len(ps) == 0 {
+			f.nils.Add(pair)
+		} else {
+			ps, _ = f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+				if len(current) == 0 {
+					return ps, nil
+				}
+				ps = slices.DeleteFunc(ps, func(p protocol.Protocol) bool {
+					return slices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == p.Id() })
+				})
+				return append(current, ps...), nil
+			})
+		}
 		return ps
 	}
 	return nil
@@ -179,11 +196,13 @@ func (f *DodoV2ProtocolFactory) add(address, baseToken, quoteToken common.Addres
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 	_, err = f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-		if len(current) == 0 {
-			current = make([]protocol.Protocol, 0, 1)
+		if !slices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == p.Id() }) {
+			current = append(current, p)
+			go f.Scale().Notify(f, fmt.Sprintf("%s%s%s%s%s", address, constants.PairSep, baseToken, constants.PairSep, quoteToken))
 		}
-		return append(current, p), nil
+		return current, nil
 	})
+	f.nils.Remove(pair)
 	return err
 }
 
@@ -194,21 +213,20 @@ func (f *DodoV2ProtocolFactory) processLog(s *protocol.NilState, log *types.Log,
 		if err := state.Unpack(event, "NewDVM", f.Abi, log); err != nil {
 			return nil, err
 		}
-		return s, f.add(event.Dvm, event.BaseToken, event.QuoteToken)
+		go f.add(event.Dvm, event.BaseToken, event.QuoteToken)
 	case f.Abi.Events["NewDSP"].ID:
 		event := new(dodo.DodoV2FactoryNewDSP)
 		if err := state.Unpack(event, "NewDSP", f.Abi, log); err != nil {
 			return nil, err
 		}
-		return s, f.add(event.DSP, event.BaseToken, event.QuoteToken)
+		go f.add(event.DSP, event.BaseToken, event.QuoteToken)
 	case f.Abi.Events["NewDPP"].ID:
 		event := new(dodo.DodoV2FactoryNewDPP)
 		if err := state.Unpack(event, "NewDPP", f.Abi, log); err != nil {
 			return nil, err
 		}
-		return s, f.add(event.Dpp, event.BaseToken, event.QuoteToken)
+		go f.add(event.Dpp, event.BaseToken, event.QuoteToken)
 		// TODO Remove events may be unnecessary
-	default:
-		return nil, nil
 	}
+	return nil, nil
 }
