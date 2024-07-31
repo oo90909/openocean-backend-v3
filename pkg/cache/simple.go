@@ -29,14 +29,13 @@ func (c *LoadableSimpleCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, er
 }
 
 func (c *LoadableSimpleCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, error) {
-	var current V
 	c.mu.Lock()
-	e, ok := c.data[key]
-	if ok {
-		current = e.value
-		delete(c.data, key)
-	}
-	e = newEntry[K, V](key, func(key K) (V, error) {
+	exist, ok := c.data[key]
+	e := newEntry[K, V](key, func(key K) (V, error) {
+		var current V
+		if ok {
+			current, _ = exist.getOrLoad(nil)
+		}
 		return reloader(key, current)
 	})
 	c.data[key] = e
