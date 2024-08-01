@@ -584,6 +584,58 @@ func (p *gambitV1Protocol) processLog(s *gambitV1State, log *types.Log, header *
 		if i := p.tokenIndex(event.Token); i >= 0 {
 			return s.updateGambitAmounts(i, new(big.Int).Neg(event.Amount)), nil
 		}
+
+	case p.Abi.Events["IncreaseUsdeAmount"].ID:
+		event := new(gambit.EquityIncreaseUsdeAmount)
+		if err := state.Unpack(event, "IncreaseUsdeAmount", p.Abi, log); err != nil {
+			return nil, err
+		}
+		if i := p.tokenIndex(event.Token); i >= 0 {
+			return s.updateGambitAmounts(i, event.Amount), nil
+		}
+	case p.Abi.Events["DecreaseUsdeAmount"].ID:
+		event := new(gambit.EquityDecreaseUsdeAmount)
+		if err := state.Unpack(event, "DecreaseUsdeAmount", p.Abi, log); err != nil {
+			return nil, err
+		}
+		if i := p.tokenIndex(event.Token); i >= 0 {
+			return s.updateGambitAmounts(i, new(big.Int).Neg(event.Amount)), nil
+		}
+
+	case p.Abi.Events["IncreaseUsdqAmount"].ID:
+		event := new(gambit.QuickIncreaseUsdqAmount)
+		if err := state.Unpack(event, "IncreaseUsdqAmount", p.Abi, log); err != nil {
+			return nil, err
+		}
+		if i := p.tokenIndex(event.Token); i >= 0 {
+			return s.updateGambitAmounts(i, event.Amount), nil
+		}
+	case p.Abi.Events["DecreaseUsdqAmount"].ID:
+		event := new(gambit.QuickDecreaseUsdqAmount)
+		if err := state.Unpack(event, "DecreaseUsdqAmount", p.Abi, log); err != nil {
+			return nil, err
+		}
+		if i := p.tokenIndex(event.Token); i >= 0 {
+			return s.updateGambitAmounts(i, new(big.Int).Neg(event.Amount)), nil
+		}
+
+	case p.Abi.Events["IncreaseUsdkAmount"].ID:
+		event := new(gambit.KinetixIncreaseUsdkAmount)
+		if err := state.Unpack(event, "IncreaseUsdkAmount", p.Abi, log); err != nil {
+			return nil, err
+		}
+		if i := p.tokenIndex(event.Token); i >= 0 {
+			return s.updateGambitAmounts(i, event.Amount), nil
+		}
+	case p.Abi.Events["DecreaseUsdkAmount"].ID:
+		event := new(gambit.KinetixDecreaseUsdkAmount)
+		if err := state.Unpack(event, "DecreaseUsdkAmount", p.Abi, log); err != nil {
+			return nil, err
+		}
+		if i := p.tokenIndex(event.Token); i >= 0 {
+			return s.updateGambitAmounts(i, new(big.Int).Neg(event.Amount)), nil
+		}
+
 	default:
 		return nil, nil
 	}
