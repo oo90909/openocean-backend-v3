@@ -13,7 +13,8 @@ type curveNgProtocol struct {
 func (p *curveNgProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	s := p.curveV1Protocol.NormalizeState(raw, blockNumber).(*curveV1State)
 	raws := raw.([]any)
-	s.Constants.Rates = raws[len(raws)-1].([]*big.Int)
+	s.Rates = raws[len(raws)-1].([]*big.Int)
+	s.Constants.Rates = s.Rates
 	return s
 }
 

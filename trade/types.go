@@ -166,7 +166,7 @@ type Swap struct {
 	Data        string        `json:"data"`
 	ChainId     chain.ChainId `json:"chainId"`
 	RfqDeadline uint64        `json:"rfqDeadline"`
-	GmxFee      string        `json:"gmxFee"`
+	GmxFee      uint64        `json:"gmxFee"`
 }
 
 var (

@@ -22,9 +22,12 @@ func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
 	if referrer == Web || referrer == Mobile {
 		flags = flags.Set(EnableGmxV2)
 	}
+	if disableRfqForReferrer(referrer) {
+		flags = flags.Set(DisableRfqProtocols)
+	}
 	return flags
 }
 
-func DisableRfqForReferrer(referrer common.Address) bool {
+func disableRfqForReferrer(referrer common.Address) bool {
 	return referrer == Defillama || referrer == Symbiosis || referrer == Squid || referrer == Metamask
 }

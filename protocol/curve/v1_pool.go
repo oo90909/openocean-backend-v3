@@ -152,7 +152,11 @@ func (p *curveV1Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
-		state.(*curveV1State).Constants = newV1Constants(p.tokens, p.config)
+		s := state.(*curveV1State)
+		s.Constants = newV1Constants(p.tokens, p.config)
+		if s.Rates != nil {
+			s.Constants.Rates = s.Rates
+		}
 	}
 	return state, blockNumber, err
 }
