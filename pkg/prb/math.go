@@ -1,12 +1,13 @@
-package velocore
+package prb
 
 import (
 	"math/big"
+	"sync"
 
 	"backend.v3/constants"
 )
 
-func cexp2(x *big.Int) *big.Int {
+func Exp2(x *big.Int) *big.Int {
 	result, _ := new(big.Int).SetString("0x800000000000000000000000000000000000000000000000", 0)
 	y := new(big.Int)
 
@@ -229,7 +230,13 @@ func cexp2(x *big.Int) *big.Int {
 	return result.Mul(result, constants.BigPows[18]).Rsh(result, 191-uint(new(big.Int).Rsh(x, 64).Uint64()))
 }
 
+var bigInts sync.Map
+
 func asBigInt(s string) *big.Int {
-	v, _ := new(big.Int).SetString(s, 0)
-	return v
+	if v, ok := bigInts.Load(s); ok {
+		return v.(*big.Int)
+	}
+	b, _ := new(big.Int).SetString(s, 0)
+	bigInts.LoadOrStore(s, b)
+	return b
 }

@@ -4,6 +4,7 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"backend.v3/pkg/prb"
 	umath "backend.v3/protocol/uniswap/math"
 	"github.com/ethereum/go-ethereum/common/math"
 )
@@ -206,7 +207,7 @@ func exp2(x *big.Int) *big.Int {
 		panic("exp2: input too big")
 	}
 	x = new(big.Int).Lsh(x, 64)
-	return cexp2(x.Div(x, constants.BigPows[18]))
+	return prb.Exp2(x.Div(x, constants.BigPows[18]))
 }
 
 func powReciprocal(x, n *big.Int) (*big.Int, *big.Int) {

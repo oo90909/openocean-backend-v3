@@ -7,6 +7,8 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/route"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
@@ -31,6 +33,12 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 
 	amount, fee, feeShare := b.Request.AmountAndFees()
 	if b.pf == nil {
+		builders := []*route.Builder{route.NewBuilder(b.Request.Disabled, protocolPredicate(b.Request.Flags))}
+		if b.Request.Flags.IsSet(trade.EnableGmxV2) {
+			builders = append(builders, route.NewBuilderWith(nil, func(p protocol.Protocol) bool {
+				return b.Request.GmxProtocols.Has(name.ProtocolName(p.Name()))
+			}, route.SimpleSubRoutePartition, true))
+		}
 		b.pf = newPathFinder(
 			ctx,
 			b.Request.In,
@@ -38,15 +46,14 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			b.Request.Connectors,
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
-			b.Request.Disabled,
-			protocolPredicate(&b.Request.QuoteRequest),
+			builders...,
 		)
 	}
 	b.pf = b.pf.ensure()
 	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
 	if b.Request.Account != constants.ZeroAddress && b.Output().Cmp(constants.BigZero) > 0 {
-		if b.Request.PriorityReferrerFee > 0 && b.pf.WithinProtocols(b.Request.PriorityProtocols) {
+		if b.Request.PriorityReferrerFee > 0 && b.pf.withinProtocols(b.Request.PriorityProtocols) {
 			amount, fee, feeShare = b.Request.AmountAndPriorityFees()
 		}
 
@@ -68,7 +75,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableSlippageCollection)
 		}
 
-		cb = b.pf.BuildCalls(cb)
+		cb = b.pf.buildCalls(cb)
 		cb.Settle(trade.Settlement{
 			Output:       b.Output(),
 			CollectRatio: 0, // TODO the caller contract has been modified to adapt trading fee, so set 0 to collect positive slippage only

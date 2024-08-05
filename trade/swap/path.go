@@ -25,7 +25,7 @@ type pathFinder struct {
 	connectors route.Connectors
 	deepLevel  uint8
 	gasPrice   *big.Int
-	builder    *route.Builder
+	builders   []*route.Builder
 
 	fromConnector  token.Token
 	toConnector    token.Token
@@ -43,8 +43,7 @@ func newPathFinder(
 	connectors route.Connectors,
 	deepLevel uint8,
 	gasPrice *big.Int,
-	disabled set.Set[name.ProtocolName],
-	predicate protocol.Predicate,
+	builders ...*route.Builder,
 ) *pathFinder {
 	return &pathFinder{
 		ctx:        ctx,
@@ -53,7 +52,7 @@ func newPathFinder(
 		connectors: connectors.Exclude(from, to),
 		deepLevel:  deepLevel,
 		gasPrice:   gasPrice,
-		builder:    route.NewBuilder(disabled, predicate),
+		builders:   builders,
 	}
 }
 
@@ -136,10 +135,11 @@ func (pf *pathFinder) ensureRoutes() {
 			for _, c := range cs {
 				hash := c.Hash()
 				if !hashes.Has(hash) {
-					r := route.NewRoute(pf.from, pf.to, route.DefaultRoutePartition, pf.pricesToNative, pf.gasPrice)
-					r = r.EnsureOrDispose(pf.ctx, c, route.DefaultSubRoutePartition, pf.builder)
-					if r != nil {
-						routes = append(routes, r)
+					for _, b := range pf.builders {
+						r := b.Build(pf.from, pf.to, route.DefaultRoutePartition, pf.pricesToNative, pf.gasPrice)
+						if r = b.EnsureOrDispose(pf.ctx, c, r); r != nil {
+							routes = append(routes, r)
+						}
 					}
 					hashes.Add(hash)
 				}
@@ -153,16 +153,19 @@ func (pf *pathFinder) ensureRoutes() {
 
 func (pf *pathFinder) ensureStates() {
 	ids := set.NewMapSet[string]()
-	protocols := pf.builder.Protocols(func(p protocol.Protocol) bool {
-		id := p.Id()
-		if ids.Has(id) {
+	var protocols []protocol.Protocol
+	for _, b := range pf.builders {
+		protocols = append(protocols, b.Protocols(func(p protocol.Protocol) bool {
+			id := p.Id()
+			if ids.Has(id) {
+				return false
+			}
+			if aware, ok := p.(state.StateAware); ok && aware.Stale() {
+				return ids.Add(id)
+			}
 			return false
-		}
-		if aware, ok := p.(state.StateAware); ok && aware.Stale() {
-			return ids.Add(id)
-		}
-		return false
-	})
+		})...)
+	}
 	pf.ctx.UpdateStates(protocols...)
 }
 
@@ -184,7 +187,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 	return pf
 }
 
-func (pf *pathFinder) WithinProtocols(names set.Set[name.ProtocolName]) bool {
+func (pf *pathFinder) withinProtocols(names set.Set[name.ProtocolName]) bool {
 	if pf.distribution != nil {
 		return slices.Every(pf.distribution.Distribution(), func(i int, e uint8) bool {
 			return e == 0 || pf.routes[i].WithinProtocols(names, e)
@@ -193,7 +196,7 @@ func (pf *pathFinder) WithinProtocols(names set.Set[name.ProtocolName]) bool {
 	return false
 }
 
-func (pf *pathFinder) BuildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
+func (pf *pathFinder) buildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 	d := make(trade.Distributed[*route.Route], 0, 1)
 	for i, part := range pf.distribution.Distribution() {
 		if part > 0 {
@@ -224,8 +227,8 @@ func (pf *pathFinder) description() trade.Path {
 	}
 }
 
-func protocolPredicate(r *trade.QuoteRequest) protocol.Predicate {
-	if r.Flags.IsSet(trade.DisableRfqProtocols) {
+func protocolPredicate(flags trade.SwapFlags) protocol.Predicate {
+	if flags.IsSet(trade.DisableRfqProtocols) {
 		return func(p protocol.Protocol) bool {
 			return !p.Factory().Flags().Rfq
 		}

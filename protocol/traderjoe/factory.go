@@ -57,6 +57,7 @@ func NewTraderJoeV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = v2FactoryAbi
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 
@@ -71,6 +72,7 @@ func NewTraderJoeV21ProtocolFactory(ctx protocol.Context, name name.ProtocolName
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = v21FactoryAbi
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

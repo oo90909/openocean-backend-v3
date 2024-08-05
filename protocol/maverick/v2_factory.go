@@ -9,6 +9,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/maverick"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -42,6 +43,12 @@ func NewMaverickV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
 	f.Abi = abis.Get(maverick.MaverickV2FactoryABI)
+	f.Scale().OnNotification(f, func(value string) {
+		parts := strings.Split(value, constants.PairSep)
+		if len(parts) == 3 {
+			go f.add(common.HexToAddress(parts[0]), common.HexToAddress(parts[1]), common.HexToAddress(parts[2]))
+		}
+	})
 	return f
 }
 
@@ -169,9 +176,6 @@ func (f *MaverickV2ProtocolFactory) AfterCalled(from token.Token, to token.Token
 		if pools, ok := results[0].([]common.Address); ok {
 			ids := make([]string, 0, len(pools))
 			ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-				if len(current) == 0 {
-					current = make([]protocol.Protocol, 0, len(pools))
-				}
 				for _, pool := range pools {
 					if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == pool }) {
 						current = append(current, f.createProtocol(pool, token0, token1))
@@ -200,41 +204,42 @@ func (f *MaverickV2ProtocolFactory) processLog(s *protocol.NilState, log *types.
 		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
-		pair := fmt.Sprintf("%s%s%s", event.TokenA, constants.PairSep, event.TokenB)
-		go func() {
-			defer f.nils.Remove(pair)
-			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(event.TokenA)
-			if err != nil {
-				return
-			}
-			token1, err := tl.Locate(event.TokenB)
-			if err != nil {
-				return
-			}
-			f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-				if len(current) == 0 {
-					current = make([]protocol.Protocol, 0, 1)
-				}
-				p := f.createProtocol(event.PoolAddress, token0, token1)
-				current = append(current, p)
-
-				ids := make([]string, 0, len(current))
-				for _, p := range current {
-					ids = append(ids, p.Id())
-				}
-				go func() {
-					s := storage.ServiceStorageOfChain(f.ChainId())
-					identifier := f.identifier(token0, token1)
-					if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
-						f.Logger.Error().Strs("addrs", ids).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
-					}
-				}()
-
-				return current, nil
-			})
-		}()
+		go f.add(event.TokenA, event.TokenB, event.PoolAddress)
 	}
 
 	return nil, nil
+}
+
+func (f *MaverickV2ProtocolFactory) add(t0, t1, pool common.Address) error {
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, err := tl.Locate(t0)
+	if err != nil {
+		return err
+	}
+	token1, err := tl.Locate(t1)
+	if err != nil {
+		return err
+	}
+
+	pair := fmt.Sprintf("%s%s%s", t0, constants.PairSep, t1)
+	ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+		p := f.createProtocol(pool, token0, token1)
+		if !goslices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == p.Id() }) {
+			current = append(current, p)
+			go f.Scale().Notify(f, fmt.Sprintf("%s%s%s", pair, constants.PairSep, pool))
+		}
+		return current, nil
+	})
+	f.nils.Remove(pair)
+
+	if config.Master() {
+		ids := make([]string, len(ps))
+		for i, p := range ps {
+			ids[i] = p.Id()
+		}
+		s := storage.ServiceStorageOfChain(f.ChainId())
+		identifier := f.identifier(token0, token1)
+		return s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids})
+	}
+	return nil
 }

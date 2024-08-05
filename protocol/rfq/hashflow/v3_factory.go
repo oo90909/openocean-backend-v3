@@ -60,7 +60,7 @@ func (f *HashflowV3ProtocolFactory) refreshMarketMakers(ch chan<- []string) (err
 			}()
 		} else {
 			go func() {
-				time.Sleep(15 * time.Minute) // auto refresh after a quarter
+				time.Sleep(protocol.AdaptiveInterval(15 * time.Minute)) // auto refresh after a quarter
 				f.refreshMarketMakers(ch)
 			}()
 		}

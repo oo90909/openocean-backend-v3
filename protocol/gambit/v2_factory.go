@@ -1,71 +1,59 @@
 package gambit
 
 import (
-	"encoding/json"
-	"log"
+	"math/big"
 	"net/http"
 	"net/url"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/gambit"
 	"backend.v3/config"
 	"backend.v3/constants"
-	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
 )
 
-var (
-	DataStoreABI = abis.Get(gambit.DataSoreABI)
-)
-
 type GmxV2ProtocolFactory struct {
 	protocol.BaseFactory
 
-	initialized atomic.Bool
-
-	vault        common.Address
-	readerHelper common.Address
-	dataStore    common.Address
-	router       common.Address
-
-	client *gmxV2Client
-
+	reader    common.Address
+	store     common.Address
+	vault     common.Address
+	router    common.Address
+	client    *gmxV2Client
 	protocols sync.Map
 }
 
-func NewGmxV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName,
-	address, dataStore, vault, router, reader common.Address, baseUrl string) protocol.Factory {
-	f := &GmxV2ProtocolFactory{
-		vault:        vault,
-		readerHelper: reader,
-		dataStore:    dataStore,
-		router:       router,
-	}
-
+func NewGmxV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, exchanger, reader, store, vault, router common.Address, baseUrl string) protocol.Factory {
 	u, _ := url.Parse(baseUrl)
-	f.client = &gmxV2Client{
-		c:      &http.Client{Timeout: 3 * time.Second},
-		apiUrl: u,
+	f := &GmxV2ProtocolFactory{
+		reader: reader,
+		store:  store,
+		vault:  vault,
+		router: router,
+		client: &gmxV2Client{
+			c:      &http.Client{Timeout: 3 * time.Second},
+			apiUrl: u,
+		},
 	}
-	f.EnsureBaseFactory(ctx, address, name)
+	f.EnsureBaseFactory(ctx, exchanger, name)
 	return f
 }
 
 func (f *GmxV2ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	ch := make(chan []Markets)
-	go f.registerProtocols(ch)
-	go f.registerProtocolsPrice(ch, nil)
+	ch := make(chan []gambit.MarketProps)
+	go f.refreshMarkets(ch)
+	go f.refreshTickers(ch, nil)
 }
 
-func (f *GmxV2ProtocolFactory) registerProtocols(ch chan<- []Markets) (err error) {
+func (f *GmxV2ProtocolFactory) refreshMarkets(ch chan<- []gambit.MarketProps) (err error) {
 	defer func() {
 		if r := recover(); r != nil || err != nil {
 			if r != nil {
@@ -75,55 +63,34 @@ func (f *GmxV2ProtocolFactory) registerProtocols(ch chan<- []Markets) (err error
 			}
 			go func() {
 				time.Sleep(30 * time.Second) // retry after 30 seconds
-				f.registerProtocols(ch)
+				f.refreshMarkets(ch)
 			}()
 		} else {
 			go func() {
-				time.Sleep(time.Hour) // auto refresh after an hour
-				f.registerProtocols(ch)
+				time.Sleep(protocol.AdaptiveInterval(15 * time.Minute)) // auto refresh after an hour
+				f.refreshMarkets(ch)
 			}()
 		}
 	}()
-	f.Logger.Info().Msg("initialize pool")
+	f.Logger.Info().Msg("refresh markets")
 
-	m := multicall.MulticallOfChain(f.ChainId())
-	helper := multicall.NewContract(f.readerHelper, abis.Get(gambit.ReaderABI))
-	calls := []*multicall.ContractCall{
-		helper.Call("getMarkets", f.dataStore, constants.BigZero, toBig("50")),
-	}
-	ctx, cancel := config.RpcContext()
-	defer cancel()
-	_, raws, err := m.Aggregate(ctx, calls...)
+	c, err := gambit.NewReaderCaller(f.reader, f.Context().RpcClient())
 	if err != nil {
 		return
 	}
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	markets, err := c.GetMarkets(&bind.CallOpts{Context: ctx}, f.store, constants.BigZero, big.NewInt(1000))
+	ch <- markets
 
-	if !f.initialized.Load() {
-
-		for _, item := range raws {
-			byteSlice, err := json.Marshal(item)
-			if err != nil {
-				log.Fatalf("Error marshalling data: %v", err)
-			}
-			var data []Markets
-			err11 := json.Unmarshal([]byte(byteSlice), &data)
-			if err11 != nil {
-				log.Fatal(err)
-			}
-			ch <- data
-
-		}
-	}
-
-	f.initialized.Store(true)
 	return
 }
 
-func (f *GmxV2ProtocolFactory) registerProtocolsPrice(ch <-chan []Markets, marketMakers []Markets) {
+func (f *GmxV2ProtocolFactory) refreshTickers(ch <-chan []gambit.MarketProps, markets []gambit.MarketProps) {
 	defer func() {
 		if r := recover(); r != nil {
-			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "PriceTickerts").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
-			go f.registerProtocolsPrice(ch, marketMakers) // auto restart after paniking
+			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "Tickers").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			go f.refreshTickers(ch, markets) // auto restart after paniking
 		}
 	}()
 
@@ -131,56 +98,51 @@ func (f *GmxV2ProtocolFactory) registerProtocolsPrice(ch <-chan []Markets, marke
 	for {
 		select {
 		case value := <-ch:
-			marketMakers = value
-		case <-time.NewTimer(5 * time.Second).C: // refresh every 5 seconds
+			markets = value
+		case <-time.NewTimer(3 * time.Second).C: // refresh every 3 seconds
 		}
 
-		if len(marketMakers) > 0 {
-			prices := make([]TickertsApi, 0)
-			var err1 error
+		if len(markets) > 0 {
+			var tickers []ticker
+			var err error
 			if config.Master() {
-				prices, err1 = f.client.tickers()
-				if err1 != nil {
-					f.Logger.Warn().Str("refresh", "PriceTickerts").Stringer("timeout", f.client.c.Timeout).Err(err1).Send()
+				tickers, err = f.client.tickers()
+				if err != nil {
+					f.Logger.Warn().Str("refresh", "Tickers").Stringer("timeout", f.client.c.Timeout).Err(err).Send()
 					continue
 				}
 			}
 
-			for _, tokens := range marketMakers {
-				var p *GmxV2Protocol
-				marketToken := tokens.MarketToken
-				v, ok := f.protocols.Load(marketToken)
-				if ok {
-					p = v.(*GmxV2Protocol)
+			for _, m := range markets {
+				if m.LongToken == m.ShortToken {
+					continue
+				}
+				var p *gmxV2Protocol
+				market := m.MarketToken
+				if v, ok := f.protocols.Load(market); ok {
+					p = v.(*gmxV2Protocol)
 				} else {
-
-					longToken, _ := tl.Locate(tokens.LongToken)   //.(common.Address))
-					shortToken, _ := tl.Locate(tokens.ShortToken) //.(common.Address))
-					tokens := []token.Token{longToken, shortToken}
-
-					if longToken.Equals(token.EtherOnChain(f.ChainId()).Wrapped()) || shortToken.Equals(token.EtherOnChain(f.ChainId()).Wrapped()) {
-						tokens = append(tokens, token.EtherOnChain(f.ChainId()))
+					long, _ := tl.Locate(m.LongToken)
+					short, _ := tl.Locate(m.ShortToken)
+					ether := token.EtherOnChain(f.ChainId())
+					if ether.Wrapped().Equals(long) {
+						long = ether
 					}
-
-					p = &GmxV2Protocol{
-						dataStore:             f.dataStore,
-						readerHelper:          f.readerHelper,
-						vault:                 f.vault,
-						router:                f.router,
-						tokens:                tokens,
-						virtualMarketIdByte32: hashData([]string{"bytes32", "address"}, []interface{}{VIRTUAL_MARKET_ID_KEY, marketToken}),
+					if ether.Wrapped().Equals(short) {
+						short = ether
 					}
-					p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
-					p.EnsureBaseProtocol(f, marketToken)
-					p.Abi = abis.Get(gambit.RouterABI)
-					f.protocols.Store(marketToken, p)
-
+					p = &gmxV2Protocol{tokens: []token.Token{long, short}}
+					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil) // TODO handling gmxV2 events
+					p.EnsureBaseProtocol(f, market)
+					p.Abi = abis.Get(gambit.ExchangeRouterABI)
+					p.Flgs.Exclusive = true
+					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+					f.protocols.Store(market, p)
 				}
 				if config.Master() {
-					p.setTokenPrice(prices)
+					p.setTickers(tickers)
 				}
 			}
-
 		}
 	}
 }
@@ -191,7 +153,7 @@ func (f *GmxV2ProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 	}
 	ps := []protocol.Protocol{}
 	f.protocols.Range(func(_, value any) bool {
-		p := value.(*GmxV2Protocol)
+		p := value.(*gmxV2Protocol)
 		if p.Supports(from) && p.Supports(to) {
 			ps = append(ps, p)
 		}

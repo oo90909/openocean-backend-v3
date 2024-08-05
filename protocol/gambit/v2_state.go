@@ -2,98 +2,31 @@ package gambit
 
 import (
 	"encoding/json"
-	"errors"
 	"io"
 	"math/big"
 	"net/http"
 	"net/url"
+	"time"
 
 	"backend.v3/constants"
 	"backend.v3/protocol/rfq"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
 )
 
-type gmxV2RfqState struct {
-	GmxV2State *GmxV2State                         `json:"g2s"`
-	Offchain   *rfq.OffchainState[TokenPricesData] `json:"offchain,omitemptygmxv2"`
+type ticker struct {
+	Token    common.Address `json:"tokenAddress"`
+	MinPrice string         `json:"minPrice"`
+	MaxPrice string         `json:"maxPrice"`
 }
 
-type Markets struct {
-	MarketToken common.Address `json:"marketToken"`
-	IndexToken  common.Address `json:"indexToken"`
-	LongToken   common.Address `json:"longToken"`
-	ShortToken  common.Address `json:"shortToken"`
-}
 type gmxV2Client struct {
 	c      *http.Client
 	apiUrl *url.URL
 }
 
-type GetPriceImpactUsdParams struct {
-	tokenA                        int
-	tokenB                        int
-	priceForTokenA                *big.Int
-	priceForTokenB                *big.Int
-	usdDeltaForTokenA             *big.Int
-	usdDeltaForTokenB             *big.Int
-	includeVirtualInventoryImpact bool
-}
-type PoolParams struct {
-	poolUsdForTokenA     *big.Int
-	poolUsdForTokenB     *big.Int
-	nextPoolUsdForTokenA *big.Int
-	nextPoolUsdForTokenB *big.Int
-}
-
-type TokenPrice struct {
-	min      *big.Int
-	max      *big.Int
-	midPrice *big.Int
-}
-
-type Tickerts struct {
-	min *big.Int
-	max *big.Int
-}
-
-type TickertsApi struct {
-	TokenAddress string `json:"tokenAddress"`
-	TokenSymbol  string `json:"tokenSymbol"`
-	MinPrice     string `json:"minPrice"`
-	MaxPrice     string `json:"maxPrice"`
-	UpdatedAt    int64  `json:"updatedAt"`
-}
-
-type TokenPricesData map[string]Tickerts
-
-type GmxV2State struct {
-	SwapFeeFactorTrue             *big.Int   `json:"sfft"`
-	SwapFeeFactorFalse            *big.Int   `json:"sfff"`
-	UiFee                         *big.Int   `json:"uf"`
-	UiFeeFactor                   *big.Int   `json:"uff"`
-	SwapImpactExponentFactor      *big.Int   `json:"sief"`
-	SwapImpactFactorTrue          *big.Int   `json:"sift"`
-	SwapImpactFactorFalse         *big.Int   `json:"siff"`
-	VirtualInventoryForSwapsTrue  *big.Int   `json:"vifwst"`
-	VirtualInventoryForSwapsFalse *big.Int   `json:"vifwsf"`
-	BaseGasLimit                  *big.Int   `json:"bsl"`
-	MultiplierFactor              *big.Int   `json:"mf"`
-	EstimatedGasLimit             *big.Int   `json:"eg"`
-	SwapOrderGasLimitKey          *big.Int   `json:"sogl"`
-	SwapImpactPoolAmount          []*big.Int `json:"spa"`
-	PoolAmount                    []*big.Int `json:"pa"`
-	GasFeeBaseAmount              *big.Int   `json:"gfba"`
-	GasFeePerOracle               *big.Int   `json:"gfpo"`
-}
-
-var (
-	errOverflow = errors.New("overflow")
-)
-
-func (cc *gmxV2Client) tickers() ([]TickertsApi, error) {
+func (cc *gmxV2Client) tickers() ([]ticker, error) {
 	u := cc.apiUrl.JoinPath("tickers")
-	// q := u.Query()
-	// u.RawQuery = q.Encode()
 	req, _ := http.NewRequest(http.MethodGet, u.String(), nil)
 	res, err := cc.c.Do(req)
 	if err != nil {
@@ -106,308 +39,240 @@ func (cc *gmxV2Client) tickers() ([]TickertsApi, error) {
 		return nil, err
 	}
 
-	var price []TickertsApi //额外处理数据结构
-	err = json.Unmarshal(data, &price)
+	var tickers []ticker
+	err = json.Unmarshal(data, &tickers)
 	if err != nil {
 		return nil, err
 	}
-	return price, nil
+	return tickers, nil
 }
 
-func (s *GmxV2State) compute(i, j int, input *big.Int, tokenPricesFrom, tokenPricesTo Tickerts, virtualMarketIdByte32 [32]byte) (output *big.Int) {
+type priceImpactUsdParams struct {
+	tokenA            int
+	tokenB            int
+	priceForTokenA    *big.Int
+	priceForTokenB    *big.Int
+	usdDeltaForTokenA *big.Int
+	usdDeltaForTokenB *big.Int
+	// includeVirtualInventoryImpact bool // always true
+}
+
+func (p *priceImpactUsdParams) nextPoolAmountsParams(amountA, amountB *big.Int) poolParams {
+	poolUsdForTokenA := new(big.Int).Mul(amountA, p.priceForTokenA)
+	if p.usdDeltaForTokenA.Cmp(constants.BigZero) < 0 && new(big.Int).Neg(p.usdDeltaForTokenA).Cmp(poolUsdForTokenA) > 0 {
+		panic("usd delta exceeds pool value")
+	}
+	poolUsdForTokenB := new(big.Int).Mul(amountB, p.priceForTokenB)
+	if p.usdDeltaForTokenB.Cmp(constants.BigZero) < 0 && new(big.Int).Neg(p.usdDeltaForTokenB).Cmp(poolUsdForTokenB) > 0 {
+		panic("usd delta exceeds pool value")
+	}
+
+	return poolParams{
+		poolUsdForTokenA:     poolUsdForTokenA,
+		poolUsdForTokenB:     poolUsdForTokenB,
+		nextPoolUsdForTokenA: new(big.Int).Add(poolUsdForTokenA, p.usdDeltaForTokenA),
+		nextPoolUsdForTokenB: new(big.Int).Add(poolUsdForTokenB, p.usdDeltaForTokenB),
+	}
+}
+
+type poolParams struct {
+	poolUsdForTokenA     *big.Int
+	poolUsdForTokenB     *big.Int
+	nextPoolUsdForTokenA *big.Int
+	nextPoolUsdForTokenB *big.Int
+}
+
+type tokenPrice struct {
+	Min *big.Int `json:"min"`
+	Max *big.Int `json:"max"`
+	Mid *big.Int `json:"mid"`
+}
+
+func (p *tokenPrice) swapImpactAmountWithCap(impact, maxImpact *big.Int) (impactAmount *big.Int, cappedDiff *big.Int) {
+	cappedDiff = constants.BigZero
+	if impact.Cmp(constants.BigZero) > 0 {
+		impactAmount = new(big.Int).Quo(impact, p.Max)
+		if impactAmount.Cmp(maxImpact) > 0 {
+			cappedDiff = new(big.Int).Mul(new(big.Int).Sub(impactAmount, maxImpact), p.Max)
+			impactAmount.Set(maxImpact)
+		}
+	} else {
+		impactAmount = roundUpMagnitudeDivision(impact, p.Min)
+	}
+	return
+}
+
+type tokenPrices struct {
+	Prices    []tokenPrice `json:"ps"`
+	Timestamp time.Time    `json:"ts"`
+}
+
+type gmxV2State struct {
+	VirtualMarketId          string                          `json:"vmid"`
+	PositiveSwapFeeFactor    *big.Int                        `json:"psff"`
+	NegativeSwapFeeFactor    *big.Int                        `json:"nsff"`
+	MaxUiFee                 *big.Int                        `json:"uf"`
+	UiFeeFactor              *big.Int                        `json:"uff"`
+	SwapImpactExponentFactor *big.Int                        `json:"sief"`
+	PositiveSwapImpactFactor *big.Int                        `json:"psif"`
+	NegativeSwapImpactFactor *big.Int                        `json:"nsif"`
+	MultiplierFactor         *big.Int                        `json:"mf"`
+	SingleSwapGasLimit       *big.Int                        `json:"eg"`
+	SwapOrderGasLimit        *big.Int                        `json:"sogl"`
+	GasFeeBaseAmount         *big.Int                        `json:"gfba"`
+	GasFeePerOracle          *big.Int                        `json:"gfpo"`
+	PoolAmounts              []*big.Int                      `json:"pa"`
+	SwapImpactPoolAmounts    []*big.Int                      `json:"spa"`
+	MaxPoolAmounts           []*big.Int                      `json:"mpa"`
+	VirtualInventoryForSwaps []*big.Int                      `json:"vifs"`
+	Offchain                 *rfq.OffchainState[tokenPrices] `json:"offchain,omitempty"`
+}
+
+func (s *gmxV2State) compute(i, j int, input *big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			output = constants.BigZero
 		}
 	}()
 
-	fromIndex := i //new(big.Int).SetInt64(int64(i))
-	toIndex := j   //new(big.Int).SetInt64(int64(j))
-	fromPriceMin := tokenPricesFrom.min
-	fromPriceMax := tokenPricesFrom.max
-	toPriceMin := tokenPricesTo.min
-	toPriceMax := tokenPricesTo.max
+	offchain := s.Offchain.Get()
+	in := offchain.Prices[i]
+	out := offchain.Prices[j]
 
-	tokenInPrice := &TokenPrice{
-		min: fromPriceMin, max: fromPriceMax,
-		midPrice: new(big.Int).Div(new(big.Int).Add(fromPriceMin, fromPriceMax), constants.BigTwo),
-	}
-	tokenOutPrice := &TokenPrice{
-		min: toPriceMin, max: toPriceMax,
-		midPrice: new(big.Int).Div(new(big.Int).Add(toPriceMin, toPriceMax), constants.BigTwo),
-	}
-	params := &GetPriceImpactUsdParams{
-		tokenA: fromIndex, tokenB: toIndex,
-		priceForTokenA: tokenInPrice.midPrice, priceForTokenB: tokenOutPrice.midPrice,
-		usdDeltaForTokenA: new(big.Int).Mul(input, tokenInPrice.midPrice), usdDeltaForTokenB: new(big.Int).Neg(new(big.Int).Mul(input, tokenInPrice.midPrice)),
-		includeVirtualInventoryImpact: true,
-	}
-	priceImpactUsd := s.getPriceImpactUsd(params, virtualMarketIdByte32)
+	impact := s.priceImpactUsd(priceImpactUsdParams{
+		tokenA:            i,
+		tokenB:            j,
+		priceForTokenA:    in.Mid,
+		priceForTokenB:    out.Mid,
+		usdDeltaForTokenA: new(big.Int).Mul(input, in.Mid),
+		usdDeltaForTokenB: new(big.Int).Neg(new(big.Int).Mul(input, in.Mid)),
+	})
 
-	amountAfterFees := s.getSwapFees(input, new(big.Int).Cmp(priceImpactUsd) > 0)
-
-	if new(big.Int).Cmp(priceImpactUsd) > 0 {
-		amountIn := amountAfterFees
-		impactAmount, cappedDiffUsd := s.getSwapImpactAmountWithCap(tokenOutPrice, toIndex, priceImpactUsd)
-
-		if cappedDiffUsd.Cmp(constants.BigZero) != 0 {
-			tokenInPriceImpactAmount, _ := s.getSwapImpactAmountWithCap(tokenInPrice, fromIndex, cappedDiffUsd)
-			amountIn = new(big.Int).Add(amountIn, tokenInPriceImpactAmount)
+	fee := s.swapFee(input, impact.Cmp(constants.BigZero) > 0)
+	input = new(big.Int).Sub(input, fee)
+	output = new(big.Int)
+	if impact.Cmp(constants.BigZero) > 0 {
+		impactAmount, cappedDiff := out.swapImpactAmountWithCap(impact, s.SwapImpactPoolAmounts[j])
+		if cappedDiff.Cmp(constants.BigZero) != 0 {
+			priceImpactAmount, _ := in.swapImpactAmountWithCap(cappedDiff, s.SwapImpactPoolAmounts[i])
+			input = input.Add(input, priceImpactAmount)
 		}
-		amountOut := new(big.Int).Div(new(big.Int).Mul(amountIn, tokenInPrice.min), tokenOutPrice.max)
-		return new(big.Int).Add(amountOut, impactAmount)
-	} else {
-		impactAmount, _ := s.getSwapImpactAmountWithCap(tokenInPrice, fromIndex, priceImpactUsd)
-		amountIn := new(big.Int).Sub(amountAfterFees, new(big.Int).Neg(impactAmount))
-		return new(big.Int).Div(new(big.Int).Mul(amountIn, tokenInPrice.min), tokenOutPrice.max)
-	}
-
-}
-
-func (s *GmxV2State) getPriceImpactUsd(params *GetPriceImpactUsdParams, virtualMarketIdByte32 [32]byte) *big.Int {
-	poolParams := s.getNextPoolAmountsUsd(params)
-	priceImpactUsd := s._getPriceImpactUsd(poolParams)
-	if priceImpactUsd.Cmp(constants.BigZero) >= 0 || !params.includeVirtualInventoryImpact {
-		return priceImpactUsd
-	}
-	hasVirtualInventory, virtualPoolAmountForLongToken, virtualPoolAmountForShortToken := s.getVirtualInventoryForSwaps(virtualMarketIdByte32)
-	if !hasVirtualInventory {
-		return priceImpactUsd
-	}
-	var virtualPoolAmountForTokenA, virtualPoolAmountForTokenB *big.Int
-	if params.tokenA == 0 {
-		virtualPoolAmountForTokenA = virtualPoolAmountForLongToken
-		virtualPoolAmountForTokenB = virtualPoolAmountForShortToken
-	} else {
-		virtualPoolAmountForTokenA = virtualPoolAmountForShortToken
-		virtualPoolAmountForTokenB = virtualPoolAmountForLongToken
-	}
-	poolParamsForVirtualInventory := getNextPoolAmountsParams(
-		params,
-		virtualPoolAmountForTokenA,
-		virtualPoolAmountForTokenB,
-	)
-
-	priceImpactUsdForVirtualInventory := s._getPriceImpactUsd(poolParamsForVirtualInventory)
-	if priceImpactUsdForVirtualInventory.Cmp(priceImpactUsd) == -1 {
-		return priceImpactUsdForVirtualInventory
-	}
-	return priceImpactUsd
-}
-
-func (s *GmxV2State) getSwapFees(amount *big.Int, forPositiveImpact bool) *big.Int {
-	feeFactor := s.SwapFeeFactorFalse
-	if forPositiveImpact {
-		feeFactor = s.SwapFeeFactorTrue
-	}
-	feeAmount := applyFactor(amount, feeFactor)
-	uiFeeReceiverFactor := s.getUiFeeFactor()
-	uiFeeAmount := applyFactor(amount, uiFeeReceiverFactor)
-	amountAfterFees := new(big.Int).Sub(new(big.Int).Sub(amount, feeAmount), uiFeeAmount)
-	return amountAfterFees
-}
-
-func (s *GmxV2State) getSwapImpactAmountWithCap(tokenPrice *TokenPrice, tokenIndex int, priceImpactUsd *big.Int) (*big.Int, *big.Int) {
-	var impactAmount, cappedDiffUsd *big.Int
-	cappedDiffUsd = constants.BigZero
-
-	if priceImpactUsd.Cmp(constants.BigZero) > 0 {
-		price := tokenPrice.max
-		impactAmount := new(big.Int).Div(priceImpactUsd, price)
-		maxImpactAmount := s.SwapImpactPoolAmount[tokenIndex]
-
-		if impactAmount.Cmp(maxImpactAmount) > 0 {
-
-			cappedDiffUsd = new(big.Int).Mul(new(big.Int).Sub(impactAmount, maxImpactAmount), price)
-			impactAmount = maxImpactAmount
+		if input.Add(input, fee).Cmp(s.MaxPoolAmounts[i]) <= 0 {
+			output = output.Mul(input, in.Min).Quo(output, out.Max).Add(output, impactAmount)
 		}
 	} else {
-		price := tokenPrice.min
-		impactAmount = roundUpMagnitudeDivision(priceImpactUsd, price)
-	}
-	return impactAmount, cappedDiffUsd
-}
-
-func (s *GmxV2State) getUiFeeFactor() *big.Int {
-	maxUiFeeFactor := s.UiFee
-	uiFeeFactor := s.UiFeeFactor
-	if uiFeeFactor.Cmp(maxUiFeeFactor) < 0 {
-		return uiFeeFactor
-	}
-	return maxUiFeeFactor
-}
-
-func (s *GmxV2State) getNextPoolAmountsUsd(params *GetPriceImpactUsdParams) *PoolParams {
-	poolAmountForTokenA := s.getPoolAmount(params.tokenA)
-	poolAmountForTokenB := s.getPoolAmount(params.tokenB)
-	return getNextPoolAmountsParams(
-		params,
-		poolAmountForTokenA,
-		poolAmountForTokenB,
-	)
-}
-
-func getNextPoolAmountsParams(params *GetPriceImpactUsdParams, poolAmountForTokenA, poolAmountForTokenB *big.Int) *PoolParams {
-	poolUsdForTokenA := new(big.Int).Mul(poolAmountForTokenA, params.priceForTokenA)
-	poolUsdForTokenB := new(big.Int).Mul(poolAmountForTokenB, params.priceForTokenB)
-	nextPoolUsdForTokenA := sumReturnUint256(poolUsdForTokenA, params.usdDeltaForTokenA)
-	nextPoolUsdForTokenB := sumReturnUint256(poolUsdForTokenB, params.usdDeltaForTokenB)
-
-	poolParams := &PoolParams{poolUsdForTokenA: poolUsdForTokenA, poolUsdForTokenB: poolUsdForTokenB,
-		nextPoolUsdForTokenA: nextPoolUsdForTokenA, nextPoolUsdForTokenB: nextPoolUsdForTokenB}
-	return poolParams
-}
-
-func (s *GmxV2State) _getPriceImpactUsd(poolParams *PoolParams) *big.Int {
-	initialDiffUsd := diff(poolParams.poolUsdForTokenA, poolParams.poolUsdForTokenB)
-	nextDiffUsd := diff(poolParams.nextPoolUsdForTokenA, poolParams.nextPoolUsdForTokenB)
-	isSameSideRebalance := false
-	if poolParams.poolUsdForTokenA.Cmp(poolParams.poolUsdForTokenB) == poolParams.nextPoolUsdForTokenA.Cmp(poolParams.nextPoolUsdForTokenB) {
-		isSameSideRebalance = true
-	}
-	impactExponentFactor := s.SwapImpactExponentFactor
-	if isSameSideRebalance {
-		hasPositiveImpact := false
-		if nextDiffUsd.Cmp(initialDiffUsd) > 0 {
-			hasPositiveImpact = true
+		impactAmount, _ := in.swapImpactAmountWithCap(impact, s.SwapImpactPoolAmounts[i])
+		impactAmount = new(big.Int).Neg(impactAmount)
+		if input.Cmp(impactAmount) <= 0 {
+			panic("swap price impact exceeds input")
 		}
-		impactFactor := s.getAdjustedSwapImpactFactor(hasPositiveImpact)
-		return getPriceImpactUsdForSameSideRebalance(
-			initialDiffUsd,
-			nextDiffUsd,
-			impactFactor,
-			impactExponentFactor,
+		input = input.Add(input, impactAmount)
+		if input.Add(input, fee).Cmp(s.MaxPoolAmounts[i]) <= 0 {
+			output = output.Mul(input, in.Min).Quo(output, out.Max)
+		}
+	}
+	// TODO missing validations
+	return
+}
+
+func (s *gmxV2State) priceImpactUsd(params priceImpactUsdParams) *big.Int {
+	impact := s.priceImpact(params.nextPoolAmountsParams(s.PoolAmounts[params.tokenA], s.PoolAmounts[params.tokenB]))
+	if impact.Cmp(constants.BigZero) >= 0 {
+		return impact
+	}
+	if virtualPoolAmountForTokenA, virtualPoolAmountForTokenB, ok := s.virtualInventoryForSwaps(); ok {
+		if params.tokenA == 1 {
+			virtualPoolAmountForTokenA, virtualPoolAmountForTokenB = virtualPoolAmountForTokenB, virtualPoolAmountForTokenA
+		}
+		virtualImpact := s.priceImpact(params.nextPoolAmountsParams(virtualPoolAmountForTokenA, virtualPoolAmountForTokenB))
+		if virtualImpact.Cmp(impact) < 0 {
+			return virtualImpact
+		}
+	}
+	return impact
+}
+
+func (s *gmxV2State) swapFee(amount *big.Int, positiveImpact bool) *big.Int {
+	factor := s.NegativeSwapFeeFactor
+	if positiveImpact {
+		factor = s.PositiveSwapFeeFactor
+	}
+	fee := applyFactor(amount, factor)
+	uiFee := applyFactor(amount, s.uiFeeFactor())
+	return new(big.Int).Add(fee, uiFee)
+}
+
+func (s *gmxV2State) uiFeeFactor() *big.Int {
+	return math.BigMin(s.UiFeeFactor, s.MaxUiFee)
+}
+
+func (s *gmxV2State) priceImpact(params poolParams) *big.Int {
+	initialDiff := diff(params.poolUsdForTokenA, params.poolUsdForTokenB)
+	nextDiff := diff(params.nextPoolUsdForTokenA, params.nextPoolUsdForTokenB)
+
+	if (params.poolUsdForTokenA.Cmp(params.poolUsdForTokenB) <= 0) == (params.nextPoolUsdForTokenA.Cmp(params.nextPoolUsdForTokenB) <= 0) {
+		return priceImpactUsdForSameSideRebalance(
+			initialDiff,
+			nextDiff,
+			s.adjustedSwapImpactFactor(nextDiff.Cmp(initialDiff) < 0),
+			s.SwapImpactExponentFactor,
 		)
 	} else {
-		positiveImpactFactor, negativeImpactFactor := s.getAdjustedSwapImpactFactors()
-		return getPriceImpactUsdForCrossoverRebalance(
-			initialDiffUsd,
-			nextDiffUsd,
+		positiveImpactFactor, negativeImpactFactor := s.adjustedSwapImpactFactors()
+		return priceImpactUsdForCrossoverRebalance(
+			initialDiff,
+			nextDiff,
 			positiveImpactFactor,
 			negativeImpactFactor,
-			impactExponentFactor,
+			s.SwapImpactExponentFactor,
 		)
 	}
 }
 
-func getPriceImpactUsdForSameSideRebalance(initialDiffUsd, nextDiffUsd, impactFactor, impactExponentFactor *big.Int) *big.Int {
-
-	hasPositiveImpact := false
-	if nextDiffUsd.Cmp(initialDiffUsd) < 0 {
-		hasPositiveImpact = true
-	}
-	deltaDiffUsd := diff(
-		applyImpactFactor(initialDiffUsd, impactFactor, impactExponentFactor),
-		applyImpactFactor(nextDiffUsd, impactFactor, impactExponentFactor),
+func priceImpactUsdForSameSideRebalance(initialDiff, nextDiff, impactFactor, impactExponentFactor *big.Int) *big.Int {
+	deltaDiff := diff(
+		applyImpactFactor(initialDiff, impactFactor, impactExponentFactor),
+		applyImpactFactor(nextDiff, impactFactor, impactExponentFactor),
 	)
-
-	return toSigned(deltaDiffUsd, hasPositiveImpact)
+	return toSigned(deltaDiff, nextDiff.Cmp(initialDiff) < 0)
 }
 
-func getPriceImpactUsdForCrossoverRebalance(initialDiffUsd, nextDiffUsd, positiveImpactFactor, negativeImpactFactor, impactExponentFactor *big.Int) *big.Int {
-	positiveImpactUsd := applyImpactFactor(initialDiffUsd, positiveImpactFactor, impactExponentFactor)
-	negativeImpactUsd := applyImpactFactor(nextDiffUsd, negativeImpactFactor, impactExponentFactor)
-	deltaDiffUsd := diff(positiveImpactUsd, negativeImpactUsd)
-	isPositive := false
-	if positiveImpactUsd.Cmp(negativeImpactUsd) > 0 {
-		isPositive = true
-	}
-	return toSigned(deltaDiffUsd, isPositive)
+func priceImpactUsdForCrossoverRebalance(initialDiff, nextDiff, positiveImpactFactor, negativeImpactFactor, impactExponentFactor *big.Int) *big.Int {
+	positiveImpact := applyImpactFactor(initialDiff, positiveImpactFactor, impactExponentFactor)
+	negativeImpact := applyImpactFactor(nextDiff, negativeImpactFactor, impactExponentFactor)
+	deltaDiff := diff(positiveImpact, negativeImpact)
+	return toSigned(deltaDiff, positiveImpact.Cmp(negativeImpact) > 0)
 }
 
-func applyImpactFactor(diffUsd, impactFactor, impactExponentFactor *big.Int) *big.Int {
-	exponentValue := applyExponentFactor(diffUsd, impactExponentFactor)
-	return applyFactor(exponentValue, impactFactor)
-}
-
-func applyFactor(value, factor *big.Int) *big.Int {
-	v, _ := mulDivF(value, factor, constants.BigPows[30])
-	return v
-}
-
-func applyExponentFactor(floatValue, exponentFactor *big.Int) *big.Int {
-	if floatValue.Cmp(constants.BigPows[30]) < 0 {
-		return constants.BigZero
-	}
-	if exponentFactor.Cmp(constants.BigPows[30]) == 0 {
-		return floatValue
-	}
-	weiValue := pow(floatToWei(floatValue), floatToWei(exponentFactor))
-
-	return weiToFloat(weiValue)
-}
-
-func floatToWei(value *big.Int) *big.Int {
-	return new(big.Int).Div(value, constants.BigPows[12])
-}
-
-func weiToFloat(value *big.Int) *big.Int {
-	return new(big.Int).Mul(value, constants.BigPows[12])
-}
-
-func toSigned(a *big.Int, isPositive bool) *big.Int {
-	if isPositive {
-		return a
-	}
-	return new(big.Int).Neg(a)
-}
-
-func sumReturnUint256(a, b *big.Int) *big.Int {
-	if b.Cmp(constants.BigZero) > 0 {
-		return new(big.Int).Add(a, b)
-	}
-	return new(big.Int).Add(a, new(big.Int).Neg(b))
-}
-
-func diff(a, b *big.Int) *big.Int {
-	if a.Cmp(b) > 0 {
-		return new(big.Int).Sub(a, b)
-	}
-	return new(big.Int).Sub(b, a)
-}
-
-func roundUpMagnitudeDivision(a, b *big.Int) *big.Int {
-	if a.Cmp(constants.BigZero) < 0 {
-		new(big.Int).Div(new(big.Int).Add(new(big.Int).Sub(a, b), constants.BigOne), b)
-	}
-	return new(big.Int).Div(new(big.Int).Sub(new(big.Int).Add(a, b), constants.BigOne), b)
-}
-
-func (s *GmxV2State) getAdjustedSwapImpactFactor(isPositive bool) *big.Int {
-	positiveImpactFactor, negativeImpactFactor := s.getAdjustedSwapImpactFactors()
-	if isPositive {
+func (s *gmxV2State) adjustedSwapImpactFactor(positive bool) *big.Int {
+	positiveImpactFactor, negativeImpactFactor := s.adjustedSwapImpactFactors()
+	if positive {
 		return positiveImpactFactor
 	}
 	return negativeImpactFactor
 }
 
-func (s *GmxV2State) getAdjustedSwapImpactFactors() (*big.Int, *big.Int) {
-	positiveImpactFactor := s.SwapImpactFactorTrue
-	negativeImpactFactor := s.SwapImpactFactorFalse
-
-	if positiveImpactFactor.Cmp(negativeImpactFactor) == 1 {
-		positiveImpactFactor = negativeImpactFactor
+func (s *gmxV2State) adjustedSwapImpactFactors() (*big.Int, *big.Int) {
+	positive := s.PositiveSwapImpactFactor
+	negative := s.NegativeSwapImpactFactor
+	if positive.Cmp(negative) > 0 {
+		positive = negative
 	}
-	return positiveImpactFactor, negativeImpactFactor
+	return positive, negative
 }
 
-func (s *GmxV2State) getPoolAmount(tokenIndex int) *big.Int {
-	return s.PoolAmount[tokenIndex]
-}
-
-func (s *GmxV2State) getVirtualInventoryForSwaps(virtualMarketIdByte32 [32]byte) (bool, *big.Int, *big.Int) {
-	if virtualMarketIdByte32 == constants.HashZero {
-		return false, constants.BigTwo, constants.BigTwo
+func (s *gmxV2State) virtualInventoryForSwaps() (*big.Int, *big.Int, bool) {
+	if len(s.VirtualInventoryForSwaps) == 0 {
+		return nil, nil, false
 	}
-	return true, s.VirtualInventoryForSwapsTrue, s.VirtualInventoryForSwapsFalse
+	return s.VirtualInventoryForSwaps[0], s.VirtualInventoryForSwaps[1], true
 }
 
-func (s *GmxV2State) executionFee(count int, gasPrice *big.Int) *big.Int {
-	gasPerSwap := s.EstimatedGasLimit
-	estimatedGasLimit := new(big.Int).Add(s.SwapOrderGasLimitKey, new(big.Int).Mul(gasPerSwap, new(big.Int).SetUint64(uint64(count))))
-	baseGasLimit := new(big.Int).Add(s.GasFeeBaseAmount, new(big.Int).Mul(s.GasFeePerOracle, new(big.Int).SetUint64(uint64(3+count))))
-	multiplierFactor := s.MultiplierFactor
-	gasLimit := new(big.Int).Add(baseGasLimit, applyFactor(estimatedGasLimit, multiplierFactor))
-
-	return new(big.Int).Mul(gasPrice, gasLimit)
+func (s *gmxV2State) executionFee(count int, gasPrice *big.Int) *big.Int {
+	gas := new(big.Int).Set(s.SingleSwapGasLimit)
+	gas = gas.Mul(gas, big.NewInt(int64(count))).Add(gas, s.SwapOrderGasLimit)
+	base := new(big.Int).Set(s.GasFeeBaseAmount)
+	base = base.Add(base, new(big.Int).Mul(s.GasFeePerOracle, big.NewInt(int64(count+3))))
+	gas = gas.Add(base, applyFactor(gas, s.MultiplierFactor))
+	return gas.Mul(gas, gasPrice)
 }

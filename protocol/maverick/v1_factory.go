@@ -95,7 +95,7 @@ func (f *MaverickV1ProtocolFactory) registerProtocols() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(time.Hour)
+				time.Sleep(protocol.AdaptiveInterval(time.Hour))
 				f.registerProtocols()
 			}()
 		}
