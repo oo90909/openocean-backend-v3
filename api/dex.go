@@ -253,7 +253,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RamsesCL, showable: true},
 		{}, // deprecated LevelV2 placeholder
 		{code: name.Magic, showable: true},
-		{code: name.GmxV2Arb, showable: false},
+		{code: name.GmxV2Arb, showable: true},
 		{code: name.HashflowV3Arb, showable: true},
 		{code: name.Arbswap, showable: true},
 		{code: name.ArbswapStable, showable: true},

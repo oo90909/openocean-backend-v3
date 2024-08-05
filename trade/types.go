@@ -29,6 +29,7 @@ type QuoteRequest struct {
 	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
+	GmxProtocols     set.Set[name.ProtocolName]
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
@@ -42,6 +43,17 @@ func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
 		fee = fee.Sub(fee, feeShare)
 	}
 	return
+}
+
+func (r *QuoteRequest) EnsureGmxV2() {
+	if r.ChainId == chain.Arbitrum {
+		if !r.Disabled.Has(name.GmxV2Arb) && r.Flags.IsSet(EnableGmxV2) {
+			r.Disabled.Add(name.GmxV2Arb)
+			r.GmxProtocols = set.NewMapSet(name.GmxV2Arb)
+			return
+		}
+	}
+	r.Flags = r.Flags.UnSet(EnableGmxV2)
 }
 
 type SwapRequest struct {
@@ -90,6 +102,13 @@ func (sf SwapFlags) IsSet(f SwapFlags) bool {
 func (sf SwapFlags) Set(flags ...SwapFlags) SwapFlags {
 	for _, f := range flags {
 		sf = sf | f
+	}
+	return sf
+}
+
+func (sf SwapFlags) UnSet(flags ...SwapFlags) SwapFlags {
+	for _, f := range flags {
+		sf = sf & (^f)
 	}
 	return sf
 }

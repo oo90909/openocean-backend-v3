@@ -13,7 +13,6 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/registrar"
 	"backend.v3/route"
 	"backend.v3/token"
@@ -167,9 +166,7 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 	if len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
 		request.Flags = request.Flags.Set(trade.DisableRfqProtocols)
 	}
-	if !request.Flags.IsSet(trade.EnableGmxV2) {
-		request.Disabled.Add(name.GmxV2Arb)
-	}
+	request.EnsureGmxV2()
 
 	return
 }
