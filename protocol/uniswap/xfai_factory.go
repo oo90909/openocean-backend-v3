@@ -129,7 +129,7 @@ func (f *XFaiProtocolFactory) GetProtocolCalls(from token.Token, to token.Token)
 		return nil
 	}
 	c := multicall.NewContract(f.Address, f.Abi)
-	return []*multicall.ContractCall{c.Call("getPool", quote)}
+	return []*multicall.ContractCall{c.Call("getPool", common.HexToAddress(quote))}
 }
 
 func (f *XFaiProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
