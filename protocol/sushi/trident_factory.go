@@ -9,6 +9,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/sushi"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -50,6 +51,12 @@ func NewTridentProtocolFactory(ctx protocol.Context, name name.ProtocolName, fac
 	f.LogSubscriberConfig.Collaterals = []common.Address{deployer}
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
+	f.Scale().OnNotification(f, func(value string) {
+		parts := strings.Split(value, constants.PairSep)
+		if len(parts) == 3 {
+			go f.add(common.HexToAddress(parts[0]), common.HexToAddress(parts[1]), common.HexToAddress(parts[2]))
+		}
+	})
 	return f
 }
 
@@ -224,44 +231,46 @@ func (f *TridentProtocolFactory) processLog(s *protocol.NilState, log *types.Log
 				return nil, err
 			}
 
-			go func() {
-				t0 := values[0].(common.Address)
-				t1 := values[1].(common.Address)
-				if t1.Cmp(t0) < 0 {
-					t0, t1 = t1, t0
-				}
-				tl := token.TokenLocatorOfChain(f.ChainId())
-				token0, err := tl.Locate(t0)
-				if err != nil {
-					return
-				}
-				token1, err := tl.Locate(t1)
-				if err != nil {
-					return
-				}
-				pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-				ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-					pool := event.Pool
-					if len(current) == 0 {
-						return []protocol.Protocol{f.createProtocol(pool, token0, token1, f.stable)}, nil
-					} else if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == pool }) {
-						return append(current, f.createProtocol(pool, token0, token1, f.stable)), nil
-					}
-					return current, nil
-				})
-				ids := make([]string, len(ps))
-				for i, p := range ps {
-					ids[i] = p.Id()
-				}
-				s := storage.ServiceStorageOfChain(f.ChainId())
-				identifier := f.identifier(token0, token1)
-				if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
-					f.Logger.Error().Strs("addrs", ids).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
-				}
-				f.nils.Remove(pair)
-			}()
+			t0 := values[0].(common.Address)
+			t1 := values[1].(common.Address)
+			if t1.Cmp(t0) < 0 {
+				t0, t1 = t1, t0
+			}
+			go f.add(t0, t1, event.Pool)
 		}
 	}
 
 	return nil, nil
+}
+
+func (f *TridentProtocolFactory) add(t0, t1, pool common.Address) error {
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, err := tl.Locate(t0)
+	if err != nil {
+		return err
+	}
+	token1, err := tl.Locate(t1)
+	if err != nil {
+		return err
+	}
+	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+		if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == pool }) {
+			current = append(current, f.createProtocol(pool, token0, token1, f.stable))
+			go f.Scale().Notify(f, fmt.Sprintf("%s%s%s", pair, constants.PairSep, pool))
+		}
+		return current, nil
+	})
+	f.nils.Remove(pair)
+
+	if config.Master() {
+		ids := make([]string, len(ps))
+		for i, p := range ps {
+			ids[i] = p.Id()
+		}
+		s := storage.ServiceStorageOfChain(f.ChainId())
+		identifier := f.identifier(token0, token1)
+		return s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids})
+	}
+	return nil
 }

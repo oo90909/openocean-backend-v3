@@ -39,6 +39,12 @@ func NewKyberSwapProtocolFactory(ctx protocol.Context, name name.ProtocolName, f
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(kyber.KyberSwapFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.Scale().OnNotification(f, func(value string) {
+		parts := strings.Split(value, constants.PairSep)
+		if len(parts) == 3 {
+			go f.add(common.HexToAddress(parts[0]), common.HexToAddress(parts[1]), common.HexToAddress(parts[2]))
+		}
+	})
 	return f
 }
 
@@ -142,29 +148,34 @@ func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
-		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
-		go f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-			defer f.nils.Remove(pair)
-
-			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(event.Token0)
-			if err != nil {
-				return nil, err
-			}
-			token1, err := tl.Locate(event.Token1)
-			if err != nil {
-				return nil, err
-			}
-
-			if current == nil {
-				current = make([]protocol.Protocol, 0, 1)
-			}
-			ps := f.createProtocols([]common.Address{event.Pool}, token0, token1, true)
-			return append(current, ps...), nil
-		})
+		go f.add(event.Token0, event.Token1, event.Pool)
 	}
 
 	return nil, nil
+}
+
+func (f *KyberSwapProtocolFactory) add(t0, t1, pool common.Address) error {
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, err := tl.Locate(t0)
+	if err != nil {
+		return err
+	}
+	token1, err := tl.Locate(t1)
+	if err != nil {
+		return err
+	}
+
+	pair := fmt.Sprintf("%s%s%s", t0, constants.PairSep, t1)
+	f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+		ps := f.createProtocols([]common.Address{pool}, token0, token1, true)
+		if !goslices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == ps[0].Id() }) {
+			current = append(current, ps...)
+			go f.Scale().Notify(f, fmt.Sprintf("%s%s%s", pair, constants.PairSep, pool))
+		}
+		return current, nil
+	})
+	f.nils.Remove(pair)
+	return nil
 }
 
 func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
@@ -176,7 +187,9 @@ func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 		token0, token1 = token1, token0
 	}
 	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
-	if f.protocols.Has(pair) || f.nils.Has(pair) {
+	if f.nils.Has(pair) {
+		return nil
+	} else if _, ok := f.countInStorage.Load(pair); !ok {
 		return nil
 	}
 
@@ -199,16 +212,11 @@ func (f *KyberSwapProtocolFactory) AfterCalled(from token.Token, to token.Token,
 			if len(addresses) == 0 {
 				f.nils.Add(pair)
 				return nil
-			} else if value, ok := f.countInStorage.Load(pair); !ok || value.(int) == 0 {
-				ps, _ := f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
-					return f.createProtocols(addresses, token0, token1, true), nil
-				})
-				return ps
-			} else if value.(int) < len(addresses) {
+			} else if value, ok := f.countInStorage.Load(pair); !ok || value.(int) < len(addresses) {
 				ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 					missed := make([]common.Address, 0, len(addresses)-value.(int))
 					for _, address := range addresses {
-						if goslices.IndexFunc(current, func(p protocol.Protocol) bool { return p.Address() == address }) < 0 {
+						if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == address }) {
 							missed = append(missed, address)
 						}
 					}

@@ -50,6 +50,7 @@ func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolN
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(syncswap.SyncSwapFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 
@@ -71,6 +72,7 @@ func NewSyncSwapStableProtocolFactory(ctx protocol.Context, name name.ProtocolNa
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(syncswap.SyncSwapFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

@@ -106,10 +106,6 @@ func (p *bancorCarbonProtocol) BuildCalls(from token.Token, to token.Token, b *t
 }
 
 func (p *bancorCarbonProtocol) processLog(s *bancorCarbonState, log *types.Log, header *types.Header) (*bancorCarbonState, error) {
-	if s == nil {
-		return nil, nil
-	}
-
 	switch log.Topics[0] {
 	case p.Abi.Events["StrategyUpdated"].ID:
 		event := new(bancor.BancorCarbonControllerStrategyUpdated)
@@ -146,5 +142,4 @@ func (p *bancorCarbonProtocol) processLog(s *bancorCarbonState, log *types.Log, 
 	default:
 		return nil, nil
 	}
-
 }

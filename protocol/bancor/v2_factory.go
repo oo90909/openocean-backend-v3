@@ -251,7 +251,7 @@ func (f *BancorV2ProtocolFactory) initialize() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(time.Hour) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
 				f.initialize()
 			}()
 		}
