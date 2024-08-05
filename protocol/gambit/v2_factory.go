@@ -67,7 +67,7 @@ func (f *GmxV2ProtocolFactory) refreshMarkets(ch chan<- []gambit.MarketProps) (e
 			}()
 		} else {
 			go func() {
-				time.Sleep(15 * time.Minute) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(15 * time.Minute)) // auto refresh after an hour
 				f.refreshMarkets(ch)
 			}()
 		}
