@@ -119,6 +119,18 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 	return make([]float64, len(tokens))
 }
 
+var usdTokens = map[chain.ChainId]Token{
+	chain.Eth:       NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
+	chain.Bsc:       NewPartialToken(chain.Bsc, common.HexToAddress("0x55d398326f99059fF775485246999027B3197955"), 18),
+	chain.Arbitrum:  NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"), 6),
+	chain.Polygon:   NewPartialToken(chain.Polygon, common.HexToAddress("0xc2132D05D31c914a87C6611C10748AEb04B58e8F"), 6),
+	chain.Base:      NewPartialToken(chain.Base, common.HexToAddress("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"), 6),
+	chain.Avalanche: NewPartialToken(chain.Avalanche, common.HexToAddress("0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7"), 6),
+	chain.Optimism:  NewPartialToken(chain.Optimism, common.HexToAddress("0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"), 6),
+	chain.Zksync:    NewPartialToken(chain.Zksync, common.HexToAddress("0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4"), 6),
+	chain.Fantom:    NewPartialToken(chain.Fantom, common.HexToAddress("0x049d68029688eabf473097a2fc38ef61633a3c7a"), 6),
+}
+
 var oracleInstances = chain.NewChainInstances(func(chainId chain.ChainId) (Oracle, error) {
 	conf, _ := config.Chain(chainId.Name())
 	if conf.UseOffchainOracle {
@@ -127,6 +139,7 @@ var oracleInstances = chain.NewChainInstances(func(chainId chain.ChainId) (Oracl
 			chainId: chainId,
 			m:       m,
 			mc:      multicall.NewContract(common.HexToAddress(conf.OffchainOracleContract), abis.Get(oracle.OffchainOracleABI)),
+			usd:     usdTokens[chainId],
 		}, nil
 	}
 	if _, ok := coinGeckoConfigs[chainId]; ok {
