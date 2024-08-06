@@ -189,7 +189,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	if from.Native() {
 		b.Append(call)
 	} else {
-		approve, _ := b.SafeApproveCall(from, p.Factory().(*GmxV2ProtocolFactory).router, amount)
+		approve, _ := b.SafeApproveCall(from, p.Factory().(*GmxV2ProtocolFactory).router, path.amount)
 		b.Append(approve, call)
 	}
 }
