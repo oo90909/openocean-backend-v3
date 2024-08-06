@@ -50,20 +50,28 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 			close(ch)
 		}()
 
-		b.Build(protocol.ContextOfChain(request.ChainId))
+		ctx := protocol.ContextOfChain(request.ChainId)
+		b.Build(ctx)
 		path := b.Path()
+		prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
 		quote := trade.Quote{
-			In: storage.Token{
-				Address:  request.In.Address().Hex(),
-				Decimals: request.In.Decimals(),
-				Symbol:   request.In.Symbol(),
-				Name:     request.In.Name(),
+			In: trade.Token{
+				Token: storage.Token{
+					Address:  request.In.Address().Hex(),
+					Decimals: request.In.Decimals(),
+					Symbol:   request.In.Symbol(),
+					Name:     request.In.Name(),
+				},
+				Price: prices[0],
 			},
-			Out: storage.Token{
-				Address:  request.Out.Address().Hex(),
-				Decimals: request.Out.Decimals(),
-				Symbol:   request.Out.Symbol(),
-				Name:     request.Out.Name(),
+			Out: trade.Token{
+				Token: storage.Token{
+					Address:  request.Out.Address().Hex(),
+					Decimals: request.Out.Decimals(),
+					Symbol:   request.Out.Symbol(),
+					Name:     request.Out.Name(),
+				},
+				Price: prices[1],
 			},
 			Input:        request.Amount.String(),
 			Output:       b.Output().String(),
