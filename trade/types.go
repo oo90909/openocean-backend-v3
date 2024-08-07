@@ -164,14 +164,19 @@ type Dex struct {
 	Native     bool    `json:"-"`
 }
 
+type Token struct {
+	storage.Token
+	Price float64 `json:"price"`
+}
+
 type Quote struct {
-	In           storage.Token `json:"inToken"`
-	Out          storage.Token `json:"outToken"`
-	Input        string        `json:"inAmount"`
-	Output       string        `json:"outAmount"`
-	EstimatedGas string        `json:"estimatedGas"`
-	DexOutputs   []DexOutput   `json:"dexes,omitempty"`
-	Path         *Path         `json:"path,omitempty"`
+	In           Token       `json:"inToken"`
+	Out          Token       `json:"outToken"`
+	Input        string      `json:"inAmount"`
+	Output       string      `json:"outAmount"`
+	EstimatedGas string      `json:"estimatedGas"`
+	DexOutputs   []DexOutput `json:"dexes,omitempty"`
+	Path         *Path       `json:"path,omitempty"`
 }
 
 type Swap struct {

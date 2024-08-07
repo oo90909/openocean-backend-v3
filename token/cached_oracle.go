@@ -161,7 +161,7 @@ const syncLimit = 50
 func (o *cachedOracle) syncPricesToNative() {
 	key := fmt.Sprintf("oracle:%d:native", o.ChainId())
 	if config.Master() {
-		go o.syncPricesToNativeWith(10*time.Minute, func(tokens []Token) {
+		go o.syncPricesToNativeWith(5*time.Minute, func(tokens []Token) {
 			prices := o.oracle.PricesToNative(tokens...)
 			values := make(map[string]any)
 			for i, t := range tokens {
@@ -206,7 +206,7 @@ func (o *cachedOracle) syncPricesToNativeWith(tick time.Duration, syncer func([]
 func (o *cachedOracle) syncPricesToUsd() {
 	key := fmt.Sprintf("oracle:%d:usd", o.ChainId())
 	if config.Master() {
-		go o.syncPricesToUsdWith(10*time.Minute, func(tokens []Token) {
+		go o.syncPricesToUsdWith(5*time.Minute, func(tokens []Token) {
 			prices := o.oracle.PricesToUsd(tokens...)
 			values := make(map[string]any)
 			for i, t := range tokens {
