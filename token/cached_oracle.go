@@ -186,8 +186,6 @@ func (o *cachedOracle) syncPricesToNativeWith(tick time.Duration, syncer func([]
 	limit := syncLimit
 
 	for {
-		<-ticker.C
-
 		tokens := make([]Token, 0, limit)
 		o.pricesToNative.Range(func(key, _ any) bool {
 			if token, err := tl.Locate(key.(common.Address)); err == nil {
@@ -200,6 +198,8 @@ func (o *cachedOracle) syncPricesToNativeWith(tick time.Duration, syncer func([]
 			return true
 		})
 		syncer(tokens)
+
+		<-ticker.C
 	}
 }
 
@@ -229,8 +229,6 @@ func (o *cachedOracle) syncPricesToUsdWith(tick time.Duration, syncer func([]Tok
 	limit := syncLimit
 
 	for {
-		<-ticker.C
-
 		tokens := make([]Token, 0, limit)
 		o.pricesToUsd.Range(func(key, _ any) bool {
 			if token, err := tl.Locate(key.(common.Address)); err == nil {
@@ -243,6 +241,8 @@ func (o *cachedOracle) syncPricesToUsdWith(tick time.Duration, syncer func([]Tok
 			return true
 		})
 		syncer(tokens)
+
+		<-ticker.C
 	}
 }
 
