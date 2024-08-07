@@ -161,7 +161,7 @@ const syncLimit = 50
 func (o *cachedOracle) syncPricesToNative() {
 	key := fmt.Sprintf("oracle:%d:native", o.ChainId())
 	if config.Master() {
-		go o.syncPricesToNativeWith(10*time.Minute, func(tokens []Token) {
+		go o.syncPricesToNativeWith(5*time.Minute, func(tokens []Token) {
 			prices := o.oracle.PricesToNative(tokens...)
 			values := make(map[string]any)
 			for i, t := range tokens {
@@ -186,6 +186,8 @@ func (o *cachedOracle) syncPricesToNativeWith(tick time.Duration, syncer func([]
 	limit := syncLimit
 
 	for {
+		<-ticker.C
+
 		tokens := make([]Token, 0, limit)
 		o.pricesToNative.Range(func(key, _ any) bool {
 			if token, err := tl.Locate(key.(common.Address)); err == nil {
@@ -198,15 +200,13 @@ func (o *cachedOracle) syncPricesToNativeWith(tick time.Duration, syncer func([]
 			return true
 		})
 		syncer(tokens)
-
-		<-ticker.C
 	}
 }
 
 func (o *cachedOracle) syncPricesToUsd() {
 	key := fmt.Sprintf("oracle:%d:usd", o.ChainId())
 	if config.Master() {
-		go o.syncPricesToUsdWith(10*time.Minute, func(tokens []Token) {
+		go o.syncPricesToUsdWith(5*time.Minute, func(tokens []Token) {
 			prices := o.oracle.PricesToUsd(tokens...)
 			values := make(map[string]any)
 			for i, t := range tokens {
@@ -229,6 +229,8 @@ func (o *cachedOracle) syncPricesToUsdWith(tick time.Duration, syncer func([]Tok
 	limit := syncLimit
 
 	for {
+		<-ticker.C
+
 		tokens := make([]Token, 0, limit)
 		o.pricesToUsd.Range(func(key, _ any) bool {
 			if token, err := tl.Locate(key.(common.Address)); err == nil {
@@ -241,8 +243,6 @@ func (o *cachedOracle) syncPricesToUsdWith(tick time.Duration, syncer func([]Tok
 			return true
 		})
 		syncer(tokens)
-
-		<-ticker.C
 	}
 }
 
