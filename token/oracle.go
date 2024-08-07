@@ -108,7 +108,7 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 				} else {
 					results[i], _ = new(big.Float).Quo(
 						new(big.Float).SetInt(price),
-						new(big.Float).SetInt(constants.BigPows[o.usd.Decimals()]),
+						new(big.Float).SetInt(constants.BigPows[18-t.Decimals()+o.usd.Decimals()]),
 					).Float64()
 				}
 				idx++
