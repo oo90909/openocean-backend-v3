@@ -50,20 +50,28 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 			close(ch)
 		}()
 
-		b.Build(protocol.ContextOfChain(request.ChainId))
+		ctx := protocol.ContextOfChain(request.ChainId)
+		b.Build(ctx)
 		path := b.Path()
+		prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
 		quote := trade.Quote{
-			In: storage.Token{
-				Address:  request.In.Address().Hex(),
-				Decimals: request.In.Decimals(),
-				Symbol:   request.In.Symbol(),
-				Name:     request.In.Name(),
+			In: trade.Token{
+				Token: storage.Token{
+					Address:  request.In.Address().Hex(),
+					Decimals: request.In.Decimals(),
+					Symbol:   request.In.Symbol(),
+					Name:     request.In.Name(),
+				},
+				Price: prices[0],
 			},
-			Out: storage.Token{
-				Address:  request.Out.Address().Hex(),
-				Decimals: request.Out.Decimals(),
-				Symbol:   request.Out.Symbol(),
-				Name:     request.Out.Name(),
+			Out: trade.Token{
+				Token: storage.Token{
+					Address:  request.Out.Address().Hex(),
+					Decimals: request.Out.Decimals(),
+					Symbol:   request.Out.Symbol(),
+					Name:     request.Out.Name(),
+				},
+				Price: prices[1],
 			},
 			Input:        request.Amount.String(),
 			Output:       b.Output().String(),
@@ -161,12 +169,12 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		request.Connectors = route.DefaultConnectors(request.ChainId)
 	}
 
-	flags, _ := strconv.Atoi(c.Query("flags"))
-	request.Flags = trade.SwapFlags(flags)
+	request.Flags = c.MustGet("flags").(trade.SwapFlags)
 	disableRfq := c.Query("disableRfq")
-	if c.GetBool("disableRfq") || len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
+	if len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
 		request.Flags = request.Flags.Set(trade.DisableRfqProtocols)
 	}
+	request.EnsureGmxV2()
 
 	return
 }

@@ -6,7 +6,7 @@ import (
 
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
-	pm "backend.v3/protocol/name"
+	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/rs/zerolog"
@@ -54,14 +54,14 @@ type WrappingFactory interface {
 
 type BaseFactory struct {
 	ctx  Context
-	name pm.ProtocolName
+	name name.ProtocolName
 
 	Address common.Address
 	Flgs    FactoryFlags
 	Logger  zerolog.Logger
 }
 
-func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name pm.ProtocolName) {
+func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name name.ProtocolName) {
 	f.ctx = ctx
 	f.name = name
 	f.Address = address
@@ -90,6 +90,10 @@ func (f *BaseFactory) Flags() *FactoryFlags {
 
 func (f *BaseFactory) String() string {
 	return fmt.Sprintf("%s factory %s on chain %d", f.ProtocolName(), f.Id(), f.ChainId())
+}
+
+func (f *BaseFactory) Scale() *scale {
+	return scaleOfChain(f.ChainId())
 }
 
 type BaseWrappingFactory struct {

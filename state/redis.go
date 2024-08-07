@@ -11,7 +11,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-const channelPayloadSep = "&&"
+const channelPayloadSep = "$$"
 
 type update struct {
 	field string
@@ -59,7 +59,24 @@ func (c *RedisCache) updateProtocolState() {
 }
 
 func (c *RedisCache) SubscribeProtocolStates(cb func(id, value string)) *redis.PubSub {
-	channel := fmt.Sprintf("protocol:%d:channel", c.chainId)
+	return c.subscribe(fmt.Sprintf("protocol:%d:channel", c.chainId), cb)
+}
+
+func (c *RedisCache) PublishFactoryState(id string, state any) {
+	channel := fmt.Sprintf("factory:%d:channel", c.chainId)
+	value, ok := state.(string)
+	if !ok {
+		v, _ := json.Marshal(state)
+		value = string(v)
+	}
+	rdb.Publish(channel, strings.Join([]string{id, value}, channelPayloadSep))
+}
+
+func (c *RedisCache) SubscribeFactoryStates(cb func(id, value string)) *redis.PubSub {
+	return c.subscribe(fmt.Sprintf("factory:%d:channel", c.chainId), cb)
+}
+
+func (c *RedisCache) subscribe(channel string, cb func(id, value string)) *redis.PubSub {
 	pubsub := rdb.Subscribe(channel)
 	ch := pubsub.Channel()
 	go func() {
@@ -68,11 +85,16 @@ func (c *RedisCache) SubscribeProtocolStates(cb func(id, value string)) *redis.P
 			cb(payload[0], payload[1])
 		}
 	}()
+	logger := c.chainId.Logger()
+	logger.Info().Str("scope", "redis").Str("channel", channel).Msg("subscribed")
 	return pubsub
 }
 
 var redisCacheInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*RedisCache, error) {
-	cache := &RedisCache{chainId: chainId, protocolCh: make(chan *update, 1024)}
+	cache := &RedisCache{
+		chainId:    chainId,
+		protocolCh: make(chan *update, 1024),
+	}
 	go cache.updateProtocolState()
 	return cache, nil
 })

@@ -25,22 +25,23 @@ type XFaiProtocolFactory struct {
 
 	base          token.Token
 	core          common.Address
-	nils          set.Set[common.Address]
-	nilsInStorage set.Set[common.Address]
-	protocols     *cache.LoadableSimpleCache[common.Address, protocol.Protocol]
+	nils          set.Set[string]
+	nilsInStorage set.Set[string]
+	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 }
 
 func NewXFaiProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, core common.Address) protocol.Factory {
 	f := &XFaiProtocolFactory{
 		base:          token.EtherOnChain(ctx.ChainId()).Wrapped(), // fixed for now
 		core:          core,
-		nils:          set.NewSyncMapSet[common.Address](),
-		nilsInStorage: set.NewSyncMapSet[common.Address](),
+		nils:          set.NewSyncMapSet[string](),
+		nilsInStorage: set.NewSyncMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(uniswap.XFaiFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 
@@ -48,9 +49,9 @@ func (f *XFaiProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 	if from.Equals(to) || (!from.Equals(f.base) && !to.Equals(f.base)) {
 		return nil
 	}
-	quote := from.Address()
+	quote := from.Address().Hex()
 	if from.Equals(f.base) {
-		quote = to.Address()
+		quote = to.Address().Hex()
 	}
 	if f.nils.Has(quote) || f.nilsInStorage.Has(quote) {
 		return nil
@@ -59,7 +60,7 @@ func (f *XFaiProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 	if err != nil {
 		if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
-				Stringer("token", quote).
+				Str("token", quote).
 				Err(err).
 				Msg("failed to get protocol")
 		}
@@ -68,9 +69,9 @@ func (f *XFaiProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 	return []protocol.Protocol{p}
 }
 
-func (f *XFaiProtocolFactory) getProtocol(quote common.Address) (protocol.Protocol, error) {
+func (f *XFaiProtocolFactory) getProtocol(quote string) (protocol.Protocol, error) {
 	tl := token.TokenLocatorOfChain(f.ChainId())
-	q, _ := tl.Locate(quote)
+	q, _ := tl.Locate(common.HexToAddress(quote))
 	if q == nil {
 		return nil, cache.ErrCanNotLoadValue
 	}
@@ -120,33 +121,34 @@ func (f *XFaiProtocolFactory) GetProtocolCalls(from token.Token, to token.Token)
 	if from.Equals(to) || (!from.Equals(f.base) && !to.Equals(f.base)) {
 		return nil
 	}
-	quote := to.Address()
+	quote := to.Address().Hex()
 	if to.Equals(f.base) {
-		quote = from.Address()
+		quote = from.Address().Hex()
 	}
 	if f.protocols.Has(quote) || f.nils.Has(quote) {
 		return nil
 	}
 	c := multicall.NewContract(f.Address, f.Abi)
-	return []*multicall.ContractCall{c.Call("getPool", quote)}
+	return []*multicall.ContractCall{c.Call("getPool", common.HexToAddress(quote))}
 }
 
 func (f *XFaiProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
 	if len(results) == 1 && results[0] != nil {
-		quote := to
+		q := to
 		if to.Equals(f.base) {
-			quote = from
+			q = from
 		}
+		quote := q.Address().Hex()
 		address, ok := results[0].(common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round
 		if ok {
-			defer f.nilsInStorage.Remove(quote.Address())
+			defer f.nilsInStorage.Remove(quote)
 			if address == constants.ZeroAddress {
-				f.nils.Add(quote.Address())
+				f.nils.Add(quote)
 				return nil
 			} else {
-				p, _ := f.protocols.GetOrLoad(quote.Address(), func(_ common.Address) (protocol.Protocol, error) {
-					return f.createProtocol(address, quote, true), nil
+				p, _ := f.protocols.GetOrLoad(quote, func(_ string) (protocol.Protocol, error) {
+					return f.createProtocol(address, q, true), nil
 				})
 				return []protocol.Protocol{p}
 			}
@@ -161,10 +163,10 @@ func (f *XFaiProtocolFactory) processLog(s *protocol.NilState, log *types.Log, h
 		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
-		go f.protocols.GetOrLoad(event.Token, func(quote common.Address) (protocol.Protocol, error) {
+		go f.protocols.GetOrLoad(event.Token.Hex(), func(quote string) (protocol.Protocol, error) {
 			defer f.nils.Remove(quote)
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			q, err := tl.Locate(quote)
+			q, err := tl.Locate(event.Token)
 			if err != nil {
 				return nil, err
 			}

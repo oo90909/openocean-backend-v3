@@ -59,8 +59,8 @@ var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*pro
 		awaresChan:        make(chan []state.MulticallStateAware, 4),
 		logger:            chainId.Logger().With().Str("scope", "context").Logger(),
 	}
+	go ctx.handleCallables()
 	if config.Master() {
-		go ctx.handleCallables()
 		go ctx.handleAwares()
 		go ctx.bm.Subscribe()
 	} else {
@@ -224,7 +224,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 		}
 	}
 
-	if config.Master() && len(callables) > 0 {
+	if len(callables) > 0 {
 		go func() {
 			ctx.callablesChan <- &callablesTask{from, to, callables}
 		}()

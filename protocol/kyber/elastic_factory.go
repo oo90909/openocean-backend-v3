@@ -79,6 +79,7 @@ func NewKyberElasticProtocolFactoryWithVersion(ctx protocol.Context, name name.P
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(kyber.KyberElasticFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

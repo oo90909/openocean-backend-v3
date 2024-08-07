@@ -29,6 +29,7 @@ type QuoteRequest struct {
 	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
+	GmxProtocols     set.Set[name.ProtocolName]
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
@@ -42,6 +43,17 @@ func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
 		fee = fee.Sub(fee, feeShare)
 	}
 	return
+}
+
+func (r *QuoteRequest) EnsureGmxV2() {
+	if r.ChainId == chain.Arbitrum {
+		if !r.Disabled.Has(name.GmxV2Arb) && r.Flags.IsSet(EnableGmxV2) {
+			r.Disabled.Add(name.GmxV2Arb)
+			r.GmxProtocols = set.NewMapSet(name.GmxV2Arb)
+			return
+		}
+	}
+	r.Flags = r.Flags.UnSet(EnableGmxV2)
 }
 
 type SwapRequest struct {
@@ -90,6 +102,13 @@ func (sf SwapFlags) IsSet(f SwapFlags) bool {
 func (sf SwapFlags) Set(flags ...SwapFlags) SwapFlags {
 	for _, f := range flags {
 		sf = sf | f
+	}
+	return sf
+}
+
+func (sf SwapFlags) UnSet(flags ...SwapFlags) SwapFlags {
+	for _, f := range flags {
+		sf = sf & (^f)
 	}
 	return sf
 }
@@ -145,14 +164,19 @@ type Dex struct {
 	Native     bool    `json:"-"`
 }
 
+type Token struct {
+	storage.Token
+	Price float64 `json:"price"`
+}
+
 type Quote struct {
-	In           storage.Token `json:"inToken"`
-	Out          storage.Token `json:"outToken"`
-	Input        string        `json:"inAmount"`
-	Output       string        `json:"outAmount"`
-	EstimatedGas string        `json:"estimatedGas"`
-	DexOutputs   []DexOutput   `json:"dexes,omitempty"`
-	Path         *Path         `json:"path,omitempty"`
+	In           Token       `json:"inToken"`
+	Out          Token       `json:"outToken"`
+	Input        string      `json:"inAmount"`
+	Output       string      `json:"outAmount"`
+	EstimatedGas string      `json:"estimatedGas"`
+	DexOutputs   []DexOutput `json:"dexes,omitempty"`
+	Path         *Path       `json:"path,omitempty"`
 }
 
 type Swap struct {
@@ -166,6 +190,7 @@ type Swap struct {
 	Data        string        `json:"data"`
 	ChainId     chain.ChainId `json:"chainId"`
 	RfqDeadline uint64        `json:"rfqDeadline"`
+	GmxFee      uint64        `json:"gmxFee"`
 }
 
 var (

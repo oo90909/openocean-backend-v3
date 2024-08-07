@@ -9,6 +9,7 @@ import (
 const (
 	DefaultRoutePartition    = 10
 	DefaultSubRoutePartition = 25
+	SimpleSubRoutePartition  = 1
 )
 
 var defaultConnectors = map[chain.ChainId]Connectors{

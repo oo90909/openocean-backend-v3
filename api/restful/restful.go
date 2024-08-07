@@ -24,10 +24,9 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 		r.Use(gin.RecoveryWithWriter(ew))
 	}
 	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version), func(c *gin.Context) {
+		flags, _ := strconv.Atoi(c.Query("flags"))
 		referrer := common.HexToAddress(c.Query("referrer"))
-		if trade.DisableRfqForReferrer(referrer) {
-			c.Set("disableRfq", true)
-		}
+		c.Set("flags", trade.FlagsOfReferrer(trade.SwapFlags(flags), referrer))
 	})
 	{
 		version.GET("/dex", dexHandler)

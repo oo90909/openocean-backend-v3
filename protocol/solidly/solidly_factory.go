@@ -70,6 +70,7 @@ func NewSolidlyLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 
@@ -85,6 +86,7 @@ func NewSolidlyLikeProtocolFactoryWithVariant(ctx protocol.Context, name name.Pr
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 
@@ -100,6 +102,7 @@ func NewCamelotLikeProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

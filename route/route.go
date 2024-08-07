@@ -20,41 +20,11 @@ type Route struct {
 	partition      uint8
 	pricesToNative map[common.Address]*big.Int
 	gasPrice       *big.Int
+	exclusive      bool
 
 	subRoutes []*subRoute
 	involved  map[string]set.Set[common.Address]
 	outputs   distribution.ComputationOutputs[*Route]
-	// h         string
-}
-
-func NewRoute(from token.Token, to token.Token, partition uint8, pricesToNative map[common.Address]*big.Int, gasPrice *big.Int) *Route {
-	return &Route{
-		from:           from,
-		to:             to,
-		partition:      partition,
-		pricesToNative: pricesToNative,
-		gasPrice:       gasPrice,
-		subRoutes:      make([]*subRoute, 0),
-		involved:       make(map[string]set.Set[common.Address]),
-	}
-}
-
-func (r *Route) EnsureOrDispose(reg protocol.Registry, c Connectors, partition uint8, b *Builder) *Route {
-	from := r.from
-	for _, connector := range c {
-		protocols := b.findProtocols(reg, from, connector, r.involved)
-		if len(protocols) == 0 {
-			return nil
-		}
-		r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, connector, partition, protocols, r))
-		from = connector
-	}
-	protocols := b.findProtocols(reg, from, r.to, r.involved)
-	if len(protocols) == 0 {
-		return nil
-	}
-	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, partition, protocols, r))
-	return r
 }
 
 func (r *Route) Compute(amount *big.Int, blockNumber uint64) *Route {
@@ -92,21 +62,8 @@ func (r *Route) Partition() uint8 {
 	return r.partition
 }
 
-// func (r *Route) hash() string {
-// 	if r.h == "" {
-// 		h := sha1.New()
-// 		h.Write(r.from.Address().Bytes())
-// 		for _, sr := range r.subRoutes {
-// 			h.Write([]byte(sr.hash()))
-// 		}
-// 		h.Write(r.to.Address().Bytes())
-// 		r.h = hex.EncodeToString(h.Sum(nil))
-// 	}
-// 	return r.h
-// }
-
 func (r *Route) Exclusive() bool {
-	return false // TODO changeable
+	return r.exclusive
 }
 
 func (r *Route) WithinProtocols(names set.Set[name.ProtocolName], part uint8) bool {
@@ -207,13 +164,6 @@ func overlap(reg protocol.Registry, first *Route, second *Route) bool {
 		secondInvolved, ok := second.involved[id]
 		if ok {
 			intersection := firstInvolved.Intersect(secondInvolved)
-			// if intersection.Size() == 0 {
-			// 	continue
-			// } else if p.Flags().Multiple && intersection.Size() <= 2 {
-			// 	continue
-			// } else {
-			// 	return true
-			// }
 			return intersection.Size() > 0
 		}
 	}

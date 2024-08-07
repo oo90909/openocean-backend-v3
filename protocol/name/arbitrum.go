@@ -59,4 +59,5 @@ const (
 	TraderJoeV22Arb ProtocolName = "TraderJoeV2.2"
 	SolidlyV3Arb    ProtocolName = "SolidlyV3"
 	MaverickV2Arb   ProtocolName = "MaverickV2"
+	GmxV2Arb        ProtocolName = "GMXV2"
 )

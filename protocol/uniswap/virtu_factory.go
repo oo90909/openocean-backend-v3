@@ -41,6 +41,7 @@ func NewVirtuSwapProtocolFactory(ctx protocol.Context, name name.ProtocolName, f
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(virtuswap.VirtuSwapFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

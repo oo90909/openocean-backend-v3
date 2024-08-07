@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/rdb"
@@ -39,7 +40,10 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 		uncachedSet.Add(t.Address())
 	}
 
-	prices := o.oracle.PricesToNative(uncached...)
+	prices := make([]*big.Int, len(uncached))
+	if config.Master() {
+		prices = o.oracle.PricesToNative(uncached...)
+	}
 	idx := 0
 	results := make([]*big.Int, len(tokens))
 	for i, t := range tokens {
@@ -48,7 +52,7 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 			if price == nil {
 				price = constants.BigZero
 			}
-			if ok := o.pricesToNative.CompareAndSwap(t.Address(), constants.BigNegOne, price); ok {
+			if ok := o.pricesToNative.CompareAndSwap(t.Address(), constants.BigNegOne, price); ok && config.Master() {
 				rdb.AddToHash(key, t.Address().Hex(), price.String())
 			}
 			results[i] = price
@@ -100,13 +104,16 @@ func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 		uncachedSet.Add(t.Address())
 	}
 
-	prices := o.oracle.PricesToUsd(uncached...)
+	prices := make([]float64, len(uncached))
+	if config.Master() {
+		prices = o.oracle.PricesToUsd(uncached...)
+	}
 	idx := 0
 	results := make([]float64, len(tokens))
 	for i, t := range tokens {
 		if uncachedSet.Has(t.Address()) {
 			price := prices[idx]
-			if ok := o.pricesToUsd.CompareAndSwap(t.Address(), -1, price); ok {
+			if ok := o.pricesToUsd.CompareAndSwap(t.Address(), -1, price); ok && config.Master() {
 				rdb.AddToHash(key, t.Address().Hex(), price)
 			}
 			results[i] = price
@@ -144,30 +151,39 @@ func (o *cachedOracle) pricesToUsdUncachedInRedis(key string, tokens ...Token) [
 }
 
 func (o *cachedOracle) syncPrices() *cachedOracle {
-	go o.syncPricesToNative()
-	go o.syncPricesToUsd()
+	o.syncPricesToNative()
+	o.syncPricesToUsd()
 	return o
 }
 
 const syncLimit = 50
 
 func (o *cachedOracle) syncPricesToNative() {
-	ticker := time.NewTicker(10 * time.Minute)
+	key := fmt.Sprintf("oracle:%d:native", o.ChainId())
+	if config.Master() {
+		go o.syncPricesToNativeWith(5*time.Minute, func(tokens []Token) {
+			prices := o.oracle.PricesToNative(tokens...)
+			values := make(map[string]any)
+			for i, t := range tokens {
+				price := prices[i]
+				if price != nil {
+					o.pricesToNative.Store(t.Address(), price)
+					values[t.Address().Hex()] = price.String()
+				}
+			}
+			rdb.AddMultiToHash(key, values)
+		})
+	} else {
+		go o.syncPricesToNativeWith(time.Minute, func(tokens []Token) {
+			o.pricesToNativeUncachedInRedis(key, tokens...)
+		})
+	}
+}
+
+func (o *cachedOracle) syncPricesToNativeWith(tick time.Duration, syncer func([]Token)) {
+	ticker := time.NewTicker(tick)
 	tl := TokenLocatorOfChain(o.ChainId())
 	limit := syncLimit
-
-	var syncer = func(tokens []Token) {
-		prices := o.oracle.PricesToNative(tokens...)
-		values := make(map[string]any)
-		for i, t := range tokens {
-			price := prices[i]
-			if price != nil {
-				o.pricesToNative.Store(t.Address(), price)
-				values[t.Address().Hex()] = price.String()
-			}
-		}
-		rdb.AddMultiToHash(fmt.Sprintf("oracle:%d:native", o.ChainId()), values)
-	}
 
 	for {
 		<-ticker.C
@@ -188,20 +204,29 @@ func (o *cachedOracle) syncPricesToNative() {
 }
 
 func (o *cachedOracle) syncPricesToUsd() {
-	ticker := time.NewTicker(10 * time.Minute)
+	key := fmt.Sprintf("oracle:%d:usd", o.ChainId())
+	if config.Master() {
+		go o.syncPricesToUsdWith(5*time.Minute, func(tokens []Token) {
+			prices := o.oracle.PricesToUsd(tokens...)
+			values := make(map[string]any)
+			for i, t := range tokens {
+				price := prices[i]
+				o.pricesToUsd.Store(t.Address(), price)
+				values[t.Address().Hex()] = price
+			}
+			rdb.AddMultiToHash(key, values)
+		})
+	} else {
+		go o.syncPricesToUsdWith(time.Minute, func(tokens []Token) {
+			o.pricesToUsdUncachedInRedis(key, tokens...)
+		})
+	}
+}
+
+func (o *cachedOracle) syncPricesToUsdWith(tick time.Duration, syncer func([]Token)) {
+	ticker := time.NewTicker(tick)
 	tl := TokenLocatorOfChain(o.ChainId())
 	limit := syncLimit
-
-	var syncer = func(tokens []Token) {
-		prices := o.oracle.PricesToUsd(tokens...)
-		values := make(map[string]any)
-		for i, t := range tokens {
-			price := prices[i]
-			o.pricesToUsd.Store(t.Address(), price)
-			values[t.Address().Hex()] = price
-		}
-		rdb.AddMultiToHash(fmt.Sprintf("oracle:%d:usd", o.ChainId()), values)
-	}
 
 	for {
 		<-ticker.C
