@@ -211,6 +211,9 @@ func (o *cachedOracle) syncPricesToUsd() {
 			values := make(map[string]any)
 			for i, t := range tokens {
 				price := prices[i]
+				if price == 0 {
+					price = o.priceToUsd(t)
+				}
 				o.pricesToUsd.Store(t.Address(), price)
 				values[t.Address().Hex()] = price
 			}
@@ -244,6 +247,24 @@ func (o *cachedOracle) syncPricesToUsdWith(tick time.Duration, syncer func([]Tok
 		})
 		syncer(tokens)
 	}
+}
+
+func (o *cachedOracle) priceToUsd(t Token) float64 {
+	v, ok := o.pricesToUsd.Load(EtherOnChain(o.ChainId()).Address())
+	if !ok || v.(float64) == 0 {
+		return 0
+	}
+	price := v.(float64)
+	v, ok = o.pricesToNative.Load(t.Address())
+	if !ok || constants.BigZero.Cmp(v.(*big.Int)) == 0 {
+		return 0
+	}
+	p, _ := new(big.Float).Quo(
+		new(big.Float).SetInt(constants.BigPows[18]),
+		new(big.Float).SetInt(v.(*big.Int)),
+	).Float64()
+	price *= p
+	return price
 }
 
 func CachedOracle(oracle Oracle) Oracle {
