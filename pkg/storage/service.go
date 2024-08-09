@@ -53,9 +53,11 @@ func (s *serviceStorage) FetchProtocols(name string, identifier string) ([]*Stor
 }
 
 func (s *serviceStorage) PersistProtocols(name string, identifier string, protocols *LoadedProtocols) error {
-	protocols.name = name
-	protocols.identifier = identifier
-	s.pc <- protocols
+	if config.Master() {
+		protocols.name = name
+		protocols.identifier = identifier
+		s.pc <- protocols
+	}
 	return nil
 }
 
@@ -95,7 +97,9 @@ func (s *serviceStorage) FetchToken(address common.Address) (*Token, error) {
 }
 
 func (s *serviceStorage) PersistToken(t *Token) error {
-	s.tc <- t
+	if config.Master() {
+		s.tc <- t
+	}
 	return nil
 }
 
@@ -115,20 +119,22 @@ var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId
 		pc:      make(chan *LoadedProtocols),
 		tc:      make(chan *Token),
 	}
-	go func() {
-		for p := range s.pc {
-			if err := s.persistProtocols(p.name, p.identifier, p); err != nil {
-				s.logger.Error().Str("protocol", p.name).Str("identifier", p.identifier).Err(err).Msg("failed to persist protocol")
+	if config.Master() {
+		go func() {
+			for p := range s.pc {
+				if err := s.persistProtocols(p.name, p.identifier, p); err != nil {
+					s.logger.Error().Str("protocol", p.name).Str("identifier", p.identifier).Err(err).Msg("failed to persist protocol")
+				}
 			}
-		}
-	}()
-	go func() {
-		for t := range s.tc {
-			if err := s.persistToken(t); err != nil {
-				s.logger.Error().Str("token", t.Address).Err(err).Msg("failed to persist token")
+		}()
+		go func() {
+			for t := range s.tc {
+				if err := s.persistToken(t); err != nil {
+					s.logger.Error().Str("token", t.Address).Err(err).Msg("failed to persist token")
+				}
 			}
-		}
-	}()
+		}()
+	}
 	return s, nil
 })
 

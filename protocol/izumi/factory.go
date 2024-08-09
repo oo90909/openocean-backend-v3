@@ -73,6 +73,7 @@ func NewIzumiProtocolFactory(ctx protocol.Context, name name.ProtocolName, facto
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(izumi.IzumiFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
+	f.nils = f.Scale().NilSet(f, f.nils)
 	return f
 }
 

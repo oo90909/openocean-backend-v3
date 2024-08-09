@@ -169,12 +169,12 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		request.Connectors = route.DefaultConnectors(request.ChainId)
 	}
 
-	flags, _ := strconv.Atoi(c.Query("flags"))
-	request.Flags = trade.SwapFlags(flags)
+	request.Flags = c.MustGet("flags").(trade.SwapFlags)
 	disableRfq := c.Query("disableRfq")
-	if c.GetBool("disableRfq") || len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
+	if len(disableRfq) > 0 && strings.ToLower(strings.TrimSpace(disableRfq)) != "false" {
 		request.Flags = request.Flags.Set(trade.DisableRfqProtocols)
 	}
+	request.EnsureGmxV2()
 
 	return
 }

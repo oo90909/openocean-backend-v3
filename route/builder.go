@@ -4,6 +4,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"fmt"
+	"math/big"
 	"strings"
 
 	"backend.v3/constants"
@@ -19,20 +20,59 @@ import (
 type Builder struct {
 	disabled  set.Set[name.ProtocolName]
 	predicate protocol.Predicate
+	partition uint8
+	exclusive bool
 	protocols map[string][]protocol.Protocol
 	subRoutes map[string]map[string]*subRoute
 }
 
 func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) *Builder {
+	return NewBuilderWith(disabled, predicate, DefaultSubRoutePartition, false)
+}
+
+func NewBuilderWith(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, exclusive bool) *Builder {
 	if predicate == nil {
 		predicate = func(p protocol.Protocol) bool { return true }
 	}
 	return &Builder{
 		disabled:  disabled,
 		predicate: predicate,
+		partition: partition,
+		exclusive: exclusive,
 		protocols: make(map[string][]protocol.Protocol),
 		subRoutes: make(map[string]map[string]*subRoute),
 	}
+}
+
+func (b *Builder) Build(from token.Token, to token.Token, partition uint8, pricesToNative map[common.Address]*big.Int, gasPrice *big.Int) *Route {
+	return &Route{
+		from:           from,
+		to:             to,
+		partition:      partition,
+		pricesToNative: pricesToNative,
+		gasPrice:       gasPrice,
+		exclusive:      b.exclusive,
+		subRoutes:      make([]*subRoute, 0),
+		involved:       make(map[string]set.Set[common.Address]),
+	}
+}
+
+func (b *Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
+	from := r.from
+	for _, connector := range c {
+		protocols := b.findProtocols(reg, from, connector, r.involved)
+		if len(protocols) == 0 {
+			return nil
+		}
+		r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, connector, protocols, r))
+		from = connector
+	}
+	protocols := b.findProtocols(reg, from, r.to, r.involved)
+	if len(protocols) == 0 {
+		return nil
+	}
+	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, protocols, r))
+	return r
 }
 
 func (b *Builder) Protocols(predicate protocol.Predicate) []protocol.Protocol {
@@ -103,11 +143,11 @@ func (b *Builder) findProtocols(
 	return ps
 }
 
-func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uint8, protocols []protocol.Protocol, r *Route) *subRoute {
+func (b *Builder) buildSubRoute(from token.Token, to token.Token, protocols []protocol.Protocol, r *Route) *subRoute {
 	sr := &subRoute{
 		from:      from,
 		to:        to,
-		partition: partition,
+		partition: b.partition,
 		protocols: protocols,
 		parent:    r,
 		dists:     make([]distribution.Distribution, r.partition),
@@ -123,7 +163,7 @@ func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uin
 		prev = hex.EncodeToString(h.Sum(nil))
 	}
 	hash := sr.hash()
-	if curr, ok := re.subRoutes[prev]; ok {
+	if curr, ok := b.subRoutes[prev]; ok {
 		if exist, ok := curr[hash]; ok {
 			return exist
 		} else {
@@ -132,7 +172,7 @@ func (re *Builder) buildSubRoute(from token.Token, to token.Token, partition uin
 	} else {
 		curr = make(map[string]*subRoute)
 		curr[hash] = sr
-		re.subRoutes[prev] = curr
+		b.subRoutes[prev] = curr
 	}
 
 	return sr

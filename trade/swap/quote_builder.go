@@ -5,6 +5,8 @@ import (
 
 	"backend.v3/constants"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/route"
 	"backend.v3/trade"
 )
 
@@ -23,6 +25,12 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 
 	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
+		builders := []*route.Builder{route.NewBuilder(b.Request.Disabled, protocolPredicate(b.Request.Flags))}
+		if b.Request.Flags.IsSet(trade.EnableGmxV2) {
+			builders = append(builders, route.NewBuilderWith(nil, func(p protocol.Protocol) bool {
+				return b.Request.GmxProtocols.Has(name.ProtocolName(p.Name()))
+			}, route.SimpleSubRoutePartition, true))
+		}
 		b.pf = newPathFinder(
 			ctx,
 			b.Request.In,
@@ -30,8 +38,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 			b.Request.Connectors,
 			b.Request.DeepLevel,
 			b.Request.GasPrice,
-			b.Request.Disabled,
-			protocolPredicate(&b.Request),
+			builders...,
 		)
 	}
 	b.pf = b.pf.ensure()

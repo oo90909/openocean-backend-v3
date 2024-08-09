@@ -46,7 +46,7 @@ func (e *entry[K, V]) getOrLoad(r Remover[K]) (V, error) {
 				}
 				if e.err == nil {
 					e.status.CompareAndSwap(loading, active)
-				} else {
+				} else if r != nil {
 					r.Remove(e.key)
 				}
 				// optimize for gc

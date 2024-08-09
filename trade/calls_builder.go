@@ -52,6 +52,8 @@ type CallsBuilder struct {
 	UniswapV2Pools []*big.Int
 	UniswapV3Pools []*big.Int
 
+	GmxFee *big.Int // GmxV2 fee, non nil value means path via GmxV2
+
 	settled bool
 }
 
@@ -89,7 +91,7 @@ func (b *CallsBuilder) EffectiveInput() *big.Int {
 }
 
 func (b *CallsBuilder) Receiver() common.Address {
-	if !b.Flags.IsSet(DisableSlippageCollection) {
+	if !b.Flags.IsSet(DisableSlippageCollection) && b.GmxFee == nil {
 		return b.Request.Caller
 	}
 	return b.Request.Account // TODO gmxV2
@@ -113,32 +115,39 @@ func (b *CallsBuilder) Settled() {
 	if b.settled {
 		panic("already settled")
 	}
-	b.settled = b.Flags.IsSet(DisableSlippageCollection) && !b.Request.Out.Native() // TODO gmxV2
+	b.settled = b.Flags.IsSet(DisableSlippageCollection) && !b.Request.Out.Native()
 }
 
 func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
-	// TODO gmxV2
-	if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
-		call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
-		b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
-	}
-	if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
-		call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare)
-		b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
-	}
-	if !b.settled {
-		// slippage collection
-		if !b.Flags.IsSet(DisableSlippageCollection) {
-			amount := new(big.Int).SetUint64(s.CollectRatio)
-			amount = amount.Lsh(amount, 240).Add(amount, s.Output)
-			data, _ := abis.CallerAbi.Pack("collectSlippage", b.Request.Out.Address(), s.Collector, amount)
-			b.Append(b.BuildCall(data))
+	defer func() {
+		b.settled = true
+	}()
+
+	if b.GmxFee == nil {
+		if b.Request.ReferrerFee > 0 {
+			if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
+				call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
+				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
+			}
+			if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
+				call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare)
+				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
+			}
 		}
 
-		transfer, bias := b.SafeTransferCall(b.Request.Out, b.DstReceiver(), constants.BigOne)
-		b.SingleDistributionCall(b.Request.Out, transfer, bias) // the last distribution is alwasy single
+		if !b.settled {
+			// slippage collection
+			if !b.Flags.IsSet(DisableSlippageCollection) {
+				amount := new(big.Int).SetUint64(s.CollectRatio)
+				amount = amount.Lsh(amount, 240).Add(amount, s.Output)
+				data, _ := abis.CallerAbi.Pack("collectSlippage", b.Request.Out.Address(), s.Collector, amount)
+				b.Append(b.BuildCall(data))
+			}
+
+			transfer, bias := b.SafeTransferCall(b.Request.Out, b.DstReceiver(), constants.BigOne)
+			b.SingleDistributionCall(b.Request.Out, transfer, bias) // the last distribution is alwasy single
+		}
 	}
-	b.settled = true
 	return b
 }
 

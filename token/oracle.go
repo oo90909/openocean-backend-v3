@@ -87,7 +87,7 @@ func (o *offchainOracle) PricesToUsd(tokens ...Token) []float64 {
 			if !t.Equals(o.usd) {
 				var address common.Address
 				if t.Native() {
-					address = constants.ZeroAddress
+					address = t.Wrapped().Address()
 				} else {
 					address = t.Address()
 				}
