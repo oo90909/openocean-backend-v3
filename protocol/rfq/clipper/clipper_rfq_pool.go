@@ -60,6 +60,9 @@ func (p *clipperRfqProtocol) Compute(from token.Token, to token.Token, blockNumb
 	if state == nil {
 		return nil
 	}
+	if offchain := p.offchain.Get(); offchain == nil || time.Since(offchain.Timestamp) > rfq.StateDuration {
+		return nil
+	}
 	fromIndex := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(from) })
 	toIndex := slices.IndexFunc(p.tokens, func(t token.Token) bool { return t.Equals(to) })
 	if fromIndex < 0 || toIndex < 0 {

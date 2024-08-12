@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/big"
+	"strings"
 	"time"
 
 	"backend.v3/abis/generated/hashflow"
@@ -136,7 +137,13 @@ func (p *hashflowV3Protocol) destroy() {
 func (p *hashflowV3Protocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if config.Slave() && state != nil {
-		p.pauser.Update(state.(*hashflowV3State).Pauser)
+		s := state.(*hashflowV3State)
+		p.pauser.Update(s.Pauser)
+		for pair := range s.Levels {
+			parts := strings.Split(pair, constants.PairSep)
+			p.tokens.Add(common.HexToAddress(parts[0]))
+			p.tokens.Add(common.HexToAddress(parts[1]))
+		}
 	}
 	return state, blockNumber, err
 }

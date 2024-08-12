@@ -196,9 +196,6 @@ func (s *clipperRfqState) compute(from, to token.Token, fromIndex, toIndex int, 
 	}()
 
 	offchain := s.Offchain.Get()
-	if offchain == nil || time.Since(offchain.Timestamp) > rfq.StateDuration {
-		return constants.BigZero
-	}
 	assetX := offchain.assetsOf(from)
 	assetY := offchain.assetsOf(to)
 	if assetX == nil || assetY == nil {

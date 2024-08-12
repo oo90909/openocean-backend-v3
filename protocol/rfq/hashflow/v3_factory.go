@@ -144,7 +144,8 @@ func (f *HashflowV3ProtocolFactory) GetProtocols(from, to token.Token) []protoco
 	ps := make([]protocol.Protocol, 0, 2)
 	f.protocols.Range(func(_, value any) bool {
 		p := value.(*hashflowV3Protocol)
-		if p.Supports(from) && p.Supports(to) {
+		if p.tokens.Size() == 0 || p.Supports(from) && p.Supports(to) {
+			// in slave nodes, tokens will be initialized from cached state
 			ps = append(ps, p)
 		}
 		return true
