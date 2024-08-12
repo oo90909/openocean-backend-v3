@@ -128,7 +128,7 @@ var usdTokens = map[chain.ChainId]Token{
 	chain.Avalanche: NewPartialToken(chain.Avalanche, common.HexToAddress("0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7"), 6),
 	chain.Optimism:  NewPartialToken(chain.Optimism, common.HexToAddress("0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"), 6),
 	chain.Zksync:    NewPartialToken(chain.Zksync, common.HexToAddress("0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4"), 6),
-	chain.Fantom:    NewPartialToken(chain.Fantom, common.HexToAddress("0x049d68029688eabf473097a2fc38ef61633a3c7a"), 6),
+	chain.Fantom:    NewPartialToken(chain.Fantom, common.HexToAddress("0x28a92dde19D9989F39A49905d7C9C2FAc7799bDf"), 6),
 }
 
 var oracleInstances = chain.NewChainInstances(func(chainId chain.ChainId) (Oracle, error) {
