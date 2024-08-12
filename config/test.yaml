@@ -23,8 +23,8 @@ eth:
     debug: true
 
 polygon:
-    websocketUrl: "wss://polygon-mainnet.nodereal.io/v1/dc830a8df41d4d43a2a6eb657f8e5b73"
-    jsonRpcUrl: "https://polygon-mainnet.nodereal.io/v1/dc830a8df41d4d43a2a6eb657f8e5b73"
+    websocketUrl: "wss://polygon-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    jsonRpcUrl: "https://polygon-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x1E82AD8A12068A85fCb96368463B434e77b21201"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
