@@ -605,6 +605,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BinarySwap, showable: true},
 		{code: name.LuigiSwap, showable: false},
 		{code: name.CubiSwap, showable: true},
+		{code: name.PancakeV2OpBnb, showable: true},
+		{code: name.PancakeV3OpBnb, showable: true},
 	},
 	chain.Mantle: {
 		{code: name.Wmnt, showable: false, fixed: true},
