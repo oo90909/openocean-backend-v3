@@ -149,7 +149,7 @@ telos:
 scroll:
     websocketUrl: "wss://scroll-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://scroll-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
+    callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     pollingInterval: 15

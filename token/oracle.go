@@ -32,8 +32,8 @@ func (o *emptyOracle) PricesToNative(...Token) []*big.Int {
 	return nil
 }
 
-func (o *emptyOracle) PricesToUsd(...Token) []float64 {
-	return nil
+func (o *emptyOracle) PricesToUsd(tokens ...Token) []float64 {
+	return make([]float64, len(tokens))
 }
 
 type offchainOracle struct {
