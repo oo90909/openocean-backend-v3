@@ -10,4 +10,5 @@ var (
 	KimV2           ProtocolName = "KimV2"
 	KimV4           ProtocolName = "KimV4"
 	VelodromeV2Mode ProtocolName = "VelodromeV2"
+	MorphexMode     ProtocolName = "Morphex"
 )
