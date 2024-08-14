@@ -515,10 +515,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{code: name.MetavaultScroll, showable: true},
 		{code: name.Zebra, showable: true},
-		{},
+		{code: name.ZebraV2, showable: true},
 		{code: name.Keller, showable: true},
-		{},
+		{code: name.KellerV3, showable: false},
 		{code: name.SyncSwapAquaV21Scroll, showable: true},
+		{code: name.Nuri, showable: true},
+		{code: name.MaverickV2Scroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
@@ -603,6 +605,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BinarySwap, showable: true},
 		{code: name.LuigiSwap, showable: false},
 		{code: name.CubiSwap, showable: true},
+		{code: name.PancakeV2OpBnb, showable: true},
+		{code: name.PancakeV3OpBnb, showable: true},
 	},
 	chain.Mantle: {
 		{code: name.Wmnt, showable: false, fixed: true},

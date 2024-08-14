@@ -4,9 +4,11 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/big"
+	"strings"
 	"time"
 
 	"backend.v3/abis/generated/native"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
@@ -169,6 +171,19 @@ func (p *nativeRfqProtocol) setOrderBooks(orders []orderBook) {
 	})
 
 	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+}
+
+func (p *nativeRfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if config.Slave() && state != nil {
+		s := state.(*nativeRfqState)
+		for pair := range s.Levels {
+			parts := strings.Split(pair, constants.PairSep)
+			p.tokens.Add(common.HexToAddress(parts[0]))
+			p.tokens.Add(common.HexToAddress(parts[1]))
+		}
+	}
+	return state, blockNumber, err
 }
 
 func toBig(str string) *big.Int {
