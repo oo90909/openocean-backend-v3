@@ -86,15 +86,19 @@ func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S) {
 	cache.UpdateProtocolState(p.Id(), &state.StateInRedis[S]{State: s, BlockNumber: p.StateBlockNumber()})
 }
 
-func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
+func (p *BaseStatefulProtocol[S]) EnsureBaseStatefulProtocol() {
 	if config.Master() && p.AfterStateSet == nil {
 		p.AfterStateSet = func(s *S, blockNumber uint64) {
 			if s != nil {
-				p.UpdateStateInRedis(s)
 				p.fallback.Store(s)
+				p.UpdateStateInRedis(s)
 			}
 		}
 	}
+}
+
+func (p *BaseStatefulProtocol[S]) InitializeState(s any, blockNumber uint64) {
+	p.EnsureBaseStatefulProtocol()
 	if s == nil {
 		p.baseStatefulStateAware.InitializeState(s, blockNumber)
 		return

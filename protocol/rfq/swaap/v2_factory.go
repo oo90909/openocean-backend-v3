@@ -84,9 +84,11 @@ func (f *SwaapRfqProtocolFactory) GetProtocols(from, to token.Token) []protocol.
 	if from.Equals(to) {
 		return nil
 	}
-	p := f.protocol.Load()
-	if p != nil && p.Supports(from) && p.Supports(to) {
-		return []protocol.Protocol{p}
+	if p := f.protocol.Load(); p != nil {
+		if p.tokens.Size() == 0 || p.Supports(from) && p.Supports(to) {
+			// in slave nodes, tokens will be initialized from cached state
+			return []protocol.Protocol{p}
+		}
 	}
 	return nil
 }
