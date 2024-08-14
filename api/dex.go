@@ -482,7 +482,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
-		{code: name.Mute, showable: true},
+		{code: name.Koi, showable: true},
 		{code: name.SyncSwapClassic, showable: true},
 		{code: name.SyncSwapStable, showable: true},
 		{code: name.SpaceFi, showable: true},

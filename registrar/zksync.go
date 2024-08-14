@@ -36,11 +36,11 @@ func registerZksyncFactories(ctx protocol.Context) {
 	// 	common.HexToAddress("0xf5E67261CB357eDb6C7719fEFAFaaB280cB5E2A6"),
 	// ))
 
-	// Mute
+	// KoiFinance
 	ctx.MustRegisterFactory(
 		solidly.NewSolidlyLikeProtocolFactory(
 			ctx,
-			name.Mute,
+			name.Koi,
 			common.HexToAddress("0x40be1cBa6C5B47cDF9da7f963B6F761F4C60627D"),
 			&solidly.Fee{
 				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
@@ -52,6 +52,19 @@ func registerZksyncFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Koi,
+			common.HexToAddress("0x488A92576DA475f7429BC9dec9247045156144D3"),
+			append(uniswap.DefaultV3Fees, 5000),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Koi,
+				StateMulticall: common.HexToAddress("0xEEbB50700E6F9749FD936e734698573eaf65709E"),
+			},
 		),
 	)
 
@@ -285,4 +298,23 @@ func registerZksyncFactories(ctx protocol.Context) {
 		common.HexToAddress("0x0754870C1aAb00eDCFABDF4e6FEbDD30e90f327d"),
 		common.HexToAddress("0x63ad090242B4399691D3C1e2E9df4c2d88906EBb"),
 	))
+
+	// // Koi
+	// ctx.MustRegisterFactory(
+	// 	solidly.NewSolidlyLikeProtocolFactory(
+	// 		ctx,
+	// 		name.Koi,
+	// 		common.HexToAddress("0x40be1cBa6C5B47cDF9da7f963B6F761F4C60627D"),
+	// 		&solidly.Fee{
+	// 			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+	// 				mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+	// 				return []*multicall.ContractCall{mc.Call("pairFee")}
+	// 			},
+	// 			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+	// 				return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+	// 			},
+	// 		},
+	// 		solidly.SolidlyFactoryAbi,
+	// 	),
+	// )
 }

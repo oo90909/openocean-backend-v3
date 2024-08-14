@@ -136,7 +136,7 @@ zksync:
     websocketUrl: "wss://zksync-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://zksync-mainnet.g.alchemy.com/v2/8UL7ntPZS47OI6LoxYXv9kbCdT_7sIyw"
     offchainOracleContract: "0xc9bB6e4FF7dEEa48e045CEd9C0ce016c7CFbD500"
-    callerContract: "0xb8a9d621139A367644297dCb0A76844161AEd6df"
+    callerContract: "0x96D6935d470350cbDcAB653334AE5C78bb6Ab6D7"
     exchangeContract: "0x36A1aCbbCAfca2468b85011DDD16E7Cb4d673230"
     stateContract: "0x670235687c979f33804aB029958F6063D9BD6F7D"
     useOffchainOracle: true
