@@ -40,6 +40,7 @@ var ethTokens = map[string]token.Token{
 	"eure":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
 	"wbtc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
 	"stg":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
+	"fei":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x956F47F50A910163D8BF957Cf5846D573E7f87CA"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -541,6 +542,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xDcEF968d416a41Cdac0ED8702fAC8128A64241A2"),
 			[]token.Token{ethTokens["frax"], ethTokens["usdc"]},
 			common.HexToAddress("0x3175Df0976dFA876431C2E9eE6Bc45b65d3473CC"),
+		).AddMetaWithConfig(
+			common.HexToAddress("0x06cb22615BA53E60D67Bf6C341a0fD5E718E1655"),
+			[]token.Token{ethTokens["fei"], crv3},
+			curve.V1Config{Gas: 250_000},
 		),
 	)
 

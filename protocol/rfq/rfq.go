@@ -10,6 +10,7 @@ import (
 	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"github.com/ethereum/go-ethereum/common"
 )
 
 const StateDuration = 10 * time.Second
@@ -29,6 +30,15 @@ func Denormalize(value *big.Float, decimals uint8) *big.Int {
 
 type BaseStatefulRfqProtocol[S any] struct {
 	protocol.BaseStatefulProtocol[S]
+}
+
+func (p *BaseStatefulRfqProtocol[S]) EnsureBaseProtocol(factory protocol.Factory, address common.Address) {
+	p.EnsureBaseProtocolWithId(factory, address, address.Hex())
+}
+
+func (p *BaseStatefulRfqProtocol[S]) EnsureBaseProtocolWithId(factory protocol.Factory, address common.Address, id string) {
+	p.EnsureBaseStatefulProtocol()
+	p.BaseProtocol.EnsureBaseProtocolWithId(factory, address, id)
 }
 
 func (p *BaseStatefulRfqProtocol[S]) NormalizeState(raw any, blockNumber uint64) any {

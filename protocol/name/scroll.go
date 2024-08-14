@@ -8,6 +8,10 @@ var (
 	IzumiScroll           ProtocolName = "iZUMi"
 	MetavaultScroll       ProtocolName = "Metavault"
 	Zebra                 ProtocolName = "Zebra"
+	ZebraV2               ProtocolName = "ZebraV2"
 	Keller                ProtocolName = "KellerFinance"
+	KellerV3              ProtocolName = "KellerFinanceV3"
 	SyncSwapAquaV21Scroll ProtocolName = "SyncSwapAquaV2.1"
+	Nuri                  ProtocolName = "NURI"
+	MaverickV2Scroll      ProtocolName = "MaverickV2"
 )

@@ -3,13 +3,12 @@ redis:
     host: 127.0.0.1:6379
 storageServer: http://localhost:5800
 log:
-    path: D://gitworkspace/openocean-backend-v3/tmp/server.log
+    path: /tmp/server.log
     level: debug
 gin:
-    log: D://gitworkspace/openocean-backend-v3/tmp/gin.log
-    errorLog: D://gitworkspace/openocean-backend-v3/tmp/gin.error.log
-pidFile: D://gitworkspace/openocean-backend-v3/tmp/server.pid
-
+    log: /tmp/gin.log
+    errorLog: /tmp/gin.error.log
+pidFile: /tmp/server.pid
 
 eth:
     # websocketUrl: "wss://eth-mainnet.blastapi.io/748c33eb-b9a7-4156-bd6b-95c06e01e0aa"
@@ -137,7 +136,7 @@ zksync:
     websocketUrl: "wss://zksync-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://zksync-mainnet.g.alchemy.com/v2/8UL7ntPZS47OI6LoxYXv9kbCdT_7sIyw"
     offchainOracleContract: "0xc9bB6e4FF7dEEa48e045CEd9C0ce016c7CFbD500"
-    callerContract: "0xb8a9d621139A367644297dCb0A76844161AEd6df"
+    callerContract: "0x96D6935d470350cbDcAB653334AE5C78bb6Ab6D7"
     exchangeContract: "0x36A1aCbbCAfca2468b85011DDD16E7Cb4d673230"
     stateContract: "0x670235687c979f33804aB029958F6063D9BD6F7D"
     useOffchainOracle: true
@@ -157,7 +156,7 @@ telos:
 scroll:
     websocketUrl: "wss://scroll-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://scroll-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
+    callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     pollingInterval: 15
