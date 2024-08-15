@@ -1,9 +1,13 @@
 package registrar
 
 import (
+	"math/big"
+
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/wrapper"
 	"github.com/ethereum/go-ethereum/common"
@@ -30,4 +34,26 @@ func registerSeiFactories(ctx protocol.Context) {
 		nil,
 	))
 
+	// Yaka
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Yaka,
+			common.HexToAddress("0xd45dAff288075952822d5323F1d571e73435E929"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xd45dAff288075952822d5323F1d571e73435E929"), solidly.FeeFactoryAbi)
+					if stable {
+						return []*multicall.ContractCall{mc.Call("stableFee")}
+					} else {
+						return []*multicall.ContractCall{mc.Call("volatileFee")}
+					}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
 }
