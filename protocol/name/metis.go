@@ -5,7 +5,6 @@ var (
 	Metis          ProtocolName = "WMETIS"
 	Wmetis         ProtocolName = "WMETIS"
 	Netswap        ProtocolName = "Netswap"
-	Hermes         ProtocolName = "Hermes"
 	Hummus         ProtocolName = "Hummus"
 	Tethys         ProtocolName = "Tethys"
 	WmetisHercules ProtocolName = "WMETIS"

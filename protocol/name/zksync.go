@@ -4,7 +4,7 @@ package name
 var (
 	WethZk             ProtocolName = "WETH"
 	VelocoreVolatileZk ProtocolName = "VelocoreVolatileV2"
-	Mute               ProtocolName = "Mute"
+	Koi                ProtocolName = "KoiFinance"
 	SyncSwapClassic    ProtocolName = "SyncSwapClassic"
 	SyncSwapStable     ProtocolName = "SyncSwapStable"
 	SpaceFi            ProtocolName = "SpaceFi"

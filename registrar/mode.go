@@ -6,11 +6,13 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -105,5 +107,17 @@ func registerModeFactories(ctx protocol.Context) {
 			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
 			FlatTicks:           true,
 		},
+	))
+
+	// Morphex
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.MorphexMode,
+		common.HexToAddress("0xff745bdB76AfCBa9d3ACdCd71664D4250Ef1ae49"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xDfc7C877a950e49D2610114102175A06C2e3167a"), 18), // MODE
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcDd475325D6F564d27247D1DddBb0DAc6fA0a5CF"), 8),  // WBTC
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd988097fb8612cc24eeC14542bC03424c656005f"), 6),  // USDC
 	))
 }

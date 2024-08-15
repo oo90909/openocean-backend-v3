@@ -482,7 +482,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
-		{code: name.Mute, showable: true},
+		{code: name.Koi, showable: true},
 		{code: name.SyncSwapClassic, showable: true},
 		{code: name.SyncSwapStable, showable: true},
 		{code: name.SpaceFi, showable: true},
@@ -570,7 +570,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Metis, showable: false, fixed: true},
 		{code: name.Wmetis, showable: false, fixed: true},
 		{code: name.Netswap, showable: true},
-		{code: name.Hermes, showable: true},
+		{},
 		{code: name.Hummus, showable: false},
 		{code: name.Tethys, showable: true},
 		{code: name.WmetisHercules, showable: false, fixed: true},
@@ -655,6 +655,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KimV2, showable: true},
 		{code: name.KimV4, showable: true},
 		{code: name.VelodromeV2Mode, showable: true},
+		{code: name.MorphexMode, showable: true},
 	},
 	chain.Rootstock: {
 		{code: name.Wrbtc, showable: false, fixed: true},

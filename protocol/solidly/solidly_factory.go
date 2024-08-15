@@ -214,7 +214,8 @@ func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, toke
 }
 
 func (f *SolidlyLikeProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == SolidlyFactoryAbi.Events["PairCreated"].ID {
+	switch log.Topics[0] {
+	case SolidlyFactoryAbi.Events["PairCreated"].ID:
 		event := new(solidly.SolidlyFactoryPairCreated)
 		if err := state.Unpack(event, "PairCreated", SolidlyFactoryAbi, log); err != nil {
 			return nil, err
@@ -224,9 +225,17 @@ func (f *SolidlyLikeProtocolFactory) processLog(s *protocol.NilState, log *types
 			stable = "1"
 		}
 		f.addProtocol(event.Pair, event.Token0, event.Token1, stable)
-	}
-
-	if log.Topics[0] == CamelotFactoryAbi.Events["PairCreated"].ID {
+	case SolidlyFactoryAbi.Events["PairCreated0"].ID:
+		event := new(solidly.SolidlyFactoryPairCreated0)
+		if err := state.Unpack(event, "PairCreated0", SolidlyFactoryAbi, log); err != nil {
+			return nil, err
+		}
+		stable := "0"
+		if event.Stable {
+			stable = "1"
+		}
+		f.addProtocol(event.Pair, event.Token0, event.Token1, stable)
+	case CamelotFactoryAbi.Events["PairCreated"].ID:
 		event := new(solidly.CamelotFactoryPairCreated)
 		if err := state.Unpack(event, "PairCreated", CamelotFactoryAbi, log); err != nil {
 			return nil, err
