@@ -49,6 +49,8 @@ var ethTokens = map[string]token.Token{
 	"steth":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
 	"crvusd": token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18),
 	"susde":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18),
+	"oeth":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x856c4efb76c1d1ae02e20ceb03a2a6a08b0b8dc3"), 18),
+	"woeth":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -523,6 +525,15 @@ func registerEthFactories(ctx protocol.Context) {
 		).Add(
 			ethTokens["usdt"],
 			common.HexToAddress("0x686F8D21520f4ecEc7ba577be08354F4d1EB8262"),
+		),
+	)
+
+	ctx.MustRegisterFactory(
+		staking.NewWoethProtocolFactory(
+			ctx,
+			name.Woeth,
+			common.HexToAddress("0xDcEe70654261AF21C44c093C300eD3Bb97b78192"),
+			ethTokens["oeth"], ethTokens["woeth"],
 		),
 	)
 }
