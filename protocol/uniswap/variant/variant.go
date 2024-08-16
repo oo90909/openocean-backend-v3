@@ -50,4 +50,5 @@ const (
 	SpiritSwapV3
 	Blade
 	VelodromeV3New
+	Koi
 )

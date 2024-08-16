@@ -92,7 +92,7 @@ func (o *cachedOracle) pricesToNativeUncachedInRedis(key string, tokens ...Token
 func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 	uncached := make([]Token, 0)
 	for _, t := range tokens {
-		if _, loaded := o.pricesToUsd.LoadOrStore(t.Address(), -1); !loaded {
+		if _, loaded := o.pricesToUsd.LoadOrStore(t.Address(), float64(-1)); !loaded {
 			uncached = append(uncached, t)
 		}
 	}
@@ -113,7 +113,7 @@ func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 	for i, t := range tokens {
 		if uncachedSet.Has(t.Address()) {
 			price := prices[idx]
-			if ok := o.pricesToUsd.CompareAndSwap(t.Address(), -1, price); ok && config.Master() {
+			if ok := o.pricesToUsd.CompareAndSwap(t.Address(), float64(-1), price); ok && config.Master() {
 				rdb.AddToHash(key, t.Address().Hex(), price)
 			}
 			results[i] = price

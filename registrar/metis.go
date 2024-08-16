@@ -31,22 +31,12 @@ func registerMetisFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	// Hermes
-	ctx.MustRegisterFactory(solidly.NewSolidlyLikeProtocolFactory(
-		ctx,
-		name.Hermes,
-		common.HexToAddress("0x633a093C9e94f64500FC8fCBB48e90dd52F6668F"),
-		&solidly.Fee{},
-		solidly.SolidlyFactoryAbi,
-	))
-
+	// Hercules
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(
 		ctx,
 		name.WmetisHercules,
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x75cb093E4D61d2A2e65D8e0BBb01DE8d89b53481"), 18),
 	))
-
-	// Hercules
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
 		ctx,
 		name.Hercules,
