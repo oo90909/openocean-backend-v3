@@ -78,6 +78,11 @@ func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
 	return
 }
 
+func (r *SwapRequest) MinOutput(output *big.Int) *big.Int {
+	output = new(big.Int).Set(output)
+	return output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator)
+}
+
 type SwapFlags uint64
 
 const (
