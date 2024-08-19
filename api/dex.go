@@ -81,6 +81,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwaapV2, showable: true},
 		{code: name.MaverickV2, showable: true},
 		{code: name.Gsm, showable: true},
+		{code: name.Woeth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -479,6 +480,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Wsei, showable: false, fixed: true},
 		{code: name.DragonSwap, showable: true},
 		{code: name.Jellyverse, showable: true},
+		{code: name.Yaka, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
