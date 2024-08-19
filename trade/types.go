@@ -47,8 +47,8 @@ func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
 
 func (r *QuoteRequest) EnsureGmxV2() {
 	if r.ChainId == chain.Arbitrum {
-		if !r.Disabled.Has(name.GmxV2Arb) && r.Flags.IsSet(EnableGmxV2) {
-			r.Disabled.Add(name.GmxV2Arb)
+		defer r.Disabled.Add(name.GmxV2Arb)
+		if r.Flags.IsSet(EnableGmxV2) && !r.Disabled.Has(name.GmxV2Arb) {
 			r.GmxProtocols = set.NewMapSet(name.GmxV2Arb)
 			return
 		}
