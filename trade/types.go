@@ -48,12 +48,11 @@ func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
 func (r *QuoteRequest) EnsureGmxV2() {
 	if r.ChainId == chain.Arbitrum {
 		defer r.Disabled.Add(name.GmxV2Arb)
-		if r.Flags.IsSet(EnableGmxV2) && !r.Disabled.Has(name.GmxV2Arb) {
+		if !r.Disabled.Has(name.GmxV2Arb) {
+			r.Flags = r.Flags.Set(EnableGmxV2)
 			r.GmxProtocols = set.NewMapSet(name.GmxV2Arb)
-			return
 		}
 	}
-	r.Flags = r.Flags.UnSet(EnableGmxV2)
 }
 
 type SwapRequest struct {
