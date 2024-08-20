@@ -39,7 +39,7 @@ func NewGmxV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, excha
 		vault:  vault,
 		router: router,
 		client: &gmxV2Client{
-			c:      &http.Client{Timeout: 3 * time.Second},
+			c:      &http.Client{Timeout: time.Second},
 			apiUrl: u,
 		},
 	}
@@ -99,7 +99,7 @@ func (f *GmxV2ProtocolFactory) refreshTickers(ch <-chan []gambit.MarketProps, ma
 		select {
 		case value := <-ch:
 			markets = value
-		case <-time.NewTimer(3 * time.Second).C: // refresh every 3 seconds
+		case <-time.NewTimer(time.Second).C: // refresh every 1 second
 		}
 
 		if len(markets) > 0 {
@@ -136,7 +136,7 @@ func (f *GmxV2ProtocolFactory) refreshTickers(ch <-chan []gambit.MarketProps, ma
 					p.EnsureBaseProtocol(f, market)
 					p.Abi = abis.Get(gambit.ExchangeRouterABI)
 					p.Flgs.Exclusive = true
-					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(3 * time.Second)
 					f.protocols.Store(market, p)
 				}
 				if config.Master() {

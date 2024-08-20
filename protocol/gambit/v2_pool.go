@@ -177,7 +177,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 				AcceptablePrice:              constants.BigZero,
 				ExecutionFee:                 b.GmxFee,
 				CallbackGasLimit:             constants.BigZero,
-				MinOutputAmount:              constants.BigZero,
+				MinOutputAmount:              b.Request.MinOutput(args.Output),
 			},
 			ShouldUnwrapNativeToken: to.Native(),
 		},
@@ -192,6 +192,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 		approve, _ := b.SafeApproveCall(from, p.Factory().(*GmxV2ProtocolFactory).router, path.amount)
 		b.Append(approve, call)
 	}
+	b.SetRfqDeadline(uint64(time.Now().Add(30 * time.Second).Unix()))
 }
 
 func (p *gmxV2Protocol) setTickers(tickers []ticker) {

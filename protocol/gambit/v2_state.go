@@ -157,7 +157,7 @@ func (s *gmxV2State) compute(i, j int, input *big.Int) (output *big.Int) {
 			priceImpactAmount, _ := in.swapImpactAmountWithCap(cappedDiff, s.SwapImpactPoolAmounts[i])
 			input = input.Add(input, priceImpactAmount)
 		}
-		if input.Add(input, fee).Cmp(s.MaxPoolAmounts[i]) <= 0 {
+		if new(big.Int).Add(input, fee).Cmp(s.MaxPoolAmounts[i]) <= 0 {
 			output = output.Mul(input, in.Min).Quo(output, out.Max).Add(output, impactAmount)
 		}
 	} else {
@@ -167,7 +167,7 @@ func (s *gmxV2State) compute(i, j int, input *big.Int) (output *big.Int) {
 			panic("swap price impact exceeds input")
 		}
 		input = input.Sub(input, impactAmount)
-		if input.Sub(input, fee).Cmp(s.MaxPoolAmounts[i]) <= 0 {
+		if new(big.Int).Add(input, fee).Cmp(s.MaxPoolAmounts[i]) <= 0 {
 			output = output.Mul(input, in.Min).Quo(output, out.Max)
 		}
 	}
