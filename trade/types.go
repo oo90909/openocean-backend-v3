@@ -29,7 +29,6 @@ type QuoteRequest struct {
 	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
-	GmxProtocols     set.Set[name.ProtocolName]
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
@@ -50,7 +49,6 @@ func (r *QuoteRequest) EnsureGmxV2() {
 		defer r.Disabled.Add(name.GmxV2Arb)
 		if !r.Disabled.Has(name.GmxV2Arb) {
 			r.Flags = r.Flags.Set(EnableGmxV2)
-			r.GmxProtocols = set.NewMapSet(name.GmxV2Arb)
 		}
 	}
 }

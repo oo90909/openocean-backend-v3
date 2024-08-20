@@ -25,7 +25,7 @@ type pathFinder struct {
 	connectors route.Connectors
 	deepLevel  uint8
 	gasPrice   *big.Int
-	builders   []*route.Builder
+	builders   []route.Builder
 
 	fromConnector  token.Token
 	toConnector    token.Token
@@ -43,7 +43,7 @@ func newPathFinder(
 	connectors route.Connectors,
 	deepLevel uint8,
 	gasPrice *big.Int,
-	builders ...*route.Builder,
+	builders ...route.Builder,
 ) *pathFinder {
 	return &pathFinder{
 		ctx:        ctx,

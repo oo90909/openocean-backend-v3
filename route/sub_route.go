@@ -90,7 +90,7 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 
 		outputs := make([]distribution.ComputationOutputs[protocol.Protocol], len(sr.protocols))
 		for i, p := range sr.protocols {
-			compute := p.Compute(sr.from, sr.to, blockNumber, args)
+			compute := args.EnsureCompute(p, p.Compute(sr.from, sr.to, blockNumber, args))
 			if compute == nil {
 				outputs[i] = distribution.NewEmptyComputationOutputs(p)
 			} else {

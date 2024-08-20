@@ -124,13 +124,13 @@ func (f *GmxV2ProtocolFactory) refreshTickers(ch <-chan []gambit.MarketProps, ma
 				} else {
 					long, _ := tl.Locate(m.LongToken)
 					short, _ := tl.Locate(m.ShortToken)
-					ether := token.EtherOnChain(f.ChainId())
-					if ether.Wrapped().Equals(long) {
-						long = ether
-					}
-					if ether.Wrapped().Equals(short) {
-						short = ether
-					}
+					// ether := token.EtherOnChain(f.ChainId())
+					// if ether.Wrapped().Equals(long) {
+					// 	long = ether
+					// }
+					// if ether.Wrapped().Equals(short) {
+					// 	short = ether
+					// }
 					p = &gmxV2Protocol{tokens: []token.Token{long, short}}
 					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil) // TODO handling gmxV2 events
 					p.EnsureBaseProtocol(f, market)
