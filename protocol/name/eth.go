@@ -44,5 +44,5 @@ const (
 	BancorV2     ProtocolName = "BancorV2"
 	MaverickV2   ProtocolName = "MaverickV2"
 	Gsm          ProtocolName = "GSM"
-	Woeth        ProtocolName = "Woeth"
+	Woeth        ProtocolName = "WOETH"
 )

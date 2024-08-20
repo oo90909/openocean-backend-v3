@@ -17,57 +17,68 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-type WoethProtocolFactory struct {
+type OethWrapperFactory struct {
 	protocol.BaseFactory
 
-	oeth        token.Token
-	woeth       token.Token
-	wrapperOeth protocol.Protocol
+	asset   token.Token
+	wrapper token.Token
+	w       protocol.Protocol
 }
 
-func NewWoethProtocolFactory(ctx protocol.Context, name name.ProtocolName, pool common.Address, oeth, woeth token.Token) protocol.Factory {
-	f := &WoethProtocolFactory{oeth: oeth, woeth: woeth}
-	f.EnsureBaseFactory(ctx, pool, name)
+func NewOethWrapperFactory(ctx protocol.Context, name name.ProtocolName, asset, wrapper token.Token) protocol.Factory {
+	f := &OethWrapperFactory{asset: asset, wrapper: wrapper}
+	f.EnsureBaseFactory(ctx, wrapper.Address(), name)
 	f.Flgs.Wrapping = true
 
-	wrapperOeth := &WoethProtocol{oeth: oeth, woeth: woeth}
-	wrapperOeth.EnsureStatefulLogSubscriber(ctx, []common.Address{pool}, nil)
-	wrapperOeth.EnsureBaseProtocol(f, pool)
-	wrapperOeth.Abi = abis.Get(staking.WoethABI)
-	wrapperOeth.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(time.Minute)
-	wrapperOeth.Flgs.Sendable = true
-	f.wrapperOeth = wrapperOeth
+	w := &oethWrapper{asset: asset, wrapper: wrapper}
+	w.EnsureStatefulLogSubscriber(ctx, []common.Address{wrapper.Address()}, nil)
+	w.EnsureBaseProtocol(f, wrapper.Address())
+	w.Abi = abis.Get(staking.WoethABI)
+	w.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(time.Minute)
+	w.Flgs.Sendable = true
+	f.w = w
 
 	return f
 }
 
-func (f *WoethProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if (from.Equals(f.oeth) && to.Equals(f.woeth)) || (from.Equals(f.woeth) && to.Equals(f.oeth)) {
-		return []protocol.Protocol{f.wrapperOeth}
+func (f *OethWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	if (f.asset.Equals(to) && f.wrapper.Equals(from)) || (f.asset.Equals(from) && f.wrapper.Equals(to)) {
+		return []protocol.Protocol{f.w}
 	}
 	return nil
 }
 
 type woethState struct {
-	Supply      *big.Int `json:"s"`
-	TotalAssets *big.Int `json:"ta"`
+	Supply *big.Int `json:"s"`
+	Assets *big.Int `json:"a"`
 }
 
-type WoethProtocol struct {
+func (s *woethState) deposit(amount *big.Int) *big.Int {
+	r := new(big.Int).Mul(amount, s.Supply)
+	return r.Quo(r, s.Assets)
+}
+
+func (s *woethState) redeem(amount *big.Int) *big.Int {
+	r := new(big.Int).Mul(amount, s.Assets)
+	return r.Quo(r, s.Supply)
+}
+
+type oethWrapper struct {
 	protocol.BaseStatefulProtocol[woethState]
-	oeth  token.Token
-	woeth token.Token
+
+	asset   token.Token
+	wrapper token.Token
 }
 
-func (p *WoethProtocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &woethState{
-		Supply:      raws[0].(*big.Int),
-		TotalAssets: raws[1].(*big.Int),
+		Supply: raws[0].(*big.Int),
+		Assets: raws[1].(*big.Int),
 	}
 }
 
-func (p *WoethProtocol) Calls() []*multicall.ContractCall {
+func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	return []*multicall.ContractCall{
 		mc.Call("totalSupply"),
@@ -75,54 +86,37 @@ func (p *WoethProtocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-func (p *WoethProtocol) Supports(t token.Token) bool {
-	return p.oeth.Equals(t) || p.woeth.Equals(t)
+func (p *oethWrapper) Supports(t token.Token) bool {
+	return p.asset.Equals(t) || p.wrapper.Equals(t)
 }
 
-func (p *WoethProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *oethWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(80_000)
-	woeth := from.Address() == p.Address()
+	gas := big.NewInt(90_000)
+
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		var output = constants.BigZero
-		supply := state.Supply
-		if supply == constants.BigZero {
-			output = new(big.Int).Div(new(big.Int).Mul(input, constants.BigPows[to.Decimals()]), constants.BigPows[from.Decimals()])
+		var output *big.Int
+		if p.asset.Equals(from) {
+			output = state.deposit(input)
 		} else {
-			if woeth {
-				output = new(big.Int).Div(new(big.Int).Mul(input, state.TotalAssets), supply)
-			} else {
-				output = new(big.Int).Div(new(big.Int).Mul(input, supply), state.TotalAssets)
-			}
+			output = state.redeem(input)
 		}
 		return output, gas, nil
 	}
 }
 
-func (p *WoethProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	receiver := p.Receiver(b, args)
+func (p *oethWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
+	receiver := p.Receiver(b, args)
 
-	var data []byte
-	woeth := from.Address() == p.Address()
-	if woeth {
-		data, _ = p.Abi.Pack("redeem", amount, receiver, receiver)
-		call := b.BuildCallWithTarget(data, p.Address())
-		bias := big.NewInt(4)
-		if b.FirstInRoute {
-			b.Append(call)
-		} else {
-			b.SingleDistributionCall(from, call, bias)
-		}
-	} else {
-		data, _ = p.Abi.Pack("deposit", amount, receiver)
-
+	if p.asset.Equals(from) {
+		data, _ := p.Abi.Pack("deposit", amount, receiver)
 		call := b.BuildCallWithTarget(data, p.Address())
 		bias := big.NewInt(4)
 		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
@@ -130,6 +124,15 @@ func (p *WoethProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 			b.Append(approve, call)
 		} else {
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
+	} else {
+		data, _ := p.Abi.Pack("redeem", amount, receiver, receiver)
+		call := b.BuildCallWithTarget(data, p.Address())
+		bias := big.NewInt(4)
+		if b.FirstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
 		}
 	}
 }
