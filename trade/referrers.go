@@ -19,9 +19,9 @@ func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
 	if referrer == Symbiosis || referrer == Squid {
 		flags = flags.Set(DisableDirectRoute)
 	}
-	if referrer == Web || referrer == Mobile {
-		flags = flags.Set(EnableGmxV2)
-	}
+	// if referrer == Web || referrer == Mobile {
+	// 	flags = flags.Set(EnableGmxV2)
+	// }
 	if disableRfqForReferrer(referrer) {
 		flags = flags.Set(DisableRfqProtocols)
 	}

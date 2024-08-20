@@ -29,7 +29,6 @@ type QuoteRequest struct {
 	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
-	GmxProtocols     set.Set[name.ProtocolName]
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
@@ -47,13 +46,11 @@ func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
 
 func (r *QuoteRequest) EnsureGmxV2() {
 	if r.ChainId == chain.Arbitrum {
-		if !r.Disabled.Has(name.GmxV2Arb) && r.Flags.IsSet(EnableGmxV2) {
-			r.Disabled.Add(name.GmxV2Arb)
-			r.GmxProtocols = set.NewMapSet(name.GmxV2Arb)
-			return
+		defer r.Disabled.Add(name.GmxV2Arb)
+		if !r.Disabled.Has(name.GmxV2Arb) {
+			r.Flags = r.Flags.Set(EnableGmxV2)
 		}
 	}
-	r.Flags = r.Flags.UnSet(EnableGmxV2)
 }
 
 type SwapRequest struct {
@@ -77,6 +74,11 @@ func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
 		fee = fee.Sub(fee, feeShare)
 	}
 	return
+}
+
+func (r *SwapRequest) MinOutput(output *big.Int) *big.Int {
+	output = new(big.Int).Set(output)
+	return output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator)
 }
 
 type SwapFlags uint64

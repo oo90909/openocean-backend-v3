@@ -7,6 +7,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/gambit"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
@@ -105,6 +106,9 @@ func (p *gmxV2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 	i := slices.IndexFunc(tokens, func(v token.Token) bool { return v.Equals(from) })
 	j := slices.IndexFunc(tokens, func(v token.Token) bool { return v.Equals(to) })
 	gas := gasstation.GetOrDefault(p, 850_000)
+	if args.PrevExclusiveGmxV2() {
+		gas = constants.BigZero
+	}
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(i, j, input), gas, nil
@@ -112,9 +116,10 @@ func (p *gmxV2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 }
 
 type gmxV2Path struct {
-	from   token.Token
-	amount *big.Int
-	path   []common.Address
+	from         token.Token
+	amount       *big.Int
+	path         []common.Address
+	firstInRoute bool
 }
 
 func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
@@ -129,9 +134,10 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 		path.path = append(path.path, p.Address())
 	} else {
 		path = &gmxV2Path{
-			from:   from,
-			amount: amount,
-			path:   []common.Address{p.Address()},
+			from:         from,
+			amount:       amount,
+			path:         []common.Address{p.Address()},
+			firstInRoute: b.FirstInRoute,
 		}
 	}
 	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
@@ -142,13 +148,18 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	}
 
 	from = path.from
+	amount = path.amount
 	state := p.StaleState()
 	b.GmxFee = state.executionFee(len(path.path), b.Request.GasPrice)
 
 	value := new(big.Int).Set(b.GmxFee)
 	initial := from.Address()
 	if from.Native() {
-		value = value.Add(value, path.amount)
+		if path.firstInRoute {
+			value = value.Add(value, amount)
+		} else {
+			value.Set(constants.BigOne) // dynamic
+		}
 		initial = from.Wrapped().Address()
 	}
 
@@ -157,7 +168,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	calls := [][](byte){data}
 
 	if !from.Native() {
-		data, _ = p.Abi.Pack("sendTokens", from.Address(), vault, path.amount)
+		data, _ = p.Abi.Pack("sendTokens", from.Address(), vault, amount)
 		calls = append(calls, data)
 	}
 
@@ -177,7 +188,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 				AcceptablePrice:              constants.BigZero,
 				ExecutionFee:                 b.GmxFee,
 				CallbackGasLimit:             constants.BigZero,
-				MinOutputAmount:              constants.BigZero,
+				MinOutputAmount:              b.Request.MinOutput(args.Output),
 			},
 			ShouldUnwrapNativeToken: to.Native(),
 		},
@@ -186,11 +197,26 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	data, _ = p.Abi.Pack("multicall", calls)
 
 	call := b.BuildCallWithTargetAndValue(data, p.Factory().(*GmxV2ProtocolFactory).Address, value)
+	var bias *big.Int
 	if from.Native() {
-		b.Append(call)
+		bias = big.NewInt(4*2 + 32*7)
 	} else {
-		approve, _ := b.SafeApproveCall(from, p.Factory().(*GmxV2ProtocolFactory).router, path.amount)
-		b.Append(approve, call)
+		bias = big.NewInt(4*2 + 32*12)
+	}
+
+	if from.Native() {
+		if path.firstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
+		}
+	} else {
+		approve, approveBias := b.SafeApproveCall(from, p.Factory().(*GmxV2ProtocolFactory).router, amount)
+		if path.firstInRoute {
+			b.Append(approve, call)
+		} else {
+			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
 	}
 	b.SetRfqDeadline(uint64(time.Now().Add(30 * time.Second).Unix()))
 }
