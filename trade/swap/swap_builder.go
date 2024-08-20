@@ -7,7 +7,6 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/route"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -33,11 +32,10 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 
 	amount, fee, feeShare := b.Request.AmountAndFees()
 	if b.pf == nil {
-		builders := []*route.Builder{route.NewBuilder(b.Request.Disabled, protocolPredicate(b.Request.Flags))}
+		predicate := protocolPredicate(b.Request.Flags)
+		builders := []route.Builder{route.NewBuilder(b.Request.Disabled, predicate)}
 		if b.Request.Flags.IsSet(trade.EnableGmxV2) {
-			builders = append(builders, route.NewBuilderWith(nil, func(p protocol.Protocol) bool {
-				return b.Request.GmxProtocols.Has(name.ProtocolName(p.Name()))
-			}, route.SimpleSubRoutePartition, true))
+			builders = append(builders, route.NewGmxV2Builder(b.Request.Disabled, predicate, protocol.GmxProtocols(b.Request.ChainId)))
 		}
 		b.pf = newPathFinder(
 			ctx,

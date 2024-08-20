@@ -5,19 +5,28 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/big"
+	goslices "slices"
 	"strings"
 
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
-	"golang.org/x/exp/slices"
 )
 
-type Builder struct {
+type Builder interface {
+	Build(from token.Token, to token.Token, partition uint8, pricesToNative map[common.Address]*big.Int, gasPrice *big.Int) *Route
+
+	EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route
+
+	Protocols(predicate protocol.Predicate) []protocol.Protocol
+}
+
+type builder struct {
 	disabled  set.Set[name.ProtocolName]
 	predicate protocol.Predicate
 	partition uint8
@@ -26,15 +35,15 @@ type Builder struct {
 	subRoutes map[string]map[string]*subRoute
 }
 
-func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) *Builder {
+func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) Builder {
 	return NewBuilderWith(disabled, predicate, DefaultSubRoutePartition, false)
 }
 
-func NewBuilderWith(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, exclusive bool) *Builder {
+func NewBuilderWith(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, exclusive bool) Builder {
 	if predicate == nil {
 		predicate = func(p protocol.Protocol) bool { return true }
 	}
-	return &Builder{
+	return &builder{
 		disabled:  disabled,
 		predicate: predicate,
 		partition: partition,
@@ -44,7 +53,7 @@ func NewBuilderWith(disabled set.Set[name.ProtocolName], predicate protocol.Pred
 	}
 }
 
-func (b *Builder) Build(from token.Token, to token.Token, partition uint8, pricesToNative map[common.Address]*big.Int, gasPrice *big.Int) *Route {
+func (b *builder) Build(from token.Token, to token.Token, partition uint8, pricesToNative map[common.Address]*big.Int, gasPrice *big.Int) *Route {
 	return &Route{
 		from:           from,
 		to:             to,
@@ -57,7 +66,7 @@ func (b *Builder) Build(from token.Token, to token.Token, partition uint8, price
 	}
 }
 
-func (b *Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
+func (b *builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
 	from := r.from
 	for _, connector := range c {
 		protocols := b.findProtocols(reg, from, connector, r.involved)
@@ -75,7 +84,7 @@ func (b *Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route)
 	return r
 }
 
-func (b *Builder) Protocols(predicate protocol.Predicate) []protocol.Protocol {
+func (b *builder) Protocols(predicate protocol.Predicate) []protocol.Protocol {
 	protocols := make([]protocol.Protocol, 0)
 	for _, ps := range b.protocols {
 		for _, p := range ps {
@@ -89,7 +98,7 @@ func (b *Builder) Protocols(predicate protocol.Predicate) []protocol.Protocol {
 	return protocols
 }
 
-func (b *Builder) findProtocols(
+func (b *builder) findProtocols(
 	reg protocol.Registry,
 	from token.Token,
 	to token.Token,
@@ -124,8 +133,8 @@ func (b *Builder) findProtocols(
 	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
 	protocols, ok := b.protocols[pair]
 	if !ok {
-		protocols = reg.FindProtocols(from, to, b.disabled, nil)
-		slices.SortStableFunc(protocols, func(a, b protocol.Protocol) int {
+		protocols = reg.FindProtocols(from, to, b.disabled, nil) // do not use predicate here!!
+		goslices.SortStableFunc(protocols, func(a, b protocol.Protocol) int {
 			return strings.Compare(a.Id(), b.Id())
 		})
 		b.protocols[pair] = protocols
@@ -143,7 +152,7 @@ func (b *Builder) findProtocols(
 	return ps
 }
 
-func (b *Builder) buildSubRoute(from token.Token, to token.Token, protocols []protocol.Protocol, r *Route) *subRoute {
+func (b *builder) buildSubRoute(from token.Token, to token.Token, protocols []protocol.Protocol, r *Route) *subRoute {
 	sr := &subRoute{
 		from:      from,
 		to:        to,
@@ -176,4 +185,46 @@ func (b *Builder) buildSubRoute(from token.Token, to token.Token, protocols []pr
 	}
 
 	return sr
+}
+
+func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, names set.Set[name.ProtocolName]) Builder {
+	d := set.NewMapSet[name.ProtocolName]()
+	disabled.Range(func(n name.ProtocolName) bool {
+		if !names.Has(n) {
+			d.Add(n)
+		}
+		return true
+	})
+	b := NewBuilderWith(d, predicate, DefaultSubRoutePartition, true)
+	return &gmxV2Builder{
+		builder: b.(*builder),
+		names:   names,
+	}
+}
+
+type gmxV2Builder struct {
+	*builder
+	names set.Set[name.ProtocolName]
+}
+
+func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
+	r = b.builder.EnsureOrDispose(reg, c, r)
+	if r != nil {
+		valid := true
+		for i := len(r.subRoutes) - 1; i >= 0; i-- { // reverse iteration
+			if has := slices.Some(r.subRoutes[i].protocols, func(_ int, p protocol.Protocol) bool {
+				return b.names.Has(name.ProtocolName(p.Name()))
+			}); !has {
+				if i == len(r.subRoutes)-1 {
+					// the last subRoute must use gmxV2
+					return nil
+				} else {
+					valid = false
+				}
+			} else if !valid {
+				return nil
+			}
+		}
+	}
+	return r
 }
