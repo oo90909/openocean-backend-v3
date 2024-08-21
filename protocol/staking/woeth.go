@@ -48,6 +48,13 @@ func (f *OethWrapperFactory) GetProtocols(from token.Token, to token.Token) []pr
 	return nil
 }
 
+func (f *OethWrapperFactory) UnderlyingOf(wrapper token.Token) token.Token {
+	if f.wrapper.Equals(wrapper) {
+		return f.asset
+	}
+	return nil
+}
+
 type woethState struct {
 	Supply *big.Int `json:"s"`
 	Assets *big.Int `json:"a"`
