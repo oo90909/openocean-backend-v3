@@ -15,9 +15,10 @@ var (
 
 func (s *curveV1State) getDyUnderlying(base *curveV1State, i int, j int, dx *big.Int, d *delta) (*big.Int, *big.Int) {
 	maxCoins := int(s.Constants.NCoins.Uint64() - 1)
-	vp := s.baseVirtualPrice(base)
 	rates := s.Constants.Rates[:]
-	rates[maxCoins] = vp
+	if len(s.Rates) == 0 {
+		rates[maxCoins] = s.baseVirtualPrice(base)
+	}
 	xp := s.xp(s.Balances, rates)
 
 	iBase, jBase, iMeta, jMeta := i-maxCoins, j-maxCoins, maxCoins, maxCoins
@@ -33,7 +34,7 @@ func (s *curveV1State) getDyUnderlying(base *curveV1State, i int, j int, dx *big
 
 	x := new(big.Int)
 	if iBase < 0 {
-		x = x.Set(dx).Mul(x, s.Constants.Rates[i]).Div(x, s.Constants.Precision).Add(x, xp[i])
+		x = x.Set(dx).Mul(x, rates[iMeta]).Div(x, s.Constants.Precision).Add(x, xp[iMeta])
 	} else {
 		if jBase < 0 {
 			baseInputs := make([]*big.Int, len(base.Constants.Rates))
@@ -58,8 +59,16 @@ func (s *curveV1State) getDyUnderlying(base *curveV1State, i int, j int, dx *big
 	}
 
 	y := s.getY(iMeta, jMeta, xp, s.A, x)
-	dy := y.Sub(xp[jMeta], y).Sub(y, constants.BigOne)
+	dy := new(big.Int).Set(xp[jMeta])
+	dy = dy.Sub(dy, y).Sub(dy, constants.BigOne)
+
 	fee := new(big.Int).Set(s.Fee)
+	if s.OffpegFeeMultiplier != nil {
+		xpi := xp[iMeta].Add(xp[iMeta], x).Div(xp[iMeta], constants.BigTwo)
+		xpj := xp[jMeta].Add(xp[jMeta], y).Div(xp[jMeta], constants.BigTwo)
+		fee = s.dynamicFee(xpi, xpj, fee, s.OffpegFeeMultiplier)
+	}
+
 	fee = fee.Mul(dy, fee).Div(fee, s.Constants.FeeDenominator)
 	dy = dy.Sub(dy, fee).Mul(dy, s.Constants.Precision).Div(dy, rates[jMeta])
 	if d != nil {
@@ -245,7 +254,9 @@ func (s *curveV1State) onMetaRemoveLiquidityOne(event *curve.CurveV1MetaPoolRemo
 	c := s.clone()
 
 	rates := s.Constants.Rates[:]
-	rates[len(rates)-1] = s.baseVirtualPrice(base)
+	if len(s.Rates) == 0 {
+		rates[len(rates)-1] = s.baseVirtualPrice(base)
+	}
 
 	dy, fee := c.calcWithdrawOneCoin(rates, event.TokenAmount, i)
 	fee = fee.Mul(fee, c.AdminFee).Div(fee, c.Constants.FeeDenominator)
@@ -261,7 +272,9 @@ func (s *curveV1State) onMetaTokenExchange(event *curve.CurveV1MetaPoolTokenExch
 	dx := event.TokensSold
 
 	rates := s.Constants.Rates[:]
-	rates[len(rates)-1] = s.baseVirtualPrice(base)
+	if len(s.Rates) == 0 {
+		rates[len(rates)-1] = s.baseVirtualPrice(base)
+	}
 
 	dy := new(big.Int).Set(event.TokensBought)
 	dy = dy.Mul(dy, rates[j]).Div(dy, s.Constants.Precision)
