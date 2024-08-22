@@ -51,13 +51,14 @@ var (
 type curveV2MetaProtocol struct {
 	curveV2Protocol
 
+	backend    protocol.Protocol
 	base       *curveV1Protocol
 	baseIndex  int
 	metaTokens []token.Token
 }
 
 func (p *curveV2MetaProtocol) Backends() []protocol.Protocol {
-	return []protocol.Protocol{p.base}
+	return []protocol.Protocol{p.backend}
 }
 
 func (p *curveV2MetaProtocol) NormalizeState(raw any, blockNumber uint64) any {

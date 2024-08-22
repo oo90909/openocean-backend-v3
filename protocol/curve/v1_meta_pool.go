@@ -22,6 +22,7 @@ import (
 type curveV1MetaProtocol struct {
 	curveV1Protocol
 
+	backend    protocol.Protocol
 	base       *curveV1Protocol
 	metaTokens []token.Token
 
@@ -30,7 +31,7 @@ type curveV1MetaProtocol struct {
 }
 
 func (p *curveV1MetaProtocol) Backends() []protocol.Protocol {
-	return []protocol.Protocol{p.base}
+	return []protocol.Protocol{p.backend}
 }
 
 func (p *curveV1MetaProtocol) NormalizeState(raw any, blockNumber uint64) any {
