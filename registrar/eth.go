@@ -528,6 +528,16 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18), // WOETH
 		),
 	)
+	// POL
+	ctx.MustRegisterFactory(
+		staking.NewPolFactory(
+			ctx,
+			name.PolMigrator,
+			common.HexToAddress("0x29e7DF7b6A1B2b07b731457f499E1696c60E2C4e"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18), // matic
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"), 18), // pol
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {

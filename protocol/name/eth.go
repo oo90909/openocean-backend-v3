@@ -45,4 +45,5 @@ const (
 	MaverickV2   ProtocolName = "MaverickV2"
 	Gsm          ProtocolName = "GSM"
 	Woeth        ProtocolName = "WOETH"
+	PolMigrator  ProtocolName = "POLmigrator"
 )

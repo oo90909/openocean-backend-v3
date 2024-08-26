@@ -73,7 +73,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated smarDex(legacy) placeholder
 		{code: name.TraderJoeV21, showable: true},
 		{code: name.SolidlyV3, showable: true},
-		{},
+		{code: name.PolMigrator, showable: true},
 		{code: name.HashflowV3, showable: true},
 		{},
 		{code: name.Native, showable: true},
