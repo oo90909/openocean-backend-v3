@@ -530,7 +530,7 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 	// POL
 	ctx.MustRegisterFactory(
-		staking.NewPolFactory(
+		staking.NewPolProtocolFactory(
 			ctx,
 			name.PolMigrator,
 			common.HexToAddress("0x29e7DF7b6A1B2b07b731457f499E1696c60E2C4e"),

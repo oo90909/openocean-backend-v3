@@ -19,7 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type PolFactory struct {
+type PolProtocolFactory struct {
 	protocol.BaseFactory
 
 	matic token.Token
@@ -27,8 +27,8 @@ type PolFactory struct {
 	p     protocol.Protocol
 }
 
-func NewPolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, matic, pol token.Token) protocol.Factory {
-	f := &PolFactory{matic: matic, pol: pol}
+func NewPolProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, matic, pol token.Token) protocol.Factory {
+	f := &PolProtocolFactory{matic: matic, pol: pol}
 	f.EnsureBaseFactory(ctx, address, name)
 	f.Flgs.Wrapping = true
 
@@ -42,14 +42,14 @@ func NewPolFactory(ctx protocol.Context, name name.ProtocolName, address common.
 	return f
 }
 
-func (f *PolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+func (f *PolProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
 	if (f.matic.Equals(to) && f.pol.Equals(from)) || (f.matic.Equals(from) && f.pol.Equals(to)) {
 		return []protocol.Protocol{f.p}
 	}
 	return nil
 }
 
-func (f *PolFactory) UnderlyingOf(wrapper token.Token) token.Token {
+func (f *PolProtocolFactory) UnderlyingOf(wrapper token.Token) token.Token {
 	if f.pol.Equals(wrapper) {
 		return f.matic
 	}
