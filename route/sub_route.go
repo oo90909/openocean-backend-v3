@@ -191,9 +191,11 @@ func (sr *subRoute) preBuild(
 	prev []protocol.Protocol,
 	next []protocol.Protocol,
 ) *trade.CallsBuilder {
-	b.FirstInRoute = len(prev) == 0 || (b.Direct && slices.Every(prev, func(_ int, e protocol.Protocol) bool {
-		return e.Flags().Slipless
-	})) // the mutation order is important, must set before `Direct`
+	if !b.Flags.IsSet(trade.DisableEffectiveInput) {
+		b.FirstInRoute = len(prev) == 0 || (b.Direct && slices.Every(prev, func(_ int, e protocol.Protocol) bool {
+			return e.Flags().Slipless
+		})) // the mutation order is important, must set before `Direct`
+	}
 	b.Direct = len(prev) == 0
 	b.SetDistribution(cd)
 

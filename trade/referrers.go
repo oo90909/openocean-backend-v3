@@ -16,7 +16,10 @@ func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
 	if referrer == Defillama {
 		flags = flags.Set(DisableGasOptimization)
 	}
-	if referrer == Symbiosis || referrer == Squid {
+	if referrer == Symbiosis {
+		flags = flags.Set(DisableDirectRoute, DisableEffectiveInput)
+	}
+	if referrer == Squid {
 		flags = flags.Set(DisableDirectRoute)
 	}
 	// if referrer == Web || referrer == Mobile {
