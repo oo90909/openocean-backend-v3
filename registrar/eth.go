@@ -593,6 +593,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xef484de8C07B6e2d732A92B5F78e81B38f99f95E"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x865377367054516e17014CcdED1e7d814EDC9ce4"), 18), // DOLA
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA5588F7cdf560811710A2D82D3C9c99769DB1Dcb"), 18),
+		).Add(
+			common.HexToAddress("0x94b17476a93b3262d87b9a326965d1e91f9c13e7"),
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"), 18), // OETH
 		),
 	)
 
