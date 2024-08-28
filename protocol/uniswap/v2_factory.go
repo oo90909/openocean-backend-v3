@@ -49,9 +49,10 @@ type UniswapV2LikeProtocolFactory struct {
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 	builder       uniswapV2LikeProtocolBuilder
+	disabled      set.Set[string]
 }
 
-func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) protocol.Factory {
+func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, fee *Fee, abi *abi.ABI) *UniswapV2LikeProtocolFactory {
 	f := &UniswapV2LikeProtocolFactory{
 		fee:           fee,
 		nils:          set.NewSyncMapSet[string](),
@@ -69,12 +70,20 @@ func NewUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.ProtocolNam
 			p.Abi = UniswapV2PoolAbi
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abi
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.nils = f.Scale().NilSet(f, f.nils)
+	return f
+}
+
+func (f *UniswapV2LikeProtocolFactory) Disable(pools ...common.Address) *UniswapV2LikeProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
 	return f
 }
 
@@ -99,6 +108,9 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 				Err(err).
 				Msg("failed to get protocol")
 		}
+		return nil
+	}
+	if f.disabled.Has(p.Id()) {
 		return nil
 	}
 	return []protocol.Protocol{p}

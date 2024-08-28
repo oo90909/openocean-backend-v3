@@ -35,7 +35,7 @@ func registerBlastFactories(ctx protocol.Context) {
 		common.HexToAddress("0x37836821a2c03c171fB1a595767f4a16e2b93Fc4"),
 		&uniswap.Fee{Numerator: 10, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
-	))
+	).Disable(common.HexToAddress("0x05d941A5CFec19326BBDBEB72Cd6eAdC6E101555")))
 
 	// BlasterSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
