@@ -538,6 +538,16 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"), 18), // pol
 		),
 	)
+
+	// WUSDM
+	ctx.MustRegisterFactory(
+		staking.NewWUsdmWrapperFactory(
+			ctx,
+			name.WusdmEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {

@@ -23,4 +23,5 @@ var (
 	SolidlyV3Op    ProtocolName = "SolidlyV3"
 	VelodromeV3New ProtocolName = "VelodromeSlipstreamNew"
 	WombatOp       ProtocolName = "Wombat"
+	WusdmOp        ProtocolName = "WUSDM"
 )

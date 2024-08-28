@@ -60,4 +60,5 @@ const (
 	SolidlyV3Arb    ProtocolName = "SolidlyV3"
 	MaverickV2Arb   ProtocolName = "MaverickV2"
 	GmxV2Arb        ProtocolName = "GMXV2"
+	WusdmArb        ProtocolName = "WUSDM"
 )
