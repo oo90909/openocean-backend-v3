@@ -7,9 +7,10 @@ import (
 )
 
 const (
-	DefaultRoutePartition    = 10
-	DefaultSubRoutePartition = 25
-	SimpleSubRoutePartition  = 1
+	DefaultRoutePartition    uint8 = 10
+	DefaultSubRoutePartition uint8 = 25
+	SimpleRoutePartition     uint8 = 1
+	SimpleSubRoutePartition  uint8 = 1
 )
 
 var defaultConnectors = map[chain.ChainId]Connectors{
@@ -141,6 +142,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Sei: {
 		token.EtherOnChain(chain.Sei),
 		token.EtherOnChain(chain.Sei).Wrapped(),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1"), 6, "USDC", "USDC"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0xB75D0B03c06A926e488e2659DF1A861F860bD3d1"), 6, "USDT", "USDT"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x160345fC359604fC6e70E3c5fAcbdE5F7A9342d8"), 18, "WETH", "WETH"),
 	},
 	chain.Telos: {
 		token.EtherOnChain(chain.Telos),
