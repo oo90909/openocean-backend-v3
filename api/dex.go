@@ -309,6 +309,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2Base, showable: true},
 		{code: name.SolidlyV3Base, showable: true},
 		{code: name.MaverickV2Base, showable: true},
+		{code: name.Wusdm, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
