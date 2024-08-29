@@ -40,4 +40,5 @@ const (
 	SolidlyV3Base       ProtocolName = "SolidlyV3"
 	MaverickV2Base      ProtocolName = "MaverickV2"
 	Wusdm               ProtocolName = "WUSDM"
+	AlienBaseCarbon     ProtocolName = "AlienBaseCarbon"
 )
