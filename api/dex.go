@@ -73,7 +73,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated smarDex(legacy) placeholder
 		{code: name.TraderJoeV21, showable: true},
 		{code: name.SolidlyV3, showable: true},
-		{},
+		{code: name.PolMigrator, showable: true},
 		{code: name.HashflowV3, showable: true},
 		{},
 		{code: name.Native, showable: true},
@@ -82,6 +82,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2, showable: true},
 		{code: name.Gsm, showable: true},
 		{code: name.Woeth, showable: true},
+		{code: name.WusdmEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -198,6 +199,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NativePolygon, showable: true},
 		{code: name.SwaapV2Polygon, showable: true},
 		{code: name.VirtuSwapPolygon, showable: true},
+		{code: name.WusdmPolygon, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},
@@ -269,6 +271,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.TraderJoeV22Arb, showable: true},
 		{code: name.MaverickV2Arb, showable: true},
 		{code: name.SolidlyV3Arb, showable: true},
+		{code: name.WusdmArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -309,6 +312,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2Base, showable: true},
 		{code: name.SolidlyV3Base, showable: true},
 		{code: name.MaverickV2Base, showable: true},
+		{code: name.Wusdm, showable: true},
+		{code: name.AlienBaseCarbon, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -375,6 +380,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelodromeV3, showable: true},
 		{code: name.VelodromeV3New, showable: true},
 		{code: name.SolidlyV3Op, showable: true},
+		{code: name.WusdmOp, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
@@ -529,6 +535,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Celo, showable: true},
 		{code: name.CurveCelo, showable: true},
 		{code: name.Mobius, showable: false},
+		{code: name.Mento, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},

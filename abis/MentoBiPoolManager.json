@@ -1,0 +1,935 @@
+[
+    {
+        "type": "constructor",
+        "stateMutability": "nonpayable",
+        "inputs": [
+            {
+                "type": "bool",
+                "name": "test",
+                "internalType": "bool"
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "BreakerBoxUpdated",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "newBreakerBox",
+                "internalType": "address",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "BrokerUpdated",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "newBroker",
+                "internalType": "address",
+                "indexed": true
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "BucketsUpdated",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32",
+                "indexed": true
+            },
+            {
+                "type": "uint256",
+                "name": "bucket0",
+                "internalType": "uint256",
+                "indexed": false
+            },
+            {
+                "type": "uint256",
+                "name": "bucket1",
+                "internalType": "uint256",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "ExchangeCreated",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "asset0",
+                "internalType": "address",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "asset1",
+                "internalType": "address",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "pricingModule",
+                "internalType": "address",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "ExchangeDestroyed",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "asset0",
+                "internalType": "address",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "asset1",
+                "internalType": "address",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "pricingModule",
+                "internalType": "address",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "OwnershipTransferred",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "previousOwner",
+                "internalType": "address",
+                "indexed": true
+            },
+            {
+                "type": "address",
+                "name": "newOwner",
+                "internalType": "address",
+                "indexed": true
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "PricingModulesUpdated",
+        "inputs": [
+            {
+                "type": "bytes32[]",
+                "name": "newIdentifiers",
+                "internalType": "bytes32[]",
+                "indexed": false
+            },
+            {
+                "type": "address[]",
+                "name": "newAddresses",
+                "internalType": "address[]",
+                "indexed": false
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "ReserveUpdated",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "newReserve",
+                "internalType": "address",
+                "indexed": true
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "SortedOraclesUpdated",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "newSortedOracles",
+                "internalType": "address",
+                "indexed": true
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bytes32",
+                "name": "",
+                "internalType": "bytes32"
+            }
+        ],
+        "name": "CONSTANT_PRODUCT",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bytes32",
+                "name": "",
+                "internalType": "bytes32"
+            }
+        ],
+        "name": "CONSTANT_SUM",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "contract IBreakerBox"
+            }
+        ],
+        "name": "breakerBox",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ],
+        "name": "broker",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            }
+        ],
+        "name": "createExchange",
+        "inputs": [
+            {
+                "type": "tuple",
+                "name": "_exchange",
+                "internalType": "struct IBiPoolManager.PoolExchange",
+                "components": [
+                    {
+                        "type": "address",
+                        "name": "asset0",
+                        "internalType": "address"
+                    },
+                    {
+                        "type": "address",
+                        "name": "asset1",
+                        "internalType": "address"
+                    },
+                    {
+                        "type": "address",
+                        "name": "pricingModule",
+                        "internalType": "contract IPricingModule"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "bucket0",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "bucket1",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "lastBucketUpdate",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "tuple",
+                        "name": "config",
+                        "internalType": "struct IBiPoolManager.PoolConfig",
+                        "components": [
+                            {
+                                "type": "tuple",
+                                "name": "spread",
+                                "internalType": "struct FixidityLib.Fraction",
+                                "components": [
+                                    {
+                                        "type": "uint256",
+                                        "name": "value",
+                                        "internalType": "uint256"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "address",
+                                "name": "referenceRateFeedID",
+                                "internalType": "address"
+                            },
+                            {
+                                "type": "uint256",
+                                "name": "referenceRateResetFrequency",
+                                "internalType": "uint256"
+                            },
+                            {
+                                "type": "uint256",
+                                "name": "minimumReports",
+                                "internalType": "uint256"
+                            },
+                            {
+                                "type": "uint256",
+                                "name": "stablePoolResetSize",
+                                "internalType": "uint256"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [
+            {
+                "type": "bool",
+                "name": "destroyed",
+                "internalType": "bool"
+            }
+        ],
+        "name": "destroyExchange",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            },
+            {
+                "type": "uint256",
+                "name": "exchangeIdIndex",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bytes32",
+                "name": "",
+                "internalType": "bytes32"
+            }
+        ],
+        "name": "exchangeIds",
+        "inputs": [
+            {
+                "type": "uint256",
+                "name": "",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "asset0",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "asset1",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "pricingModule",
+                "internalType": "contract IPricingModule"
+            },
+            {
+                "type": "uint256",
+                "name": "bucket0",
+                "internalType": "uint256"
+            },
+            {
+                "type": "uint256",
+                "name": "bucket1",
+                "internalType": "uint256"
+            },
+            {
+                "type": "uint256",
+                "name": "lastBucketUpdate",
+                "internalType": "uint256"
+            },
+            {
+                "type": "tuple",
+                "name": "config",
+                "internalType": "struct IBiPoolManager.PoolConfig",
+                "components": [
+                    {
+                        "type": "tuple",
+                        "name": "spread",
+                        "internalType": "struct FixidityLib.Fraction",
+                        "components": [
+                            {
+                                "type": "uint256",
+                                "name": "value",
+                                "internalType": "uint256"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "address",
+                        "name": "referenceRateFeedID",
+                        "internalType": "address"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "referenceRateResetFrequency",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "minimumReports",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "stablePoolResetSize",
+                        "internalType": "uint256"
+                    }
+                ]
+            }
+        ],
+        "name": "exchanges",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "",
+                "internalType": "bytes32"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "amountIn",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "getAmountIn",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            },
+            {
+                "type": "address",
+                "name": "tokenIn",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "tokenOut",
+                "internalType": "address"
+            },
+            {
+                "type": "uint256",
+                "name": "amountOut",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "amountOut",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "getAmountOut",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            },
+            {
+                "type": "address",
+                "name": "tokenIn",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "tokenOut",
+                "internalType": "address"
+            },
+            {
+                "type": "uint256",
+                "name": "amountIn",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bytes32[]",
+                "name": "",
+                "internalType": "bytes32[]"
+            }
+        ],
+        "name": "getExchangeIds",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "tuple[]",
+                "name": "_exchanges",
+                "internalType": "struct IExchangeProvider.Exchange[]",
+                "components": [
+                    {
+                        "type": "bytes32",
+                        "name": "exchangeId",
+                        "internalType": "bytes32"
+                    },
+                    {
+                        "type": "address[]",
+                        "name": "assets",
+                        "internalType": "address[]"
+                    }
+                ]
+            }
+        ],
+        "name": "getExchanges",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "tuple",
+                "name": "exchange",
+                "internalType": "struct IBiPoolManager.PoolExchange",
+                "components": [
+                    {
+                        "type": "address",
+                        "name": "asset0",
+                        "internalType": "address"
+                    },
+                    {
+                        "type": "address",
+                        "name": "asset1",
+                        "internalType": "address"
+                    },
+                    {
+                        "type": "address",
+                        "name": "pricingModule",
+                        "internalType": "contract IPricingModule"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "bucket0",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "bucket1",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "uint256",
+                        "name": "lastBucketUpdate",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "type": "tuple",
+                        "name": "config",
+                        "internalType": "struct IBiPoolManager.PoolConfig",
+                        "components": [
+                            {
+                                "type": "tuple",
+                                "name": "spread",
+                                "internalType": "struct FixidityLib.Fraction",
+                                "components": [
+                                    {
+                                        "type": "uint256",
+                                        "name": "value",
+                                        "internalType": "uint256"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "address",
+                                "name": "referenceRateFeedID",
+                                "internalType": "address"
+                            },
+                            {
+                                "type": "uint256",
+                                "name": "referenceRateResetFrequency",
+                                "internalType": "uint256"
+                            },
+                            {
+                                "type": "uint256",
+                                "name": "minimumReports",
+                                "internalType": "uint256"
+                            },
+                            {
+                                "type": "uint256",
+                                "name": "stablePoolResetSize",
+                                "internalType": "uint256"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "name": "getPoolExchange",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "initialize",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_broker",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "_reserve",
+                "internalType": "contract IReserve"
+            },
+            {
+                "type": "address",
+                "name": "_sortedOracles",
+                "internalType": "contract ISortedOracles"
+            },
+            {
+                "type": "address",
+                "name": "_breakerBox",
+                "internalType": "contract IBreakerBox"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bool",
+                "name": "",
+                "internalType": "bool"
+            }
+        ],
+        "name": "initialized",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "bool",
+                "name": "",
+                "internalType": "bool"
+            }
+        ],
+        "name": "isOwner",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ],
+        "name": "owner",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ],
+        "name": "pricingModules",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "",
+                "internalType": "bytes32"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "renounceOwnership",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "contract IReserve"
+            }
+        ],
+        "name": "reserve",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "setBreakerBox",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_breakerBox",
+                "internalType": "contract IBreakerBox"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "setBroker",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_broker",
+                "internalType": "address"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "setPricingModules",
+        "inputs": [
+            {
+                "type": "bytes32[]",
+                "name": "identifiers",
+                "internalType": "bytes32[]"
+            },
+            {
+                "type": "address[]",
+                "name": "modules",
+                "internalType": "address[]"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "setReserve",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_reserve",
+                "internalType": "contract IReserve"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "setSortedOracles",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "_sortedOracles",
+                "internalType": "contract ISortedOracles"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "contract ISortedOracles"
+            }
+        ],
+        "name": "sortedOracles",
+        "inputs": []
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "amountOut",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "swapIn",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            },
+            {
+                "type": "address",
+                "name": "tokenIn",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "tokenOut",
+                "internalType": "address"
+            },
+            {
+                "type": "uint256",
+                "name": "amountIn",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "amountIn",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "swapOut",
+        "inputs": [
+            {
+                "type": "bytes32",
+                "name": "exchangeId",
+                "internalType": "bytes32"
+            },
+            {
+                "type": "address",
+                "name": "tokenIn",
+                "internalType": "address"
+            },
+            {
+                "type": "address",
+                "name": "tokenOut",
+                "internalType": "address"
+            },
+            {
+                "type": "uint256",
+                "name": "amountOut",
+                "internalType": "uint256"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "view",
+        "outputs": [
+            {
+                "type": "uint256",
+                "name": "",
+                "internalType": "uint256"
+            }
+        ],
+        "name": "tokenPrecisionMultipliers",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "",
+                "internalType": "address"
+            }
+        ]
+    },
+    {
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "name": "transferOwnership",
+        "inputs": [
+            {
+                "type": "address",
+                "name": "newOwner",
+                "internalType": "address"
+            }
+        ]
+    }
+]

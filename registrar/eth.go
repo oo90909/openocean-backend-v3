@@ -32,25 +32,16 @@ import (
 )
 
 var ethTokens = map[string]token.Token{
-	"dai":    token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
-	"usdc":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
-	"usdt":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
-	"frax":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
-	"ageur":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18),
-	"eure":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
-	"wbtc":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
-	"stg":    token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
-	"fei":    token.NewPartialToken(chain.Eth, common.HexToAddress("0x956F47F50A910163D8BF957Cf5846D573E7f87CA"), 18),
-	"weth":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"), 18),
-	"weeth":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee"), 18),
-	"sdai":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x83F20F44975D03b1b09e64809B757c47f942BEeA"), 18),
-	"usdm":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
-	"pxeth":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x04C154b66CB340F3Ae24111CC767e0184Ed00Cc6"), 18),
-	"steth":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18),
-	"crvusd": token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18),
-	"susde":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18),
-	"oeth":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x856c4efb76c1d1ae02e20ceb03a2a6a08b0b8dc3"), 18),
-	"woeth":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18),
+	"dai":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
+	"usdc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
+	"usdt":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
+	"frax":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
+	"ageur": token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18),
+	"eure":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
+	"wbtc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
+	"stg":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
+	"fei":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x956F47F50A910163D8BF957Cf5846D573E7f87CA"), 18),
+	"usdm":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -528,12 +519,33 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// WOETH
 	ctx.MustRegisterFactory(
-		staking.NewWoethProtocolFactory(
+		staking.NewOethWrapperFactory(
 			ctx,
 			name.Woeth,
-			common.HexToAddress("0xDcEe70654261AF21C44c093C300eD3Bb97b78192"),
-			ethTokens["oeth"], ethTokens["woeth"],
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x856c4efb76c1d1ae02e20ceb03a2a6a08b0b8dc3"), 18), // OETH
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18), // WOETH
+		),
+	)
+	// POL
+	ctx.MustRegisterFactory(
+		staking.NewPolProtocolFactory(
+			ctx,
+			name.PolMigrator,
+			common.HexToAddress("0x29e7DF7b6A1B2b07b731457f499E1696c60E2C4e"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18), // matic
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"), 18), // pol
+		),
+	)
+
+	// WUSDM
+	ctx.MustRegisterFactory(
+		staking.NewWUsdmWrapperFactory(
+			ctx,
+			name.WusdmEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
 		),
 	)
 }
@@ -567,16 +579,34 @@ func registerCurves(ctx protocol.Context) {
 			curve.V1Config{Gas: 250_000},
 		).AddNg(
 			common.HexToAddress("0xDB74dfDD3BB46bE8Ce6C33dC9D82777BCFc3dEd5"),
-			ethTokens["weth"], ethTokens["weeth"],
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee"), 18), // weETH
 		).AddNg(
 			common.HexToAddress("0x425BfB93370F14fF525aDb6EaEAcfE1f4e3b5802"),
-			ethTokens["sdai"], ethTokens["usdm"],
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x83F20F44975D03b1b09e64809B757c47f942BEeA"), 18), // sDAI
+			ethTokens["usdm"],
 		).AddNg(
 			common.HexToAddress("0x6951bDC4734b9f7F3E1B74afeBC670c736A0EDB6"),
-			ethTokens["pxeth"], ethTokens["steth"],
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x04C154b66CB340F3Ae24111CC767e0184Ed00Cc6"), 18), // pxETH
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // seETH
 		).AddNg(
 			common.HexToAddress("0x57064F49Ad7123C92560882a45518374ad982e85"),
-			ethTokens["crvusd"], ethTokens["susde"],
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18), // crvUSD
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // sUSDe
+		).AddMetaNg(
+			common.HexToAddress("0xC83b79C07ECE44b8b99fFa0E235C00aDd9124f9E"), ethTokens["usdm"], crv3,
+		).AddNg(
+			common.HexToAddress("0xA5588F7cdf560811710A2D82D3C9c99769DB1Dcb"),
+			ethTokens["frax"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6c3ea9036406852006290770BEdFcAbA0e23A0e8"), 6), // PYUSD
+		).AddMetaNg(
+			common.HexToAddress("0xef484de8C07B6e2d732A92B5F78e81B38f99f95E"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x865377367054516e17014CcdED1e7d814EDC9ce4"), 18), // DOLA
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA5588F7cdf560811710A2D82D3C9c99769DB1Dcb"), 18),
+		).Add(
+			common.HexToAddress("0x94b17476a93b3262d87b9a326965d1e91f9c13e7"),
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"), 18), // OETH
 		),
 	)
 

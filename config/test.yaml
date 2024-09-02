@@ -249,7 +249,7 @@ manta:
 blast:
     websocketUrl: "wss://lb.drpc.org/ogws?network=blast&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
     jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=blast&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-    callerContract: "0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"
+    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true

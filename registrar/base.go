@@ -16,6 +16,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -401,6 +402,25 @@ func registerBaseFactories(ctx protocol.Context) {
 
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
+
+	// WUSDM
+	ctx.MustRegisterFactory(
+		staking.NewWUsdmWrapperFactory(
+			ctx,
+			name.Wusdm,
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
+		),
+	)
+
+	// AlienBase
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.AlienBaseCarbon,
+			common.HexToAddress("0x0D6E297A73016b437CaAE65BFe32c59803B215D0"),
+		),
+	)
 }
 
 func registerBaseGambits(ctx protocol.Context) {

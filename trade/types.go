@@ -95,6 +95,7 @@ const (
 	DisableDirectRoute     SwapFlags = 1 << 61
 	DisableRfqProtocols    SwapFlags = 1 << 60
 	EnableGmxV2            SwapFlags = 1 << 59
+	DisableEffectiveInput  SwapFlags = 1 << 58
 )
 
 func (sf SwapFlags) IsSet(f SwapFlags) bool {

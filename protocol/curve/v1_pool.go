@@ -154,7 +154,7 @@ func (p *curveV1Protocol) UnmarshalStateInRedis(value string) (any, uint64, erro
 	if state != nil {
 		s := state.(*curveV1State)
 		s.Constants = newV1Constants(p.tokens, p.config)
-		if s.Rates != nil {
+		if len(s.Rates) > 0 {
 			s.Constants.Rates = s.Rates
 		}
 	}

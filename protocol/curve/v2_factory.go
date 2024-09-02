@@ -103,11 +103,13 @@ func (f *StaticCurveV2ProtocolFactory) AddMetaWithConfig(address common.Address,
 }
 
 func (f *StaticCurveV2ProtocolFactory) createMeta(address common.Address, tokens []token.Token) (*curveV2MetaProtocol, []token.Token) {
-	base, baseIndex, metaTokens, ok := basePoolAndTokens(f.Context(), tokens)
+	pool, baseIndex, metaTokens, ok := basePoolAndTokens(f.Context(), tokens)
 	if !ok {
 		panic(fmt.Errorf("must register base pool of %s first", address))
 	}
-	p := &curveV2MetaProtocol{base: base, baseIndex: baseIndex}
+	base := basePool(pool)
+
+	p := &curveV2MetaProtocol{backend: pool, base: base, baseIndex: baseIndex}
 	p.metaTokens = append(make([]token.Token, 0, len(base.tokens)+len(metaTokens)), tokens[:baseIndex]...)
 	p.metaTokens = append(p.metaTokens, p.base.tokens...)
 	p.metaTokens = append(p.metaTokens, tokens[baseIndex+1:]...)
