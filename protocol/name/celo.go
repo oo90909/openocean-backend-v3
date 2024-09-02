@@ -6,4 +6,5 @@ var (
 	Mobius        ProtocolName = "Mobius"
 	CurveCelo     ProtocolName = "Curve"
 	UniswapV3Celo ProtocolName = "UniswapV3"
+	Mento         ProtocolName = "Mento"
 )
