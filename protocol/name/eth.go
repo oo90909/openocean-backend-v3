@@ -46,5 +46,5 @@ const (
 	Gsm          ProtocolName = "GSM"
 	Woeth        ProtocolName = "WOETH"
 	PolMigrator  ProtocolName = "POLmigrator"
-	WusdmEth     ProtocolName = "WUSDM"
+	Wusdm        ProtocolName = "WUSDM"
 )

@@ -528,6 +528,7 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18), // WOETH
 		),
 	)
+
 	// POL
 	ctx.MustRegisterFactory(
 		staking.NewPolProtocolFactory(
@@ -541,9 +542,9 @@ func registerEthFactories(ctx protocol.Context) {
 
 	// WUSDM
 	ctx.MustRegisterFactory(
-		staking.NewWUsdmWrapperFactory(
+		staking.NewUsdmWrapperFactory(
 			ctx,
-			name.WusdmEth,
+			name.Wusdm,
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
 		),

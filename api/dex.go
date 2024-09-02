@@ -82,7 +82,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2, showable: true},
 		{code: name.Gsm, showable: true},
 		{code: name.Woeth, showable: true},
-		{code: name.WusdmEth, showable: true},
+		{code: name.Wusdm, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -312,7 +312,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2Base, showable: true},
 		{code: name.SolidlyV3Base, showable: true},
 		{code: name.MaverickV2Base, showable: true},
-		{code: name.Wusdm, showable: true},
+		{code: name.WusdmBase, showable: true},
 		{code: name.AlienBaseCarbon, showable: true},
 	},
 	chain.Telos: {
