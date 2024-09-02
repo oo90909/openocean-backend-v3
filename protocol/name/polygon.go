@@ -48,4 +48,5 @@ const (
 	SynapsePolygon      ProtocolName = "Synapse"
 	CrowdSwap           ProtocolName = "CrowdSwap"
 	BalancerV2Polygon   ProtocolName = "BalancerV2"
+	WusdmPolygon        ProtocolName = "WUSDM"
 )

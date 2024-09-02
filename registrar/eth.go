@@ -528,6 +528,26 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18), // WOETH
 		),
 	)
+	// POL
+	ctx.MustRegisterFactory(
+		staking.NewPolProtocolFactory(
+			ctx,
+			name.PolMigrator,
+			common.HexToAddress("0x29e7DF7b6A1B2b07b731457f499E1696c60E2C4e"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18), // matic
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"), 18), // pol
+		),
+	)
+
+	// WUSDM
+	ctx.MustRegisterFactory(
+		staking.NewWUsdmWrapperFactory(
+			ctx,
+			name.WusdmEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {
@@ -583,6 +603,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xef484de8C07B6e2d732A92B5F78e81B38f99f95E"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x865377367054516e17014CcdED1e7d814EDC9ce4"), 18), // DOLA
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA5588F7cdf560811710A2D82D3C9c99769DB1Dcb"), 18),
+		).Add(
+			common.HexToAddress("0x94b17476a93b3262d87b9a326965d1e91f9c13e7"),
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"), 18), // OETH
 		),
 	)
 
