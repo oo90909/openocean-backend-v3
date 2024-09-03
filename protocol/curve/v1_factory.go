@@ -205,7 +205,8 @@ func (f *StaticCurveV1ProtocolFactory) addMeta(p protocol.Protocol, base *curveV
 func basePoolAndTokens(ctx protocol.Context, tokens []token.Token) (pool protocol.Protocol, baseIndex int, metaTokens []token.Token, ok bool) {
 	metaTokens = make([]token.Token, 0)
 	for i, t := range tokens {
-		if pool, ok = ctx.GetProtocol(t.Address().Hex()); ok {
+		if p, exist := ctx.GetProtocol(t.Address().Hex()); exist {
+			pool, ok = p, exist
 			baseIndex = i
 		} else {
 			metaTokens = append(metaTokens, t)
