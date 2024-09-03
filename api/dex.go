@@ -352,6 +352,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NileCL, showable: true},
 		{code: name.WooV2Linea, showable: true},
 		{code: name.SyncSwapAquaV21Linea, showable: true},
+		{code: name.OkuLinea, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -640,6 +641,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Aperture, showable: true},
 		{code: name.IzumiManta, showable: true},
 		{code: name.QuickSwapManta, showable: true},
+		{code: name.OkuManta, showable: true},
 	},
 	chain.Blast: {
 		{code: name.WethBlast, showable: false, fixed: true},
@@ -654,6 +656,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FenixV3, showable: true},
 		{code: name.UniswapV3Blast, showable: true},
 		{code: name.Fenix, showable: true},
+		{code: name.BladeSwapV3, showable: true},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},
