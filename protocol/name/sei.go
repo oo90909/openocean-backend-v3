@@ -6,4 +6,5 @@ var (
 	DragonSwap ProtocolName = "DragonSwap"
 	Jellyverse ProtocolName = "Jellyverse"
 	Yaka       ProtocolName = "YakaFinance"
+	OkuSei     ProtocolName = "Oku"
 )

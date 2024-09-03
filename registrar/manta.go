@@ -51,4 +51,19 @@ func registerMantaFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OkuManta,
+			common.HexToAddress("0x06D830e15081f65923674268121FF57Cc54e4e23"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Oku,
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
+			},
+		),
+	)
 }
