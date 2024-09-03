@@ -305,7 +305,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 
 	// WUSDM
 	ctx.MustRegisterFactory(
-		staking.NewWUsdmWrapperFactory(
+		staking.NewUsdmWrapperFactory(
 			ctx,
 			name.WusdmOp,
 			token.NewPartialToken(chain.Optimism, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM

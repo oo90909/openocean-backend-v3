@@ -528,23 +528,24 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdcee70654261af21c44c093c300ed3bb97b78192"), 18), // WOETH
 		),
 	)
+
 	// POL
 	ctx.MustRegisterFactory(
-		staking.NewPolProtocolFactory(
+		staking.NewPolMigratorFactory(
 			ctx,
 			name.PolMigrator,
 			common.HexToAddress("0x29e7DF7b6A1B2b07b731457f499E1696c60E2C4e"),
-			token.NewPartialToken(chain.Eth, common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18), // matic
-			token.NewPartialToken(chain.Eth, common.HexToAddress("0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"), 18), // pol
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0"), 18), // MATIC
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"), 18), // POL
 		),
 	)
 
 	// WUSDM
 	ctx.MustRegisterFactory(
-		staking.NewWUsdmWrapperFactory(
+		staking.NewUsdmWrapperFactory(
 			ctx,
-			name.WusdmEth,
-			token.NewPartialToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
+			name.Wusdm,
+			ethTokens["usdm"],
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
 		),
 	)
