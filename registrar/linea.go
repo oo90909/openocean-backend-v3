@@ -301,4 +301,19 @@ func registerLineaFactories(ctx protocol.Context) {
 		common.HexToAddress("0x1080EE857D165186aF7F8d63e8ec510C28A6d1Ea"),
 		common.HexToAddress("0x45b3200D691AaFD19Ebf48208F7daF8401681301"),
 	))
+
+	// Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OkuLinea,
+			common.HexToAddress("0x31FAfd4889FA1269F7a13A66eE0fB458f27D72A9"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Oku,
+				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+			},
+		),
+	)
 }

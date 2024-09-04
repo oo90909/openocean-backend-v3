@@ -23,6 +23,7 @@ import (
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -539,6 +540,16 @@ func registerPolygonFactories(ctx protocol.Context) {
 		"https://api.studio.thegraph.com/query/75376/balancer-polygon-v2/version/latest",
 		nil,
 	))
+
+	// WUSDM
+	ctx.MustRegisterFactory(
+		staking.NewUsdmWrapperFactory(
+			ctx,
+			name.WusdmPolygon,
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
+		),
+	)
 
 	registerPolygonCurves(ctx)
 }

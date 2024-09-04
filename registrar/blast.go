@@ -118,15 +118,15 @@ func registerBlastFactories(ctx protocol.Context) {
 	)
 
 	// BladeSwapV3
-	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
-	// 	ctx,
-	// 	name.BladeSwapV3,
-	// 	common.HexToAddress("0xA87DbF5082Af26c9A6Ab2B854E378f704638CCa5"),
-	// 	algebra.Config{
-	// 		Variant:             variant.Blade,
-	// 		StateMulticall:      common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
-	// 		StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-	// 		FlatTicks:           true,
-	// 	},
-	// ))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.BladeSwapV3,
+		common.HexToAddress("0xA87DbF5082Af26c9A6Ab2B854E378f704638CCa5"),
+		algebra.Config{
+			Variant:             variant.Blade,
+			StateMulticall:      common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
 }
