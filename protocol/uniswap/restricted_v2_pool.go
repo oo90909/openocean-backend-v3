@@ -35,6 +35,7 @@ func NewRestrictedUniswapV2LikeProtocolFactory(ctx protocol.Context, name name.P
 			p.Abi = UniswapV2PoolAbi
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
