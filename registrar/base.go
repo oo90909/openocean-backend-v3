@@ -421,6 +421,30 @@ func registerBaseFactories(ctx protocol.Context) {
 			common.HexToAddress("0x0D6E297A73016b437CaAE65BFe32c59803B215D0"),
 		),
 	)
+
+	// AerodromeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.AerodromeV3,
+			common.HexToAddress("0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A"),
+			[]uint64{1, 50, 100, 200, 2000}, // AerodromeV3 identifies pool with tickSpacing instead of fee
+			uniswap.CanonicalFactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.VelodromeV3, // AerodromeV3 is a VelodromeV3 clone on base chain
+				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(common.HexToAddress("0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A"), uniswap.CanonicalFactoryAbi)
+						return mc.Call("getSwapFee", pool)
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
 }
 
 func registerBaseGambits(ctx protocol.Context) {
