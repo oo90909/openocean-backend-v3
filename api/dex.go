@@ -532,6 +532,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SyncSwapAquaV21Scroll, showable: true},
 		{code: name.Nuri, showable: true},
 		{code: name.MaverickV2Scroll, showable: true},
+		{code: name.Tokan, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},

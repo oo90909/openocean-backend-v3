@@ -14,4 +14,5 @@ var (
 	SyncSwapAquaV21Scroll ProtocolName = "SyncSwapAquaV2.1"
 	Nuri                  ProtocolName = "NURI"
 	MaverickV2Scroll      ProtocolName = "MaverickV2"
+	Tokan                 ProtocolName = "Tokan"
 )
