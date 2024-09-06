@@ -34,7 +34,7 @@ func NewOethWrapperFactory(ctx protocol.Context, name name.ProtocolName, asset, 
 	w.EnsureStatefulLogSubscriber(ctx, []common.Address{wrapper.Address()}, nil)
 	w.EnsureBaseProtocol(f, wrapper.Address())
 	w.Abi = abis.Get(staking.WoethABI)
-	w.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(time.Minute)
+	w.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(30 * time.Second)
 	w.Flgs.Sendable = true
 	f.w = w
 

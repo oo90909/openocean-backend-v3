@@ -82,7 +82,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2, showable: true},
 		{code: name.Gsm, showable: true},
 		{code: name.Woeth, showable: true},
-		{code: name.WusdmEth, showable: true},
+		{code: name.Wusdm, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -312,7 +312,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2Base, showable: true},
 		{code: name.SolidlyV3Base, showable: true},
 		{code: name.MaverickV2Base, showable: true},
-		{code: name.Wusdm, showable: true},
+		{code: name.WusdmBase, showable: true},
 		{code: name.AlienBaseCarbon, showable: true},
 	},
 	chain.Telos: {
@@ -352,6 +352,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NileCL, showable: true},
 		{code: name.WooV2Linea, showable: true},
 		{code: name.SyncSwapAquaV21Linea, showable: true},
+		{code: name.OkuLinea, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -487,6 +488,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DragonSwap, showable: true},
 		{code: name.Jellyverse, showable: true},
 		{code: name.Yaka, showable: true},
+		{code: name.OkuSei, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -535,6 +537,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Celo, showable: true},
 		{code: name.CurveCelo, showable: true},
 		{code: name.Mobius, showable: false},
+		{code: name.Mento, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},
@@ -639,6 +642,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Aperture, showable: true},
 		{code: name.IzumiManta, showable: true},
 		{code: name.QuickSwapManta, showable: true},
+		{code: name.OkuManta, showable: true},
 	},
 	chain.Blast: {
 		{code: name.WethBlast, showable: false, fixed: true},
@@ -653,6 +657,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FenixV3, showable: true},
 		{code: name.UniswapV3Blast, showable: true},
 		{code: name.Fenix, showable: true},
+		{code: name.BladeSwapV3, showable: true},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},

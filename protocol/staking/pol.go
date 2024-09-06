@@ -2,7 +2,6 @@ package staking
 
 import (
 	"math/big"
-	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
@@ -19,66 +18,65 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type PolProtocolFactory struct {
+type PolMigratorFactory struct {
 	protocol.BaseFactory
 
 	matic token.Token
 	pol   token.Token
-	p     protocol.Protocol
+	m     *polMigrator
 }
 
-func NewPolProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, matic, pol token.Token) protocol.Factory {
-	f := &PolProtocolFactory{matic: matic, pol: pol}
-	f.EnsureBaseFactory(ctx, address, name)
+func NewPolMigratorFactory(ctx protocol.Context, name name.ProtocolName, migrator common.Address, matic, pol token.Token) protocol.Factory {
+	f := &PolMigratorFactory{matic: matic, pol: pol}
+	f.EnsureBaseFactory(ctx, migrator, name)
 	f.Flgs.Wrapping = true
 
-	p := &PolProtocol{matic: matic, pol: pol}
-	p.EnsureStatefulLogSubscriber(ctx, []common.Address{address}, p.processLog)
-	p.EnsureBaseProtocol(f, address)
-	p.Abi = abis.Get(staking.PolABI)
-	p.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(time.Minute)
-	f.p = p
+	m := &polMigrator{matic: matic, pol: pol}
+	m.EnsureStatefulLogSubscriber(ctx, []common.Address{migrator}, m.processLog)
+	m.EnsureBaseProtocol(f, migrator)
+	m.Abi = abis.Get(staking.PolMigratorABI)
+	f.m = m
 
 	return f
 }
 
-func (f *PolProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+func (f *PolMigratorFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
 	if (f.matic.Equals(to) && f.pol.Equals(from)) || (f.matic.Equals(from) && f.pol.Equals(to)) {
-		return []protocol.Protocol{f.p}
+		return []protocol.Protocol{f.m}
 	}
 	return nil
 }
 
-func (f *PolProtocolFactory) UnderlyingOf(wrapper token.Token) token.Token {
-	if f.pol.Equals(wrapper) {
-		return f.matic
+func (f *PolMigratorFactory) UnderlyingOf(wrapper token.Token) token.Token {
+	if f.matic.Equals(wrapper) {
+		return f.pol
 	}
 	return nil
 }
 
 type polState struct {
-	Unlocked      bool     `json:"ul"`
-	MacticBalance *big.Int `json:"mb"`
-	PolBalance    *big.Int `json:"pb"`
+	UnmigrationLocked bool     `json:"ul"`
+	MacticBalance     *big.Int `json:"mb"`
+	PolBalance        *big.Int `json:"pb"`
 }
 
-type PolProtocol struct {
+type polMigrator struct {
 	protocol.BaseStatefulProtocol[polState]
 
 	matic token.Token
 	pol   token.Token
 }
 
-func (p *PolProtocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *polMigrator) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &polState{
-		Unlocked:      raws[0].(bool),
-		MacticBalance: raws[1].(*big.Int),
-		PolBalance:    raws[2].(*big.Int),
+		UnmigrationLocked: raws[0].(bool),
+		MacticBalance:     raws[1].(*big.Int),
+		PolBalance:        raws[2].(*big.Int),
 	}
 }
 
-func (p *PolProtocol) Calls() []*multicall.ContractCall {
+func (p *polMigrator) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	return []*multicall.ContractCall{
 		mc.Call("unmigrationLocked"),
@@ -87,11 +85,11 @@ func (p *PolProtocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-func (p *PolProtocol) Supports(t token.Token) bool {
+func (p *polMigrator) Supports(t token.Token) bool {
 	return p.matic.Equals(t) || p.pol.Equals(t)
 }
 
-func (p *PolProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *polMigrator) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
@@ -99,36 +97,33 @@ func (p *PolProtocol) Compute(from token.Token, to token.Token, blockNumber uint
 	gas := big.NewInt(90_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		output := input
-		if p.matic.Equals(to) {
-			if state.Unlocked || output.Cmp(state.PolBalance) > 0 {
+		output := new(big.Int).Set(input)
+		if p.matic.Equals(from) {
+			if output.Cmp(state.PolBalance) > 0 {
 				output = constants.BigZero
 			}
-		} else {
-			if output.Cmp(state.MacticBalance) > 0 {
-				output = constants.BigZero
-			}
+		} else if state.UnmigrationLocked || output.Cmp(state.MacticBalance) > 0 {
+			output = constants.BigZero
 		}
 		return output, gas, nil
 	}
 }
 
-func (p *PolProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *polMigrator) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
 
-	var method string
+	var data []byte
 	if p.matic.Equals(from) {
-		method = "migrate"
-
+		data, _ = p.Abi.Pack("migrate", amount)
 	} else {
-		method = "unmigrate"
+		data, _ = p.Abi.Pack("unmigrate", amount)
 	}
-	data, _ := p.Abi.Pack(method, amount)
 	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4)
+
 	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
@@ -137,17 +132,39 @@ func (p *PolProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Call
 	}
 }
 
-func (p *PolProtocol) processLog(s *polState, log *types.Log, header *types.Header) (*polState, error) {
-	if log.Topics[0] == p.Abi.Events["UnmigrationLockUpdated"].ID {
-		sync := new(staking.PolUnmigrationLockUpdated)
-		if err := state.Unpack(sync, "UnmigrationLockUpdated", p.Abi, log); err != nil {
+func (p *polMigrator) processLog(s *polState, log *types.Log, header *types.Header) (*polState, error) {
+	switch log.Topics[0] {
+	case p.Abi.Events["UnmigrationLockUpdated"].ID:
+		event := new(staking.PolMigratorUnmigrationLockUpdated)
+		if err := state.Unpack(event, "UnmigrationLockUpdated", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return &polState{
-			Unlocked:      sync.Lock,
-			MacticBalance: s.MacticBalance,
-			PolBalance:    s.PolBalance,
+			UnmigrationLocked: event.Lock,
+			MacticBalance:     s.MacticBalance,
+			PolBalance:        s.PolBalance,
 		}, nil
+	case p.Abi.Events["Migrated"].ID:
+		event := new(staking.PolMigratorMigrated)
+		if err := state.Unpack(event, "Migrated", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return &polState{
+			UnmigrationLocked: s.UnmigrationLocked,
+			MacticBalance:     new(big.Int).Add(s.MacticBalance, event.Amount),
+			PolBalance:        new(big.Int).Sub(s.PolBalance, event.Amount),
+		}, nil
+	case p.Abi.Events["Unmigrated"].ID:
+		event := new(staking.PolMigratorUnmigrated)
+		if err := state.Unpack(event, "Unmigrated", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return &polState{
+			UnmigrationLocked: s.UnmigrationLocked,
+			MacticBalance:     new(big.Int).Sub(s.MacticBalance, event.Amount),
+			PolBalance:        new(big.Int).Add(s.PolBalance, event.Amount),
+		}, nil
+	default:
+		return nil, nil
 	}
-	return nil, nil
 }

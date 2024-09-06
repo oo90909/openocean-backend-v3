@@ -541,17 +541,17 @@ func registerPolygonFactories(ctx protocol.Context) {
 		nil,
 	))
 
-	registerPolygonCurves(ctx)
-
 	// WUSDM
 	ctx.MustRegisterFactory(
-		staking.NewWUsdmWrapperFactory(
+		staking.NewUsdmWrapperFactory(
 			ctx,
 			name.WusdmPolygon,
 			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18), // USDM
 			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
 		),
 	)
+
+	registerPolygonCurves(ctx)
 }
 
 func registerPolygonCurves(ctx protocol.Context) {
