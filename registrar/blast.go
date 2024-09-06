@@ -129,4 +129,26 @@ func registerBlastFactories(ctx protocol.Context) {
 			FlatTicks:           true,
 		},
 	))
+
+	// Ring
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Ring,
+		common.HexToAddress("0x24F5Ac9A706De0cF795A8193F6AB3966B14ECfE6"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Ring,
+			common.HexToAddress("0x890509Fab3dD11D4Ff57d8471b5eAC74687E4C75"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Ring,
+				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+			},
+		),
+	)
 }
