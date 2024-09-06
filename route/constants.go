@@ -253,4 +253,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Moonriver, common.HexToAddress("0xE3F5a90F9cb311505cd691a46596599aA1A0AD7D"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Moonriver, common.HexToAddress("0x1A93B23281CC1CDE4C4741353F3064709A16197d"), 18, "FRAX", "Frax"),
 	},
+	chain.Gravity: {
+		token.EtherOnChain(chain.Gravity),
+		token.EtherOnChain(chain.Gravity).Wrapped(),
+	},
 }

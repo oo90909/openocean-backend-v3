@@ -688,6 +688,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OneBeam, showable: true},
 		{code: name.FraxMovr, showable: true},
 	},
+	chain.Gravity: {
+		{code: name.Wg, showable: false, fixed: true},
+		{code: name.IzumiGravity, showable: true},
+		{code: name.CamelotGravity, showable: true},
+		{code: name.CamelotV3Gravity, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
