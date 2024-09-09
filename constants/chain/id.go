@@ -172,7 +172,7 @@ var (
 		Rootstock: 30 * time.Second, // approximate
 		OntEvm:    30 * time.Second,
 		Moonriver: 6 * time.Second,
-		Gravity:   10 * time.Second,
+		Gravity:   500 * time.Millisecond,
 	}
 )
 

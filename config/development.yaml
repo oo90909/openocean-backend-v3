@@ -297,9 +297,9 @@ moonriver:
     debug: true
 
 gravity:
-    websocketUrl: "https://rpc.gravity.xyz"
-    jsonRpcUrl: "https://rpc.gravity.xyz"
-    callerContract: ""
+    websocketUrl: "wss://rpc.ankr.com/gravity/ws/bdf6cf10cd34c4f342370522820986dbbdcd6463176807612c50f57522cfe979"
+    jsonRpcUrl: "https://rpc.ankr.com/gravity/bdf6cf10cd34c4f342370522820986dbbdcd6463176807612c50f57522cfe979"
+    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true
