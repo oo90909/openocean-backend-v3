@@ -279,3 +279,11 @@ moonriver:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true
+
+gravity:
+    websocketUrl: "https://rpc.gravity.xyz"
+    jsonRpcUrl: "https://rpc.gravity.xyz"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    debug: true
