@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -54,6 +55,21 @@ func registerSeiFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OkuSei,
+			common.HexToAddress("0x75FC67473A91335B5b8F8821277262a13B38c9b3"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Oku,
+				StateMulticall: common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+			},
 		),
 	)
 }

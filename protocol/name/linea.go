@@ -23,4 +23,5 @@ var (
 	Vooi                 ProtocolName = "Vooi"
 	XFai                 ProtocolName = "XFai"
 	SyncSwapAquaV21Linea ProtocolName = "SyncSwapAquaV2.1"
+	OkuLinea             ProtocolName = "Oku"
 )

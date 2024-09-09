@@ -6,4 +6,5 @@ var (
 	Aperture       ProtocolName = "Aperture"
 	IzumiManta     ProtocolName = "iZUMi"
 	QuickSwapManta ProtocolName = "QuickSwap"
+	OkuManta       ProtocolName = "Oku"
 )

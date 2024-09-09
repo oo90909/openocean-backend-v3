@@ -314,6 +314,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2Base, showable: true},
 		{code: name.WusdmBase, showable: true},
 		{code: name.AlienBaseCarbon, showable: true},
+		{code: name.AerodromeV3, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -352,6 +353,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NileCL, showable: true},
 		{code: name.WooV2Linea, showable: true},
 		{code: name.SyncSwapAquaV21Linea, showable: true},
+		{code: name.OkuLinea, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -487,6 +489,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DragonSwap, showable: true},
 		{code: name.Jellyverse, showable: true},
 		{code: name.Yaka, showable: true},
+		{code: name.OkuSei, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -529,6 +532,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SyncSwapAquaV21Scroll, showable: true},
 		{code: name.Nuri, showable: true},
 		{code: name.MaverickV2Scroll, showable: true},
+		{code: name.Tokan, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
@@ -640,6 +644,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Aperture, showable: true},
 		{code: name.IzumiManta, showable: true},
 		{code: name.QuickSwapManta, showable: true},
+		{code: name.OkuManta, showable: true},
 	},
 	chain.Blast: {
 		{code: name.WethBlast, showable: false, fixed: true},
@@ -654,6 +659,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FenixV3, showable: true},
 		{code: name.UniswapV3Blast, showable: true},
 		{code: name.Fenix, showable: true},
+		{code: name.BladeSwapV3, showable: true},
+		{code: name.Ring, showable: true},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},
@@ -688,6 +695,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Solarbeam, showable: true},
 		{code: name.OneBeam, showable: true},
 		{code: name.FraxMovr, showable: true},
+	},
+	chain.Gravity: {
+		{code: name.Wg, showable: false, fixed: true},
+		{code: name.IzumiGravity, showable: true},
+		{code: name.CamelotGravity, showable: true},
+		{code: name.CamelotV3Gravity, showable: true},
 	},
 }
 

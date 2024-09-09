@@ -22,7 +22,7 @@ import (
 )
 
 type MentoProtocolFactory struct {
-	protocol.BaseStatefulProtocolFactory[protocol.NilState]
+	protocol.BaseFactory
 
 	broker                common.Address
 	oracles               common.Address
@@ -35,23 +35,22 @@ func NewMentoProtocolFactory(ctx protocol.Context, name name.ProtocolName, manag
 		broker:    broker,
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, nil) // TODO handle events
 	f.EnsureBaseFactory(ctx, manager, name)
-	f.Abi = abis.Get(mento.BiPoolManagerABI)
-	f.BeforeInvalidate = func() bool {
-		f.protocolsByExchangeId.Range(func(_, value any) bool {
-			p := value.(*mentoProtocol)
-			p.Invalidate()
-			return true
-		})
-		return false
+	if config.Master() {
+		go func() {
+			for range time.NewTicker(10 * time.Second).C {
+				f.protocolsByExchangeId.Range(func(_, value any) bool {
+					p := value.(*mentoProtocol)
+					p.Invalidate()
+					return true
+				})
+			}
+		}()
 	}
-	f.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(10 * time.Second)
 	return f
 }
 
 func (f *MentoProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
 	go f.registerPools()
 }
 
@@ -119,7 +118,7 @@ func (f *MentoProtocolFactory) registerPools() (err error) {
 		f.oracles, err = c.SortedOracles(&bind.CallOpts{Context: ctx})
 	}
 
-	mc := multicall.NewContract(f.Address, f.Abi)
+	mc := multicall.NewContract(f.Address, abis.Get(mento.BiPoolManagerABI))
 	calls := make([]*multicall.ContractCall, len(exchanges))
 	for i, e := range exchanges {
 		calls[i] = mc.Call("getPoolExchange", e.ExchangeId)
@@ -149,7 +148,7 @@ func (f *MentoProtocolFactory) registerPools() (err error) {
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, nil)
 			p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.Address, exchangeId))
 			p.SkipSubscribe()
-			p.Abi = f.Abi
+			p.Abi = abis.Get(mento.BiPoolManagerABI)
 			p.LogSubscriberConfig.Serialized = true // hack do not remove
 
 			if token1.SortsBefore(token0) {

@@ -137,10 +137,10 @@ func (p *mentoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 		amount,
 		constants.BigZero,
 	)
-	call := b.BuildCallWithTarget(data, p.Address())
+	call := b.BuildCallWithTarget(data, f.broker)
 	bias := big.NewInt(4 + 32*4)
 
-	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+	approve, approveBias := b.SafeApproveCall(from, f.broker, amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {

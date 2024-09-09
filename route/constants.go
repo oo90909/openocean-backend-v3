@@ -157,6 +157,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Scroll).Wrapped(),
 		token.NewCachedToken(chain.Scroll, common.HexToAddress("0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Scroll, common.HexToAddress("0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Scroll, common.HexToAddress("0x2fC5cf65Fd0a660801f119832B2158756968266D"), 18, "CHI", "Chi USD"),
 	},
 	chain.Celo: {
 		token.NewCachedToken(chain.Celo, common.HexToAddress("0x471EcE3750Da237f93B8E339c536989b8978a438"), 18, "CELO", "Celo native asset"),
@@ -252,5 +253,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Moonriver, common.HexToAddress("0xf50225a84382c74CbdeA10b0c176f71fc3DE0C4d"), 18, "WMOVR", "Wrapped MOVR"),
 		token.NewCachedToken(chain.Moonriver, common.HexToAddress("0xE3F5a90F9cb311505cd691a46596599aA1A0AD7D"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Moonriver, common.HexToAddress("0x1A93B23281CC1CDE4C4741353F3064709A16197d"), 18, "FRAX", "Frax"),
+	},
+	chain.Gravity: {
+		token.EtherOnChain(chain.Gravity),
+		token.EtherOnChain(chain.Gravity).Wrapped(),
 	},
 }
