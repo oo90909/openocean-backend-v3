@@ -2,9 +2,10 @@ package name
 
 // Celo
 var (
-	Ubeswap       ProtocolName = "Ubeswap"
-	Mobius        ProtocolName = "Mobius"
-	CurveCelo     ProtocolName = "Curve"
-	UniswapV3Celo ProtocolName = "UniswapV3"
-	Mento         ProtocolName = "Mento"
+	Ubeswap          ProtocolName = "Ubeswap"
+	Mobius           ProtocolName = "Mobius"
+	CurveCelo        ProtocolName = "Curve"
+	UniswapV3Celo    ProtocolName = "UniswapV3"
+	Mento            ProtocolName = "Mento"
+	BancorCarbonCelo ProtocolName = "BancorCarbon"
 )

@@ -489,6 +489,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Jellyverse, showable: true},
 		{code: name.Yaka, showable: true},
 		{code: name.OkuSei, showable: true},
+		{code: name.BancorCarbonSei, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -538,6 +539,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveCelo, showable: true},
 		{code: name.Mobius, showable: false},
 		{code: name.Mento, showable: true},
+		{code: name.BancorCarbonCelo, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},
