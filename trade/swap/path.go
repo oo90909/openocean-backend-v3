@@ -122,16 +122,21 @@ func (pf *pathFinder) ensureRoutes() {
 		for level := uint8(0); level <= pf.deepLevel; level++ {
 			cs := pf.connectors.Partition(level, stables)
 			for _, c := range cs[:] {
-				firstAdded := false
-				lastAdded := false
+				var both route.Connectors
 				if !pf.to.Equals(pf.fromConnector) {
-					c, firstAdded = c.AddFirst(pf.fromConnector)
+					if v, added := c.AddFirst(pf.fromConnector); added {
+						cs = append(cs, v)
+						both = v
+					}
 				}
 				if !pf.from.Equals(pf.toConnector) {
-					c, lastAdded = c.AddLast(pf.toConnector)
+					if v, added := c.AddLast(pf.toConnector); added {
+						cs = append(cs, v)
+						both, _ = both.AddLast(pf.toConnector)
+					}
 				}
-				if firstAdded || lastAdded {
-					cs = append(cs, c)
+				if len(both)-len(c) == 2 {
+					cs = append(cs, both)
 				}
 			}
 
