@@ -6,6 +6,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/balancer"
+	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
@@ -70,6 +71,15 @@ func registerSeiFactories(ctx protocol.Context) {
 				Variant:        variant.Oku,
 				StateMulticall: common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
 			},
+		),
+	)
+
+	// BancorCarbon
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.BancorCarbonSei,
+			common.HexToAddress("0xe4816658ad10bF215053C533cceAe3f59e1f1087"),
 		),
 	)
 }
