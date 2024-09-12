@@ -29,113 +29,113 @@ var (
 	_ = abi.ConvertType
 )
 
-// DssLitePsmMetaData contains all meta data concerning the DssLitePsm contract.
-var DssLitePsmMetaData = &bind.MetaData{
+// LitePsmMetaData contains all meta data concerning the LitePsm contract.
+var LitePsmMetaData = &bind.MetaData{
 	ABI: "[{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"ilk_\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"gem_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"daiJoin_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"pocket_\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"name\":\"BuyGem\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"name\":\"Chug\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"Deny\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"Diss\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"what\",\"type\":\"bytes32\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"data\",\"type\":\"address\"}],\"name\":\"File\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"what\",\"type\":\"bytes32\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"data\",\"type\":\"uint256\"}],\"name\":\"File\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"name\":\"Fill\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"Kiss\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"Rely\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"name\":\"SellGem\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"name\":\"Trim\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"HALTED\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"bud\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"buf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"gemAmt\",\"type\":\"uint256\"}],\"name\":\"buyGem\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"daiInWad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"gemAmt\",\"type\":\"uint256\"}],\"name\":\"buyGemNoFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"daiInWad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"chug\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"cut\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"dai\",\"outputs\":[{\"internalType\":\"contractGemLike\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"daiJoin\",\"outputs\":[{\"internalType\":\"contractDaiJoinLike\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"dec\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"deny\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"diss\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"what\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"data\",\"type\":\"uint256\"}],\"name\":\"file\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"what\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"data\",\"type\":\"address\"}],\"name\":\"file\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fill\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"gem\",\"outputs\":[{\"internalType\":\"contractGemLike\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"gemJoin\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"gush\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"ilk\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"kiss\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"live\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pocket\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"}],\"name\":\"rely\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"rush\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"gemAmt\",\"type\":\"uint256\"}],\"name\":\"sellGem\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"daiOutWad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"usr\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"gemAmt\",\"type\":\"uint256\"}],\"name\":\"sellGemNoFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"daiOutWad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"tin\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"to18ConversionFactor\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"tout\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"trim\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"wad\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"vat\",\"outputs\":[{\"internalType\":\"contractVatLike\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"vow\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"wards\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
-// DssLitePsmABI is the input ABI used to generate the binding from.
-// Deprecated: Use DssLitePsmMetaData.ABI instead.
-var DssLitePsmABI = DssLitePsmMetaData.ABI
+// LitePsmABI is the input ABI used to generate the binding from.
+// Deprecated: Use LitePsmMetaData.ABI instead.
+var LitePsmABI = LitePsmMetaData.ABI
 
-// DssLitePsm is an auto generated Go binding around an Ethereum contract.
-type DssLitePsm struct {
-	DssLitePsmCaller     // Read-only binding to the contract
-	DssLitePsmTransactor // Write-only binding to the contract
-	DssLitePsmFilterer   // Log filterer for contract events
+// LitePsm is an auto generated Go binding around an Ethereum contract.
+type LitePsm struct {
+	LitePsmCaller     // Read-only binding to the contract
+	LitePsmTransactor // Write-only binding to the contract
+	LitePsmFilterer   // Log filterer for contract events
 }
 
-// DssLitePsmCaller is an auto generated read-only Go binding around an Ethereum contract.
-type DssLitePsmCaller struct {
+// LitePsmCaller is an auto generated read-only Go binding around an Ethereum contract.
+type LitePsmCaller struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// DssLitePsmTransactor is an auto generated write-only Go binding around an Ethereum contract.
-type DssLitePsmTransactor struct {
+// LitePsmTransactor is an auto generated write-only Go binding around an Ethereum contract.
+type LitePsmTransactor struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// DssLitePsmFilterer is an auto generated log filtering Go binding around an Ethereum contract events.
-type DssLitePsmFilterer struct {
+// LitePsmFilterer is an auto generated log filtering Go binding around an Ethereum contract events.
+type LitePsmFilterer struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// DssLitePsmSession is an auto generated Go binding around an Ethereum contract,
+// LitePsmSession is an auto generated Go binding around an Ethereum contract,
 // with pre-set call and transact options.
-type DssLitePsmSession struct {
-	Contract     *DssLitePsm              // Generic contract binding to set the session for
+type LitePsmSession struct {
+	Contract     *LitePsm          // Generic contract binding to set the session for
 	CallOpts     bind.CallOpts     // Call options to use throughout this session
 	TransactOpts bind.TransactOpts // Transaction auth options to use throughout this session
 }
 
-// DssLitePsmCallerSession is an auto generated read-only Go binding around an Ethereum contract,
+// LitePsmCallerSession is an auto generated read-only Go binding around an Ethereum contract,
 // with pre-set call options.
-type DssLitePsmCallerSession struct {
-	Contract *DssLitePsmCaller    // Generic contract caller binding to set the session for
-	CallOpts bind.CallOpts // Call options to use throughout this session
+type LitePsmCallerSession struct {
+	Contract *LitePsmCaller // Generic contract caller binding to set the session for
+	CallOpts bind.CallOpts  // Call options to use throughout this session
 }
 
-// DssLitePsmTransactorSession is an auto generated write-only Go binding around an Ethereum contract,
+// LitePsmTransactorSession is an auto generated write-only Go binding around an Ethereum contract,
 // with pre-set transact options.
-type DssLitePsmTransactorSession struct {
-	Contract     *DssLitePsmTransactor    // Generic contract transactor binding to set the session for
-	TransactOpts bind.TransactOpts // Transaction auth options to use throughout this session
+type LitePsmTransactorSession struct {
+	Contract     *LitePsmTransactor // Generic contract transactor binding to set the session for
+	TransactOpts bind.TransactOpts  // Transaction auth options to use throughout this session
 }
 
-// DssLitePsmRaw is an auto generated low-level Go binding around an Ethereum contract.
-type DssLitePsmRaw struct {
-	Contract *DssLitePsm // Generic contract binding to access the raw methods on
+// LitePsmRaw is an auto generated low-level Go binding around an Ethereum contract.
+type LitePsmRaw struct {
+	Contract *LitePsm // Generic contract binding to access the raw methods on
 }
 
-// DssLitePsmCallerRaw is an auto generated low-level read-only Go binding around an Ethereum contract.
-type DssLitePsmCallerRaw struct {
-	Contract *DssLitePsmCaller // Generic read-only contract binding to access the raw methods on
+// LitePsmCallerRaw is an auto generated low-level read-only Go binding around an Ethereum contract.
+type LitePsmCallerRaw struct {
+	Contract *LitePsmCaller // Generic read-only contract binding to access the raw methods on
 }
 
-// DssLitePsmTransactorRaw is an auto generated low-level write-only Go binding around an Ethereum contract.
-type DssLitePsmTransactorRaw struct {
-	Contract *DssLitePsmTransactor // Generic write-only contract binding to access the raw methods on
+// LitePsmTransactorRaw is an auto generated low-level write-only Go binding around an Ethereum contract.
+type LitePsmTransactorRaw struct {
+	Contract *LitePsmTransactor // Generic write-only contract binding to access the raw methods on
 }
 
-// NewDssLitePsm creates a new instance of DssLitePsm, bound to a specific deployed contract.
-func NewDssLitePsm(address common.Address, backend bind.ContractBackend) (*DssLitePsm, error) {
-	contract, err := bindDssLitePsm(address, backend, backend, backend)
+// NewLitePsm creates a new instance of LitePsm, bound to a specific deployed contract.
+func NewLitePsm(address common.Address, backend bind.ContractBackend) (*LitePsm, error) {
+	contract, err := bindLitePsm(address, backend, backend, backend)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsm{DssLitePsmCaller: DssLitePsmCaller{contract: contract}, DssLitePsmTransactor: DssLitePsmTransactor{contract: contract}, DssLitePsmFilterer: DssLitePsmFilterer{contract: contract}}, nil
+	return &LitePsm{LitePsmCaller: LitePsmCaller{contract: contract}, LitePsmTransactor: LitePsmTransactor{contract: contract}, LitePsmFilterer: LitePsmFilterer{contract: contract}}, nil
 }
 
-// NewDssLitePsmCaller creates a new read-only instance of DssLitePsm, bound to a specific deployed contract.
-func NewDssLitePsmCaller(address common.Address, caller bind.ContractCaller) (*DssLitePsmCaller, error) {
-	contract, err := bindDssLitePsm(address, caller, nil, nil)
+// NewLitePsmCaller creates a new read-only instance of LitePsm, bound to a specific deployed contract.
+func NewLitePsmCaller(address common.Address, caller bind.ContractCaller) (*LitePsmCaller, error) {
+	contract, err := bindLitePsm(address, caller, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmCaller{contract: contract}, nil
+	return &LitePsmCaller{contract: contract}, nil
 }
 
-// NewDssLitePsmTransactor creates a new write-only instance of DssLitePsm, bound to a specific deployed contract.
-func NewDssLitePsmTransactor(address common.Address, transactor bind.ContractTransactor) (*DssLitePsmTransactor, error) {
-	contract, err := bindDssLitePsm(address, nil, transactor, nil)
+// NewLitePsmTransactor creates a new write-only instance of LitePsm, bound to a specific deployed contract.
+func NewLitePsmTransactor(address common.Address, transactor bind.ContractTransactor) (*LitePsmTransactor, error) {
+	contract, err := bindLitePsm(address, nil, transactor, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmTransactor{contract: contract}, nil
+	return &LitePsmTransactor{contract: contract}, nil
 }
 
-// NewDssLitePsmFilterer creates a new log filterer instance of DssLitePsm, bound to a specific deployed contract.
-func NewDssLitePsmFilterer(address common.Address, filterer bind.ContractFilterer) (*DssLitePsmFilterer, error) {
-	contract, err := bindDssLitePsm(address, nil, nil, filterer)
+// NewLitePsmFilterer creates a new log filterer instance of LitePsm, bound to a specific deployed contract.
+func NewLitePsmFilterer(address common.Address, filterer bind.ContractFilterer) (*LitePsmFilterer, error) {
+	contract, err := bindLitePsm(address, nil, nil, filterer)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmFilterer{contract: contract}, nil
+	return &LitePsmFilterer{contract: contract}, nil
 }
 
-// bindDssLitePsm binds a generic wrapper to an already deployed contract.
-func bindDssLitePsm(address common.Address, caller bind.ContractCaller, transactor bind.ContractTransactor, filterer bind.ContractFilterer) (*bind.BoundContract, error) {
-	parsed, err := DssLitePsmMetaData.GetAbi()
+// bindLitePsm binds a generic wrapper to an already deployed contract.
+func bindLitePsm(address common.Address, caller bind.ContractCaller, transactor bind.ContractTransactor, filterer bind.ContractFilterer) (*bind.BoundContract, error) {
+	parsed, err := LitePsmMetaData.GetAbi()
 	if err != nil {
 		return nil, err
 	}
@@ -146,46 +146,46 @@ func bindDssLitePsm(address common.Address, caller bind.ContractCaller, transact
 // sets the output to result. The result type might be a single field for simple
 // returns, a slice of interfaces for anonymous returns and a struct for named
 // returns.
-func (_DssLitePsm *DssLitePsmRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
-	return _DssLitePsm.Contract.DssLitePsmCaller.contract.Call(opts, result, method, params...)
+func (_LitePsm *LitePsmRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
+	return _LitePsm.Contract.LitePsmCaller.contract.Call(opts, result, method, params...)
 }
 
 // Transfer initiates a plain transaction to move funds to the contract, calling
 // its default method if one is available.
-func (_DssLitePsm *DssLitePsmRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.DssLitePsmTransactor.contract.Transfer(opts)
+func (_LitePsm *LitePsmRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _LitePsm.Contract.LitePsmTransactor.contract.Transfer(opts)
 }
 
 // Transact invokes the (paid) contract method with params as input values.
-func (_DssLitePsm *DssLitePsmRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.DssLitePsmTransactor.contract.Transact(opts, method, params...)
+func (_LitePsm *LitePsmRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
+	return _LitePsm.Contract.LitePsmTransactor.contract.Transact(opts, method, params...)
 }
 
 // Call invokes the (constant) contract method with params as input values and
 // sets the output to result. The result type might be a single field for simple
 // returns, a slice of interfaces for anonymous returns and a struct for named
 // returns.
-func (_DssLitePsm *DssLitePsmCallerRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
-	return _DssLitePsm.Contract.contract.Call(opts, result, method, params...)
+func (_LitePsm *LitePsmCallerRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
+	return _LitePsm.Contract.contract.Call(opts, result, method, params...)
 }
 
 // Transfer initiates a plain transaction to move funds to the contract, calling
 // its default method if one is available.
-func (_DssLitePsm *DssLitePsmTransactorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.contract.Transfer(opts)
+func (_LitePsm *LitePsmTransactorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _LitePsm.Contract.contract.Transfer(opts)
 }
 
 // Transact invokes the (paid) contract method with params as input values.
-func (_DssLitePsm *DssLitePsmTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.contract.Transact(opts, method, params...)
+func (_LitePsm *LitePsmTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
+	return _LitePsm.Contract.contract.Transact(opts, method, params...)
 }
 
 // HALTED is a free data retrieval call binding the contract method 0x678d7732.
 //
 // Solidity: function HALTED() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) HALTED(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) HALTED(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "HALTED")
+	err := _LitePsm.contract.Call(opts, &out, "HALTED")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -200,23 +200,23 @@ func (_DssLitePsm *DssLitePsmCaller) HALTED(opts *bind.CallOpts) (*big.Int, erro
 // HALTED is a free data retrieval call binding the contract method 0x678d7732.
 //
 // Solidity: function HALTED() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) HALTED() (*big.Int, error) {
-	return _DssLitePsm.Contract.HALTED(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) HALTED() (*big.Int, error) {
+	return _LitePsm.Contract.HALTED(&_LitePsm.CallOpts)
 }
 
 // HALTED is a free data retrieval call binding the contract method 0x678d7732.
 //
 // Solidity: function HALTED() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) HALTED() (*big.Int, error) {
-	return _DssLitePsm.Contract.HALTED(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) HALTED() (*big.Int, error) {
+	return _LitePsm.Contract.HALTED(&_LitePsm.CallOpts)
 }
 
 // Bud is a free data retrieval call binding the contract method 0x4fce7a2a.
 //
 // Solidity: function bud(address ) view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Bud(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Bud(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "bud", arg0)
+	err := _LitePsm.contract.Call(opts, &out, "bud", arg0)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -231,23 +231,23 @@ func (_DssLitePsm *DssLitePsmCaller) Bud(opts *bind.CallOpts, arg0 common.Addres
 // Bud is a free data retrieval call binding the contract method 0x4fce7a2a.
 //
 // Solidity: function bud(address ) view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Bud(arg0 common.Address) (*big.Int, error) {
-	return _DssLitePsm.Contract.Bud(&_DssLitePsm.CallOpts, arg0)
+func (_LitePsm *LitePsmSession) Bud(arg0 common.Address) (*big.Int, error) {
+	return _LitePsm.Contract.Bud(&_LitePsm.CallOpts, arg0)
 }
 
 // Bud is a free data retrieval call binding the contract method 0x4fce7a2a.
 //
 // Solidity: function bud(address ) view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Bud(arg0 common.Address) (*big.Int, error) {
-	return _DssLitePsm.Contract.Bud(&_DssLitePsm.CallOpts, arg0)
+func (_LitePsm *LitePsmCallerSession) Bud(arg0 common.Address) (*big.Int, error) {
+	return _LitePsm.Contract.Bud(&_LitePsm.CallOpts, arg0)
 }
 
 // Buf is a free data retrieval call binding the contract method 0x15232515.
 //
 // Solidity: function buf() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Buf(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Buf(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "buf")
+	err := _LitePsm.contract.Call(opts, &out, "buf")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -262,23 +262,23 @@ func (_DssLitePsm *DssLitePsmCaller) Buf(opts *bind.CallOpts) (*big.Int, error) 
 // Buf is a free data retrieval call binding the contract method 0x15232515.
 //
 // Solidity: function buf() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Buf() (*big.Int, error) {
-	return _DssLitePsm.Contract.Buf(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Buf() (*big.Int, error) {
+	return _LitePsm.Contract.Buf(&_LitePsm.CallOpts)
 }
 
 // Buf is a free data retrieval call binding the contract method 0x15232515.
 //
 // Solidity: function buf() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Buf() (*big.Int, error) {
-	return _DssLitePsm.Contract.Buf(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Buf() (*big.Int, error) {
+	return _LitePsm.Contract.Buf(&_LitePsm.CallOpts)
 }
 
 // Cut is a free data retrieval call binding the contract method 0xe6fd604c.
 //
 // Solidity: function cut() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmCaller) Cut(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Cut(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "cut")
+	err := _LitePsm.contract.Call(opts, &out, "cut")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -293,23 +293,23 @@ func (_DssLitePsm *DssLitePsmCaller) Cut(opts *bind.CallOpts) (*big.Int, error) 
 // Cut is a free data retrieval call binding the contract method 0xe6fd604c.
 //
 // Solidity: function cut() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmSession) Cut() (*big.Int, error) {
-	return _DssLitePsm.Contract.Cut(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Cut() (*big.Int, error) {
+	return _LitePsm.Contract.Cut(&_LitePsm.CallOpts)
 }
 
 // Cut is a free data retrieval call binding the contract method 0xe6fd604c.
 //
 // Solidity: function cut() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmCallerSession) Cut() (*big.Int, error) {
-	return _DssLitePsm.Contract.Cut(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Cut() (*big.Int, error) {
+	return _LitePsm.Contract.Cut(&_LitePsm.CallOpts)
 }
 
 // Dai is a free data retrieval call binding the contract method 0xf4b9fa75.
 //
 // Solidity: function dai() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) Dai(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) Dai(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "dai")
+	err := _LitePsm.contract.Call(opts, &out, "dai")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -324,23 +324,23 @@ func (_DssLitePsm *DssLitePsmCaller) Dai(opts *bind.CallOpts) (common.Address, e
 // Dai is a free data retrieval call binding the contract method 0xf4b9fa75.
 //
 // Solidity: function dai() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) Dai() (common.Address, error) {
-	return _DssLitePsm.Contract.Dai(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Dai() (common.Address, error) {
+	return _LitePsm.Contract.Dai(&_LitePsm.CallOpts)
 }
 
 // Dai is a free data retrieval call binding the contract method 0xf4b9fa75.
 //
 // Solidity: function dai() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) Dai() (common.Address, error) {
-	return _DssLitePsm.Contract.Dai(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Dai() (common.Address, error) {
+	return _LitePsm.Contract.Dai(&_LitePsm.CallOpts)
 }
 
 // DaiJoin is a free data retrieval call binding the contract method 0xc11645bc.
 //
 // Solidity: function daiJoin() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) DaiJoin(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) DaiJoin(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "daiJoin")
+	err := _LitePsm.contract.Call(opts, &out, "daiJoin")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -355,23 +355,23 @@ func (_DssLitePsm *DssLitePsmCaller) DaiJoin(opts *bind.CallOpts) (common.Addres
 // DaiJoin is a free data retrieval call binding the contract method 0xc11645bc.
 //
 // Solidity: function daiJoin() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) DaiJoin() (common.Address, error) {
-	return _DssLitePsm.Contract.DaiJoin(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) DaiJoin() (common.Address, error) {
+	return _LitePsm.Contract.DaiJoin(&_LitePsm.CallOpts)
 }
 
 // DaiJoin is a free data retrieval call binding the contract method 0xc11645bc.
 //
 // Solidity: function daiJoin() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) DaiJoin() (common.Address, error) {
-	return _DssLitePsm.Contract.DaiJoin(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) DaiJoin() (common.Address, error) {
+	return _LitePsm.Contract.DaiJoin(&_LitePsm.CallOpts)
 }
 
 // Dec is a free data retrieval call binding the contract method 0xb3bcfa82.
 //
 // Solidity: function dec() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Dec(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Dec(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "dec")
+	err := _LitePsm.contract.Call(opts, &out, "dec")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -386,23 +386,23 @@ func (_DssLitePsm *DssLitePsmCaller) Dec(opts *bind.CallOpts) (*big.Int, error) 
 // Dec is a free data retrieval call binding the contract method 0xb3bcfa82.
 //
 // Solidity: function dec() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Dec() (*big.Int, error) {
-	return _DssLitePsm.Contract.Dec(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Dec() (*big.Int, error) {
+	return _LitePsm.Contract.Dec(&_LitePsm.CallOpts)
 }
 
 // Dec is a free data retrieval call binding the contract method 0xb3bcfa82.
 //
 // Solidity: function dec() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Dec() (*big.Int, error) {
-	return _DssLitePsm.Contract.Dec(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Dec() (*big.Int, error) {
+	return _LitePsm.Contract.Dec(&_LitePsm.CallOpts)
 }
 
 // Gem is a free data retrieval call binding the contract method 0x7bd2bea7.
 //
 // Solidity: function gem() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) Gem(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) Gem(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "gem")
+	err := _LitePsm.contract.Call(opts, &out, "gem")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -417,23 +417,23 @@ func (_DssLitePsm *DssLitePsmCaller) Gem(opts *bind.CallOpts) (common.Address, e
 // Gem is a free data retrieval call binding the contract method 0x7bd2bea7.
 //
 // Solidity: function gem() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) Gem() (common.Address, error) {
-	return _DssLitePsm.Contract.Gem(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Gem() (common.Address, error) {
+	return _LitePsm.Contract.Gem(&_LitePsm.CallOpts)
 }
 
 // Gem is a free data retrieval call binding the contract method 0x7bd2bea7.
 //
 // Solidity: function gem() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) Gem() (common.Address, error) {
-	return _DssLitePsm.Contract.Gem(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Gem() (common.Address, error) {
+	return _LitePsm.Contract.Gem(&_LitePsm.CallOpts)
 }
 
 // GemJoin is a free data retrieval call binding the contract method 0x01664f66.
 //
 // Solidity: function gemJoin() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) GemJoin(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) GemJoin(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "gemJoin")
+	err := _LitePsm.contract.Call(opts, &out, "gemJoin")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -448,23 +448,23 @@ func (_DssLitePsm *DssLitePsmCaller) GemJoin(opts *bind.CallOpts) (common.Addres
 // GemJoin is a free data retrieval call binding the contract method 0x01664f66.
 //
 // Solidity: function gemJoin() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) GemJoin() (common.Address, error) {
-	return _DssLitePsm.Contract.GemJoin(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) GemJoin() (common.Address, error) {
+	return _LitePsm.Contract.GemJoin(&_LitePsm.CallOpts)
 }
 
 // GemJoin is a free data retrieval call binding the contract method 0x01664f66.
 //
 // Solidity: function gemJoin() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) GemJoin() (common.Address, error) {
-	return _DssLitePsm.Contract.GemJoin(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) GemJoin() (common.Address, error) {
+	return _LitePsm.Contract.GemJoin(&_LitePsm.CallOpts)
 }
 
 // Gush is a free data retrieval call binding the contract method 0x881eb14e.
 //
 // Solidity: function gush() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmCaller) Gush(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Gush(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "gush")
+	err := _LitePsm.contract.Call(opts, &out, "gush")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -479,23 +479,23 @@ func (_DssLitePsm *DssLitePsmCaller) Gush(opts *bind.CallOpts) (*big.Int, error)
 // Gush is a free data retrieval call binding the contract method 0x881eb14e.
 //
 // Solidity: function gush() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmSession) Gush() (*big.Int, error) {
-	return _DssLitePsm.Contract.Gush(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Gush() (*big.Int, error) {
+	return _LitePsm.Contract.Gush(&_LitePsm.CallOpts)
 }
 
 // Gush is a free data retrieval call binding the contract method 0x881eb14e.
 //
 // Solidity: function gush() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmCallerSession) Gush() (*big.Int, error) {
-	return _DssLitePsm.Contract.Gush(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Gush() (*big.Int, error) {
+	return _LitePsm.Contract.Gush(&_LitePsm.CallOpts)
 }
 
 // Ilk is a free data retrieval call binding the contract method 0xc5ce281e.
 //
 // Solidity: function ilk() view returns(bytes32)
-func (_DssLitePsm *DssLitePsmCaller) Ilk(opts *bind.CallOpts) ([32]byte, error) {
+func (_LitePsm *LitePsmCaller) Ilk(opts *bind.CallOpts) ([32]byte, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "ilk")
+	err := _LitePsm.contract.Call(opts, &out, "ilk")
 
 	if err != nil {
 		return *new([32]byte), err
@@ -510,23 +510,23 @@ func (_DssLitePsm *DssLitePsmCaller) Ilk(opts *bind.CallOpts) ([32]byte, error) 
 // Ilk is a free data retrieval call binding the contract method 0xc5ce281e.
 //
 // Solidity: function ilk() view returns(bytes32)
-func (_DssLitePsm *DssLitePsmSession) Ilk() ([32]byte, error) {
-	return _DssLitePsm.Contract.Ilk(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Ilk() ([32]byte, error) {
+	return _LitePsm.Contract.Ilk(&_LitePsm.CallOpts)
 }
 
 // Ilk is a free data retrieval call binding the contract method 0xc5ce281e.
 //
 // Solidity: function ilk() view returns(bytes32)
-func (_DssLitePsm *DssLitePsmCallerSession) Ilk() ([32]byte, error) {
-	return _DssLitePsm.Contract.Ilk(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Ilk() ([32]byte, error) {
+	return _LitePsm.Contract.Ilk(&_LitePsm.CallOpts)
 }
 
 // Live is a free data retrieval call binding the contract method 0x957aa58c.
 //
 // Solidity: function live() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Live(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Live(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "live")
+	err := _LitePsm.contract.Call(opts, &out, "live")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -541,23 +541,23 @@ func (_DssLitePsm *DssLitePsmCaller) Live(opts *bind.CallOpts) (*big.Int, error)
 // Live is a free data retrieval call binding the contract method 0x957aa58c.
 //
 // Solidity: function live() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Live() (*big.Int, error) {
-	return _DssLitePsm.Contract.Live(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Live() (*big.Int, error) {
+	return _LitePsm.Contract.Live(&_LitePsm.CallOpts)
 }
 
 // Live is a free data retrieval call binding the contract method 0x957aa58c.
 //
 // Solidity: function live() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Live() (*big.Int, error) {
-	return _DssLitePsm.Contract.Live(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Live() (*big.Int, error) {
+	return _LitePsm.Contract.Live(&_LitePsm.CallOpts)
 }
 
 // Pocket is a free data retrieval call binding the contract method 0xcccef9e2.
 //
 // Solidity: function pocket() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) Pocket(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) Pocket(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "pocket")
+	err := _LitePsm.contract.Call(opts, &out, "pocket")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -572,23 +572,23 @@ func (_DssLitePsm *DssLitePsmCaller) Pocket(opts *bind.CallOpts) (common.Address
 // Pocket is a free data retrieval call binding the contract method 0xcccef9e2.
 //
 // Solidity: function pocket() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) Pocket() (common.Address, error) {
-	return _DssLitePsm.Contract.Pocket(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Pocket() (common.Address, error) {
+	return _LitePsm.Contract.Pocket(&_LitePsm.CallOpts)
 }
 
 // Pocket is a free data retrieval call binding the contract method 0xcccef9e2.
 //
 // Solidity: function pocket() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) Pocket() (common.Address, error) {
-	return _DssLitePsm.Contract.Pocket(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Pocket() (common.Address, error) {
+	return _LitePsm.Contract.Pocket(&_LitePsm.CallOpts)
 }
 
 // Rush is a free data retrieval call binding the contract method 0xcbf0bfac.
 //
 // Solidity: function rush() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmCaller) Rush(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Rush(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "rush")
+	err := _LitePsm.contract.Call(opts, &out, "rush")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -603,23 +603,23 @@ func (_DssLitePsm *DssLitePsmCaller) Rush(opts *bind.CallOpts) (*big.Int, error)
 // Rush is a free data retrieval call binding the contract method 0xcbf0bfac.
 //
 // Solidity: function rush() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmSession) Rush() (*big.Int, error) {
-	return _DssLitePsm.Contract.Rush(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Rush() (*big.Int, error) {
+	return _LitePsm.Contract.Rush(&_LitePsm.CallOpts)
 }
 
 // Rush is a free data retrieval call binding the contract method 0xcbf0bfac.
 //
 // Solidity: function rush() view returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmCallerSession) Rush() (*big.Int, error) {
-	return _DssLitePsm.Contract.Rush(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Rush() (*big.Int, error) {
+	return _LitePsm.Contract.Rush(&_LitePsm.CallOpts)
 }
 
 // Tin is a free data retrieval call binding the contract method 0x568d4b6f.
 //
 // Solidity: function tin() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Tin(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Tin(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "tin")
+	err := _LitePsm.contract.Call(opts, &out, "tin")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -634,23 +634,23 @@ func (_DssLitePsm *DssLitePsmCaller) Tin(opts *bind.CallOpts) (*big.Int, error) 
 // Tin is a free data retrieval call binding the contract method 0x568d4b6f.
 //
 // Solidity: function tin() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Tin() (*big.Int, error) {
-	return _DssLitePsm.Contract.Tin(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Tin() (*big.Int, error) {
+	return _LitePsm.Contract.Tin(&_LitePsm.CallOpts)
 }
 
 // Tin is a free data retrieval call binding the contract method 0x568d4b6f.
 //
 // Solidity: function tin() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Tin() (*big.Int, error) {
-	return _DssLitePsm.Contract.Tin(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Tin() (*big.Int, error) {
+	return _LitePsm.Contract.Tin(&_LitePsm.CallOpts)
 }
 
 // To18ConversionFactor is a free data retrieval call binding the contract method 0x4010f777.
 //
 // Solidity: function to18ConversionFactor() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) To18ConversionFactor(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) To18ConversionFactor(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "to18ConversionFactor")
+	err := _LitePsm.contract.Call(opts, &out, "to18ConversionFactor")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -665,23 +665,23 @@ func (_DssLitePsm *DssLitePsmCaller) To18ConversionFactor(opts *bind.CallOpts) (
 // To18ConversionFactor is a free data retrieval call binding the contract method 0x4010f777.
 //
 // Solidity: function to18ConversionFactor() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) To18ConversionFactor() (*big.Int, error) {
-	return _DssLitePsm.Contract.To18ConversionFactor(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) To18ConversionFactor() (*big.Int, error) {
+	return _LitePsm.Contract.To18ConversionFactor(&_LitePsm.CallOpts)
 }
 
 // To18ConversionFactor is a free data retrieval call binding the contract method 0x4010f777.
 //
 // Solidity: function to18ConversionFactor() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) To18ConversionFactor() (*big.Int, error) {
-	return _DssLitePsm.Contract.To18ConversionFactor(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) To18ConversionFactor() (*big.Int, error) {
+	return _LitePsm.Contract.To18ConversionFactor(&_LitePsm.CallOpts)
 }
 
 // Tout is a free data retrieval call binding the contract method 0xfae036d5.
 //
 // Solidity: function tout() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Tout(opts *bind.CallOpts) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Tout(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "tout")
+	err := _LitePsm.contract.Call(opts, &out, "tout")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -696,23 +696,23 @@ func (_DssLitePsm *DssLitePsmCaller) Tout(opts *bind.CallOpts) (*big.Int, error)
 // Tout is a free data retrieval call binding the contract method 0xfae036d5.
 //
 // Solidity: function tout() view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Tout() (*big.Int, error) {
-	return _DssLitePsm.Contract.Tout(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Tout() (*big.Int, error) {
+	return _LitePsm.Contract.Tout(&_LitePsm.CallOpts)
 }
 
 // Tout is a free data retrieval call binding the contract method 0xfae036d5.
 //
 // Solidity: function tout() view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Tout() (*big.Int, error) {
-	return _DssLitePsm.Contract.Tout(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Tout() (*big.Int, error) {
+	return _LitePsm.Contract.Tout(&_LitePsm.CallOpts)
 }
 
 // Vat is a free data retrieval call binding the contract method 0x36569e77.
 //
 // Solidity: function vat() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) Vat(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) Vat(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "vat")
+	err := _LitePsm.contract.Call(opts, &out, "vat")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -727,23 +727,23 @@ func (_DssLitePsm *DssLitePsmCaller) Vat(opts *bind.CallOpts) (common.Address, e
 // Vat is a free data retrieval call binding the contract method 0x36569e77.
 //
 // Solidity: function vat() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) Vat() (common.Address, error) {
-	return _DssLitePsm.Contract.Vat(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Vat() (common.Address, error) {
+	return _LitePsm.Contract.Vat(&_LitePsm.CallOpts)
 }
 
 // Vat is a free data retrieval call binding the contract method 0x36569e77.
 //
 // Solidity: function vat() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) Vat() (common.Address, error) {
-	return _DssLitePsm.Contract.Vat(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Vat() (common.Address, error) {
+	return _LitePsm.Contract.Vat(&_LitePsm.CallOpts)
 }
 
 // Vow is a free data retrieval call binding the contract method 0x626cb3c5.
 //
 // Solidity: function vow() view returns(address)
-func (_DssLitePsm *DssLitePsmCaller) Vow(opts *bind.CallOpts) (common.Address, error) {
+func (_LitePsm *LitePsmCaller) Vow(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "vow")
+	err := _LitePsm.contract.Call(opts, &out, "vow")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -758,23 +758,23 @@ func (_DssLitePsm *DssLitePsmCaller) Vow(opts *bind.CallOpts) (common.Address, e
 // Vow is a free data retrieval call binding the contract method 0x626cb3c5.
 //
 // Solidity: function vow() view returns(address)
-func (_DssLitePsm *DssLitePsmSession) Vow() (common.Address, error) {
-	return _DssLitePsm.Contract.Vow(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmSession) Vow() (common.Address, error) {
+	return _LitePsm.Contract.Vow(&_LitePsm.CallOpts)
 }
 
 // Vow is a free data retrieval call binding the contract method 0x626cb3c5.
 //
 // Solidity: function vow() view returns(address)
-func (_DssLitePsm *DssLitePsmCallerSession) Vow() (common.Address, error) {
-	return _DssLitePsm.Contract.Vow(&_DssLitePsm.CallOpts)
+func (_LitePsm *LitePsmCallerSession) Vow() (common.Address, error) {
+	return _LitePsm.Contract.Vow(&_LitePsm.CallOpts)
 }
 
 // Wards is a free data retrieval call binding the contract method 0xbf353dbb.
 //
 // Solidity: function wards(address ) view returns(uint256)
-func (_DssLitePsm *DssLitePsmCaller) Wards(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
+func (_LitePsm *LitePsmCaller) Wards(opts *bind.CallOpts, arg0 common.Address) (*big.Int, error) {
 	var out []interface{}
-	err := _DssLitePsm.contract.Call(opts, &out, "wards", arg0)
+	err := _LitePsm.contract.Call(opts, &out, "wards", arg0)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -789,293 +789,293 @@ func (_DssLitePsm *DssLitePsmCaller) Wards(opts *bind.CallOpts, arg0 common.Addr
 // Wards is a free data retrieval call binding the contract method 0xbf353dbb.
 //
 // Solidity: function wards(address ) view returns(uint256)
-func (_DssLitePsm *DssLitePsmSession) Wards(arg0 common.Address) (*big.Int, error) {
-	return _DssLitePsm.Contract.Wards(&_DssLitePsm.CallOpts, arg0)
+func (_LitePsm *LitePsmSession) Wards(arg0 common.Address) (*big.Int, error) {
+	return _LitePsm.Contract.Wards(&_LitePsm.CallOpts, arg0)
 }
 
 // Wards is a free data retrieval call binding the contract method 0xbf353dbb.
 //
 // Solidity: function wards(address ) view returns(uint256)
-func (_DssLitePsm *DssLitePsmCallerSession) Wards(arg0 common.Address) (*big.Int, error) {
-	return _DssLitePsm.Contract.Wards(&_DssLitePsm.CallOpts, arg0)
+func (_LitePsm *LitePsmCallerSession) Wards(arg0 common.Address) (*big.Int, error) {
+	return _LitePsm.Contract.Wards(&_LitePsm.CallOpts, arg0)
 }
 
 // BuyGem is a paid mutator transaction binding the contract method 0x8d7ef9bb.
 //
 // Solidity: function buyGem(address usr, uint256 gemAmt) returns(uint256 daiInWad)
-func (_DssLitePsm *DssLitePsmTransactor) BuyGem(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "buyGem", usr, gemAmt)
+func (_LitePsm *LitePsmTransactor) BuyGem(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "buyGem", usr, gemAmt)
 }
 
 // BuyGem is a paid mutator transaction binding the contract method 0x8d7ef9bb.
 //
 // Solidity: function buyGem(address usr, uint256 gemAmt) returns(uint256 daiInWad)
-func (_DssLitePsm *DssLitePsmSession) BuyGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.BuyGem(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmSession) BuyGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.BuyGem(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // BuyGem is a paid mutator transaction binding the contract method 0x8d7ef9bb.
 //
 // Solidity: function buyGem(address usr, uint256 gemAmt) returns(uint256 daiInWad)
-func (_DssLitePsm *DssLitePsmTransactorSession) BuyGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.BuyGem(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmTransactorSession) BuyGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.BuyGem(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // BuyGemNoFee is a paid mutator transaction binding the contract method 0x067d9274.
 //
 // Solidity: function buyGemNoFee(address usr, uint256 gemAmt) returns(uint256 daiInWad)
-func (_DssLitePsm *DssLitePsmTransactor) BuyGemNoFee(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "buyGemNoFee", usr, gemAmt)
+func (_LitePsm *LitePsmTransactor) BuyGemNoFee(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "buyGemNoFee", usr, gemAmt)
 }
 
 // BuyGemNoFee is a paid mutator transaction binding the contract method 0x067d9274.
 //
 // Solidity: function buyGemNoFee(address usr, uint256 gemAmt) returns(uint256 daiInWad)
-func (_DssLitePsm *DssLitePsmSession) BuyGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.BuyGemNoFee(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmSession) BuyGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.BuyGemNoFee(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // BuyGemNoFee is a paid mutator transaction binding the contract method 0x067d9274.
 //
 // Solidity: function buyGemNoFee(address usr, uint256 gemAmt) returns(uint256 daiInWad)
-func (_DssLitePsm *DssLitePsmTransactorSession) BuyGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.BuyGemNoFee(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmTransactorSession) BuyGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.BuyGemNoFee(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // Chug is a paid mutator transaction binding the contract method 0x9b652df6.
 //
 // Solidity: function chug() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmTransactor) Chug(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "chug")
+func (_LitePsm *LitePsmTransactor) Chug(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "chug")
 }
 
 // Chug is a paid mutator transaction binding the contract method 0x9b652df6.
 //
 // Solidity: function chug() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmSession) Chug() (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Chug(&_DssLitePsm.TransactOpts)
+func (_LitePsm *LitePsmSession) Chug() (*types.Transaction, error) {
+	return _LitePsm.Contract.Chug(&_LitePsm.TransactOpts)
 }
 
 // Chug is a paid mutator transaction binding the contract method 0x9b652df6.
 //
 // Solidity: function chug() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmTransactorSession) Chug() (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Chug(&_DssLitePsm.TransactOpts)
+func (_LitePsm *LitePsmTransactorSession) Chug() (*types.Transaction, error) {
+	return _LitePsm.Contract.Chug(&_LitePsm.TransactOpts)
 }
 
 // Deny is a paid mutator transaction binding the contract method 0x9c52a7f1.
 //
 // Solidity: function deny(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactor) Deny(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "deny", usr)
+func (_LitePsm *LitePsmTransactor) Deny(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "deny", usr)
 }
 
 // Deny is a paid mutator transaction binding the contract method 0x9c52a7f1.
 //
 // Solidity: function deny(address usr) returns()
-func (_DssLitePsm *DssLitePsmSession) Deny(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Deny(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmSession) Deny(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Deny(&_LitePsm.TransactOpts, usr)
 }
 
 // Deny is a paid mutator transaction binding the contract method 0x9c52a7f1.
 //
 // Solidity: function deny(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactorSession) Deny(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Deny(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmTransactorSession) Deny(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Deny(&_LitePsm.TransactOpts, usr)
 }
 
 // Diss is a paid mutator transaction binding the contract method 0x65c4ce7a.
 //
 // Solidity: function diss(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactor) Diss(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "diss", usr)
+func (_LitePsm *LitePsmTransactor) Diss(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "diss", usr)
 }
 
 // Diss is a paid mutator transaction binding the contract method 0x65c4ce7a.
 //
 // Solidity: function diss(address usr) returns()
-func (_DssLitePsm *DssLitePsmSession) Diss(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Diss(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmSession) Diss(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Diss(&_LitePsm.TransactOpts, usr)
 }
 
 // Diss is a paid mutator transaction binding the contract method 0x65c4ce7a.
 //
 // Solidity: function diss(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactorSession) Diss(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Diss(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmTransactorSession) Diss(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Diss(&_LitePsm.TransactOpts, usr)
 }
 
 // File is a paid mutator transaction binding the contract method 0x29ae8114.
 //
 // Solidity: function file(bytes32 what, uint256 data) returns()
-func (_DssLitePsm *DssLitePsmTransactor) File(opts *bind.TransactOpts, what [32]byte, data *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "file", what, data)
+func (_LitePsm *LitePsmTransactor) File(opts *bind.TransactOpts, what [32]byte, data *big.Int) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "file", what, data)
 }
 
 // File is a paid mutator transaction binding the contract method 0x29ae8114.
 //
 // Solidity: function file(bytes32 what, uint256 data) returns()
-func (_DssLitePsm *DssLitePsmSession) File(what [32]byte, data *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.File(&_DssLitePsm.TransactOpts, what, data)
+func (_LitePsm *LitePsmSession) File(what [32]byte, data *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.File(&_LitePsm.TransactOpts, what, data)
 }
 
 // File is a paid mutator transaction binding the contract method 0x29ae8114.
 //
 // Solidity: function file(bytes32 what, uint256 data) returns()
-func (_DssLitePsm *DssLitePsmTransactorSession) File(what [32]byte, data *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.File(&_DssLitePsm.TransactOpts, what, data)
+func (_LitePsm *LitePsmTransactorSession) File(what [32]byte, data *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.File(&_LitePsm.TransactOpts, what, data)
 }
 
 // File0 is a paid mutator transaction binding the contract method 0xd4e8be83.
 //
 // Solidity: function file(bytes32 what, address data) returns()
-func (_DssLitePsm *DssLitePsmTransactor) File0(opts *bind.TransactOpts, what [32]byte, data common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "file0", what, data)
+func (_LitePsm *LitePsmTransactor) File0(opts *bind.TransactOpts, what [32]byte, data common.Address) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "file0", what, data)
 }
 
 // File0 is a paid mutator transaction binding the contract method 0xd4e8be83.
 //
 // Solidity: function file(bytes32 what, address data) returns()
-func (_DssLitePsm *DssLitePsmSession) File0(what [32]byte, data common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.File0(&_DssLitePsm.TransactOpts, what, data)
+func (_LitePsm *LitePsmSession) File0(what [32]byte, data common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.File0(&_LitePsm.TransactOpts, what, data)
 }
 
 // File0 is a paid mutator transaction binding the contract method 0xd4e8be83.
 //
 // Solidity: function file(bytes32 what, address data) returns()
-func (_DssLitePsm *DssLitePsmTransactorSession) File0(what [32]byte, data common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.File0(&_DssLitePsm.TransactOpts, what, data)
+func (_LitePsm *LitePsmTransactorSession) File0(what [32]byte, data common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.File0(&_LitePsm.TransactOpts, what, data)
 }
 
 // Fill is a paid mutator transaction binding the contract method 0xd9c55ce1.
 //
 // Solidity: function fill() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmTransactor) Fill(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "fill")
+func (_LitePsm *LitePsmTransactor) Fill(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "fill")
 }
 
 // Fill is a paid mutator transaction binding the contract method 0xd9c55ce1.
 //
 // Solidity: function fill() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmSession) Fill() (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Fill(&_DssLitePsm.TransactOpts)
+func (_LitePsm *LitePsmSession) Fill() (*types.Transaction, error) {
+	return _LitePsm.Contract.Fill(&_LitePsm.TransactOpts)
 }
 
 // Fill is a paid mutator transaction binding the contract method 0xd9c55ce1.
 //
 // Solidity: function fill() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmTransactorSession) Fill() (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Fill(&_DssLitePsm.TransactOpts)
+func (_LitePsm *LitePsmTransactorSession) Fill() (*types.Transaction, error) {
+	return _LitePsm.Contract.Fill(&_LitePsm.TransactOpts)
 }
 
 // Kiss is a paid mutator transaction binding the contract method 0xf29c29c4.
 //
 // Solidity: function kiss(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactor) Kiss(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "kiss", usr)
+func (_LitePsm *LitePsmTransactor) Kiss(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "kiss", usr)
 }
 
 // Kiss is a paid mutator transaction binding the contract method 0xf29c29c4.
 //
 // Solidity: function kiss(address usr) returns()
-func (_DssLitePsm *DssLitePsmSession) Kiss(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Kiss(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmSession) Kiss(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Kiss(&_LitePsm.TransactOpts, usr)
 }
 
 // Kiss is a paid mutator transaction binding the contract method 0xf29c29c4.
 //
 // Solidity: function kiss(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactorSession) Kiss(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Kiss(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmTransactorSession) Kiss(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Kiss(&_LitePsm.TransactOpts, usr)
 }
 
 // Rely is a paid mutator transaction binding the contract method 0x65fae35e.
 //
 // Solidity: function rely(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactor) Rely(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "rely", usr)
+func (_LitePsm *LitePsmTransactor) Rely(opts *bind.TransactOpts, usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "rely", usr)
 }
 
 // Rely is a paid mutator transaction binding the contract method 0x65fae35e.
 //
 // Solidity: function rely(address usr) returns()
-func (_DssLitePsm *DssLitePsmSession) Rely(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Rely(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmSession) Rely(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Rely(&_LitePsm.TransactOpts, usr)
 }
 
 // Rely is a paid mutator transaction binding the contract method 0x65fae35e.
 //
 // Solidity: function rely(address usr) returns()
-func (_DssLitePsm *DssLitePsmTransactorSession) Rely(usr common.Address) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Rely(&_DssLitePsm.TransactOpts, usr)
+func (_LitePsm *LitePsmTransactorSession) Rely(usr common.Address) (*types.Transaction, error) {
+	return _LitePsm.Contract.Rely(&_LitePsm.TransactOpts, usr)
 }
 
 // SellGem is a paid mutator transaction binding the contract method 0x95991276.
 //
 // Solidity: function sellGem(address usr, uint256 gemAmt) returns(uint256 daiOutWad)
-func (_DssLitePsm *DssLitePsmTransactor) SellGem(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "sellGem", usr, gemAmt)
+func (_LitePsm *LitePsmTransactor) SellGem(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "sellGem", usr, gemAmt)
 }
 
 // SellGem is a paid mutator transaction binding the contract method 0x95991276.
 //
 // Solidity: function sellGem(address usr, uint256 gemAmt) returns(uint256 daiOutWad)
-func (_DssLitePsm *DssLitePsmSession) SellGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.SellGem(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmSession) SellGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.SellGem(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // SellGem is a paid mutator transaction binding the contract method 0x95991276.
 //
 // Solidity: function sellGem(address usr, uint256 gemAmt) returns(uint256 daiOutWad)
-func (_DssLitePsm *DssLitePsmTransactorSession) SellGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.SellGem(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmTransactorSession) SellGem(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.SellGem(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // SellGemNoFee is a paid mutator transaction binding the contract method 0x86c34f42.
 //
 // Solidity: function sellGemNoFee(address usr, uint256 gemAmt) returns(uint256 daiOutWad)
-func (_DssLitePsm *DssLitePsmTransactor) SellGemNoFee(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "sellGemNoFee", usr, gemAmt)
+func (_LitePsm *LitePsmTransactor) SellGemNoFee(opts *bind.TransactOpts, usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "sellGemNoFee", usr, gemAmt)
 }
 
 // SellGemNoFee is a paid mutator transaction binding the contract method 0x86c34f42.
 //
 // Solidity: function sellGemNoFee(address usr, uint256 gemAmt) returns(uint256 daiOutWad)
-func (_DssLitePsm *DssLitePsmSession) SellGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.SellGemNoFee(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmSession) SellGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.SellGemNoFee(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // SellGemNoFee is a paid mutator transaction binding the contract method 0x86c34f42.
 //
 // Solidity: function sellGemNoFee(address usr, uint256 gemAmt) returns(uint256 daiOutWad)
-func (_DssLitePsm *DssLitePsmTransactorSession) SellGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
-	return _DssLitePsm.Contract.SellGemNoFee(&_DssLitePsm.TransactOpts, usr, gemAmt)
+func (_LitePsm *LitePsmTransactorSession) SellGemNoFee(usr common.Address, gemAmt *big.Int) (*types.Transaction, error) {
+	return _LitePsm.Contract.SellGemNoFee(&_LitePsm.TransactOpts, usr, gemAmt)
 }
 
 // Trim is a paid mutator transaction binding the contract method 0x40d9c0e3.
 //
 // Solidity: function trim() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmTransactor) Trim(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _DssLitePsm.contract.Transact(opts, "trim")
+func (_LitePsm *LitePsmTransactor) Trim(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _LitePsm.contract.Transact(opts, "trim")
 }
 
 // Trim is a paid mutator transaction binding the contract method 0x40d9c0e3.
 //
 // Solidity: function trim() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmSession) Trim() (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Trim(&_DssLitePsm.TransactOpts)
+func (_LitePsm *LitePsmSession) Trim() (*types.Transaction, error) {
+	return _LitePsm.Contract.Trim(&_LitePsm.TransactOpts)
 }
 
 // Trim is a paid mutator transaction binding the contract method 0x40d9c0e3.
 //
 // Solidity: function trim() returns(uint256 wad)
-func (_DssLitePsm *DssLitePsmTransactorSession) Trim() (*types.Transaction, error) {
-	return _DssLitePsm.Contract.Trim(&_DssLitePsm.TransactOpts)
+func (_LitePsm *LitePsmTransactorSession) Trim() (*types.Transaction, error) {
+	return _LitePsm.Contract.Trim(&_LitePsm.TransactOpts)
 }
 
-// DssLitePsmBuyGemIterator is returned from FilterBuyGem and is used to iterate over the raw logs and unpacked data for BuyGem events raised by the DssLitePsm contract.
-type DssLitePsmBuyGemIterator struct {
-	Event *DssLitePsmBuyGem // Event containing the contract specifics and raw log
+// LitePsmBuyGemIterator is returned from FilterBuyGem and is used to iterate over the raw logs and unpacked data for BuyGem events raised by the LitePsm contract.
+type LitePsmBuyGemIterator struct {
+	Event *LitePsmBuyGem // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1089,7 +1089,7 @@ type DssLitePsmBuyGemIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmBuyGemIterator) Next() bool {
+func (it *LitePsmBuyGemIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1098,7 +1098,7 @@ func (it *DssLitePsmBuyGemIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmBuyGem)
+			it.Event = new(LitePsmBuyGem)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1113,7 +1113,7 @@ func (it *DssLitePsmBuyGemIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmBuyGem)
+		it.Event = new(LitePsmBuyGem)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1129,19 +1129,19 @@ func (it *DssLitePsmBuyGemIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmBuyGemIterator) Error() error {
+func (it *LitePsmBuyGemIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmBuyGemIterator) Close() error {
+func (it *LitePsmBuyGemIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmBuyGem represents a BuyGem event raised by the DssLitePsm contract.
-type DssLitePsmBuyGem struct {
+// LitePsmBuyGem represents a BuyGem event raised by the LitePsm contract.
+type LitePsmBuyGem struct {
 	Owner common.Address
 	Value *big.Int
 	Fee   *big.Int
@@ -1151,31 +1151,31 @@ type DssLitePsmBuyGem struct {
 // FilterBuyGem is a free log retrieval operation binding the contract event 0x085d06ecf4c34b237767a31c0888e121d89546a77f186f1987c6b8715e1a8caa.
 //
 // Solidity: event BuyGem(address indexed owner, uint256 value, uint256 fee)
-func (_DssLitePsm *DssLitePsmFilterer) FilterBuyGem(opts *bind.FilterOpts, owner []common.Address) (*DssLitePsmBuyGemIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterBuyGem(opts *bind.FilterOpts, owner []common.Address) (*LitePsmBuyGemIterator, error) {
 
 	var ownerRule []interface{}
 	for _, ownerItem := range owner {
 		ownerRule = append(ownerRule, ownerItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "BuyGem", ownerRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "BuyGem", ownerRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmBuyGemIterator{contract: _DssLitePsm.contract, event: "BuyGem", logs: logs, sub: sub}, nil
+	return &LitePsmBuyGemIterator{contract: _LitePsm.contract, event: "BuyGem", logs: logs, sub: sub}, nil
 }
 
 // WatchBuyGem is a free log subscription operation binding the contract event 0x085d06ecf4c34b237767a31c0888e121d89546a77f186f1987c6b8715e1a8caa.
 //
 // Solidity: event BuyGem(address indexed owner, uint256 value, uint256 fee)
-func (_DssLitePsm *DssLitePsmFilterer) WatchBuyGem(opts *bind.WatchOpts, sink chan<- *DssLitePsmBuyGem, owner []common.Address) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchBuyGem(opts *bind.WatchOpts, sink chan<- *LitePsmBuyGem, owner []common.Address) (event.Subscription, error) {
 
 	var ownerRule []interface{}
 	for _, ownerItem := range owner {
 		ownerRule = append(ownerRule, ownerItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "BuyGem", ownerRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "BuyGem", ownerRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1185,8 +1185,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchBuyGem(opts *bind.WatchOpts, sink ch
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmBuyGem)
-				if err := _DssLitePsm.contract.UnpackLog(event, "BuyGem", log); err != nil {
+				event := new(LitePsmBuyGem)
+				if err := _LitePsm.contract.UnpackLog(event, "BuyGem", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1210,18 +1210,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchBuyGem(opts *bind.WatchOpts, sink ch
 // ParseBuyGem is a log parse operation binding the contract event 0x085d06ecf4c34b237767a31c0888e121d89546a77f186f1987c6b8715e1a8caa.
 //
 // Solidity: event BuyGem(address indexed owner, uint256 value, uint256 fee)
-func (_DssLitePsm *DssLitePsmFilterer) ParseBuyGem(log types.Log) (*DssLitePsmBuyGem, error) {
-	event := new(DssLitePsmBuyGem)
-	if err := _DssLitePsm.contract.UnpackLog(event, "BuyGem", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseBuyGem(log types.Log) (*LitePsmBuyGem, error) {
+	event := new(LitePsmBuyGem)
+	if err := _LitePsm.contract.UnpackLog(event, "BuyGem", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmChugIterator is returned from FilterChug and is used to iterate over the raw logs and unpacked data for Chug events raised by the DssLitePsm contract.
-type DssLitePsmChugIterator struct {
-	Event *DssLitePsmChug // Event containing the contract specifics and raw log
+// LitePsmChugIterator is returned from FilterChug and is used to iterate over the raw logs and unpacked data for Chug events raised by the LitePsm contract.
+type LitePsmChugIterator struct {
+	Event *LitePsmChug // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1235,7 +1235,7 @@ type DssLitePsmChugIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmChugIterator) Next() bool {
+func (it *LitePsmChugIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1244,7 +1244,7 @@ func (it *DssLitePsmChugIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmChug)
+			it.Event = new(LitePsmChug)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1259,7 +1259,7 @@ func (it *DssLitePsmChugIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmChug)
+		it.Event = new(LitePsmChug)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1275,19 +1275,19 @@ func (it *DssLitePsmChugIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmChugIterator) Error() error {
+func (it *LitePsmChugIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmChugIterator) Close() error {
+func (it *LitePsmChugIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmChug represents a Chug event raised by the DssLitePsm contract.
-type DssLitePsmChug struct {
+// LitePsmChug represents a Chug event raised by the LitePsm contract.
+type LitePsmChug struct {
 	Wad *big.Int
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -1295,21 +1295,21 @@ type DssLitePsmChug struct {
 // FilterChug is a free log retrieval operation binding the contract event 0xbaf40fa9da797753c7837b8bae01a8ee6009597a3de9665c6fdf70e870664993.
 //
 // Solidity: event Chug(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) FilterChug(opts *bind.FilterOpts) (*DssLitePsmChugIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterChug(opts *bind.FilterOpts) (*LitePsmChugIterator, error) {
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Chug")
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Chug")
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmChugIterator{contract: _DssLitePsm.contract, event: "Chug", logs: logs, sub: sub}, nil
+	return &LitePsmChugIterator{contract: _LitePsm.contract, event: "Chug", logs: logs, sub: sub}, nil
 }
 
 // WatchChug is a free log subscription operation binding the contract event 0xbaf40fa9da797753c7837b8bae01a8ee6009597a3de9665c6fdf70e870664993.
 //
 // Solidity: event Chug(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) WatchChug(opts *bind.WatchOpts, sink chan<- *DssLitePsmChug) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchChug(opts *bind.WatchOpts, sink chan<- *LitePsmChug) (event.Subscription, error) {
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Chug")
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Chug")
 	if err != nil {
 		return nil, err
 	}
@@ -1319,8 +1319,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchChug(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmChug)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Chug", log); err != nil {
+				event := new(LitePsmChug)
+				if err := _LitePsm.contract.UnpackLog(event, "Chug", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1344,18 +1344,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchChug(opts *bind.WatchOpts, sink chan
 // ParseChug is a log parse operation binding the contract event 0xbaf40fa9da797753c7837b8bae01a8ee6009597a3de9665c6fdf70e870664993.
 //
 // Solidity: event Chug(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) ParseChug(log types.Log) (*DssLitePsmChug, error) {
-	event := new(DssLitePsmChug)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Chug", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseChug(log types.Log) (*LitePsmChug, error) {
+	event := new(LitePsmChug)
+	if err := _LitePsm.contract.UnpackLog(event, "Chug", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmDenyIterator is returned from FilterDeny and is used to iterate over the raw logs and unpacked data for Deny events raised by the DssLitePsm contract.
-type DssLitePsmDenyIterator struct {
-	Event *DssLitePsmDeny // Event containing the contract specifics and raw log
+// LitePsmDenyIterator is returned from FilterDeny and is used to iterate over the raw logs and unpacked data for Deny events raised by the LitePsm contract.
+type LitePsmDenyIterator struct {
+	Event *LitePsmDeny // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1369,7 +1369,7 @@ type DssLitePsmDenyIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmDenyIterator) Next() bool {
+func (it *LitePsmDenyIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1378,7 +1378,7 @@ func (it *DssLitePsmDenyIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmDeny)
+			it.Event = new(LitePsmDeny)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1393,7 +1393,7 @@ func (it *DssLitePsmDenyIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmDeny)
+		it.Event = new(LitePsmDeny)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1409,19 +1409,19 @@ func (it *DssLitePsmDenyIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmDenyIterator) Error() error {
+func (it *LitePsmDenyIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmDenyIterator) Close() error {
+func (it *LitePsmDenyIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmDeny represents a Deny event raised by the DssLitePsm contract.
-type DssLitePsmDeny struct {
+// LitePsmDeny represents a Deny event raised by the LitePsm contract.
+type LitePsmDeny struct {
 	Usr common.Address
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -1429,31 +1429,31 @@ type DssLitePsmDeny struct {
 // FilterDeny is a free log retrieval operation binding the contract event 0x184450df2e323acec0ed3b5c7531b81f9b4cdef7914dfd4c0a4317416bb5251b.
 //
 // Solidity: event Deny(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) FilterDeny(opts *bind.FilterOpts, usr []common.Address) (*DssLitePsmDenyIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterDeny(opts *bind.FilterOpts, usr []common.Address) (*LitePsmDenyIterator, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Deny", usrRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Deny", usrRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmDenyIterator{contract: _DssLitePsm.contract, event: "Deny", logs: logs, sub: sub}, nil
+	return &LitePsmDenyIterator{contract: _LitePsm.contract, event: "Deny", logs: logs, sub: sub}, nil
 }
 
 // WatchDeny is a free log subscription operation binding the contract event 0x184450df2e323acec0ed3b5c7531b81f9b4cdef7914dfd4c0a4317416bb5251b.
 //
 // Solidity: event Deny(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) WatchDeny(opts *bind.WatchOpts, sink chan<- *DssLitePsmDeny, usr []common.Address) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchDeny(opts *bind.WatchOpts, sink chan<- *LitePsmDeny, usr []common.Address) (event.Subscription, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Deny", usrRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Deny", usrRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1463,8 +1463,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchDeny(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmDeny)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Deny", log); err != nil {
+				event := new(LitePsmDeny)
+				if err := _LitePsm.contract.UnpackLog(event, "Deny", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1488,18 +1488,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchDeny(opts *bind.WatchOpts, sink chan
 // ParseDeny is a log parse operation binding the contract event 0x184450df2e323acec0ed3b5c7531b81f9b4cdef7914dfd4c0a4317416bb5251b.
 //
 // Solidity: event Deny(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) ParseDeny(log types.Log) (*DssLitePsmDeny, error) {
-	event := new(DssLitePsmDeny)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Deny", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseDeny(log types.Log) (*LitePsmDeny, error) {
+	event := new(LitePsmDeny)
+	if err := _LitePsm.contract.UnpackLog(event, "Deny", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmDissIterator is returned from FilterDiss and is used to iterate over the raw logs and unpacked data for Diss events raised by the DssLitePsm contract.
-type DssLitePsmDissIterator struct {
-	Event *DssLitePsmDiss // Event containing the contract specifics and raw log
+// LitePsmDissIterator is returned from FilterDiss and is used to iterate over the raw logs and unpacked data for Diss events raised by the LitePsm contract.
+type LitePsmDissIterator struct {
+	Event *LitePsmDiss // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1513,7 +1513,7 @@ type DssLitePsmDissIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmDissIterator) Next() bool {
+func (it *LitePsmDissIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1522,7 +1522,7 @@ func (it *DssLitePsmDissIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmDiss)
+			it.Event = new(LitePsmDiss)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1537,7 +1537,7 @@ func (it *DssLitePsmDissIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmDiss)
+		it.Event = new(LitePsmDiss)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1553,19 +1553,19 @@ func (it *DssLitePsmDissIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmDissIterator) Error() error {
+func (it *LitePsmDissIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmDissIterator) Close() error {
+func (it *LitePsmDissIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmDiss represents a Diss event raised by the DssLitePsm contract.
-type DssLitePsmDiss struct {
+// LitePsmDiss represents a Diss event raised by the LitePsm contract.
+type LitePsmDiss struct {
 	Usr common.Address
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -1573,31 +1573,31 @@ type DssLitePsmDiss struct {
 // FilterDiss is a free log retrieval operation binding the contract event 0x12fdafd291eb287a54e3416070923d22aa5072f5ee04c4fb8361615e7508a37c.
 //
 // Solidity: event Diss(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) FilterDiss(opts *bind.FilterOpts, usr []common.Address) (*DssLitePsmDissIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterDiss(opts *bind.FilterOpts, usr []common.Address) (*LitePsmDissIterator, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Diss", usrRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Diss", usrRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmDissIterator{contract: _DssLitePsm.contract, event: "Diss", logs: logs, sub: sub}, nil
+	return &LitePsmDissIterator{contract: _LitePsm.contract, event: "Diss", logs: logs, sub: sub}, nil
 }
 
 // WatchDiss is a free log subscription operation binding the contract event 0x12fdafd291eb287a54e3416070923d22aa5072f5ee04c4fb8361615e7508a37c.
 //
 // Solidity: event Diss(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) WatchDiss(opts *bind.WatchOpts, sink chan<- *DssLitePsmDiss, usr []common.Address) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchDiss(opts *bind.WatchOpts, sink chan<- *LitePsmDiss, usr []common.Address) (event.Subscription, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Diss", usrRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Diss", usrRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1607,8 +1607,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchDiss(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmDiss)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Diss", log); err != nil {
+				event := new(LitePsmDiss)
+				if err := _LitePsm.contract.UnpackLog(event, "Diss", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1632,18 +1632,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchDiss(opts *bind.WatchOpts, sink chan
 // ParseDiss is a log parse operation binding the contract event 0x12fdafd291eb287a54e3416070923d22aa5072f5ee04c4fb8361615e7508a37c.
 //
 // Solidity: event Diss(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) ParseDiss(log types.Log) (*DssLitePsmDiss, error) {
-	event := new(DssLitePsmDiss)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Diss", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseDiss(log types.Log) (*LitePsmDiss, error) {
+	event := new(LitePsmDiss)
+	if err := _LitePsm.contract.UnpackLog(event, "Diss", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmFileIterator is returned from FilterFile and is used to iterate over the raw logs and unpacked data for File events raised by the DssLitePsm contract.
-type DssLitePsmFileIterator struct {
-	Event *DssLitePsmFile // Event containing the contract specifics and raw log
+// LitePsmFileIterator is returned from FilterFile and is used to iterate over the raw logs and unpacked data for File events raised by the LitePsm contract.
+type LitePsmFileIterator struct {
+	Event *LitePsmFile // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1657,7 +1657,7 @@ type DssLitePsmFileIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmFileIterator) Next() bool {
+func (it *LitePsmFileIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1666,7 +1666,7 @@ func (it *DssLitePsmFileIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmFile)
+			it.Event = new(LitePsmFile)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1681,7 +1681,7 @@ func (it *DssLitePsmFileIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmFile)
+		it.Event = new(LitePsmFile)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1697,19 +1697,19 @@ func (it *DssLitePsmFileIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmFileIterator) Error() error {
+func (it *LitePsmFileIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmFileIterator) Close() error {
+func (it *LitePsmFileIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmFile represents a File event raised by the DssLitePsm contract.
-type DssLitePsmFile struct {
+// LitePsmFile represents a File event raised by the LitePsm contract.
+type LitePsmFile struct {
 	What [32]byte
 	Data common.Address
 	Raw  types.Log // Blockchain specific contextual infos
@@ -1718,31 +1718,31 @@ type DssLitePsmFile struct {
 // FilterFile is a free log retrieval operation binding the contract event 0x8fef588b5fc1afbf5b2f06c1a435d513f208da2e6704c3d8f0e0ec91167066ba.
 //
 // Solidity: event File(bytes32 indexed what, address data)
-func (_DssLitePsm *DssLitePsmFilterer) FilterFile(opts *bind.FilterOpts, what [][32]byte) (*DssLitePsmFileIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterFile(opts *bind.FilterOpts, what [][32]byte) (*LitePsmFileIterator, error) {
 
 	var whatRule []interface{}
 	for _, whatItem := range what {
 		whatRule = append(whatRule, whatItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "File", whatRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "File", whatRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmFileIterator{contract: _DssLitePsm.contract, event: "File", logs: logs, sub: sub}, nil
+	return &LitePsmFileIterator{contract: _LitePsm.contract, event: "File", logs: logs, sub: sub}, nil
 }
 
 // WatchFile is a free log subscription operation binding the contract event 0x8fef588b5fc1afbf5b2f06c1a435d513f208da2e6704c3d8f0e0ec91167066ba.
 //
 // Solidity: event File(bytes32 indexed what, address data)
-func (_DssLitePsm *DssLitePsmFilterer) WatchFile(opts *bind.WatchOpts, sink chan<- *DssLitePsmFile, what [][32]byte) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchFile(opts *bind.WatchOpts, sink chan<- *LitePsmFile, what [][32]byte) (event.Subscription, error) {
 
 	var whatRule []interface{}
 	for _, whatItem := range what {
 		whatRule = append(whatRule, whatItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "File", whatRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "File", whatRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1752,8 +1752,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchFile(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmFile)
-				if err := _DssLitePsm.contract.UnpackLog(event, "File", log); err != nil {
+				event := new(LitePsmFile)
+				if err := _LitePsm.contract.UnpackLog(event, "File", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1777,18 +1777,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchFile(opts *bind.WatchOpts, sink chan
 // ParseFile is a log parse operation binding the contract event 0x8fef588b5fc1afbf5b2f06c1a435d513f208da2e6704c3d8f0e0ec91167066ba.
 //
 // Solidity: event File(bytes32 indexed what, address data)
-func (_DssLitePsm *DssLitePsmFilterer) ParseFile(log types.Log) (*DssLitePsmFile, error) {
-	event := new(DssLitePsmFile)
-	if err := _DssLitePsm.contract.UnpackLog(event, "File", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseFile(log types.Log) (*LitePsmFile, error) {
+	event := new(LitePsmFile)
+	if err := _LitePsm.contract.UnpackLog(event, "File", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmFile0Iterator is returned from FilterFile0 and is used to iterate over the raw logs and unpacked data for File0 events raised by the DssLitePsm contract.
-type DssLitePsmFile0Iterator struct {
-	Event *DssLitePsmFile0 // Event containing the contract specifics and raw log
+// LitePsmFile0Iterator is returned from FilterFile0 and is used to iterate over the raw logs and unpacked data for File0 events raised by the LitePsm contract.
+type LitePsmFile0Iterator struct {
+	Event *LitePsmFile0 // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1802,7 +1802,7 @@ type DssLitePsmFile0Iterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmFile0Iterator) Next() bool {
+func (it *LitePsmFile0Iterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1811,7 +1811,7 @@ func (it *DssLitePsmFile0Iterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmFile0)
+			it.Event = new(LitePsmFile0)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1826,7 +1826,7 @@ func (it *DssLitePsmFile0Iterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmFile0)
+		it.Event = new(LitePsmFile0)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1842,19 +1842,19 @@ func (it *DssLitePsmFile0Iterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmFile0Iterator) Error() error {
+func (it *LitePsmFile0Iterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmFile0Iterator) Close() error {
+func (it *LitePsmFile0Iterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmFile0 represents a File0 event raised by the DssLitePsm contract.
-type DssLitePsmFile0 struct {
+// LitePsmFile0 represents a File0 event raised by the LitePsm contract.
+type LitePsmFile0 struct {
 	What [32]byte
 	Data *big.Int
 	Raw  types.Log // Blockchain specific contextual infos
@@ -1863,31 +1863,31 @@ type DssLitePsmFile0 struct {
 // FilterFile0 is a free log retrieval operation binding the contract event 0xe986e40cc8c151830d4f61050f4fb2e4add8567caad2d5f5496f9158e91fe4c7.
 //
 // Solidity: event File(bytes32 indexed what, uint256 data)
-func (_DssLitePsm *DssLitePsmFilterer) FilterFile0(opts *bind.FilterOpts, what [][32]byte) (*DssLitePsmFile0Iterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterFile0(opts *bind.FilterOpts, what [][32]byte) (*LitePsmFile0Iterator, error) {
 
 	var whatRule []interface{}
 	for _, whatItem := range what {
 		whatRule = append(whatRule, whatItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "File0", whatRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "File0", whatRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmFile0Iterator{contract: _DssLitePsm.contract, event: "File0", logs: logs, sub: sub}, nil
+	return &LitePsmFile0Iterator{contract: _LitePsm.contract, event: "File0", logs: logs, sub: sub}, nil
 }
 
 // WatchFile0 is a free log subscription operation binding the contract event 0xe986e40cc8c151830d4f61050f4fb2e4add8567caad2d5f5496f9158e91fe4c7.
 //
 // Solidity: event File(bytes32 indexed what, uint256 data)
-func (_DssLitePsm *DssLitePsmFilterer) WatchFile0(opts *bind.WatchOpts, sink chan<- *DssLitePsmFile0, what [][32]byte) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchFile0(opts *bind.WatchOpts, sink chan<- *LitePsmFile0, what [][32]byte) (event.Subscription, error) {
 
 	var whatRule []interface{}
 	for _, whatItem := range what {
 		whatRule = append(whatRule, whatItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "File0", whatRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "File0", whatRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1897,8 +1897,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchFile0(opts *bind.WatchOpts, sink cha
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmFile0)
-				if err := _DssLitePsm.contract.UnpackLog(event, "File0", log); err != nil {
+				event := new(LitePsmFile0)
+				if err := _LitePsm.contract.UnpackLog(event, "File0", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1922,18 +1922,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchFile0(opts *bind.WatchOpts, sink cha
 // ParseFile0 is a log parse operation binding the contract event 0xe986e40cc8c151830d4f61050f4fb2e4add8567caad2d5f5496f9158e91fe4c7.
 //
 // Solidity: event File(bytes32 indexed what, uint256 data)
-func (_DssLitePsm *DssLitePsmFilterer) ParseFile0(log types.Log) (*DssLitePsmFile0, error) {
-	event := new(DssLitePsmFile0)
-	if err := _DssLitePsm.contract.UnpackLog(event, "File0", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseFile0(log types.Log) (*LitePsmFile0, error) {
+	event := new(LitePsmFile0)
+	if err := _LitePsm.contract.UnpackLog(event, "File0", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmFillIterator is returned from FilterFill and is used to iterate over the raw logs and unpacked data for Fill events raised by the DssLitePsm contract.
-type DssLitePsmFillIterator struct {
-	Event *DssLitePsmFill // Event containing the contract specifics and raw log
+// LitePsmFillIterator is returned from FilterFill and is used to iterate over the raw logs and unpacked data for Fill events raised by the LitePsm contract.
+type LitePsmFillIterator struct {
+	Event *LitePsmFill // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1947,7 +1947,7 @@ type DssLitePsmFillIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmFillIterator) Next() bool {
+func (it *LitePsmFillIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1956,7 +1956,7 @@ func (it *DssLitePsmFillIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmFill)
+			it.Event = new(LitePsmFill)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1971,7 +1971,7 @@ func (it *DssLitePsmFillIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmFill)
+		it.Event = new(LitePsmFill)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1987,19 +1987,19 @@ func (it *DssLitePsmFillIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmFillIterator) Error() error {
+func (it *LitePsmFillIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmFillIterator) Close() error {
+func (it *LitePsmFillIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmFill represents a Fill event raised by the DssLitePsm contract.
-type DssLitePsmFill struct {
+// LitePsmFill represents a Fill event raised by the LitePsm contract.
+type LitePsmFill struct {
 	Wad *big.Int
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -2007,21 +2007,21 @@ type DssLitePsmFill struct {
 // FilterFill is a free log retrieval operation binding the contract event 0x1293e04cd381a7d781bab7dbc1f14f587c30b893b53af97e704717cc02a10254.
 //
 // Solidity: event Fill(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) FilterFill(opts *bind.FilterOpts) (*DssLitePsmFillIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterFill(opts *bind.FilterOpts) (*LitePsmFillIterator, error) {
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Fill")
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Fill")
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmFillIterator{contract: _DssLitePsm.contract, event: "Fill", logs: logs, sub: sub}, nil
+	return &LitePsmFillIterator{contract: _LitePsm.contract, event: "Fill", logs: logs, sub: sub}, nil
 }
 
 // WatchFill is a free log subscription operation binding the contract event 0x1293e04cd381a7d781bab7dbc1f14f587c30b893b53af97e704717cc02a10254.
 //
 // Solidity: event Fill(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) WatchFill(opts *bind.WatchOpts, sink chan<- *DssLitePsmFill) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchFill(opts *bind.WatchOpts, sink chan<- *LitePsmFill) (event.Subscription, error) {
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Fill")
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Fill")
 	if err != nil {
 		return nil, err
 	}
@@ -2031,8 +2031,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchFill(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmFill)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Fill", log); err != nil {
+				event := new(LitePsmFill)
+				if err := _LitePsm.contract.UnpackLog(event, "Fill", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2056,18 +2056,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchFill(opts *bind.WatchOpts, sink chan
 // ParseFill is a log parse operation binding the contract event 0x1293e04cd381a7d781bab7dbc1f14f587c30b893b53af97e704717cc02a10254.
 //
 // Solidity: event Fill(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) ParseFill(log types.Log) (*DssLitePsmFill, error) {
-	event := new(DssLitePsmFill)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Fill", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseFill(log types.Log) (*LitePsmFill, error) {
+	event := new(LitePsmFill)
+	if err := _LitePsm.contract.UnpackLog(event, "Fill", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmKissIterator is returned from FilterKiss and is used to iterate over the raw logs and unpacked data for Kiss events raised by the DssLitePsm contract.
-type DssLitePsmKissIterator struct {
-	Event *DssLitePsmKiss // Event containing the contract specifics and raw log
+// LitePsmKissIterator is returned from FilterKiss and is used to iterate over the raw logs and unpacked data for Kiss events raised by the LitePsm contract.
+type LitePsmKissIterator struct {
+	Event *LitePsmKiss // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2081,7 +2081,7 @@ type DssLitePsmKissIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmKissIterator) Next() bool {
+func (it *LitePsmKissIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2090,7 +2090,7 @@ func (it *DssLitePsmKissIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmKiss)
+			it.Event = new(LitePsmKiss)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2105,7 +2105,7 @@ func (it *DssLitePsmKissIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmKiss)
+		it.Event = new(LitePsmKiss)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2121,19 +2121,19 @@ func (it *DssLitePsmKissIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmKissIterator) Error() error {
+func (it *LitePsmKissIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmKissIterator) Close() error {
+func (it *LitePsmKissIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmKiss represents a Kiss event raised by the DssLitePsm contract.
-type DssLitePsmKiss struct {
+// LitePsmKiss represents a Kiss event raised by the LitePsm contract.
+type LitePsmKiss struct {
 	Usr common.Address
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -2141,31 +2141,31 @@ type DssLitePsmKiss struct {
 // FilterKiss is a free log retrieval operation binding the contract event 0x6ffc0fabf0709270e42087e84a3bfc36041d3b281266d04ae1962185092fb244.
 //
 // Solidity: event Kiss(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) FilterKiss(opts *bind.FilterOpts, usr []common.Address) (*DssLitePsmKissIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterKiss(opts *bind.FilterOpts, usr []common.Address) (*LitePsmKissIterator, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Kiss", usrRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Kiss", usrRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmKissIterator{contract: _DssLitePsm.contract, event: "Kiss", logs: logs, sub: sub}, nil
+	return &LitePsmKissIterator{contract: _LitePsm.contract, event: "Kiss", logs: logs, sub: sub}, nil
 }
 
 // WatchKiss is a free log subscription operation binding the contract event 0x6ffc0fabf0709270e42087e84a3bfc36041d3b281266d04ae1962185092fb244.
 //
 // Solidity: event Kiss(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) WatchKiss(opts *bind.WatchOpts, sink chan<- *DssLitePsmKiss, usr []common.Address) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchKiss(opts *bind.WatchOpts, sink chan<- *LitePsmKiss, usr []common.Address) (event.Subscription, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Kiss", usrRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Kiss", usrRule)
 	if err != nil {
 		return nil, err
 	}
@@ -2175,8 +2175,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchKiss(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmKiss)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Kiss", log); err != nil {
+				event := new(LitePsmKiss)
+				if err := _LitePsm.contract.UnpackLog(event, "Kiss", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2200,18 +2200,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchKiss(opts *bind.WatchOpts, sink chan
 // ParseKiss is a log parse operation binding the contract event 0x6ffc0fabf0709270e42087e84a3bfc36041d3b281266d04ae1962185092fb244.
 //
 // Solidity: event Kiss(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) ParseKiss(log types.Log) (*DssLitePsmKiss, error) {
-	event := new(DssLitePsmKiss)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Kiss", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseKiss(log types.Log) (*LitePsmKiss, error) {
+	event := new(LitePsmKiss)
+	if err := _LitePsm.contract.UnpackLog(event, "Kiss", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmRelyIterator is returned from FilterRely and is used to iterate over the raw logs and unpacked data for Rely events raised by the DssLitePsm contract.
-type DssLitePsmRelyIterator struct {
-	Event *DssLitePsmRely // Event containing the contract specifics and raw log
+// LitePsmRelyIterator is returned from FilterRely and is used to iterate over the raw logs and unpacked data for Rely events raised by the LitePsm contract.
+type LitePsmRelyIterator struct {
+	Event *LitePsmRely // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2225,7 +2225,7 @@ type DssLitePsmRelyIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmRelyIterator) Next() bool {
+func (it *LitePsmRelyIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2234,7 +2234,7 @@ func (it *DssLitePsmRelyIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmRely)
+			it.Event = new(LitePsmRely)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2249,7 +2249,7 @@ func (it *DssLitePsmRelyIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmRely)
+		it.Event = new(LitePsmRely)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2265,19 +2265,19 @@ func (it *DssLitePsmRelyIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmRelyIterator) Error() error {
+func (it *LitePsmRelyIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmRelyIterator) Close() error {
+func (it *LitePsmRelyIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmRely represents a Rely event raised by the DssLitePsm contract.
-type DssLitePsmRely struct {
+// LitePsmRely represents a Rely event raised by the LitePsm contract.
+type LitePsmRely struct {
 	Usr common.Address
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -2285,31 +2285,31 @@ type DssLitePsmRely struct {
 // FilterRely is a free log retrieval operation binding the contract event 0xdd0e34038ac38b2a1ce960229778ac48a8719bc900b6c4f8d0475c6e8b385a60.
 //
 // Solidity: event Rely(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) FilterRely(opts *bind.FilterOpts, usr []common.Address) (*DssLitePsmRelyIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterRely(opts *bind.FilterOpts, usr []common.Address) (*LitePsmRelyIterator, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Rely", usrRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Rely", usrRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmRelyIterator{contract: _DssLitePsm.contract, event: "Rely", logs: logs, sub: sub}, nil
+	return &LitePsmRelyIterator{contract: _LitePsm.contract, event: "Rely", logs: logs, sub: sub}, nil
 }
 
 // WatchRely is a free log subscription operation binding the contract event 0xdd0e34038ac38b2a1ce960229778ac48a8719bc900b6c4f8d0475c6e8b385a60.
 //
 // Solidity: event Rely(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) WatchRely(opts *bind.WatchOpts, sink chan<- *DssLitePsmRely, usr []common.Address) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchRely(opts *bind.WatchOpts, sink chan<- *LitePsmRely, usr []common.Address) (event.Subscription, error) {
 
 	var usrRule []interface{}
 	for _, usrItem := range usr {
 		usrRule = append(usrRule, usrItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Rely", usrRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Rely", usrRule)
 	if err != nil {
 		return nil, err
 	}
@@ -2319,8 +2319,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchRely(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmRely)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Rely", log); err != nil {
+				event := new(LitePsmRely)
+				if err := _LitePsm.contract.UnpackLog(event, "Rely", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2344,18 +2344,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchRely(opts *bind.WatchOpts, sink chan
 // ParseRely is a log parse operation binding the contract event 0xdd0e34038ac38b2a1ce960229778ac48a8719bc900b6c4f8d0475c6e8b385a60.
 //
 // Solidity: event Rely(address indexed usr)
-func (_DssLitePsm *DssLitePsmFilterer) ParseRely(log types.Log) (*DssLitePsmRely, error) {
-	event := new(DssLitePsmRely)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Rely", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseRely(log types.Log) (*LitePsmRely, error) {
+	event := new(LitePsmRely)
+	if err := _LitePsm.contract.UnpackLog(event, "Rely", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmSellGemIterator is returned from FilterSellGem and is used to iterate over the raw logs and unpacked data for SellGem events raised by the DssLitePsm contract.
-type DssLitePsmSellGemIterator struct {
-	Event *DssLitePsmSellGem // Event containing the contract specifics and raw log
+// LitePsmSellGemIterator is returned from FilterSellGem and is used to iterate over the raw logs and unpacked data for SellGem events raised by the LitePsm contract.
+type LitePsmSellGemIterator struct {
+	Event *LitePsmSellGem // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2369,7 +2369,7 @@ type DssLitePsmSellGemIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmSellGemIterator) Next() bool {
+func (it *LitePsmSellGemIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2378,7 +2378,7 @@ func (it *DssLitePsmSellGemIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmSellGem)
+			it.Event = new(LitePsmSellGem)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2393,7 +2393,7 @@ func (it *DssLitePsmSellGemIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmSellGem)
+		it.Event = new(LitePsmSellGem)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2409,19 +2409,19 @@ func (it *DssLitePsmSellGemIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmSellGemIterator) Error() error {
+func (it *LitePsmSellGemIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmSellGemIterator) Close() error {
+func (it *LitePsmSellGemIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmSellGem represents a SellGem event raised by the DssLitePsm contract.
-type DssLitePsmSellGem struct {
+// LitePsmSellGem represents a SellGem event raised by the LitePsm contract.
+type LitePsmSellGem struct {
 	Owner common.Address
 	Value *big.Int
 	Fee   *big.Int
@@ -2431,31 +2431,31 @@ type DssLitePsmSellGem struct {
 // FilterSellGem is a free log retrieval operation binding the contract event 0xef75f5a47cc9a929968796ceb84f19e7541617b4577f2c228ea95200e1572081.
 //
 // Solidity: event SellGem(address indexed owner, uint256 value, uint256 fee)
-func (_DssLitePsm *DssLitePsmFilterer) FilterSellGem(opts *bind.FilterOpts, owner []common.Address) (*DssLitePsmSellGemIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterSellGem(opts *bind.FilterOpts, owner []common.Address) (*LitePsmSellGemIterator, error) {
 
 	var ownerRule []interface{}
 	for _, ownerItem := range owner {
 		ownerRule = append(ownerRule, ownerItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "SellGem", ownerRule)
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "SellGem", ownerRule)
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmSellGemIterator{contract: _DssLitePsm.contract, event: "SellGem", logs: logs, sub: sub}, nil
+	return &LitePsmSellGemIterator{contract: _LitePsm.contract, event: "SellGem", logs: logs, sub: sub}, nil
 }
 
 // WatchSellGem is a free log subscription operation binding the contract event 0xef75f5a47cc9a929968796ceb84f19e7541617b4577f2c228ea95200e1572081.
 //
 // Solidity: event SellGem(address indexed owner, uint256 value, uint256 fee)
-func (_DssLitePsm *DssLitePsmFilterer) WatchSellGem(opts *bind.WatchOpts, sink chan<- *DssLitePsmSellGem, owner []common.Address) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchSellGem(opts *bind.WatchOpts, sink chan<- *LitePsmSellGem, owner []common.Address) (event.Subscription, error) {
 
 	var ownerRule []interface{}
 	for _, ownerItem := range owner {
 		ownerRule = append(ownerRule, ownerItem)
 	}
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "SellGem", ownerRule)
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "SellGem", ownerRule)
 	if err != nil {
 		return nil, err
 	}
@@ -2465,8 +2465,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchSellGem(opts *bind.WatchOpts, sink c
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmSellGem)
-				if err := _DssLitePsm.contract.UnpackLog(event, "SellGem", log); err != nil {
+				event := new(LitePsmSellGem)
+				if err := _LitePsm.contract.UnpackLog(event, "SellGem", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2490,18 +2490,18 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchSellGem(opts *bind.WatchOpts, sink c
 // ParseSellGem is a log parse operation binding the contract event 0xef75f5a47cc9a929968796ceb84f19e7541617b4577f2c228ea95200e1572081.
 //
 // Solidity: event SellGem(address indexed owner, uint256 value, uint256 fee)
-func (_DssLitePsm *DssLitePsmFilterer) ParseSellGem(log types.Log) (*DssLitePsmSellGem, error) {
-	event := new(DssLitePsmSellGem)
-	if err := _DssLitePsm.contract.UnpackLog(event, "SellGem", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseSellGem(log types.Log) (*LitePsmSellGem, error) {
+	event := new(LitePsmSellGem)
+	if err := _LitePsm.contract.UnpackLog(event, "SellGem", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// DssLitePsmTrimIterator is returned from FilterTrim and is used to iterate over the raw logs and unpacked data for Trim events raised by the DssLitePsm contract.
-type DssLitePsmTrimIterator struct {
-	Event *DssLitePsmTrim // Event containing the contract specifics and raw log
+// LitePsmTrimIterator is returned from FilterTrim and is used to iterate over the raw logs and unpacked data for Trim events raised by the LitePsm contract.
+type LitePsmTrimIterator struct {
+	Event *LitePsmTrim // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2515,7 +2515,7 @@ type DssLitePsmTrimIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *DssLitePsmTrimIterator) Next() bool {
+func (it *LitePsmTrimIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2524,7 +2524,7 @@ func (it *DssLitePsmTrimIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(DssLitePsmTrim)
+			it.Event = new(LitePsmTrim)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2539,7 +2539,7 @@ func (it *DssLitePsmTrimIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(DssLitePsmTrim)
+		it.Event = new(LitePsmTrim)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2555,19 +2555,19 @@ func (it *DssLitePsmTrimIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *DssLitePsmTrimIterator) Error() error {
+func (it *LitePsmTrimIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *DssLitePsmTrimIterator) Close() error {
+func (it *LitePsmTrimIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// DssLitePsmTrim represents a Trim event raised by the DssLitePsm contract.
-type DssLitePsmTrim struct {
+// LitePsmTrim represents a Trim event raised by the LitePsm contract.
+type LitePsmTrim struct {
 	Wad *big.Int
 	Raw types.Log // Blockchain specific contextual infos
 }
@@ -2575,21 +2575,21 @@ type DssLitePsmTrim struct {
 // FilterTrim is a free log retrieval operation binding the contract event 0xc73c16902381a37c21b07e127e3d0c092955b9fedb2b23e7e9b91ca527545ae6.
 //
 // Solidity: event Trim(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) FilterTrim(opts *bind.FilterOpts) (*DssLitePsmTrimIterator, error) {
+func (_LitePsm *LitePsmFilterer) FilterTrim(opts *bind.FilterOpts) (*LitePsmTrimIterator, error) {
 
-	logs, sub, err := _DssLitePsm.contract.FilterLogs(opts, "Trim")
+	logs, sub, err := _LitePsm.contract.FilterLogs(opts, "Trim")
 	if err != nil {
 		return nil, err
 	}
-	return &DssLitePsmTrimIterator{contract: _DssLitePsm.contract, event: "Trim", logs: logs, sub: sub}, nil
+	return &LitePsmTrimIterator{contract: _LitePsm.contract, event: "Trim", logs: logs, sub: sub}, nil
 }
 
 // WatchTrim is a free log subscription operation binding the contract event 0xc73c16902381a37c21b07e127e3d0c092955b9fedb2b23e7e9b91ca527545ae6.
 //
 // Solidity: event Trim(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) WatchTrim(opts *bind.WatchOpts, sink chan<- *DssLitePsmTrim) (event.Subscription, error) {
+func (_LitePsm *LitePsmFilterer) WatchTrim(opts *bind.WatchOpts, sink chan<- *LitePsmTrim) (event.Subscription, error) {
 
-	logs, sub, err := _DssLitePsm.contract.WatchLogs(opts, "Trim")
+	logs, sub, err := _LitePsm.contract.WatchLogs(opts, "Trim")
 	if err != nil {
 		return nil, err
 	}
@@ -2599,8 +2599,8 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchTrim(opts *bind.WatchOpts, sink chan
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(DssLitePsmTrim)
-				if err := _DssLitePsm.contract.UnpackLog(event, "Trim", log); err != nil {
+				event := new(LitePsmTrim)
+				if err := _LitePsm.contract.UnpackLog(event, "Trim", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2624,9 +2624,9 @@ func (_DssLitePsm *DssLitePsmFilterer) WatchTrim(opts *bind.WatchOpts, sink chan
 // ParseTrim is a log parse operation binding the contract event 0xc73c16902381a37c21b07e127e3d0c092955b9fedb2b23e7e9b91ca527545ae6.
 //
 // Solidity: event Trim(uint256 wad)
-func (_DssLitePsm *DssLitePsmFilterer) ParseTrim(log types.Log) (*DssLitePsmTrim, error) {
-	event := new(DssLitePsmTrim)
-	if err := _DssLitePsm.contract.UnpackLog(event, "Trim", log); err != nil {
+func (_LitePsm *LitePsmFilterer) ParseTrim(log types.Log) (*LitePsmTrim, error) {
+	event := new(LitePsmTrim)
+	if err := _LitePsm.contract.UnpackLog(event, "Trim", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
