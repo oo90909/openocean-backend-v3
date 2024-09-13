@@ -51,4 +51,5 @@ const (
 	Blade
 	VelodromeV3New
 	Koi
+	Ring
 )

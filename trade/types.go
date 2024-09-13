@@ -53,6 +53,13 @@ func (r *QuoteRequest) EnsureGmxV2() {
 	}
 }
 
+func (r *QuoteRequest) DisableGmxV2() {
+	if r.ChainId == chain.Arbitrum {
+		r.Flags = r.Flags.UnSet(EnableGmxV2)
+		r.Disabled.Add(name.GmxV2Arb)
+	}
+}
+
 type SwapRequest struct {
 	QuoteRequest
 
@@ -194,6 +201,80 @@ type Swap struct {
 	ChainId     chain.ChainId `json:"chainId"`
 	RfqDeadline uint64        `json:"rfqDeadline"`
 	GmxFee      uint64        `json:"gmxFee"`
+}
+
+type MultiSwapRequest struct {
+	In []struct {
+		Address  common.Address `json:"inTokenAddress"`
+		Amount   string         `json:"amount"`
+		Slippage int            `json:"slippage"`
+	} `json:"inToken"`
+	Out struct {
+		Address common.Address `json:"outTokenAddress"`
+	} `json:"outToken"`
+	GasPrice       *big.Int       `json:"gasPrice"`
+	Referrer       common.Address `json:"referrer"`
+	DisabledDexIds string         `json:"disabledDexIds"`
+	Account        common.Address `json:"account"`
+}
+
+type CompositeSwapRequest struct {
+	ChainId    chain.ChainId
+	In         []token.Token
+	Out        token.Token
+	Amount     []*big.Int
+	GasPrice   *big.Int
+	Disabled   set.Set[name.ProtocolName]
+	DeepLevel  uint8
+	Referrer   common.Address
+	Connectors []token.Token
+	Flags      SwapFlags
+	Caller     common.Address
+	Account    common.Address
+	Slippage   []int
+}
+
+func (r *CompositeSwapRequest) Requests() []SwapRequest {
+	requests := make([]SwapRequest, len(r.In))
+	for i := range r.In {
+		requests[i] = SwapRequest{
+			QuoteRequest: QuoteRequest{
+				ChainId:    r.ChainId,
+				In:         r.In[i],
+				Out:        r.Out,
+				Amount:     r.Amount[i],
+				GasPrice:   r.GasPrice,
+				Disabled:   r.Disabled,
+				DeepLevel:  r.DeepLevel,
+				Referrer:   r.Referrer,
+				Connectors: r.Connectors,
+				Flags:      r.Flags,
+			},
+			Caller:   r.Caller,
+			Account:  r.Account,
+			Slippage: r.Slippage[i],
+		}
+		requests[i].DisableGmxV2()
+	}
+	return requests
+}
+
+type MultiSwap struct {
+	In       []Token       `json:"inToken"`
+	Out      Token         `json:"outToken"`
+	From     string        `json:"from"`
+	To       string        `json:"to"`
+	Swap     []SingleSwap  `json:"swap"`
+	GasPrice string        `json:"gasPrice"`
+	ChainId  chain.ChainId `json:"chainId"`
+}
+
+type SingleSwap struct {
+	Input     string `json:"inAmount"`
+	Output    string `json:"outAmount"`
+	MinOutput string `json:"minOutAmount"`
+	Value     string `json:"value"`
+	Data      string `json:"data"`
 }
 
 var (

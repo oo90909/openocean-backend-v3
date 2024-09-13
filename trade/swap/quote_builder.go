@@ -12,16 +12,11 @@ import (
 type QuoteBuilder struct {
 	Request trade.QuoteRequest
 
-	pf    *pathFinder
-	po    map[string]*big.Int
-	built bool
+	pf *pathFinder
+	po map[string]*big.Int
 }
 
 func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
-	if b.built {
-		return b
-	}
-
 	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
 		predicate := protocolPredicate(b.Request.Flags)
@@ -35,6 +30,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 			b.Request.Out,
 			b.Request.Connectors,
 			b.Request.DeepLevel,
+			route.DefaultRoutePartition,
 			b.Request.GasPrice,
 			builders...,
 		)
@@ -57,7 +53,6 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		}
 	}
 
-	b.built = true
 	return b
 }
 

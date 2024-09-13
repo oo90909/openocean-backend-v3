@@ -2,6 +2,7 @@ package registrar
 
 import (
 	"backend.v3/protocol"
+	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/mento"
 	"backend.v3/protocol/name"
@@ -82,4 +83,13 @@ func registerCeloFactories(ctx protocol.Context) {
 		common.HexToAddress("0x22d9db95E6Ae61c104A7B6F6C78D7993B94ec901"),
 		common.HexToAddress("0x777A8255cA72412f0d706dc03C9D1987306B4CaD"),
 	))
+
+	// BancorCarbon
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.BancorCarbonCelo,
+			common.HexToAddress("0x6619871118D144c1c28eC3b23036FC1f0829ed3a"),
+		),
+	)
 }

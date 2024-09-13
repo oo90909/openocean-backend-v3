@@ -83,6 +83,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Gsm, showable: true},
 		{code: name.Woeth, showable: true},
 		{code: name.Wusdm, showable: true},
+		{code: name.LitePsm, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -314,6 +315,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2Base, showable: true},
 		{code: name.WusdmBase, showable: true},
 		{code: name.AlienBaseCarbon, showable: true},
+		{code: name.AerodromeV3, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -489,6 +491,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Jellyverse, showable: true},
 		{code: name.Yaka, showable: true},
 		{code: name.OkuSei, showable: true},
+		{code: name.BancorCarbonSei, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -531,6 +534,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SyncSwapAquaV21Scroll, showable: true},
 		{code: name.Nuri, showable: true},
 		{code: name.MaverickV2Scroll, showable: true},
+		{code: name.Tokan, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
@@ -538,6 +542,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveCelo, showable: true},
 		{code: name.Mobius, showable: false},
 		{code: name.Mento, showable: true},
+		{code: name.BancorCarbonCelo, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},
@@ -658,6 +663,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Blast, showable: true},
 		{code: name.Fenix, showable: true},
 		{code: name.BladeSwapV3, showable: true},
+		{code: name.Ring, showable: false},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},
@@ -692,6 +698,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Solarbeam, showable: true},
 		{code: name.OneBeam, showable: true},
 		{code: name.FraxMovr, showable: true},
+	},
+	chain.Gravity: {
+		{code: name.Wg, showable: false, fixed: true},
+		{code: name.IzumiGravity, showable: true},
+		{code: name.CamelotGravity, showable: true},
+		{code: name.CamelotV3Gravity, showable: true},
 	},
 }
 
