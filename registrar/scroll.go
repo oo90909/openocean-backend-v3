@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/izumi"
@@ -184,5 +185,25 @@ func registerScrollFactories(ctx protocol.Context) {
 		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
 		common.HexToAddress("0x6A9EB38DE5D349Fe751E0aDb4c0D9D391f94cc8D"),
 	))
+
+	// Tokan
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Tokan,
+			common.HexToAddress("0x92aF10c685D2CF4CD845388C5f45aC5dc97C5024"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("pairFee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					numerator := new(big.Int).Set(result[0].(*big.Int))
+					return []*big.Int{numerator.Div(numerator, constants.BigPows[13])}, constants.BigPows[5]
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
 
 }

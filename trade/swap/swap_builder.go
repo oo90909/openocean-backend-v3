@@ -17,19 +17,14 @@ import (
 type SwapBuilder struct {
 	Request trade.SwapRequest
 
-	pf    *pathFinder
-	data  []byte
-	built bool
+	pf   *pathFinder
+	data []byte
 
 	RfqDeadline uint64
 	GmxFee      *big.Int // GmxV2 fee, non nil value means path via GmxV2
 }
 
 func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
-	if b.built {
-		return b
-	}
-
 	amount, fee, feeShare := b.Request.AmountAndFees()
 	if b.pf == nil {
 		predicate := protocolPredicate(b.Request.Flags)
@@ -43,13 +38,19 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			b.Request.Out,
 			b.Request.Connectors,
 			b.Request.DeepLevel,
+			route.DefaultRoutePartition,
 			b.Request.GasPrice,
 			builders...,
 		)
 	}
 	b.pf = b.pf.ensure()
 	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
+	b.build(amount, fee, feeShare)
 
+	return b
+}
+
+func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 	if b.Request.Account != constants.ZeroAddress && b.Output().Cmp(constants.BigZero) > 0 {
 		if b.Request.PriorityReferrerFee > 0 && b.pf.withinProtocols(b.Request.PriorityProtocols) {
 			amount, fee, feeShare = b.Request.AmountAndPriorityFees()
@@ -130,9 +131,6 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 
 		b.RfqDeadline = cb.RfqDeadline()
 	}
-
-	b.built = true
-	return b
 }
 
 func (b *SwapBuilder) Output() *big.Int {

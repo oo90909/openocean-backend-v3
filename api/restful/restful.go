@@ -36,6 +36,9 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 		version.GET("/swap", func(c *gin.Context) {
 			handleSwap(c, wp)
 		})
+		version.POST("/multi_swap", func(c *gin.Context) {
+			handleMultiSwap(c, wp)
+		})
 	}
 	return r
 }

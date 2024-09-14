@@ -47,5 +47,5 @@ const (
 	Woeth        ProtocolName = "WOETH"
 	PolMigrator  ProtocolName = "POLMigrator"
 	Wusdm        ProtocolName = "WUSDM"
-	Markerdao    ProtocolName = "Makerdao"
+	LitePsm      ProtocolName = "LitePSM"
 )

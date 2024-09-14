@@ -41,4 +41,5 @@ const (
 	MaverickV2Base      ProtocolName = "MaverickV2"
 	WusdmBase           ProtocolName = "WUSDM"
 	AlienBaseCarbon     ProtocolName = "AlienBaseCarbon"
+	AerodromeV3         ProtocolName = "AerodromeSlipstream"
 )
