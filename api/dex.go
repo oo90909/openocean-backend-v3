@@ -83,6 +83,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Gsm, showable: true},
 		{code: name.Woeth, showable: true},
 		{code: name.Wusdm, showable: true},
+		{code: name.LitePsm, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -490,6 +491,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Jellyverse, showable: true},
 		{code: name.Yaka, showable: true},
 		{code: name.OkuSei, showable: true},
+		{code: name.BancorCarbonSei, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -540,6 +542,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveCelo, showable: true},
 		{code: name.Mobius, showable: false},
 		{code: name.Mento, showable: true},
+		{code: name.BancorCarbonCelo, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},
@@ -660,7 +663,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Blast, showable: true},
 		{code: name.Fenix, showable: true},
 		{code: name.BladeSwapV3, showable: true},
-		{code: name.Ring, showable: true},
+		{code: name.Ring, showable: false},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},

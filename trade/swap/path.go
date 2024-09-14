@@ -24,6 +24,7 @@ type pathFinder struct {
 	to         token.Token
 	connectors route.Connectors
 	deepLevel  uint8
+	partition  uint8
 	gasPrice   *big.Int
 	builders   []route.Builder
 
@@ -42,6 +43,7 @@ func newPathFinder(
 	to token.Token,
 	connectors route.Connectors,
 	deepLevel uint8,
+	partition uint8,
 	gasPrice *big.Int,
 	builders ...route.Builder,
 ) *pathFinder {
@@ -51,6 +53,7 @@ func newPathFinder(
 		to:         to,
 		connectors: connectors.Exclude(from, to),
 		deepLevel:  deepLevel,
+		partition:  partition,
 		gasPrice:   gasPrice,
 		builders:   builders,
 	}
@@ -119,16 +122,21 @@ func (pf *pathFinder) ensureRoutes() {
 		for level := uint8(0); level <= pf.deepLevel; level++ {
 			cs := pf.connectors.Partition(level, stables)
 			for _, c := range cs[:] {
-				firstAdded := false
-				lastAdded := false
+				var both route.Connectors
 				if !pf.to.Equals(pf.fromConnector) {
-					c, firstAdded = c.AddFirst(pf.fromConnector)
+					if v, added := c.AddFirst(pf.fromConnector); added {
+						cs = append(cs, v)
+						both = v
+					}
 				}
 				if !pf.from.Equals(pf.toConnector) {
-					c, lastAdded = c.AddLast(pf.toConnector)
+					if v, added := c.AddLast(pf.toConnector); added {
+						cs = append(cs, v)
+						both, _ = both.AddLast(pf.toConnector)
+					}
 				}
-				if firstAdded || lastAdded {
-					cs = append(cs, c)
+				if len(both)-len(c) == 2 {
+					cs = append(cs, both)
 				}
 			}
 
@@ -136,7 +144,7 @@ func (pf *pathFinder) ensureRoutes() {
 				hash := c.Hash()
 				if !hashes.Has(hash) {
 					for _, b := range pf.builders {
-						r := b.Build(pf.from, pf.to, route.DefaultRoutePartition, pf.pricesToNative, pf.gasPrice)
+						r := b.Build(pf.from, pf.to, pf.partition, pf.pricesToNative, pf.gasPrice)
 						if r = b.EnsureOrDispose(pf.ctx, c, r); r != nil {
 							routes = append(routes, r)
 						}
@@ -180,7 +188,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 		for i, r := range routes {
 			outputs[i] = r.Outputs()
 		}
-		dist := distribution.NewComputationOutputsDistribution(outputs, route.DefaultRoutePartition)
+		dist := distribution.NewComputationOutputsDistribution(outputs, pf.partition)
 		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}
@@ -222,7 +230,7 @@ func (pf *pathFinder) description() trade.Path {
 	return trade.Path{
 		From:   pf.from.Address().Hex(),
 		To:     pf.to.Address().Hex(),
-		Parts:  route.DefaultRoutePartition,
+		Parts:  pf.partition,
 		Routes: routes,
 	}
 }
