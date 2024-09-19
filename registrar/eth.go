@@ -561,6 +561,25 @@ func registerEthFactories(ctx protocol.Context) {
 			ethTokens["usdc"],
 		),
 	)
+	// LitePsm
+	ctx.MustRegisterFactory(
+		psm.NewDaiUsdsConverterProtocolFactory(
+			ctx,
+			name.LitePsm,
+			common.HexToAddress("0x3225737a9Bbb6473CB4a45b7244ACa2BeFdB276A"),
+			ethTokens["dai"],
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdC035D45d973E3EC169d2276DDab16f1e407384F"), 18), // USDS
+		),
+	)
+	ctx.MustRegisterFactory(
+		psm.NewMkrSkyConverterProtocolFactory(
+			ctx,
+			name.LitePsm,
+			common.HexToAddress("0xBDcFCA946b6CDd965f99a839e4435Bcdc1bc470B"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18), // MKR
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x56072C95FAA701256059aa122697B133aDEd9279"), 18), // SKY
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {
