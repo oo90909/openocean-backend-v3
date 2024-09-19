@@ -561,6 +561,33 @@ func registerEthFactories(ctx protocol.Context) {
 			ethTokens["usdc"],
 		),
 	)
+	// LitePsm
+	ctx.MustRegisterFactory(
+		psm.NewDaiUsdsConverterProtocolFactory(
+			ctx,
+			name.LitePsm,
+			common.HexToAddress("0x3225737a9Bbb6473CB4a45b7244ACa2BeFdB276A"),
+			ethTokens["dai"],
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdC035D45d973E3EC169d2276DDab16f1e407384F"), 18), // USDS
+		),
+	)
+	ctx.MustRegisterFactory(
+		psm.NewMkrSkyConverterProtocolFactory(
+			ctx,
+			name.LitePsm,
+			common.HexToAddress("0xBDcFCA946b6CDd965f99a839e4435Bcdc1bc470B"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18), // MKR
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x56072C95FAA701256059aa122697B133aDEd9279"), 18), // SKY
+		),
+	)
+	ctx.MustRegisterFactory(
+		psm.NewSUsdsProtocolFactory(
+			ctx,
+			name.LitePsm,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdc035d45d973e3ec169d2276ddab16f1e407384f"), 18), // USDS
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"), 18), // SUSDS
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {
