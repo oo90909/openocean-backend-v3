@@ -580,6 +580,14 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x56072C95FAA701256059aa122697B133aDEd9279"), 18), // SKY
 		),
 	)
+	ctx.MustRegisterFactory(
+		psm.NewSUsdsProtocolFactory(
+			ctx,
+			name.LitePsm,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xdc035d45d973e3ec169d2276ddab16f1e407384f"), 18), // USDS
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"), 18), // SUSDS
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {
