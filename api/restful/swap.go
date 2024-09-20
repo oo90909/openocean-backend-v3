@@ -118,5 +118,15 @@ func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
 	priorityDexIds := parseDexIndices(c.Query("priorityDexIds"))
 	request.PriorityProtocols = api.PriorityDexes(request.ChainId, priorityDexIds)
 
+	permit := c.DefaultQuery("permit", "0x")
+	if permit == "" {
+		permit = "0x"
+	}
+	request.Permit, err = hexutil.Decode(permit)
+	if !request.Permit.Valid() {
+		err = goerrors.New("invalid permit")
+		return
+	}
+
 	return
 }
