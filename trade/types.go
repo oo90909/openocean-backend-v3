@@ -1,10 +1,12 @@
 package trade
 
 import (
+	"bytes"
 	"fmt"
 	"math/big"
 	"slices"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
@@ -68,6 +70,7 @@ type SwapRequest struct {
 	Slippage            int
 	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
+	Permit              Permit
 }
 
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
@@ -275,6 +278,26 @@ type SingleSwap struct {
 	MinOutput string `json:"minOutAmount"`
 	Value     string `json:"value"`
 	Data      string `json:"data"`
+}
+
+type Permit []byte
+
+func (p Permit) Empty() bool {
+	return len(p) == 0
+}
+
+func (p Permit) Valid() bool {
+	return len(p) == 0 || len(p) == 4+32*11 || len(p) == 4+32*12 || len(p) == 4+32*7 || len(p) == 4+32*8
+}
+
+func (p Permit) Normalize(receiver common.Address) []byte {
+	if p.Empty() {
+		return p
+	}
+	if m := abis.Permit2Abi.Methods["permitTransferFrom"]; bytes.Equal(p[0:4], m.ID) {
+		copy(p[4+32*4+12:], receiver[:])
+	}
+	return p[4:]
 }
 
 var (

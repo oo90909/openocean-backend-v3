@@ -203,18 +203,21 @@ func (sr *subRoute) preBuild(
 	if singleRoute && !b.Flags.IsSet(trade.DisableGasOptimization) {
 		if !cd.All() {
 			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
-		} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {
-			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
-		}
-		if c, ok := p.(trade.UniswapV2Caller); !ok || c.DisableUniswapV2Call() {
-			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller)
+		} else if _, ok := p.(*wrapper.NativeWrapper); ok {
+			if len(prev) > 0 && len(next) > 0 {
+				b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
+			}
 		} else {
-			c.AppendUniswapV2Pool(b, sr.from, sr.to, next)
-		}
-		if c, ok := p.(trade.UniswapV3Caller); !ok || c.DisableUniswapV3Call() {
-			b.Flags = b.Flags.Set(trade.DisableUniswapV3Caller)
-		} else {
-			c.AppendUniswapV3Pool(b, sr.from, sr.to, prev, next)
+			if c, ok := p.(trade.UniswapV2Caller); !ok || c.DisableUniswapV2Call() {
+				b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller)
+			} else {
+				c.AppendUniswapV2Pool(b, sr.from, sr.to, next)
+			}
+			if c, ok := p.(trade.UniswapV3Caller); !ok || c.DisableUniswapV3Call() {
+				b.Flags = b.Flags.Set(trade.DisableUniswapV3Caller)
+			} else {
+				c.AppendUniswapV3Pool(b, sr.from, sr.to, prev, next)
+			}
 		}
 	} else {
 		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)

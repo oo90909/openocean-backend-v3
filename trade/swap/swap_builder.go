@@ -96,14 +96,28 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 				pools[i] = pool
 			}
 			// TODO boba chain
-			b.data, _ = abis.ExchangeAbi.Pack("callUniswapTo",
-				uniswapCallerToken(b.Request.In), b.Request.Amount, b.MinOutput(), pools, b.Request.Account,
-			)
+			if b.Request.In.Native() || b.Request.Permit.Empty() {
+				b.data, _ = abis.ExchangeAbi.Pack("callUniswapTo",
+					uniswapCallerToken(b.Request.In), b.Request.Amount, b.MinOutput(), pools, b.Request.Account,
+				)
+			} else {
+				b.data, _ = abis.ExchangeAbi.Pack("callUniswapToWithPermit",
+					b.Request.In.Address(), b.Request.Amount, b.MinOutput(), pools, b.Request.Permit.Normalize(common.BytesToAddress(pools[0][12:])), b.Request.Account,
+				)
+			}
 		} else if !cb.Flags.IsSet(trade.DisableUniswapV3Caller) {
 			pools := cb.UniswapV3Pools
 			slippage := new(big.Int).SetInt64(int64(b.Request.Slippage))
 			pools[0] = slippage.Add(pools[0], slippage.Lsh(slippage, 232))
-			b.data, _ = abis.ExchangeAbi.Pack("uniswapV3SwapTo", b.Request.Account, b.Request.Amount, b.MinOutput(), pools)
+			if b.Request.In.Native() || b.Request.Permit.Empty() {
+				b.data, _ = abis.ExchangeAbi.Pack("uniswapV3SwapTo",
+					b.Request.Account, b.Request.Amount, b.MinOutput(), pools,
+				)
+			} else {
+				b.data, _ = abis.ExchangeAbi.Pack("uniswapV3SwapToWithPermit",
+					b.Request.Account, b.Request.In.Address(), b.Request.Amount, b.MinOutput(), pools, b.Request.Permit.Normalize(common.BigToAddress(pools[0])),
+				)
+			}
 		} else {
 			flags := new(big.Int)
 			if !b.Request.In.Native() {
@@ -119,7 +133,7 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 				GuaranteedAmount: b.Output(),
 				Flags:            flags,
 				Referrer:         b.Request.Referrer,
-				Permit:           []byte{}, // TODO
+				Permit:           b.Request.Permit.Normalize(cb.SrcReceiver), // TODO
 			}
 
 			if b.GmxFee != nil {
