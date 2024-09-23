@@ -146,7 +146,7 @@ func (b *SwapBuilder) MinOutput() *big.Int {
 		return constants.BigZero
 	}
 	output := new(big.Int).Set(b.Output())
-	return output.Mul(output, big.NewInt(int64(10000-b.Request.Slippage))).Div(output, big.NewInt(10000))
+	return math.BigMax(output.Mul(output, big.NewInt(int64(10000-b.Request.Slippage))).Div(output, big.NewInt(10000)), constants.BigOne)
 }
 
 func (b *SwapBuilder) Value() *big.Int {
