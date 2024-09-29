@@ -9,7 +9,6 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/route"
 	"backend.v3/state"
 	"backend.v3/token"
@@ -195,10 +194,10 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 	return pf
 }
 
-func (pf *pathFinder) withinProtocols(names set.Set[name.ProtocolName]) bool {
+func (pf *pathFinder) withinProtocols(predicate protocol.Predicate) bool {
 	if pf.distribution != nil {
 		return slices.Every(pf.distribution.Distribution(), func(i int, e uint8) bool {
-			return e == 0 || pf.routes[i].WithinProtocols(names, e)
+			return e == 0 || pf.routes[i].WithinProtocols(predicate, e)
 		})
 	}
 	return false
@@ -233,6 +232,16 @@ func (pf *pathFinder) description() trade.Path {
 		Parts:  pf.partition,
 		Routes: routes,
 	}
+}
+
+func (pf *pathFinder) tradingFeeChargeable() bool {
+	if pf.distribution == nil || pf.withinProtocols(func(p protocol.Protocol) bool {
+		return p.Flags().Slipless
+	}) {
+		return false
+	}
+	// TODO other conditions
+	return true
 }
 
 func protocolPredicate(flags trade.SwapFlags) protocol.Predicate {

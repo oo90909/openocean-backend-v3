@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/route"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -20,6 +21,7 @@ type SwapBuilder struct {
 	pf   *pathFinder
 	data []byte
 
+	Output      *big.Int
 	RfqDeadline uint64
 	GmxFee      *big.Int // GmxV2 fee, non nil value means path via GmxV2
 }
@@ -51,8 +53,10 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 }
 
 func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
-	if b.Request.Account != constants.ZeroAddress && b.Output().Cmp(constants.BigZero) > 0 {
-		if b.Request.PriorityReferrerFee > 0 && b.pf.withinProtocols(b.Request.PriorityProtocols) {
+	if b.Output = b.pf.output(); b.Request.Account != constants.ZeroAddress && b.Output.Cmp(constants.BigZero) > 0 {
+		if b.Request.PriorityReferrerFee > 0 && b.pf.withinProtocols(func(p protocol.Protocol) bool {
+			return b.Request.PriorityProtocols.Has(name.ProtocolName(p.Name()))
+		}) {
 			amount, fee, feeShare = b.Request.AmountAndPriorityFees()
 		}
 
@@ -73,15 +77,21 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 		if trade.CoordinateToken(b.Request.Out) {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableSlippageCollection)
 		}
-
 		cb = b.pf.buildCalls(cb)
-		cb.Settle(trade.Settlement{
-			Output:       b.Output(),
-			CollectRatio: 0, // TODO the caller contract has been modified to adapt trading fee, so set 0 to collect positive slippage only
-			Collector:    constants.RebateAccount,
-			Fee:          fee,
-			FeeShare:     feeShare,
-		})
+
+		// settlement
+		s := trade.Settlement{
+			Output:    b.Output, // use output without trading fee for settlement
+			Collector: constants.RebateAccount,
+			Fee:       fee,
+			FeeShare:  feeShare,
+		}
+		if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
+			output := new(big.Int).Mul(b.Output, big.NewInt(int64(10000-b.Request.Fee)))
+			b.Output = output.Div(output, big.NewInt(10000))
+			s.CollectRatio = b.Request.Fee
+		}
+		cb.Settle(s)
 		b.GmxFee = cb.GmxFee
 
 		if !cb.Flags.IsSet(trade.DisableUniswapV2Caller) {
@@ -130,7 +140,7 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 				DstReceiver:      cb.DstReceiver(),
 				Amount:           b.Request.Amount,
 				MinReturnAmount:  b.MinOutput(),
-				GuaranteedAmount: b.Output(),
+				GuaranteedAmount: b.Output,
 				Flags:            flags,
 				Referrer:         b.Request.Referrer,
 				Permit:           b.Request.Permit.Normalize(cb.SrcReceiver), // TODO
@@ -147,20 +157,11 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 	}
 }
 
-func (b *SwapBuilder) Output() *big.Int {
-	output := b.pf.output()
-	if output == nil {
-		output = constants.BigZero
-	}
-	return output
-}
-
 func (b *SwapBuilder) MinOutput() *big.Int {
 	if b.GmxFee != nil {
 		return constants.BigZero
 	}
-	output := new(big.Int).Set(b.Output())
-	return math.BigMax(output.Mul(output, big.NewInt(int64(10000-b.Request.Slippage))).Div(output, big.NewInt(10000)), constants.BigOne)
+	return b.Request.MinOutput(b.Output)
 }
 
 func (b *SwapBuilder) Value() *big.Int {

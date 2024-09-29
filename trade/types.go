@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
 )
 
 type QuoteRequest struct {
@@ -71,6 +72,7 @@ type SwapRequest struct {
 	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
 	Permit              Permit
+	Fee                 int
 }
 
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
@@ -88,7 +90,7 @@ func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
 
 func (r *SwapRequest) MinOutput(output *big.Int) *big.Int {
 	output = new(big.Int).Set(output)
-	return output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator)
+	return math.BigMax(output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator), constants.BigOne)
 }
 
 type SwapFlags uint64
