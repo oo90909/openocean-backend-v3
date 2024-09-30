@@ -87,8 +87,8 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 			FeeShare:  feeShare,
 		}
 		if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
-			output := new(big.Int).Mul(b.Output, big.NewInt(int64(10000-b.Request.Fee)))
-			b.Output = output.Div(output, big.NewInt(10000))
+			fee = new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
+			b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
 			s.CollectRatio = b.Request.Fee
 		}
 		cb.Settle(s)
