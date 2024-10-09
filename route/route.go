@@ -8,7 +8,6 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
@@ -66,9 +65,9 @@ func (r *Route) Exclusive() bool {
 	return r.exclusive
 }
 
-func (r *Route) WithinProtocols(names set.Set[name.ProtocolName], part uint8) bool {
+func (r *Route) WithinProtocols(predicate protocol.Predicate, part uint8) bool {
 	return slices.Every(r.subRoutes, func(_ int, e *subRoute) bool {
-		return e.withinProtocols(names, part-1)
+		return e.withinProtocols(predicate, part-1)
 	})
 }
 

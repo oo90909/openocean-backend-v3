@@ -7,10 +7,8 @@ import (
 	goslices "slices"
 
 	"backend.v3/distribution"
-	"backend.v3/pkg/set"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -140,9 +138,9 @@ func (sr *subRoute) conflicts(other *subRoute) bool {
 	return false
 }
 
-func (sr *subRoute) withinProtocols(names set.Set[name.ProtocolName], idx uint8) bool {
+func (sr *subRoute) withinProtocols(predicate protocol.Predicate, idx uint8) bool {
 	return slices.Every(sr.distribution(idx), func(i int, e uint8) bool {
-		return e == 0 || names.Has(name.ProtocolName(sr.protocols[i].Name()))
+		return e == 0 || predicate(sr.protocols[i])
 	})
 }
 
@@ -203,18 +201,21 @@ func (sr *subRoute) preBuild(
 	if singleRoute && !b.Flags.IsSet(trade.DisableGasOptimization) {
 		if !cd.All() {
 			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
-		} else if _, ok := p.(*wrapper.NativeWrapper); ok && len(prev) > 0 && len(next) > 0 {
-			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
-		}
-		if c, ok := p.(trade.UniswapV2Caller); !ok || c.DisableUniswapV2Call() {
-			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller)
+		} else if _, ok := p.(*wrapper.NativeWrapper); ok {
+			if len(prev) > 0 && len(next) > 0 {
+				b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
+			}
 		} else {
-			c.AppendUniswapV2Pool(b, sr.from, sr.to, next)
-		}
-		if c, ok := p.(trade.UniswapV3Caller); !ok || c.DisableUniswapV3Call() {
-			b.Flags = b.Flags.Set(trade.DisableUniswapV3Caller)
-		} else {
-			c.AppendUniswapV3Pool(b, sr.from, sr.to, prev, next)
+			if c, ok := p.(trade.UniswapV2Caller); !ok || c.DisableUniswapV2Call() {
+				b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller)
+			} else {
+				c.AppendUniswapV2Pool(b, sr.from, sr.to, next)
+			}
+			if c, ok := p.(trade.UniswapV3Caller); !ok || c.DisableUniswapV3Call() {
+				b.Flags = b.Flags.Set(trade.DisableUniswapV3Caller)
+			} else {
+				c.AppendUniswapV3Pool(b, sr.from, sr.to, prev, next)
+			}
 		}
 	} else {
 		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)

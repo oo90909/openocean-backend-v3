@@ -25,6 +25,7 @@ func NewOvernightProtocolFactory(ctx protocol.Context, name name.ProtocolName, e
 	p := &overnightProtocol{asset: asset, rebase: rebase}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{exchange}, p.processLog)
 	p.EnsureBaseProtocol(f, exchange)
+	p.Flgs.Slipless = true
 	p.Abi = abis.Get(overnight.OvernightExchangeABI)
 
 	f.protocol = p
