@@ -38,8 +38,8 @@ type wombatState struct {
 	Amp           *big.Int            `json:"amp"`
 	HaircutRate   *big.Int            `json:"haircut"`
 	Assets        []*wombatAssetState `json:"assets"`
-	EndCovRatio   *big.Int            `json:"endCov"`
 	StartCovRatio *big.Int            `json:"startCov"`
+	EndCovRatio   *big.Int            `json:"endCov"`
 }
 
 func (s *wombatState) compute(i, j int, input *big.Int) (output *big.Int) {
@@ -83,9 +83,11 @@ func (s *wombatState) compute(i, j int, input *big.Int) (output *big.Int) {
 	}
 	haircut := wmul(output, s.HaircutRate)
 	output = output.Sub(output, haircut)
-	// super  HighCovRatioFeePoolV2, V3
-	output = s.HighCovRatioFeePool(fromCash, fromLiability, fromAmount, output, haircut)
-
+	// calculate the highCovRatioFee
+	if finalCovRatio := wdiv(new(big.Int).Add(fromCash, fromAmount), fromLiability); finalCovRatio.Cmp(s.StartCovRatio) > 0 {
+		fee := s.highCovRatioFee(wdiv(fromCash, fromLiability), finalCovRatio)
+		output = output.Sub(output, wmul(fee, output))
+	}
 	return to.fromWad(output)
 }
 
@@ -103,40 +105,24 @@ func quote(cx, cy, lx, ly, dx, a *big.Int) *big.Int {
 	return dy.Abs(dy)
 }
 
-func (s *wombatState) HighCovRatioFeePool(fromCash, fromLiability, fromAmount, output, haircut *big.Int) *big.Int {
-	f := new(big.Int).Add(fromCash, fromAmount)
-	finalFromAssetCovRatio := wdiv(f, fromLiability)
-	if finalFromAssetCovRatio.Cmp(s.StartCovRatio) > 0 {
-		highCovRatioFee := wmul(s.highCovRatioFee(
-			wdiv(fromCash, fromLiability),
-			finalFromAssetCovRatio,
-		), output)
-		output = output.Sub(output, highCovRatioFee)
-	}
-	return output
-}
-
 func (s *wombatState) highCovRatioFee(initCovRatio, finalCovRatio *big.Int) *big.Int {
+	fee := new(big.Int)
 	if finalCovRatio.Cmp(s.EndCovRatio) > 0 {
-		return nil //revert
+		panic("ratio limit")
 	} else if finalCovRatio.Cmp(s.StartCovRatio) <= 0 || finalCovRatio.Cmp(initCovRatio) <= 0 {
-		return constants.BigZero
+		return fee
 	}
-	var a *big.Int
 
 	if initCovRatio.Cmp(s.StartCovRatio) > 0 {
-		covRatio := new(big.Int).Sub(initCovRatio, s.StartCovRatio)
-		a = covRatio.Mul(covRatio, covRatio)
-	} else {
-		a = constants.BigZero
+		fee = fee.Sub(initCovRatio, s.StartCovRatio).Mul(fee, fee)
 	}
-	nowCovRatio := new(big.Int).Sub(finalCovRatio, s.StartCovRatio)
-	b := nowCovRatio.Mul(nowCovRatio, nowCovRatio)
-	b = b.Sub(b, a)
-	fi := new(big.Int).Sub(finalCovRatio, initCovRatio)
-	es := new(big.Int).Sub(s.EndCovRatio, s.StartCovRatio)
-	fee := wdiv(b.Quo(b, fi).Quo(b, constants.BigTwo), es)
-	return fee
+	b := new(big.Int).Sub(finalCovRatio, s.StartCovRatio)
+	b = b.Mul(b, b)
+
+	return wdiv(
+		fee.Sub(b, fee).Quo(fee, new(big.Int).Sub(finalCovRatio, initCovRatio)).Quo(fee, constants.BigTwo),
+		new(big.Int).Sub(s.EndCovRatio, s.StartCovRatio),
+	)
 }
 
 func wmul(x, y *big.Int) *big.Int {

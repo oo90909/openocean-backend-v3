@@ -120,8 +120,8 @@ func (p *wombatProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		}
 	}
 	state.Assets = assets
-	state.EndCovRatio = raws[1+len(p.tokens)].(*big.Int)
-	state.StartCovRatio = raws[2+len(p.tokens)].(*big.Int)
+	state.StartCovRatio = raws[1+len(p.tokens)].(*big.Int)
+	state.EndCovRatio = raws[2+len(p.tokens)].(*big.Int)
 	return state
 }
 
@@ -133,8 +133,8 @@ func (p *wombatProtocol) Calls() []*multicall.ContractCall {
 		calls = append(calls, mc.Call("wombatAssetState", p.Address(), t.Address()))
 	}
 	// extra states
-	calls = append(calls, multicall.NewContract(p.Address(), abis.Get(wombat.WombatPoolABI)).Call("endCovRatio"))
-	calls = append(calls, multicall.NewContract(p.Address(), abis.Get(wombat.WombatPoolABI)).Call("startCovRatio"))
+	pool := multicall.NewContract(p.Address(), abis.Get(wombat.WombatPoolABI))
+	calls = append(calls, pool.Call("startCovRatio"), pool.Call("endCovRatio"))
 	return calls
 }
 
