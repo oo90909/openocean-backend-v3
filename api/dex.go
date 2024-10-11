@@ -328,6 +328,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Symmetric, showable: true},
 		{code: name.SwapSicleV3Telos, showable: true},
 		{code: name.VelocimeterCarbon, showable: false},
+		{code: name.Meridian, showable: false},
 	},
 	chain.Linea: {
 		{code: name.WethLinea, showable: false, fixed: true},
