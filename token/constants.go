@@ -66,7 +66,7 @@ var stableTokens = set.NewMapSet([]string{
 
 var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Bsc:       {"BNB", "Binance Coin"},
-	chain.Polygon:   {"MATIC", "Matic Token"},
+	chain.Polygon:   {"POL", "Polygon Token"},
 	chain.Telos:     {"TLOS", "Telos"},
 	chain.Fantom:    {"FTM", "Fantom Token"},
 	chain.Avalanche: {"AVAX", "Avalanche Token"},

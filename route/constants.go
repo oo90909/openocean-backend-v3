@@ -29,6 +29,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18, "crvUSD", "Curve.Fi USD Stablecoin"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x5de8ab7e27f6e7a1fff3e5b337584aa43961beef"), 18, "SDEX", "SmarDex Token"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
@@ -54,6 +55,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"), 18, "WETH", "Wrapped Ether"),
 		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x40379a439D4F6795B6fc9aa5687dB461677A2dBa"), 9, "USDR", "Real USD"),
 		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x6899face15c14348e1759371049ab64a3a06bfa6"), 18, "SDEX", "SmarDex Token"),
+		token.NewCachedToken(chain.Polygon, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 	},
 	chain.Arbitrum: {
 		token.EtherOnChain(chain.Arbitrum),
@@ -67,6 +69,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xaf88d065e77c8cC2239327C5EDb3A432268e5831"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x539bdE0d7Dbd336b79148AA742883198BBF60342"), 18, "MAGIC", "MAGIC"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xabD587f2607542723b17f14d00d99b987C29b074"), 18, "SDEX", "SmarDex Token"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 	},
 	chain.Base: {
 		token.EtherOnChain(chain.Base),
@@ -76,6 +79,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xEB466342C4d449BC9f53A865D5Cb90586f405215"), 6, "axlUSDC", "Axelar Wrapped USDC"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"), 18, "DAI", "Dai Stablecoin"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6, "USD+", "USD+"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -100,6 +104,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0xE405de8F52ba7559f9df3C368500B6E6ae6Cee49"), 18, "sETH", "Synth sETH"),
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x73cb180bf0521828d8849bc8CF2B920918e23032"), 6, "USD+", "USD+"),
 		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x970D50d09F3a656b43E11B0D45241a84e3a6e011"), 18, "DAI+", "DAI+"),
+		token.NewCachedToken(chain.Optimism, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 	},
 	chain.Avalanche: {
 		token.EtherOnChain(chain.Avalanche),
@@ -137,6 +142,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Zksync).Wrapped(),
 		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Zksync, common.HexToAddress("0x493257fD37EDB34451f62EDf8D2a0C418852bA4C"), 6, "USDT", "Tether USD"),
+		token.NewCachedToken(chain.Zksync, common.HexToAddress("0xBBeB516fb02a01611cBBE0453Fe3c580D7281011"), 8, "WBTC", "Wrapped BTC"),
 		// token.NewCachedToken(chain.Zksync, common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6, "USD+", "USD+"),
 	},
 	chain.Sei: {

@@ -103,6 +103,7 @@ func registerKavaFactories(ctx protocol.Context) {
 		kavaTokens["usdt"],
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb829b68f57CC546dA7E5806A929e53bE32a4625D"), 18), // axlETH
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2DfD4dE5AE386Cd3f4fC8e2cb39240852E47F5E8"), 18), // WETH
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb5c4423a65B953905949548276654C96fcaE6992"), 8),  // WBTC
 	))
 
 	// Curve

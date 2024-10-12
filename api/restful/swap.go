@@ -72,7 +72,7 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 					Price: prices[1],
 				},
 				Input:        request.Amount.String(),
-				Output:       b.Output().String(),
+				Output:       b.Output.String(),
 				EstimatedGas: b.EstimatedGas().String(),
 			},
 			MinOutput:   b.MinOutput().String(),
@@ -117,6 +117,26 @@ func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
 	request.PriorityReferrerFee, _ = strconv.Atoi(c.Query("priorityReferrerFee"))
 	priorityDexIds := parseDexIndices(c.Query("priorityDexIds"))
 	request.PriorityProtocols = api.PriorityDexes(request.ChainId, priorityDexIds)
+
+	permit := c.DefaultQuery("permit", "0x")
+	if permit == "" {
+		permit = "0x"
+	}
+	request.Permit, err = hexutil.Decode(permit)
+	if !request.Permit.Valid() {
+		err = goerrors.New("invalid permit")
+		return
+	}
+
+	if !request.Flags.IsSet(trade.DisableTradingFee) {
+		request.Fee, _ = strconv.Atoi(c.Query("fee"))
+		if request.Fee > 10000 {
+			err = goerrors.New("invalid fee")
+			return
+		} else if request.Fee < 0 {
+			request.Fee = 0
+		}
+	}
 
 	return
 }

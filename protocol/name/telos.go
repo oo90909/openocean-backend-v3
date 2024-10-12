@@ -10,4 +10,5 @@ var (
 	Symmetric             ProtocolName = "Symmetric"
 	SwapSicleV3Telos      ProtocolName = "SwapSicleV3"
 	VelocimeterCarbon     ProtocolName = "VelocimeterCarbon"
+	Meridian              ProtocolName = "Meridian"
 )

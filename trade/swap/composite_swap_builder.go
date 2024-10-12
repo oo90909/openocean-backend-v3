@@ -73,7 +73,7 @@ func (b *CompositeSwapBuilder) Swap() []trade.SingleSwap {
 	swap := make([]trade.SingleSwap, len(b.builders))
 	for i, builder := range b.builders {
 		swap[i].Input = b.Request.Amount[i].String()
-		swap[i].Output = builder.Output().String()
+		swap[i].Output = builder.Output.String()
 		swap[i].MinOutput = builder.MinOutput().String()
 		swap[i].Value = builder.Value().String()
 		swap[i].Data = hexutil.Encode(builder.Data())

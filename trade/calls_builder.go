@@ -26,10 +26,10 @@ type UniswapV3Caller interface {
 
 type Settlement struct {
 	Output       *big.Int
-	CollectRatio uint64         // slippage collection ratio
+	CollectRatio int            // slippage collection ratio
 	Collector    common.Address // slippage collector
-	Fee          *big.Int
-	FeeShare     *big.Int
+	Fee          *big.Int       // referrer fee
+	FeeShare     *big.Int       // referrer fee share
 }
 
 type CallsBuilder struct {
@@ -138,7 +138,7 @@ func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
 		if !b.settled {
 			// slippage collection
 			if !b.Flags.IsSet(DisableSlippageCollection) {
-				amount := new(big.Int).SetUint64(s.CollectRatio)
+				amount := big.NewInt(int64(s.CollectRatio))
 				amount = amount.Lsh(amount, 240).Add(amount, s.Output)
 				data, _ := abis.CallerAbi.Pack("collectSlippage", b.Request.Out.Address(), s.Collector, amount)
 				b.Append(b.BuildCall(data))

@@ -1,10 +1,12 @@
 package trade
 
 import (
+	"bytes"
 	"fmt"
 	"math/big"
 	"slices"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
@@ -12,6 +14,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
 )
 
 type QuoteRequest struct {
@@ -68,6 +71,8 @@ type SwapRequest struct {
 	Slippage            int
 	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
+	Permit              Permit
+	Fee                 int
 }
 
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
@@ -85,7 +90,7 @@ func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
 
 func (r *SwapRequest) MinOutput(output *big.Int) *big.Int {
 	output = new(big.Int).Set(output)
-	return output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator)
+	return math.BigMax(output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator), constants.BigOne)
 }
 
 type SwapFlags uint64
@@ -275,6 +280,26 @@ type SingleSwap struct {
 	MinOutput string `json:"minOutAmount"`
 	Value     string `json:"value"`
 	Data      string `json:"data"`
+}
+
+type Permit []byte
+
+func (p Permit) Empty() bool {
+	return len(p) == 0
+}
+
+func (p Permit) Valid() bool {
+	return len(p) == 0 || len(p) == 4+32*11 || len(p) == 4+32*12 || len(p) == 4+32*7 || len(p) == 4+32*8
+}
+
+func (p Permit) Normalize(receiver common.Address) []byte {
+	if p.Empty() {
+		return p
+	}
+	if m := abis.Permit2Abi.Methods["permitTransferFrom"]; bytes.Equal(p[0:4], m.ID) {
+		copy(p[4+32*4+12:], receiver[:])
+	}
+	return p[4:]
 }
 
 var (
