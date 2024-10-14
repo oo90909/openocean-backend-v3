@@ -202,7 +202,7 @@ func (sr *subRoute) preBuild(
 		if !cd.All() {
 			b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
 		} else if _, ok := p.(*wrapper.NativeWrapper); ok {
-			if len(prev) > 0 && len(next) > 0 {
+			if (len(prev) > 0 && len(next) > 0) || (len(prev) == 0 && len(next) == 0) {
 				b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller, trade.DisableUniswapV3Caller)
 			}
 		} else {
