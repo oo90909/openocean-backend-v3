@@ -157,6 +157,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Telos).Wrapped(),
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0x818ec0A7Fe18Ff94269904fCED6AE3DaE6d6dC0b"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0xA0fB8cd450c8Fd3a11901876cD5f17eB47C6bc50"), 18, "ETH", "Ether"),
+		token.NewCachedToken(chain.Telos, common.HexToAddress("0xB4B01216a5Bc8F1C8A33CD990A1239030E60C905"), 18, "STLOS", "Staked TLOS"),
 	},
 	chain.Scroll: {
 		token.EtherOnChain(chain.Scroll),
