@@ -84,4 +84,13 @@ func registerTelosFactories(ctx protocol.Context) {
 	// 		common.HexToAddress("0xb4A4f26eC3A4Fd405468A610ba811720Ecd9E4d4"),
 	// 	),
 	// )
+
+	// Meridian
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Meridian,
+		common.HexToAddress("0x1F2542D8F784565D526eeaDC9F1ca8Fbb75e5996"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
