@@ -32,6 +32,7 @@ type QuoteRequest struct {
 	ReferrerFeeShare int
 	Connectors       []token.Token
 	Flags            SwapFlags
+	Fee              int
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
@@ -72,7 +73,6 @@ type SwapRequest struct {
 	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
 	Permit              Permit
-	Fee                 int
 }
 
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {

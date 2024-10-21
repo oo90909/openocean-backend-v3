@@ -109,7 +109,12 @@ func (cc *clipperClient) offchainState(chainId chain.ChainId) (*offchainState, e
 	q.Set("chain_id", strconv.Itoa(int(chainId)))
 	q.Set("fieldset", "offchain-data")
 	u.RawQuery = q.Encode()
-	res, err := cc.c.Get(u.String())
+	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.SetBasicAuth("openocean-api", "r3_aQj.Q_P3QjXZQhMJzT7m9ZEDoCt8X")
+	res, err := cc.c.Do(req)
 	if err != nil {
 		return nil, err
 	}

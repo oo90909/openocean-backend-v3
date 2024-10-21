@@ -256,23 +256,23 @@ func registerOptimismFactories(ctx protocol.Context) {
 		).Add(
 			common.HexToAddress("0x50a39b94b1dc8472faa08c36a3ef5b0a01c5bd10"),
 			opTokens["usdt"], opTokens["usdc"], opTokens["usdc.e"],
-		).Add(
-			common.HexToAddress("0x6bb82a9b0b9b9716b885baeefdbe47b685a0f919"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2E3D870790dC77A83DD1d18184Acc7439A53f475"), 18),
-			opTokens["usdc"],
-		).Add(
-			common.HexToAddress("0x1a023186eF2994249120CC7fAEdBEA07F40C6fbd"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x323665443CEf804A3b5206103304BD4872EA4253"), 6),
-			opTokens["usdt"],
-		).Add(
-			common.HexToAddress("0x489818F2eeAef737105887710F7C5b9323Ad3d01"),
-			opTokens["usdc.e"],
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8aE125E8653821E851F12A49F7765db9a9ce7384"), 18),
-		).AddDynamic(
-			common.HexToAddress("0xB86BA65b75D34402bf377cF83b184554a18Fcafa"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6806411765Af15Bddd26f8f544A34cC40cb9838B"), 18),
-			token.EtherOnChain(ctx.ChainId()).Wrapped(),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x484c2D6e3cDd945a8B2DF735e079178C1036578c"), 18),
+		// ).Add(
+		// 	common.HexToAddress("0x6bb82a9b0b9b9716b885baeefdbe47b685a0f919"),
+		// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2E3D870790dC77A83DD1d18184Acc7439A53f475"), 18),
+		// 	opTokens["usdc"],
+		// ).Add(
+		// 	common.HexToAddress("0x1a023186eF2994249120CC7fAEdBEA07F40C6fbd"),
+		// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x323665443CEf804A3b5206103304BD4872EA4253"), 6),
+		// 	opTokens["usdt"],
+		// ).Add(
+		// 	common.HexToAddress("0x489818F2eeAef737105887710F7C5b9323Ad3d01"),
+		// 	opTokens["usdc.e"],
+		// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8aE125E8653821E851F12A49F7765db9a9ce7384"), 18),
+		// ).AddDynamic(
+		// 	common.HexToAddress("0xB86BA65b75D34402bf377cF83b184554a18Fcafa"),
+		// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6806411765Af15Bddd26f8f544A34cC40cb9838B"), 18),
+		// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x484c2D6e3cDd945a8B2DF735e079178C1036578c"), 18),
 		),
 	)
 

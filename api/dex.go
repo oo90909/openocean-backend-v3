@@ -69,7 +69,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ApeswapEth, showable: true},
 		{code: name.MaverickV1, showable: true},
 		{code: name.BancorCarbon, showable: true},
-		{code: name.Wombat, showable: true},
+		{code: name.Wombat, showable: false},
 		{}, // deprecated smarDex(legacy) placeholder
 		{code: name.TraderJoeV21, showable: true},
 		{code: name.SolidlyV3, showable: true},

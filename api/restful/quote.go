@@ -74,7 +74,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 				Price: prices[1],
 			},
 			Input:        request.Amount.String(),
-			Output:       b.Output().String(),
+			Output:       b.Output.String(),
 			EstimatedGas: b.EstimatedGas().String(),
 			DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
 			Path:         &path,
@@ -175,6 +175,16 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		request.Flags = request.Flags.Set(trade.DisableRfqProtocols)
 	}
 	request.EnsureGmxV2()
+
+	if !request.Flags.IsSet(trade.DisableTradingFee) {
+		request.Fee, _ = strconv.Atoi(c.Query("fee"))
+		if request.Fee > 10000 {
+			err = goerrors.New("invalid fee")
+			return
+		} else if request.Fee < 0 {
+			request.Fee = 0
+		}
+	}
 
 	return
 }
