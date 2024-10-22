@@ -787,8 +787,8 @@ func (s *subscription) deliver(log *types.Log) bool {
 func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to uint64) {
 	logs := make([]*types.Log, 0)
 	blockHeaders := make(map[uint64]*types.Header)
-	for bn := from; bn > s.blockNumber && bn <= to; bn++ {
-		if v, ok := s.logs[bn]; ok {
+	for bn := from; bn <= to; bn++ {
+		if v, ok := s.logs[bn]; ok && bn > s.blockNumber {
 			logs = append(logs, v...)
 			blockHeaders[bn], _ = headers.Get(bn)
 		}
