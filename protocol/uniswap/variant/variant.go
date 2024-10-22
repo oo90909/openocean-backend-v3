@@ -52,4 +52,5 @@ const (
 	VelodromeV3New
 	Koi
 	Ring
+	Dragon
 )

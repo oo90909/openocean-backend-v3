@@ -8,4 +8,5 @@ var (
 	Yaka            ProtocolName = "YakaFinance"
 	OkuSei          ProtocolName = "Oku"
 	BancorCarbonSei ProtocolName = "BancorCarbon"
+	DragonSwapV2    ProtocolName = "DragonSwapV2"
 )
