@@ -593,6 +593,7 @@ func registerCurves(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Eth)
 
 	crv3 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"), 18)
+	usd0 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18)
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -656,12 +657,11 @@ func registerCurves(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
 		).AddNg(
 			common.HexToAddress("0x1d08E7adC263CfC70b1BaBe6dC5Bb339c16Eec52"),
-			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "USD0 Token"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x35D8949372D46B7a3D5A56006AE77B215fc69bC0"), 18), // USD0 ++
+			usd0,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x35D8949372D46B7a3D5A56006AE77B215fc69bC0"), 18), // USD0++
 		).AddNg(
 			common.HexToAddress("0x14100f81e33C33Ecc7CDac70181Fb45B6E78569F"),
-			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "USD0 Token"),
-			ethTokens["usdc"],
+			usd0, ethTokens["usdc"],
 		),
 	)
 
