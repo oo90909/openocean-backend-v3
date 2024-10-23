@@ -646,6 +646,22 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x94b17476a93b3262d87b9a326965d1e91f9c13e7"),
 			token.EtherOnChain(ctx.ChainId()),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"), 18), // OETH
+		).AddNg(
+			common.HexToAddress("0x6683EAFe46cb9ed394F298e14B87ED680C17cEdD"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee"), 18), // weETH,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA1290d69c65A6Fe4DF752f95823fae25cB99e5A7"), 18), // rsETH
+		).AddNg(
+			common.HexToAddress("0x670a72e6D22b0956C0D2573288F82DCc5d6E3a61"),
+			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
+		).AddNg(
+			common.HexToAddress("0x1d08E7adC263CfC70b1BaBe6dC5Bb339c16Eec52"),
+			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "USD0 Token"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x35D8949372D46B7a3D5A56006AE77B215fc69bC0"), 18), // USD0 ++
+		).AddNg(
+			common.HexToAddress("0x14100f81e33C33Ecc7CDac70181Fb45B6E78569F"),
+			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "USD0 Token"),
+			ethTokens["usdc"],
 		),
 	)
 
