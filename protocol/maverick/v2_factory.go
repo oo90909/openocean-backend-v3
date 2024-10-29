@@ -117,9 +117,9 @@ func (f *MaverickV2ProtocolFactory) identifier(token0 token.Token, token1 token.
 func (f *MaverickV2ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token) protocol.Protocol {
 	p := &maverickV2Protocol{tokenA: token0, tokenB: token1}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(30 * time.Second)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(maverick.MaverickV2PoolABI)
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(30 * time.Second)
 	p.Flgs.Sendable = true
 	p.Flgs.SupportExactOutput = true
 	return p
