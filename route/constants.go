@@ -266,4 +266,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Gravity),
 		token.EtherOnChain(chain.Gravity).Wrapped(),
 	},
+	chain.Ape: {
+		token.EtherOnChain(chain.Ape),
+		token.EtherOnChain(chain.Ape).Wrapped(),
+	},
 }

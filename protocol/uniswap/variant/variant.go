@@ -53,4 +53,5 @@ const (
 	Koi
 	Ring
 	Dragon
+	SpookyV3
 )
