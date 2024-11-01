@@ -132,19 +132,11 @@ var (
 		Bsc:       "0xed386Fe855C1EFf2f843B910923Dd8846E45C5A4",
 		Polygon:   "0x275617327c958bD06b5D6b871E7f491D76113dd8",
 		Arbitrum:  "0x80C7DD17B01855a6D2347444a0FCC36136a314de",
-		Base:      "0xcA11bde05977b3631167028862bE2a173976CA11",
-		Telos:     "0xcA11bde05977b3631167028862bE2a173976CA11",
-		Linea:     "0xcA11bde05977b3631167028862bE2a173976CA11",
-		Optimism:  "0xcA11bde05977b3631167028862bE2a173976CA11",
-		Fantom:    "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Avalanche: "0x1d820E9EECE13DDAd03dfDED61eBda273b937a85",
 		Kava:      "0x30A62aA52Fa099C4B227869EB6aeaDEda054d121",
-		Sei:       "0xcA11bde05977b3631167028862bE2a173976CA11",
 		Zksync:    "0xF9cda624FBC7e059355ce98a31693d299FACd963",
 		Rootstock: "0x996a9858cDfa45Ad68E47c9A30a7201E29c6a386", // deployed by oku
 		OntEvm:    "0x9f92b2706c643ae6fdf2e9ca472f0e48497385f1",
-		Gravity:   "0xcA11bde05977b3631167028862bE2a173976CA11",
-		Ape:       "0xcA11bde05977b3631167028862bE2a173976CA11",
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
@@ -177,7 +169,7 @@ var (
 		OntEvm:    30 * time.Second,
 		Moonriver: 6 * time.Second,
 		Gravity:   250 * time.Millisecond,
-		Ape:       1 * time.Second,
+		Ape:       time.Second, // approximate
 	}
 )
 
@@ -214,7 +206,7 @@ func (c ChainId) MulticallContract() common.Address {
 
 func (c ChainId) NativeAddress() common.Address {
 	switch c {
-	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta, Blast, Mode, Rootstock, Ape:
+	case Eth, Bsc, Arbitrum, Base, Linea, Optimism, Zksync, Scroll, Aurora, PolygonZk, OpBnb, Manta, Blast, Mode, Rootstock:
 		return constants.EthAddress
 	case Polygon:
 		return constants.MaticAddress
