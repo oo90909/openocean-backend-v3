@@ -287,3 +287,11 @@ gravity:
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true
+
+ape:
+    websocketUrl: "https://rpc.apechain.com"
+    jsonRpcUrl: "https://rpc.apechain.com"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    debug: true

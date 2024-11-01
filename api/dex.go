@@ -475,6 +475,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Thick, showable: true},
 		{code: name.E3Ftm, showable: true},
 		{code: name.SpiritSwapV3, showable: true},
+		{code: name.SpookyV3, showable: true},
 	},
 	chain.Kava: {
 		{code: name.Wkava, showable: false, fixed: true},
@@ -706,6 +707,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.IzumiGravity, showable: true},
 		{code: name.CamelotGravity, showable: true},
 		{code: name.CamelotV3Gravity, showable: true},
+	},
+	chain.Ape: {
+		{code: name.Wape, showable: false, fixed: true},
+		{code: name.Saru, showable: true},
+		{code: name.CamelotApe, showable: true},
+		{code: name.CamelotV3Ape, showable: true},
 	},
 }
 
