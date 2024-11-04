@@ -91,6 +91,8 @@ func registerOptimismFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		).Disable(
+			common.HexToAddress("0xf2438EDF9d5dB2DBC6866EF01c9Eb7ca1ca8ad13"),
 		),
 	)
 	ctx.MustRegisterFactory(
