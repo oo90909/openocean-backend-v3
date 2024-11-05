@@ -645,6 +645,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MerchantMoeV22, showable: true},
 		{code: name.WooV2Mantle, showable: true},
 		{code: name.NativeMantle, showable: true},
+		{code: name.FusionXV2, showable: true},
 	},
 	chain.Manta: {
 		{code: name.WethManta, showable: false, fixed: true},

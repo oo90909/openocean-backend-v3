@@ -188,4 +188,13 @@ func registerMantleFactories(ctx protocol.Context) {
 		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
 		common.HexToAddress("0x86b223E83D2FA43456b433687c8F47A35a9bE24C"),
 	))
+
+	// FusionX V2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.FusionXV2,
+		common.HexToAddress("0xe5020961fa51ffd3662cdf307def18f9a87cce7c"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
