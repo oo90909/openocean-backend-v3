@@ -96,7 +96,7 @@ ftm:
     websocketUrl: "wss://fantom-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://fantom-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x1E82AD8A12068A85fCb96368463B434e77b21201"
+    callerContract: "0xd669621C0F97B11f8E74Fa57bBF7e33dFb093f91"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     useOffchainOracle: true
