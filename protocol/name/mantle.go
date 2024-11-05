@@ -18,4 +18,5 @@ var (
 	WooV2Mantle       ProtocolName = "WOOFiV2.1"
 	NativeMantle      ProtocolName = "Native"
 	FusionXV2         ProtocolName = "FusionXV2"
+	UniswapV3Mantle   ProtocolName = "UniswapV3"
 )

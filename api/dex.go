@@ -521,6 +521,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SyncSwapStableV2, showable: true},
 		{code: name.SyncSwapAquaV2, showable: true},
 		{code: name.SyncSwapAquaV21, showable: true},
+		{code: name.UniswapV3ZK, showable: true},
 	},
 	chain.Scroll: {
 		{code: name.WethScroll, showable: false, fixed: true},
@@ -539,6 +540,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2Scroll, showable: true},
 		{code: name.Tokan, showable: true},
 		{code: name.SushiSwapV3Scroll, showable: true},
+		{code: name.UniswapV3Scroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
@@ -610,6 +612,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV3PolygonZk, showable: true},
 		{code: name.QuickSwapPerp, showable: true},
 		{code: name.SushiSwapV3PolygonZk, showable: true},
+		{code: name.UniswapV3PolygonZk, showable: true},
 	},
 	chain.Gnosis: {
 		{code: name.Wxdai, showable: false, fixed: true},
@@ -619,6 +622,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveGnosis, showable: true},
 		{code: name.CurveV2Gnosis, showable: true},
 		{code: name.BalancerV2Gnosis, showable: true},
+		{code: name.UniswapV3Gnosis, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -646,6 +650,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WooV2Mantle, showable: true},
 		{code: name.NativeMantle, showable: true},
 		{code: name.FusionXV2, showable: true},
+		{code: name.UniswapV3Mantle, showable: true},
 	},
 	chain.Manta: {
 		{code: name.WethManta, showable: false, fixed: true},

@@ -16,4 +16,5 @@ var (
 	MaverickV2Scroll      ProtocolName = "MaverickV2"
 	Tokan                 ProtocolName = "Tokan"
 	SushiSwapV3Scroll     ProtocolName = "SushiSwapV3"
+	UniswapV3Scroll       ProtocolName = "UniswapV3"
 )

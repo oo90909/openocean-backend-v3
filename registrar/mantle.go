@@ -197,4 +197,19 @@ func registerMantleFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 2, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Mantle,
+			common.HexToAddress("0x0d922Fb1Bc191F64970ac40376643808b4B74Df9"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xba6c1933235fECa781fe896562895AdB59dedb8C"),
+			},
+		),
+	)
 }
