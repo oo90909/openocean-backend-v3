@@ -658,11 +658,6 @@
                 "type": "address"
             },
             {
-                "internalType": "contract IERC20",
-                "name": "srcToken",
-                "type": "address"
-            },
-            {
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
@@ -681,6 +676,11 @@
                 "internalType": "bytes",
                 "name": "permit",
                 "type": "bytes"
+            },
+            {
+                "internalType": "contract IERC20",
+                "name": "srcToken",
+                "type": "address"
             }
         ],
         "name": "uniswapV3SwapToWithPermit",

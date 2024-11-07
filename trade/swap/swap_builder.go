@@ -125,7 +125,7 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 				)
 			} else {
 				b.data, _ = abis.ExchangeAbi.Pack("uniswapV3SwapToWithPermit",
-					b.Request.Account, b.Request.In.Address(), b.Request.Amount, b.MinOutput(), pools, b.Request.Permit.Normalize(common.BigToAddress(pools[0])),
+					b.Request.Account, b.Request.Amount, b.MinOutput(), pools, b.Request.Permit.Normalize(common.BigToAddress(pools[0])), b.Request.In.Address(),
 				)
 			}
 		} else {
