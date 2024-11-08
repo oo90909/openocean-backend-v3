@@ -17,7 +17,8 @@ var (
 	MaticAddress = common.HexToAddress("0x0000000000000000000000000000000000001010")
 	DeadAddress  = common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000")
 
-	RebateAccount = common.HexToAddress("0x353c1f0bc78fbbc245b3C93ef77b1DCC5b77D2A0")
+	RebateAccount     = common.HexToAddress("0x353c1f0bc78fbbc245b3C93ef77b1DCC5b77D2A0")
+	SlippageCollector = common.HexToAddress("0xD9686D2834349E3FD507919A8fBA420b2F40004e")
 )
 
 var (

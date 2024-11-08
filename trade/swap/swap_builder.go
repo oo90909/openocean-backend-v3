@@ -82,7 +82,7 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 		// settlement
 		s := trade.Settlement{
 			Output:    b.Output, // use output without trading fee for settlement
-			Collector: constants.RebateAccount,
+			Collector: constants.SlippageCollector,
 			Fee:       fee,
 			FeeShare:  feeShare,
 		}
