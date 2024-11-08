@@ -343,9 +343,6 @@ func registerFantomFactories(ctx protocol.Context) {
 		),
 	)
 
-	registerFantomGambits(ctx)
-	registerFantomCurves(ctx)
-
 	// SpookyV3
 	ctx.MustRegisterFactory(
 		uniswap.NewUniswapV3ProtocolFactory(
@@ -360,6 +357,9 @@ func registerFantomFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	registerFantomGambits(ctx)
+	registerFantomCurves(ctx)
 }
 
 func registerFantomGambits(ctx protocol.Context) {
