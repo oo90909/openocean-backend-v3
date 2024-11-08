@@ -84,6 +84,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Woeth, showable: true},
 		{code: name.Wusdm, showable: true},
 		{code: name.LitePsm, showable: true},
+		{code: name.ScrvUSD, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
