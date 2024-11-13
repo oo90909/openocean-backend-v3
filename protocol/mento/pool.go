@@ -90,6 +90,8 @@ func (p *mentoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		MedianTimestamp:  raws[3].(*big.Int),
 		MedianRate:       []*big.Int{raws[4].([]any)[0].(*big.Int), raws[4].([]any)[1].(*big.Int)},
 		config:           p.config,
+		Balance0:         raws[5].(*big.Int),
+		Balance1:         raws[6].(*big.Int),
 	}
 }
 
@@ -102,6 +104,8 @@ func (p *mentoProtocol) Calls() []*multicall.ContractCall {
 		oracles.Call("numRates", p.config.ReferenceRateFeedID),
 		oracles.Call("medianTimestamp", p.config.ReferenceRateFeedID),
 		oracles.Call("medianRate", p.config.ReferenceRateFeedID),
+		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Factory().(*MentoProtocolFactory).reserve),
+		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Factory().(*MentoProtocolFactory).reserve),
 	}
 }
 

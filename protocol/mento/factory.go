@@ -25,14 +25,16 @@ type MentoProtocolFactory struct {
 	protocol.BaseFactory
 
 	broker                common.Address
+	reserve               common.Address
 	oracles               common.Address
 	protocols             *cache.LoadableSimpleCache[string, []protocol.Protocol]
 	protocolsByExchangeId sync.Map
 }
 
-func NewMentoProtocolFactory(ctx protocol.Context, name name.ProtocolName, manager, broker common.Address) protocol.Factory {
+func NewMentoProtocolFactory(ctx protocol.Context, name name.ProtocolName, manager, broker, reserve common.Address) protocol.Factory {
 	f := &MentoProtocolFactory{
 		broker:    broker,
+		reserve:   reserve,
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureBaseFactory(ctx, manager, name)
