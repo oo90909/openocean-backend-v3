@@ -29,3 +29,12 @@ func Flat[S ~[][]E, E any](s S) []E {
 	}
 	return result
 }
+
+func Count[S ~[]E, E any](s S, predicate func(i int, e E) bool) (count int) {
+	for i, e := range s {
+		if predicate(i, e) {
+			count++
+		}
+	}
+	return
+}
