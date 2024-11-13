@@ -587,6 +587,16 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"), 18), // SUSDS
 		),
 	)
+
+	// SavingscrvUSD
+	ctx.MustRegisterFactory(
+		staking.NewUsdmWrapperFactory(
+			ctx,
+			name.ScrvUSD,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18), // crvUSD,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0655977FEb2f289A4aB78af67BAB0d17aAb84367"), 18), // ScrvUSD
+		),
+	)
 }
 
 func registerCurves(ctx protocol.Context) {

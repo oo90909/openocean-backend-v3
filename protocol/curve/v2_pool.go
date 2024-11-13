@@ -84,7 +84,12 @@ func (p *curveV2Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("virtual_price"),
 		mc.Call("allowed_extra_profit"),
 		mc.Call("adjustment_step"),
-		mc.Call("ma_half_time"),
+		//mc.Call("ma_half_time"),
+	}
+	if p.config.TricryptoWETH {
+		calls = append(calls, mc.Call("initial_A_gamma_time"))
+	} else {
+		calls = append(calls, mc.Call("ma_half_time"))
 	}
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))

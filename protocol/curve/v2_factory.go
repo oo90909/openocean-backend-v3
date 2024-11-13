@@ -18,9 +18,10 @@ var (
 )
 
 type V2Config struct {
-	PoolToken    common.Address // lp token address
-	MetaExecutor common.Address
-	Gas          uint64
+	PoolToken     common.Address // lp token address
+	MetaExecutor  common.Address
+	Gas           uint64
+	TricryptoWETH bool
 }
 
 type StaticCurveV2ProtocolFactory struct {

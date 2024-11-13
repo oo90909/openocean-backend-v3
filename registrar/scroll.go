@@ -206,4 +206,34 @@ func registerScrollFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SushiSwapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SushiSwapV3Scroll,
+			common.HexToAddress("0x46B3fDF7b5CDe91Ac049936bF0bDb12c5d22202e"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SushiSwapV3,
+				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+			},
+		),
+	)
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Scroll,
+			common.HexToAddress("0x70C62C8b8e801124A4Aa81ce07b637A3e83cb919"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+			},
+		),
+	)
+
 }

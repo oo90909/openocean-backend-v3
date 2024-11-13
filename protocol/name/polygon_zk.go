@@ -13,4 +13,5 @@ var (
 	PancakeV3PolygonZk   ProtocolName = "PancakeV3"
 	QuickSwapPerp        ProtocolName = "QuickSwapPerp"
 	SushiSwapV3PolygonZk ProtocolName = "SushiSwapV3"
+	UniswapV3PolygonZk   ProtocolName = "UniswapV3"
 )

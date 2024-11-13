@@ -24,6 +24,8 @@ type mentoState struct {
 	NumRates         *big.Int       `json:"nr"`
 	MedianTimestamp  *big.Int       `json:"mts"`
 	MedianRate       []*big.Int     `json:"mr"`
+	Balance0         *big.Int       `json:"bal0"`
+	Balance1         *big.Int       `json:"bal1"`
 
 	config mento.IBiPoolManagerPoolConfig
 }
@@ -37,8 +39,10 @@ func (s *mentoState) compute(from, to token.Token, reversed bool, input *big.Int
 
 	input = new(big.Int).Mul(input, constants.BigPows[18-from.Decimals()])
 	bucketIn, bucketOut := s.updateBucketsIfNecessary(s.Bucket0, s.Bucket1)
+	reserveOut := s.Balance1
 	if reversed {
 		bucketIn, bucketOut = bucketOut, bucketIn
+		reserveOut = s.Balance0
 	}
 	switch s.PricingModule {
 	case constantSum:
@@ -49,6 +53,9 @@ func (s *mentoState) compute(from, to token.Token, reversed bool, input *big.Int
 		output = new(big.Int)
 	}
 	output = output.Quo(output, constants.BigPows[18-to.Decimals()])
+	if output.Cmp(reserveOut) > 0 {
+		output = constants.BigZero
+	}
 	return
 }
 
