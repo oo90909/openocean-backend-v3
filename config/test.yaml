@@ -129,7 +129,7 @@ zksync:
     websocketUrl: "wss://zksync-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://zksync-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0xc9bB6e4FF7dEEa48e045CEd9C0ce016c7CFbD500"
-    callerContract: "0x0eB418cf14fbD1D3DB30cDC7F9198F3ebb880e0a"
+    callerContract: "0x2D2D047c50d7828Aedb6A151bA1717766606Bf33"
     exchangeContract: "0x36A1aCbbCAfca2468b85011DDD16E7Cb4d673230"
     stateContract: "0x670235687c979f33804aB029958F6063D9BD6F7D"
     useOffchainOracle: true
@@ -214,7 +214,7 @@ gnosis:
     websocketUrl: "wss://gnosis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     jsonRpcUrl: "https://gnosis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
+    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
     useOffchainOracle: true
