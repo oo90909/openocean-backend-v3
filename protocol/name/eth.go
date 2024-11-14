@@ -48,4 +48,5 @@ const (
 	PolMigrator  ProtocolName = "POLMigrator"
 	Wusdm        ProtocolName = "WUSDM"
 	LitePsm      ProtocolName = "LitePSM"
+	ScrvUSD      ProtocolName = "SavingscrvUSD"
 )

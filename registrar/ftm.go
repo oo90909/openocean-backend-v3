@@ -343,6 +343,21 @@ func registerFantomFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SpookyV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SpookyV3,
+			common.HexToAddress("0x7928a2c48754501f3a8064765ECaE541daE5c3E6"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SpookyV3,
+				StateMulticall: common.HexToAddress("0x6d8e9bd8f845f51a224e216b6dd25d5e593d8dd3"),
+			},
+		),
+	)
+
 	registerFantomGambits(ctx)
 	registerFantomCurves(ctx)
 }

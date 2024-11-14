@@ -104,7 +104,6 @@ type curveV2State struct {
 	VirtualPrice        *big.Int `json:"vp"`
 	AllowedExtraProfit  *big.Int `json:"aep"`
 	AdjustmentStep      *big.Int `json:"astep"`
-	MaHalfTime          *big.Int `json:"mahtime"`
 }
 
 func (s *curveV2State) clone() *curveV2State {
@@ -126,7 +125,6 @@ func (s *curveV2State) clone() *curveV2State {
 		VirtualPrice:        s.VirtualPrice,
 		AllowedExtraProfit:  s.AllowedExtraProfit,
 		AdjustmentStep:      s.AdjustmentStep,
-		MaHalfTime:          s.MaHalfTime,
 	}
 	c.Balances = make([]*big.Int, len(s.Balances))
 	for i, b := range s.Balances {

@@ -82,6 +82,7 @@ func registerCeloFactories(ctx protocol.Context) {
 		name.Mento,
 		common.HexToAddress("0x22d9db95E6Ae61c104A7B6F6C78D7993B94ec901"),
 		common.HexToAddress("0x777A8255cA72412f0d706dc03C9D1987306B4CaD"),
+		common.HexToAddress("0x9380fA34Fd9e4Fd14c06305fd7B6199089eD4eb9"),
 	))
 
 	// BancorCarbon

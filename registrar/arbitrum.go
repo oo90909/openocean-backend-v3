@@ -788,6 +788,21 @@ func registerArbCurves(ctx protocol.Context) {
 			common.HexToAddress("0x4bD135524897333bec344e50ddD85126554E58B4"),
 			arbTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
+		).AddNg(
+			common.HexToAddress("0x1446999B0b0E4f7aDA6Ee73f2Ae12a2cfdc5D9E7"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe80772Eaf6e2E18B651F160Bc9158b2A5caFCA65"), 6),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb1084db8D3C05CEbd5FA9335dF95EE4b8a0edc30"), 18),
+		).Add(
+			common.HexToAddress("0xC9B8a3FDECB9D5b218d02555a8Baf332E5B740d5"),
+			arbTokens["frax"], arbTokens["usdc.e"],
+		).AddNg(
+			common.HexToAddress("0x186cF879186986A20aADFb7eAD50e3C20cb26CeC"),
+			arbTokens["wbtc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6c84a8f1c29108F47a79964b5Fe888D4f4D0dE40"), 18),
+		).AddNg(
+			common.HexToAddress("0x096A8865367686290639bc50bF8D85C0110d9Fea"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb2F30A7C980f052f02563fb518dcc39e6bf38175"), 18),
 		),
 	)
 
@@ -801,6 +816,23 @@ func registerArbCurves(ctx protocol.Context) {
 			common.HexToAddress("0x3c3d5D32c7B0c61Aab03177dA5Cf1360AA43d0Aa"),
 			[]token.Token{arbTokens["frax"], arbTokens["usdc"]},
 			common.HexToAddress("0xb05CFFF3748B778023BdD83CafC1d66808a909C4"),
+		),
+	)
+
+	// CurveV2
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV2ProtocolFactory(
+			ctx,
+			name.CurveV2Arb,
+			common.HexToAddress("0xbC0797015fcFc47d9C1856639CaE50D0e69FbEE8"),
+		).AddWithConfig(
+			common.HexToAddress("0x82670f35306253222f8a165869b28c64739ac62e"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x498Bf2B1e120FeD3ad3D42EA2165E9b73f99C1e5"), 18),
+				arbTokens["wbtc"],
+				token.EtherOnChain(ctx.ChainId()),
+			},
+			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x82670f35306253222f8a165869b28c64739ac62e")},
 		),
 	)
 }

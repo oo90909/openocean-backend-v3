@@ -188,4 +188,28 @@ func registerMantleFactories(ctx protocol.Context) {
 		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
 		common.HexToAddress("0x86b223E83D2FA43456b433687c8F47A35a9bE24C"),
 	))
+
+	// FusionX V2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.FusionXV2,
+		common.HexToAddress("0xe5020961fa51ffd3662cdf307def18f9a87cce7c"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Mantle,
+			common.HexToAddress("0x0d922Fb1Bc191F64970ac40376643808b4B74Df9"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xba6c1933235fECa781fe896562895AdB59dedb8C"),
+			},
+		),
+	)
 }

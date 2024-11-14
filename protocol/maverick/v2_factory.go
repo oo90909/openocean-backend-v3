@@ -6,6 +6,7 @@ import (
 	goslices "slices"
 	"strings"
 	"sync"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/maverick"
@@ -118,6 +119,7 @@ func (f *MaverickV2ProtocolFactory) createProtocol(address common.Address, token
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = abis.Get(maverick.MaverickV2PoolABI)
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(30 * time.Second)
 	p.Flgs.Sendable = true
 	p.Flgs.SupportExactOutput = true
 	return p

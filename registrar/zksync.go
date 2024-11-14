@@ -317,4 +317,19 @@ func registerZksyncFactories(ctx protocol.Context) {
 	// 		solidly.SolidlyFactoryAbi,
 	// 	),
 	// )
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3ZK,
+			common.HexToAddress("0x8FdA5a7a8dCA67BBcDd10F02Fa0649A937215422"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xEEbB50700E6F9749FD936e734698573eaf65709E"),
+			},
+		),
+	)
 }

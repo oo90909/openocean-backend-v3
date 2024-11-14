@@ -80,6 +80,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"), 18, "DAI", "Dai Stablecoin"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6, "USD+", "USD+"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8, "cbBTC", "Coinbase Wrapped BTC"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -158,6 +160,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0x818ec0A7Fe18Ff94269904fCED6AE3DaE6d6dC0b"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0xA0fB8cd450c8Fd3a11901876cD5f17eB47C6bc50"), 18, "ETH", "Ether"),
 		token.NewCachedToken(chain.Telos, common.HexToAddress("0xB4B01216a5Bc8F1C8A33CD990A1239030E60C905"), 18, "STLOS", "Staked TLOS"),
+		token.NewCachedToken(chain.Telos, common.HexToAddress("0x8f7D64ea96D729EF24a0F30b4526D47b80d877B9"), 18, "USDM", "USDM Stablecoin"),
 	},
 	chain.Scroll: {
 		token.EtherOnChain(chain.Scroll),
@@ -264,5 +267,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Gravity: {
 		token.EtherOnChain(chain.Gravity),
 		token.EtherOnChain(chain.Gravity).Wrapped(),
+	},
+	chain.Ape: {
+		token.EtherOnChain(chain.Ape),
+		token.EtherOnChain(chain.Ape).Wrapped(),
+		token.NewCachedToken(chain.Ape, common.HexToAddress("0xcF800F4948D16F23333508191B1B1591daF70438"), 18, "ApeETH", "Ape ETH"),
+		token.NewCachedToken(chain.Ape, common.HexToAddress("0xA2235d059F80e176D931Ef76b6C51953Eb3fBEf4"), 18, "ApeUSD", "Ape USD"),
 	},
 }

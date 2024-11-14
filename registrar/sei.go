@@ -82,4 +82,19 @@ func registerSeiFactories(ctx protocol.Context) {
 			common.HexToAddress("0xe4816658ad10bF215053C533cceAe3f59e1f1087"),
 		),
 	)
+
+	// Dragonswap
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.DragonSwapV2,
+			common.HexToAddress("0x179D9a5592Bc77050796F7be28058c51cA575df4"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Dragon,
+				StateMulticall: common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+			},
+		),
+	)
 }

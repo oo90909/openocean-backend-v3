@@ -46,18 +46,17 @@ func (p *curveV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		VirtualPrice:        raws[11].(*big.Int),
 		AllowedExtraProfit:  raws[12].(*big.Int),
 		AdjustmentStep:      raws[13].(*big.Int),
-		MaHalfTime:          raws[14].(*big.Int),
 	}
 	n := len(p.tokens)
 	state.Balances = make([]*big.Int, n)
 	for i := range p.tokens {
-		state.Balances[i] = raws[i+15].(*big.Int)
+		state.Balances[i] = raws[i+14].(*big.Int)
 	}
 	state.Prices = make([]curveV2Price, n-1)
 	for i := 0; i < n-1; i++ {
-		state.Prices[i].Scale = raws[15+n+i*3].(*big.Int)
-		state.Prices[i].Oracle = raws[16+n+i*3].(*big.Int)
-		state.Prices[i].Last = raws[17+n+i*3].(*big.Int)
+		state.Prices[i].Scale = raws[14+n+i*3].(*big.Int)
+		state.Prices[i].Oracle = raws[15+n+i*3].(*big.Int)
+		state.Prices[i].Last = raws[16+n+i*3].(*big.Int)
 	}
 	if p.config.PoolToken == constants.ZeroAddress {
 		state.Token = raws[len(raws)-1].(common.Address)
@@ -84,7 +83,6 @@ func (p *curveV2Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("virtual_price"),
 		mc.Call("allowed_extra_profit"),
 		mc.Call("adjustment_step"),
-		mc.Call("ma_half_time"),
 	}
 	for i := range p.tokens {
 		calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))
@@ -231,7 +229,6 @@ func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *ty
 		c.OutFee = event.OutFee
 		c.AllowedExtraProfit = event.AllowedExtraProfit
 		c.AdjustmentStep = event.AdjustmentStep
-		c.MaHalfTime = event.MaHalfTime
 		return c, nil
 
 	case p.Abi.Events["RampAgamma"].ID:

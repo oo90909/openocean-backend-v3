@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -63,6 +64,21 @@ func registerGnosisFactories(ctx protocol.Context) {
 	))
 
 	registerGnosisCurves(ctx)
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Gnosis,
+			common.HexToAddress("0xe32F7dD7e3f098D518ff19A22d5f028e076489B1"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			},
+		),
+	)
 }
 
 func registerGnosisCurves(ctx protocol.Context) {
