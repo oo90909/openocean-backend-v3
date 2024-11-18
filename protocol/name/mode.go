@@ -11,5 +11,5 @@ var (
 	KimV4           ProtocolName = "KimV4"
 	VelodromeV2Mode ProtocolName = "VelodromeV2"
 	MorphexMode     ProtocolName = "Morphex"
-	VelodromeCL     ProtocolName = "VelodromeCL"
+	VelodromeCL     ProtocolName = "VelodromeSlipstream"
 )
