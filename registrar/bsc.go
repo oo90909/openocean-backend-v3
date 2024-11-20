@@ -23,6 +23,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/venus"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -590,6 +591,15 @@ func registerBscNerves(ctx protocol.Context) {
 			bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
 		),
 	)
+
+	// Venus
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0xcF6BB5389c92Bdda8a3747Ddb454cB7a64626C63"), 18, "XVS", "Venus"),
+		common.HexToAddress("0xd5b9AE835F4C59272032B3B954417179573331E0"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
 }
 
 func registerBscCurves(ctx protocol.Context) {
