@@ -125,13 +125,13 @@ func registerModeFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(
 		uniswap.NewUniswapV3ProtocolFactory(
 			ctx,
-			name.VelodromeCL,
+			name.VelodromeV3Mode,
 			common.HexToAddress("0x04625b046c69577efc40e6c0bb83cdbafab5a55f"),
 			[]uint64{1, 50, 100, 200, 2000}, // VelodromeV3 identifies pool with tickSpacing instead of fee
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3,
-				StateMulticall: common.HexToAddress(""),
+				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(common.HexToAddress("0x04625b046c69577efc40e6c0bb83cdbafab5a55f"), uniswap.CanonicalFactoryAbi)
