@@ -148,6 +148,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HashflowV3Bsc, showable: true},
 		{code: name.NativeBsc, showable: true},
 		{code: name.Fraxswap, showable: true},
+		{code: name.ElkBsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -202,6 +203,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwaapV2Polygon, showable: true},
 		{code: name.VirtuSwapPolygon, showable: true},
 		{code: name.WusdmPolygon, showable: true},
+		{code: name.ElkPolygon, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},
@@ -274,6 +276,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MaverickV2Arb, showable: true},
 		{code: name.SolidlyV3Arb, showable: true},
 		{code: name.WusdmArb, showable: true},
+		{code: name.ElkArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -317,6 +320,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WusdmBase, showable: true},
 		{code: name.AlienBaseCarbon, showable: true},
 		{code: name.AerodromeV3, showable: true},
+		{code: name.ElkBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

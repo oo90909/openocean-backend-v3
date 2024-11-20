@@ -483,6 +483,15 @@ func registerBaseGambits(ctx protocol.Context) {
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		baseTokens["usdc"],
 	))
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkBase,
+		common.HexToAddress("0xfbb4E52FEcc90924c79F980eb24a9794ae4aFFA4"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerBaseCurves(ctx protocol.Context) {

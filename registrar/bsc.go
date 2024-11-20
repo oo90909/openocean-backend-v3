@@ -590,6 +590,15 @@ func registerBscNerves(ctx protocol.Context) {
 			bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
 		),
 	)
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkBsc,
+		common.HexToAddress("0x31aFfd875e9f68cd6Cd12Cee8943566c9A4bBA13"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerBscCurves(ctx protocol.Context) {

@@ -770,6 +770,15 @@ func registerArbGambits(ctx protocol.Context) {
 		arbTokens["link"],
 		arbTokens["arb"],
 	))
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkArb,
+		common.HexToAddress("0xA59B2044EAFD15ee4deF138D410d764c9023E1F0"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerArbCurves(ctx protocol.Context) {
