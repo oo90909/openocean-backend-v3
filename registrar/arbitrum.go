@@ -833,6 +833,14 @@ func registerArbCurves(ctx protocol.Context) {
 				token.EtherOnChain(ctx.ChainId()),
 			},
 			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x82670f35306253222f8a165869b28c64739ac62e")},
+		).AddWithConfig(
+			common.HexToAddress("0x845C8bc94610807fCbaB5dd2bc7aC9DAbaFf3c55"),
+			[]token.Token{
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x498Bf2B1e120FeD3ad3D42EA2165E9b73f99C1e5"), 18),
+				arbTokens["arb"],
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x11cDb42B0EB46D95f990BeDD4695A6e3fA034978"), 18),
+			},
+			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x845C8bc94610807fCbaB5dd2bc7aC9DAbaFf3c55")},
 		),
 	)
 }
