@@ -130,7 +130,7 @@ func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
 				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
 			}
 			if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
-				call, _ := b.SafeTransferCall(b.Request.In, common.HexToAddress("0x78f21c46E649e1a77aF1b7bb86470909de2AdA93"), s.FeeShare)
+				call, _ := b.SafeTransferCall(b.Request.In, constants.FeeCollector, s.FeeShare)
 				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
 			}
 		}

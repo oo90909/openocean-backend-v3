@@ -686,6 +686,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KimV4, showable: true},
 		{code: name.VelodromeV2Mode, showable: true},
 		{code: name.MorphexMode, showable: true},
+		{code: name.VelodromeCL, showable: true},
 	},
 	chain.Rootstock: {
 		{code: name.Wrbtc, showable: false, fixed: true},

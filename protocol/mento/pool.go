@@ -67,6 +67,28 @@ var brokerAbi, _ = abi.JSON(strings.NewReader(`[
     }
 ]`))
 
+var reserveAbi, _ = abi.JSON(strings.NewReader(`[{
+	"constant": true,
+	"inputs": [
+		{
+			"internalType": "address",
+			"name": "token",
+			"type": "address"
+		}
+	],
+	"name": "isStableAsset",
+	"outputs": [
+		{
+			"internalType": "bool",
+			"name": "",
+			"type": "bool"
+		}
+	],
+	"payable": false,
+	"stateMutability": "view",
+	"type": "function"
+}]`))
+
 type mentoProtocol struct {
 	protocol.BaseStatefulProtocol[mentoState]
 
@@ -92,12 +114,15 @@ func (p *mentoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		config:           p.config,
 		Balance0:         raws[5].(*big.Int),
 		Balance1:         raws[6].(*big.Int),
+		StableAsset0:     raws[7].(bool),
+		StableAsset1:     raws[8].(bool),
 	}
 }
 
 func (p *mentoProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	oracles := multicall.NewContract(p.Factory().(*MentoProtocolFactory).oracles, abis.Get(mento.SortedOraclesABI))
+	reserve := multicall.NewContract(p.Factory().(*MentoProtocolFactory).reserve, &reserveAbi) //reserveAbi
 	return []*multicall.ContractCall{
 		mc.Call("getPoolExchange", p.exchangeId),
 		oracles.Call("isOldestReportExpired", p.config.ReferenceRateFeedID),
@@ -106,6 +131,8 @@ func (p *mentoProtocol) Calls() []*multicall.ContractCall {
 		oracles.Call("medianRate", p.config.ReferenceRateFeedID),
 		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Factory().(*MentoProtocolFactory).reserve),
 		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Factory().(*MentoProtocolFactory).reserve),
+		reserve.Call("isStableAsset", p.token0.Address()),
+		reserve.Call("isStableAsset", p.token1.Address()),
 	}
 }
 
