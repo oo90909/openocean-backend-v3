@@ -52,31 +52,38 @@ func handleMultiSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 
 		ctx := protocol.ContextOfChain(request.ChainId)
 		b.Build(ctx)
-		prices := ctx.Oracle().PricesToUsd(append([]token.Token{request.Out}, request.In...)...)
-		conf, _ := config.Chain(request.ChainId.Name())
-		swap := trade.MultiSwap{
-			In: b.In(prices[1:]),
-			Out: trade.Token{
-				Token: storage.Token{
-					Address:  request.Out.Address().Hex(),
-					Decimals: request.Out.Decimals(),
-					Symbol:   request.Out.Symbol(),
-					Name:     request.Out.Name(),
+
+		if !config.Syncer() {
+			prices := ctx.Oracle().PricesToUsd(append([]token.Token{request.Out}, request.In...)...)
+			conf, _ := config.Chain(request.ChainId.Name())
+			swap := trade.MultiSwap{
+				In: b.In(prices[1:]),
+				Out: trade.Token{
+					Token: storage.Token{
+						Address:  request.Out.Address().Hex(),
+						Decimals: request.Out.Decimals(),
+						Symbol:   request.Out.Symbol(),
+						Name:     request.Out.Name(),
+					},
+					Price: prices[0],
 				},
-				Price: prices[0],
-			},
-			From:     request.Account.Hex(),
-			To:       conf.ExchangeContract,
-			Swap:     b.Swap(),
-			GasPrice: request.GasPrice.String(),
-			ChainId:  request.ChainId,
+				From:     request.Account.Hex(),
+				To:       conf.ExchangeContract,
+				Swap:     b.Swap(),
+				GasPrice: request.GasPrice.String(),
+				ChainId:  request.ChainId,
+			}
+			ch <- &swap
 		}
-		ch <- &swap
 	})
 
 	res := <-ch
 	if res == nil {
-		c.AbortWithStatus(http.StatusInternalServerError)
+		if config.Syncer() {
+			c.Status(http.StatusOK)
+		} else {
+			c.AbortWithStatus(http.StatusInternalServerError)
+		}
 	} else {
 		c.JSON(http.StatusOK, res)
 	}
