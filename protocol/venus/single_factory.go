@@ -82,7 +82,7 @@ func (f *VenusSingleTokenFactory) AfterCalled(from token.Token, to token.Token, 
 		if access == 1 { // ConversionAccessibility.ALL
 			p := &venusSingleTokenProtocol{base: base, quote: quote}
 			p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, nil)
-			p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.ProtocolName(), quote.Address()))
+			p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s-%s", f.ProtocolName(), f.Address, quote.Address()))
 			p.SkipSubscribe()
 			p.Abi = f.Abi
 			p.Flgs.Sendable = true
