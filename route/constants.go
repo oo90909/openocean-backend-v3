@@ -248,6 +248,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Mode: {
 		token.EtherOnChain(chain.Mode),
 		token.EtherOnChain(chain.Mode).Wrapped(),
+		token.NewCachedToken(chain.Mode, common.HexToAddress("0xd988097fb8612cc24eeC14542bC03424c656005f"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Mode, common.HexToAddress("0xf0F161fDA2712DB8b566946122a5af183995e2eD"), 6, "USDT", "Tether USD"),
 	},
 	chain.Rootstock: {
 		token.EtherOnChain(chain.Rootstock),

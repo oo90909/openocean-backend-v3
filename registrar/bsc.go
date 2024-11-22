@@ -23,6 +23,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/venus"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -552,8 +553,59 @@ func registerBscFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkBsc,
+		common.HexToAddress("0x31aFfd875e9f68cd6Cd12Cee8943566c9A4bBA13"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	registerVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)
+}
+
+func registerVenus(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Bsc)
+
+	// Venus
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0xcF6BB5389c92Bdda8a3747Ddb454cB7a64626C63"), 18, "XVS", "Venus"),
+		common.HexToAddress("0xd5b9AE835F4C59272032B3B954417179573331E0"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		bscTokens["usdt"],
+		common.HexToAddress("0xD9f101AA67F3D72662609a2703387242452078C3"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		bscTokens["usdc"],
+		common.HexToAddress("0xa758c9C215B6c4198F0a0e3FA46395Fa15Db691b"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		bscTokens["eth"],
+		common.HexToAddress("0xca430B8A97Ea918fF634162acb0b731445B8195E"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		bscTokens["btcb"],
+		common.HexToAddress("0xE8CeAa79f082768f99266dFd208d665d2Dd18f53"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
 }
 
 func registerBscNerves(ctx protocol.Context) {
@@ -590,15 +642,6 @@ func registerBscNerves(ctx protocol.Context) {
 			bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
 		),
 	)
-
-	// Elk
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.ElkBsc,
-		common.HexToAddress("0x31aFfd875e9f68cd6Cd12Cee8943566c9A4bBA13"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
 }
 
 func registerBscCurves(ctx protocol.Context) {

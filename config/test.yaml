@@ -257,7 +257,7 @@ blast:
 mode:
     websocketUrl: "wss://lb.drpc.org/ogws?network=mode&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
     jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=mode&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-    callerContract: "0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"
+    callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     debug: true

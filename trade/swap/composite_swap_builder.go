@@ -3,6 +3,7 @@ package swap
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/protocol"
 	"backend.v3/route"
 	"backend.v3/trade"
@@ -42,18 +43,20 @@ func (b *CompositeSwapBuilder) Build(ctx protocol.Context) *CompositeSwapBuilder
 		}
 	}
 	b.pf = b.pf.ensure()
-	b.pf = b.pf.compute(amounts, ctx.LatestBlockNumber())
 
-	b.builders = make([]*SwapBuilder, len(requests))
-	for i := range requests {
-		builder := &SwapBuilder{
-			Request: requests[i],
-			pf:      b.pf.finders[i],
+	if !config.Syncer() {
+		b.pf = b.pf.compute(amounts, ctx.LatestBlockNumber())
+
+		b.builders = make([]*SwapBuilder, len(requests))
+		for i := range requests {
+			builder := &SwapBuilder{
+				Request: requests[i],
+				pf:      b.pf.finders[i],
+			}
+			builder.build(amounts[i], nil, nil)
+			b.builders[i] = builder
 		}
-		builder.build(amounts[i], nil, nil)
-		b.builders[i] = builder
 	}
-
 	return b
 }
 

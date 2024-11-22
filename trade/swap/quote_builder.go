@@ -3,6 +3,7 @@ package swap
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/protocol"
 	"backend.v3/route"
@@ -38,29 +39,31 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		)
 	}
 	b.pf = b.pf.ensure()
-	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
-	b.Output = b.pf.output()
-	if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
-		fee := new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
-		b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
-	}
+	if !config.Syncer() {
+		b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
-	if b.po == nil {
-		b.po = make(map[string]*big.Int)
-	}
-	pos := b.pf.protocolOutputs()
-	for _, po := range pos {
-		name := po.Backend().Name()
-		output, _, err := po.Output(po.Partition() - 1)
-		if err != nil || output.Cmp(constants.BigZero) == 0 {
-			continue
+		b.Output = b.pf.output()
+		if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
+			fee := new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
+			b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
 		}
-		if max, ok := b.po[name]; !ok || max.Cmp(output) < 0 {
-			b.po[name] = output
+
+		if b.po == nil {
+			b.po = make(map[string]*big.Int)
+		}
+		pos := b.pf.protocolOutputs()
+		for _, po := range pos {
+			name := po.Backend().Name()
+			output, _, err := po.Output(po.Partition() - 1)
+			if err != nil || output.Cmp(constants.BigZero) == 0 {
+				continue
+			}
+			if max, ok := b.po[name]; !ok || max.Cmp(output) < 0 {
+				b.po[name] = output
+			}
 		}
 	}
-
 	return b
 }
 

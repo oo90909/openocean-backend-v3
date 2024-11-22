@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -46,9 +47,11 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		)
 	}
 	b.pf = b.pf.ensure()
-	b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
-	b.build(amount, fee, feeShare)
 
+	if !config.Syncer() {
+		b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
+		b.build(amount, fee, feeShare)
+	}
 	return b
 }
 

@@ -149,6 +149,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HashflowV3Bsc, showable: true},
 		{code: name.NativeBsc, showable: true},
 		{code: name.Fraxswap, showable: true},
+		{code: name.Venus, showable: true},
 		{code: name.ElkBsc, showable: true},
 	},
 	chain.Polygon: {
@@ -691,7 +692,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KimV4, showable: true},
 		{code: name.VelodromeV2Mode, showable: true},
 		{code: name.MorphexMode, showable: true},
-		{code: name.VelodromeCL, showable: true},
+		{code: name.VelodromeV3Mode, showable: true},
 	},
 	chain.Rootstock: {
 		{code: name.Wrbtc, showable: false, fixed: true},
