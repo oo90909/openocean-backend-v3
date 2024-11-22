@@ -49,4 +49,5 @@ const (
 	Wusdm        ProtocolName = "WUSDM"
 	LitePsm      ProtocolName = "LitePSM"
 	ScrvUSD      ProtocolName = "SavingscrvUSD"
+	Pendle       ProtocolName = "Pendle"
 )
