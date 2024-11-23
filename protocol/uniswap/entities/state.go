@@ -123,7 +123,7 @@ func (ps *PoolState) MaxBitmapQueryRange() int32 {
 }
 
 func (ps *PoolState) RequireAmplifyBitmapQueryRange(br int32) bool {
-	if ps.Ticks.Empty() {
+	if len(ps.Ticks) <= 1 {
 		return true
 	}
 	tick := ps.Slot0.Tick.Int64()
