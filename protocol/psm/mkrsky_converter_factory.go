@@ -28,6 +28,7 @@ func NewMkrSkyConverterProtocolFactory(ctx protocol.Context, name name.ProtocolN
 	p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(time.Minute)
 	p.EnsureBaseProtocol(f, mkrSkyConverter)
 	p.Flgs.Sendable = true
+	p.Flgs.Slipless = true
 	p.Abi = abis.Get(psm.MkrSkyConverterABI)
 	f.p = p
 
