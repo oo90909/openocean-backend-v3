@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
@@ -597,6 +598,16 @@ func registerEthFactories(ctx protocol.Context) {
 			name.ScrvUSD,
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18), // crvUSD,
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0655977FEb2f289A4aB78af67BAB0d17aAb84367"), 18), // ScrvUSD
+		),
+	)
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.Pendle,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
 		),
 	)
 }
