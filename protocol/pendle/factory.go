@@ -43,7 +43,7 @@ func NewPendleProtocolFactory(ctx protocol.Context, name name.ProtocolName, addr
 func (f *PendleProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 	ch := make(chan []markets)
 	go f.refreshMarketMakers(ch)
-	go f.refreshPhrotocols(ch, nil)
+	go f.refreshProtocols(ch)
 }
 
 func (f *PendleProtocolFactory) refreshMarketMakers(ch chan<- []markets) (err error) {
@@ -66,7 +66,7 @@ func (f *PendleProtocolFactory) refreshMarketMakers(ch chan<- []markets) (err er
 		}
 	}()
 
-	f.Logger.Info().Msg("refresh market makers pendle")
+	f.Logger.Info().Msg("refresh Pendle market makers")
 	marketMakers, err := f.client.marketMakers(f.ChainId())
 	if err != nil {
 		return
@@ -75,36 +75,27 @@ func (f *PendleProtocolFactory) refreshMarketMakers(ch chan<- []markets) (err er
 	return
 }
 
-func (f *PendleProtocolFactory) refreshPhrotocols(ch <-chan []markets, markets []markets) {
+func (f *PendleProtocolFactory) refreshProtocols(ch <-chan []markets) {
 	defer func() {
 		if r := recover(); r != nil {
-			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "Phtotocols").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
-			go f.refreshPhrotocols(ch, markets) // auto restart after paniking  pendleProtocol
+			f.Logger.WithLevel(zerolog.PanicLevel).Str("refresh", "Protocols").Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			go f.refreshProtocols(ch) // auto restart after paniking  pendleProtocol
 		}
 	}()
 
 	tl := token.TokenLocatorOfChain(f.ChainId())
-	for {
-		select {
-		case value := <-ch:
-			markets = value
-		case <-time.NewTimer(time.Second).C:
-		}
-
+	for markets := range ch {
 		if len(markets) > 0 {
-
 			for _, m := range markets {
 				var p *pendleProtocol
 				market := common.HexToAddress(m.Address)
 				if _, ok := f.protocols.Load(market); !ok {
-
 					base, _ := tl.Locate(common.HexToAddress(strings.Split(m.UnderlyingAsset, "-")[1]))
 					pt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Pt, "-")[1]))
 					yt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Yt, "-")[1]))
-					//sy, _ := tl.Locate(common.HexToAddress(strings.Split(m.Sy, "-")[1]))
 
 					p = &pendleProtocol{base: base, pt: pt, yt: yt}
-					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil) // TODO handling gmxV2 events
+					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil)
 					p.EnsureBaseProtocol(f, market)
 					p.Abi = abis.Get(pendle.PendleMarketABI)
 					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(3 * time.Second)

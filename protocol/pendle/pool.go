@@ -17,7 +17,7 @@ import (
 )
 
 var ptAbi, _ = abi.JSON(strings.NewReader(`[{
-        "inputs": [], 
+        "inputs": [],
         "name": "pyIndexStored",
         "outputs": [
             {
@@ -36,7 +36,6 @@ type pendleProtocol struct {
 	base token.Token
 	pt   token.Token
 	yt   token.Token
-	//sy   token.Token
 }
 
 func (p *pendleProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -51,13 +50,11 @@ func (p *pendleProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 func (p *pendleProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	ytc := multicall.NewContract(p.yt.Address(), &ptAbi)
-
-	calls := []*multicall.ContractCall{
+	yt := multicall.NewContract(p.yt.Address(), &ptAbi)
+	return []*multicall.ContractCall{
 		mc.Call("readState", p.Address()),
-		ytc.Call("pyIndexStored"),
+		yt.Call("pyIndexStored"),
 	}
-	return calls
 }
 
 func (p *pendleProtocol) Supports(t token.Token) bool {
