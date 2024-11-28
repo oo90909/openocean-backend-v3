@@ -30,6 +30,12 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x5de8ab7e27f6e7a1fff3e5b337584aa43961beef"), 18, "SDEX", "SmarDex Token"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18, "USDe", "USDe"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18, "sUSDe", "Staked USDe"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "Usual USD"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xD9A442856C234a39a81a089C06451EBAa4306a72"), 18, "pufETH", "pufETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x35fA164735182de50811E8e2E824cFb9B6118ac2"), 18, "eETH", "ether.fi ETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xbf5495Efe5DB9ce00f80364C8B423567e58d2110"), 18, "ezETH", "Renzo Restaked ETH"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
