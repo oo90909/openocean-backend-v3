@@ -145,7 +145,7 @@ func ServiceStorageOfChain(chainId chain.ChainId) Storage {
 func init() {
 	client = &http.Client{
 		Transport: &http.Transport{
-			MaxConnsPerHost:     runtime.NumCPU() - 1,
+			MaxConnsPerHost:     runtime.NumCPU() * 2,
 			MaxIdleConnsPerHost: runtime.NumCPU() / 2,
 		},
 		Timeout: time.Second,
