@@ -17,7 +17,7 @@ import (
 var (
 	IMPLIED_RATE_TIME     = big.NewInt(31536000) // 365 * 86400
 	PERCENTAGE_DECIMALS   = big.NewInt(100)
-	MAX_MARKET_PROPORTION = constants.BigPows[18].Mul(constants.BigPows[18], big.NewInt(96)) //(1e18 * 96) / 100
+	MAX_MARKET_PROPORTION = new(big.Int).Mul(constants.BigPows[18], big.NewInt(96)) //(1e18 * 96) / 100
 	NINE                  = big.NewInt(999)
 	THOUSAND              = big.NewInt(1000)
 	ONE                   = new(big.Int).Exp(big.NewInt(10), big.NewInt(18), nil) //constants.BigPows[18]
