@@ -28,6 +28,7 @@ func NewDaiUsdsConverterProtocolFactory(ctx protocol.Context, name name.Protocol
 	p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(time.Minute)
 	p.EnsureBaseProtocol(f, daiUsdsConverter)
 	p.Flgs.Sendable = true
+	p.Flgs.Slipless = true
 	p.Abi = abis.Get(psm.DaiUsdsConverterABI)
 	f.p = p
 

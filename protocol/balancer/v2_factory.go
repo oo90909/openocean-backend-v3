@@ -106,6 +106,7 @@ func (f *BalancerV2ProtocolFactory) registerProtocols() (err error) {
 		if len(ps) < 1000 {
 			break
 		}
+		time.Sleep(500 * time.Millisecond) // reduce rate limit errors
 	}
 
 	protocols := make(map[string][]protocol.Protocol)
