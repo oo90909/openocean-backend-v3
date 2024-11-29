@@ -562,46 +562,46 @@ func registerBscFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	registerVenus(ctx)
+	registerBscVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)
 }
 
-func registerVenus(ctx protocol.Context) {
+func registerBscVenus(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Bsc)
 
 	// Venus
 	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
 		ctx,
-		name.Venus,
+		name.VenusBsc,
 		token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0xcF6BB5389c92Bdda8a3747Ddb454cB7a64626C63"), 18, "XVS", "Venus"),
 		common.HexToAddress("0xd5b9AE835F4C59272032B3B954417179573331E0"),
 		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
 	))
 	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
 		ctx,
-		name.Venus,
+		name.VenusBsc,
 		bscTokens["usdt"],
 		common.HexToAddress("0xD9f101AA67F3D72662609a2703387242452078C3"),
 		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
 	))
 	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
 		ctx,
-		name.Venus,
+		name.VenusBsc,
 		bscTokens["usdc"],
 		common.HexToAddress("0xa758c9C215B6c4198F0a0e3FA46395Fa15Db691b"),
 		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
 	))
 	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
 		ctx,
-		name.Venus,
+		name.VenusBsc,
 		bscTokens["eth"],
 		common.HexToAddress("0xca430B8A97Ea918fF634162acb0b731445B8195E"),
 		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
 	))
 	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
 		ctx,
-		name.Venus,
+		name.VenusBsc,
 		bscTokens["btcb"],
 		common.HexToAddress("0xE8CeAa79f082768f99266dFd208d665d2Dd18f53"),
 		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),

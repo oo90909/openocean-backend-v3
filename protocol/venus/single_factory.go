@@ -33,7 +33,7 @@ func NewVenusSingleTokenConverterFactory(ctx protocol.Context, name name.Protoco
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{converter}, nil)
 	f.EnsureBaseFactory(ctx, converter, name)
 	f.Abi = abis.Get(venus.VenusSingleTokenConverterABI)
-	f.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(15 * time.Second)
+	f.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
 	f.BeforeInvalidate = func() bool {
 		f.protocols.Range(func(_, value any) bool {
 			p := value.(*venusSingleTokenProtocol)
