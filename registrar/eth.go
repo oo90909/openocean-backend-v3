@@ -609,6 +609,15 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkEth,
+		common.HexToAddress("0x6511eBA915fC1b94b2364289CCa2b27AE5898d80"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 }

@@ -51,4 +51,5 @@ const (
 	ScrvUSD      ProtocolName = "SavingscrvUSD"
 	Pendle       ProtocolName = "Pendle"
 	Venus        ProtocolName = "Venus"
+	ElkEth       ProtocolName = "Elk"
 )
