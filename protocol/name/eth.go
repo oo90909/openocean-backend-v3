@@ -50,4 +50,5 @@ const (
 	LitePsm      ProtocolName = "LitePSM"
 	ScrvUSD      ProtocolName = "SavingscrvUSD"
 	Pendle       ProtocolName = "Pendle"
+	ElkEth       ProtocolName = "Elk"
 )

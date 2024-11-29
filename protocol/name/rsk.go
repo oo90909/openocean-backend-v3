@@ -7,4 +7,5 @@ var (
 	Sovryn         ProtocolName = "Sovryn"
 	SushiSwapRsk   ProtocolName = "SushiSwap"
 	SushiSwapV3Rsk ProtocolName = "SushiSwapV3"
+	ElkRsk         ProtocolName = "Elk"
 )

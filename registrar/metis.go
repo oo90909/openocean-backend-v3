@@ -85,4 +85,13 @@ func registerMetisFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd1F0A4E5444EEd0fbcd6624DCef7Ef33043E6168"), 18),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x433E43047B95cB83517abd7c9978Bdf7005E9938"), 8),
 	))
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkMetis,
+		common.HexToAddress("0xfbb4E52FEcc90924c79F980eb24a9794ae4aFFA4"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }

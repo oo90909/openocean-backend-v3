@@ -63,4 +63,13 @@ func registerRootstockFactories(ctx protocol.Context) {
 		common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
 		token.EtherOnChain(ctx.ChainId()),
 	))
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkRsk,
+		common.HexToAddress("0x69D10bc18cD588A4b70F836a471D4e9C2FD86092"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }

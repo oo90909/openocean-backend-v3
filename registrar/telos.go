@@ -93,4 +93,13 @@ func registerTelosFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 25, Denominator: 10000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkTelos,
+		common.HexToAddress("0x47c3163e691966f8c1b93B308A236DDB3C1C592d"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
