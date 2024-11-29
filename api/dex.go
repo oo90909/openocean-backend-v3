@@ -86,6 +86,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.LitePsm, showable: true},
 		{code: name.ScrvUSD, showable: true},
 		{code: name.Pendle, showable: true},
+		{code: name.Venus, showable: true},
 		{code: name.ElkEth, showable: true},
 	},
 	chain.Bsc: {
@@ -150,7 +151,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HashflowV3Bsc, showable: true},
 		{code: name.NativeBsc, showable: true},
 		{code: name.Fraxswap, showable: true},
-		{code: name.Venus, showable: true},
+		{code: name.VenusBsc, showable: true},
 		{code: name.ElkBsc, showable: true},
 	},
 	chain.Polygon: {

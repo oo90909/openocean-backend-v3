@@ -26,6 +26,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/venus"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -466,9 +467,6 @@ func registerEthFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae78736Cd615f374D3085123A210448E74Fc6393"), 18),
 	))
 
-	// Curve
-	registerCurves(ctx)
-
 	// Lido
 	ctx.MustRegisterFactory(wrapper.NewLidoWrapperFactory(
 		ctx,
@@ -618,6 +616,49 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x6511eBA915fC1b94b2364289CCa2b27AE5898d80"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	registerVenus(ctx)
+	registerCurves(ctx)
+}
+
+func registerVenus(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Eth)
+
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		ethTokens["usdc"],
+		common.HexToAddress("0xcEB9503f10B781E30213c0b320bCf3b3cE54216E"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		ethTokens["usdt"],
+		common.HexToAddress("0x4f55cb0a24D5542a3478B0E284259A6B850B06BD"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		ethTokens["wbtc"],
+		common.HexToAddress("0xDcCDE673Cd8988745dA384A7083B0bd22085dEA0"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		common.HexToAddress("0xb8fD67f215117FADeF06447Af31590309750529D"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3CC9d8f3689B83c91b7B59cAB4946B063EB894A"), 18), // XVS
+		common.HexToAddress("0x1FD30e761C3296fE36D9067b1e398FD97B4C0407"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
 	))
 }
 

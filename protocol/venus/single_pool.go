@@ -16,6 +16,7 @@ import (
 )
 
 type venusSingleTokenState struct {
+	Paused       bool     `json:"p"`
 	BasePrice    *big.Int `json:"bp"`
 	QuotePrice   *big.Int `json:"qp"`
 	Incentive    *big.Int `json:"inc"`
@@ -42,19 +43,22 @@ type venusSingleTokenProtocol struct {
 func (p *venusSingleTokenProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &venusSingleTokenState{
-		BasePrice:    raws[0].(*big.Int),
-		QuotePrice:   raws[1].(*big.Int),
-		Incentive:    raws[2].([]any)[0].(*big.Int),
-		QuoteBalance: raws[3].(*big.Int),
+		Paused:       raws[0].(bool),
+		BasePrice:    raws[1].(*big.Int),
+		QuotePrice:   raws[2].(*big.Int),
+		Incentive:    raws[3].([]any)[0].(*big.Int),
+		QuoteBalance: raws[4].(*big.Int),
 	}
 }
 
 func (p *venusSingleTokenProtocol) Calls() []*multicall.ContractCall {
+	mc := multicall.NewContract(p.Address(), p.Abi)
 	oracle := multicall.NewContract(p.Factory().(*VenusSingleTokenFactory).oracle, abis.Get(venus.ResilientOracleABI))
 	return []*multicall.ContractCall{
+		mc.Call("conversionPaused"),
 		oracle.Call("getPrice", p.base.Address()),
 		oracle.Call("getPrice", p.quote.Address()),
-		multicall.NewContract(p.Address(), p.Abi).Call("conversionConfigurations", p.base.Address(), p.quote.Address()),
+		mc.Call("conversionConfigurations", p.base.Address(), p.quote.Address()),
 		multicall.NewContract(p.quote.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
 }
@@ -65,7 +69,7 @@ func (p *venusSingleTokenProtocol) Supports(t token.Token) bool {
 
 func (p *venusSingleTokenProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.Paused {
 		return nil
 	}
 	gas := gasstation.GetOrDefault(p, 240_000)
