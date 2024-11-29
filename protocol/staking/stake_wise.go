@@ -31,7 +31,6 @@ func NewStakeWiseProtocolFactory(ctx protocol.Context, name name.ProtocolName, p
 	p.EnsureStatefulLogSubscriber(ctx, []common.Address{pool}, nil)
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
-	p.Flgs.SupportExactOutput = true
 	p.Flgs.Slipless = true
 	p.Abi = abis.Get(staking.StakeWiseABI)
 	f.p = p

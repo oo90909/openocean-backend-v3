@@ -17,7 +17,7 @@ import (
 var (
 	IMPLIED_RATE_TIME     = big.NewInt(31536000) // 365 * 86400
 	PERCENTAGE_DECIMALS   = big.NewInt(100)
-	MAX_MARKET_PROPORTION = constants.BigPows[18].Mul(constants.BigPows[18], big.NewInt(96)) //(1e18 * 96) / 100
+	MAX_MARKET_PROPORTION = new(big.Int).Mul(constants.BigPows[18], big.NewInt(96)) //(1e18 * 96) / 100
 	NINE                  = big.NewInt(999)
 	THOUSAND              = big.NewInt(1000)
 	ONE                   = new(big.Int).Exp(big.NewInt(10), big.NewInt(18), nil) //constants.BigPows[18]
@@ -41,21 +41,20 @@ type pendleClient struct {
 	apiUrl *url.URL
 }
 
-type ReadState struct {
-	TotalPt           *big.Int
-	TotalSy           *big.Int
-	TotalLp           *big.Int
-	ScalarRoot        *big.Int
-	Expiry            *big.Int
-	LnFeeRateRoot     *big.Int
-	ReserveFeePercent *big.Int
-	LastLnImpliedRate *big.Int
+type readState struct {
+	TotalPt           *big.Int `json:"pt"`
+	TotalSy           *big.Int `json:"sy"`
+	TotalLp           *big.Int `json:"lp"`
+	ScalarRoot        *big.Int `json:"sr"`
+	Expiry            *big.Int `json:"exp"`
+	LnFeeRateRoot     *big.Int `json:"lf"`
+	ReserveFeePercent *big.Int `json:"rf"`
+	LastLnImpliedRate *big.Int `json:"llir"`
 }
 
 type pendleState struct {
-	State *ReadState `json:"rs"`
-
-	Index *big.Int `json:"index"`
+	State *readState `json:"rs"`
+	Index *big.Int   `json:"index"`
 }
 
 type MarketPreCompute struct {
@@ -123,7 +122,7 @@ func (s *pendleState) compute(baseIn bool, input *big.Int) *big.Int {
 	return output
 }
 
-func (s *ReadState) ptToToken(exactPtIn, index *big.Int, comp *MarketPreCompute) *big.Int {
+func (s *readState) ptToToken(exactPtIn, index *big.Int, comp *MarketPreCompute) *big.Int {
 	netPtToAccount := new(big.Int).Neg(exactPtIn)
 	if s.TotalPt.Cmp(netPtToAccount) <= 0 {
 		return constants.BigZero
@@ -135,7 +134,7 @@ func (s *ReadState) ptToToken(exactPtIn, index *big.Int, comp *MarketPreCompute)
 	return constants.BigZero
 }
 
-func (s *ReadState) tokenToPt(exactSyIn, index *big.Int, approx *ApproxParams, comp *MarketPreCompute) *big.Int {
+func (s *readState) tokenToPt(exactSyIn, index *big.Int, approx *ApproxParams, comp *MarketPreCompute) *big.Int {
 	approx.guessMax = guessMaxMin(comp, s.TotalPt)
 	if approx.guessMax == nil {
 		return constants.BigZero
@@ -182,7 +181,7 @@ func pyIndexCurrent(pyIndexStored *big.Int) *big.Int {
 	}
 	return ONE
 }
-func (s *ReadState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.Int) *big.Int {
+func (s *readState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.Int) *big.Int {
 	preFeeExchangeRate := getExchangeRate(
 		s.TotalPt,
 		comp.totalAsset,
@@ -233,7 +232,7 @@ func getExchangeRate(totalPt, totalAsset, rateScalar, rateAnchor, netPtToAccount
 	return exchangeRate
 }
 
-func (s *ReadState) getMarketPreCompute(blockTime, index *big.Int) *MarketPreCompute {
+func (s *readState) getMarketPreCompute(blockTime, index *big.Int) *MarketPreCompute {
 	timeToExpiry := new(big.Int).Sub(s.Expiry, blockTime)
 
 	res := new(MarketPreCompute)
@@ -299,8 +298,8 @@ func nextGuess(approx *ApproxParams, iter uint64) *big.Int {
 	return nil
 }
 
-func fromPendleState(ms *pendle.MarketState) *ReadState {
-	return &ReadState{
+func fromPendleState(ms *pendle.MarketState) *readState {
+	return &readState{
 		TotalPt:           ms.TotalPt,
 		TotalSy:           ms.TotalSy,
 		TotalLp:           ms.TotalLp,

@@ -34,6 +34,7 @@ func NewPolMigratorFactory(ctx protocol.Context, name name.ProtocolName, migrato
 	m := &polMigrator{matic: matic, pol: pol}
 	m.EnsureStatefulLogSubscriber(ctx, []common.Address{migrator}, m.processLog)
 	m.EnsureBaseProtocol(f, migrator)
+	m.Flgs.Slipless = true
 	m.Abi = abis.Get(staking.PolMigratorABI)
 	f.m = m
 

@@ -31,7 +31,9 @@ func (f *GsmProtocolFactory) Add(asset token.Token, module common.Address) *GsmP
 	p.LogSubscriberConfig.Transfers = []token.Token{f.gho, asset}
 	p.EnsureBaseProtocol(f, module)
 	p.Flgs.Sendable = true
+	p.Flgs.Slipless = true
 	p.Abi = abis.Get(gsm.GsmABI)
+
 	f.protocols[asset.Address()] = p
 	return f
 }
