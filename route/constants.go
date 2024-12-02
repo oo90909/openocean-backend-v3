@@ -250,6 +250,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Blast),
 		token.EtherOnChain(chain.Blast).Wrapped(),
 		token.NewCachedToken(chain.Blast, common.HexToAddress("0x4300000000000000000000000000000000000003"), 18, "USDB", "USDB"),
+		token.NewCachedToken(chain.Blast, common.HexToAddress("0xC19669A405067927865B40Ea045a2baabbbe57f5"), 18, "STAR", "STAR"),
 	},
 	chain.Mode: {
 		token.EtherOnChain(chain.Mode),
