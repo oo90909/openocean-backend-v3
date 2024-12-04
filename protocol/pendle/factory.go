@@ -93,8 +93,9 @@ func (f *PendleProtocolFactory) refreshProtocols(ch <-chan []markets) {
 					base, _ := tl.Locate(common.HexToAddress(strings.Split(m.UnderlyingAsset, "-")[1]))
 					pt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Pt, "-")[1]))
 					yt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Yt, "-")[1]))
+					sy, _ := tl.Locate(common.HexToAddress(strings.Split(m.Sy, "-")[1]))
 
-					p = &pendleProtocol{base: base, pt: pt, yt: yt}
+					p = &pendleProtocol{base: base, pt: pt, yt: yt, sy: sy}
 					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil)
 					p.EnsureBaseProtocol(f, market)
 					p.Abi = abis.Get(pendle.PendleMarketABI)
