@@ -2,6 +2,7 @@ package protocol
 
 import (
 	"fmt"
+	"math"
 	"sync"
 	"time"
 
@@ -353,8 +354,13 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 			}
 		}()
 		ctx.preflight(eagerAwares)
-		fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
-		fetcher.FetchSlice(50)
+		if ctx.chainId == chain.Gravity {
+			fetcher := state.NewMulticallStateFetcherWithBlock(ctx.m, math.MaxUint64, eagerAwares...)
+			fetcher.FetchSlice(50)
+		} else {
+			fetcher := state.NewMulticallStateFetcher(ctx.m, eagerAwares...)
+			fetcher.FetchSlice(50)
+		}
 
 		go func() {
 			ctx.awaresChan <- lazyAwares
@@ -389,8 +395,13 @@ func (ctx *protocolContext) handleAwares() {
 			t.Reset(awaresDuration)
 		}()
 		ctx.preflight(awares)
-		fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
-		fetcher.FetchSlice(50)
+		if ctx.chainId == chain.Gravity {
+			fetcher := state.NewMulticallStateFetcherWithBlock(ctx.m, math.MaxUint64, awares...)
+			fetcher.FetchSlice(50)
+		} else {
+			fetcher := state.NewMulticallStateFetcher(ctx.m, awares...)
+			fetcher.FetchSlice(50)
+		}
 	}
 
 	for {

@@ -2,6 +2,7 @@ package state
 
 import (
 	"fmt"
+	"math"
 	"sync"
 
 	"backend.v3/config"
@@ -60,7 +61,18 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 				var err error
 				ctx, cancel := config.RpcContext()
 				defer cancel()
-				if bn > 0 {
+
+				if bn == math.MaxUint64 {
+					blockNumber, err = m.BlockNumber(ctx)
+					if err != nil {
+						Fetch(m, consumers, callCounts, calls, slice, consume, bn)
+						return
+					}
+
+					ctx, cancel = config.RpcContext()
+					defer cancel()
+					_, results, err = m.Aggregate(ctx, calls...)
+				} else if bn > 0 {
 					blockNumber, results, err = m.AggregateWithBlock(ctx, bn, calls...)
 				} else {
 					blockNumber, results, err = m.Aggregate(ctx, calls...)

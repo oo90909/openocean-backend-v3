@@ -134,6 +134,10 @@ func (m *Multicall) tryAggregate(ctx context.Context, bn *big.Int, calls ...*Con
 	return
 }
 
+func (m *Multicall) BlockNumber(ctx context.Context) (uint64, error) {
+	return m.client().BlockNumber(ctx)
+}
+
 var multicallInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*Multicall, error) {
 	return NewMulticallWithCollaborators(chainId, chainId.MulticallContract(), chainId.RpcClient(), chainId.CollaborateRpcClients()), nil
 })
