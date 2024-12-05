@@ -53,8 +53,9 @@ type readState struct {
 }
 
 type pendleState struct {
-	State *readState `json:"rs"`
-	Index *big.Int   `json:"index"`
+	State        *readState `json:"rs"`
+	Index        *big.Int   `json:"index"`
+	ExchangeRate *big.Int   `json:"er"`
 }
 
 type MarketPreCompute struct {
@@ -100,7 +101,7 @@ func (hc *pendleClient) marketMakers(chainId chain.ChainId) (*marketMakers, erro
 func (s *pendleState) compute(baseIn bool, input *big.Int) *big.Int {
 
 	readState := s.State
-	index := pyIndexCurrent(s.Index)
+	index := pyIndexCurrent(s.Index, s.ExchangeRate)
 	blockTime := big.NewInt(time.Now().Unix())
 	var output *big.Int
 	comp := readState.getMarketPreCompute(blockTime, index)
@@ -175,11 +176,11 @@ func guessMaxMin(comp *MarketPreCompute, totalPt *big.Int) *big.Int {
 	return maxPtOut
 }
 
-func pyIndexCurrent(pyIndexStored *big.Int) *big.Int {
-	if pyIndexStored.Cmp(ONE) > 0 {
+func pyIndexCurrent(pyIndexStored, exchangeRate *big.Int) *big.Int {
+	if pyIndexStored.Cmp(exchangeRate) > 0 {
 		return pyIndexStored
 	}
-	return ONE
+	return exchangeRate
 }
 func (s *readState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.Int) *big.Int {
 	preFeeExchangeRate := getExchangeRate(

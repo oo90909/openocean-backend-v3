@@ -29,6 +29,19 @@ var ptAbi, _ = abi.JSON(strings.NewReader(`[{
         "stateMutability": "view",
         "type": "function"
     }]`))
+var syAbi, _ = abi.JSON(strings.NewReader(`[{
+        "inputs": [],
+        "name": "exchangeRate",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }]`))
 
 type pendleProtocol struct {
 	protocol.BaseStatefulProtocol[pendleState]
@@ -36,14 +49,16 @@ type pendleProtocol struct {
 	base token.Token
 	pt   token.Token
 	yt   token.Token
+	sy   token.Token
 }
 
 func (p *pendleProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	state := new(pendle.MarketState)
 	s := &pendleState{
-		State: fromPendleState(abi.ConvertType(raws[0], state).(*pendle.MarketState)),
-		Index: raws[1].(*big.Int),
+		State:        fromPendleState(abi.ConvertType(raws[0], state).(*pendle.MarketState)),
+		Index:        raws[1].(*big.Int),
+		ExchangeRate: raws[2].(*big.Int),
 	}
 	return s
 }
@@ -51,9 +66,11 @@ func (p *pendleProtocol) NormalizeState(raw any, blockNumber uint64) any {
 func (p *pendleProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	yt := multicall.NewContract(p.yt.Address(), &ptAbi)
+	sy := multicall.NewContract(p.sy.Address(), &syAbi)
 	return []*multicall.ContractCall{
 		mc.Call("readState", p.Address()),
 		yt.Call("pyIndexStored"),
+		sy.Call("exchangeRate"),
 	}
 }
 
