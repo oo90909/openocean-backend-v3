@@ -620,6 +620,17 @@ func registerEthFactories(ctx protocol.Context) {
 
 	registerVenus(ctx)
 	registerCurves(ctx)
+
+	// TETH
+	ctx.MustRegisterFactory(
+		staking.NewTEthProtocolFactory(
+			ctx,
+			name.Treehouse,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18), // wstETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD11c452fc99cF405034ee446803b6F6c1F6d5ED8"), 18), // TETH
+			common.HexToAddress("0xefa3fa8e85d2b3cfdb250cdea156c2c6c90628f5"),
+		),
+	)
 }
 
 func registerVenus(ctx protocol.Context) {
@@ -752,6 +763,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x0f2F4D68308dB60d36268a602EF273421A227021"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xF1376bceF0f78459C0Ed0ba5ddce976F1ddF51F4"), 18), //uniETH
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		).AddNg(
+			common.HexToAddress("0xa10d15538e09479186b4d3278ba5c979110dddb1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD11c452fc99cF405034ee446803b6F6c1F6d5ED8"), 18), // TETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18), // wstETH
 		),
 	)
 

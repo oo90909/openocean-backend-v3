@@ -52,4 +52,5 @@ const (
 	Pendle       ProtocolName = "Pendle"
 	Venus        ProtocolName = "Venus"
 	ElkEth       ProtocolName = "Elk"
+	Treehouse    ProtocolName = "Treehouse"
 )
