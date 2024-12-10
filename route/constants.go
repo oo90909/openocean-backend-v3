@@ -40,6 +40,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x8236a87084f8B84306f72007F36F2618A5634494"), 8, "LBTC", "Lombard Staked Bitcoin"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0xd9D920AA40f578ab794426F5C90F6C731D159DEf"), 18, "SolvBTC.BBN", "SolvBTC Babylon"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x657e8C867D8B37dCC18fA4Caead9C45EB088C642"), 8, "eBTC", "ether.fi BTC"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xF469fBD2abcd6B9de8E169d128226C0Fc90a012e"), 8, "pumpBTC", "pumpBTC"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
