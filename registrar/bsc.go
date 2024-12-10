@@ -606,6 +606,13 @@ func registerBscVenus(ctx protocol.Context) {
 		common.HexToAddress("0xE8CeAa79f082768f99266dFd208d665d2Dd18f53"),
 		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
 	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.VenusBsc,
+		bscTokens["usdt"],
+		common.HexToAddress("0xA5622D276CcbB8d9BBE3D1ffd1BB11a0032E53F0"),
+		common.HexToAddress("0x6592b5DE802159F3E74B2486b091D11a8256ab8A"),
+	))
 }
 
 func registerBscNerves(ctx protocol.Context) {
