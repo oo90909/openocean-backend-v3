@@ -83,8 +83,9 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 		cb = b.pf.buildCalls(cb)
 
 		// settlement
+		output := new(big.Int).Set(b.Output) // cache the output without fee
 		s := trade.Settlement{
-			Output:    b.Output, // use output without trading fee for settlement
+			Output:    output, // use output without trading fee for settlement
 			Collector: constants.FeeCollector,
 			Fee:       fee,
 			FeeShare:  feeShare,
@@ -156,6 +157,7 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 			}
 		}
 
+		b.Output = output // reset the output with fee for api display
 		b.RfqDeadline = cb.RfqDeadline()
 	}
 }

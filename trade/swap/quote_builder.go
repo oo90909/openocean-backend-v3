@@ -44,10 +44,10 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
 
 		b.Output = b.pf.output()
-		if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
-			fee := new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
-			b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
-		}
+		// if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
+		// 	fee := new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
+		// 	b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
+		// }
 
 		if b.po == nil {
 			b.po = make(map[string]*big.Int)
