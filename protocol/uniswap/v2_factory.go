@@ -25,10 +25,11 @@ import (
 )
 
 var (
-	UniswapV2FactoryAbi = abis.Get(uniswap.UniswapV2FactoryABI)
-	UniswapV2PoolAbi    = abis.Get(uniswap.UniswapV2PoolABI)
-	FeeFactoryAbi       = abis.Get(uniswap.FeeFactoryABI)
-	FeePoolAbi          = abis.Get(uniswap.FeePoolABI)
+	UniswapV2FactoryAbi  = abis.Get(uniswap.UniswapV2FactoryABI)
+	UniswapV2PoolAbi     = abis.Get(uniswap.UniswapV2PoolABI)
+	FeeFactoryAbi        = abis.Get(uniswap.FeeFactoryABI)
+	FeePoolAbi           = abis.Get(uniswap.FeePoolABI)
+	FeePoolMetropolisABI = abis.Get(uniswap.FeePoolMetropolisABI)
 )
 
 type Fee struct {

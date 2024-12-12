@@ -288,4 +288,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Ape, common.HexToAddress("0xcF800F4948D16F23333508191B1B1591daF70438"), 18, "ApeETH", "Ape ETH"),
 		token.NewCachedToken(chain.Ape, common.HexToAddress("0xA2235d059F80e176D931Ef76b6C51953Eb3fBEf4"), 18, "ApeUSD", "Ape USD"),
 	},
+	chain.Sonic: {
+		token.EtherOnChain(chain.Sonic),
+		token.EtherOnChain(chain.Sonic).Wrapped(),
+	},
 }
