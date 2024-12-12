@@ -60,7 +60,7 @@ func (f *NativeWrapperFactory) ProtocolName() string {
 }
 
 func (f *NativeWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if (from.Native() && from.Wrapped().Equals(to)) || (to.Native() && to.Wrapped().Equals(from)) {
+	if f.protocol.Supports(from) && f.protocol.Supports(to) {
 		return []protocol.Protocol{f.protocol}
 	}
 	return nil
