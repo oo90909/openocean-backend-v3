@@ -53,8 +53,8 @@ type strategy struct {
 	Orders   [2]*order `json:"orders"`
 }
 
-func bancorCarbonId(strategyId *big.Int) string {
-	return fmt.Sprint("bancorCarbon-", strategyId)
+func bancorCarbonId(protocolName string, strategyId *big.Int) string {
+	return fmt.Sprint(protocolName, "-", strategyId)
 }
 
 func fromBancorStrategy(st *bancor.Strategy) *strategy {

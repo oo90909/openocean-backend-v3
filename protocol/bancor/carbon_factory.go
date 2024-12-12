@@ -199,7 +199,7 @@ func (f *BancorCarbonProtocolFactory) createProtocol(strategyId *big.Int, token0
 		token1:     token1,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
-	p.EnsureBaseProtocolWithId(f, f.Address, bancorCarbonId(strategyId))
+	p.EnsureBaseProtocolWithId(f, f.Address, bancorCarbonId(f.ProtocolName(), strategyId))
 	p.SkipSubscribe() // logs will be handled in factory
 	p.Abi = f.Abi
 	p.LogSubscriberConfig.Serialized = true // hack do not remove
@@ -305,7 +305,7 @@ func (f *BancorCarbonProtocolFactory) add(t0, t1 common.Address, strategyId *big
 
 	pair := fmt.Sprintf("%s%s%s", t0, constants.PairSep, t1)
 	f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-		id := bancorCarbonId(strategyId)
+		id := bancorCarbonId(f.ProtocolName(), strategyId)
 		// unnecessary check?
 		if !slices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == id }) {
 			p := f.createProtocol(strategyId, token0, token1)
