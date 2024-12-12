@@ -210,6 +210,16 @@ func (pf *pathFinder) buildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 			d = append(d, trade.DistributedValue[*route.Route]{Index: i, Part: part, Value: pf.routes[i]})
 		}
 	}
+
+	// eagerly set flags unsupported chains
+	chainId := pf.ctx.ChainId()
+	if chainId.DisableUniswapV2Call() {
+		b.Flags = b.Flags.Set(trade.DisableUniswapV2Caller)
+	}
+	if chainId.DisableUniswapV3Call() {
+		b.Flags = b.Flags.Set(trade.DisableUniswapV3Caller)
+	}
+
 	d.Range(func(index int, part uint8, value *route.Route, cd trade.CallDistribution) {
 		b.SetRouteDistribution(cd)
 		value.BuildCalls(b, part)
