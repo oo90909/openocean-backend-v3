@@ -9,4 +9,5 @@ var (
 	Metropolis      ProtocolName = "Metropolis"
 	SpookySwapSonic ProtocolName = "SpookySwap"
 	SpookyV3Sonic   ProtocolName = "SpookySwapV3"
+	WagmiSonic      ProtocolName = "Wagmi"
 )

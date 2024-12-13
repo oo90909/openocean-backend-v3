@@ -103,4 +103,19 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Wagmi
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.WagmiSonic,
+			common.HexToAddress("0x56CFC796bC88C9c7e1b38C2b0aF9B7120B079aef"),
+			append(uniswap.DefaultV3Fees, 1500),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Wagmi,
+				StateMulticall: common.HexToAddress(""),
+			},
+		),
+	)
+
 }
