@@ -618,9 +618,6 @@ func registerEthFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	registerVenus(ctx)
-	registerCurves(ctx)
-
 	// TETH
 	ctx.MustRegisterFactory(
 		staking.NewTEthProtocolFactory(
@@ -631,6 +628,9 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0xefa3fa8e85d2b3cfdb250cdea156c2c6c90628f5"),
 		),
 	)
+
+	registerVenus(ctx)
+	registerCurves(ctx)
 }
 
 func registerVenus(ctx protocol.Context) {
