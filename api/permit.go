@@ -20,13 +20,14 @@ var (
 	hashName = crypto.Keccak256([]byte("Permit2"))
 
 	permit2 = map[chain.ChainId]string{
-		chain.Eth:      "0x000000000022D473030F116dDEE9F6B43aC78BA3",
-		chain.Arbitrum: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
-		chain.Optimism: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
-		chain.Polygon:  "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+		chain.Zksync: "0x0000000000225e31D15943971F47aD3022F714Fa",
 	}
 	permit2DomainSeparator = chain.NewChainInstances(func(chainId chain.ChainId) ([]byte, error) {
-		p := common.HexToAddress(permit2[chainId])
+		c, ok := permit2[chainId]
+		if !ok {
+			c = "0x000000000022D473030F116dDEE9F6B43aC78BA3" // default permit2 address
+		}
+		p := common.HexToAddress(c)
 		if p == constants.ZeroAddress {
 			return nil, chain.UnsupportedChainError(chainId)
 		}
