@@ -214,7 +214,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Harmony, common.HexToAddress("0x6983D1E6DEf3690C4d616b13597A09e6193EA013"), 18, "1ETH", "ETH"),
 	},
 	chain.Metis: {
-		token.EtherOnChain(chain.Metis),
 		token.EtherOnChain(chain.Metis).Wrapped(),
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0x71802e8F394BB9d05a1b8E9d0562917609FD7325"), 18, "WMETIS", "Wrapped METIS"),
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0x75cb093E4D61d2A2e65D8e0BBb01DE8d89b53481"), 18, "WMETIS", "Wrapped METIS"),
