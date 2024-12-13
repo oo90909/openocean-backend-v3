@@ -10,4 +10,5 @@ var (
 	SpookySwapSonic ProtocolName = "SpookySwap"
 	SpookyV3Sonic   ProtocolName = "SpookySwapV3"
 	WagmiSonic      ProtocolName = "Wagmi"
+	UniswapV3Sonic  ProtocolName = "UniswapV3"
 )

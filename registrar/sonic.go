@@ -118,4 +118,19 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Sonic,
+			common.HexToAddress("0xcb2436774C3e191c85056d248EF4260ce5f27A9D"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress(""),
+			},
+		),
+	)
+
 }
