@@ -189,6 +189,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 				ExecutionFee:                 b.GmxFee,
 				CallbackGasLimit:             constants.BigZero,
 				MinOutputAmount:              b.Request.MinOutput(args.Output),
+				ValidFromTime:                constants.BigZero,
 			},
 			ShouldUnwrapNativeToken: to.Native(),
 		},
