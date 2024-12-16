@@ -700,7 +700,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(gambit.NewGmxV2ProtocolFactory(
 		ctx,
 		name.GmxV2Arb,
-		common.HexToAddress("0x69c527fc77291722b52649e45c838e41be8bf5d5"),
+		common.HexToAddress("0x900173A66dbD345006C51fA35fA3aB760FcD843b"),
 		common.HexToAddress("0x5ca84c34a381434786738735265b9f3fd814b824"),
 		common.HexToAddress("0xFD70de6b91282D8017aA4E741e9Ae325CAb992d8"),
 		common.HexToAddress("0x31ef83a530fde1b38ee9a18093a333d8bbbc40d5"),
