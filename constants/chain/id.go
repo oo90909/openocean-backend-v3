@@ -173,7 +173,7 @@ var (
 		Moonriver: 6 * time.Second,
 		Gravity:   250 * time.Millisecond,
 		Ape:       time.Second, // approximate
-		Sonic:     3 * time.Second,
+		Sonic:     time.Second, // approximate
 	}
 )
 
