@@ -1,0 +1,168 @@
+package registrar
+
+import (
+	"math/big"
+
+	"backend.v3/constants"
+	"backend.v3/pkg/multicall"
+	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wrapper"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerSonicFactories(ctx protocol.Context) {
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Ws, nil))
+
+	// Equalizer
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactoryWithVariant(
+			ctx,
+			name.EqualizerSonic,
+			common.HexToAddress("0xDDD9845Ba0D8f38d3045f804f67A1a8B9A528FcC"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xDDD9845Ba0D8f38d3045f804f67A1a8B9A528FcC"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getRealFee", pool)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, constants.BigPows[18]
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+			solidly.VariantEqualizer,
+		),
+	)
+
+	// SilverSwap
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.SilverSwap,
+		common.HexToAddress("0xb860200BD68dc39cEAfd6ebb82883f189f4CdA76"),
+		algebra.Config{
+			Variant:             variant.SpiritSwapV3,
+			StateMulticall:      common.HexToAddress("0x0b1019859C10FC7018081f29580724455Fe9FeE0"),
+			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
+			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
+
+	// MetropolisV1
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MetropolisV1,
+		common.HexToAddress("0x1570300e9cFEC66c9Fb0C8bc14366C86EB170Ad0"),
+		&uniswap.Fee{
+			Numerator:   300,
+			Denominator: 100000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("feeAmount")
+			},
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Metropolis
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.Metropolis,
+		common.HexToAddress("0x39D966c1BaFe7D3F1F53dA4845805E15f7D6EE43"),
+		common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+		[]uint64{1, 2, 5, 10, 15, 20, 25, 30, 50, 100},
+	))
+
+	// SpookySwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SpookySwapSonic,
+		common.HexToAddress("0xEE4bC42157cf65291Ba2FE839AE127e3Cc76f741"),
+		&uniswap.Fee{Numerator: 2, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// SpookyV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SpookyV3Sonic,
+			common.HexToAddress("0x3D91B700252e0E3eE7805d12e048a988Ab69C8ad"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SpookyV3,
+				StateMulticall: common.HexToAddress("0x8C7Ba8F245aEF3216698087461e05B85483F791f"),
+			},
+		),
+	)
+
+	// Wagmi
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.WagmiSonic,
+			common.HexToAddress("0x56CFC796bC88C9c7e1b38C2b0aF9B7120B079aef"),
+			append(uniswap.DefaultV3Fees, 1500), // TODO fee=0?
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Wagmi,
+				StateMulticall: common.HexToAddress("0x8C7Ba8F245aEF3216698087461e05B85483F791f"),
+			},
+		),
+	)
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Sonic,
+			common.HexToAddress("0xcb2436774C3e191c85056d248EF4260ce5f27A9D"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x8C7Ba8F245aEF3216698087461e05B85483F791f"),
+			},
+		),
+	)
+
+	// SolidlyV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SolidlyV3Sonic,
+			common.HexToAddress("0x777fAca731b17E8847eBF175c94DbE9d81A8f630"),
+			[]uint64{1, 10, 50, 100},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.NoVariant,
+				StateMulticall: common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
+						return mc.Call("slot0")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.([]any)[2].(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// Dyorswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Dyorswap,
+		common.HexToAddress("0xd8863d794520285185197F97215c8B8AD04E8815"),
+		&uniswap.Fee{Numerator: 30, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+}
