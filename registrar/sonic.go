@@ -156,4 +156,13 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Dyorswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Dyorswap,
+		common.HexToAddress("0xd8863d794520285185197F97215c8B8AD04E8815"),
+		&uniswap.Fee{Numerator: 30, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 }
