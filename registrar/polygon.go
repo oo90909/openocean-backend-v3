@@ -552,6 +552,15 @@ func registerPolygonFactories(ctx protocol.Context) {
 	)
 
 	registerPolygonCurves(ctx)
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkPolygon,
+		common.HexToAddress("0xE3BD06c7ac7E1CeB17BdD2E5BA83E40D1515AF2a"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerPolygonCurves(ctx protocol.Context) {

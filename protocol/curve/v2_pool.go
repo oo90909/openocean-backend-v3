@@ -231,6 +231,19 @@ func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *ty
 		c.AdjustmentStep = event.AdjustmentStep
 		return c, nil
 
+	case p.Abi.Events["NewParameters0"].ID:
+		event := new(curve.CurveV2PoolNewParameters0)
+		if err := state.Unpack(event, "NewParameters0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		c.FeeGamma = event.FeeGamma
+		c.MidFee = event.MidFee
+		c.OutFee = event.OutFee
+		c.AllowedExtraProfit = event.AllowedExtraProfit
+		c.AdjustmentStep = event.AdjustmentStep
+		return c, nil
+
 	case p.Abi.Events["RampAgamma"].ID:
 		event := new(curve.CurveV2PoolRampAgamma)
 		if err := state.Unpack(event, "RampAgamma", p.Abi, log); err != nil {
@@ -310,8 +323,11 @@ func (p *curveV2Protocol) processLog(s *curveV2State, log *types.Log, header *ty
 
 	case p.Abi.Events["AddLiquidity"].ID,
 		p.Abi.Events["AddLiquidity0"].ID,
+		p.Abi.Events["AddLiquidity1"].ID,
 		p.Abi.Events["RemoveLiquidityOne"].ID,
+		p.Abi.Events["RemoveLiquidityOne0"].ID,
 		p.Abi.Events["TokenExchange"].ID,
+		p.Abi.Events["TokenExchange0"].ID,
 		p.Abi.Events["ClaimAdminFee"].ID:
 		return nil, state.ErrInvalidLogReceived // cannot deduct state from these events
 

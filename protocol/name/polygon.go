@@ -49,4 +49,5 @@ const (
 	CrowdSwap           ProtocolName = "CrowdSwap"
 	BalancerV2Polygon   ProtocolName = "BalancerV2"
 	WusdmPolygon        ProtocolName = "WUSDM"
+	ElkPolygon          ProtocolName = "ELK"
 )

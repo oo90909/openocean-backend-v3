@@ -61,4 +61,5 @@ const (
 	MaverickV2Arb   ProtocolName = "MaverickV2"
 	GmxV2Arb        ProtocolName = "GMXV2"
 	WusdmArb        ProtocolName = "WUSDM"
+	ElkArb          ProtocolName = "Elk"
 )

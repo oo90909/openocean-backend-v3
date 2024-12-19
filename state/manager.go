@@ -704,6 +704,7 @@ func (d *logSubscriberDispatcher) flush(blockNumber uint64, headers *Histroy[*ty
 	for address, sub := range d.subs {
 		if sub.gapped(first) {
 			sub.invalidate()
+			sub.blockNumber = first
 			updated.Remove(address)
 			continue
 		}

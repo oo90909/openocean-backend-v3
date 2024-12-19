@@ -15,6 +15,15 @@ var (
 	constantProduct = common.HexToAddress("0x0c07126d0CB30E66eF7553Cc7C37143B4f06DddB")
 )
 
+type mentoAsset struct {
+	Reserve *big.Int `json:"rsv"`
+	Stable  bool     `json:"st"`
+}
+
+func (a *mentoAsset) overflow(amount *big.Int) bool {
+	return !a.Stable && amount.Cmp(a.Reserve) > 0
+}
+
 type mentoState struct {
 	Bucket0          *big.Int       `json:"b0"`
 	Bucket1          *big.Int       `json:"b1"`
@@ -24,8 +33,8 @@ type mentoState struct {
 	NumRates         *big.Int       `json:"nr"`
 	MedianTimestamp  *big.Int       `json:"mts"`
 	MedianRate       []*big.Int     `json:"mr"`
-	Balance0         *big.Int       `json:"bal0"`
-	Balance1         *big.Int       `json:"bal1"`
+	Asset0           *mentoAsset    `json:"a0"`
+	Asset1           *mentoAsset    `json:"a1"`
 
 	config mento.IBiPoolManagerPoolConfig
 }
@@ -39,10 +48,10 @@ func (s *mentoState) compute(from, to token.Token, reversed bool, input *big.Int
 
 	input = new(big.Int).Mul(input, constants.BigPows[18-from.Decimals()])
 	bucketIn, bucketOut := s.updateBucketsIfNecessary(s.Bucket0, s.Bucket1)
-	reserveOut := s.Balance1
+	asset := s.Asset1
 	if reversed {
 		bucketIn, bucketOut = bucketOut, bucketIn
-		reserveOut = s.Balance0
+		asset = s.Asset0
 	}
 	switch s.PricingModule {
 	case constantSum:
@@ -53,8 +62,8 @@ func (s *mentoState) compute(from, to token.Token, reversed bool, input *big.Int
 		output = new(big.Int)
 	}
 	output = output.Quo(output, constants.BigPows[18-to.Decimals()])
-	if output.Cmp(reserveOut) > 0 {
-		output = constants.BigZero
+	if asset != nil && asset.overflow(output) {
+		output.SetUint64(0)
 	}
 	return
 }

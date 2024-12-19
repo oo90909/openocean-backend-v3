@@ -120,4 +120,28 @@ func registerModeFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcDd475325D6F564d27247D1DddBb0DAc6fA0a5CF"), 8),  // WBTC
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd988097fb8612cc24eeC14542bC03424c656005f"), 6),  // USDC
 	))
+
+	// VelodromeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.VelodromeV3Mode,
+			common.HexToAddress("0x04625b046c69577efc40e6c0bb83cdbafab5a55f"),
+			[]uint64{1, 50, 100, 200, 2000}, // VelodromeV3 identifies pool with tickSpacing instead of fee
+			uniswap.CanonicalFactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.VelodromeV3,
+				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(common.HexToAddress("0x04625b046c69577efc40e6c0bb83cdbafab5a55f"), uniswap.CanonicalFactoryAbi)
+						return mc.Call("getSwapFee", pool)
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
 }

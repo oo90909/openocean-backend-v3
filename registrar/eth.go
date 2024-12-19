@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
@@ -25,22 +26,25 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/venus"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 var ethTokens = map[string]token.Token{
-	"dai":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
-	"usdc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
-	"usdt":  token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
-	"frax":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
-	"ageur": token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18),
-	"eure":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
-	"wbtc":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
-	"stg":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
-	"fei":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x956F47F50A910163D8BF957Cf5846D573E7f87CA"), 18),
-	"usdm":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
+	"dai":    token.NewPartialToken(chain.Eth, common.HexToAddress("0x6b175474e89094c44da98b954eedeac495271d0f"), 18),
+	"usdc":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), 6),
+	"usdt":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xdac17f958d2ee523a2206206994597c13d831ec7"), 6),
+	"frax":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x853d955aCEf822Db058eb8505911ED77F175b99e"), 18),
+	"ageur":  token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18),
+	"eure":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x3231Cb76718CDeF2155FC47b5286d82e6eDA273f"), 18),
+	"wbtc":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"), 8),
+	"stg":    token.NewPartialToken(chain.Eth, common.HexToAddress("0xAf5191B0De278C7286d6C7CC6ab6BB8A73bA2Cd6"), 18),
+	"fei":    token.NewPartialToken(chain.Eth, common.HexToAddress("0x956F47F50A910163D8BF957Cf5846D573E7f87CA"), 18),
+	"usdm":   token.NewPartialToken(chain.Eth, common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
+	"crvUsd": token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18),
+	"gho":    token.NewCachedToken(chain.Eth, common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -463,9 +467,6 @@ func registerEthFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae78736Cd615f374D3085123A210448E74Fc6393"), 18),
 	))
 
-	// Curve
-	registerCurves(ctx)
-
 	// Lido
 	ctx.MustRegisterFactory(wrapper.NewLidoWrapperFactory(
 		ctx,
@@ -508,7 +509,7 @@ func registerEthFactories(ctx protocol.Context) {
 		gsm.NewGsmProtocolFactory(
 			ctx,
 			name.Gsm,
-			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
+			ethTokens["gho"],
 		).Add(
 			ethTokens["usdc"],
 			common.HexToAddress("0x0d8eFfC11dF3F229AA1EA0509BC9DFa632A13578"),
@@ -597,6 +598,79 @@ func registerEthFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0655977FEb2f289A4aB78af67BAB0d17aAb84367"), 18), // ScrvUSD
 		),
 	)
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.Pendle,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
+		),
+	)
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkEth,
+		common.HexToAddress("0x6511eBA915fC1b94b2364289CCa2b27AE5898d80"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// TETH
+	ctx.MustRegisterFactory(
+		staking.NewTEthProtocolFactory(
+			ctx,
+			name.Treehouse,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18), // wstETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD11c452fc99cF405034ee446803b6F6c1F6d5ED8"), 18), // TETH
+			common.HexToAddress("0xefa3fa8e85d2b3cfdb250cdea156c2c6c90628f5"),
+		),
+	)
+
+	registerVenus(ctx)
+	registerCurves(ctx)
+}
+
+func registerVenus(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Eth)
+
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		ethTokens["usdc"],
+		common.HexToAddress("0xcEB9503f10B781E30213c0b320bCf3b3cE54216E"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		ethTokens["usdt"],
+		common.HexToAddress("0x4f55cb0a24D5542a3478B0E284259A6B850B06BD"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		ethTokens["wbtc"],
+		common.HexToAddress("0xDcCDE673Cd8988745dA384A7083B0bd22085dEA0"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		common.HexToAddress("0xb8fD67f215117FADeF06447Af31590309750529D"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
+	ctx.MustRegisterFactory(venus.NewVenusSingleTokenConverterFactory(
+		ctx,
+		name.Venus,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3CC9d8f3689B83c91b7B59cAB4946B063EB894A"), 18), // XVS
+		common.HexToAddress("0x1FD30e761C3296fE36D9067b1e398FD97B4C0407"),
+		common.HexToAddress("0xd2ce3fb018805ef92b8C5976cb31F84b4E295F94"),
+	))
 }
 
 func registerCurves(ctx protocol.Context) {
@@ -663,7 +737,7 @@ func registerCurves(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA1290d69c65A6Fe4DF752f95823fae25cB99e5A7"), 18), // rsETH
 		).AddNg(
 			common.HexToAddress("0x670a72e6D22b0956C0D2573288F82DCc5d6E3a61"),
-			token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
+			ethTokens["gho"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
 		).AddNg(
 			common.HexToAddress("0x1d08E7adC263CfC70b1BaBe6dC5Bb339c16Eec52"),
@@ -672,6 +746,27 @@ func registerCurves(ctx protocol.Context) {
 		).AddNg(
 			common.HexToAddress("0x14100f81e33C33Ecc7CDac70181Fb45B6E78569F"),
 			usd0, ethTokens["usdc"],
+		).Add(
+			common.HexToAddress("0x4DEcE678ceceb27446b35C672dC7d61F30bAD69E"),
+			ethTokens["usdc"], ethTokens["crvUsd"],
+		).Add(
+			common.HexToAddress("0x390f3595bca2df7d23783dfd126427cceb997bf4"),
+			ethTokens["usdt"], ethTokens["crvUsd"],
+		).AddNg(
+			common.HexToAddress("0xd29f8980852c2c76fC3f6E96a7Aa06E0BedCC1B1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0655977FEb2f289A4aB78af67BAB0d17aAb84367"), 18), // scrvUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // sUSDe
+		).AddNg(
+			common.HexToAddress("0x635ef0056a597d13863b73825cca297236578595"),
+			ethTokens["gho"], ethTokens["crvUsd"],
+		).AddNg(
+			common.HexToAddress("0x0f2F4D68308dB60d36268a602EF273421A227021"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xF1376bceF0f78459C0Ed0ba5ddce976F1ddF51F4"), 18), //uniETH
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		).AddNg(
+			common.HexToAddress("0xa10d15538e09479186b4d3278ba5c979110dddb1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD11c452fc99cF405034ee446803b6F6c1F6d5ED8"), 18), // TETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18), // wstETH
 		),
 	)
 

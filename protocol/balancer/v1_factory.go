@@ -95,6 +95,7 @@ func (f *BalancerV1ProtocolFactory) registerProtocols() (err error) {
 		if len(q.Pools) < 1000 {
 			break
 		}
+		time.Sleep(500 * time.Millisecond) // reduce rate limit errors
 	}
 	for pair, ps := range protocols {
 		f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {

@@ -60,7 +60,7 @@ func (f *NativeWrapperFactory) ProtocolName() string {
 }
 
 func (f *NativeWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if (from.Native() && from.Wrapped().Equals(to)) || (to.Native() && to.Wrapped().Equals(from)) {
+	if f.protocol.Supports(from) && f.protocol.Supports(to) {
 		return []protocol.Protocol{f.protocol}
 	}
 	return nil
@@ -93,6 +93,10 @@ func (w *NativeWrapper) Supports(t token.Token) bool {
 func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	gas := gasstation.GetInSliceOrDefault(w, 0, 45_000)
 	if to.Native() {
+		if w.ChainId() == chain.Metis && from.Equals(to.Wrapped()) {
+			// default metis wrapper cannot unwrap
+			return nil
+		}
 		gas = gasstation.GetInSliceOrDefault(w, 1, 30_000)
 	}
 	if w.ChainId() == chain.Metis && w.wrapper.Equals(token.EtherOnChain(chain.Metis).Wrapped()) {

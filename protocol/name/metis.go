@@ -11,4 +11,5 @@ var (
 	Hercules       ProtocolName = "Hercules"
 	Wagmi          ProtocolName = "Wagmi"
 	HerculesV2     ProtocolName = "HerculesV2"
+	ElkMetis       ProtocolName = "Elk"
 )

@@ -74,9 +74,19 @@ func main() {
 	if !config.Development() {
 		gin.SetMode(gin.ReleaseMode)
 	}
-	r := restful.GinEngine(config.GinLog(), config.GinErrorLog(), workerpool.New(runtime.NumCPU()-1))
+	r := restful.GinEngine(config.GinLog(), config.GinErrorLog(), workerpool.New(workerSize()))
 	r.Use(cors.Default())
 	graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
+}
+
+func workerSize() int {
+	var size int
+	if config.Master() {
+		size = runtime.NumCPU() - 1
+	} else {
+		size = runtime.NumCPU()
+	}
+	return size * 3 / 2
 }
 
 func getPid() int {

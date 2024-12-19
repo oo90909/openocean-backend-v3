@@ -206,6 +206,7 @@ func load() error {
 }
 
 var master bool
+var syncer bool
 var chains string
 
 // If running as master node
@@ -215,6 +216,10 @@ func Master() bool {
 
 func Slave() bool {
 	return !Master()
+}
+
+func Syncer() bool {
+	return Master() && syncer
 }
 
 func Chains() []string {
@@ -237,5 +242,6 @@ func init() {
 	zerolog.TimeFieldFormat = TimeFormat
 
 	flag.BoolVar(&master, "master", false, "running as master node, `default slave node`")
+	flag.BoolVar(&syncer, "syncer", false, "running in syncer mode, only valid for master node")
 	flag.StringVar(&chains, "chains", "", "only support specified `chain ids`, otherwise support all chains")
 }

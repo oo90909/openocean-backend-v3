@@ -53,4 +53,6 @@ const (
 	AnkrBsc           ProtocolName = "Ankr"
 	Acsi              ProtocolName = "Acsi.Finance"
 	Fraxswap          ProtocolName = "Fraxswap"
+	VenusBsc          ProtocolName = "Venus"
+	ElkBsc            ProtocolName = "Elk"
 )

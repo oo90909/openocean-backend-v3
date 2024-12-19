@@ -30,6 +30,17 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x5de8ab7e27f6e7a1fff3e5b337584aa43961beef"), 18, "SDEX", "SmarDex Token"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18, "USDe", "USDe"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18, "sUSDe", "Staked USDe"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "Usual USD"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xD9A442856C234a39a81a089C06451EBAa4306a72"), 18, "pufETH", "pufETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x35fA164735182de50811E8e2E824cFb9B6118ac2"), 18, "eETH", "ether.fi ETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xbf5495Efe5DB9ce00f80364C8B423567e58d2110"), 18, "ezETH", "Renzo Restaked ETH"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x35D8949372D46B7a3D5A56006AE77B215fc69bC0"), 18, "USD0++", "USD0 Liquid Bond"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x8236a87084f8B84306f72007F36F2618A5634494"), 8, "LBTC", "Lombard Staked Bitcoin"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xd9D920AA40f578ab794426F5C90F6C731D159DEf"), 18, "SolvBTC.BBN", "SolvBTC Babylon"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x657e8C867D8B37dCC18fA4Caead9C45EB088C642"), 8, "eBTC", "ether.fi BTC"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0xF469fBD2abcd6B9de8E169d128226C0Fc90a012e"), 8, "pumpBTC", "pumpBTC"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
@@ -82,6 +93,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8, "cbBTC", "Coinbase Wrapped BTC"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x54016a4848a38f257B6E96331F7404073Fd9c32C"), 18, "SCALE", "Scale"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -202,7 +214,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Harmony, common.HexToAddress("0x6983D1E6DEf3690C4d616b13597A09e6193EA013"), 18, "1ETH", "ETH"),
 	},
 	chain.Metis: {
-		token.EtherOnChain(chain.Metis),
 		token.EtherOnChain(chain.Metis).Wrapped(),
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0x71802e8F394BB9d05a1b8E9d0562917609FD7325"), 18, "WMETIS", "Wrapped METIS"),
 		token.NewCachedToken(chain.Metis, common.HexToAddress("0x75cb093E4D61d2A2e65D8e0BBb01DE8d89b53481"), 18, "WMETIS", "Wrapped METIS"),
@@ -244,10 +255,13 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Blast),
 		token.EtherOnChain(chain.Blast).Wrapped(),
 		token.NewCachedToken(chain.Blast, common.HexToAddress("0x4300000000000000000000000000000000000003"), 18, "USDB", "USDB"),
+		token.NewCachedToken(chain.Blast, common.HexToAddress("0xC19669A405067927865B40Ea045a2baabbbe57f5"), 18, "STAR", "STAR"),
 	},
 	chain.Mode: {
 		token.EtherOnChain(chain.Mode),
 		token.EtherOnChain(chain.Mode).Wrapped(),
+		token.NewCachedToken(chain.Mode, common.HexToAddress("0xd988097fb8612cc24eeC14542bC03424c656005f"), 6, "USDC", "USD Coin"),
+		token.NewCachedToken(chain.Mode, common.HexToAddress("0xf0F161fDA2712DB8b566946122a5af183995e2eD"), 6, "USDT", "Tether USD"),
 	},
 	chain.Rootstock: {
 		token.EtherOnChain(chain.Rootstock),

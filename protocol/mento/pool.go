@@ -67,6 +67,28 @@ var brokerAbi, _ = abi.JSON(strings.NewReader(`[
     }
 ]`))
 
+var reserveAbi, _ = abi.JSON(strings.NewReader(`[{
+	"constant": true,
+	"inputs": [
+		{
+			"internalType": "address",
+			"name": "token",
+			"type": "address"
+		}
+	],
+	"name": "isStableAsset",
+	"outputs": [
+		{
+			"internalType": "bool",
+			"name": "",
+			"type": "bool"
+		}
+	],
+	"payable": false,
+	"stateMutability": "view",
+	"type": "function"
+}]`))
+
 type mentoProtocol struct {
 	protocol.BaseStatefulProtocol[mentoState]
 
@@ -89,23 +111,33 @@ func (p *mentoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		NumRates:         raws[2].(*big.Int),
 		MedianTimestamp:  raws[3].(*big.Int),
 		MedianRate:       []*big.Int{raws[4].([]any)[0].(*big.Int), raws[4].([]any)[1].(*big.Int)},
-		config:           p.config,
-		Balance0:         raws[5].(*big.Int),
-		Balance1:         raws[6].(*big.Int),
+		Asset0: &mentoAsset{
+			Reserve: raws[5].(*big.Int),
+			Stable:  raws[6].(bool),
+		},
+		Asset1: &mentoAsset{
+			Reserve: raws[7].(*big.Int),
+			Stable:  raws[8].(bool),
+		},
+		config: p.config,
 	}
 }
 
 func (p *mentoProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	oracles := multicall.NewContract(p.Factory().(*MentoProtocolFactory).oracles, abis.Get(mento.SortedOraclesABI))
+	f := p.Factory().(*MentoProtocolFactory)
+	oracles := multicall.NewContract(f.oracles, abis.Get(mento.SortedOraclesABI))
+	reserve := multicall.NewContract(f.reserve, &reserveAbi) //reserveAbi
 	return []*multicall.ContractCall{
 		mc.Call("getPoolExchange", p.exchangeId),
 		oracles.Call("isOldestReportExpired", p.config.ReferenceRateFeedID),
 		oracles.Call("numRates", p.config.ReferenceRateFeedID),
 		oracles.Call("medianTimestamp", p.config.ReferenceRateFeedID),
 		oracles.Call("medianRate", p.config.ReferenceRateFeedID),
-		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Factory().(*MentoProtocolFactory).reserve),
-		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Factory().(*MentoProtocolFactory).reserve),
+		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", f.reserve),
+		reserve.Call("isStableAsset", p.token0.Address()),
+		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", f.reserve),
+		reserve.Call("isStableAsset", p.token1.Address()),
 	}
 }
 

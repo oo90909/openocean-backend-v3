@@ -6,7 +6,6 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/distribution"
-	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -19,14 +18,6 @@ type daiUsdsConverterProtocol struct {
 	usds token.Token
 }
 
-func (p *daiUsdsConverterProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	return p.StaleState()
-}
-
-func (p *daiUsdsConverterProtocol) Calls() []*multicall.ContractCall {
-	return nil
-}
-
 func (p *daiUsdsConverterProtocol) Supports(t token.Token) bool {
 	return p.dai.Equals(t) || p.usds.Equals(t)
 }
@@ -35,7 +26,7 @@ func (p *daiUsdsConverterProtocol) Compute(from token.Token, to token.Token, blo
 	gas := big.NewInt(145_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return input, gas, nil
+		return new(big.Int).Set(input), gas, nil
 	}
 }
 

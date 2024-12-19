@@ -52,39 +52,46 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 
 		ctx := protocol.ContextOfChain(request.ChainId)
 		b.Build(ctx)
-		path := b.Path()
-		prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
-		quote := trade.Quote{
-			In: trade.Token{
-				Token: storage.Token{
-					Address:  request.In.Address().Hex(),
-					Decimals: request.In.Decimals(),
-					Symbol:   request.In.Symbol(),
-					Name:     request.In.Name(),
+
+		if !config.Syncer() {
+			path := b.Path()
+			prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
+			quote := trade.Quote{
+				In: trade.Token{
+					Token: storage.Token{
+						Address:  request.In.Address().Hex(),
+						Decimals: request.In.Decimals(),
+						Symbol:   request.In.Symbol(),
+						Name:     request.In.Name(),
+					},
+					Price: prices[0],
 				},
-				Price: prices[0],
-			},
-			Out: trade.Token{
-				Token: storage.Token{
-					Address:  request.Out.Address().Hex(),
-					Decimals: request.Out.Decimals(),
-					Symbol:   request.Out.Symbol(),
-					Name:     request.Out.Name(),
+				Out: trade.Token{
+					Token: storage.Token{
+						Address:  request.Out.Address().Hex(),
+						Decimals: request.Out.Decimals(),
+						Symbol:   request.Out.Symbol(),
+						Name:     request.Out.Name(),
+					},
+					Price: prices[1],
 				},
-				Price: prices[1],
-			},
-			Input:        request.Amount.String(),
-			Output:       b.Output.String(),
-			EstimatedGas: b.EstimatedGas().String(),
-			DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
-			Path:         &path,
+				Input:        request.Amount.String(),
+				Output:       b.Output.String(),
+				EstimatedGas: b.EstimatedGas().String(),
+				DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
+				Path:         &path,
+			}
+			ch <- &quote
 		}
-		ch <- &quote
 	})
 
 	res := <-ch
 	if res == nil {
-		c.AbortWithStatus(http.StatusInternalServerError)
+		if config.Syncer() {
+			c.Status(http.StatusOK)
+		} else {
+			c.AbortWithStatus(http.StatusInternalServerError)
+		}
 	} else {
 		c.JSON(http.StatusOK, res)
 	}

@@ -49,4 +49,8 @@ const (
 	Wusdm        ProtocolName = "WUSDM"
 	LitePsm      ProtocolName = "LitePSM"
 	ScrvUSD      ProtocolName = "SavingscrvUSD"
+	Pendle       ProtocolName = "Pendle"
+	Venus        ProtocolName = "Venus"
+	ElkEth       ProtocolName = "Elk"
+	Treehouse    ProtocolName = "Treehouse"
 )

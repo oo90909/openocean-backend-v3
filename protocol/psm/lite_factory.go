@@ -28,6 +28,7 @@ func NewLitePsmProtocolFactory(ctx protocol.Context, name name.ProtocolName, poo
 	p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(time.Minute)
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
+	p.Flgs.Slipless = true
 	p.Abi = abis.Get(psm.LitePsmABI)
 	f.p = p
 

@@ -52,7 +52,12 @@ func (f *BaseStatefulProtocolFactory[S]) AfterRegistered(_ FactoryRegistry) {
 	f.EnsureBaseStatefulProtocolFactory()
 	// set the initial state with zero blockNumber and zero state value
 	var zero S
-	f.Initialize(0, state.StatefulInitialization[S]{State: &zero})
+	if f.LogSubscriberConfig.PollingBlocks > 0 {
+		// mustn't specify state block number as zero so PollingBlocks will take effect
+		f.Initialize(1, state.StatefulInitialization[S]{State: &zero})
+	} else {
+		f.Initialize(0, state.StatefulInitialization[S]{State: &zero})
+	}
 }
 
 func (f *BaseStatefulProtocolFactory[S]) EnsureBaseStatefulProtocolFactory() {
