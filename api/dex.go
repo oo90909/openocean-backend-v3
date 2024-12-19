@@ -736,6 +736,17 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CamelotApe, showable: true},
 		{code: name.CamelotV3Ape, showable: true},
 	},
+	chain.Sonic: {
+		{code: name.Ws, showable: false, fixed: true},
+		{code: name.EqualizerSonic, showable: true},
+		{code: name.SilverSwap, showable: true},
+		{code: name.MetropolisV1, showable: true},
+		{code: name.Metropolis, showable: true},
+		{code: name.SpookySwapSonic, showable: true},
+		{code: name.SpookyV3Sonic, showable: true},
+		{code: name.WagmiSonic, showable: true},
+		{code: name.UniswapV3Sonic, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

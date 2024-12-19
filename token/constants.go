@@ -37,6 +37,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Moonriver: NewCachedToken(chain.Moonriver, common.HexToAddress("0x98878B06940aE243284CA214f92Bb71a2b032B8A"), 18, "WMOVR", "Wrapped MOVR"),
 	chain.Gravity:   NewCachedToken(chain.Gravity, common.HexToAddress("0xbb859e225ac8fb6be1c7e38d87b767e95fef0ebd"), 18, "WG", "Wrapped G"),
 	chain.Ape:       NewCachedToken(chain.Ape, common.HexToAddress("0x48b62137EdfA95a428D35C09E44256a739F6B557"), 18, "WAPE", "Wrapped ApeCoin"),
+	chain.Sonic:     NewCachedToken(chain.Sonic, common.HexToAddress("0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"), 18, "WS", "Wrapped Sonic"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -84,6 +85,7 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Moonriver: {"MOVR", "Moonriver Token"},
 	chain.Gravity:   {"G", "G Token"},
 	chain.Ape:       {"APE", "APE Token"},
+	chain.Sonic:     {"S", "Sonic Token"},
 }
 
 // tokens with incompatible interface

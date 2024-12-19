@@ -1,0 +1,14 @@
+package name
+
+// Sonic
+var (
+	Ws              ProtocolName = "WS"
+	EqualizerSonic  ProtocolName = "Equalizer"
+	SilverSwap      ProtocolName = "SilverSwap"
+	MetropolisV1    ProtocolName = "MetropolisV1"
+	Metropolis      ProtocolName = "Metropolis"
+	SpookySwapSonic ProtocolName = "SpookySwap"
+	SpookyV3Sonic   ProtocolName = "SpookySwapV3"
+	WagmiSonic      ProtocolName = "Wagmi"
+	UniswapV3Sonic  ProtocolName = "UniswapV3"
+)
