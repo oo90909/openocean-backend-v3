@@ -748,6 +748,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Sonic, showable: true},
 		{code: name.SolidlyV3Sonic, showable: true},
 		{code: name.Dyorswap, showable: true},
+		{code: name.BeethovenXSonic, showable: true},
 	},
 }
 
