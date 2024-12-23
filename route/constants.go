@@ -256,6 +256,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Blast).Wrapped(),
 		token.NewCachedToken(chain.Blast, common.HexToAddress("0x4300000000000000000000000000000000000003"), 18, "USDB", "USDB"),
 		token.NewCachedToken(chain.Blast, common.HexToAddress("0xC19669A405067927865B40Ea045a2baabbbe57f5"), 18, "STAR", "STAR"),
+		token.NewCachedToken(chain.Blast, common.HexToAddress("0xe4796cCB6bB5DE2290C417Ac337F2b66CA2E770E"), 18, "sFRAX", "Staked FRAX"),
+		token.NewCachedToken(chain.Blast, common.HexToAddress("0x1f55a02A049033E3419a8E2975cF3F572F4e6E9A"), 18, "sfrxETH", "Staked Frax Ether"),
 	},
 	chain.Mode: {
 		token.EtherOnChain(chain.Mode),
@@ -291,5 +293,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Sonic: {
 		token.EtherOnChain(chain.Sonic),
 		token.EtherOnChain(chain.Sonic).Wrapped(),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xE5DA20F15420aD15DE0fa650600aFc998bbE3955"), 18, "stS", "Beets Staked Sonic"),
 	},
 }
