@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -492,6 +493,35 @@ func registerBaseGambits(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBase,
+			common.HexToAddress("0x7cb1B38591021309C64f451859d79312d8Ca2789"),
+			baseTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBase,
+			common.HexToAddress("0xF7d693CE960e70721F0353F967360046Ba7d4eFA"),
+			baseTokens["dai"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x65a2508C429a6078a7BC2f7dF81aB575BD9D9275"), 18),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBase,
+			common.HexToAddress("0x868D69875BF274E7Bd3d8b97b1Acd89dbdeb67af"),
+			baseTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x85483696Cc9970Ad9EdD786b2C5ef735F38D156f"), 6),
+		),
+	)
 }
 
 func registerBaseCurves(ctx protocol.Context) {
