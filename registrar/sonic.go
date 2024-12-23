@@ -1,12 +1,15 @@
 package registrar
 
 import (
+	"context"
 	"math/big"
+	"time"
 
 	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
@@ -14,6 +17,7 @@ import (
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/shurcooL/graphql"
 )
 
 func registerSonicFactories(ctx protocol.Context) {
@@ -163,6 +167,26 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0xd8863d794520285185197F97215c8B8AD04E8815"),
 		&uniswap.Fee{Numerator: 30, Denominator: 10000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BeethovenX
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BeethovenXSonic,
+		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
+		"https://api.studio.thegraph.com/query/73674/balancer-v2-sonic/version/latest",
+		func(c *graphql.Client, skip int) ([]balancer.V2GraphPool, error) {
+			var q struct {
+				Pools []balancer.V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true})"`
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
+			if err != nil {
+				return nil, err
+			}
+			return q.Pools, nil
+		},
 	))
 
 }
