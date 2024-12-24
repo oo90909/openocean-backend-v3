@@ -326,6 +326,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AlienBaseCarbon, showable: true},
 		{code: name.AerodromeV3, showable: true},
 		{code: name.ElkBase, showable: true},
+		{code: name.OvernightBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -368,6 +369,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SyncSwapAquaV21Linea, showable: true},
 		{code: name.OkuLinea, showable: true},
 		{code: name.ElkLinea, showable: true},
+		{code: name.OvernightLinea, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -687,6 +689,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Fenix, showable: true},
 		{code: name.BladeSwapV3, showable: true},
 		{code: name.Ring, showable: false},
+		{code: name.OvernightBlast, showable: true},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},
@@ -749,6 +752,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SolidlyV3Sonic, showable: true},
 		{code: name.Dyorswap, showable: true},
 		{code: name.BeethovenXSonic, showable: true},
+		{code: name.SonicMarket, showable: true},
 	},
 }
 
