@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
@@ -325,4 +326,24 @@ func registerLineaFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightLinea,
+			common.HexToAddress("0x7cb1B38591021309C64f451859d79312d8Ca2789"),
+			lineaTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightLinea,
+			common.HexToAddress("0x2602848d8eB53aa9bff5b41B38656439C15Dc72A"),
+			lineaTokens["usdt"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1E1F509963A6D33e169D9497b11c7DbFe73B7F13"), 6),
+		),
+	)
 }

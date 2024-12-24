@@ -25,4 +25,5 @@ var (
 	SyncSwapAquaV21Linea ProtocolName = "SyncSwapAquaV2.1"
 	OkuLinea             ProtocolName = "Oku"
 	ElkLinea             ProtocolName = "Elk"
+	OvernightLinea       ProtocolName = "Overnight"
 )

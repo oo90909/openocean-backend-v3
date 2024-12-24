@@ -189,4 +189,13 @@ func registerSonicFactories(ctx protocol.Context) {
 		},
 	))
 
+	// market
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SonicMarket,
+		common.HexToAddress("0x01D6747dD2d65dDD90FAEC2C84727c2706ee28E2"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 }

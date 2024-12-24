@@ -9,10 +9,12 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -151,4 +153,24 @@ func registerBlastFactories(ctx protocol.Context) {
 	// 		},
 	// 	),
 	// )
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBlast,
+			common.HexToAddress("0x46B0Bc31238195fBdc7258f91fE848FFFDe5d123"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4300000000000000000000000000000000000003"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4fEE793d435c6D2c10C135983BB9d6D4fC7B9BBd"), 18),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBlast,
+			common.HexToAddress("0x756D97C96aE80796C4c7A0ba4BfE607119366789"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4300000000000000000000000000000000000003"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x870a8F46b62B8BDeda4c02530C1750CddF2ED32e"), 18),
+		),
+	)
 }

@@ -17,4 +17,5 @@ var (
 	UniswapV3Blast    ProtocolName = "UniswapV3"
 	Fenix             ProtocolName = "Fenix"
 	Ring              ProtocolName = "Ring"
+	OvernightBlast    ProtocolName = "Overnight"
 )
