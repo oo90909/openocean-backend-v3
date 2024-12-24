@@ -12,98 +12,107 @@ gin:
 pidFile: /root/server.pid
 
 eth:
-    websocketUrl: "wss://eth-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://eth-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://rpc.ankr.com/eth"
+    jsonRpcUrl: "https://rpc.ankr.com/eth"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 polygon:
-    websocketUrl: "wss://polygon-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://polygon-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://1rpc.io/matic"
+    jsonRpcUrl: "https://1rpc.io/matic"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x1E82AD8A12068A85fCb96368463B434e77b21201"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 base:
-    websocketUrl: "wss://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://base-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://1rpc.io/base"
+    jsonRpcUrl: "https://1rpc.io/base"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 arbitrum:
-    websocketUrl: "wss://open-platform.nodereal.io/ws/b89764bc25864e5ab623f05f61dec4d7/arbitrum-nitro/"
-    jsonRpcUrl: "https://open-platform.nodereal.io/b89764bc25864e5ab623f05f61dec4d7/arbitrum-nitro/"
+    websocketUrl: "https://arbitrum-one-rpc.publicnode.com"
+    jsonRpcUrl: "https://arbitrum-one-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0xf851D3d46237Ec552A4C6e383a973115e781B1a5"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 linea:
-    websocketUrl: "wss://linea-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://linea-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://linea-rpc.publicnode.com"
+    jsonRpcUrl: "https://linea-rpc.publicnode.com"
     callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 bsc:
-    websocketUrl: "wss://bsc-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://bsc-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://bsc-dataseed.bnbchain.org"
+    jsonRpcUrl: "https://bsc-dataseed.bnbchain.org"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x43412489Fe93404f9A60F1BF654A26256aa74565"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x394767C060fC000f7AE5fbe907C442fbC5f6d1B9"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 avax:
-    websocketUrl: "wss://ava-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a/ext/bc/C/ws"
-    jsonRpcUrl: "https://ava-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a/ext/bc/C/rpc"
+    websocketUrl: "https://avalanche.public-rpc.com"
+    jsonRpcUrl: "https://avalanche.public-rpc.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x23eBCD701fd92867235aEB0174B7c444b9B2b3Ad"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 ftm:
-    websocketUrl: "wss://fantom-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://fantom-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://fantom-rpc.publicnode.com"
+    jsonRpcUrl: "https://fantom-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0xFedfe25eA1c959EA6066A6cAdD6fF5B4579F92AE"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 kava:
-    websocketUrl: "wss://lb.drpc.org/ogws?network=kava&dkey=AqeTeBFVGU5MtWj47enX4AJi0PzyEZcR77flsvbGyHm5"
-    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=kava&dkey=AqeTeBFVGU5MtWj47enX4AJi0PzyEZcR77flsvbGyHm5"
+    websocketUrl: "https://kava-evm-rpc.publicnode.com"
+    jsonRpcUrl: "https://kava-evm-rpc.publicnode.com"
     callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xB45373129B4220160b92bd2320869f44d48eCd01"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 sei:
@@ -111,29 +120,32 @@ sei:
     jsonRpcUrl: "https://evm-rpc.sei-apis.com"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 optimism:
-    websocketUrl: "wss://optimism-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://optimism-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://optimism-rpc.publicnode.com"
+    jsonRpcUrl: "https://optimism-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x2691f337ABEB0146F16441ca4f82F363275851d5"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 zksync:
-    websocketUrl: "wss://zksync-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://zksync-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://mainnet.era.zksync.io"
+    jsonRpcUrl: "https://mainnet.era.zksync.io"
     offchainOracleContract: "0xc9bB6e4FF7dEEa48e045CEd9C0ce016c7CFbD500"
     callerContract: "0x2D2D047c50d7828Aedb6A151bA1717766606Bf33"
     exchangeContract: "0x36A1aCbbCAfca2468b85011DDD16E7Cb4d673230"
     stateContract: "0x670235687c979f33804aB029958F6063D9BD6F7D"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 telos:
@@ -142,26 +154,28 @@ telos:
     callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
-    pollingInterval: 15
+    pollingInterval: 30
     pollingHeaders: true
     debug: true
 
 scroll:
-    websocketUrl: "wss://scroll-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://scroll-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://scroll-rpc.publicnode.com"
+    jsonRpcUrl: "https://scroll-rpc.publicnode.com"
     callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 celo:
-    websocketUrl: "wss://lb.drpc.org/ogws?network=celo&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=celo&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    websocketUrl: "https://celo.drpc.org"
+    jsonRpcUrl: "https://celo.drpc.org"
     callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 aurora:
@@ -170,17 +184,18 @@ aurora:
     callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
-    pollingInterval: 15
+    pollingInterval: 30
     pollingHeaders: true
     debug: true
 
 cronos:
-    websocketUrl: "wss://cronos.blockpi.network/v1/ws/44f5b9997cf056a62233423fac8429b70db22378"
-    jsonRpcUrl: "https://cronos.blockpi.network/v1/rpc/44f5b9997cf056a62233423fac8429b70db22378"
+    websocketUrl: "https://cronos-evm-rpc.publicnode.com"
+    jsonRpcUrl: "https://cronos-evm-rpc.publicnode.com"
     callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 harmony:
@@ -189,53 +204,59 @@ harmony:
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 metis:
-    websocketUrl: "wss://metis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://metis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://metis-mainnet.public.blastapi.io"
+    jsonRpcUrl: "https://metis-mainnet.public.blastapi.io"
     callerContract: "0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 polygon_zk:
-    websocketUrl: "wss://polygon-zkevm-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://polygon-zkevm-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://polygon-zkevm.drpc.org"
+    jsonRpcUrl: "https://polygon-zkevm.drpc.org"
     callerContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     exchangeContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     stateContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 gnosis:
-    websocketUrl: "wss://gnosis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://gnosis-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://gnosis-rpc.publicnode.com"
+    jsonRpcUrl: "https://gnosis-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
     useOffchainOracle: true
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 opbnb:
-    websocketUrl: "wss://opbnb-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://opbnb-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://1rpc.io/opbnb"
+    jsonRpcUrl: "https://1rpc.io/opbnb"
     callerContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 mantle:
-    websocketUrl: "wss://mantle-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://mantle-mainnet.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://1rpc.io/manta"
+    jsonRpcUrl: "https://1rpc.io/manta"
     callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 manta:
@@ -243,41 +264,45 @@ manta:
     jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=manta-pacific&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
     callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 blast:
-    websocketUrl: "wss://lb.drpc.org/ogws?network=blast&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=blast&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    websocketUrl: "https://blast-rpc.publicnode.com"
+    jsonRpcUrl: "https://blast-rpc.publicnode.com"
     callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 mode:
-    websocketUrl: "wss://lb.drpc.org/ogws?network=mode&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=mode&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    websocketUrl: "https://mode.drpc.org"
+    jsonRpcUrl: "https://mode.drpc.org"
     callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 rsk:
-    websocketUrl: "wss://lb.drpc.org/ogws?network=rootstock&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
-    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=rootstock&dkey=AqeTeBFVGU5MtWj47enX4AJGX5PqLqYR76NHhkHL9tz4"
+    websocketUrl: "https://rootstock.drpc.org"
+    jsonRpcUrl: "https://rootstock.drpc.org"
     callerContract: "0x804C44cec51b24E9f20447f8d21ba153403280d1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x0659189848da6C3124Df1E3E56b08817F171F8Ab"
-    pollingInterval: 15
+    pollingInterval: 30
     pollingHeaders: true
     debug: true
 
 moonriver:
-    websocketUrl: "wss://moonriver.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
-    jsonRpcUrl: "https://moonriver.blastapi.io/a0bda95c-c90b-4c7b-a04e-420a3b3b8a0a"
+    websocketUrl: "https://moonriver-rpc.publicnode.com"
+    jsonRpcUrl: "https://moonriver-rpc.publicnode.com"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
+    pollingHeaders: true
     debug: true
 
 gravity:
@@ -285,7 +310,7 @@ gravity:
     jsonRpcUrl: "https://rpc.gravity.xyz"
     callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
     pollingHeaders: true
     debug: true
 
@@ -294,7 +319,7 @@ ape:
     jsonRpcUrl: "https://rpc.apechain.com"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
     pollingHeaders: true
     debug: true
 
@@ -303,6 +328,6 @@ sonic:
     jsonRpcUrl: "https://rpc.soniclabs.com"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
-    pollingInterval: 15
+    pollingInterval: 30
     pollingHeaders: true
     debug: true
