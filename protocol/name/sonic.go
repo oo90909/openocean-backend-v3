@@ -14,5 +14,5 @@ var (
 	SolidlyV3Sonic  ProtocolName = "SolidlyV3"
 	Dyorswap        ProtocolName = "Dyorswap"
 	BeethovenXSonic ProtocolName = "BeethovenX"
-	SonicMarket     ProtocolName = "SonicMarket"
+	SonicMarket     ProtocolName = "SonicMarketUniV2"
 )
