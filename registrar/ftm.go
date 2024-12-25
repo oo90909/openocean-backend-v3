@@ -360,6 +360,21 @@ func registerFantomFactories(ctx protocol.Context) {
 
 	registerFantomGambits(ctx)
 	registerFantomCurves(ctx)
+
+	// MemeBox
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MemeBoxFtm,
+		common.HexToAddress("0x079463f811e6EB2E226908E79144CDDB59a7fB71"),
+		&uniswap.Fee{
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("poolFee")
+			},
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerFantomGambits(ctx protocol.Context) {

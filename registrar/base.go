@@ -522,6 +522,21 @@ func registerBaseGambits(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x85483696Cc9970Ad9EdD786b2C5ef735F38D156f"), 6),
 		),
 	)
+
+	// MemeBox
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MemeBox,
+		common.HexToAddress("0x079463f811e6EB2E226908E79144CDDB59a7fB71"),
+		&uniswap.Fee{
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("poolFee")
+			},
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerBaseCurves(ctx protocol.Context) {

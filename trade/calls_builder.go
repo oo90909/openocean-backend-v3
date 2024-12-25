@@ -219,6 +219,7 @@ type UniswapV2CallOption struct {
 	Unwrap         bool
 	NoCalldata     bool
 	SimpleReserves bool
+	Meme           bool
 }
 
 type UniswapV2Fee struct {
@@ -266,6 +267,10 @@ func EncodeUniswapV2Pool(
 	if option.SimpleReserves {
 		// mask 0x1000000000000000000000000000000000000000000000000000000000000000
 		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 252))
+	}
+	if option.Meme {
+		// mask 0x0800000000000000000000000000000000000000000000000000000000000000
+		pool = pool.Add(pool, new(big.Int).Lsh(constants.BigOne, 251))
 	}
 
 	f := new(big.Int)
