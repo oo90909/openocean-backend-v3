@@ -636,6 +636,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Gnosis, showable: true},
 		{code: name.BalancerV2Gnosis, showable: true},
 		{code: name.UniswapV3Gnosis, showable: true},
+		{code: name.AaveV3Gnosis, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},

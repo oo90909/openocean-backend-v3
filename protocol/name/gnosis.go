@@ -11,4 +11,5 @@ var (
 	BalancerV2Gnosis ProtocolName = "BalancerV2"
 	Protocolink      ProtocolName = "Protocolink"
 	UniswapV3Gnosis  ProtocolName = "UniswapV3"
+	AaveV3Gnosis     ProtocolName = "AaveV3"
 )

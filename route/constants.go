@@ -238,6 +238,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x71850b7E9Ee3f13Ab46d67167341E4bDc905Eef9"), 18, "HNY", "Honey"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb"), 18, "GNO", "Gnosis Token on xDai"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x6C76971f98945AE98dD7d4DFcA8711ebea946eA6"), 18, "wstETH", "Wrapped liquid staked Ether 2.0 from Mainnet"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xcB444e90D8198415266c6a2724b7900fb12FC56E"), 18, "EURe", "Monerium EUR emoney"),
 	},
 	chain.OpBnb: {
 		token.EtherOnChain(chain.OpBnb),
