@@ -327,6 +327,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AerodromeV3, showable: true},
 		{code: name.ElkBase, showable: true},
 		{code: name.OvernightBase, showable: true},
+		{code: name.MemeBox, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -490,6 +491,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.E3Ftm, showable: true},
 		{code: name.SpiritSwapV3, showable: true},
 		{code: name.SpookyV3, showable: true},
+		{code: name.MemeBoxFtm, showable: true},
 	},
 	chain.Kava: {
 		{code: name.Wkava, showable: false, fixed: true},
@@ -753,6 +755,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Dyorswap, showable: true},
 		{code: name.BeethovenXSonic, showable: true},
 		{code: name.SonicMarket, showable: true},
+		{code: name.MemeBoxSonic, showable: true},
 	},
 }
 

@@ -43,4 +43,5 @@ const (
 	AlienBaseCarbon     ProtocolName = "AlienBaseCarbon"
 	AerodromeV3         ProtocolName = "AerodromeSlipstream"
 	ElkBase             ProtocolName = "Elk"
+	MemeBox             ProtocolName = "MemeBox"
 )

@@ -522,6 +522,59 @@ func registerBaseGambits(ctx protocol.Context) {
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		baseTokens["usdc"],
 	))
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkBase,
+		common.HexToAddress("0xfbb4E52FEcc90924c79F980eb24a9794ae4aFFA4"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Overnight
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBase,
+			common.HexToAddress("0x7cb1B38591021309C64f451859d79312d8Ca2789"),
+			baseTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBase,
+			common.HexToAddress("0xF7d693CE960e70721F0353F967360046Ba7d4eFA"),
+			baseTokens["dai"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x65a2508C429a6078a7BC2f7dF81aB575BD9D9275"), 18),
+		),
+	)
+	ctx.MustRegisterFactory(
+		overnight.NewOvernightProtocolFactory(
+			ctx,
+			name.OvernightBase,
+			common.HexToAddress("0x868D69875BF274E7Bd3d8b97b1Acd89dbdeb67af"),
+			baseTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x85483696Cc9970Ad9EdD786b2C5ef735F38D156f"), 6),
+		),
+	)
+
+	// MemeBox
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MemeBox,
+		common.HexToAddress("0x079463f811e6EB2E226908E79144CDDB59a7fB71"),
+		&uniswap.Fee{
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("poolFee")
+			},
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
 }
 
 func registerBaseCurves(ctx protocol.Context) {

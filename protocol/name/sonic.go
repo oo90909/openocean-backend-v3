@@ -15,4 +15,5 @@ var (
 	Dyorswap        ProtocolName = "Dyorswap"
 	BeethovenXSonic ProtocolName = "BeethovenX"
 	SonicMarket     ProtocolName = "SonicMarketUniV2"
+	MemeBoxSonic    ProtocolName = "MemeBox"
 )
