@@ -233,6 +233,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Gnosis).Wrapped(),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83"), 6, "USDC", "USD//C on xDai"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x4ECaBa5870353805a9F068101A40E0f32ed605C6"), 6, "USDT", "Tether USD on xDai"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1"), 18, "WETH", "Wrapped Ether on xDai"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xaf204776c7245bF4147c2612BF6e5972Ee483701"), 18, "sDAI", "Savings xDAI"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x71850b7E9Ee3f13Ab46d67167341E4bDc905Eef9"), 18, "HNY", "Honey"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb"), 18, "GNO", "Gnosis Token on xDai"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x6C76971f98945AE98dD7d4DFcA8711ebea946eA6"), 18, "wstETH", "Wrapped liquid staked Ether 2.0 from Mainnet"),
 	},
 	chain.OpBnb: {
 		token.EtherOnChain(chain.OpBnb),
