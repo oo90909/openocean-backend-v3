@@ -401,44 +401,6 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0x6A9EB38DE5D349Fe751E0aDb4c0D9D391f94cc8D"),
 	))
 
-	// Elk
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.ElkBase,
-		common.HexToAddress("0xfbb4E52FEcc90924c79F980eb24a9794ae4aFFA4"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// Overnight
-	ctx.MustRegisterFactory(
-		overnight.NewOvernightProtocolFactory(
-			ctx,
-			name.OvernightBase,
-			common.HexToAddress("0x7cb1B38591021309C64f451859d79312d8Ca2789"),
-			baseTokens["usdc"],
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6),
-		),
-	)
-	ctx.MustRegisterFactory(
-		overnight.NewOvernightProtocolFactory(
-			ctx,
-			name.OvernightBase,
-			common.HexToAddress("0xF7d693CE960e70721F0353F967360046Ba7d4eFA"),
-			baseTokens["dai"],
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x65a2508C429a6078a7BC2f7dF81aB575BD9D9275"), 18),
-		),
-	)
-	ctx.MustRegisterFactory(
-		overnight.NewOvernightProtocolFactory(
-			ctx,
-			name.OvernightBase,
-			common.HexToAddress("0x868D69875BF274E7Bd3d8b97b1Acd89dbdeb67af"),
-			baseTokens["usdc"],
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x85483696Cc9970Ad9EdD786b2C5ef735F38D156f"), 6),
-		),
-	)
-
 	// WUSDM
 	ctx.MustRegisterFactory(
 		staking.NewUsdmWrapperFactory(
@@ -481,47 +443,6 @@ func registerBaseFactories(ctx protocol.Context) {
 			},
 		),
 	)
-
-	registerBaseGambits(ctx)
-	registerBaseCurves(ctx)
-}
-
-func registerBaseGambits(ctx protocol.Context) {
-	chain.Assert(ctx.ChainId(), chain.Base)
-
-	// SynthSwapPerp
-	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-		ctx,
-		name.SynthSwapPerp,
-		common.HexToAddress("0xB70cf5E6eCd1733448912A9f251D35A17aF94fF6"),
-		gambit.V1VariantDefault,
-		token.EtherOnChain(ctx.ChainId()).Wrapped(),
-		baseTokens["usdbc"],
-	))
-
-	// Morphex
-	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-		ctx,
-		name.MorphexBase,
-		common.HexToAddress("0xec8d8D4b215727f3476FF0ab41c406FA99b4272C"),
-		gambit.V1VariantDefault,
-		token.EtherOnChain(ctx.ChainId()).Wrapped(),
-		baseTokens["usdbc"],
-		baseTokens["usdc"],
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9EaF8C1E34F05a589EDa6BAfdF391Cf6Ad3CB239"), 18), // YFI
-		baseTokens["dai"],
-		baseTokens["cbeth"],
-	))
-
-	// Voodoo
-	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-		ctx,
-		name.Voodoo,
-		common.HexToAddress("0x4F188Afdc40e6D2Ddddf5fd1b2DF7AEF7Da52f50"),
-		gambit.V1VariantDefault,
-		token.EtherOnChain(ctx.ChainId()).Wrapped(),
-		baseTokens["usdc"],
-	))
 
 	// Elk
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -574,6 +495,47 @@ func registerBaseGambits(ctx protocol.Context) {
 			},
 		},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	registerBaseGambits(ctx)
+	registerBaseCurves(ctx)
+}
+
+func registerBaseGambits(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Base)
+
+	// SynthSwapPerp
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.SynthSwapPerp,
+		common.HexToAddress("0xB70cf5E6eCd1733448912A9f251D35A17aF94fF6"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		baseTokens["usdbc"],
+	))
+
+	// Morphex
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.MorphexBase,
+		common.HexToAddress("0xec8d8D4b215727f3476FF0ab41c406FA99b4272C"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		baseTokens["usdbc"],
+		baseTokens["usdc"],
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9EaF8C1E34F05a589EDa6BAfdF391Cf6Ad3CB239"), 18), // YFI
+		baseTokens["dai"],
+		baseTokens["cbeth"],
+	))
+
+	// Voodoo
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Voodoo,
+		common.HexToAddress("0x4F188Afdc40e6D2Ddddf5fd1b2DF7AEF7Da52f50"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		baseTokens["usdc"],
 	))
 }
 

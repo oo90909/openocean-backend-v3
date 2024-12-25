@@ -139,7 +139,7 @@ func (p *uniswapV2LikeProtocol) BuildCalls(from token.Token, to token.Token, b *
 		Frax:           p.Name() == string(name.Frax) || p.Name() == string(name.Fraxswap),
 		NoCalldata:     p.Name() == string(name.Bakery) || p.Name() == string(name.Zenlink),
 		SimpleReserves: p.Name() == string(name.Zenlink),
-		Meme:           p.Name() == string(name.MemeBox),
+		FeeOnTransfer:  p.Name() == string(name.MemeBox),
 	})
 
 	if directRoute || (len(args.Siblings) == 0 && args.PrevSendable()) {
@@ -187,7 +187,7 @@ func (p *uniswapV2LikeProtocol) processLog(s *uniswapV2State, log *types.Log, he
 
 func (p *uniswapV2LikeProtocol) DisableUniswapV2Call() bool {
 	switch p.Name() {
-	case string(name.Frax), string(name.Bakery), string(name.Zenlink), string(name.Fraxswap):
+	case string(name.Frax), string(name.Bakery), string(name.Zenlink), string(name.Fraxswap), string(name.MemeBox):
 		return true
 	default:
 		return p.ChainId().DisableUniswapV2Call()
