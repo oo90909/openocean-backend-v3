@@ -12,8 +12,8 @@ gin:
 pidFile: /root/server.pid
 
 eth:
-    websocketUrl: "https://rpc.ankr.com/eth"
-    jsonRpcUrl: "https://rpc.ankr.com/eth"
+    websocketUrl: "https://ethereum-rpc.publicnode.com"
+    jsonRpcUrl: "https://ethereum-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
@@ -39,7 +39,7 @@ base:
     websocketUrl: "https://base-rpc.publicnode.com"
     jsonRpcUrl: "https://base-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
+    callerContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true
@@ -97,7 +97,7 @@ ftm:
     websocketUrl: "https://fantom-rpc.publicnode.com"
     jsonRpcUrl: "https://fantom-rpc.publicnode.com"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0xFedfe25eA1c959EA6066A6cAdD6fF5B4579F92AE"
+    callerContract: "0x9915d29439f736C941594e0c35cF88F96Ab1d3be"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     useOffchainOracle: true
