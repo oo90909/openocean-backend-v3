@@ -79,6 +79,16 @@ func registerGnosisFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// AaveV3
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Gnosis,
+			common.HexToAddress("0xb50201558b00496a145fe76f7424749556e326d8"),
+			3,
+		),
+	)
 }
 
 func registerGnosisCurves(ctx protocol.Context) {

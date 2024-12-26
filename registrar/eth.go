@@ -678,6 +678,7 @@ func registerCurves(ctx protocol.Context) {
 
 	crv3 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"), 18)
 	usd0 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18)
+	crvFrax := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3175Df0976dFA876431C2E9eE6Bc45b65d3473CC"), 18)
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -767,6 +768,22 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xa10d15538e09479186b4d3278ba5c979110dddb1"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD11c452fc99cF405034ee446803b6F6c1F6d5ED8"), 18), // TETH
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), 18), // wstETH
+		).AddMetaWithConfig(
+			common.HexToAddress("0xb30da2376f63de30b42dc055c93fa474f31330a5"),
+			[]token.Token{token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xBC6DA0FE9aD5f3b0d58160288917AA56653660E9"), 18), crvFrax},
+			curve.V1Config{Gas: 230_000},
+		).AddMetaWithConfig(
+			common.HexToAddress("0x43b4fdfd4ff969587185cdb6f0bd875c5fc83f8c"),
+			[]token.Token{token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xBC6DA0FE9aD5f3b0d58160288917AA56653660E9"), 18), crv3},
+			curve.V1Config{Gas: 300_000},
+		).AddNg(
+			common.HexToAddress("0x8efd02a0a40545f32dba5d664cbbc1570d3fedf6"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0100546F2cD4C9D97f798fFC9755E47865FF7Ee6"), 18), // alETH
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		).Add(
+			common.HexToAddress("0xb657b895b265c38c53fff00166cf7f6a3c70587d"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0100546F2cD4C9D97f798fFC9755E47865FF7Ee6"), 18), // alETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5E8422345238F34275888049021821E8E08CAa1f"), 18), // frxETH
 		),
 	)
 
@@ -785,6 +802,9 @@ func registerCurves(ctx protocol.Context) {
 		).AddMeta(
 			common.HexToAddress("0x867fe27FC2462cff8890B54DfD64E6d42a9D1aC8"),
 			[]token.Token{ethTokens["stg"], token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3175Df0976dFA876431C2E9eE6Bc45b65d3473CC"), 18)},
+		).AddMeta(
+			common.HexToAddress("0x4149d1038575ce235e03e03b39487a80fd709d31"),
+			[]token.Token{token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdBdb4d16EdA451D0503b854CF79D55697F90c8DF"), 18), crvFrax},
 		),
 	)
 }
