@@ -34,15 +34,13 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 	wp.Submit(func() {
 		defer func() {
 			if r := recover(); r != nil {
-				if r := recover(); r != nil {
-					config.GlobalLogger().
-						WithLevel(zerolog.PanicLevel).
-						Str("api", "swap").
-						Str("request", c.Request.RequestURI).
-						Stack().
-						Err(errors.Errorf("%v (recovered)", r)).
-						Send()
-				}
+				config.GlobalLogger().
+					WithLevel(zerolog.PanicLevel).
+					Str("api", "swap").
+					Str("request", c.Request.RequestURI).
+					Stack().
+					Err(errors.Errorf("%v (recovered)", r)).
+					Send()
 			}
 			close(ch)
 		}()
