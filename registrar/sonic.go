@@ -189,7 +189,7 @@ func registerSonicFactories(ctx protocol.Context) {
 		},
 	))
 
-	// market
+	// SonicMarket
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.SonicMarket,

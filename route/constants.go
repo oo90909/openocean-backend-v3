@@ -300,5 +300,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Sonic),
 		token.EtherOnChain(chain.Sonic).Wrapped(),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xE5DA20F15420aD15DE0fa650600aFc998bbE3955"), 18, "stS", "Beets Staked Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6, "USDC.e", "Bridged USDC (Sonic Labs)"),
 	},
 }
