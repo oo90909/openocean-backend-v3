@@ -53,4 +53,5 @@ const (
 	Venus        ProtocolName = "Venus"
 	ElkEth       ProtocolName = "Elk"
 	Treehouse    ProtocolName = "Treehouse"
+	Usd0         ProtocolName = "UsualBond"
 )

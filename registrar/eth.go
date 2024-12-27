@@ -629,6 +629,16 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// USD0
+	ctx.MustRegisterFactory(
+		staking.NewUsd0PhrotocolFactory(
+			ctx,
+			name.Usd0,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5"), 18), // USD0
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"), 18), // USD0++
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 }
