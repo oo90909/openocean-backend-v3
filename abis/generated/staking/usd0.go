@@ -29,113 +29,113 @@ var (
 	_ = abi.ConvertType
 )
 
-// UsdoMetaData contains all meta data concerning the Usdo contract.
-var UsdoMetaData = &bind.MetaData{
+// Usd0MetaData contains all meta data concerning the Usd0 contract.
+var Usd0MetaData = &bind.MetaData{
 	ABI: "[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"}],\"name\":\"AddressEmptyCode\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"AddressInsufficientBalance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AmountIsZero\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AmountMustBeGreaterThanZero\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AmountTooBig\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ApprovalFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"Blacklisted\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"BondFinished\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"BondNotFinished\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"BondNotStarted\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ECDSAInvalidSignature\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"length\",\"type\":\"uint256\"}],\"name\":\"ECDSAInvalidSignatureLength\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"s\",\"type\":\"bytes32\"}],\"name\":\"ECDSAInvalidSignatureS\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"spender\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"allowance\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"needed\",\"type\":\"uint256\"}],\"name\":\"ERC20InsufficientAllowance\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"balance\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"needed\",\"type\":\"uint256\"}],\"name\":\"ERC20InsufficientBalance\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"approver\",\"type\":\"address\"}],\"name\":\"ERC20InvalidApprover\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"}],\"name\":\"ERC20InvalidReceiver\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"ERC20InvalidSender\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"spender\",\"type\":\"address\"}],\"name\":\"ERC20InvalidSpender\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"}],\"name\":\"ERC2612ExpiredSignature\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"signer\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"ERC2612InvalidSigner\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"EnforcedPause\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ExpectedPause\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FailedInnerCall\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FloorPriceNotSet\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FloorPriceTooHigh\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientUsd0ppBalance\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"currentNonce\",\"type\":\"uint256\"}],\"name\":\"InvalidAccountNonce\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInitialization\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInput\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInputArraysLength\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MathOverflowedMulDiv\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotAuthorized\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInitializing\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotPermittedToEarlyUnlock\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NullAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"OutOfBounds\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"OutsideEarlyUnlockTimeframe\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PARNotRequired\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PARNotSuccessful\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PARUSD0InputExceedsBalance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ReentrancyGuardReentrantCall\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"SafeERC20FailedOperation\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"spender\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"Approval\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"BondEarlyUnlockDisabled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"BondUnwrapped\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"BondUnwrappedDuringEarlyUnlock\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"EIP712DomainChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address[]\",\"name\":\"addressesToAllocateTo\",\"type\":\"address[]\"},{\"indexed\":false,\"internalType\":\"uint256[]\",\"name\":\"earlyUnlockBalances\",\"type\":\"uint256[]\"}],\"name\":\"EarlyUnlockBalancesSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"earlyUnlockStart\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"earlyUnlockEnd\",\"type\":\"uint256\"}],\"name\":\"EarlyUnlockPeriodSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"balance\",\"type\":\"uint256\"}],\"name\":\"EmergencyWithdraw\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"newFloorPrice\",\"type\":\"uint256\"}],\"name\":\"FloorPriceUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"version\",\"type\":\"uint64\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"PARMechanismActivated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Paused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"Transfer\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Unpaused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"usd0ppAmount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"usd0Amount\",\"type\":\"uint256\"}],\"name\":\"Usd0ppUnlockedFloorPrice\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"DOMAIN_SEPARATOR\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"Usd0PPStorageV0Location\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address[]\",\"name\":\"addressesToAllocateTo\",\"type\":\"address[]\"},{\"internalType\":\"uint256[]\",\"name\":\"balancesToAllocate\",\"type\":\"uint256[]\"}],\"name\":\"allocateEarlyUnlockBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"spender\",\"type\":\"address\"}],\"name\":\"allowance\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"spender\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"approve\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"decimals\",\"outputs\":[{\"internalType\":\"uint8\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"eip712Domain\",\"outputs\":[{\"internalType\":\"bytes1\",\"name\":\"fields\",\"type\":\"bytes1\"},{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"version\",\"type\":\"string\"},{\"internalType\":\"uint256\",\"name\":\"chainId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"verifyingContract\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"salt\",\"type\":\"bytes32\"},{\"internalType\":\"uint256[]\",\"name\":\"extensions\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"safeAccount\",\"type\":\"address\"}],\"name\":\"emergencyWithdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"addressToCheck\",\"type\":\"address\"}],\"name\":\"getAllocationEarlyUnlock\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"getBondEarlyUnlockDisabled\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getEndTime\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getFloorPrice\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getStartTime\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getTemporaryUnlockEndTime\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getTemporaryUnlockStartTime\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"initializeV1\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountUsd0\",\"type\":\"uint256\"}],\"name\":\"mint\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountUsd0\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"},{\"internalType\":\"uint8\",\"name\":\"v\",\"type\":\"uint8\"},{\"internalType\":\"bytes32\",\"name\":\"r\",\"type\":\"bytes32\"},{\"internalType\":\"bytes32\",\"name\":\"s\",\"type\":\"bytes32\"}],\"name\":\"mintWithPermit\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"name\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"nonces\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"spender\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"},{\"internalType\":\"uint8\",\"name\":\"v\",\"type\":\"uint8\"},{\"internalType\":\"bytes32\",\"name\":\"r\",\"type\":\"bytes32\"},{\"internalType\":\"bytes32\",\"name\":\"s\",\"type\":\"bytes32\"}],\"name\":\"permit\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"setBondEarlyUnlockDisabled\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"bondEarlyUnlockStart\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"bondEarlyUnlockEnd\",\"type\":\"uint256\"}],\"name\":\"setupEarlyUnlockPeriod\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"symbol\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountToUnwrap\",\"type\":\"uint256\"}],\"name\":\"temporaryOneToOneExitUnwrap\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalBondTimes\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalSupply\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"transfer\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"transferFrom\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"parUsd0Amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minimumPARMechanismGainedAmount\",\"type\":\"uint256\"}],\"name\":\"triggerPARMechanismCurvepool\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"usd0ppAmount\",\"type\":\"uint256\"}],\"name\":\"unlockUsd0ppFloorPrice\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unpause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unwrap\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"unwrapPegMaintainer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"newFloorPrice\",\"type\":\"uint256\"}],\"name\":\"updateFloorPrice\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}]",
 }
 
-// UsdoABI is the input ABI used to generate the binding from.
-// Deprecated: Use UsdoMetaData.ABI instead.
-var UsdoABI = UsdoMetaData.ABI
+// Usd0ABI is the input ABI used to generate the binding from.
+// Deprecated: Use Usd0MetaData.ABI instead.
+var Usd0ABI = Usd0MetaData.ABI
 
-// Usdo is an auto generated Go binding around an Ethereum contract.
-type Usdo struct {
-	UsdoCaller     // Read-only binding to the contract
-	UsdoTransactor // Write-only binding to the contract
-	UsdoFilterer   // Log filterer for contract events
+// Usd0 is an auto generated Go binding around an Ethereum contract.
+type Usd0 struct {
+	Usd0Caller     // Read-only binding to the contract
+	Usd0Transactor // Write-only binding to the contract
+	Usd0Filterer   // Log filterer for contract events
 }
 
-// UsdoCaller is an auto generated read-only Go binding around an Ethereum contract.
-type UsdoCaller struct {
+// Usd0Caller is an auto generated read-only Go binding around an Ethereum contract.
+type Usd0Caller struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// UsdoTransactor is an auto generated write-only Go binding around an Ethereum contract.
-type UsdoTransactor struct {
+// Usd0Transactor is an auto generated write-only Go binding around an Ethereum contract.
+type Usd0Transactor struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// UsdoFilterer is an auto generated log filtering Go binding around an Ethereum contract events.
-type UsdoFilterer struct {
+// Usd0Filterer is an auto generated log filtering Go binding around an Ethereum contract events.
+type Usd0Filterer struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// UsdoSession is an auto generated Go binding around an Ethereum contract,
+// Usd0Session is an auto generated Go binding around an Ethereum contract,
 // with pre-set call and transact options.
-type UsdoSession struct {
-	Contract     *Usdo             // Generic contract binding to set the session for
+type Usd0Session struct {
+	Contract     *Usd0             // Generic contract binding to set the session for
 	CallOpts     bind.CallOpts     // Call options to use throughout this session
 	TransactOpts bind.TransactOpts // Transaction auth options to use throughout this session
 }
 
-// UsdoCallerSession is an auto generated read-only Go binding around an Ethereum contract,
+// Usd0CallerSession is an auto generated read-only Go binding around an Ethereum contract,
 // with pre-set call options.
-type UsdoCallerSession struct {
-	Contract *UsdoCaller   // Generic contract caller binding to set the session for
+type Usd0CallerSession struct {
+	Contract *Usd0Caller   // Generic contract caller binding to set the session for
 	CallOpts bind.CallOpts // Call options to use throughout this session
 }
 
-// UsdoTransactorSession is an auto generated write-only Go binding around an Ethereum contract,
+// Usd0TransactorSession is an auto generated write-only Go binding around an Ethereum contract,
 // with pre-set transact options.
-type UsdoTransactorSession struct {
-	Contract     *UsdoTransactor   // Generic contract transactor binding to set the session for
+type Usd0TransactorSession struct {
+	Contract     *Usd0Transactor   // Generic contract transactor binding to set the session for
 	TransactOpts bind.TransactOpts // Transaction auth options to use throughout this session
 }
 
-// UsdoRaw is an auto generated low-level Go binding around an Ethereum contract.
-type UsdoRaw struct {
-	Contract *Usdo // Generic contract binding to access the raw methods on
+// Usd0Raw is an auto generated low-level Go binding around an Ethereum contract.
+type Usd0Raw struct {
+	Contract *Usd0 // Generic contract binding to access the raw methods on
 }
 
-// UsdoCallerRaw is an auto generated low-level read-only Go binding around an Ethereum contract.
-type UsdoCallerRaw struct {
-	Contract *UsdoCaller // Generic read-only contract binding to access the raw methods on
+// Usd0CallerRaw is an auto generated low-level read-only Go binding around an Ethereum contract.
+type Usd0CallerRaw struct {
+	Contract *Usd0Caller // Generic read-only contract binding to access the raw methods on
 }
 
-// UsdoTransactorRaw is an auto generated low-level write-only Go binding around an Ethereum contract.
-type UsdoTransactorRaw struct {
-	Contract *UsdoTransactor // Generic write-only contract binding to access the raw methods on
+// Usd0TransactorRaw is an auto generated low-level write-only Go binding around an Ethereum contract.
+type Usd0TransactorRaw struct {
+	Contract *Usd0Transactor // Generic write-only contract binding to access the raw methods on
 }
 
-// NewUsdo creates a new instance of Usdo, bound to a specific deployed contract.
-func NewUsdo(address common.Address, backend bind.ContractBackend) (*Usdo, error) {
-	contract, err := bindUsdo(address, backend, backend, backend)
+// NewUsd0 creates a new instance of Usd0, bound to a specific deployed contract.
+func NewUsd0(address common.Address, backend bind.ContractBackend) (*Usd0, error) {
+	contract, err := bindUsd0(address, backend, backend, backend)
 	if err != nil {
 		return nil, err
 	}
-	return &Usdo{UsdoCaller: UsdoCaller{contract: contract}, UsdoTransactor: UsdoTransactor{contract: contract}, UsdoFilterer: UsdoFilterer{contract: contract}}, nil
+	return &Usd0{Usd0Caller: Usd0Caller{contract: contract}, Usd0Transactor: Usd0Transactor{contract: contract}, Usd0Filterer: Usd0Filterer{contract: contract}}, nil
 }
 
-// NewUsdoCaller creates a new read-only instance of Usdo, bound to a specific deployed contract.
-func NewUsdoCaller(address common.Address, caller bind.ContractCaller) (*UsdoCaller, error) {
-	contract, err := bindUsdo(address, caller, nil, nil)
+// NewUsd0Caller creates a new read-only instance of Usd0, bound to a specific deployed contract.
+func NewUsd0Caller(address common.Address, caller bind.ContractCaller) (*Usd0Caller, error) {
+	contract, err := bindUsd0(address, caller, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoCaller{contract: contract}, nil
+	return &Usd0Caller{contract: contract}, nil
 }
 
-// NewUsdoTransactor creates a new write-only instance of Usdo, bound to a specific deployed contract.
-func NewUsdoTransactor(address common.Address, transactor bind.ContractTransactor) (*UsdoTransactor, error) {
-	contract, err := bindUsdo(address, nil, transactor, nil)
+// NewUsd0Transactor creates a new write-only instance of Usd0, bound to a specific deployed contract.
+func NewUsd0Transactor(address common.Address, transactor bind.ContractTransactor) (*Usd0Transactor, error) {
+	contract, err := bindUsd0(address, nil, transactor, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoTransactor{contract: contract}, nil
+	return &Usd0Transactor{contract: contract}, nil
 }
 
-// NewUsdoFilterer creates a new log filterer instance of Usdo, bound to a specific deployed contract.
-func NewUsdoFilterer(address common.Address, filterer bind.ContractFilterer) (*UsdoFilterer, error) {
-	contract, err := bindUsdo(address, nil, nil, filterer)
+// NewUsd0Filterer creates a new log filterer instance of Usd0, bound to a specific deployed contract.
+func NewUsd0Filterer(address common.Address, filterer bind.ContractFilterer) (*Usd0Filterer, error) {
+	contract, err := bindUsd0(address, nil, nil, filterer)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoFilterer{contract: contract}, nil
+	return &Usd0Filterer{contract: contract}, nil
 }
 
-// bindUsdo binds a generic wrapper to an already deployed contract.
-func bindUsdo(address common.Address, caller bind.ContractCaller, transactor bind.ContractTransactor, filterer bind.ContractFilterer) (*bind.BoundContract, error) {
-	parsed, err := UsdoMetaData.GetAbi()
+// bindUsd0 binds a generic wrapper to an already deployed contract.
+func bindUsd0(address common.Address, caller bind.ContractCaller, transactor bind.ContractTransactor, filterer bind.ContractFilterer) (*bind.BoundContract, error) {
+	parsed, err := Usd0MetaData.GetAbi()
 	if err != nil {
 		return nil, err
 	}
@@ -146,46 +146,46 @@ func bindUsdo(address common.Address, caller bind.ContractCaller, transactor bin
 // sets the output to result. The result type might be a single field for simple
 // returns, a slice of interfaces for anonymous returns and a struct for named
 // returns.
-func (_Usdo *UsdoRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
-	return _Usdo.Contract.UsdoCaller.contract.Call(opts, result, method, params...)
+func (_Usd0 *Usd0Raw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
+	return _Usd0.Contract.Usd0Caller.contract.Call(opts, result, method, params...)
 }
 
 // Transfer initiates a plain transaction to move funds to the contract, calling
 // its default method if one is available.
-func (_Usdo *UsdoRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _Usdo.Contract.UsdoTransactor.contract.Transfer(opts)
+func (_Usd0 *Usd0Raw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _Usd0.Contract.Usd0Transactor.contract.Transfer(opts)
 }
 
 // Transact invokes the (paid) contract method with params as input values.
-func (_Usdo *UsdoRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
-	return _Usdo.Contract.UsdoTransactor.contract.Transact(opts, method, params...)
+func (_Usd0 *Usd0Raw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
+	return _Usd0.Contract.Usd0Transactor.contract.Transact(opts, method, params...)
 }
 
 // Call invokes the (constant) contract method with params as input values and
 // sets the output to result. The result type might be a single field for simple
 // returns, a slice of interfaces for anonymous returns and a struct for named
 // returns.
-func (_Usdo *UsdoCallerRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
-	return _Usdo.Contract.contract.Call(opts, result, method, params...)
+func (_Usd0 *Usd0CallerRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
+	return _Usd0.Contract.contract.Call(opts, result, method, params...)
 }
 
 // Transfer initiates a plain transaction to move funds to the contract, calling
 // its default method if one is available.
-func (_Usdo *UsdoTransactorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _Usdo.Contract.contract.Transfer(opts)
+func (_Usd0 *Usd0TransactorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _Usd0.Contract.contract.Transfer(opts)
 }
 
 // Transact invokes the (paid) contract method with params as input values.
-func (_Usdo *UsdoTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
-	return _Usdo.Contract.contract.Transact(opts, method, params...)
+func (_Usd0 *Usd0TransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
+	return _Usd0.Contract.contract.Transact(opts, method, params...)
 }
 
 // DOMAINSEPARATOR is a free data retrieval call binding the contract method 0x3644e515.
 //
 // Solidity: function DOMAIN_SEPARATOR() view returns(bytes32)
-func (_Usdo *UsdoCaller) DOMAINSEPARATOR(opts *bind.CallOpts) ([32]byte, error) {
+func (_Usd0 *Usd0Caller) DOMAINSEPARATOR(opts *bind.CallOpts) ([32]byte, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "DOMAIN_SEPARATOR")
+	err := _Usd0.contract.Call(opts, &out, "DOMAIN_SEPARATOR")
 
 	if err != nil {
 		return *new([32]byte), err
@@ -200,23 +200,23 @@ func (_Usdo *UsdoCaller) DOMAINSEPARATOR(opts *bind.CallOpts) ([32]byte, error) 
 // DOMAINSEPARATOR is a free data retrieval call binding the contract method 0x3644e515.
 //
 // Solidity: function DOMAIN_SEPARATOR() view returns(bytes32)
-func (_Usdo *UsdoSession) DOMAINSEPARATOR() ([32]byte, error) {
-	return _Usdo.Contract.DOMAINSEPARATOR(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) DOMAINSEPARATOR() ([32]byte, error) {
+	return _Usd0.Contract.DOMAINSEPARATOR(&_Usd0.CallOpts)
 }
 
 // DOMAINSEPARATOR is a free data retrieval call binding the contract method 0x3644e515.
 //
 // Solidity: function DOMAIN_SEPARATOR() view returns(bytes32)
-func (_Usdo *UsdoCallerSession) DOMAINSEPARATOR() ([32]byte, error) {
-	return _Usdo.Contract.DOMAINSEPARATOR(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) DOMAINSEPARATOR() ([32]byte, error) {
+	return _Usd0.Contract.DOMAINSEPARATOR(&_Usd0.CallOpts)
 }
 
 // Usd0PPStorageV0Location is a free data retrieval call binding the contract method 0xac8c3cd5.
 //
 // Solidity: function Usd0PPStorageV0Location() view returns(bytes32)
-func (_Usdo *UsdoCaller) Usd0PPStorageV0Location(opts *bind.CallOpts) ([32]byte, error) {
+func (_Usd0 *Usd0Caller) Usd0PPStorageV0Location(opts *bind.CallOpts) ([32]byte, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "Usd0PPStorageV0Location")
+	err := _Usd0.contract.Call(opts, &out, "Usd0PPStorageV0Location")
 
 	if err != nil {
 		return *new([32]byte), err
@@ -231,23 +231,23 @@ func (_Usdo *UsdoCaller) Usd0PPStorageV0Location(opts *bind.CallOpts) ([32]byte,
 // Usd0PPStorageV0Location is a free data retrieval call binding the contract method 0xac8c3cd5.
 //
 // Solidity: function Usd0PPStorageV0Location() view returns(bytes32)
-func (_Usdo *UsdoSession) Usd0PPStorageV0Location() ([32]byte, error) {
-	return _Usdo.Contract.Usd0PPStorageV0Location(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) Usd0PPStorageV0Location() ([32]byte, error) {
+	return _Usd0.Contract.Usd0PPStorageV0Location(&_Usd0.CallOpts)
 }
 
 // Usd0PPStorageV0Location is a free data retrieval call binding the contract method 0xac8c3cd5.
 //
 // Solidity: function Usd0PPStorageV0Location() view returns(bytes32)
-func (_Usdo *UsdoCallerSession) Usd0PPStorageV0Location() ([32]byte, error) {
-	return _Usdo.Contract.Usd0PPStorageV0Location(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) Usd0PPStorageV0Location() ([32]byte, error) {
+	return _Usd0.Contract.Usd0PPStorageV0Location(&_Usd0.CallOpts)
 }
 
 // Allowance is a free data retrieval call binding the contract method 0xdd62ed3e.
 //
 // Solidity: function allowance(address owner, address spender) view returns(uint256)
-func (_Usdo *UsdoCaller) Allowance(opts *bind.CallOpts, owner common.Address, spender common.Address) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) Allowance(opts *bind.CallOpts, owner common.Address, spender common.Address) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "allowance", owner, spender)
+	err := _Usd0.contract.Call(opts, &out, "allowance", owner, spender)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -262,23 +262,23 @@ func (_Usdo *UsdoCaller) Allowance(opts *bind.CallOpts, owner common.Address, sp
 // Allowance is a free data retrieval call binding the contract method 0xdd62ed3e.
 //
 // Solidity: function allowance(address owner, address spender) view returns(uint256)
-func (_Usdo *UsdoSession) Allowance(owner common.Address, spender common.Address) (*big.Int, error) {
-	return _Usdo.Contract.Allowance(&_Usdo.CallOpts, owner, spender)
+func (_Usd0 *Usd0Session) Allowance(owner common.Address, spender common.Address) (*big.Int, error) {
+	return _Usd0.Contract.Allowance(&_Usd0.CallOpts, owner, spender)
 }
 
 // Allowance is a free data retrieval call binding the contract method 0xdd62ed3e.
 //
 // Solidity: function allowance(address owner, address spender) view returns(uint256)
-func (_Usdo *UsdoCallerSession) Allowance(owner common.Address, spender common.Address) (*big.Int, error) {
-	return _Usdo.Contract.Allowance(&_Usdo.CallOpts, owner, spender)
+func (_Usd0 *Usd0CallerSession) Allowance(owner common.Address, spender common.Address) (*big.Int, error) {
+	return _Usd0.Contract.Allowance(&_Usd0.CallOpts, owner, spender)
 }
 
 // BalanceOf is a free data retrieval call binding the contract method 0x70a08231.
 //
 // Solidity: function balanceOf(address account) view returns(uint256)
-func (_Usdo *UsdoCaller) BalanceOf(opts *bind.CallOpts, account common.Address) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) BalanceOf(opts *bind.CallOpts, account common.Address) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "balanceOf", account)
+	err := _Usd0.contract.Call(opts, &out, "balanceOf", account)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -293,23 +293,23 @@ func (_Usdo *UsdoCaller) BalanceOf(opts *bind.CallOpts, account common.Address) 
 // BalanceOf is a free data retrieval call binding the contract method 0x70a08231.
 //
 // Solidity: function balanceOf(address account) view returns(uint256)
-func (_Usdo *UsdoSession) BalanceOf(account common.Address) (*big.Int, error) {
-	return _Usdo.Contract.BalanceOf(&_Usdo.CallOpts, account)
+func (_Usd0 *Usd0Session) BalanceOf(account common.Address) (*big.Int, error) {
+	return _Usd0.Contract.BalanceOf(&_Usd0.CallOpts, account)
 }
 
 // BalanceOf is a free data retrieval call binding the contract method 0x70a08231.
 //
 // Solidity: function balanceOf(address account) view returns(uint256)
-func (_Usdo *UsdoCallerSession) BalanceOf(account common.Address) (*big.Int, error) {
-	return _Usdo.Contract.BalanceOf(&_Usdo.CallOpts, account)
+func (_Usd0 *Usd0CallerSession) BalanceOf(account common.Address) (*big.Int, error) {
+	return _Usd0.Contract.BalanceOf(&_Usd0.CallOpts, account)
 }
 
 // Decimals is a free data retrieval call binding the contract method 0x313ce567.
 //
 // Solidity: function decimals() view returns(uint8)
-func (_Usdo *UsdoCaller) Decimals(opts *bind.CallOpts) (uint8, error) {
+func (_Usd0 *Usd0Caller) Decimals(opts *bind.CallOpts) (uint8, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "decimals")
+	err := _Usd0.contract.Call(opts, &out, "decimals")
 
 	if err != nil {
 		return *new(uint8), err
@@ -324,21 +324,21 @@ func (_Usdo *UsdoCaller) Decimals(opts *bind.CallOpts) (uint8, error) {
 // Decimals is a free data retrieval call binding the contract method 0x313ce567.
 //
 // Solidity: function decimals() view returns(uint8)
-func (_Usdo *UsdoSession) Decimals() (uint8, error) {
-	return _Usdo.Contract.Decimals(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) Decimals() (uint8, error) {
+	return _Usd0.Contract.Decimals(&_Usd0.CallOpts)
 }
 
 // Decimals is a free data retrieval call binding the contract method 0x313ce567.
 //
 // Solidity: function decimals() view returns(uint8)
-func (_Usdo *UsdoCallerSession) Decimals() (uint8, error) {
-	return _Usdo.Contract.Decimals(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) Decimals() (uint8, error) {
+	return _Usd0.Contract.Decimals(&_Usd0.CallOpts)
 }
 
 // Eip712Domain is a free data retrieval call binding the contract method 0x84b0196e.
 //
 // Solidity: function eip712Domain() view returns(bytes1 fields, string name, string version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] extensions)
-func (_Usdo *UsdoCaller) Eip712Domain(opts *bind.CallOpts) (struct {
+func (_Usd0 *Usd0Caller) Eip712Domain(opts *bind.CallOpts) (struct {
 	Fields            [1]byte
 	Name              string
 	Version           string
@@ -348,7 +348,7 @@ func (_Usdo *UsdoCaller) Eip712Domain(opts *bind.CallOpts) (struct {
 	Extensions        []*big.Int
 }, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "eip712Domain")
+	err := _Usd0.contract.Call(opts, &out, "eip712Domain")
 
 	outstruct := new(struct {
 		Fields            [1]byte
@@ -378,7 +378,7 @@ func (_Usdo *UsdoCaller) Eip712Domain(opts *bind.CallOpts) (struct {
 // Eip712Domain is a free data retrieval call binding the contract method 0x84b0196e.
 //
 // Solidity: function eip712Domain() view returns(bytes1 fields, string name, string version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] extensions)
-func (_Usdo *UsdoSession) Eip712Domain() (struct {
+func (_Usd0 *Usd0Session) Eip712Domain() (struct {
 	Fields            [1]byte
 	Name              string
 	Version           string
@@ -387,13 +387,13 @@ func (_Usdo *UsdoSession) Eip712Domain() (struct {
 	Salt              [32]byte
 	Extensions        []*big.Int
 }, error) {
-	return _Usdo.Contract.Eip712Domain(&_Usdo.CallOpts)
+	return _Usd0.Contract.Eip712Domain(&_Usd0.CallOpts)
 }
 
 // Eip712Domain is a free data retrieval call binding the contract method 0x84b0196e.
 //
 // Solidity: function eip712Domain() view returns(bytes1 fields, string name, string version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] extensions)
-func (_Usdo *UsdoCallerSession) Eip712Domain() (struct {
+func (_Usd0 *Usd0CallerSession) Eip712Domain() (struct {
 	Fields            [1]byte
 	Name              string
 	Version           string
@@ -402,15 +402,15 @@ func (_Usdo *UsdoCallerSession) Eip712Domain() (struct {
 	Salt              [32]byte
 	Extensions        []*big.Int
 }, error) {
-	return _Usdo.Contract.Eip712Domain(&_Usdo.CallOpts)
+	return _Usd0.Contract.Eip712Domain(&_Usd0.CallOpts)
 }
 
 // GetAllocationEarlyUnlock is a free data retrieval call binding the contract method 0x07c26f13.
 //
 // Solidity: function getAllocationEarlyUnlock(address addressToCheck) view returns(uint256)
-func (_Usdo *UsdoCaller) GetAllocationEarlyUnlock(opts *bind.CallOpts, addressToCheck common.Address) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) GetAllocationEarlyUnlock(opts *bind.CallOpts, addressToCheck common.Address) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getAllocationEarlyUnlock", addressToCheck)
+	err := _Usd0.contract.Call(opts, &out, "getAllocationEarlyUnlock", addressToCheck)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -425,23 +425,23 @@ func (_Usdo *UsdoCaller) GetAllocationEarlyUnlock(opts *bind.CallOpts, addressTo
 // GetAllocationEarlyUnlock is a free data retrieval call binding the contract method 0x07c26f13.
 //
 // Solidity: function getAllocationEarlyUnlock(address addressToCheck) view returns(uint256)
-func (_Usdo *UsdoSession) GetAllocationEarlyUnlock(addressToCheck common.Address) (*big.Int, error) {
-	return _Usdo.Contract.GetAllocationEarlyUnlock(&_Usdo.CallOpts, addressToCheck)
+func (_Usd0 *Usd0Session) GetAllocationEarlyUnlock(addressToCheck common.Address) (*big.Int, error) {
+	return _Usd0.Contract.GetAllocationEarlyUnlock(&_Usd0.CallOpts, addressToCheck)
 }
 
 // GetAllocationEarlyUnlock is a free data retrieval call binding the contract method 0x07c26f13.
 //
 // Solidity: function getAllocationEarlyUnlock(address addressToCheck) view returns(uint256)
-func (_Usdo *UsdoCallerSession) GetAllocationEarlyUnlock(addressToCheck common.Address) (*big.Int, error) {
-	return _Usdo.Contract.GetAllocationEarlyUnlock(&_Usdo.CallOpts, addressToCheck)
+func (_Usd0 *Usd0CallerSession) GetAllocationEarlyUnlock(addressToCheck common.Address) (*big.Int, error) {
+	return _Usd0.Contract.GetAllocationEarlyUnlock(&_Usd0.CallOpts, addressToCheck)
 }
 
 // GetBondEarlyUnlockDisabled is a free data retrieval call binding the contract method 0xf4a5e859.
 //
 // Solidity: function getBondEarlyUnlockDisabled(address user) view returns(bool)
-func (_Usdo *UsdoCaller) GetBondEarlyUnlockDisabled(opts *bind.CallOpts, user common.Address) (bool, error) {
+func (_Usd0 *Usd0Caller) GetBondEarlyUnlockDisabled(opts *bind.CallOpts, user common.Address) (bool, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getBondEarlyUnlockDisabled", user)
+	err := _Usd0.contract.Call(opts, &out, "getBondEarlyUnlockDisabled", user)
 
 	if err != nil {
 		return *new(bool), err
@@ -456,23 +456,23 @@ func (_Usdo *UsdoCaller) GetBondEarlyUnlockDisabled(opts *bind.CallOpts, user co
 // GetBondEarlyUnlockDisabled is a free data retrieval call binding the contract method 0xf4a5e859.
 //
 // Solidity: function getBondEarlyUnlockDisabled(address user) view returns(bool)
-func (_Usdo *UsdoSession) GetBondEarlyUnlockDisabled(user common.Address) (bool, error) {
-	return _Usdo.Contract.GetBondEarlyUnlockDisabled(&_Usdo.CallOpts, user)
+func (_Usd0 *Usd0Session) GetBondEarlyUnlockDisabled(user common.Address) (bool, error) {
+	return _Usd0.Contract.GetBondEarlyUnlockDisabled(&_Usd0.CallOpts, user)
 }
 
 // GetBondEarlyUnlockDisabled is a free data retrieval call binding the contract method 0xf4a5e859.
 //
 // Solidity: function getBondEarlyUnlockDisabled(address user) view returns(bool)
-func (_Usdo *UsdoCallerSession) GetBondEarlyUnlockDisabled(user common.Address) (bool, error) {
-	return _Usdo.Contract.GetBondEarlyUnlockDisabled(&_Usdo.CallOpts, user)
+func (_Usd0 *Usd0CallerSession) GetBondEarlyUnlockDisabled(user common.Address) (bool, error) {
+	return _Usd0.Contract.GetBondEarlyUnlockDisabled(&_Usd0.CallOpts, user)
 }
 
 // GetEndTime is a free data retrieval call binding the contract method 0x439f5ac2.
 //
 // Solidity: function getEndTime() view returns(uint256)
-func (_Usdo *UsdoCaller) GetEndTime(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) GetEndTime(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getEndTime")
+	err := _Usd0.contract.Call(opts, &out, "getEndTime")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -487,23 +487,23 @@ func (_Usdo *UsdoCaller) GetEndTime(opts *bind.CallOpts) (*big.Int, error) {
 // GetEndTime is a free data retrieval call binding the contract method 0x439f5ac2.
 //
 // Solidity: function getEndTime() view returns(uint256)
-func (_Usdo *UsdoSession) GetEndTime() (*big.Int, error) {
-	return _Usdo.Contract.GetEndTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) GetEndTime() (*big.Int, error) {
+	return _Usd0.Contract.GetEndTime(&_Usd0.CallOpts)
 }
 
 // GetEndTime is a free data retrieval call binding the contract method 0x439f5ac2.
 //
 // Solidity: function getEndTime() view returns(uint256)
-func (_Usdo *UsdoCallerSession) GetEndTime() (*big.Int, error) {
-	return _Usdo.Contract.GetEndTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) GetEndTime() (*big.Int, error) {
+	return _Usd0.Contract.GetEndTime(&_Usd0.CallOpts)
 }
 
 // GetFloorPrice is a free data retrieval call binding the contract method 0x2a33d6b2.
 //
 // Solidity: function getFloorPrice() view returns(uint256)
-func (_Usdo *UsdoCaller) GetFloorPrice(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) GetFloorPrice(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getFloorPrice")
+	err := _Usd0.contract.Call(opts, &out, "getFloorPrice")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -518,23 +518,23 @@ func (_Usdo *UsdoCaller) GetFloorPrice(opts *bind.CallOpts) (*big.Int, error) {
 // GetFloorPrice is a free data retrieval call binding the contract method 0x2a33d6b2.
 //
 // Solidity: function getFloorPrice() view returns(uint256)
-func (_Usdo *UsdoSession) GetFloorPrice() (*big.Int, error) {
-	return _Usdo.Contract.GetFloorPrice(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) GetFloorPrice() (*big.Int, error) {
+	return _Usd0.Contract.GetFloorPrice(&_Usd0.CallOpts)
 }
 
 // GetFloorPrice is a free data retrieval call binding the contract method 0x2a33d6b2.
 //
 // Solidity: function getFloorPrice() view returns(uint256)
-func (_Usdo *UsdoCallerSession) GetFloorPrice() (*big.Int, error) {
-	return _Usdo.Contract.GetFloorPrice(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) GetFloorPrice() (*big.Int, error) {
+	return _Usd0.Contract.GetFloorPrice(&_Usd0.CallOpts)
 }
 
 // GetStartTime is a free data retrieval call binding the contract method 0xc828371e.
 //
 // Solidity: function getStartTime() view returns(uint256)
-func (_Usdo *UsdoCaller) GetStartTime(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) GetStartTime(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getStartTime")
+	err := _Usd0.contract.Call(opts, &out, "getStartTime")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -549,23 +549,23 @@ func (_Usdo *UsdoCaller) GetStartTime(opts *bind.CallOpts) (*big.Int, error) {
 // GetStartTime is a free data retrieval call binding the contract method 0xc828371e.
 //
 // Solidity: function getStartTime() view returns(uint256)
-func (_Usdo *UsdoSession) GetStartTime() (*big.Int, error) {
-	return _Usdo.Contract.GetStartTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) GetStartTime() (*big.Int, error) {
+	return _Usd0.Contract.GetStartTime(&_Usd0.CallOpts)
 }
 
 // GetStartTime is a free data retrieval call binding the contract method 0xc828371e.
 //
 // Solidity: function getStartTime() view returns(uint256)
-func (_Usdo *UsdoCallerSession) GetStartTime() (*big.Int, error) {
-	return _Usdo.Contract.GetStartTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) GetStartTime() (*big.Int, error) {
+	return _Usd0.Contract.GetStartTime(&_Usd0.CallOpts)
 }
 
 // GetTemporaryUnlockEndTime is a free data retrieval call binding the contract method 0x10478feb.
 //
 // Solidity: function getTemporaryUnlockEndTime() view returns(uint256)
-func (_Usdo *UsdoCaller) GetTemporaryUnlockEndTime(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) GetTemporaryUnlockEndTime(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getTemporaryUnlockEndTime")
+	err := _Usd0.contract.Call(opts, &out, "getTemporaryUnlockEndTime")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -580,23 +580,23 @@ func (_Usdo *UsdoCaller) GetTemporaryUnlockEndTime(opts *bind.CallOpts) (*big.In
 // GetTemporaryUnlockEndTime is a free data retrieval call binding the contract method 0x10478feb.
 //
 // Solidity: function getTemporaryUnlockEndTime() view returns(uint256)
-func (_Usdo *UsdoSession) GetTemporaryUnlockEndTime() (*big.Int, error) {
-	return _Usdo.Contract.GetTemporaryUnlockEndTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) GetTemporaryUnlockEndTime() (*big.Int, error) {
+	return _Usd0.Contract.GetTemporaryUnlockEndTime(&_Usd0.CallOpts)
 }
 
 // GetTemporaryUnlockEndTime is a free data retrieval call binding the contract method 0x10478feb.
 //
 // Solidity: function getTemporaryUnlockEndTime() view returns(uint256)
-func (_Usdo *UsdoCallerSession) GetTemporaryUnlockEndTime() (*big.Int, error) {
-	return _Usdo.Contract.GetTemporaryUnlockEndTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) GetTemporaryUnlockEndTime() (*big.Int, error) {
+	return _Usd0.Contract.GetTemporaryUnlockEndTime(&_Usd0.CallOpts)
 }
 
 // GetTemporaryUnlockStartTime is a free data retrieval call binding the contract method 0x2b9c8ffd.
 //
 // Solidity: function getTemporaryUnlockStartTime() view returns(uint256)
-func (_Usdo *UsdoCaller) GetTemporaryUnlockStartTime(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) GetTemporaryUnlockStartTime(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "getTemporaryUnlockStartTime")
+	err := _Usd0.contract.Call(opts, &out, "getTemporaryUnlockStartTime")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -611,23 +611,23 @@ func (_Usdo *UsdoCaller) GetTemporaryUnlockStartTime(opts *bind.CallOpts) (*big.
 // GetTemporaryUnlockStartTime is a free data retrieval call binding the contract method 0x2b9c8ffd.
 //
 // Solidity: function getTemporaryUnlockStartTime() view returns(uint256)
-func (_Usdo *UsdoSession) GetTemporaryUnlockStartTime() (*big.Int, error) {
-	return _Usdo.Contract.GetTemporaryUnlockStartTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) GetTemporaryUnlockStartTime() (*big.Int, error) {
+	return _Usd0.Contract.GetTemporaryUnlockStartTime(&_Usd0.CallOpts)
 }
 
 // GetTemporaryUnlockStartTime is a free data retrieval call binding the contract method 0x2b9c8ffd.
 //
 // Solidity: function getTemporaryUnlockStartTime() view returns(uint256)
-func (_Usdo *UsdoCallerSession) GetTemporaryUnlockStartTime() (*big.Int, error) {
-	return _Usdo.Contract.GetTemporaryUnlockStartTime(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) GetTemporaryUnlockStartTime() (*big.Int, error) {
+	return _Usd0.Contract.GetTemporaryUnlockStartTime(&_Usd0.CallOpts)
 }
 
 // Name is a free data retrieval call binding the contract method 0x06fdde03.
 //
 // Solidity: function name() view returns(string)
-func (_Usdo *UsdoCaller) Name(opts *bind.CallOpts) (string, error) {
+func (_Usd0 *Usd0Caller) Name(opts *bind.CallOpts) (string, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "name")
+	err := _Usd0.contract.Call(opts, &out, "name")
 
 	if err != nil {
 		return *new(string), err
@@ -642,23 +642,23 @@ func (_Usdo *UsdoCaller) Name(opts *bind.CallOpts) (string, error) {
 // Name is a free data retrieval call binding the contract method 0x06fdde03.
 //
 // Solidity: function name() view returns(string)
-func (_Usdo *UsdoSession) Name() (string, error) {
-	return _Usdo.Contract.Name(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) Name() (string, error) {
+	return _Usd0.Contract.Name(&_Usd0.CallOpts)
 }
 
 // Name is a free data retrieval call binding the contract method 0x06fdde03.
 //
 // Solidity: function name() view returns(string)
-func (_Usdo *UsdoCallerSession) Name() (string, error) {
-	return _Usdo.Contract.Name(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) Name() (string, error) {
+	return _Usd0.Contract.Name(&_Usd0.CallOpts)
 }
 
 // Nonces is a free data retrieval call binding the contract method 0x7ecebe00.
 //
 // Solidity: function nonces(address owner) view returns(uint256)
-func (_Usdo *UsdoCaller) Nonces(opts *bind.CallOpts, owner common.Address) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) Nonces(opts *bind.CallOpts, owner common.Address) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "nonces", owner)
+	err := _Usd0.contract.Call(opts, &out, "nonces", owner)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -673,23 +673,23 @@ func (_Usdo *UsdoCaller) Nonces(opts *bind.CallOpts, owner common.Address) (*big
 // Nonces is a free data retrieval call binding the contract method 0x7ecebe00.
 //
 // Solidity: function nonces(address owner) view returns(uint256)
-func (_Usdo *UsdoSession) Nonces(owner common.Address) (*big.Int, error) {
-	return _Usdo.Contract.Nonces(&_Usdo.CallOpts, owner)
+func (_Usd0 *Usd0Session) Nonces(owner common.Address) (*big.Int, error) {
+	return _Usd0.Contract.Nonces(&_Usd0.CallOpts, owner)
 }
 
 // Nonces is a free data retrieval call binding the contract method 0x7ecebe00.
 //
 // Solidity: function nonces(address owner) view returns(uint256)
-func (_Usdo *UsdoCallerSession) Nonces(owner common.Address) (*big.Int, error) {
-	return _Usdo.Contract.Nonces(&_Usdo.CallOpts, owner)
+func (_Usd0 *Usd0CallerSession) Nonces(owner common.Address) (*big.Int, error) {
+	return _Usd0.Contract.Nonces(&_Usd0.CallOpts, owner)
 }
 
 // Paused is a free data retrieval call binding the contract method 0x5c975abb.
 //
 // Solidity: function paused() view returns(bool)
-func (_Usdo *UsdoCaller) Paused(opts *bind.CallOpts) (bool, error) {
+func (_Usd0 *Usd0Caller) Paused(opts *bind.CallOpts) (bool, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "paused")
+	err := _Usd0.contract.Call(opts, &out, "paused")
 
 	if err != nil {
 		return *new(bool), err
@@ -704,23 +704,23 @@ func (_Usdo *UsdoCaller) Paused(opts *bind.CallOpts) (bool, error) {
 // Paused is a free data retrieval call binding the contract method 0x5c975abb.
 //
 // Solidity: function paused() view returns(bool)
-func (_Usdo *UsdoSession) Paused() (bool, error) {
-	return _Usdo.Contract.Paused(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) Paused() (bool, error) {
+	return _Usd0.Contract.Paused(&_Usd0.CallOpts)
 }
 
 // Paused is a free data retrieval call binding the contract method 0x5c975abb.
 //
 // Solidity: function paused() view returns(bool)
-func (_Usdo *UsdoCallerSession) Paused() (bool, error) {
-	return _Usdo.Contract.Paused(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) Paused() (bool, error) {
+	return _Usd0.Contract.Paused(&_Usd0.CallOpts)
 }
 
 // Symbol is a free data retrieval call binding the contract method 0x95d89b41.
 //
 // Solidity: function symbol() view returns(string)
-func (_Usdo *UsdoCaller) Symbol(opts *bind.CallOpts) (string, error) {
+func (_Usd0 *Usd0Caller) Symbol(opts *bind.CallOpts) (string, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "symbol")
+	err := _Usd0.contract.Call(opts, &out, "symbol")
 
 	if err != nil {
 		return *new(string), err
@@ -735,23 +735,23 @@ func (_Usdo *UsdoCaller) Symbol(opts *bind.CallOpts) (string, error) {
 // Symbol is a free data retrieval call binding the contract method 0x95d89b41.
 //
 // Solidity: function symbol() view returns(string)
-func (_Usdo *UsdoSession) Symbol() (string, error) {
-	return _Usdo.Contract.Symbol(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) Symbol() (string, error) {
+	return _Usd0.Contract.Symbol(&_Usd0.CallOpts)
 }
 
 // Symbol is a free data retrieval call binding the contract method 0x95d89b41.
 //
 // Solidity: function symbol() view returns(string)
-func (_Usdo *UsdoCallerSession) Symbol() (string, error) {
-	return _Usdo.Contract.Symbol(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) Symbol() (string, error) {
+	return _Usd0.Contract.Symbol(&_Usd0.CallOpts)
 }
 
 // TotalBondTimes is a free data retrieval call binding the contract method 0x8220d85a.
 //
 // Solidity: function totalBondTimes() pure returns(uint256)
-func (_Usdo *UsdoCaller) TotalBondTimes(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) TotalBondTimes(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "totalBondTimes")
+	err := _Usd0.contract.Call(opts, &out, "totalBondTimes")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -766,23 +766,23 @@ func (_Usdo *UsdoCaller) TotalBondTimes(opts *bind.CallOpts) (*big.Int, error) {
 // TotalBondTimes is a free data retrieval call binding the contract method 0x8220d85a.
 //
 // Solidity: function totalBondTimes() pure returns(uint256)
-func (_Usdo *UsdoSession) TotalBondTimes() (*big.Int, error) {
-	return _Usdo.Contract.TotalBondTimes(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) TotalBondTimes() (*big.Int, error) {
+	return _Usd0.Contract.TotalBondTimes(&_Usd0.CallOpts)
 }
 
 // TotalBondTimes is a free data retrieval call binding the contract method 0x8220d85a.
 //
 // Solidity: function totalBondTimes() pure returns(uint256)
-func (_Usdo *UsdoCallerSession) TotalBondTimes() (*big.Int, error) {
-	return _Usdo.Contract.TotalBondTimes(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) TotalBondTimes() (*big.Int, error) {
+	return _Usd0.Contract.TotalBondTimes(&_Usd0.CallOpts)
 }
 
 // TotalSupply is a free data retrieval call binding the contract method 0x18160ddd.
 //
 // Solidity: function totalSupply() view returns(uint256)
-func (_Usdo *UsdoCaller) TotalSupply(opts *bind.CallOpts) (*big.Int, error) {
+func (_Usd0 *Usd0Caller) TotalSupply(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _Usdo.contract.Call(opts, &out, "totalSupply")
+	err := _Usd0.contract.Call(opts, &out, "totalSupply")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -797,419 +797,419 @@ func (_Usdo *UsdoCaller) TotalSupply(opts *bind.CallOpts) (*big.Int, error) {
 // TotalSupply is a free data retrieval call binding the contract method 0x18160ddd.
 //
 // Solidity: function totalSupply() view returns(uint256)
-func (_Usdo *UsdoSession) TotalSupply() (*big.Int, error) {
-	return _Usdo.Contract.TotalSupply(&_Usdo.CallOpts)
+func (_Usd0 *Usd0Session) TotalSupply() (*big.Int, error) {
+	return _Usd0.Contract.TotalSupply(&_Usd0.CallOpts)
 }
 
 // TotalSupply is a free data retrieval call binding the contract method 0x18160ddd.
 //
 // Solidity: function totalSupply() view returns(uint256)
-func (_Usdo *UsdoCallerSession) TotalSupply() (*big.Int, error) {
-	return _Usdo.Contract.TotalSupply(&_Usdo.CallOpts)
+func (_Usd0 *Usd0CallerSession) TotalSupply() (*big.Int, error) {
+	return _Usd0.Contract.TotalSupply(&_Usd0.CallOpts)
 }
 
 // AllocateEarlyUnlockBalance is a paid mutator transaction binding the contract method 0xcf6152e8.
 //
 // Solidity: function allocateEarlyUnlockBalance(address[] addressesToAllocateTo, uint256[] balancesToAllocate) returns()
-func (_Usdo *UsdoTransactor) AllocateEarlyUnlockBalance(opts *bind.TransactOpts, addressesToAllocateTo []common.Address, balancesToAllocate []*big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "allocateEarlyUnlockBalance", addressesToAllocateTo, balancesToAllocate)
+func (_Usd0 *Usd0Transactor) AllocateEarlyUnlockBalance(opts *bind.TransactOpts, addressesToAllocateTo []common.Address, balancesToAllocate []*big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "allocateEarlyUnlockBalance", addressesToAllocateTo, balancesToAllocate)
 }
 
 // AllocateEarlyUnlockBalance is a paid mutator transaction binding the contract method 0xcf6152e8.
 //
 // Solidity: function allocateEarlyUnlockBalance(address[] addressesToAllocateTo, uint256[] balancesToAllocate) returns()
-func (_Usdo *UsdoSession) AllocateEarlyUnlockBalance(addressesToAllocateTo []common.Address, balancesToAllocate []*big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.AllocateEarlyUnlockBalance(&_Usdo.TransactOpts, addressesToAllocateTo, balancesToAllocate)
+func (_Usd0 *Usd0Session) AllocateEarlyUnlockBalance(addressesToAllocateTo []common.Address, balancesToAllocate []*big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.AllocateEarlyUnlockBalance(&_Usd0.TransactOpts, addressesToAllocateTo, balancesToAllocate)
 }
 
 // AllocateEarlyUnlockBalance is a paid mutator transaction binding the contract method 0xcf6152e8.
 //
 // Solidity: function allocateEarlyUnlockBalance(address[] addressesToAllocateTo, uint256[] balancesToAllocate) returns()
-func (_Usdo *UsdoTransactorSession) AllocateEarlyUnlockBalance(addressesToAllocateTo []common.Address, balancesToAllocate []*big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.AllocateEarlyUnlockBalance(&_Usdo.TransactOpts, addressesToAllocateTo, balancesToAllocate)
+func (_Usd0 *Usd0TransactorSession) AllocateEarlyUnlockBalance(addressesToAllocateTo []common.Address, balancesToAllocate []*big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.AllocateEarlyUnlockBalance(&_Usd0.TransactOpts, addressesToAllocateTo, balancesToAllocate)
 }
 
 // Approve is a paid mutator transaction binding the contract method 0x095ea7b3.
 //
 // Solidity: function approve(address spender, uint256 value) returns(bool)
-func (_Usdo *UsdoTransactor) Approve(opts *bind.TransactOpts, spender common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "approve", spender, value)
+func (_Usd0 *Usd0Transactor) Approve(opts *bind.TransactOpts, spender common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "approve", spender, value)
 }
 
 // Approve is a paid mutator transaction binding the contract method 0x095ea7b3.
 //
 // Solidity: function approve(address spender, uint256 value) returns(bool)
-func (_Usdo *UsdoSession) Approve(spender common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.Approve(&_Usdo.TransactOpts, spender, value)
+func (_Usd0 *Usd0Session) Approve(spender common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.Approve(&_Usd0.TransactOpts, spender, value)
 }
 
 // Approve is a paid mutator transaction binding the contract method 0x095ea7b3.
 //
 // Solidity: function approve(address spender, uint256 value) returns(bool)
-func (_Usdo *UsdoTransactorSession) Approve(spender common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.Approve(&_Usdo.TransactOpts, spender, value)
+func (_Usd0 *Usd0TransactorSession) Approve(spender common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.Approve(&_Usd0.TransactOpts, spender, value)
 }
 
 // EmergencyWithdraw is a paid mutator transaction binding the contract method 0x6ff1c9bc.
 //
 // Solidity: function emergencyWithdraw(address safeAccount) returns()
-func (_Usdo *UsdoTransactor) EmergencyWithdraw(opts *bind.TransactOpts, safeAccount common.Address) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "emergencyWithdraw", safeAccount)
+func (_Usd0 *Usd0Transactor) EmergencyWithdraw(opts *bind.TransactOpts, safeAccount common.Address) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "emergencyWithdraw", safeAccount)
 }
 
 // EmergencyWithdraw is a paid mutator transaction binding the contract method 0x6ff1c9bc.
 //
 // Solidity: function emergencyWithdraw(address safeAccount) returns()
-func (_Usdo *UsdoSession) EmergencyWithdraw(safeAccount common.Address) (*types.Transaction, error) {
-	return _Usdo.Contract.EmergencyWithdraw(&_Usdo.TransactOpts, safeAccount)
+func (_Usd0 *Usd0Session) EmergencyWithdraw(safeAccount common.Address) (*types.Transaction, error) {
+	return _Usd0.Contract.EmergencyWithdraw(&_Usd0.TransactOpts, safeAccount)
 }
 
 // EmergencyWithdraw is a paid mutator transaction binding the contract method 0x6ff1c9bc.
 //
 // Solidity: function emergencyWithdraw(address safeAccount) returns()
-func (_Usdo *UsdoTransactorSession) EmergencyWithdraw(safeAccount common.Address) (*types.Transaction, error) {
-	return _Usdo.Contract.EmergencyWithdraw(&_Usdo.TransactOpts, safeAccount)
+func (_Usd0 *Usd0TransactorSession) EmergencyWithdraw(safeAccount common.Address) (*types.Transaction, error) {
+	return _Usd0.Contract.EmergencyWithdraw(&_Usd0.TransactOpts, safeAccount)
 }
 
 // InitializeV1 is a paid mutator transaction binding the contract method 0x925f91fb.
 //
 // Solidity: function initializeV1() returns()
-func (_Usdo *UsdoTransactor) InitializeV1(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "initializeV1")
+func (_Usd0 *Usd0Transactor) InitializeV1(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "initializeV1")
 }
 
 // InitializeV1 is a paid mutator transaction binding the contract method 0x925f91fb.
 //
 // Solidity: function initializeV1() returns()
-func (_Usdo *UsdoSession) InitializeV1() (*types.Transaction, error) {
-	return _Usdo.Contract.InitializeV1(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0Session) InitializeV1() (*types.Transaction, error) {
+	return _Usd0.Contract.InitializeV1(&_Usd0.TransactOpts)
 }
 
 // InitializeV1 is a paid mutator transaction binding the contract method 0x925f91fb.
 //
 // Solidity: function initializeV1() returns()
-func (_Usdo *UsdoTransactorSession) InitializeV1() (*types.Transaction, error) {
-	return _Usdo.Contract.InitializeV1(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0TransactorSession) InitializeV1() (*types.Transaction, error) {
+	return _Usd0.Contract.InitializeV1(&_Usd0.TransactOpts)
 }
 
 // Mint is a paid mutator transaction binding the contract method 0xa0712d68.
 //
 // Solidity: function mint(uint256 amountUsd0) returns()
-func (_Usdo *UsdoTransactor) Mint(opts *bind.TransactOpts, amountUsd0 *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "mint", amountUsd0)
+func (_Usd0 *Usd0Transactor) Mint(opts *bind.TransactOpts, amountUsd0 *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "mint", amountUsd0)
 }
 
 // Mint is a paid mutator transaction binding the contract method 0xa0712d68.
 //
 // Solidity: function mint(uint256 amountUsd0) returns()
-func (_Usdo *UsdoSession) Mint(amountUsd0 *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.Mint(&_Usdo.TransactOpts, amountUsd0)
+func (_Usd0 *Usd0Session) Mint(amountUsd0 *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.Mint(&_Usd0.TransactOpts, amountUsd0)
 }
 
 // Mint is a paid mutator transaction binding the contract method 0xa0712d68.
 //
 // Solidity: function mint(uint256 amountUsd0) returns()
-func (_Usdo *UsdoTransactorSession) Mint(amountUsd0 *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.Mint(&_Usdo.TransactOpts, amountUsd0)
+func (_Usd0 *Usd0TransactorSession) Mint(amountUsd0 *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.Mint(&_Usd0.TransactOpts, amountUsd0)
 }
 
 // MintWithPermit is a paid mutator transaction binding the contract method 0xd0248fb4.
 //
 // Solidity: function mintWithPermit(uint256 amountUsd0, uint256 deadline, uint8 v, bytes32 r, bytes32 s) returns()
-func (_Usdo *UsdoTransactor) MintWithPermit(opts *bind.TransactOpts, amountUsd0 *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "mintWithPermit", amountUsd0, deadline, v, r, s)
+func (_Usd0 *Usd0Transactor) MintWithPermit(opts *bind.TransactOpts, amountUsd0 *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "mintWithPermit", amountUsd0, deadline, v, r, s)
 }
 
 // MintWithPermit is a paid mutator transaction binding the contract method 0xd0248fb4.
 //
 // Solidity: function mintWithPermit(uint256 amountUsd0, uint256 deadline, uint8 v, bytes32 r, bytes32 s) returns()
-func (_Usdo *UsdoSession) MintWithPermit(amountUsd0 *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
-	return _Usdo.Contract.MintWithPermit(&_Usdo.TransactOpts, amountUsd0, deadline, v, r, s)
+func (_Usd0 *Usd0Session) MintWithPermit(amountUsd0 *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
+	return _Usd0.Contract.MintWithPermit(&_Usd0.TransactOpts, amountUsd0, deadline, v, r, s)
 }
 
 // MintWithPermit is a paid mutator transaction binding the contract method 0xd0248fb4.
 //
 // Solidity: function mintWithPermit(uint256 amountUsd0, uint256 deadline, uint8 v, bytes32 r, bytes32 s) returns()
-func (_Usdo *UsdoTransactorSession) MintWithPermit(amountUsd0 *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
-	return _Usdo.Contract.MintWithPermit(&_Usdo.TransactOpts, amountUsd0, deadline, v, r, s)
+func (_Usd0 *Usd0TransactorSession) MintWithPermit(amountUsd0 *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
+	return _Usd0.Contract.MintWithPermit(&_Usd0.TransactOpts, amountUsd0, deadline, v, r, s)
 }
 
 // Pause is a paid mutator transaction binding the contract method 0x8456cb59.
 //
 // Solidity: function pause() returns()
-func (_Usdo *UsdoTransactor) Pause(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "pause")
+func (_Usd0 *Usd0Transactor) Pause(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "pause")
 }
 
 // Pause is a paid mutator transaction binding the contract method 0x8456cb59.
 //
 // Solidity: function pause() returns()
-func (_Usdo *UsdoSession) Pause() (*types.Transaction, error) {
-	return _Usdo.Contract.Pause(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0Session) Pause() (*types.Transaction, error) {
+	return _Usd0.Contract.Pause(&_Usd0.TransactOpts)
 }
 
 // Pause is a paid mutator transaction binding the contract method 0x8456cb59.
 //
 // Solidity: function pause() returns()
-func (_Usdo *UsdoTransactorSession) Pause() (*types.Transaction, error) {
-	return _Usdo.Contract.Pause(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0TransactorSession) Pause() (*types.Transaction, error) {
+	return _Usd0.Contract.Pause(&_Usd0.TransactOpts)
 }
 
 // Permit is a paid mutator transaction binding the contract method 0xd505accf.
 //
 // Solidity: function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) returns()
-func (_Usdo *UsdoTransactor) Permit(opts *bind.TransactOpts, owner common.Address, spender common.Address, value *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "permit", owner, spender, value, deadline, v, r, s)
+func (_Usd0 *Usd0Transactor) Permit(opts *bind.TransactOpts, owner common.Address, spender common.Address, value *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "permit", owner, spender, value, deadline, v, r, s)
 }
 
 // Permit is a paid mutator transaction binding the contract method 0xd505accf.
 //
 // Solidity: function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) returns()
-func (_Usdo *UsdoSession) Permit(owner common.Address, spender common.Address, value *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
-	return _Usdo.Contract.Permit(&_Usdo.TransactOpts, owner, spender, value, deadline, v, r, s)
+func (_Usd0 *Usd0Session) Permit(owner common.Address, spender common.Address, value *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
+	return _Usd0.Contract.Permit(&_Usd0.TransactOpts, owner, spender, value, deadline, v, r, s)
 }
 
 // Permit is a paid mutator transaction binding the contract method 0xd505accf.
 //
 // Solidity: function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) returns()
-func (_Usdo *UsdoTransactorSession) Permit(owner common.Address, spender common.Address, value *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
-	return _Usdo.Contract.Permit(&_Usdo.TransactOpts, owner, spender, value, deadline, v, r, s)
+func (_Usd0 *Usd0TransactorSession) Permit(owner common.Address, spender common.Address, value *big.Int, deadline *big.Int, v uint8, r [32]byte, s [32]byte) (*types.Transaction, error) {
+	return _Usd0.Contract.Permit(&_Usd0.TransactOpts, owner, spender, value, deadline, v, r, s)
 }
 
 // SetBondEarlyUnlockDisabled is a paid mutator transaction binding the contract method 0x391c6370.
 //
 // Solidity: function setBondEarlyUnlockDisabled(address user) returns()
-func (_Usdo *UsdoTransactor) SetBondEarlyUnlockDisabled(opts *bind.TransactOpts, user common.Address) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "setBondEarlyUnlockDisabled", user)
+func (_Usd0 *Usd0Transactor) SetBondEarlyUnlockDisabled(opts *bind.TransactOpts, user common.Address) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "setBondEarlyUnlockDisabled", user)
 }
 
 // SetBondEarlyUnlockDisabled is a paid mutator transaction binding the contract method 0x391c6370.
 //
 // Solidity: function setBondEarlyUnlockDisabled(address user) returns()
-func (_Usdo *UsdoSession) SetBondEarlyUnlockDisabled(user common.Address) (*types.Transaction, error) {
-	return _Usdo.Contract.SetBondEarlyUnlockDisabled(&_Usdo.TransactOpts, user)
+func (_Usd0 *Usd0Session) SetBondEarlyUnlockDisabled(user common.Address) (*types.Transaction, error) {
+	return _Usd0.Contract.SetBondEarlyUnlockDisabled(&_Usd0.TransactOpts, user)
 }
 
 // SetBondEarlyUnlockDisabled is a paid mutator transaction binding the contract method 0x391c6370.
 //
 // Solidity: function setBondEarlyUnlockDisabled(address user) returns()
-func (_Usdo *UsdoTransactorSession) SetBondEarlyUnlockDisabled(user common.Address) (*types.Transaction, error) {
-	return _Usdo.Contract.SetBondEarlyUnlockDisabled(&_Usdo.TransactOpts, user)
+func (_Usd0 *Usd0TransactorSession) SetBondEarlyUnlockDisabled(user common.Address) (*types.Transaction, error) {
+	return _Usd0.Contract.SetBondEarlyUnlockDisabled(&_Usd0.TransactOpts, user)
 }
 
 // SetupEarlyUnlockPeriod is a paid mutator transaction binding the contract method 0xe76d16e2.
 //
 // Solidity: function setupEarlyUnlockPeriod(uint256 bondEarlyUnlockStart, uint256 bondEarlyUnlockEnd) returns()
-func (_Usdo *UsdoTransactor) SetupEarlyUnlockPeriod(opts *bind.TransactOpts, bondEarlyUnlockStart *big.Int, bondEarlyUnlockEnd *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "setupEarlyUnlockPeriod", bondEarlyUnlockStart, bondEarlyUnlockEnd)
+func (_Usd0 *Usd0Transactor) SetupEarlyUnlockPeriod(opts *bind.TransactOpts, bondEarlyUnlockStart *big.Int, bondEarlyUnlockEnd *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "setupEarlyUnlockPeriod", bondEarlyUnlockStart, bondEarlyUnlockEnd)
 }
 
 // SetupEarlyUnlockPeriod is a paid mutator transaction binding the contract method 0xe76d16e2.
 //
 // Solidity: function setupEarlyUnlockPeriod(uint256 bondEarlyUnlockStart, uint256 bondEarlyUnlockEnd) returns()
-func (_Usdo *UsdoSession) SetupEarlyUnlockPeriod(bondEarlyUnlockStart *big.Int, bondEarlyUnlockEnd *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.SetupEarlyUnlockPeriod(&_Usdo.TransactOpts, bondEarlyUnlockStart, bondEarlyUnlockEnd)
+func (_Usd0 *Usd0Session) SetupEarlyUnlockPeriod(bondEarlyUnlockStart *big.Int, bondEarlyUnlockEnd *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.SetupEarlyUnlockPeriod(&_Usd0.TransactOpts, bondEarlyUnlockStart, bondEarlyUnlockEnd)
 }
 
 // SetupEarlyUnlockPeriod is a paid mutator transaction binding the contract method 0xe76d16e2.
 //
 // Solidity: function setupEarlyUnlockPeriod(uint256 bondEarlyUnlockStart, uint256 bondEarlyUnlockEnd) returns()
-func (_Usdo *UsdoTransactorSession) SetupEarlyUnlockPeriod(bondEarlyUnlockStart *big.Int, bondEarlyUnlockEnd *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.SetupEarlyUnlockPeriod(&_Usdo.TransactOpts, bondEarlyUnlockStart, bondEarlyUnlockEnd)
+func (_Usd0 *Usd0TransactorSession) SetupEarlyUnlockPeriod(bondEarlyUnlockStart *big.Int, bondEarlyUnlockEnd *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.SetupEarlyUnlockPeriod(&_Usd0.TransactOpts, bondEarlyUnlockStart, bondEarlyUnlockEnd)
 }
 
 // TemporaryOneToOneExitUnwrap is a paid mutator transaction binding the contract method 0x299713e1.
 //
 // Solidity: function temporaryOneToOneExitUnwrap(uint256 amountToUnwrap) returns()
-func (_Usdo *UsdoTransactor) TemporaryOneToOneExitUnwrap(opts *bind.TransactOpts, amountToUnwrap *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "temporaryOneToOneExitUnwrap", amountToUnwrap)
+func (_Usd0 *Usd0Transactor) TemporaryOneToOneExitUnwrap(opts *bind.TransactOpts, amountToUnwrap *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "temporaryOneToOneExitUnwrap", amountToUnwrap)
 }
 
 // TemporaryOneToOneExitUnwrap is a paid mutator transaction binding the contract method 0x299713e1.
 //
 // Solidity: function temporaryOneToOneExitUnwrap(uint256 amountToUnwrap) returns()
-func (_Usdo *UsdoSession) TemporaryOneToOneExitUnwrap(amountToUnwrap *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.TemporaryOneToOneExitUnwrap(&_Usdo.TransactOpts, amountToUnwrap)
+func (_Usd0 *Usd0Session) TemporaryOneToOneExitUnwrap(amountToUnwrap *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.TemporaryOneToOneExitUnwrap(&_Usd0.TransactOpts, amountToUnwrap)
 }
 
 // TemporaryOneToOneExitUnwrap is a paid mutator transaction binding the contract method 0x299713e1.
 //
 // Solidity: function temporaryOneToOneExitUnwrap(uint256 amountToUnwrap) returns()
-func (_Usdo *UsdoTransactorSession) TemporaryOneToOneExitUnwrap(amountToUnwrap *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.TemporaryOneToOneExitUnwrap(&_Usdo.TransactOpts, amountToUnwrap)
+func (_Usd0 *Usd0TransactorSession) TemporaryOneToOneExitUnwrap(amountToUnwrap *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.TemporaryOneToOneExitUnwrap(&_Usd0.TransactOpts, amountToUnwrap)
 }
 
 // Transfer is a paid mutator transaction binding the contract method 0xa9059cbb.
 //
 // Solidity: function transfer(address to, uint256 value) returns(bool)
-func (_Usdo *UsdoTransactor) Transfer(opts *bind.TransactOpts, to common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "transfer", to, value)
+func (_Usd0 *Usd0Transactor) Transfer(opts *bind.TransactOpts, to common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "transfer", to, value)
 }
 
 // Transfer is a paid mutator transaction binding the contract method 0xa9059cbb.
 //
 // Solidity: function transfer(address to, uint256 value) returns(bool)
-func (_Usdo *UsdoSession) Transfer(to common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.Transfer(&_Usdo.TransactOpts, to, value)
+func (_Usd0 *Usd0Session) Transfer(to common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.Transfer(&_Usd0.TransactOpts, to, value)
 }
 
 // Transfer is a paid mutator transaction binding the contract method 0xa9059cbb.
 //
 // Solidity: function transfer(address to, uint256 value) returns(bool)
-func (_Usdo *UsdoTransactorSession) Transfer(to common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.Transfer(&_Usdo.TransactOpts, to, value)
+func (_Usd0 *Usd0TransactorSession) Transfer(to common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.Transfer(&_Usd0.TransactOpts, to, value)
 }
 
 // TransferFrom is a paid mutator transaction binding the contract method 0x23b872dd.
 //
 // Solidity: function transferFrom(address from, address to, uint256 value) returns(bool)
-func (_Usdo *UsdoTransactor) TransferFrom(opts *bind.TransactOpts, from common.Address, to common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "transferFrom", from, to, value)
+func (_Usd0 *Usd0Transactor) TransferFrom(opts *bind.TransactOpts, from common.Address, to common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "transferFrom", from, to, value)
 }
 
 // TransferFrom is a paid mutator transaction binding the contract method 0x23b872dd.
 //
 // Solidity: function transferFrom(address from, address to, uint256 value) returns(bool)
-func (_Usdo *UsdoSession) TransferFrom(from common.Address, to common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.TransferFrom(&_Usdo.TransactOpts, from, to, value)
+func (_Usd0 *Usd0Session) TransferFrom(from common.Address, to common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.TransferFrom(&_Usd0.TransactOpts, from, to, value)
 }
 
 // TransferFrom is a paid mutator transaction binding the contract method 0x23b872dd.
 //
 // Solidity: function transferFrom(address from, address to, uint256 value) returns(bool)
-func (_Usdo *UsdoTransactorSession) TransferFrom(from common.Address, to common.Address, value *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.TransferFrom(&_Usdo.TransactOpts, from, to, value)
+func (_Usd0 *Usd0TransactorSession) TransferFrom(from common.Address, to common.Address, value *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.TransferFrom(&_Usd0.TransactOpts, from, to, value)
 }
 
 // TriggerPARMechanismCurvepool is a paid mutator transaction binding the contract method 0x3e54957d.
 //
 // Solidity: function triggerPARMechanismCurvepool(uint256 parUsd0Amount, uint256 minimumPARMechanismGainedAmount) returns()
-func (_Usdo *UsdoTransactor) TriggerPARMechanismCurvepool(opts *bind.TransactOpts, parUsd0Amount *big.Int, minimumPARMechanismGainedAmount *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "triggerPARMechanismCurvepool", parUsd0Amount, minimumPARMechanismGainedAmount)
+func (_Usd0 *Usd0Transactor) TriggerPARMechanismCurvepool(opts *bind.TransactOpts, parUsd0Amount *big.Int, minimumPARMechanismGainedAmount *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "triggerPARMechanismCurvepool", parUsd0Amount, minimumPARMechanismGainedAmount)
 }
 
 // TriggerPARMechanismCurvepool is a paid mutator transaction binding the contract method 0x3e54957d.
 //
 // Solidity: function triggerPARMechanismCurvepool(uint256 parUsd0Amount, uint256 minimumPARMechanismGainedAmount) returns()
-func (_Usdo *UsdoSession) TriggerPARMechanismCurvepool(parUsd0Amount *big.Int, minimumPARMechanismGainedAmount *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.TriggerPARMechanismCurvepool(&_Usdo.TransactOpts, parUsd0Amount, minimumPARMechanismGainedAmount)
+func (_Usd0 *Usd0Session) TriggerPARMechanismCurvepool(parUsd0Amount *big.Int, minimumPARMechanismGainedAmount *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.TriggerPARMechanismCurvepool(&_Usd0.TransactOpts, parUsd0Amount, minimumPARMechanismGainedAmount)
 }
 
 // TriggerPARMechanismCurvepool is a paid mutator transaction binding the contract method 0x3e54957d.
 //
 // Solidity: function triggerPARMechanismCurvepool(uint256 parUsd0Amount, uint256 minimumPARMechanismGainedAmount) returns()
-func (_Usdo *UsdoTransactorSession) TriggerPARMechanismCurvepool(parUsd0Amount *big.Int, minimumPARMechanismGainedAmount *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.TriggerPARMechanismCurvepool(&_Usdo.TransactOpts, parUsd0Amount, minimumPARMechanismGainedAmount)
+func (_Usd0 *Usd0TransactorSession) TriggerPARMechanismCurvepool(parUsd0Amount *big.Int, minimumPARMechanismGainedAmount *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.TriggerPARMechanismCurvepool(&_Usd0.TransactOpts, parUsd0Amount, minimumPARMechanismGainedAmount)
 }
 
 // UnlockUsd0ppFloorPrice is a paid mutator transaction binding the contract method 0xd3e1ece2.
 //
 // Solidity: function unlockUsd0ppFloorPrice(uint256 usd0ppAmount) returns()
-func (_Usdo *UsdoTransactor) UnlockUsd0ppFloorPrice(opts *bind.TransactOpts, usd0ppAmount *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "unlockUsd0ppFloorPrice", usd0ppAmount)
+func (_Usd0 *Usd0Transactor) UnlockUsd0ppFloorPrice(opts *bind.TransactOpts, usd0ppAmount *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "unlockUsd0ppFloorPrice", usd0ppAmount)
 }
 
 // UnlockUsd0ppFloorPrice is a paid mutator transaction binding the contract method 0xd3e1ece2.
 //
 // Solidity: function unlockUsd0ppFloorPrice(uint256 usd0ppAmount) returns()
-func (_Usdo *UsdoSession) UnlockUsd0ppFloorPrice(usd0ppAmount *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.UnlockUsd0ppFloorPrice(&_Usdo.TransactOpts, usd0ppAmount)
+func (_Usd0 *Usd0Session) UnlockUsd0ppFloorPrice(usd0ppAmount *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.UnlockUsd0ppFloorPrice(&_Usd0.TransactOpts, usd0ppAmount)
 }
 
 // UnlockUsd0ppFloorPrice is a paid mutator transaction binding the contract method 0xd3e1ece2.
 //
 // Solidity: function unlockUsd0ppFloorPrice(uint256 usd0ppAmount) returns()
-func (_Usdo *UsdoTransactorSession) UnlockUsd0ppFloorPrice(usd0ppAmount *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.UnlockUsd0ppFloorPrice(&_Usdo.TransactOpts, usd0ppAmount)
+func (_Usd0 *Usd0TransactorSession) UnlockUsd0ppFloorPrice(usd0ppAmount *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.UnlockUsd0ppFloorPrice(&_Usd0.TransactOpts, usd0ppAmount)
 }
 
 // Unpause is a paid mutator transaction binding the contract method 0x3f4ba83a.
 //
 // Solidity: function unpause() returns()
-func (_Usdo *UsdoTransactor) Unpause(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "unpause")
+func (_Usd0 *Usd0Transactor) Unpause(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "unpause")
 }
 
 // Unpause is a paid mutator transaction binding the contract method 0x3f4ba83a.
 //
 // Solidity: function unpause() returns()
-func (_Usdo *UsdoSession) Unpause() (*types.Transaction, error) {
-	return _Usdo.Contract.Unpause(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0Session) Unpause() (*types.Transaction, error) {
+	return _Usd0.Contract.Unpause(&_Usd0.TransactOpts)
 }
 
 // Unpause is a paid mutator transaction binding the contract method 0x3f4ba83a.
 //
 // Solidity: function unpause() returns()
-func (_Usdo *UsdoTransactorSession) Unpause() (*types.Transaction, error) {
-	return _Usdo.Contract.Unpause(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0TransactorSession) Unpause() (*types.Transaction, error) {
+	return _Usd0.Contract.Unpause(&_Usd0.TransactOpts)
 }
 
 // Unwrap is a paid mutator transaction binding the contract method 0xfd02ffb7.
 //
 // Solidity: function unwrap() returns()
-func (_Usdo *UsdoTransactor) Unwrap(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "unwrap")
+func (_Usd0 *Usd0Transactor) Unwrap(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "unwrap")
 }
 
 // Unwrap is a paid mutator transaction binding the contract method 0xfd02ffb7.
 //
 // Solidity: function unwrap() returns()
-func (_Usdo *UsdoSession) Unwrap() (*types.Transaction, error) {
-	return _Usdo.Contract.Unwrap(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0Session) Unwrap() (*types.Transaction, error) {
+	return _Usd0.Contract.Unwrap(&_Usd0.TransactOpts)
 }
 
 // Unwrap is a paid mutator transaction binding the contract method 0xfd02ffb7.
 //
 // Solidity: function unwrap() returns()
-func (_Usdo *UsdoTransactorSession) Unwrap() (*types.Transaction, error) {
-	return _Usdo.Contract.Unwrap(&_Usdo.TransactOpts)
+func (_Usd0 *Usd0TransactorSession) Unwrap() (*types.Transaction, error) {
+	return _Usd0.Contract.Unwrap(&_Usd0.TransactOpts)
 }
 
 // UnwrapPegMaintainer is a paid mutator transaction binding the contract method 0x0c8ff741.
 //
 // Solidity: function unwrapPegMaintainer(uint256 amount) returns()
-func (_Usdo *UsdoTransactor) UnwrapPegMaintainer(opts *bind.TransactOpts, amount *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "unwrapPegMaintainer", amount)
+func (_Usd0 *Usd0Transactor) UnwrapPegMaintainer(opts *bind.TransactOpts, amount *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "unwrapPegMaintainer", amount)
 }
 
 // UnwrapPegMaintainer is a paid mutator transaction binding the contract method 0x0c8ff741.
 //
 // Solidity: function unwrapPegMaintainer(uint256 amount) returns()
-func (_Usdo *UsdoSession) UnwrapPegMaintainer(amount *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.UnwrapPegMaintainer(&_Usdo.TransactOpts, amount)
+func (_Usd0 *Usd0Session) UnwrapPegMaintainer(amount *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.UnwrapPegMaintainer(&_Usd0.TransactOpts, amount)
 }
 
 // UnwrapPegMaintainer is a paid mutator transaction binding the contract method 0x0c8ff741.
 //
 // Solidity: function unwrapPegMaintainer(uint256 amount) returns()
-func (_Usdo *UsdoTransactorSession) UnwrapPegMaintainer(amount *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.UnwrapPegMaintainer(&_Usdo.TransactOpts, amount)
+func (_Usd0 *Usd0TransactorSession) UnwrapPegMaintainer(amount *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.UnwrapPegMaintainer(&_Usd0.TransactOpts, amount)
 }
 
 // UpdateFloorPrice is a paid mutator transaction binding the contract method 0x6eb7f72e.
 //
 // Solidity: function updateFloorPrice(uint256 newFloorPrice) returns()
-func (_Usdo *UsdoTransactor) UpdateFloorPrice(opts *bind.TransactOpts, newFloorPrice *big.Int) (*types.Transaction, error) {
-	return _Usdo.contract.Transact(opts, "updateFloorPrice", newFloorPrice)
+func (_Usd0 *Usd0Transactor) UpdateFloorPrice(opts *bind.TransactOpts, newFloorPrice *big.Int) (*types.Transaction, error) {
+	return _Usd0.contract.Transact(opts, "updateFloorPrice", newFloorPrice)
 }
 
 // UpdateFloorPrice is a paid mutator transaction binding the contract method 0x6eb7f72e.
 //
 // Solidity: function updateFloorPrice(uint256 newFloorPrice) returns()
-func (_Usdo *UsdoSession) UpdateFloorPrice(newFloorPrice *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.UpdateFloorPrice(&_Usdo.TransactOpts, newFloorPrice)
+func (_Usd0 *Usd0Session) UpdateFloorPrice(newFloorPrice *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.UpdateFloorPrice(&_Usd0.TransactOpts, newFloorPrice)
 }
 
 // UpdateFloorPrice is a paid mutator transaction binding the contract method 0x6eb7f72e.
 //
 // Solidity: function updateFloorPrice(uint256 newFloorPrice) returns()
-func (_Usdo *UsdoTransactorSession) UpdateFloorPrice(newFloorPrice *big.Int) (*types.Transaction, error) {
-	return _Usdo.Contract.UpdateFloorPrice(&_Usdo.TransactOpts, newFloorPrice)
+func (_Usd0 *Usd0TransactorSession) UpdateFloorPrice(newFloorPrice *big.Int) (*types.Transaction, error) {
+	return _Usd0.Contract.UpdateFloorPrice(&_Usd0.TransactOpts, newFloorPrice)
 }
 
-// UsdoApprovalIterator is returned from FilterApproval and is used to iterate over the raw logs and unpacked data for Approval events raised by the Usdo contract.
-type UsdoApprovalIterator struct {
-	Event *UsdoApproval // Event containing the contract specifics and raw log
+// Usd0ApprovalIterator is returned from FilterApproval and is used to iterate over the raw logs and unpacked data for Approval events raised by the Usd0 contract.
+type Usd0ApprovalIterator struct {
+	Event *Usd0Approval // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1223,7 +1223,7 @@ type UsdoApprovalIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoApprovalIterator) Next() bool {
+func (it *Usd0ApprovalIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1232,7 +1232,7 @@ func (it *UsdoApprovalIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoApproval)
+			it.Event = new(Usd0Approval)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1247,7 +1247,7 @@ func (it *UsdoApprovalIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoApproval)
+		it.Event = new(Usd0Approval)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1263,19 +1263,19 @@ func (it *UsdoApprovalIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoApprovalIterator) Error() error {
+func (it *Usd0ApprovalIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoApprovalIterator) Close() error {
+func (it *Usd0ApprovalIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoApproval represents a Approval event raised by the Usdo contract.
-type UsdoApproval struct {
+// Usd0Approval represents a Approval event raised by the Usd0 contract.
+type Usd0Approval struct {
 	Owner   common.Address
 	Spender common.Address
 	Value   *big.Int
@@ -1285,7 +1285,7 @@ type UsdoApproval struct {
 // FilterApproval is a free log retrieval operation binding the contract event 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925.
 //
 // Solidity: event Approval(address indexed owner, address indexed spender, uint256 value)
-func (_Usdo *UsdoFilterer) FilterApproval(opts *bind.FilterOpts, owner []common.Address, spender []common.Address) (*UsdoApprovalIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterApproval(opts *bind.FilterOpts, owner []common.Address, spender []common.Address) (*Usd0ApprovalIterator, error) {
 
 	var ownerRule []interface{}
 	for _, ownerItem := range owner {
@@ -1296,17 +1296,17 @@ func (_Usdo *UsdoFilterer) FilterApproval(opts *bind.FilterOpts, owner []common.
 		spenderRule = append(spenderRule, spenderItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "Approval", ownerRule, spenderRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "Approval", ownerRule, spenderRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoApprovalIterator{contract: _Usdo.contract, event: "Approval", logs: logs, sub: sub}, nil
+	return &Usd0ApprovalIterator{contract: _Usd0.contract, event: "Approval", logs: logs, sub: sub}, nil
 }
 
 // WatchApproval is a free log subscription operation binding the contract event 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925.
 //
 // Solidity: event Approval(address indexed owner, address indexed spender, uint256 value)
-func (_Usdo *UsdoFilterer) WatchApproval(opts *bind.WatchOpts, sink chan<- *UsdoApproval, owner []common.Address, spender []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchApproval(opts *bind.WatchOpts, sink chan<- *Usd0Approval, owner []common.Address, spender []common.Address) (event.Subscription, error) {
 
 	var ownerRule []interface{}
 	for _, ownerItem := range owner {
@@ -1317,7 +1317,7 @@ func (_Usdo *UsdoFilterer) WatchApproval(opts *bind.WatchOpts, sink chan<- *Usdo
 		spenderRule = append(spenderRule, spenderItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "Approval", ownerRule, spenderRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "Approval", ownerRule, spenderRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1327,8 +1327,8 @@ func (_Usdo *UsdoFilterer) WatchApproval(opts *bind.WatchOpts, sink chan<- *Usdo
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoApproval)
-				if err := _Usdo.contract.UnpackLog(event, "Approval", log); err != nil {
+				event := new(Usd0Approval)
+				if err := _Usd0.contract.UnpackLog(event, "Approval", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1352,18 +1352,18 @@ func (_Usdo *UsdoFilterer) WatchApproval(opts *bind.WatchOpts, sink chan<- *Usdo
 // ParseApproval is a log parse operation binding the contract event 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925.
 //
 // Solidity: event Approval(address indexed owner, address indexed spender, uint256 value)
-func (_Usdo *UsdoFilterer) ParseApproval(log types.Log) (*UsdoApproval, error) {
-	event := new(UsdoApproval)
-	if err := _Usdo.contract.UnpackLog(event, "Approval", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseApproval(log types.Log) (*Usd0Approval, error) {
+	event := new(Usd0Approval)
+	if err := _Usd0.contract.UnpackLog(event, "Approval", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoBondEarlyUnlockDisabledIterator is returned from FilterBondEarlyUnlockDisabled and is used to iterate over the raw logs and unpacked data for BondEarlyUnlockDisabled events raised by the Usdo contract.
-type UsdoBondEarlyUnlockDisabledIterator struct {
-	Event *UsdoBondEarlyUnlockDisabled // Event containing the contract specifics and raw log
+// Usd0BondEarlyUnlockDisabledIterator is returned from FilterBondEarlyUnlockDisabled and is used to iterate over the raw logs and unpacked data for BondEarlyUnlockDisabled events raised by the Usd0 contract.
+type Usd0BondEarlyUnlockDisabledIterator struct {
+	Event *Usd0BondEarlyUnlockDisabled // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1377,7 +1377,7 @@ type UsdoBondEarlyUnlockDisabledIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoBondEarlyUnlockDisabledIterator) Next() bool {
+func (it *Usd0BondEarlyUnlockDisabledIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1386,7 +1386,7 @@ func (it *UsdoBondEarlyUnlockDisabledIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoBondEarlyUnlockDisabled)
+			it.Event = new(Usd0BondEarlyUnlockDisabled)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1401,7 +1401,7 @@ func (it *UsdoBondEarlyUnlockDisabledIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoBondEarlyUnlockDisabled)
+		it.Event = new(Usd0BondEarlyUnlockDisabled)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1417,19 +1417,19 @@ func (it *UsdoBondEarlyUnlockDisabledIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoBondEarlyUnlockDisabledIterator) Error() error {
+func (it *Usd0BondEarlyUnlockDisabledIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoBondEarlyUnlockDisabledIterator) Close() error {
+func (it *Usd0BondEarlyUnlockDisabledIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoBondEarlyUnlockDisabled represents a BondEarlyUnlockDisabled event raised by the Usdo contract.
-type UsdoBondEarlyUnlockDisabled struct {
+// Usd0BondEarlyUnlockDisabled represents a BondEarlyUnlockDisabled event raised by the Usd0 contract.
+type Usd0BondEarlyUnlockDisabled struct {
 	User common.Address
 	Raw  types.Log // Blockchain specific contextual infos
 }
@@ -1437,31 +1437,31 @@ type UsdoBondEarlyUnlockDisabled struct {
 // FilterBondEarlyUnlockDisabled is a free log retrieval operation binding the contract event 0x077f5797de651002b92f2d65c2d40abcb7ad0fe030e03a57fba32ad8a8e8dd30.
 //
 // Solidity: event BondEarlyUnlockDisabled(address indexed user)
-func (_Usdo *UsdoFilterer) FilterBondEarlyUnlockDisabled(opts *bind.FilterOpts, user []common.Address) (*UsdoBondEarlyUnlockDisabledIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterBondEarlyUnlockDisabled(opts *bind.FilterOpts, user []common.Address) (*Usd0BondEarlyUnlockDisabledIterator, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "BondEarlyUnlockDisabled", userRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "BondEarlyUnlockDisabled", userRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoBondEarlyUnlockDisabledIterator{contract: _Usdo.contract, event: "BondEarlyUnlockDisabled", logs: logs, sub: sub}, nil
+	return &Usd0BondEarlyUnlockDisabledIterator{contract: _Usd0.contract, event: "BondEarlyUnlockDisabled", logs: logs, sub: sub}, nil
 }
 
 // WatchBondEarlyUnlockDisabled is a free log subscription operation binding the contract event 0x077f5797de651002b92f2d65c2d40abcb7ad0fe030e03a57fba32ad8a8e8dd30.
 //
 // Solidity: event BondEarlyUnlockDisabled(address indexed user)
-func (_Usdo *UsdoFilterer) WatchBondEarlyUnlockDisabled(opts *bind.WatchOpts, sink chan<- *UsdoBondEarlyUnlockDisabled, user []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchBondEarlyUnlockDisabled(opts *bind.WatchOpts, sink chan<- *Usd0BondEarlyUnlockDisabled, user []common.Address) (event.Subscription, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "BondEarlyUnlockDisabled", userRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "BondEarlyUnlockDisabled", userRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1471,8 +1471,8 @@ func (_Usdo *UsdoFilterer) WatchBondEarlyUnlockDisabled(opts *bind.WatchOpts, si
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoBondEarlyUnlockDisabled)
-				if err := _Usdo.contract.UnpackLog(event, "BondEarlyUnlockDisabled", log); err != nil {
+				event := new(Usd0BondEarlyUnlockDisabled)
+				if err := _Usd0.contract.UnpackLog(event, "BondEarlyUnlockDisabled", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1496,18 +1496,18 @@ func (_Usdo *UsdoFilterer) WatchBondEarlyUnlockDisabled(opts *bind.WatchOpts, si
 // ParseBondEarlyUnlockDisabled is a log parse operation binding the contract event 0x077f5797de651002b92f2d65c2d40abcb7ad0fe030e03a57fba32ad8a8e8dd30.
 //
 // Solidity: event BondEarlyUnlockDisabled(address indexed user)
-func (_Usdo *UsdoFilterer) ParseBondEarlyUnlockDisabled(log types.Log) (*UsdoBondEarlyUnlockDisabled, error) {
-	event := new(UsdoBondEarlyUnlockDisabled)
-	if err := _Usdo.contract.UnpackLog(event, "BondEarlyUnlockDisabled", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseBondEarlyUnlockDisabled(log types.Log) (*Usd0BondEarlyUnlockDisabled, error) {
+	event := new(Usd0BondEarlyUnlockDisabled)
+	if err := _Usd0.contract.UnpackLog(event, "BondEarlyUnlockDisabled", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoBondUnwrappedIterator is returned from FilterBondUnwrapped and is used to iterate over the raw logs and unpacked data for BondUnwrapped events raised by the Usdo contract.
-type UsdoBondUnwrappedIterator struct {
-	Event *UsdoBondUnwrapped // Event containing the contract specifics and raw log
+// Usd0BondUnwrappedIterator is returned from FilterBondUnwrapped and is used to iterate over the raw logs and unpacked data for BondUnwrapped events raised by the Usd0 contract.
+type Usd0BondUnwrappedIterator struct {
+	Event *Usd0BondUnwrapped // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1521,7 +1521,7 @@ type UsdoBondUnwrappedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoBondUnwrappedIterator) Next() bool {
+func (it *Usd0BondUnwrappedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1530,7 +1530,7 @@ func (it *UsdoBondUnwrappedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoBondUnwrapped)
+			it.Event = new(Usd0BondUnwrapped)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1545,7 +1545,7 @@ func (it *UsdoBondUnwrappedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoBondUnwrapped)
+		it.Event = new(Usd0BondUnwrapped)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1561,19 +1561,19 @@ func (it *UsdoBondUnwrappedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoBondUnwrappedIterator) Error() error {
+func (it *Usd0BondUnwrappedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoBondUnwrappedIterator) Close() error {
+func (it *Usd0BondUnwrappedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoBondUnwrapped represents a BondUnwrapped event raised by the Usdo contract.
-type UsdoBondUnwrapped struct {
+// Usd0BondUnwrapped represents a BondUnwrapped event raised by the Usd0 contract.
+type Usd0BondUnwrapped struct {
 	User   common.Address
 	Amount *big.Int
 	Raw    types.Log // Blockchain specific contextual infos
@@ -1582,31 +1582,31 @@ type UsdoBondUnwrapped struct {
 // FilterBondUnwrapped is a free log retrieval operation binding the contract event 0x483f448a09ee336a602fd2f2af6ad12bdf4aac53b0c7697353938f82930c3f7b.
 //
 // Solidity: event BondUnwrapped(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) FilterBondUnwrapped(opts *bind.FilterOpts, user []common.Address) (*UsdoBondUnwrappedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterBondUnwrapped(opts *bind.FilterOpts, user []common.Address) (*Usd0BondUnwrappedIterator, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "BondUnwrapped", userRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "BondUnwrapped", userRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoBondUnwrappedIterator{contract: _Usdo.contract, event: "BondUnwrapped", logs: logs, sub: sub}, nil
+	return &Usd0BondUnwrappedIterator{contract: _Usd0.contract, event: "BondUnwrapped", logs: logs, sub: sub}, nil
 }
 
 // WatchBondUnwrapped is a free log subscription operation binding the contract event 0x483f448a09ee336a602fd2f2af6ad12bdf4aac53b0c7697353938f82930c3f7b.
 //
 // Solidity: event BondUnwrapped(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) WatchBondUnwrapped(opts *bind.WatchOpts, sink chan<- *UsdoBondUnwrapped, user []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchBondUnwrapped(opts *bind.WatchOpts, sink chan<- *Usd0BondUnwrapped, user []common.Address) (event.Subscription, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "BondUnwrapped", userRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "BondUnwrapped", userRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1616,8 +1616,8 @@ func (_Usdo *UsdoFilterer) WatchBondUnwrapped(opts *bind.WatchOpts, sink chan<- 
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoBondUnwrapped)
-				if err := _Usdo.contract.UnpackLog(event, "BondUnwrapped", log); err != nil {
+				event := new(Usd0BondUnwrapped)
+				if err := _Usd0.contract.UnpackLog(event, "BondUnwrapped", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1641,18 +1641,18 @@ func (_Usdo *UsdoFilterer) WatchBondUnwrapped(opts *bind.WatchOpts, sink chan<- 
 // ParseBondUnwrapped is a log parse operation binding the contract event 0x483f448a09ee336a602fd2f2af6ad12bdf4aac53b0c7697353938f82930c3f7b.
 //
 // Solidity: event BondUnwrapped(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) ParseBondUnwrapped(log types.Log) (*UsdoBondUnwrapped, error) {
-	event := new(UsdoBondUnwrapped)
-	if err := _Usdo.contract.UnpackLog(event, "BondUnwrapped", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseBondUnwrapped(log types.Log) (*Usd0BondUnwrapped, error) {
+	event := new(Usd0BondUnwrapped)
+	if err := _Usd0.contract.UnpackLog(event, "BondUnwrapped", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoBondUnwrappedDuringEarlyUnlockIterator is returned from FilterBondUnwrappedDuringEarlyUnlock and is used to iterate over the raw logs and unpacked data for BondUnwrappedDuringEarlyUnlock events raised by the Usdo contract.
-type UsdoBondUnwrappedDuringEarlyUnlockIterator struct {
-	Event *UsdoBondUnwrappedDuringEarlyUnlock // Event containing the contract specifics and raw log
+// Usd0BondUnwrappedDuringEarlyUnlockIterator is returned from FilterBondUnwrappedDuringEarlyUnlock and is used to iterate over the raw logs and unpacked data for BondUnwrappedDuringEarlyUnlock events raised by the Usd0 contract.
+type Usd0BondUnwrappedDuringEarlyUnlockIterator struct {
+	Event *Usd0BondUnwrappedDuringEarlyUnlock // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1666,7 +1666,7 @@ type UsdoBondUnwrappedDuringEarlyUnlockIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoBondUnwrappedDuringEarlyUnlockIterator) Next() bool {
+func (it *Usd0BondUnwrappedDuringEarlyUnlockIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1675,7 +1675,7 @@ func (it *UsdoBondUnwrappedDuringEarlyUnlockIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoBondUnwrappedDuringEarlyUnlock)
+			it.Event = new(Usd0BondUnwrappedDuringEarlyUnlock)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1690,7 +1690,7 @@ func (it *UsdoBondUnwrappedDuringEarlyUnlockIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoBondUnwrappedDuringEarlyUnlock)
+		it.Event = new(Usd0BondUnwrappedDuringEarlyUnlock)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1706,19 +1706,19 @@ func (it *UsdoBondUnwrappedDuringEarlyUnlockIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoBondUnwrappedDuringEarlyUnlockIterator) Error() error {
+func (it *Usd0BondUnwrappedDuringEarlyUnlockIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoBondUnwrappedDuringEarlyUnlockIterator) Close() error {
+func (it *Usd0BondUnwrappedDuringEarlyUnlockIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoBondUnwrappedDuringEarlyUnlock represents a BondUnwrappedDuringEarlyUnlock event raised by the Usdo contract.
-type UsdoBondUnwrappedDuringEarlyUnlock struct {
+// Usd0BondUnwrappedDuringEarlyUnlock represents a BondUnwrappedDuringEarlyUnlock event raised by the Usd0 contract.
+type Usd0BondUnwrappedDuringEarlyUnlock struct {
 	User   common.Address
 	Amount *big.Int
 	Raw    types.Log // Blockchain specific contextual infos
@@ -1727,31 +1727,31 @@ type UsdoBondUnwrappedDuringEarlyUnlock struct {
 // FilterBondUnwrappedDuringEarlyUnlock is a free log retrieval operation binding the contract event 0x5f1ec473e2bc6ba68dd7e544ffa84b88c9be274603ac98d3bd43eb77365071f5.
 //
 // Solidity: event BondUnwrappedDuringEarlyUnlock(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) FilterBondUnwrappedDuringEarlyUnlock(opts *bind.FilterOpts, user []common.Address) (*UsdoBondUnwrappedDuringEarlyUnlockIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterBondUnwrappedDuringEarlyUnlock(opts *bind.FilterOpts, user []common.Address) (*Usd0BondUnwrappedDuringEarlyUnlockIterator, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "BondUnwrappedDuringEarlyUnlock", userRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "BondUnwrappedDuringEarlyUnlock", userRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoBondUnwrappedDuringEarlyUnlockIterator{contract: _Usdo.contract, event: "BondUnwrappedDuringEarlyUnlock", logs: logs, sub: sub}, nil
+	return &Usd0BondUnwrappedDuringEarlyUnlockIterator{contract: _Usd0.contract, event: "BondUnwrappedDuringEarlyUnlock", logs: logs, sub: sub}, nil
 }
 
 // WatchBondUnwrappedDuringEarlyUnlock is a free log subscription operation binding the contract event 0x5f1ec473e2bc6ba68dd7e544ffa84b88c9be274603ac98d3bd43eb77365071f5.
 //
 // Solidity: event BondUnwrappedDuringEarlyUnlock(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) WatchBondUnwrappedDuringEarlyUnlock(opts *bind.WatchOpts, sink chan<- *UsdoBondUnwrappedDuringEarlyUnlock, user []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchBondUnwrappedDuringEarlyUnlock(opts *bind.WatchOpts, sink chan<- *Usd0BondUnwrappedDuringEarlyUnlock, user []common.Address) (event.Subscription, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "BondUnwrappedDuringEarlyUnlock", userRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "BondUnwrappedDuringEarlyUnlock", userRule)
 	if err != nil {
 		return nil, err
 	}
@@ -1761,8 +1761,8 @@ func (_Usdo *UsdoFilterer) WatchBondUnwrappedDuringEarlyUnlock(opts *bind.WatchO
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoBondUnwrappedDuringEarlyUnlock)
-				if err := _Usdo.contract.UnpackLog(event, "BondUnwrappedDuringEarlyUnlock", log); err != nil {
+				event := new(Usd0BondUnwrappedDuringEarlyUnlock)
+				if err := _Usd0.contract.UnpackLog(event, "BondUnwrappedDuringEarlyUnlock", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1786,18 +1786,18 @@ func (_Usdo *UsdoFilterer) WatchBondUnwrappedDuringEarlyUnlock(opts *bind.WatchO
 // ParseBondUnwrappedDuringEarlyUnlock is a log parse operation binding the contract event 0x5f1ec473e2bc6ba68dd7e544ffa84b88c9be274603ac98d3bd43eb77365071f5.
 //
 // Solidity: event BondUnwrappedDuringEarlyUnlock(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) ParseBondUnwrappedDuringEarlyUnlock(log types.Log) (*UsdoBondUnwrappedDuringEarlyUnlock, error) {
-	event := new(UsdoBondUnwrappedDuringEarlyUnlock)
-	if err := _Usdo.contract.UnpackLog(event, "BondUnwrappedDuringEarlyUnlock", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseBondUnwrappedDuringEarlyUnlock(log types.Log) (*Usd0BondUnwrappedDuringEarlyUnlock, error) {
+	event := new(Usd0BondUnwrappedDuringEarlyUnlock)
+	if err := _Usd0.contract.UnpackLog(event, "BondUnwrappedDuringEarlyUnlock", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoEIP712DomainChangedIterator is returned from FilterEIP712DomainChanged and is used to iterate over the raw logs and unpacked data for EIP712DomainChanged events raised by the Usdo contract.
-type UsdoEIP712DomainChangedIterator struct {
-	Event *UsdoEIP712DomainChanged // Event containing the contract specifics and raw log
+// Usd0EIP712DomainChangedIterator is returned from FilterEIP712DomainChanged and is used to iterate over the raw logs and unpacked data for EIP712DomainChanged events raised by the Usd0 contract.
+type Usd0EIP712DomainChangedIterator struct {
+	Event *Usd0EIP712DomainChanged // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1811,7 +1811,7 @@ type UsdoEIP712DomainChangedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoEIP712DomainChangedIterator) Next() bool {
+func (it *Usd0EIP712DomainChangedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1820,7 +1820,7 @@ func (it *UsdoEIP712DomainChangedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoEIP712DomainChanged)
+			it.Event = new(Usd0EIP712DomainChanged)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1835,7 +1835,7 @@ func (it *UsdoEIP712DomainChangedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoEIP712DomainChanged)
+		it.Event = new(Usd0EIP712DomainChanged)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1851,40 +1851,40 @@ func (it *UsdoEIP712DomainChangedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoEIP712DomainChangedIterator) Error() error {
+func (it *Usd0EIP712DomainChangedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoEIP712DomainChangedIterator) Close() error {
+func (it *Usd0EIP712DomainChangedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoEIP712DomainChanged represents a EIP712DomainChanged event raised by the Usdo contract.
-type UsdoEIP712DomainChanged struct {
+// Usd0EIP712DomainChanged represents a EIP712DomainChanged event raised by the Usd0 contract.
+type Usd0EIP712DomainChanged struct {
 	Raw types.Log // Blockchain specific contextual infos
 }
 
 // FilterEIP712DomainChanged is a free log retrieval operation binding the contract event 0x0a6387c9ea3628b88a633bb4f3b151770f70085117a15f9bf3787cda53f13d31.
 //
 // Solidity: event EIP712DomainChanged()
-func (_Usdo *UsdoFilterer) FilterEIP712DomainChanged(opts *bind.FilterOpts) (*UsdoEIP712DomainChangedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterEIP712DomainChanged(opts *bind.FilterOpts) (*Usd0EIP712DomainChangedIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "EIP712DomainChanged")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "EIP712DomainChanged")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoEIP712DomainChangedIterator{contract: _Usdo.contract, event: "EIP712DomainChanged", logs: logs, sub: sub}, nil
+	return &Usd0EIP712DomainChangedIterator{contract: _Usd0.contract, event: "EIP712DomainChanged", logs: logs, sub: sub}, nil
 }
 
 // WatchEIP712DomainChanged is a free log subscription operation binding the contract event 0x0a6387c9ea3628b88a633bb4f3b151770f70085117a15f9bf3787cda53f13d31.
 //
 // Solidity: event EIP712DomainChanged()
-func (_Usdo *UsdoFilterer) WatchEIP712DomainChanged(opts *bind.WatchOpts, sink chan<- *UsdoEIP712DomainChanged) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchEIP712DomainChanged(opts *bind.WatchOpts, sink chan<- *Usd0EIP712DomainChanged) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "EIP712DomainChanged")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "EIP712DomainChanged")
 	if err != nil {
 		return nil, err
 	}
@@ -1894,8 +1894,8 @@ func (_Usdo *UsdoFilterer) WatchEIP712DomainChanged(opts *bind.WatchOpts, sink c
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoEIP712DomainChanged)
-				if err := _Usdo.contract.UnpackLog(event, "EIP712DomainChanged", log); err != nil {
+				event := new(Usd0EIP712DomainChanged)
+				if err := _Usd0.contract.UnpackLog(event, "EIP712DomainChanged", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -1919,18 +1919,18 @@ func (_Usdo *UsdoFilterer) WatchEIP712DomainChanged(opts *bind.WatchOpts, sink c
 // ParseEIP712DomainChanged is a log parse operation binding the contract event 0x0a6387c9ea3628b88a633bb4f3b151770f70085117a15f9bf3787cda53f13d31.
 //
 // Solidity: event EIP712DomainChanged()
-func (_Usdo *UsdoFilterer) ParseEIP712DomainChanged(log types.Log) (*UsdoEIP712DomainChanged, error) {
-	event := new(UsdoEIP712DomainChanged)
-	if err := _Usdo.contract.UnpackLog(event, "EIP712DomainChanged", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseEIP712DomainChanged(log types.Log) (*Usd0EIP712DomainChanged, error) {
+	event := new(Usd0EIP712DomainChanged)
+	if err := _Usd0.contract.UnpackLog(event, "EIP712DomainChanged", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoEarlyUnlockBalancesSetIterator is returned from FilterEarlyUnlockBalancesSet and is used to iterate over the raw logs and unpacked data for EarlyUnlockBalancesSet events raised by the Usdo contract.
-type UsdoEarlyUnlockBalancesSetIterator struct {
-	Event *UsdoEarlyUnlockBalancesSet // Event containing the contract specifics and raw log
+// Usd0EarlyUnlockBalancesSetIterator is returned from FilterEarlyUnlockBalancesSet and is used to iterate over the raw logs and unpacked data for EarlyUnlockBalancesSet events raised by the Usd0 contract.
+type Usd0EarlyUnlockBalancesSetIterator struct {
+	Event *Usd0EarlyUnlockBalancesSet // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -1944,7 +1944,7 @@ type UsdoEarlyUnlockBalancesSetIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoEarlyUnlockBalancesSetIterator) Next() bool {
+func (it *Usd0EarlyUnlockBalancesSetIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -1953,7 +1953,7 @@ func (it *UsdoEarlyUnlockBalancesSetIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoEarlyUnlockBalancesSet)
+			it.Event = new(Usd0EarlyUnlockBalancesSet)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -1968,7 +1968,7 @@ func (it *UsdoEarlyUnlockBalancesSetIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoEarlyUnlockBalancesSet)
+		it.Event = new(Usd0EarlyUnlockBalancesSet)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -1984,19 +1984,19 @@ func (it *UsdoEarlyUnlockBalancesSetIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoEarlyUnlockBalancesSetIterator) Error() error {
+func (it *Usd0EarlyUnlockBalancesSetIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoEarlyUnlockBalancesSetIterator) Close() error {
+func (it *Usd0EarlyUnlockBalancesSetIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoEarlyUnlockBalancesSet represents a EarlyUnlockBalancesSet event raised by the Usdo contract.
-type UsdoEarlyUnlockBalancesSet struct {
+// Usd0EarlyUnlockBalancesSet represents a EarlyUnlockBalancesSet event raised by the Usd0 contract.
+type Usd0EarlyUnlockBalancesSet struct {
 	AddressesToAllocateTo []common.Address
 	EarlyUnlockBalances   []*big.Int
 	Raw                   types.Log // Blockchain specific contextual infos
@@ -2005,21 +2005,21 @@ type UsdoEarlyUnlockBalancesSet struct {
 // FilterEarlyUnlockBalancesSet is a free log retrieval operation binding the contract event 0x51de12622c08a4294a71f8f8100791794a7afdea6cc6b1dd1d2f3fd43e997a51.
 //
 // Solidity: event EarlyUnlockBalancesSet(address[] addressesToAllocateTo, uint256[] earlyUnlockBalances)
-func (_Usdo *UsdoFilterer) FilterEarlyUnlockBalancesSet(opts *bind.FilterOpts) (*UsdoEarlyUnlockBalancesSetIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterEarlyUnlockBalancesSet(opts *bind.FilterOpts) (*Usd0EarlyUnlockBalancesSetIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "EarlyUnlockBalancesSet")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "EarlyUnlockBalancesSet")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoEarlyUnlockBalancesSetIterator{contract: _Usdo.contract, event: "EarlyUnlockBalancesSet", logs: logs, sub: sub}, nil
+	return &Usd0EarlyUnlockBalancesSetIterator{contract: _Usd0.contract, event: "EarlyUnlockBalancesSet", logs: logs, sub: sub}, nil
 }
 
 // WatchEarlyUnlockBalancesSet is a free log subscription operation binding the contract event 0x51de12622c08a4294a71f8f8100791794a7afdea6cc6b1dd1d2f3fd43e997a51.
 //
 // Solidity: event EarlyUnlockBalancesSet(address[] addressesToAllocateTo, uint256[] earlyUnlockBalances)
-func (_Usdo *UsdoFilterer) WatchEarlyUnlockBalancesSet(opts *bind.WatchOpts, sink chan<- *UsdoEarlyUnlockBalancesSet) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchEarlyUnlockBalancesSet(opts *bind.WatchOpts, sink chan<- *Usd0EarlyUnlockBalancesSet) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "EarlyUnlockBalancesSet")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "EarlyUnlockBalancesSet")
 	if err != nil {
 		return nil, err
 	}
@@ -2029,8 +2029,8 @@ func (_Usdo *UsdoFilterer) WatchEarlyUnlockBalancesSet(opts *bind.WatchOpts, sin
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoEarlyUnlockBalancesSet)
-				if err := _Usdo.contract.UnpackLog(event, "EarlyUnlockBalancesSet", log); err != nil {
+				event := new(Usd0EarlyUnlockBalancesSet)
+				if err := _Usd0.contract.UnpackLog(event, "EarlyUnlockBalancesSet", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2054,18 +2054,18 @@ func (_Usdo *UsdoFilterer) WatchEarlyUnlockBalancesSet(opts *bind.WatchOpts, sin
 // ParseEarlyUnlockBalancesSet is a log parse operation binding the contract event 0x51de12622c08a4294a71f8f8100791794a7afdea6cc6b1dd1d2f3fd43e997a51.
 //
 // Solidity: event EarlyUnlockBalancesSet(address[] addressesToAllocateTo, uint256[] earlyUnlockBalances)
-func (_Usdo *UsdoFilterer) ParseEarlyUnlockBalancesSet(log types.Log) (*UsdoEarlyUnlockBalancesSet, error) {
-	event := new(UsdoEarlyUnlockBalancesSet)
-	if err := _Usdo.contract.UnpackLog(event, "EarlyUnlockBalancesSet", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseEarlyUnlockBalancesSet(log types.Log) (*Usd0EarlyUnlockBalancesSet, error) {
+	event := new(Usd0EarlyUnlockBalancesSet)
+	if err := _Usd0.contract.UnpackLog(event, "EarlyUnlockBalancesSet", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoEarlyUnlockPeriodSetIterator is returned from FilterEarlyUnlockPeriodSet and is used to iterate over the raw logs and unpacked data for EarlyUnlockPeriodSet events raised by the Usdo contract.
-type UsdoEarlyUnlockPeriodSetIterator struct {
-	Event *UsdoEarlyUnlockPeriodSet // Event containing the contract specifics and raw log
+// Usd0EarlyUnlockPeriodSetIterator is returned from FilterEarlyUnlockPeriodSet and is used to iterate over the raw logs and unpacked data for EarlyUnlockPeriodSet events raised by the Usd0 contract.
+type Usd0EarlyUnlockPeriodSetIterator struct {
+	Event *Usd0EarlyUnlockPeriodSet // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2079,7 +2079,7 @@ type UsdoEarlyUnlockPeriodSetIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoEarlyUnlockPeriodSetIterator) Next() bool {
+func (it *Usd0EarlyUnlockPeriodSetIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2088,7 +2088,7 @@ func (it *UsdoEarlyUnlockPeriodSetIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoEarlyUnlockPeriodSet)
+			it.Event = new(Usd0EarlyUnlockPeriodSet)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2103,7 +2103,7 @@ func (it *UsdoEarlyUnlockPeriodSetIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoEarlyUnlockPeriodSet)
+		it.Event = new(Usd0EarlyUnlockPeriodSet)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2119,19 +2119,19 @@ func (it *UsdoEarlyUnlockPeriodSetIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoEarlyUnlockPeriodSetIterator) Error() error {
+func (it *Usd0EarlyUnlockPeriodSetIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoEarlyUnlockPeriodSetIterator) Close() error {
+func (it *Usd0EarlyUnlockPeriodSetIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoEarlyUnlockPeriodSet represents a EarlyUnlockPeriodSet event raised by the Usdo contract.
-type UsdoEarlyUnlockPeriodSet struct {
+// Usd0EarlyUnlockPeriodSet represents a EarlyUnlockPeriodSet event raised by the Usd0 contract.
+type Usd0EarlyUnlockPeriodSet struct {
 	EarlyUnlockStart *big.Int
 	EarlyUnlockEnd   *big.Int
 	Raw              types.Log // Blockchain specific contextual infos
@@ -2140,21 +2140,21 @@ type UsdoEarlyUnlockPeriodSet struct {
 // FilterEarlyUnlockPeriodSet is a free log retrieval operation binding the contract event 0xd171007453e0dbb0f9e06aab49e4aaa3c0c434f8f8f70ed05f8c52d388ed9c7b.
 //
 // Solidity: event EarlyUnlockPeriodSet(uint256 earlyUnlockStart, uint256 earlyUnlockEnd)
-func (_Usdo *UsdoFilterer) FilterEarlyUnlockPeriodSet(opts *bind.FilterOpts) (*UsdoEarlyUnlockPeriodSetIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterEarlyUnlockPeriodSet(opts *bind.FilterOpts) (*Usd0EarlyUnlockPeriodSetIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "EarlyUnlockPeriodSet")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "EarlyUnlockPeriodSet")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoEarlyUnlockPeriodSetIterator{contract: _Usdo.contract, event: "EarlyUnlockPeriodSet", logs: logs, sub: sub}, nil
+	return &Usd0EarlyUnlockPeriodSetIterator{contract: _Usd0.contract, event: "EarlyUnlockPeriodSet", logs: logs, sub: sub}, nil
 }
 
 // WatchEarlyUnlockPeriodSet is a free log subscription operation binding the contract event 0xd171007453e0dbb0f9e06aab49e4aaa3c0c434f8f8f70ed05f8c52d388ed9c7b.
 //
 // Solidity: event EarlyUnlockPeriodSet(uint256 earlyUnlockStart, uint256 earlyUnlockEnd)
-func (_Usdo *UsdoFilterer) WatchEarlyUnlockPeriodSet(opts *bind.WatchOpts, sink chan<- *UsdoEarlyUnlockPeriodSet) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchEarlyUnlockPeriodSet(opts *bind.WatchOpts, sink chan<- *Usd0EarlyUnlockPeriodSet) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "EarlyUnlockPeriodSet")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "EarlyUnlockPeriodSet")
 	if err != nil {
 		return nil, err
 	}
@@ -2164,8 +2164,8 @@ func (_Usdo *UsdoFilterer) WatchEarlyUnlockPeriodSet(opts *bind.WatchOpts, sink 
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoEarlyUnlockPeriodSet)
-				if err := _Usdo.contract.UnpackLog(event, "EarlyUnlockPeriodSet", log); err != nil {
+				event := new(Usd0EarlyUnlockPeriodSet)
+				if err := _Usd0.contract.UnpackLog(event, "EarlyUnlockPeriodSet", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2189,18 +2189,18 @@ func (_Usdo *UsdoFilterer) WatchEarlyUnlockPeriodSet(opts *bind.WatchOpts, sink 
 // ParseEarlyUnlockPeriodSet is a log parse operation binding the contract event 0xd171007453e0dbb0f9e06aab49e4aaa3c0c434f8f8f70ed05f8c52d388ed9c7b.
 //
 // Solidity: event EarlyUnlockPeriodSet(uint256 earlyUnlockStart, uint256 earlyUnlockEnd)
-func (_Usdo *UsdoFilterer) ParseEarlyUnlockPeriodSet(log types.Log) (*UsdoEarlyUnlockPeriodSet, error) {
-	event := new(UsdoEarlyUnlockPeriodSet)
-	if err := _Usdo.contract.UnpackLog(event, "EarlyUnlockPeriodSet", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseEarlyUnlockPeriodSet(log types.Log) (*Usd0EarlyUnlockPeriodSet, error) {
+	event := new(Usd0EarlyUnlockPeriodSet)
+	if err := _Usd0.contract.UnpackLog(event, "EarlyUnlockPeriodSet", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoEmergencyWithdrawIterator is returned from FilterEmergencyWithdraw and is used to iterate over the raw logs and unpacked data for EmergencyWithdraw events raised by the Usdo contract.
-type UsdoEmergencyWithdrawIterator struct {
-	Event *UsdoEmergencyWithdraw // Event containing the contract specifics and raw log
+// Usd0EmergencyWithdrawIterator is returned from FilterEmergencyWithdraw and is used to iterate over the raw logs and unpacked data for EmergencyWithdraw events raised by the Usd0 contract.
+type Usd0EmergencyWithdrawIterator struct {
+	Event *Usd0EmergencyWithdraw // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2214,7 +2214,7 @@ type UsdoEmergencyWithdrawIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoEmergencyWithdrawIterator) Next() bool {
+func (it *Usd0EmergencyWithdrawIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2223,7 +2223,7 @@ func (it *UsdoEmergencyWithdrawIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoEmergencyWithdraw)
+			it.Event = new(Usd0EmergencyWithdraw)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2238,7 +2238,7 @@ func (it *UsdoEmergencyWithdrawIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoEmergencyWithdraw)
+		it.Event = new(Usd0EmergencyWithdraw)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2254,19 +2254,19 @@ func (it *UsdoEmergencyWithdrawIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoEmergencyWithdrawIterator) Error() error {
+func (it *Usd0EmergencyWithdrawIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoEmergencyWithdrawIterator) Close() error {
+func (it *Usd0EmergencyWithdrawIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoEmergencyWithdraw represents a EmergencyWithdraw event raised by the Usdo contract.
-type UsdoEmergencyWithdraw struct {
+// Usd0EmergencyWithdraw represents a EmergencyWithdraw event raised by the Usd0 contract.
+type Usd0EmergencyWithdraw struct {
 	Account common.Address
 	Balance *big.Int
 	Raw     types.Log // Blockchain specific contextual infos
@@ -2275,31 +2275,31 @@ type UsdoEmergencyWithdraw struct {
 // FilterEmergencyWithdraw is a free log retrieval operation binding the contract event 0x5fafa99d0643513820be26656b45130b01e1c03062e1266bf36f88cbd3bd9695.
 //
 // Solidity: event EmergencyWithdraw(address indexed account, uint256 balance)
-func (_Usdo *UsdoFilterer) FilterEmergencyWithdraw(opts *bind.FilterOpts, account []common.Address) (*UsdoEmergencyWithdrawIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterEmergencyWithdraw(opts *bind.FilterOpts, account []common.Address) (*Usd0EmergencyWithdrawIterator, error) {
 
 	var accountRule []interface{}
 	for _, accountItem := range account {
 		accountRule = append(accountRule, accountItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "EmergencyWithdraw", accountRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "EmergencyWithdraw", accountRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoEmergencyWithdrawIterator{contract: _Usdo.contract, event: "EmergencyWithdraw", logs: logs, sub: sub}, nil
+	return &Usd0EmergencyWithdrawIterator{contract: _Usd0.contract, event: "EmergencyWithdraw", logs: logs, sub: sub}, nil
 }
 
 // WatchEmergencyWithdraw is a free log subscription operation binding the contract event 0x5fafa99d0643513820be26656b45130b01e1c03062e1266bf36f88cbd3bd9695.
 //
 // Solidity: event EmergencyWithdraw(address indexed account, uint256 balance)
-func (_Usdo *UsdoFilterer) WatchEmergencyWithdraw(opts *bind.WatchOpts, sink chan<- *UsdoEmergencyWithdraw, account []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchEmergencyWithdraw(opts *bind.WatchOpts, sink chan<- *Usd0EmergencyWithdraw, account []common.Address) (event.Subscription, error) {
 
 	var accountRule []interface{}
 	for _, accountItem := range account {
 		accountRule = append(accountRule, accountItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "EmergencyWithdraw", accountRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "EmergencyWithdraw", accountRule)
 	if err != nil {
 		return nil, err
 	}
@@ -2309,8 +2309,8 @@ func (_Usdo *UsdoFilterer) WatchEmergencyWithdraw(opts *bind.WatchOpts, sink cha
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoEmergencyWithdraw)
-				if err := _Usdo.contract.UnpackLog(event, "EmergencyWithdraw", log); err != nil {
+				event := new(Usd0EmergencyWithdraw)
+				if err := _Usd0.contract.UnpackLog(event, "EmergencyWithdraw", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2334,18 +2334,18 @@ func (_Usdo *UsdoFilterer) WatchEmergencyWithdraw(opts *bind.WatchOpts, sink cha
 // ParseEmergencyWithdraw is a log parse operation binding the contract event 0x5fafa99d0643513820be26656b45130b01e1c03062e1266bf36f88cbd3bd9695.
 //
 // Solidity: event EmergencyWithdraw(address indexed account, uint256 balance)
-func (_Usdo *UsdoFilterer) ParseEmergencyWithdraw(log types.Log) (*UsdoEmergencyWithdraw, error) {
-	event := new(UsdoEmergencyWithdraw)
-	if err := _Usdo.contract.UnpackLog(event, "EmergencyWithdraw", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseEmergencyWithdraw(log types.Log) (*Usd0EmergencyWithdraw, error) {
+	event := new(Usd0EmergencyWithdraw)
+	if err := _Usd0.contract.UnpackLog(event, "EmergencyWithdraw", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoFloorPriceUpdatedIterator is returned from FilterFloorPriceUpdated and is used to iterate over the raw logs and unpacked data for FloorPriceUpdated events raised by the Usdo contract.
-type UsdoFloorPriceUpdatedIterator struct {
-	Event *UsdoFloorPriceUpdated // Event containing the contract specifics and raw log
+// Usd0FloorPriceUpdatedIterator is returned from FilterFloorPriceUpdated and is used to iterate over the raw logs and unpacked data for FloorPriceUpdated events raised by the Usd0 contract.
+type Usd0FloorPriceUpdatedIterator struct {
+	Event *Usd0FloorPriceUpdated // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2359,7 +2359,7 @@ type UsdoFloorPriceUpdatedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoFloorPriceUpdatedIterator) Next() bool {
+func (it *Usd0FloorPriceUpdatedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2368,7 +2368,7 @@ func (it *UsdoFloorPriceUpdatedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoFloorPriceUpdated)
+			it.Event = new(Usd0FloorPriceUpdated)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2383,7 +2383,7 @@ func (it *UsdoFloorPriceUpdatedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoFloorPriceUpdated)
+		it.Event = new(Usd0FloorPriceUpdated)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2399,19 +2399,19 @@ func (it *UsdoFloorPriceUpdatedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoFloorPriceUpdatedIterator) Error() error {
+func (it *Usd0FloorPriceUpdatedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoFloorPriceUpdatedIterator) Close() error {
+func (it *Usd0FloorPriceUpdatedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoFloorPriceUpdated represents a FloorPriceUpdated event raised by the Usdo contract.
-type UsdoFloorPriceUpdated struct {
+// Usd0FloorPriceUpdated represents a FloorPriceUpdated event raised by the Usd0 contract.
+type Usd0FloorPriceUpdated struct {
 	NewFloorPrice *big.Int
 	Raw           types.Log // Blockchain specific contextual infos
 }
@@ -2419,21 +2419,21 @@ type UsdoFloorPriceUpdated struct {
 // FilterFloorPriceUpdated is a free log retrieval operation binding the contract event 0x41c5e8c55061532e874271e77c72be737c2b190be0b0da85c4b6248689eac53a.
 //
 // Solidity: event FloorPriceUpdated(uint256 newFloorPrice)
-func (_Usdo *UsdoFilterer) FilterFloorPriceUpdated(opts *bind.FilterOpts) (*UsdoFloorPriceUpdatedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterFloorPriceUpdated(opts *bind.FilterOpts) (*Usd0FloorPriceUpdatedIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "FloorPriceUpdated")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "FloorPriceUpdated")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoFloorPriceUpdatedIterator{contract: _Usdo.contract, event: "FloorPriceUpdated", logs: logs, sub: sub}, nil
+	return &Usd0FloorPriceUpdatedIterator{contract: _Usd0.contract, event: "FloorPriceUpdated", logs: logs, sub: sub}, nil
 }
 
 // WatchFloorPriceUpdated is a free log subscription operation binding the contract event 0x41c5e8c55061532e874271e77c72be737c2b190be0b0da85c4b6248689eac53a.
 //
 // Solidity: event FloorPriceUpdated(uint256 newFloorPrice)
-func (_Usdo *UsdoFilterer) WatchFloorPriceUpdated(opts *bind.WatchOpts, sink chan<- *UsdoFloorPriceUpdated) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchFloorPriceUpdated(opts *bind.WatchOpts, sink chan<- *Usd0FloorPriceUpdated) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "FloorPriceUpdated")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "FloorPriceUpdated")
 	if err != nil {
 		return nil, err
 	}
@@ -2443,8 +2443,8 @@ func (_Usdo *UsdoFilterer) WatchFloorPriceUpdated(opts *bind.WatchOpts, sink cha
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoFloorPriceUpdated)
-				if err := _Usdo.contract.UnpackLog(event, "FloorPriceUpdated", log); err != nil {
+				event := new(Usd0FloorPriceUpdated)
+				if err := _Usd0.contract.UnpackLog(event, "FloorPriceUpdated", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2468,18 +2468,18 @@ func (_Usdo *UsdoFilterer) WatchFloorPriceUpdated(opts *bind.WatchOpts, sink cha
 // ParseFloorPriceUpdated is a log parse operation binding the contract event 0x41c5e8c55061532e874271e77c72be737c2b190be0b0da85c4b6248689eac53a.
 //
 // Solidity: event FloorPriceUpdated(uint256 newFloorPrice)
-func (_Usdo *UsdoFilterer) ParseFloorPriceUpdated(log types.Log) (*UsdoFloorPriceUpdated, error) {
-	event := new(UsdoFloorPriceUpdated)
-	if err := _Usdo.contract.UnpackLog(event, "FloorPriceUpdated", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseFloorPriceUpdated(log types.Log) (*Usd0FloorPriceUpdated, error) {
+	event := new(Usd0FloorPriceUpdated)
+	if err := _Usd0.contract.UnpackLog(event, "FloorPriceUpdated", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoInitializedIterator is returned from FilterInitialized and is used to iterate over the raw logs and unpacked data for Initialized events raised by the Usdo contract.
-type UsdoInitializedIterator struct {
-	Event *UsdoInitialized // Event containing the contract specifics and raw log
+// Usd0InitializedIterator is returned from FilterInitialized and is used to iterate over the raw logs and unpacked data for Initialized events raised by the Usd0 contract.
+type Usd0InitializedIterator struct {
+	Event *Usd0Initialized // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2493,7 +2493,7 @@ type UsdoInitializedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoInitializedIterator) Next() bool {
+func (it *Usd0InitializedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2502,7 +2502,7 @@ func (it *UsdoInitializedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoInitialized)
+			it.Event = new(Usd0Initialized)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2517,7 +2517,7 @@ func (it *UsdoInitializedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoInitialized)
+		it.Event = new(Usd0Initialized)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2533,19 +2533,19 @@ func (it *UsdoInitializedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoInitializedIterator) Error() error {
+func (it *Usd0InitializedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoInitializedIterator) Close() error {
+func (it *Usd0InitializedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoInitialized represents a Initialized event raised by the Usdo contract.
-type UsdoInitialized struct {
+// Usd0Initialized represents a Initialized event raised by the Usd0 contract.
+type Usd0Initialized struct {
 	Version uint64
 	Raw     types.Log // Blockchain specific contextual infos
 }
@@ -2553,21 +2553,21 @@ type UsdoInitialized struct {
 // FilterInitialized is a free log retrieval operation binding the contract event 0xc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2.
 //
 // Solidity: event Initialized(uint64 version)
-func (_Usdo *UsdoFilterer) FilterInitialized(opts *bind.FilterOpts) (*UsdoInitializedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterInitialized(opts *bind.FilterOpts) (*Usd0InitializedIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "Initialized")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "Initialized")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoInitializedIterator{contract: _Usdo.contract, event: "Initialized", logs: logs, sub: sub}, nil
+	return &Usd0InitializedIterator{contract: _Usd0.contract, event: "Initialized", logs: logs, sub: sub}, nil
 }
 
 // WatchInitialized is a free log subscription operation binding the contract event 0xc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2.
 //
 // Solidity: event Initialized(uint64 version)
-func (_Usdo *UsdoFilterer) WatchInitialized(opts *bind.WatchOpts, sink chan<- *UsdoInitialized) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchInitialized(opts *bind.WatchOpts, sink chan<- *Usd0Initialized) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "Initialized")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "Initialized")
 	if err != nil {
 		return nil, err
 	}
@@ -2577,8 +2577,8 @@ func (_Usdo *UsdoFilterer) WatchInitialized(opts *bind.WatchOpts, sink chan<- *U
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoInitialized)
-				if err := _Usdo.contract.UnpackLog(event, "Initialized", log); err != nil {
+				event := new(Usd0Initialized)
+				if err := _Usd0.contract.UnpackLog(event, "Initialized", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2602,18 +2602,18 @@ func (_Usdo *UsdoFilterer) WatchInitialized(opts *bind.WatchOpts, sink chan<- *U
 // ParseInitialized is a log parse operation binding the contract event 0xc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2.
 //
 // Solidity: event Initialized(uint64 version)
-func (_Usdo *UsdoFilterer) ParseInitialized(log types.Log) (*UsdoInitialized, error) {
-	event := new(UsdoInitialized)
-	if err := _Usdo.contract.UnpackLog(event, "Initialized", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseInitialized(log types.Log) (*Usd0Initialized, error) {
+	event := new(Usd0Initialized)
+	if err := _Usd0.contract.UnpackLog(event, "Initialized", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoPARMechanismActivatedIterator is returned from FilterPARMechanismActivated and is used to iterate over the raw logs and unpacked data for PARMechanismActivated events raised by the Usdo contract.
-type UsdoPARMechanismActivatedIterator struct {
-	Event *UsdoPARMechanismActivated // Event containing the contract specifics and raw log
+// Usd0PARMechanismActivatedIterator is returned from FilterPARMechanismActivated and is used to iterate over the raw logs and unpacked data for PARMechanismActivated events raised by the Usd0 contract.
+type Usd0PARMechanismActivatedIterator struct {
+	Event *Usd0PARMechanismActivated // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2627,7 +2627,7 @@ type UsdoPARMechanismActivatedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoPARMechanismActivatedIterator) Next() bool {
+func (it *Usd0PARMechanismActivatedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2636,7 +2636,7 @@ func (it *UsdoPARMechanismActivatedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoPARMechanismActivated)
+			it.Event = new(Usd0PARMechanismActivated)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2651,7 +2651,7 @@ func (it *UsdoPARMechanismActivatedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoPARMechanismActivated)
+		it.Event = new(Usd0PARMechanismActivated)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2667,19 +2667,19 @@ func (it *UsdoPARMechanismActivatedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoPARMechanismActivatedIterator) Error() error {
+func (it *Usd0PARMechanismActivatedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoPARMechanismActivatedIterator) Close() error {
+func (it *Usd0PARMechanismActivatedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoPARMechanismActivated represents a PARMechanismActivated event raised by the Usdo contract.
-type UsdoPARMechanismActivated struct {
+// Usd0PARMechanismActivated represents a PARMechanismActivated event raised by the Usd0 contract.
+type Usd0PARMechanismActivated struct {
 	User   common.Address
 	Amount *big.Int
 	Raw    types.Log // Blockchain specific contextual infos
@@ -2688,31 +2688,31 @@ type UsdoPARMechanismActivated struct {
 // FilterPARMechanismActivated is a free log retrieval operation binding the contract event 0xb125f006d2cd34524a1bde580fa62b518fc885078e39aa1a2255ef7861f94b4f.
 //
 // Solidity: event PARMechanismActivated(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) FilterPARMechanismActivated(opts *bind.FilterOpts, user []common.Address) (*UsdoPARMechanismActivatedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterPARMechanismActivated(opts *bind.FilterOpts, user []common.Address) (*Usd0PARMechanismActivatedIterator, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "PARMechanismActivated", userRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "PARMechanismActivated", userRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoPARMechanismActivatedIterator{contract: _Usdo.contract, event: "PARMechanismActivated", logs: logs, sub: sub}, nil
+	return &Usd0PARMechanismActivatedIterator{contract: _Usd0.contract, event: "PARMechanismActivated", logs: logs, sub: sub}, nil
 }
 
 // WatchPARMechanismActivated is a free log subscription operation binding the contract event 0xb125f006d2cd34524a1bde580fa62b518fc885078e39aa1a2255ef7861f94b4f.
 //
 // Solidity: event PARMechanismActivated(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) WatchPARMechanismActivated(opts *bind.WatchOpts, sink chan<- *UsdoPARMechanismActivated, user []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchPARMechanismActivated(opts *bind.WatchOpts, sink chan<- *Usd0PARMechanismActivated, user []common.Address) (event.Subscription, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "PARMechanismActivated", userRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "PARMechanismActivated", userRule)
 	if err != nil {
 		return nil, err
 	}
@@ -2722,8 +2722,8 @@ func (_Usdo *UsdoFilterer) WatchPARMechanismActivated(opts *bind.WatchOpts, sink
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoPARMechanismActivated)
-				if err := _Usdo.contract.UnpackLog(event, "PARMechanismActivated", log); err != nil {
+				event := new(Usd0PARMechanismActivated)
+				if err := _Usd0.contract.UnpackLog(event, "PARMechanismActivated", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2747,18 +2747,18 @@ func (_Usdo *UsdoFilterer) WatchPARMechanismActivated(opts *bind.WatchOpts, sink
 // ParsePARMechanismActivated is a log parse operation binding the contract event 0xb125f006d2cd34524a1bde580fa62b518fc885078e39aa1a2255ef7861f94b4f.
 //
 // Solidity: event PARMechanismActivated(address indexed user, uint256 amount)
-func (_Usdo *UsdoFilterer) ParsePARMechanismActivated(log types.Log) (*UsdoPARMechanismActivated, error) {
-	event := new(UsdoPARMechanismActivated)
-	if err := _Usdo.contract.UnpackLog(event, "PARMechanismActivated", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParsePARMechanismActivated(log types.Log) (*Usd0PARMechanismActivated, error) {
+	event := new(Usd0PARMechanismActivated)
+	if err := _Usd0.contract.UnpackLog(event, "PARMechanismActivated", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoPausedIterator is returned from FilterPaused and is used to iterate over the raw logs and unpacked data for Paused events raised by the Usdo contract.
-type UsdoPausedIterator struct {
-	Event *UsdoPaused // Event containing the contract specifics and raw log
+// Usd0PausedIterator is returned from FilterPaused and is used to iterate over the raw logs and unpacked data for Paused events raised by the Usd0 contract.
+type Usd0PausedIterator struct {
+	Event *Usd0Paused // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2772,7 +2772,7 @@ type UsdoPausedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoPausedIterator) Next() bool {
+func (it *Usd0PausedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2781,7 +2781,7 @@ func (it *UsdoPausedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoPaused)
+			it.Event = new(Usd0Paused)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2796,7 +2796,7 @@ func (it *UsdoPausedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoPaused)
+		it.Event = new(Usd0Paused)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2812,19 +2812,19 @@ func (it *UsdoPausedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoPausedIterator) Error() error {
+func (it *Usd0PausedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoPausedIterator) Close() error {
+func (it *Usd0PausedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoPaused represents a Paused event raised by the Usdo contract.
-type UsdoPaused struct {
+// Usd0Paused represents a Paused event raised by the Usd0 contract.
+type Usd0Paused struct {
 	Account common.Address
 	Raw     types.Log // Blockchain specific contextual infos
 }
@@ -2832,21 +2832,21 @@ type UsdoPaused struct {
 // FilterPaused is a free log retrieval operation binding the contract event 0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258.
 //
 // Solidity: event Paused(address account)
-func (_Usdo *UsdoFilterer) FilterPaused(opts *bind.FilterOpts) (*UsdoPausedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterPaused(opts *bind.FilterOpts) (*Usd0PausedIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "Paused")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "Paused")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoPausedIterator{contract: _Usdo.contract, event: "Paused", logs: logs, sub: sub}, nil
+	return &Usd0PausedIterator{contract: _Usd0.contract, event: "Paused", logs: logs, sub: sub}, nil
 }
 
 // WatchPaused is a free log subscription operation binding the contract event 0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258.
 //
 // Solidity: event Paused(address account)
-func (_Usdo *UsdoFilterer) WatchPaused(opts *bind.WatchOpts, sink chan<- *UsdoPaused) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchPaused(opts *bind.WatchOpts, sink chan<- *Usd0Paused) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "Paused")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "Paused")
 	if err != nil {
 		return nil, err
 	}
@@ -2856,8 +2856,8 @@ func (_Usdo *UsdoFilterer) WatchPaused(opts *bind.WatchOpts, sink chan<- *UsdoPa
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoPaused)
-				if err := _Usdo.contract.UnpackLog(event, "Paused", log); err != nil {
+				event := new(Usd0Paused)
+				if err := _Usd0.contract.UnpackLog(event, "Paused", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -2881,18 +2881,18 @@ func (_Usdo *UsdoFilterer) WatchPaused(opts *bind.WatchOpts, sink chan<- *UsdoPa
 // ParsePaused is a log parse operation binding the contract event 0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258.
 //
 // Solidity: event Paused(address account)
-func (_Usdo *UsdoFilterer) ParsePaused(log types.Log) (*UsdoPaused, error) {
-	event := new(UsdoPaused)
-	if err := _Usdo.contract.UnpackLog(event, "Paused", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParsePaused(log types.Log) (*Usd0Paused, error) {
+	event := new(Usd0Paused)
+	if err := _Usd0.contract.UnpackLog(event, "Paused", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoTransferIterator is returned from FilterTransfer and is used to iterate over the raw logs and unpacked data for Transfer events raised by the Usdo contract.
-type UsdoTransferIterator struct {
-	Event *UsdoTransfer // Event containing the contract specifics and raw log
+// Usd0TransferIterator is returned from FilterTransfer and is used to iterate over the raw logs and unpacked data for Transfer events raised by the Usd0 contract.
+type Usd0TransferIterator struct {
+	Event *Usd0Transfer // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -2906,7 +2906,7 @@ type UsdoTransferIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoTransferIterator) Next() bool {
+func (it *Usd0TransferIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -2915,7 +2915,7 @@ func (it *UsdoTransferIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoTransfer)
+			it.Event = new(Usd0Transfer)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -2930,7 +2930,7 @@ func (it *UsdoTransferIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoTransfer)
+		it.Event = new(Usd0Transfer)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -2946,19 +2946,19 @@ func (it *UsdoTransferIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoTransferIterator) Error() error {
+func (it *Usd0TransferIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoTransferIterator) Close() error {
+func (it *Usd0TransferIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoTransfer represents a Transfer event raised by the Usdo contract.
-type UsdoTransfer struct {
+// Usd0Transfer represents a Transfer event raised by the Usd0 contract.
+type Usd0Transfer struct {
 	From  common.Address
 	To    common.Address
 	Value *big.Int
@@ -2968,7 +2968,7 @@ type UsdoTransfer struct {
 // FilterTransfer is a free log retrieval operation binding the contract event 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef.
 //
 // Solidity: event Transfer(address indexed from, address indexed to, uint256 value)
-func (_Usdo *UsdoFilterer) FilterTransfer(opts *bind.FilterOpts, from []common.Address, to []common.Address) (*UsdoTransferIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterTransfer(opts *bind.FilterOpts, from []common.Address, to []common.Address) (*Usd0TransferIterator, error) {
 
 	var fromRule []interface{}
 	for _, fromItem := range from {
@@ -2979,17 +2979,17 @@ func (_Usdo *UsdoFilterer) FilterTransfer(opts *bind.FilterOpts, from []common.A
 		toRule = append(toRule, toItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "Transfer", fromRule, toRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "Transfer", fromRule, toRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoTransferIterator{contract: _Usdo.contract, event: "Transfer", logs: logs, sub: sub}, nil
+	return &Usd0TransferIterator{contract: _Usd0.contract, event: "Transfer", logs: logs, sub: sub}, nil
 }
 
 // WatchTransfer is a free log subscription operation binding the contract event 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef.
 //
 // Solidity: event Transfer(address indexed from, address indexed to, uint256 value)
-func (_Usdo *UsdoFilterer) WatchTransfer(opts *bind.WatchOpts, sink chan<- *UsdoTransfer, from []common.Address, to []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchTransfer(opts *bind.WatchOpts, sink chan<- *Usd0Transfer, from []common.Address, to []common.Address) (event.Subscription, error) {
 
 	var fromRule []interface{}
 	for _, fromItem := range from {
@@ -3000,7 +3000,7 @@ func (_Usdo *UsdoFilterer) WatchTransfer(opts *bind.WatchOpts, sink chan<- *Usdo
 		toRule = append(toRule, toItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "Transfer", fromRule, toRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "Transfer", fromRule, toRule)
 	if err != nil {
 		return nil, err
 	}
@@ -3010,8 +3010,8 @@ func (_Usdo *UsdoFilterer) WatchTransfer(opts *bind.WatchOpts, sink chan<- *Usdo
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoTransfer)
-				if err := _Usdo.contract.UnpackLog(event, "Transfer", log); err != nil {
+				event := new(Usd0Transfer)
+				if err := _Usd0.contract.UnpackLog(event, "Transfer", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -3035,18 +3035,18 @@ func (_Usdo *UsdoFilterer) WatchTransfer(opts *bind.WatchOpts, sink chan<- *Usdo
 // ParseTransfer is a log parse operation binding the contract event 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef.
 //
 // Solidity: event Transfer(address indexed from, address indexed to, uint256 value)
-func (_Usdo *UsdoFilterer) ParseTransfer(log types.Log) (*UsdoTransfer, error) {
-	event := new(UsdoTransfer)
-	if err := _Usdo.contract.UnpackLog(event, "Transfer", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseTransfer(log types.Log) (*Usd0Transfer, error) {
+	event := new(Usd0Transfer)
+	if err := _Usd0.contract.UnpackLog(event, "Transfer", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoUnpausedIterator is returned from FilterUnpaused and is used to iterate over the raw logs and unpacked data for Unpaused events raised by the Usdo contract.
-type UsdoUnpausedIterator struct {
-	Event *UsdoUnpaused // Event containing the contract specifics and raw log
+// Usd0UnpausedIterator is returned from FilterUnpaused and is used to iterate over the raw logs and unpacked data for Unpaused events raised by the Usd0 contract.
+type Usd0UnpausedIterator struct {
+	Event *Usd0Unpaused // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -3060,7 +3060,7 @@ type UsdoUnpausedIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoUnpausedIterator) Next() bool {
+func (it *Usd0UnpausedIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -3069,7 +3069,7 @@ func (it *UsdoUnpausedIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoUnpaused)
+			it.Event = new(Usd0Unpaused)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -3084,7 +3084,7 @@ func (it *UsdoUnpausedIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoUnpaused)
+		it.Event = new(Usd0Unpaused)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -3100,19 +3100,19 @@ func (it *UsdoUnpausedIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoUnpausedIterator) Error() error {
+func (it *Usd0UnpausedIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoUnpausedIterator) Close() error {
+func (it *Usd0UnpausedIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoUnpaused represents a Unpaused event raised by the Usdo contract.
-type UsdoUnpaused struct {
+// Usd0Unpaused represents a Unpaused event raised by the Usd0 contract.
+type Usd0Unpaused struct {
 	Account common.Address
 	Raw     types.Log // Blockchain specific contextual infos
 }
@@ -3120,21 +3120,21 @@ type UsdoUnpaused struct {
 // FilterUnpaused is a free log retrieval operation binding the contract event 0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa.
 //
 // Solidity: event Unpaused(address account)
-func (_Usdo *UsdoFilterer) FilterUnpaused(opts *bind.FilterOpts) (*UsdoUnpausedIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterUnpaused(opts *bind.FilterOpts) (*Usd0UnpausedIterator, error) {
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "Unpaused")
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "Unpaused")
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoUnpausedIterator{contract: _Usdo.contract, event: "Unpaused", logs: logs, sub: sub}, nil
+	return &Usd0UnpausedIterator{contract: _Usd0.contract, event: "Unpaused", logs: logs, sub: sub}, nil
 }
 
 // WatchUnpaused is a free log subscription operation binding the contract event 0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa.
 //
 // Solidity: event Unpaused(address account)
-func (_Usdo *UsdoFilterer) WatchUnpaused(opts *bind.WatchOpts, sink chan<- *UsdoUnpaused) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchUnpaused(opts *bind.WatchOpts, sink chan<- *Usd0Unpaused) (event.Subscription, error) {
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "Unpaused")
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "Unpaused")
 	if err != nil {
 		return nil, err
 	}
@@ -3144,8 +3144,8 @@ func (_Usdo *UsdoFilterer) WatchUnpaused(opts *bind.WatchOpts, sink chan<- *Usdo
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoUnpaused)
-				if err := _Usdo.contract.UnpackLog(event, "Unpaused", log); err != nil {
+				event := new(Usd0Unpaused)
+				if err := _Usd0.contract.UnpackLog(event, "Unpaused", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -3169,18 +3169,18 @@ func (_Usdo *UsdoFilterer) WatchUnpaused(opts *bind.WatchOpts, sink chan<- *Usdo
 // ParseUnpaused is a log parse operation binding the contract event 0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa.
 //
 // Solidity: event Unpaused(address account)
-func (_Usdo *UsdoFilterer) ParseUnpaused(log types.Log) (*UsdoUnpaused, error) {
-	event := new(UsdoUnpaused)
-	if err := _Usdo.contract.UnpackLog(event, "Unpaused", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseUnpaused(log types.Log) (*Usd0Unpaused, error) {
+	event := new(Usd0Unpaused)
+	if err := _Usd0.contract.UnpackLog(event, "Unpaused", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
 	return event, nil
 }
 
-// UsdoUsd0ppUnlockedFloorPriceIterator is returned from FilterUsd0ppUnlockedFloorPrice and is used to iterate over the raw logs and unpacked data for Usd0ppUnlockedFloorPrice events raised by the Usdo contract.
-type UsdoUsd0ppUnlockedFloorPriceIterator struct {
-	Event *UsdoUsd0ppUnlockedFloorPrice // Event containing the contract specifics and raw log
+// Usd0Usd0ppUnlockedFloorPriceIterator is returned from FilterUsd0ppUnlockedFloorPrice and is used to iterate over the raw logs and unpacked data for Usd0ppUnlockedFloorPrice events raised by the Usd0 contract.
+type Usd0Usd0ppUnlockedFloorPriceIterator struct {
+	Event *Usd0Usd0ppUnlockedFloorPrice // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -3194,7 +3194,7 @@ type UsdoUsd0ppUnlockedFloorPriceIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *UsdoUsd0ppUnlockedFloorPriceIterator) Next() bool {
+func (it *Usd0Usd0ppUnlockedFloorPriceIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -3203,7 +3203,7 @@ func (it *UsdoUsd0ppUnlockedFloorPriceIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(UsdoUsd0ppUnlockedFloorPrice)
+			it.Event = new(Usd0Usd0ppUnlockedFloorPrice)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -3218,7 +3218,7 @@ func (it *UsdoUsd0ppUnlockedFloorPriceIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(UsdoUsd0ppUnlockedFloorPrice)
+		it.Event = new(Usd0Usd0ppUnlockedFloorPrice)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -3234,19 +3234,19 @@ func (it *UsdoUsd0ppUnlockedFloorPriceIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *UsdoUsd0ppUnlockedFloorPriceIterator) Error() error {
+func (it *Usd0Usd0ppUnlockedFloorPriceIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *UsdoUsd0ppUnlockedFloorPriceIterator) Close() error {
+func (it *Usd0Usd0ppUnlockedFloorPriceIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// UsdoUsd0ppUnlockedFloorPrice represents a Usd0ppUnlockedFloorPrice event raised by the Usdo contract.
-type UsdoUsd0ppUnlockedFloorPrice struct {
+// Usd0Usd0ppUnlockedFloorPrice represents a Usd0ppUnlockedFloorPrice event raised by the Usd0 contract.
+type Usd0Usd0ppUnlockedFloorPrice struct {
 	User         common.Address
 	Usd0ppAmount *big.Int
 	Usd0Amount   *big.Int
@@ -3256,31 +3256,31 @@ type UsdoUsd0ppUnlockedFloorPrice struct {
 // FilterUsd0ppUnlockedFloorPrice is a free log retrieval operation binding the contract event 0xc7322042dc401aed40b7bf243f8dadccefb0f8d07e596d6fa2f7b652e7247d68.
 //
 // Solidity: event Usd0ppUnlockedFloorPrice(address indexed user, uint256 usd0ppAmount, uint256 usd0Amount)
-func (_Usdo *UsdoFilterer) FilterUsd0ppUnlockedFloorPrice(opts *bind.FilterOpts, user []common.Address) (*UsdoUsd0ppUnlockedFloorPriceIterator, error) {
+func (_Usd0 *Usd0Filterer) FilterUsd0ppUnlockedFloorPrice(opts *bind.FilterOpts, user []common.Address) (*Usd0Usd0ppUnlockedFloorPriceIterator, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.FilterLogs(opts, "Usd0ppUnlockedFloorPrice", userRule)
+	logs, sub, err := _Usd0.contract.FilterLogs(opts, "Usd0ppUnlockedFloorPrice", userRule)
 	if err != nil {
 		return nil, err
 	}
-	return &UsdoUsd0ppUnlockedFloorPriceIterator{contract: _Usdo.contract, event: "Usd0ppUnlockedFloorPrice", logs: logs, sub: sub}, nil
+	return &Usd0Usd0ppUnlockedFloorPriceIterator{contract: _Usd0.contract, event: "Usd0ppUnlockedFloorPrice", logs: logs, sub: sub}, nil
 }
 
 // WatchUsd0ppUnlockedFloorPrice is a free log subscription operation binding the contract event 0xc7322042dc401aed40b7bf243f8dadccefb0f8d07e596d6fa2f7b652e7247d68.
 //
 // Solidity: event Usd0ppUnlockedFloorPrice(address indexed user, uint256 usd0ppAmount, uint256 usd0Amount)
-func (_Usdo *UsdoFilterer) WatchUsd0ppUnlockedFloorPrice(opts *bind.WatchOpts, sink chan<- *UsdoUsd0ppUnlockedFloorPrice, user []common.Address) (event.Subscription, error) {
+func (_Usd0 *Usd0Filterer) WatchUsd0ppUnlockedFloorPrice(opts *bind.WatchOpts, sink chan<- *Usd0Usd0ppUnlockedFloorPrice, user []common.Address) (event.Subscription, error) {
 
 	var userRule []interface{}
 	for _, userItem := range user {
 		userRule = append(userRule, userItem)
 	}
 
-	logs, sub, err := _Usdo.contract.WatchLogs(opts, "Usd0ppUnlockedFloorPrice", userRule)
+	logs, sub, err := _Usd0.contract.WatchLogs(opts, "Usd0ppUnlockedFloorPrice", userRule)
 	if err != nil {
 		return nil, err
 	}
@@ -3290,8 +3290,8 @@ func (_Usdo *UsdoFilterer) WatchUsd0ppUnlockedFloorPrice(opts *bind.WatchOpts, s
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(UsdoUsd0ppUnlockedFloorPrice)
-				if err := _Usdo.contract.UnpackLog(event, "Usd0ppUnlockedFloorPrice", log); err != nil {
+				event := new(Usd0Usd0ppUnlockedFloorPrice)
+				if err := _Usd0.contract.UnpackLog(event, "Usd0ppUnlockedFloorPrice", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -3315,9 +3315,9 @@ func (_Usdo *UsdoFilterer) WatchUsd0ppUnlockedFloorPrice(opts *bind.WatchOpts, s
 // ParseUsd0ppUnlockedFloorPrice is a log parse operation binding the contract event 0xc7322042dc401aed40b7bf243f8dadccefb0f8d07e596d6fa2f7b652e7247d68.
 //
 // Solidity: event Usd0ppUnlockedFloorPrice(address indexed user, uint256 usd0ppAmount, uint256 usd0Amount)
-func (_Usdo *UsdoFilterer) ParseUsd0ppUnlockedFloorPrice(log types.Log) (*UsdoUsd0ppUnlockedFloorPrice, error) {
-	event := new(UsdoUsd0ppUnlockedFloorPrice)
-	if err := _Usdo.contract.UnpackLog(event, "Usd0ppUnlockedFloorPrice", log); err != nil {
+func (_Usd0 *Usd0Filterer) ParseUsd0ppUnlockedFloorPrice(log types.Log) (*Usd0Usd0ppUnlockedFloorPrice, error) {
+	event := new(Usd0Usd0ppUnlockedFloorPrice)
+	if err := _Usd0.contract.UnpackLog(event, "Usd0ppUnlockedFloorPrice", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log

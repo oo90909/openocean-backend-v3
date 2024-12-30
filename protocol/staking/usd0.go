@@ -22,27 +22,28 @@ type Usd0PhrotocolFactory struct {
 
 	usd0    token.Token
 	usd0Add token.Token
-	m       *usd0Phrotocol
+	p       *usd0Protocol
 }
 
-func NewUsd0PhrotocolFactory(ctx protocol.Context, name name.ProtocolName, usd0, usd0Add token.Token) protocol.Factory {
+func NewUsd0ProtocolFactory(ctx protocol.Context, name name.ProtocolName, usd0, usd0Add token.Token) protocol.Factory {
 	f := &Usd0PhrotocolFactory{usd0: usd0, usd0Add: usd0Add}
 	f.EnsureBaseFactory(ctx, usd0Add.Address(), name)
 	f.Flgs.Wrapping = true
 
-	m := &usd0Phrotocol{usd0: usd0, usd0Add: usd0Add}
-	m.EnsureStatefulLogSubscriber(ctx, []common.Address{usd0Add.Address()}, nil)
-	m.EnsureBaseProtocol(f, usd0Add.Address())
-	m.Flgs.Slipless = true
-	m.Abi = abis.Get(staking.UsdoABI)
-	f.m = m
+	p := &usd0Protocol{usd0: usd0, usd0Add: usd0Add}
+	p.EnsureStatefulLogSubscriber(ctx, []common.Address{usd0Add.Address()}, nil)
+	p.EnsureBaseProtocol(f, usd0Add.Address())
+	p.Flgs.Slipless = true
+	p.Abi = abis.Get(staking.Usd0ABI)
+	p.LogSubscriberConfig.PollingBlocks = ctx.ChainId().BlocksInDuration(30 * time.Second)
+	f.p = p
 
 	return f
 }
 
 func (f *Usd0PhrotocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
 	if (f.usd0.Equals(to) && f.usd0Add.Equals(from)) || (f.usd0.Equals(from) && f.usd0Add.Equals(to)) {
-		return []protocol.Protocol{f.m}
+		return []protocol.Protocol{f.p}
 	}
 	return nil
 }
@@ -60,14 +61,14 @@ type usd0State struct {
 	Usd0Balance *big.Int `json:"ub"`
 }
 
-type usd0Phrotocol struct {
+type usd0Protocol struct {
 	protocol.BaseStatefulProtocol[usd0State]
 
 	usd0    token.Token
 	usd0Add token.Token
 }
 
-func (p *usd0Phrotocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *usd0Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &usd0State{
 		BondStart:   raws[0].(*big.Int),
@@ -76,7 +77,7 @@ func (p *usd0Phrotocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 }
 
-func (p *usd0Phrotocol) Calls() []*multicall.ContractCall {
+func (p *usd0Protocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	return []*multicall.ContractCall{
 		mc.Call("getStartTime"),
@@ -85,11 +86,11 @@ func (p *usd0Phrotocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-func (p *usd0Phrotocol) Supports(t token.Token) bool {
+func (p *usd0Protocol) Supports(t token.Token) bool {
 	return p.usd0.Equals(t) || p.usd0Add.Equals(t)
 }
 
-func (p *usd0Phrotocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *usd0Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
@@ -112,7 +113,7 @@ func (p *usd0Phrotocol) Compute(from token.Token, to token.Token, blockNumber ui
 	}
 }
 
-func (p *usd0Phrotocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *usd0Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
