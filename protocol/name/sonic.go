@@ -16,4 +16,5 @@ var (
 	BeethovenXSonic ProtocolName = "BeethovenX"
 	SonicMarket     ProtocolName = "SonicMarketUniV2"
 	MemeBoxSonic    ProtocolName = "MemeBox"
+	WooV2Sonic      ProtocolName = "WOOFiV2.1"
 )

@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/shurcooL/graphql"
@@ -211,6 +212,14 @@ func registerSonicFactories(ctx protocol.Context) {
 			},
 		},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// WooV2
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Sonic,
+		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0xc8521e41DE46036A61c562062862681f0060CD7E"),
 	))
 
 }
