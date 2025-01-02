@@ -329,6 +329,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ElkBase, showable: true},
 		{code: name.OvernightBase, showable: true},
 		{code: name.MemeBox, showable: true},
+		{code: name.VirtualFun, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
