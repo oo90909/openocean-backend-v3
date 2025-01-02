@@ -9,7 +9,7 @@ var (
 	CurveGnosis      ProtocolName = "Curve"
 	CurveV2Gnosis    ProtocolName = "CurveV2"
 	BalancerV2Gnosis ProtocolName = "BalancerV2"
-	Protocolink      ProtocolName = "Protocolink"
+	Protocolink      ProtocolName = "sDai"
 	UniswapV3Gnosis  ProtocolName = "UniswapV3"
 	AaveV3Gnosis     ProtocolName = "AaveV3"
 )
