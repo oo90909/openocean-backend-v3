@@ -497,18 +497,18 @@ func registerBaseFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	registerBaseGambits(ctx)
-	registerBaseCurves(ctx)
-
-	// ViryualFun
+	// VirtualFun
 	ctx.MustRegisterFactory(uniswap.NewVirtualProtocolFactory(
 		ctx,
 		name.VirtualFun,
 		common.HexToAddress("0x158d7CcaA23DC3c8861c3323eD546E3d25e74309"),
 		common.HexToAddress("0xf66dea7b3e897cd44a5a231c61b6b4423d613259"),
 		common.HexToAddress("0x8292b43ab73efac11faf357419c38acf448202c5"),
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18), //fixed token
+		token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
 	))
+
+	registerBaseGambits(ctx)
+	registerBaseCurves(ctx)
 }
 
 func registerBaseGambits(ctx protocol.Context) {
