@@ -20,9 +20,11 @@ import (
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/usdx"
 	"backend.v3/protocol/venus"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
@@ -647,6 +649,25 @@ func registerBscNerves(ctx protocol.Context) {
 			common.HexToAddress("0x938aFAFB36E8B1AB3347427eb44537f543475cF9"),
 			common.HexToAddress("0xF0b8B631145d393a767b4387d08Aa09969b2dFed"),
 			bscTokens["busd"], bscTokens["usdc"], bscTokens["usdt"],
+		),
+	)
+
+	// sUSDX
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.UsdxBsc,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18), // sUSDX
+		),
+	)
+	// USDX
+	ctx.MustRegisterFactory(
+		usdx.NewUsdxProtocolFactory(
+			ctx,
+			name.UsdxBsc,
+			common.HexToAddress("0xb45c42fbf8af8df5a1fa080a351e9b2f8e0a56d1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
 		),
 	)
 }

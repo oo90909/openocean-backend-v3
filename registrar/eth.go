@@ -26,6 +26,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/usdx"
 	"backend.v3/protocol/venus"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
@@ -641,6 +642,25 @@ func registerEthFactories(ctx protocol.Context) {
 
 	registerVenus(ctx)
 	registerCurves(ctx)
+
+	// sUSDX
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.Usdx,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18), // sUSDX
+		),
+	)
+	// USDX
+	ctx.MustRegisterFactory(
+		usdx.NewUsdxProtocolFactory(
+			ctx,
+			name.Usdx,
+			common.HexToAddress("0xb45c42fbf8af8df5a1fa080a351e9b2f8e0a56d1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
+		),
+	)
 }
 
 func registerVenus(ctx protocol.Context) {
@@ -689,6 +709,7 @@ func registerCurves(ctx protocol.Context) {
 	crv3 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490"), 18)
 	usd0 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18)
 	crvFrax := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3175Df0976dFA876431C2E9eE6Bc45b65d3473CC"), 18)
+	fxUSD := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x085780639CC2cACd35E474e71f4d000e2405d8f6"), 18)
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -794,6 +815,22 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xb657b895b265c38c53fff00166cf7f6a3c70587d"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0100546F2cD4C9D97f798fFC9755E47865FF7Ee6"), 18), // alETH
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5E8422345238F34275888049021821E8E08CAa1f"), 18), // frxETH
+		).AddNg(
+			common.HexToAddress("0x74c204520c9e88aa3eb9d61788aba11be1e0193f"),
+			usd0, fxUSD,
+		).AddNg(
+			common.HexToAddress("0x74345504eaea3d9408fc69ae7eb2d14095643c5b"),
+			ethTokens["gho"], fxUSD,
+		).AddNg(
+			common.HexToAddress("0x5018be882dcce5e3f2f3b0913ae2096b9b3fb61f"),
+			ethTokens["usdc"], fxUSD,
+		).AddNg(
+			common.HexToAddress("0x1ee81c56e42ec34039d993d12410d437ddea341e"),
+			ethTokens["frax"], fxUSD,
+		).AddNg(
+			common.HexToAddress("0x541d4752d992046787d3a21be1daff8e816bb02e"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18), // sUSDX
 		),
 	)
 
@@ -815,6 +852,14 @@ func registerCurves(ctx protocol.Context) {
 		).AddMeta(
 			common.HexToAddress("0x4149d1038575ce235e03e03b39487a80fd709d31"),
 			[]token.Token{token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdBdb4d16EdA451D0503b854CF79D55697F90c8DF"), 18), crvFrax},
+		).AddWithConfig(
+			common.HexToAddress("0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14"),
+			[]token.Token{
+				ethTokens["crvUsd"],
+				token.EtherOnChain(ctx.ChainId()),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD533a949740bb3306d119CC777fa900bA034cd52"), 18), //crv
+			},
+			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14")},
 		),
 	)
 }
