@@ -18,6 +18,7 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
@@ -127,15 +128,13 @@ func (p *usdxProtocol) initialize() (err error) {
 	}()
 
 	p.Logger.Info().Msg("initialize pool")
-	m := multicall.MulticallOfChain(p.ChainId())
-	mc := multicall.NewContract(p.Address(), p.Abi)
-	calls := []*multicall.ContractCall{
-		mc.Call("listSupportedAssets"),
+	c, err := usdx.NewUsdxSalesCaller(p.Address(), p.ChainId().RpcClient())
+	if err != nil {
+		return
 	}
-
 	ctx, cancel := config.RpcContext()
 	defer cancel()
-	_, raws, err := m.Aggregate(ctx, calls...)
+	assets, err := c.ListSupportedAssets(&bind.CallOpts{Context: ctx})
 	if err != nil {
 		return
 	}
@@ -143,7 +142,7 @@ func (p *usdxProtocol) initialize() (err error) {
 	tl := token.TokenLocatorOfChain(p.ChainId())
 
 	bases := make([]token.Token, 0)
-	for _, raw := range raws[0].([]common.Address) {
+	for _, raw := range assets {
 		base, err := tl.Locate(raw)
 		if err != nil {
 			return err
