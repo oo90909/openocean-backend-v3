@@ -42,7 +42,7 @@ func NewOethWrapperFactory(ctx protocol.Context, name name.ProtocolName, asset, 
 }
 
 func (f *OethWrapperFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if (f.asset.Equals(to) && f.wrapper.Equals(from)) || (f.asset.Equals(from) && f.wrapper.Equals(to)) {
+	if (f.asset.Equals(to) && f.wrapper.Equals(from) && f.ProtocolName() != string(name.Usdx)) || (f.asset.Equals(from) && f.wrapper.Equals(to)) {
 		return []protocol.Protocol{f.w}
 	}
 	return nil

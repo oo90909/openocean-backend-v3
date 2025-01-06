@@ -62,4 +62,5 @@ const (
 	GmxV2Arb        ProtocolName = "GMXV2"
 	WusdmArb        ProtocolName = "WUSDM"
 	ElkArb          ProtocolName = "Elk"
+	UsdxArb         ProtocolName = "Usdx"
 )

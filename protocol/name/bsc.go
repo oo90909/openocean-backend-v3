@@ -55,4 +55,5 @@ const (
 	Fraxswap          ProtocolName = "Fraxswap"
 	VenusBsc          ProtocolName = "Venus"
 	ElkBsc            ProtocolName = "Elk"
+	UsdxBsc           ProtocolName = "Usdx"
 )

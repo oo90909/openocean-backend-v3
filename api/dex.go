@@ -90,6 +90,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ElkEth, showable: true},
 		{code: name.Treehouse, showable: true},
 		{code: name.Usd0, showable: true},
+		{code: name.Usdx, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -155,6 +156,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Fraxswap, showable: true},
 		{code: name.VenusBsc, showable: true},
 		{code: name.ElkBsc, showable: true},
+		{code: name.UsdxBsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -283,6 +285,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SolidlyV3Arb, showable: true},
 		{code: name.WusdmArb, showable: true},
 		{code: name.ElkArb, showable: true},
+		{code: name.UsdxArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},

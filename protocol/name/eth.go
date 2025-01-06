@@ -54,4 +54,5 @@ const (
 	ElkEth       ProtocolName = "Elk"
 	Treehouse    ProtocolName = "Treehouse"
 	Usd0         ProtocolName = "UsualBond"
+	Usdx         ProtocolName = "Usdx"
 )
