@@ -709,9 +709,6 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		"https://arbitrum-api.gmxinfra.io/prices",
 	))
 
-	registerArbGambits(ctx)
-	registerArbCurves(ctx)
-
 	// WUSDM
 	ctx.MustRegisterFactory(
 		staking.NewUsdmWrapperFactory(
@@ -721,6 +718,37 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
 		),
 	)
+
+	// Elk
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ElkArb,
+		common.HexToAddress("0xA59B2044EAFD15ee4deF138D410d764c9023E1F0"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// sUSDX
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.UsdxArb,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18), // sUSDX
+		),
+	)
+	// USDX
+	ctx.MustRegisterFactory(
+		usdx.NewUsdxProtocolFactory(
+			ctx,
+			name.UsdxArb,
+			common.HexToAddress("0xb45c42fbf8af8df5a1fa080a351e9b2f8e0a56d1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
+		),
+	)
+
+	registerArbGambits(ctx)
+	registerArbCurves(ctx)
 }
 
 func registerArbGambits(ctx protocol.Context) {
@@ -771,34 +799,6 @@ func registerArbGambits(ctx protocol.Context) {
 		arbTokens["link"],
 		arbTokens["arb"],
 	))
-
-	// Elk
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.ElkArb,
-		common.HexToAddress("0xA59B2044EAFD15ee4deF138D410d764c9023E1F0"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// sUSDX
-	ctx.MustRegisterFactory(
-		staking.NewOethWrapperFactory(
-			ctx,
-			name.UsdxArb,
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18), // sUSDX
-		),
-	)
-	// USDX
-	ctx.MustRegisterFactory(
-		usdx.NewUsdxProtocolFactory(
-			ctx,
-			name.UsdxArb,
-			common.HexToAddress("0xb45c42fbf8af8df5a1fa080a351e9b2f8e0a56d1"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
-		),
-	)
 }
 
 func registerArbCurves(ctx protocol.Context) {

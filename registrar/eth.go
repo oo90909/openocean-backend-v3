@@ -641,9 +641,6 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
-	registerVenus(ctx)
-	registerCurves(ctx)
-
 	// sUSDX
 	ctx.MustRegisterFactory(
 		staking.NewOethWrapperFactory(
@@ -662,6 +659,9 @@ func registerEthFactories(ctx protocol.Context) {
 			ethTokens["usdx"], // USDX
 		),
 	)
+
+	registerVenus(ctx)
+	registerCurves(ctx)
 }
 
 func registerVenus(ctx protocol.Context) {
