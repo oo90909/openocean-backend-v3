@@ -98,7 +98,7 @@ func registerSonicFactories(ctx protocol.Context) {
 			ctx,
 			name.SpookyV3Sonic,
 			common.HexToAddress("0x3D91B700252e0E3eE7805d12e048a988Ab69C8ad"),
-			uniswap.DefaultV3Fees,
+			append(uniswap.DefaultV3Fees, 1400),
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SpookyV3,
@@ -220,6 +220,89 @@ func registerSonicFactories(ctx protocol.Context) {
 		name.WooV2Sonic,
 		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
 		common.HexToAddress("0xc8521e41DE46036A61c562062862681f0060CD7E"),
+	))
+
+	// Shadow
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Shadow,
+			common.HexToAddress("0xcD2d0637c94fe77C2896BbCBB174cefFb08DE6d7"),
+			[]uint64{1, 5, 10, 50, 100, 200},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:           variant.Shadow,
+				StateMulticall:    common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+				StateMulticallAbi: uniswap.ShadowV3StateMulticallAbi,
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.ShadowV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// ThickV2
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ThickV2,
+			common.HexToAddress("0x7Ca1dCCFB4f49564b8f13E18a67747fd428F1C40"),
+			[]uint64{1, 8, 64},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:           variant.ThickV2,
+				StateMulticall:    common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+				StateMulticallAbi: uniswap.ShadowV3StateMulticallAbi,
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.ShadowV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// SwapX
+	ctx.MustRegisterFactory(solidly.NewSolidlyLikeProtocolFactory(
+		ctx,
+		name.SwapX,
+		common.HexToAddress("0x05c1be79d3aC21Cc4B727eeD58C9B2fF757F5663"),
+		&solidly.Fee{
+			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+				mc := multicall.NewContract(common.HexToAddress("0x05c1be79d3aC21Cc4B727eeD58C9B2fF757F5663"), solidly.FeeFactoryAbi)
+				if stable {
+					return []*multicall.ContractCall{mc.Call("stableFee")}
+				} else {
+					return []*multicall.ContractCall{mc.Call("volatileFee")}
+				}
+			},
+			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+				return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+			},
+		},
+		solidly.SolidlyFactoryAbi,
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.SwapXCL,
+		common.HexToAddress("0x8121a3F8c4176E9765deEa0B95FA2BDfD3016794"),
+		algebra.Config{
+			Variant:             variant.SwapX,
+			StateMulticall:      common.HexToAddress("0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"),
+			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
+			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
+			FlatTicks:           true,
+		},
 	))
 
 }

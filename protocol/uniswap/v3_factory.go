@@ -37,6 +37,9 @@ var (
 
 	SolidlyV3FactoryAbi = abis.Get(uniswap.SolidlyV3FactoryABI)
 	SolidlyV3PoolAbi    = abis.Get(uniswap.SolidlyV3PoolABI)
+
+	ShadowV3PoolAbi           = abis.Get(uniswap.ShadowV3PoolABI)
+	ShadowV3StateMulticallAbi = abis.Get(uniswap.ShadowV3StateMulticallABI)
 )
 
 var (
