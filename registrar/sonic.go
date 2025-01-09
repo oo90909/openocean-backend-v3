@@ -231,12 +231,11 @@ func registerSonicFactories(ctx protocol.Context) {
 			[]uint64{1, 5, 10, 50, 100, 200},
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:           variant.Shadow,
-				StateMulticall:    common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
-				StateMulticallAbi: uniswap.ShadowV3StateMulticallAbi,
+				Variant:        variant.Shadow,
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-						mc := multicall.NewContract(pool, uniswap.ShadowV3PoolAbi)
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
 						return mc.Call("fee")
 					},
 					Normalizer: func(fee any) *big.Int {
@@ -256,12 +255,11 @@ func registerSonicFactories(ctx protocol.Context) {
 			[]uint64{1, 8, 64},
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:           variant.ThickV2,
-				StateMulticall:    common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
-				StateMulticallAbi: uniswap.ShadowV3StateMulticallAbi,
+				Variant:        variant.ThickV2,
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-						mc := multicall.NewContract(pool, uniswap.ShadowV3PoolAbi)
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
 						return mc.Call("fee")
 					},
 					Normalizer: func(fee any) *big.Int {

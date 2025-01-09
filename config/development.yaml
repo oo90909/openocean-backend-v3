@@ -316,8 +316,8 @@ ape:
 
 sonic:
     websocketUrl: "https://sonic.drpc.org"
-    jsonRpcUrl: "https://sonic.drpc.org"
-    callerContract: "0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"
+    jsonRpcUrl: "https://sonic-rpc.publicnode.com"
+    callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
