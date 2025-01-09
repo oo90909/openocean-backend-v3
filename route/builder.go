@@ -187,6 +187,11 @@ func (b *builder) buildSubRoute(from token.Token, to token.Token, protocols []pr
 	return sr
 }
 
+type gmxV2Builder struct {
+	*builder
+	names set.Set[name.ProtocolName]
+}
+
 func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, names set.Set[name.ProtocolName]) Builder {
 	d := set.NewMapSet[name.ProtocolName]()
 	disabled.Range(func(n name.ProtocolName) bool {
@@ -200,11 +205,6 @@ func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Pre
 		builder: b.(*builder),
 		names:   names,
 	}
-}
-
-type gmxV2Builder struct {
-	*builder
-	names set.Set[name.ProtocolName]
 }
 
 func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
@@ -227,4 +227,28 @@ func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *R
 		}
 	}
 	return r
+}
+
+type degenBuilder struct {
+	*builder
+	wrapper token.Token
+}
+
+func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, wrapper token.Token) Builder {
+	b := NewBuilder(disabled, predicate)
+	return &degenBuilder{
+		builder: b.(*builder),
+		wrapper: wrapper,
+	}
+}
+
+func (b *degenBuilder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
+	r = b.builder.EnsureOrDispose(reg, c, r)
+	if r != nil {
+		if sr := r.subRoutes[len(r.subRoutes)-1]; sr.from.Equals(b.wrapper) || sr.to.Equals(b.wrapper) {
+			// only valid if the last subroute part is from wrapper token
+			return r
+		}
+	}
+	return nil
 }
