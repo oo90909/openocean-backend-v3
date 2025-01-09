@@ -256,7 +256,7 @@ func registerSonicFactories(ctx protocol.Context) {
 			[]uint64{1, 8, 64},
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:           variant.Thick,
+				Variant:           variant.ThickV2,
 				StateMulticall:    common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
 				StateMulticallAbi: uniswap.ShadowV3StateMulticallAbi,
 				Fee: &uniswap.Fee{
@@ -298,7 +298,7 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0x8121a3F8c4176E9765deEa0B95FA2BDfD3016794"),
 		algebra.Config{
 			Variant:             variant.SwapX,
-			StateMulticall:      common.HexToAddress("0x"),
+			StateMulticall:      common.HexToAddress("0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"),
 			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
 			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
 			FlatTicks:           true,
