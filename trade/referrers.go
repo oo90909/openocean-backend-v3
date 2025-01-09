@@ -10,6 +10,7 @@ var (
 	Web       = common.HexToAddress("0x3487ef9f9b36547e43268b8f0e2349a226c70b53")
 	Mobile    = common.HexToAddress("0x40603469c577b1db3d401155901a276f604436f4")
 	Mtop      = common.HexToAddress("0xc4f9da423abc6927997838153ea18f1abf9d5a98")
+	Degen     = common.HexToAddress("0xB8E8553E7a7DD8aF4aE7349E93c5ED07c22d3cCf")
 )
 
 func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
@@ -27,6 +28,9 @@ func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
 	// }
 	if disableRfqForReferrer(referrer) {
 		flags = flags.Set(DisableRfqProtocols)
+	}
+	if referrer == Degen {
+		flags = flags.Set(EnableDegen)
 	}
 	return flags
 }

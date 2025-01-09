@@ -33,6 +33,7 @@ type QuoteRequest struct {
 	Connectors       []token.Token
 	Flags            SwapFlags
 	Fee              int
+	DegenPool        set.Set[string]
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
@@ -92,6 +93,8 @@ func (r *SwapRequest) MinOutput(output *big.Int) *big.Int {
 	output = new(big.Int).Set(output)
 	return math.BigMax(output.Mul(output, big.NewInt(int64(10000-r.Slippage))).Div(output, constants.FeeDenominator), constants.BigOne)
 }
+
+const DegenPoolHeaderKey = "X-DEGEN-POOL"
 
 type SwapFlags uint64
 

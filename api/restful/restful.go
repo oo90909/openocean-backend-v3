@@ -8,7 +8,9 @@ import (
 	"strings"
 
 	"backend.v3/api"
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/set"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gammazero/workerpool"
@@ -27,6 +29,21 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 		flags, _ := strconv.Atoi(c.Query("flags"))
 		referrer := common.HexToAddress(c.Query("referrer"))
 		c.Set("flags", trade.FlagsOfReferrer(trade.SwapFlags(flags), referrer))
+
+		if degenPool := c.GetHeader(trade.DegenPoolHeaderKey); len(degenPool) > 0 {
+			pools := set.NewMapSet[string]()
+			for _, part := range strings.Split(degenPool, ",") {
+				pool := common.HexToAddress(part)
+				if pool != constants.ZeroAddress {
+					pools.Add(pool.Hex())
+				}
+			}
+			if pools.Size() == 0 {
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
+			c.Set("degenPool", pools)
+		}
 	})
 	{
 		version.GET("/dex", dexHandler)

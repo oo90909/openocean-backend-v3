@@ -231,24 +231,43 @@ func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *R
 
 type degenBuilder struct {
 	*builder
-	wrapper token.Token
+	wrapper   token.Token
+	degenPool set.Set[string]
 }
 
-func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, wrapper token.Token) Builder {
+func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, wrapper token.Token, degenPool set.Set[string]) Builder {
 	b := NewBuilder(disabled, predicate)
 	return &degenBuilder{
-		builder: b.(*builder),
-		wrapper: wrapper,
+		builder:   b.(*builder),
+		wrapper:   wrapper,
+		degenPool: degenPool,
 	}
 }
 
 func (b *degenBuilder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
-	r = b.builder.EnsureOrDispose(reg, c, r)
-	if r != nil {
-		if sr := r.subRoutes[len(r.subRoutes)-1]; sr.from.Equals(b.wrapper) || sr.to.Equals(b.wrapper) {
-			// only valid if the last subroute part is from wrapper token
-			return r
+	from := r.from
+	for _, connector := range c {
+		protocols := b.findProtocols(reg, from, connector, r.involved)
+		if len(protocols) == 0 {
+			return nil
 		}
+		r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, connector, protocols, r))
+		from = connector
 	}
-	return nil
+
+	if !b.wrapper.Equals(from) && !b.wrapper.Equals(r.to) {
+		return nil
+	} else if predicate := b.predicate; b.degenPool != nil && b.wrapper.Equals(from) {
+		b.predicate = predicate.And(func(p protocol.Protocol) bool { return b.degenPool.Has(p.Id()) })
+		defer func() {
+			b.predicate = predicate
+		}()
+	}
+
+	protocols := b.findProtocols(reg, from, r.to, r.involved)
+	if len(protocols) == 0 {
+		return nil
+	}
+	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, protocols, r))
+	return r
 }

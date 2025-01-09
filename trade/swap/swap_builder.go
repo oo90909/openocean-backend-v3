@@ -34,7 +34,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 		predicate := protocolPredicate(b.Request.Flags)
 		builders := []route.Builder{}
 		if b.Request.Flags.IsSet(trade.EnableDegen) {
-			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, token.EtherOnChain(ctx.ChainId()).Wrapped()))
+			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, token.EtherOnChain(ctx.ChainId()).Wrapped(), b.Request.DegenPool))
 		} else {
 			builders = append(builders, route.NewBuilder(b.Request.Disabled, predicate))
 		}
