@@ -760,6 +760,10 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SonicMarket, showable: true},
 		{code: name.MemeBoxSonic, showable: true},
 		{code: name.WooV2Sonic, showable: true},
+		{code: name.Shadow, showable: true},
+		{code: name.ThickV2, showable: true},
+		{code: name.SwapX, showable: true},
+		{code: name.SwapXCL, showable: true},
 	},
 }
 

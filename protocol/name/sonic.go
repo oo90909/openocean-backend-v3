@@ -17,4 +17,8 @@ var (
 	SonicMarket     ProtocolName = "SonicMarketUniV2"
 	MemeBoxSonic    ProtocolName = "MemeBox"
 	WooV2Sonic      ProtocolName = "WOOFiV2.1"
+	Shadow          ProtocolName = "Shadow"
+	ThickV2         ProtocolName = "ThickV2"
+	SwapX           ProtocolName = "SwapX"
+	SwapXCL         ProtocolName = "SwapXCL"
 )
