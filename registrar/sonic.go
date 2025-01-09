@@ -98,7 +98,7 @@ func registerSonicFactories(ctx protocol.Context) {
 			ctx,
 			name.SpookyV3Sonic,
 			common.HexToAddress("0x3D91B700252e0E3eE7805d12e048a988Ab69C8ad"),
-			uniswap.DefaultV3Fees,
+			append(uniswap.DefaultV3Fees, 1400),
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SpookyV3,
