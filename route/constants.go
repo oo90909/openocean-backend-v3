@@ -303,6 +303,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6, "USDC.e", "Bridged USDC (Sonic Labs)"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18, "WETH", "Wrapped Ether on Sonic"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6, "scUSD", "Sonic USD"),
-		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xddF26B42C1d903De8962d3F79a74a501420d5F19"), 6, "EQUAL", "Equalizer on Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xddF26B42C1d903De8962d3F79a74a501420d5F19"), 18, "EQUAL", "Equalizer on Sonic"),
 	},
 }
