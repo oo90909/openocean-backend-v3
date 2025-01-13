@@ -112,6 +112,7 @@ const (
 	EnableGmxV2            SwapFlags = 1 << 59
 	DisableEffectiveInput  SwapFlags = 1 << 58
 	EnableDegen            SwapFlags = 1 << 57
+	ForceNextDirect        SwapFlags = 1 << 56 // Force next sub route thought it is directly routed, only internal use
 )
 
 func (sf SwapFlags) IsSet(f SwapFlags) bool {

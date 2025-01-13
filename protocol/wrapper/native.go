@@ -113,6 +113,7 @@ func (w *NativeWrapper) Compute(from token.Token, to token.Token, blockNumber ui
 func (w *NativeWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	if w.ChainId() == chain.Metis && w.wrapper.Equals(token.EtherOnChain(chain.Metis).Wrapped()) {
 		// default metis wrapper will auto wrap
+		b.Flags = b.Flags.Set(trade.ForceNextDirect)
 		return
 	}
 
