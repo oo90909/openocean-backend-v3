@@ -231,43 +231,49 @@ func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *R
 
 type degenBuilder struct {
 	*builder
-	wrapper   token.Token
 	degenPool set.Set[string]
 }
 
-func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, wrapper token.Token, degenPool set.Set[string]) Builder {
+func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, degenPool set.Set[string]) Builder {
 	b := NewBuilder(disabled, predicate)
 	return &degenBuilder{
 		builder:   b.(*builder),
-		wrapper:   wrapper,
 		degenPool: degenPool,
 	}
 }
 
 func (b *degenBuilder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
+	var inclusive bool
 	from := r.from
 	for _, connector := range c {
-		protocols := b.findProtocols(reg, from, connector, r.involved)
+		protocols, ok := b.findProtocols(reg, from, connector, r.involved)
 		if len(protocols) == 0 {
 			return nil
 		}
+		inclusive = inclusive || ok
 		r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, connector, protocols, r))
 		from = connector
 	}
-
-	if !b.wrapper.Equals(from) && !b.wrapper.Equals(r.to) {
-		return nil
-	} else if predicate := b.predicate; b.degenPool != nil && b.wrapper.Equals(from) {
-		b.predicate = predicate.And(func(p protocol.Protocol) bool { return b.degenPool.Has(p.Id()) })
-		defer func() {
-			b.predicate = predicate
-		}()
-	}
-
-	protocols := b.findProtocols(reg, from, r.to, r.involved)
-	if len(protocols) == 0 {
+	protocols, ok := b.findProtocols(reg, from, r.to, r.involved)
+	inclusive = inclusive || ok
+	if len(protocols) == 0 || !inclusive {
 		return nil
 	}
 	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, protocols, r))
 	return r
+}
+
+func (b *degenBuilder) findProtocols(
+	reg protocol.Registry,
+	from token.Token,
+	to token.Token,
+	involved map[string]set.Set[common.Address],
+) ([]protocol.Protocol, bool) {
+	ps := b.builder.findProtocols(reg, from, to, involved)
+	for _, p := range ps {
+		if b.degenPool.Has(p.Id()) {
+			return []protocol.Protocol{p}, true
+		}
+	}
+	return ps, false
 }
