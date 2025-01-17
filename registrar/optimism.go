@@ -319,7 +319,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(
 		staking.NewSUSDProtocolFactory(
 			ctx,
-			name.Synthethix,
+			name.Synthetix,
 			common.HexToAddress("0x80a22ef7745ea562ffd2599e41adf1e28b57aa1f"),
 			common.HexToAddress("0xe8c41be1a167314abaf2423b72bf8da826943ffd"),
 			common.HexToAddress("0x913bd76f7e1572cc8278cef2d6b06e2140ca9ce2"),

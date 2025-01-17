@@ -405,7 +405,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelodromeV3New, showable: true},
 		{code: name.SolidlyV3Op, showable: true},
 		{code: name.WusdmOp, showable: true},
-		{code: name.Synthethix, showable: true},
+		{code: name.Synthetix, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
