@@ -7,7 +7,6 @@ import (
 	"backend.v3/constants"
 	"backend.v3/protocol"
 	"backend.v3/route"
-	"backend.v3/token"
 	"backend.v3/trade"
 )
 
@@ -26,7 +25,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		predicate := protocolPredicate(b.Request.Flags)
 		builders := []route.Builder{}
 		if b.Request.Flags.IsSet(trade.EnableDegen) {
-			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, token.EtherOnChain(ctx.ChainId()).Wrapped(), b.Request.DegenPool))
+			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, b.Request.DegenPool))
 		} else {
 			builders = append(builders, route.NewBuilder(b.Request.Disabled, predicate))
 		}

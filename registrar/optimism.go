@@ -314,6 +314,19 @@ func registerOptimismFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Optimism, common.HexToAddress("0x57F5E098CaD7A3D1Eed53991D4d66C45C9AF7812"), 18), // WUSDM
 		),
 	)
+
+	// sUSD
+	ctx.MustRegisterFactory(
+		staking.NewSUSDProtocolFactory(
+			ctx,
+			name.Synthetix,
+			common.HexToAddress("0x80a22ef7745ea562ffd2599e41adf1e28b57aa1f"),
+			common.HexToAddress("0xe8c41be1a167314abaf2423b72bf8da826943ffd"),
+			common.HexToAddress("0x913bd76f7e1572cc8278cef2d6b06e2140ca9ce2"),
+			token.NewPartialToken(chain.Optimism, common.HexToAddress("0xB9a2ADcC9674C9569A7beEA2a34640F398CB015f"), 18), // USDC18
+			token.NewPartialToken(chain.Optimism, common.HexToAddress("0x8c6f28f2f1a3c87f0f938b96d27520d9751ec8d9"), 18), // sUSD
+		),
+	)
 }
 
 func registerOpCurves(ctx protocol.Context) {
