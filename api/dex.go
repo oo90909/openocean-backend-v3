@@ -333,6 +333,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OvernightBase, showable: true},
 		{code: name.MemeBox, showable: true},
 		{code: name.VirtualFun, showable: true},
+		{code: name.SparkPSM, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

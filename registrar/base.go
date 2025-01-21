@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -505,6 +506,19 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0xf66dea7b3e897cd44a5a231c61b6b4423d613259"),
 		common.HexToAddress("0x8292b43ab73efac11faf357419c38acf448202c5"),
 		token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
+	))
+
+	// Spark PSM
+	ctx.MustRegisterFactory(psm.NewSparkPsmProtocolFactory(
+		ctx,
+		name.SparkPSM,
+		common.HexToAddress("0x1601843c5E9bC251A3272907010AFa41Fa18347E"),
+		common.HexToAddress("0x65d946e533748A998B1f0E430803e39A6388f7a1"),
+		[]token.Token{
+			baseTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x820C137fa70C8691f0e44Dc420a5e53c168921Dc"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5875eEE11Cf8398102FdAd704C9E96607675467a"), 18),
+		},
 	))
 
 	registerBaseGambits(ctx)
