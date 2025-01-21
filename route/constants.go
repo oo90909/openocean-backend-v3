@@ -306,4 +306,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6, "scUSD", "Sonic USD"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xddF26B42C1d903De8962d3F79a74a501420d5F19"), 18, "EQUAL", "Equalizer on Sonic"),
 	},
+	chain.BeraTest: {
+		token.EtherOnChain(chain.BeraTest),
+		token.EtherOnChain(chain.BeraTest).Wrapped(),
+	},
 }

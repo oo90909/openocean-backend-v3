@@ -57,4 +57,6 @@ const (
 	Shadow
 	SwapX
 	ThickV2
+	Kodiak
+	Honeypot
 )
