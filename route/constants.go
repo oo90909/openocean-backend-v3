@@ -94,6 +94,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8, "cbBTC", "Coinbase Wrapped BTC"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x54016a4848a38f257B6E96331F7404073Fd9c32C"), 18, "SCALE", "Scale"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x820C137fa70C8691f0e44Dc420a5e53c168921Dc"), 18, "USDS", "USDS Stablecoin"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
