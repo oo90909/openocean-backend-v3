@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -47,6 +48,7 @@ var ethTokens = map[string]token.Token{
 	"crvUsd": token.NewPartialToken(chain.Eth, common.HexToAddress("0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E"), 18),
 	"gho":    token.NewCachedToken(chain.Eth, common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
 	"usdx":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18),
+	"frxETH": token.NewPartialToken(chain.Eth, common.HexToAddress("0x5E8422345238F34275888049021821E8E08CAa1f"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -836,6 +838,19 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x3f131bb401c5f322bce82e1f06fb25aca08d3f7e"),
 			ethTokens["usdx"], // USDX
 			ethTokens["usdt"],
+		).Add(
+			common.HexToAddress("0x4d9f9d15101eec665f77210cb999639f760f831e"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // seETH
+			ethTokens["frxETH"],
+		).AddWithPoolToken(
+			common.HexToAddress("0xa1f8a6807c402e4a15ef4eba36528a3fed24e577"),
+			[]token.Token{token.EtherOnChain(ctx.ChainId()),
+				ethTokens["frxETH"]},
+			constants.ZeroAddress,
+		).Add(
+			common.HexToAddress("0x9c3b46c0ceb5b9e304fcd6d88fc50f7dd24b31bc"),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			ethTokens["frxETH"],
 		),
 	)
 
