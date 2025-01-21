@@ -45,5 +45,5 @@ const (
 	ElkBase             ProtocolName = "Elk"
 	MemeBox             ProtocolName = "MemeBox"
 	VirtualFun          ProtocolName = "VirtualFun"
-	SparkPSM            ProtocolName = "SparkPSM"
+	SparkPSM            ProtocolName = "Skypsm"
 )
