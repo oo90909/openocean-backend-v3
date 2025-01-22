@@ -191,7 +191,7 @@ func (s *readState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.
 		netPtToAccount,
 	)
 	if preFeeExchangeRate == nil {
-		return nil
+		return constants.BigZero
 	}
 	preFeeAssetToAccount := new(big.Int).Neg(divDown(netPtToAccount, preFeeExchangeRate))
 	fee := comp.feeRate
