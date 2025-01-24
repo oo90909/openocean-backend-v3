@@ -21,6 +21,8 @@ var ErrTokenNotFound = errors.New("token not found")
 
 type TokenLocator interface {
 	Locate(address common.Address) (Token, error)
+
+	MustLocate(address common.Address) (Token, error)
 }
 
 type onchainTokenLocator struct {
@@ -72,22 +74,51 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	return NewToken(tl.chainId, address, decimals, symbol, name), nil
 }
 
+func (tl *onchainTokenLocator) MustLocate(address common.Address) (Token, error) {
+	return tl.Locate(address)
+}
+
 type cachedTokenLocator struct {
 	tl    TokenLocator
 	nils  set.Set[common.Address]
+	must  set.Set[common.Address]
 	cache *cache.LoadableSimpleCache[common.Address, Token]
 }
 
-func (tl *cachedTokenLocator) Locate(address common.Address) (Token, error) {
+func (tl *cachedTokenLocator) Locate(address common.Address) (token Token, err error) {
+	defer func() {
+		if token == nil {
+			if !tl.must.Has(address) {
+				tl.nils.Add(address)
+			}
+		} else {
+			tl.must.Remove(address)
+		}
+	}()
+
 	if tl.nils.Has(address) {
 		return nil, ErrTokenNotFound
 	}
-	token, err := tl.cache.Get(address)
+	token, err = tl.cache.Get(address)
 	if err != nil {
-		tl.nils.Add(address)
-		return nil, ErrTokenNotFound
+		err = ErrTokenNotFound
 	}
-	return token, nil
+	return
+}
+
+func (tl *cachedTokenLocator) MustLocate(address common.Address) (token Token, err error) {
+	defer func() {
+		if token == nil {
+			tl.must.Add(address)
+		}
+		tl.nils.Remove(address)
+	}()
+
+	token, err = tl.cache.Get(address)
+	if err != nil {
+		err = ErrTokenNotFound
+	}
+	return
 }
 
 func (tl *cachedTokenLocator) locate(address common.Address) (Token, error) {
@@ -103,6 +134,7 @@ var tokenLocatorInstances = chain.NewChainInstances(func(chainId chain.ChainId) 
 			logger:  chainId.Logger().With().Str("scope", "locator").Logger(),
 		},
 		nils: set.NewSyncMapSet[common.Address](),
+		must: set.NewSyncMapSet[common.Address](),
 	}
 	tl.cache = cache.NewLoadableSimpleCache(tl.locate)
 	return tl, nil
