@@ -11,7 +11,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-func NewSyncSwapV2ClassicProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address) protocol.Factory {
+func NewSyncSwapV2ClassicProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address) *SyncSwapProtocolFactory {
 	f := &SyncSwapProtocolFactory{
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
@@ -26,6 +26,7 @@ func NewSyncSwapV2ClassicProtocolFactory(ctx protocol.Context, name name.Protoco
 			p.Abi = abis.Get(syncswap.SyncSwapV2PoolABI)
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -35,7 +36,7 @@ func NewSyncSwapV2ClassicProtocolFactory(ctx protocol.Context, name name.Protoco
 	return f
 }
 
-func NewSyncSwapV2StableProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address) protocol.Factory {
+func NewSyncSwapV2StableProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address) *SyncSwapProtocolFactory {
 	f := &SyncSwapProtocolFactory{
 		stable:        true,
 		nils:          set.NewSyncMapSet[string](),
@@ -51,6 +52,7 @@ func NewSyncSwapV2StableProtocolFactory(ctx protocol.Context, name name.Protocol
 			p.Abi = abis.Get(syncswap.SyncSwapV2PoolABI)
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -60,7 +62,7 @@ func NewSyncSwapV2StableProtocolFactory(ctx protocol.Context, name name.Protocol
 	return f
 }
 
-func NewSyncSwapAquaProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, fee common.Address) protocol.Factory {
+func NewSyncSwapAquaProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, fee common.Address) *SyncSwapProtocolFactory {
 	f := &SyncSwapProtocolFactory{
 		stable:        true,
 		nils:          set.NewSyncMapSet[string](),
@@ -74,6 +76,7 @@ func NewSyncSwapAquaProtocolFactory(ctx protocol.Context, name name.ProtocolName
 			p.Abi = abis.Get(syncswap.SyncSwapAquaPoolABI)
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
