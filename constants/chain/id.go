@@ -177,7 +177,7 @@ var (
 		Gravity:   250 * time.Millisecond,
 		Ape:       time.Second, // approximate
 		Sonic:     time.Second, // approximate
-		Bera:      time.Second,
+		Bera:      2 * time.Second,
 	}
 )
 

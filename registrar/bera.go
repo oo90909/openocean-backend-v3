@@ -64,7 +64,7 @@ func registerBeraFactories(ctx protocol.Context) {
 		common.HexToAddress("0xA4aFef880F5cE1f63c9fb48F661E27F8B4216401"),
 	))
 
-	// burrbear
+	// Burrbear
 	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
 	// 	ctx,
 	// 	name.Burrbear,
@@ -73,7 +73,7 @@ func registerBeraFactories(ctx protocol.Context) {
 	// 	nil,
 	// ))
 
-	// // BeraSwap
+	// BeraSwap
 	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
 	// 	ctx,
 	// 	name.BeraSwap,
