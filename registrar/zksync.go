@@ -74,6 +74,8 @@ func registerZksyncFactories(ctx protocol.Context) {
 		name.SyncSwapClassic,
 		common.HexToAddress("0xf2DAd89f2788a8CD54625C60b55cD3d2D0ACa7Cb"),
 		common.HexToAddress("0x621425a1Ef6abE91058E9712575dcc4258F8d091"),
+	).Disable(
+		common.HexToAddress("0x266d534d0f739faaf6c26f2d1dfa47eb8cf3e948"),
 	))
 
 	// SyncSwapStable
@@ -281,6 +283,8 @@ func registerZksyncFactories(ctx protocol.Context) {
 		ctx,
 		name.SyncSwapStableV2,
 		common.HexToAddress("0x81251524898774F5F2FCaE7E7ae86112Cb5C317f"),
+	).Disable(
+		common.HexToAddress("0x35e23f4d02f073d7c93d6de0d1a3c4781acb302d"),
 	))
 
 	// SyncSwapAquaV2

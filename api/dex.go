@@ -771,13 +771,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwapX, showable: true},
 		{code: name.SwapXCL, showable: true},
 	},
-	chain.BeraTest: {
+	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
 		{code: name.KodiakV2, showable: true},
 		{code: name.KodiakV3, showable: true},
-		{code: name.IzumiBeraTest, showable: true},
-		{code: name.MemeSwap, showable: true},
-		//{code: name.Honeypot, showable: true},
+		{code: name.Bulla, showable: true},
+		{code: name.HoneySwap, showable: true},
+		//{code: name.Burrbear, showable: true},
+		//{code: name.BeraSwap, showable: true},
 	},
 }
 
