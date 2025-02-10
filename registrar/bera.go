@@ -2,22 +2,24 @@ package registrar
 
 import (
 	"backend.v3/protocol"
-	"backend.v3/protocol/izumi"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
-func registerBeraTestFactories(ctx protocol.Context) {
+func registerBeraFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wbera, nil))
 
 	// kodiakV2
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.KodiakV2,
-		common.HexToAddress("0xb08Bfed214ba87d5d5D07B7DA573010016C44488"),
+		common.HexToAddress("0x5e705e184d233ff2a7cb1553793464a9d0c3028f"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
@@ -27,46 +29,56 @@ func registerBeraTestFactories(ctx protocol.Context) {
 		uniswap.NewUniswapV3ProtocolFactory(
 			ctx,
 			name.KodiakV3,
-			common.HexToAddress("0x217Cd80795EfCa5025d47023da5c03a24fA95356"),
+			common.HexToAddress("0xD84CBf0B02636E7f53dB9E5e45A616E05d710990"),
 			append(uniswap.DefaultV3Fees, 20000),
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.Kodiak,
-				StateMulticall:      common.HexToAddress("0xa2A2E36C1B21623B43D71224A57b38f20B5ccF68"),
+				StateMulticall:      common.HexToAddress("0x81f30003e1d02901b160dd9c9a4f4209febdac39"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
 		),
 	)
-	// Izumi
-	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+
+	// Bulla
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
 		ctx,
-		name.IzumiBeraTest,
-		common.HexToAddress("0x64c2F1306b4ED3183E7B345158fd01c19C0d8c5E"),
-		common.HexToAddress("0x6c6575814375b6BbD550E3cb85141d2ADB106319"),
-		izumi.ExtendedFees,
+		name.Bulla,
+		common.HexToAddress("0x79164EA9C1AA75d19DDFc71eBEAEA8092D1e71CE"),
+		algebra.Config{
+			Variant:             variant.Bulla,
+			StateMulticall:      common.HexToAddress("0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5ss"),
+			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
+			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
+			FlatTicks:           true,
+		},
 	))
 
-	// Memeswap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// HoneySwap
+	ctx.MustRegisterFactory(staking.NewHoneyProtocolFactory(
 		ctx,
-		name.MemeSwap,
-		common.HexToAddress("0xF9Bd34d8e9927D8352e79DBee1992ff3e515D4D5"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
+		name.HoneySwap,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x549943e04f40284185054145c6e4e9568c1d3241"), 6),  // USDC.e
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfcbd14dc51f0a4d49d5e53c2e0950e0bc26d0dce"), 18), // Honey
+		common.HexToAddress("0xA4aFef880F5cE1f63c9fb48F661E27F8B4216401"),
 	))
 
-	//Honeypot
-	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+	// burrbear
+	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
 	// 	ctx,
-	// 	name.Honeypot,
-	// 	common.HexToAddress("0xB21b59d368e04b6a55ca7Fb78DEaF0c82fD289cC"),
-	// 	algebra.Config{
-	// 		Variant:             variant.Honeypot,
-	// 		StateMulticall:      common.HexToAddress("0x7F727EB80183D5dE9bdd11dF6b8C402bab1DF147"),
-	// 		StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-	// 		StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-	// 		FlatTicks:           true,
-	// 	},
+	// 	name.Burrbear,
+	// 	common.HexToAddress("0xBE09E71BDc7b8a50A05F7291920590505e3C7744"),
+	// 	"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/prod/gn",
+	// 	nil,
+	// ))
+
+	// // BeraSwap
+	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+	// 	ctx,
+	// 	name.BeraSwap,
+	// 	common.HexToAddress("0x4Be03f781C497A489E3cB0287833452cA9B9E80B"),
+	// 	"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/prod/gn",
+	// 	nil,
 	// ))
 }

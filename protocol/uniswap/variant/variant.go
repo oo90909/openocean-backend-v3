@@ -58,5 +58,5 @@ const (
 	SwapX
 	ThickV2
 	Kodiak
-	Honeypot
+	Bulla
 )

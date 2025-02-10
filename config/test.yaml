@@ -332,11 +332,11 @@ sonic:
     pollingHeaders: true
     debug: true
 
-bera_test:
-    websocketUrl: "https://bartio.drpc.org"
-    jsonRpcUrl: "https://bartio.drpc.org"
-    callerContract: "0x455821F32C84586AE39A2C4A274B03AF86ff59Cf"
-    exchangeContract: "0x804C44cec51b24E9f20447f8d21ba153403280d1"
+bera:
+    websocketUrl: "https://rpc.berachain.com"
+    jsonRpcUrl: "https://rpc.berachain.com"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
     debug: true
