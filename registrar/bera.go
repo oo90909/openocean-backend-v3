@@ -98,4 +98,13 @@ func registerBeraFactories(ctx protocol.Context) {
 		nil,
 	))
 
+	// Memeswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MemeSwap,
+		common.HexToAddress("0x80DA434B49b4d3481aF81D58Eaa3817c888377d4"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 }
