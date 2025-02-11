@@ -54,4 +54,9 @@ const (
 	Ring
 	Dragon
 	SpookyV3
+	Shadow
+	SwapX
+	ThickV2
+	Kodiak
+	Bulla
 )

@@ -367,6 +367,7 @@ func (m *ShardingBlockManager) dispatch() {
 	for {
 		select {
 		case header := <-m.headerChan:
+			m.logger.Debug().Uint64("block", header.Number.Uint64()).Time("time", time.Unix(int64(header.Time), 0)).Msg("block header received")
 			if headerGapped {
 				// TODO limit the buffer length
 				headerBuf.PushBack(header)
@@ -576,9 +577,6 @@ func (d *logSubscriberDispatcher) dispatch() {
 		select {
 		case header := <-d.headerChan:
 			headers.Append(header.Number.Uint64(), header)
-			if blockNumber > 0 {
-				d.flush(blockNumber-1, headers, updated, serialized, logs)
-			}
 
 		case op := <-d.subOpChan:
 			sub, ok := d.subs[op.address]
@@ -638,12 +636,18 @@ func (d *logSubscriberDispatcher) dispatch() {
 				continue
 			} else if log == period {
 				blockNumber++
+				d.flush(blockNumber-1, headers, updated, serialized, logs)
 				continue
 			}
 			if log.raw.Removed {
 				continue
 			}
-			blockNumber = max(blockNumber, log.raw.BlockNumber)
+
+			if log.raw.BlockNumber > blockNumber {
+				blockNumber = log.raw.BlockNumber
+				d.flush(blockNumber-1, headers, updated, serialized, logs)
+			}
+
 			logs.PushBack(log)
 			if sub, ok := d.subs[log.address]; ok && sub.deliver(log.raw) {
 				updated.Add(log.address)

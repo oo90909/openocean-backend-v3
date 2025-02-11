@@ -11,6 +11,7 @@ import (
 	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/set"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/registrar"
@@ -191,6 +192,11 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		} else if request.Fee < 0 {
 			request.Fee = 0
 		}
+	}
+
+	if degenPool, ok := c.Get("degenPool"); ok {
+		request.Flags = request.Flags.Set(trade.EnableDegen)
+		request.DegenPool = degenPool.(set.Set[string])
 	}
 
 	return

@@ -94,6 +94,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8, "cbBTC", "Coinbase Wrapped BTC"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x54016a4848a38f257B6E96331F7404073Fd9c32C"), 18, "SCALE", "Scale"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x820C137fa70C8691f0e44Dc420a5e53c168921Dc"), 18, "USDS", "USDS Stablecoin"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -238,6 +239,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x71850b7E9Ee3f13Ab46d67167341E4bDc905Eef9"), 18, "HNY", "Honey"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb"), 18, "GNO", "Gnosis Token on xDai"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x6C76971f98945AE98dD7d4DFcA8711ebea946eA6"), 18, "wstETH", "Wrapped liquid staked Ether 2.0 from Mainnet"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xcB444e90D8198415266c6a2724b7900fb12FC56E"), 18, "EURe", "Monerium EUR emoney"),
 	},
 	chain.OpBnb: {
 		token.EtherOnChain(chain.OpBnb),
@@ -299,5 +301,13 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Sonic),
 		token.EtherOnChain(chain.Sonic).Wrapped(),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xE5DA20F15420aD15DE0fa650600aFc998bbE3955"), 18, "stS", "Beets Staked Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6, "USDC.e", "Bridged USDC (Sonic Labs)"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18, "WETH", "Wrapped Ether on Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6, "scUSD", "Sonic USD"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xddF26B42C1d903De8962d3F79a74a501420d5F19"), 18, "EQUAL", "Equalizer on Sonic"),
+	},
+	chain.Bera: {
+		token.EtherOnChain(chain.Bera),
+		token.EtherOnChain(chain.Bera).Wrapped(),
 	},
 }

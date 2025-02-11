@@ -89,6 +89,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Venus, showable: true},
 		{code: name.ElkEth, showable: true},
 		{code: name.Treehouse, showable: true},
+		{code: name.Usd0, showable: true},
+		{code: name.Usdx, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -154,6 +156,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Fraxswap, showable: true},
 		{code: name.VenusBsc, showable: true},
 		{code: name.ElkBsc, showable: true},
+		{code: name.UsdxBsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -282,6 +285,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SolidlyV3Arb, showable: true},
 		{code: name.WusdmArb, showable: true},
 		{code: name.ElkArb, showable: true},
+		{code: name.UsdxArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -327,6 +331,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AerodromeV3, showable: true},
 		{code: name.ElkBase, showable: true},
 		{code: name.OvernightBase, showable: true},
+		{code: name.MemeBox, showable: true},
+		{code: name.VirtualFun, showable: true},
+		{code: name.SparkPSM, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -399,6 +406,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelodromeV3New, showable: true},
 		{code: name.SolidlyV3Op, showable: true},
 		{code: name.WusdmOp, showable: true},
+		{code: name.Synthetix, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
@@ -490,6 +498,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.E3Ftm, showable: true},
 		{code: name.SpiritSwapV3, showable: true},
 		{code: name.SpookyV3, showable: true},
+		{code: name.MemeBoxFtm, showable: true},
 	},
 	chain.Kava: {
 		{code: name.Wkava, showable: false, fixed: true},
@@ -638,6 +647,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Gnosis, showable: true},
 		{code: name.BalancerV2Gnosis, showable: true},
 		{code: name.UniswapV3Gnosis, showable: true},
+		{code: name.AaveV3Gnosis, showable: true},
+		{code: name.Protocolink, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -753,6 +764,21 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Dyorswap, showable: true},
 		{code: name.BeethovenXSonic, showable: true},
 		{code: name.SonicMarket, showable: true},
+		{code: name.MemeBoxSonic, showable: true},
+		{code: name.WooV2Sonic, showable: true},
+		{code: name.Shadow, showable: true},
+		{code: name.ThickV2, showable: true},
+		{code: name.SwapX, showable: true},
+		{code: name.SwapXCL, showable: true},
+	},
+	chain.Bera: {
+		{code: name.Wbera, showable: false, fixed: true},
+		{code: name.KodiakV2, showable: true},
+		{code: name.KodiakV3, showable: true},
+		{code: name.Bulla, showable: true},
+		{code: name.HoneySwap, showable: true},
+		//{code: name.Burrbear, showable: true},
+		//{code: name.BeraSwap, showable: true},
 	},
 }
 

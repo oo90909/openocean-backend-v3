@@ -187,6 +187,11 @@ func (b *builder) buildSubRoute(from token.Token, to token.Token, protocols []pr
 	return sr
 }
 
+type gmxV2Builder struct {
+	*builder
+	names set.Set[name.ProtocolName]
+}
+
 func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, names set.Set[name.ProtocolName]) Builder {
 	d := set.NewMapSet[name.ProtocolName]()
 	disabled.Range(func(n name.ProtocolName) bool {
@@ -200,11 +205,6 @@ func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Pre
 		builder: b.(*builder),
 		names:   names,
 	}
-}
-
-type gmxV2Builder struct {
-	*builder
-	names set.Set[name.ProtocolName]
 }
 
 func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
@@ -227,4 +227,53 @@ func (b *gmxV2Builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *R
 		}
 	}
 	return r
+}
+
+type degenBuilder struct {
+	*builder
+	degenPool set.Set[string]
+}
+
+func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, degenPool set.Set[string]) Builder {
+	b := NewBuilder(disabled, predicate)
+	return &degenBuilder{
+		builder:   b.(*builder),
+		degenPool: degenPool,
+	}
+}
+
+func (b *degenBuilder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route) *Route {
+	var inclusive bool
+	from := r.from
+	for _, connector := range c {
+		protocols, ok := b.findProtocols(reg, from, connector, r.involved)
+		if len(protocols) == 0 {
+			return nil
+		}
+		inclusive = inclusive || ok
+		r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, connector, protocols, r))
+		from = connector
+	}
+	protocols, ok := b.findProtocols(reg, from, r.to, r.involved)
+	inclusive = inclusive || ok
+	if len(protocols) == 0 || !inclusive {
+		return nil
+	}
+	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, protocols, r))
+	return r
+}
+
+func (b *degenBuilder) findProtocols(
+	reg protocol.Registry,
+	from token.Token,
+	to token.Token,
+	involved map[string]set.Set[common.Address],
+) ([]protocol.Protocol, bool) {
+	ps := b.builder.findProtocols(reg, from, to, involved)
+	for _, p := range ps {
+		if b.degenPool.Has(p.Id()) {
+			return []protocol.Protocol{p}, true
+		}
+	}
+	return ps, false
 }

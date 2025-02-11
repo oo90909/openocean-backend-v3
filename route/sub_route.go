@@ -194,7 +194,8 @@ func (sr *subRoute) preBuild(
 			return e.Flags().Slipless
 		})) // the mutation order is important, must set before `Direct`
 	}
-	b.Direct = len(prev) == 0
+	b.Direct = len(prev) == 0 || b.Flags.IsSet(trade.ForceNextDirect)
+	b.Flags = b.Flags.UnSet(trade.ForceNextDirect) // unset the flag immediately
 	b.SetDistribution(cd)
 
 	singleRoute, _ := b.SingleAndDirectRoute()

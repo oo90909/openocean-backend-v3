@@ -37,4 +37,5 @@ var (
 	SpiritSwapV3 ProtocolName = "SpiritSwapV3"
 	SolidlyV3Ftm ProtocolName = "SolidlyV3"
 	SpookyV3     ProtocolName = "SpookySwapV3"
+	MemeBoxFtm   ProtocolName = "MemeBox"
 )

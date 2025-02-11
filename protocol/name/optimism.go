@@ -24,4 +24,5 @@ var (
 	VelodromeV3New ProtocolName = "VelodromeSlipstreamNew"
 	WombatOp       ProtocolName = "Wombat"
 	WusdmOp        ProtocolName = "WUSDM"
+	Synthetix      ProtocolName = "Synthetix"
 )

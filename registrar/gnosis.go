@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
@@ -63,8 +64,6 @@ func registerGnosisFactories(ctx protocol.Context) {
 		nil,
 	))
 
-	registerGnosisCurves(ctx)
-
 	// UniswapV3 == Oku
 	ctx.MustRegisterFactory(
 		uniswap.NewUniswapV3ProtocolFactory(
@@ -79,6 +78,28 @@ func registerGnosisFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// AaveV3
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Gnosis,
+			common.HexToAddress("0xb50201558b00496a145fe76f7424749556e326d8"),
+			3,
+		),
+	)
+
+	// Protocolink
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.Protocolink,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"), 18), // WXDAI
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xaf204776c7245bF4147c2612BF6e5972Ee483701"), 18), // sDAI
+		),
+	)
+
+	registerGnosisCurves(ctx)
 }
 
 func registerGnosisCurves(ctx protocol.Context) {

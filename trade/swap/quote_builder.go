@@ -23,7 +23,12 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
 		predicate := protocolPredicate(b.Request.Flags)
-		builders := []route.Builder{route.NewBuilder(b.Request.Disabled, predicate)}
+		builders := []route.Builder{}
+		if b.Request.Flags.IsSet(trade.EnableDegen) {
+			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, b.Request.DegenPool))
+		} else {
+			builders = append(builders, route.NewBuilder(b.Request.Disabled, predicate))
+		}
 		if b.Request.Flags.IsSet(trade.EnableGmxV2) {
 			builders = append(builders, route.NewGmxV2Builder(b.Request.Disabled, predicate, protocol.GmxProtocols(b.Request.ChainId)))
 		}

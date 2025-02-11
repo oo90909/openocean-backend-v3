@@ -31,9 +31,10 @@ type SyncSwapProtocolFactory struct {
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 	builder       syncSwapProtocolBuilder
+	disabled      set.Set[string]
 }
 
-func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault common.Address) protocol.Factory {
+func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault common.Address) *SyncSwapProtocolFactory {
 	f := &SyncSwapProtocolFactory{
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
@@ -45,6 +46,7 @@ func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolN
 			p.Abi = abis.Get(syncswap.SyncSwapPoolABI)
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -54,7 +56,7 @@ func NewSyncSwapClassicProtocolFactory(ctx protocol.Context, name name.ProtocolN
 	return f
 }
 
-func NewSyncSwapStableProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault common.Address) protocol.Factory {
+func NewSyncSwapStableProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault common.Address) *SyncSwapProtocolFactory {
 	f := &SyncSwapProtocolFactory{
 		stable:        true,
 		nils:          set.NewSyncMapSet[string](),
@@ -67,12 +69,20 @@ func NewSyncSwapStableProtocolFactory(ctx protocol.Context, name name.ProtocolNa
 			p.Abi = abis.Get(syncswap.SyncSwapPoolABI)
 			return p
 		},
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = abis.Get(syncswap.SyncSwapFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.nils = f.Scale().NilSet(f, f.nils)
+	return f
+}
+
+func (f *SyncSwapProtocolFactory) Disable(pools ...common.Address) *SyncSwapProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
 	return f
 }
 
@@ -97,6 +107,9 @@ func (f *SyncSwapProtocolFactory) GetProtocols(from token.Token, to token.Token)
 				Err(err).
 				Msg("failed to get protocol")
 		}
+		return nil
+	}
+	if f.disabled.Has(p.Id()) {
 		return nil
 	}
 	return []protocol.Protocol{p}
