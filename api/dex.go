@@ -778,7 +778,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Bulla, showable: true},
 		{code: name.HoneySwap, showable: true},
 		{code: name.BeraSwap, showable: true},
-		//{code: name.Burrbear, showable: true},
+		{code: name.Burrbear, showable: true},
 	},
 }
 

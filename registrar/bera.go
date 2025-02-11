@@ -90,12 +90,12 @@ func registerBeraFactories(ctx protocol.Context) {
 	))
 
 	// burrbear
-	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
-	// 	ctx,
-	// 	name.Burrbear,
-	// 	common.HexToAddress("0xBE09E71BDc7b8a50A05F7291920590505e3C7744"),
-	// 	"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/prod/gn",
-	// 	nil,
-	// ))
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.Burrbear,
+		common.HexToAddress("0xBE09E71BDc7b8a50A05F7291920590505e3C7744"),
+		"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/berachain/prod/gn",
+		nil,
+	))
 
 }
