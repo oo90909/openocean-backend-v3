@@ -9,4 +9,5 @@ var (
 	HoneySwap ProtocolName = "HoneySwap"
 	BeraSwap  ProtocolName = "BeraSwap"
 	Burrbear  ProtocolName = "Burrbear"
+	MemeSwap  ProtocolName = "MemeSwap"
 )
