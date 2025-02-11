@@ -8,5 +8,5 @@ var (
 	Bulla     ProtocolName = "Bulla"
 	HoneySwap ProtocolName = "HoneySwap"
 	BeraSwap  ProtocolName = "BeraSwap"
-	//Burrbear  ProtocolName = "Burrbear"
+	Burrbear  ProtocolName = "Burrbear"
 )
