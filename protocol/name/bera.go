@@ -7,6 +7,7 @@ var (
 	KodiakV3  ProtocolName = "KodiakFinanceV3"
 	Bulla     ProtocolName = "Bulla"
 	HoneySwap ProtocolName = "HoneySwap"
-	// Burrbear  ProtocolName = "Burrbear"
-	// BeraSwap  ProtocolName = "BeraSwap"
+	BeraSwap  ProtocolName = "BeraSwap"
+	Burrbear  ProtocolName = "Burrbear"
+	MemeSwap  ProtocolName = "MemeSwap"
 )

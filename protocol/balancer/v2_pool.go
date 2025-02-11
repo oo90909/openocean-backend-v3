@@ -6,6 +6,7 @@ import (
 	goslices "slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
@@ -46,6 +47,18 @@ type V2GraphPool struct {
 		Name     graphql.String
 	}
 	TokensList []graphql.String
+}
+
+type V2BeraGraphPool struct {
+	Id        graphql.String
+	Address   graphql.String
+	Type      graphql.String
+	AllTokens []struct {
+		Address  graphql.String
+		Decimals graphql.Int
+		Symbol   graphql.String
+		Name     graphql.String
+	}
 }
 
 type V2Pool struct {
@@ -453,4 +466,34 @@ func (p *baseBalanceV2Protocol) composableBackend() (composableBalancerV2Protoco
 		return p, ok
 	}
 	return nil, false
+}
+
+var (
+	PoolGetPoolsToPools func(poolGetPools []V2BeraGraphPool) []V2GraphPool = func(poolGetPools []V2BeraGraphPool) []V2GraphPool {
+		pools := make([]V2GraphPool, len(poolGetPools))
+		for i, v := range poolGetPools {
+			pools[i].Id = v.Id
+			pools[i].Address = v.Address
+			pools[i].PoolType = convertToCamelCase(string(v.Type))
+			pools[i].Tokens = v.AllTokens
+
+			tokenLists := make([]graphql.String, len(v.AllTokens))
+			for i, token := range v.AllTokens {
+				tokenLists[i] = token.Address
+			}
+			pools[i].TokensList = tokenLists
+		}
+		return pools
+	}
+)
+
+func convertToCamelCase(s string) graphql.String {
+	words := strings.Split(s, "_")
+	for i := range words {
+		words[i] = strings.ToLower(words[i]) // 先转小写
+		if len(words[i]) > 0 {
+			words[i] = string(unicode.ToUpper(rune(words[i][0]))) + words[i][1:]
+		}
+	}
+	return graphql.String(strings.Join(words, ""))
 }

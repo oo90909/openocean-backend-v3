@@ -1,8 +1,12 @@
 package registrar
 
 import (
+	"context"
+	"time"
+
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/uniswap"
@@ -10,6 +14,7 @@ import (
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/shurcooL/graphql"
 )
 
 func registerBeraFactories(ctx protocol.Context) {
@@ -64,21 +69,42 @@ func registerBeraFactories(ctx protocol.Context) {
 		common.HexToAddress("0xA4aFef880F5cE1f63c9fb48F661E27F8B4216401"),
 	))
 
-	// Burrbear
-	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
-	// 	ctx,
-	// 	name.Burrbear,
-	// 	common.HexToAddress("0xBE09E71BDc7b8a50A05F7291920590505e3C7744"),
-	// 	"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/prod/gn",
-	// 	nil,
-	// ))
-
 	// BeraSwap
-	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
-	// 	ctx,
-	// 	name.BeraSwap,
-	// 	common.HexToAddress("0x4Be03f781C497A489E3cB0287833452cA9B9E80B"),
-	// 	"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/bartio/prod/gn",
-	// 	nil,
-	// ))
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.BeraSwap,
+		common.HexToAddress("0x4Be03f781C497A489E3cB0287833452cA9B9E80B"),
+		"https://chgbtcc9ffu7rbdw2kmu4urwy.stellate.sh/",
+		func(c *graphql.Client, skip int) ([]balancer.V2GraphPool, error) {
+			var q struct {
+				PoolGetPools []balancer.V2BeraGraphPool `graphql:"poolGetPools(first: 1000, skip: $skip, where: {chainIn: BERACHAIN})"`
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
+			if err != nil {
+				return nil, err
+			}
+			return balancer.PoolGetPoolsToPools((q.PoolGetPools)), nil
+		},
+	))
+
+	// burrbear
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+		ctx,
+		name.Burrbear,
+		common.HexToAddress("0xBE09E71BDc7b8a50A05F7291920590505e3C7744"),
+		"https://api.goldsky.com/api/public/project_cluukfpdrw61a01xag6yihcuy/subgraphs/berachain/prod/gn",
+		nil,
+	))
+
+	// Memeswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.MemeSwap,
+		common.HexToAddress("0x80DA434B49b4d3481aF81D58Eaa3817c888377d4"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 }
