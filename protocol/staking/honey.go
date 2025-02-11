@@ -197,26 +197,18 @@ func (p *honeyProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	}
 	receiver := p.Receiver(b, args)
 	bias := big.NewInt(4 + 32)
+	method := "redeem"
 	if p.asset.Equals(from) {
-		data, _ := honeyAbi.Pack("mint", p.asset.Address(), amount, receiver, false)
+		method = "mint"
+	}
+	data, _ := honeyAbi.Pack(method, p.asset.Address(), amount, receiver, false)
 
-		call := b.BuildCallWithTarget(data, p.Address())
-
-		if b.FirstInRoute {
-			b.Append(call)
-		} else {
-			b.SingleDistributionCall(from, call, bias)
-		}
+	call := b.BuildCallWithTarget(data, p.Address())
+	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+	if b.FirstInRoute {
+		b.Append(approve, call)
 	} else {
-		data, _ := honeyAbi.Pack("redeem", p.asset.Address(), amount, receiver, false)
-
-		call := b.BuildCallWithTarget(data, p.Address())
-		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
-		if b.FirstInRoute {
-			b.Append(approve, call)
-		} else {
-			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
-		}
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 	}
 }
 
