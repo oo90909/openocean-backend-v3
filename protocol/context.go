@@ -210,18 +210,49 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 		token0, token1 = token1, token0
 	}
 
-	for _, f := range ctx.factories {
-		if disabled == nil || !disabled.Has(name.ProtocolName(f.ProtocolName())) {
-			protocols := f.GetProtocols(from, to)
-			for _, p := range protocols {
-				ctx.RegisterProtocol(p)
-				if predicate == nil || predicate(p) {
-					found = append(found, p)
+	// for _, f := range ctx.factories {
+	// 	if disabled == nil || !disabled.Has(name.ProtocolName(f.ProtocolName())) {
+	// 		protocols := f.GetProtocols(from, to)
+	// 		for _, p := range protocols {
+	// 			ctx.RegisterProtocol(p)
+	// 			if predicate == nil || predicate(p) {
+	// 				found = append(found, p)
+	// 			}
+	// 		}
+	// 		if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id())) {
+	// 			callables = append(callables, cf)
+	// 		}
+	// 	}
+	// }
+
+	ch := make(chan chan Protocol, len(ctx.factories))
+	go func() {
+		defer close(ch)
+
+		for _, f := range ctx.factories {
+			if disabled == nil || !disabled.Has(name.ProtocolName(f.ProtocolName())) {
+				pc := make(chan Protocol, 8)
+				go func() {
+					defer close(pc)
+
+					protocols := f.GetProtocols(from, to)
+					for _, p := range protocols {
+						ctx.RegisterProtocol(p)
+						if predicate == nil || predicate(p) {
+							pc <- p
+						}
+					}
+				}()
+				if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id())) {
+					callables = append(callables, cf)
 				}
+				ch <- pc
 			}
-			if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id())) {
-				callables = append(callables, cf)
-			}
+		}
+	}()
+	for pc := range ch {
+		for p := range pc {
+			found = append(found, p)
 		}
 	}
 
