@@ -20,13 +20,11 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
-	"backend.v3/zap"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
-	zap.Stateful[uniswapV3State]
 
 	token0      token.Token
 	token1      token.Token
