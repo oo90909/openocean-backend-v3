@@ -124,7 +124,7 @@ func (f *SyncSwapProtocolFactory) getProtocol(pair string) (protocol.Protocol, e
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
@@ -146,7 +146,7 @@ func (f *SyncSwapProtocolFactory) createProtocol(address common.Address, token0 
 	p := f.builder(f, address, token0, token1)
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(token0, token1)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -208,11 +208,11 @@ func (f *SyncSwapProtocolFactory) processLog(s *protocol.NilState, log *types.Lo
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(event.Token0)
+			token0, err := tl.MustLocate(event.Token0)
 			if err != nil {
 				return nil, err
 			}
-			token1, err := tl.Locate(event.Token1)
+			token1, err := tl.MustLocate(event.Token1)
 			if err != nil {
 				return nil, err
 			}

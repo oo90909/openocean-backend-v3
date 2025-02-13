@@ -8,6 +8,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/kyber"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -85,7 +86,7 @@ func (f *KyberSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
@@ -108,6 +109,9 @@ func (f *KyberSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 }
 
 func (f *KyberSwapProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	}
 	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
@@ -127,7 +131,7 @@ func (f *KyberSwapProtocolFactory) createProtocols(addresses []common.Address, t
 
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(token0, token1)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
 				addrs := make([]fmt.Stringer, len(addresses))
@@ -156,11 +160,11 @@ func (f *KyberSwapProtocolFactory) processLog(s *protocol.NilState, log *types.L
 
 func (f *KyberSwapProtocolFactory) add(t0, t1, pool common.Address) error {
 	tl := token.TokenLocatorOfChain(f.ChainId())
-	token0, err := tl.Locate(t0)
+	token0, err := tl.MustLocate(t0)
 	if err != nil {
 		return err
 	}
-	token1, err := tl.Locate(t1)
+	token1, err := tl.MustLocate(t1)
 	if err != nil {
 		return err
 	}

@@ -9,6 +9,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -211,7 +212,7 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 	}
 	fee, _ := strconv.Atoi(parts[2])
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1, uint64(fee)))
 	if err != nil {
 		return nil, err
@@ -226,6 +227,9 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 }
 
 func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
+	}
 	if v := f.config.Variant; v == variant.NoVariant { // solidlyV3
 		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
 	} else if v == variant.VelodromeV3 || v == variant.VelodromeV3New {
@@ -253,7 +257,7 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(token0, token1, fee)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -293,11 +297,11 @@ func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, 
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(event.Token0)
+			token0, err := tl.MustLocate(event.Token0)
 			if err != nil {
 				return nil, err
 			}
-			token1, err := tl.Locate(event.Token1)
+			token1, err := tl.MustLocate(event.Token1)
 			if err != nil {
 				return nil, err
 			}
@@ -324,11 +328,11 @@ func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, 
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(event.Token0)
+			token0, err := tl.MustLocate(event.Token0)
 			if err != nil {
 				return nil, err
 			}
-			token1, err := tl.Locate(event.Token1)
+			token1, err := tl.MustLocate(event.Token1)
 			if err != nil {
 				return nil, err
 			}

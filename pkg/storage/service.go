@@ -138,10 +138,6 @@ var serviceStorageInstances = chain.NewChainInstances(func(chainId chain.ChainId
 	return s, nil
 })
 
-func ServiceStorageOfChain(chainId chain.ChainId) Storage {
-	return serviceStorageInstances.InstanceOf(chainId)
-}
-
 func init() {
 	client = &http.Client{
 		Transport: &http.Transport{

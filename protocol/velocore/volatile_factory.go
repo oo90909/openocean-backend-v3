@@ -7,6 +7,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/velocore"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -83,7 +84,7 @@ func (f *VelocoreVolatileFactory) getProtocol(pair string) (protocol.Protocol, e
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
@@ -98,6 +99,9 @@ func (f *VelocoreVolatileFactory) getProtocol(pair string) (protocol.Protocol, e
 }
 
 func (f *VelocoreVolatileFactory) identifier(token0 token.Token, token1 token.Token) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	}
 	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
 	return crypto.Keccak256Hash(data).Hex()
 }
@@ -111,7 +115,7 @@ func (f *VelocoreVolatileFactory) createProtocol(address common.Address, token0 
 
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(token0, token1)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -178,11 +182,11 @@ func (f *VelocoreVolatileFactory) processLog(s *protocol.NilState, log *types.Lo
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(t0)
+			token0, err := tl.MustLocate(t0)
 			if err != nil {
 				return nil, err
 			}
-			token1, err := tl.Locate(t1)
+			token1, err := tl.MustLocate(t1)
 			if err != nil {
 				return nil, err
 			}

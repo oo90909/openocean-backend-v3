@@ -1,0 +1,42 @@
+edition = "2023";
+
+option go_package = "backend.v3/pkg/storage/proto";
+
+import "google/protobuf/empty.proto";
+package storage;
+
+service Storage {
+    rpc GetProtocols(Identifier) returns (Protocols) {}
+
+    rpc SaveProtocols(IdentifiableProtocols) returns (Protocols) {}
+
+    rpc GetToken(Address) returns (Token) {}
+
+    rpc SaveToken(Token) returns (google.protobuf.Empty) {}
+}
+
+message Identifier {
+    uint64 chainId = 1;
+    string identifier = 2;
+}
+
+message Protocols {
+    repeated string ids = 1;
+}
+
+message IdentifiableProtocols {
+    Identifier identifier = 1;
+    Protocols protocols = 2;
+}
+
+message Address {
+    uint64 chainId = 1;
+    string address = 2;
+}
+
+message Token {
+    Address address = 1;
+    uint32 decimals = 2;
+    string symbol = 3;
+    string name = 4;
+}

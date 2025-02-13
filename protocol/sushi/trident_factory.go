@@ -99,7 +99,7 @@ func (f *TridentProtocolFactory) getProtocols(pair string) ([]protocol.Protocol,
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
@@ -118,6 +118,9 @@ func (f *TridentProtocolFactory) getProtocols(pair string) ([]protocol.Protocol,
 }
 
 func (f *TridentProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	}
 	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), f.Address.Bytes()).Hex()
 }
 
@@ -202,7 +205,7 @@ func (f *TridentProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 				return current, nil
 			})
 			go func() {
-				s := storage.ServiceStorageOfChain(f.ChainId())
+				s := storage.StorageOfChain(f.ChainId())
 				identifier := f.identifier(token0, token1)
 				if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
 					f.Logger.Error().Strs("addrs", ids).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -245,11 +248,11 @@ func (f *TridentProtocolFactory) processLog(s *protocol.NilState, log *types.Log
 
 func (f *TridentProtocolFactory) add(t0, t1, pool common.Address) error {
 	tl := token.TokenLocatorOfChain(f.ChainId())
-	token0, err := tl.Locate(t0)
+	token0, err := tl.MustLocate(t0)
 	if err != nil {
 		return err
 	}
-	token1, err := tl.Locate(t1)
+	token1, err := tl.MustLocate(t1)
 	if err != nil {
 		return err
 	}
@@ -268,7 +271,7 @@ func (f *TridentProtocolFactory) add(t0, t1, pool common.Address) error {
 		for i, p := range ps {
 			ids[i] = p.Id()
 		}
-		s := storage.ServiceStorageOfChain(f.ChainId())
+		s := storage.StorageOfChain(f.ChainId())
 		identifier := f.identifier(token0, token1)
 		return s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids})
 	}

@@ -3,6 +3,7 @@ package uniswap
 import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -76,7 +77,7 @@ func (f *XFaiProtocolFactory) getProtocol(quote string) (protocol.Protocol, erro
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(q))
 	if err != nil {
 		return nil, err
@@ -91,6 +92,9 @@ func (f *XFaiProtocolFactory) getProtocol(quote string) (protocol.Protocol, erro
 }
 
 func (f *XFaiProtocolFactory) identifier(quote token.Token) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), quote.Address().Bytes()).Hex()
+	}
 	return crypto.Keccak256Hash(quote.Address().Bytes()).Hex()
 }
 
@@ -107,7 +111,7 @@ func (f *XFaiProtocolFactory) createProtocol(address common.Address, quote token
 
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(quote)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -166,7 +170,7 @@ func (f *XFaiProtocolFactory) processLog(s *protocol.NilState, log *types.Log, h
 		go f.protocols.GetOrLoad(event.Token.Hex(), func(quote string) (protocol.Protocol, error) {
 			defer f.nils.Remove(quote)
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			q, err := tl.Locate(event.Token)
+			q, err := tl.MustLocate(event.Token)
 			if err != nil {
 				return nil, err
 			}

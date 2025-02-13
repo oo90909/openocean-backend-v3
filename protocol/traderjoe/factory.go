@@ -8,6 +8,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/traderjoe"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -116,7 +117,7 @@ func (f *TraderJoeProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 	}
 	binStep, _ := strconv.Atoi(parts[2])
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1, uint64(binStep)))
 	if err != nil {
 		return nil, err
@@ -148,7 +149,7 @@ func (f *TraderJoeProtocolFactory) createProtocol(address common.Address, token0
 
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(token0, token1, binStep)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -160,6 +161,9 @@ func (f *TraderJoeProtocolFactory) createProtocol(address common.Address, token0
 }
 
 func (f *TraderJoeProtocolFactory) identifier(token0 token.Token, token1 token.Token, binStep uint64) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(binStep), 32)).Hex()
+	}
 	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(binStep), 32)).Hex()
 }
 
@@ -236,11 +240,11 @@ func (f *TraderJoeProtocolFactory) processLog(s *protocol.NilState, log *types.L
 			defer f.nils.Remove(pair)
 
 			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.Locate(t0)
+			token0, err := tl.MustLocate(t0)
 			if err != nil {
 				return nil, err
 			}
-			token1, err := tl.Locate(t1)
+			token1, err := tl.MustLocate(t1)
 			if err != nil {
 				return nil, err
 			}
