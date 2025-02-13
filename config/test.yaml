@@ -3,6 +3,10 @@ redis:
     host: 10.192.102.200:6379
     password: openocean321
 storageServer: http://10.192.102.201:5800
+storage:
+    grpcHost: 10.192.102.201
+    grpcPort: 5801
+    path: /data/storage
 log:
     path: /data/log/openocean/server.log
     level: debug
