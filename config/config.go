@@ -37,7 +37,12 @@ type config struct {
 		Password string `yaml:"password"`
 	} `yaml:"redis"`
 	StorageServer string `yaml:"storageServer"`
-	Log           struct {
+	Storage       struct {
+		GrpcHost string `yaml:"grpcHost"`
+		GrpcPort int    `yaml:"grpcPort"`
+		Path     string `yaml:"path"`
+	} `yaml:"storage"`
+	Log struct {
 		Path  string        `yaml:"path"`
 		Level zerolog.Level `yaml:"level"`
 	} `yaml:"log"`
@@ -112,6 +117,10 @@ func StorageServer() *url.URL {
 	} else {
 		return u
 	}
+}
+
+func GrpcStorage() bool {
+	return Global().Storage.GrpcHost != ""
 }
 
 var globalLogger zerolog.Logger
