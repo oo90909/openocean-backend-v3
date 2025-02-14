@@ -55,4 +55,5 @@ const (
 	Treehouse    ProtocolName = "Treehouse"
 	Usd0         ProtocolName = "UsualBond"
 	Usdx         ProtocolName = "Usdx"
+	NativeV2     ProtocolName = "NativeV2"
 )
