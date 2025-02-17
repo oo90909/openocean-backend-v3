@@ -334,6 +334,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MemeBox, showable: true},
 		{code: name.VirtualFun, showable: true},
 		{code: name.SparkPSM, showable: true},
+		{code: name.Wsoeth, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -770,6 +771,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ThickV2, showable: true},
 		{code: name.SwapX, showable: true},
 		{code: name.SwapXCL, showable: true},
+		{code: name.Wos, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},

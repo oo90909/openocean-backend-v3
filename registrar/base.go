@@ -521,6 +521,16 @@ func registerBaseFactories(ctx protocol.Context) {
 		},
 	))
 
+	// WOS
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.Wsoeth,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xDBFeFD2e8460a6Ee4955A68582F85708BAEA60A3"), 18), // SOETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7FcD174E80f264448ebeE8c88a7C4476AAF58Ea6"), 18), // WSOETH
+		),
+	)
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }

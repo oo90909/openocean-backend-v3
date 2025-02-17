@@ -21,4 +21,5 @@ var (
 	ThickV2         ProtocolName = "ThickV2"
 	SwapX           ProtocolName = "SwapX"
 	SwapXCL         ProtocolName = "SwapXCL"
+	Wos             ProtocolName = "WOS"
 )
