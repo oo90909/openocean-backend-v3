@@ -315,4 +315,24 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// ShadowV2
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.ShadowV2,
+			common.HexToAddress("0x2dA25E7446A70D7be65fd4c053948BEcAA6374c8"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("fee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					fn := result[0].(*big.Int)
+					return []*big.Int{fn.Div(fn, big.NewInt(100))}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
 }

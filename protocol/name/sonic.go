@@ -22,4 +22,5 @@ var (
 	SwapX           ProtocolName = "SwapX"
 	SwapXCL         ProtocolName = "SwapXCL"
 	Wos             ProtocolName = "WOS"
+	ShadowV2        ProtocolName = "ShadowV2"
 )

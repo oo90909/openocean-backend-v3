@@ -772,6 +772,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwapX, showable: true},
 		{code: name.SwapXCL, showable: true},
 		{code: name.Wos, showable: true},
+		{code: name.ShadowV2, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
