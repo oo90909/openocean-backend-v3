@@ -72,7 +72,11 @@ func (f *NativeRfqProtocolFactory) initializeProtocol() (err error) {
 					p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 					p.EnsureBaseProtocol(f, f.Address)
 					p.SkipSubscribe()
-					p.Abi = abis.Get(native.NativeRouterABI)
+					if p.Name() == string(name.NativeV2) {
+						p.Abi = abis.Get(native.NativeV2RouterABI)
+					}else{
+						p.Abi = abis.Get(native.NativeRouterABI)
+					}
 					p.Flgs.Sendable = true
 					p.Flgs.RequireExactInput = true
 					f.protocol.Store(p)
