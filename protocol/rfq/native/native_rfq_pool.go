@@ -13,7 +13,6 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
-	"backend.v3/protocol/name"
 	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -68,14 +67,14 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	}
 
 	var data []byte
-	if p.Name() == string(name.NativeV2) {
+	if p.Factory().(*NativeRfqProtocolFactory).version == 2 {
 		order := sign.Orders[0]
 		var quoteId [16]byte
 		hex.Decode(quoteId[:], []byte(order.QuoteID[2:]))
 		signature, _ := hex.DecodeString(order.Signature[2:])
 		widgetFeeSignature, _ := hex.DecodeString(order.WidgetFeeSignature[2:])
 		externalSwapCalldata, _ := hex.DecodeString(order.ExternalSwapCalldata[2:])
-		data, err = p.Abi.Pack(sign.FunctionCall, native.IQuoteRFQTQuote{
+		data, _ = p.Abi.Pack(sign.FunctionCall, native.IQuoteRFQTQuote{
 			Pool:              order.Pool,
 			Signer:            order.Signer,
 			Recipient:         order.Recipient,

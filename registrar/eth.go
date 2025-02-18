@@ -369,7 +369,7 @@ func registerEthFactories(ctx protocol.Context) {
 	))
 
 	// NativeV2
-	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+	ctx.MustRegisterFactory(native.NewNativeV2RfqProtocolFactory(
 		ctx,
 		name.NativeV2,
 		common.HexToAddress("0x5C0aBf0F651613696A5c57efafC6ab59A460B32d"),
