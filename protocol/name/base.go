@@ -46,4 +46,5 @@ const (
 	MemeBox             ProtocolName = "MemeBox"
 	VirtualFun          ProtocolName = "VirtualFun"
 	SparkPSM            ProtocolName = "Skypsm"
+	Wsoeth              ProtocolName = "WSOETH"
 )

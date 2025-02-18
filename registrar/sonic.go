@@ -12,11 +12,13 @@ import (
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/shurcooL/graphql"
 )
@@ -302,5 +304,35 @@ func registerSonicFactories(ctx protocol.Context) {
 			FlatTicks:           true,
 		},
 	))
+
+	// WOS
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.Wos,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb1e25689D55734FD3ffFc939c4C3Eb52DFf8A794"), 18), // OS
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9f0df7799f6fdad409300080cff680f5a23df4b1"), 18), // WOS
+		),
+	)
+
+	// ShadowV2
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.ShadowV2,
+			common.HexToAddress("0x2dA25E7446A70D7be65fd4c053948BEcAA6374c8"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("fee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					fn := result[0].(*big.Int)
+					return []*big.Int{fn.Div(fn, big.NewInt(100))}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
 
 }
