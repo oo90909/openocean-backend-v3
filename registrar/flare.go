@@ -33,7 +33,7 @@ func registerFlareFactories(ctx protocol.Context) {
 			uniswap.DefaultV3Fees,
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:        variant.Kodiak,
+				Variant:        variant.SparkDex,
 				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
 			},
 		),
@@ -74,7 +74,7 @@ func registerFlareFactories(ctx protocol.Context) {
 	// 		uniswap.DefaultV3Fees,
 	// 		uniswap.UniswapV3FactoryAbi,
 	// 		uniswap.V3Config{
-	// 			Variant:        variant.Kodiak,
+	// 			Variant:        variant.,
 	// 			StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
 	// 		},
 	// 	),
