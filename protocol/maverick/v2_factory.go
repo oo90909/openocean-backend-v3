@@ -92,7 +92,7 @@ func (f *MaverickV2ProtocolFactory) getProtocols(pair string) ([]protocol.Protoc
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
@@ -187,7 +187,7 @@ func (f *MaverickV2ProtocolFactory) AfterCalled(from token.Token, to token.Token
 				return current, nil
 			})
 			go func() {
-				s := storage.ServiceStorageOfChain(f.ChainId())
+				s := storage.StorageOfChain(f.ChainId())
 				identifier := f.identifier(token0, token1)
 				if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids}); err != nil {
 					f.Logger.Error().Strs("addrs", ids).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -214,11 +214,11 @@ func (f *MaverickV2ProtocolFactory) processLog(s *protocol.NilState, log *types.
 
 func (f *MaverickV2ProtocolFactory) add(t0, t1, pool common.Address) error {
 	tl := token.TokenLocatorOfChain(f.ChainId())
-	token0, err := tl.Locate(t0)
+	token0, err := tl.MustLocate(t0)
 	if err != nil {
 		return err
 	}
-	token1, err := tl.Locate(t1)
+	token1, err := tl.MustLocate(t1)
 	if err != nil {
 		return err
 	}
@@ -239,7 +239,7 @@ func (f *MaverickV2ProtocolFactory) add(t0, t1, pool common.Address) error {
 		for i, p := range ps {
 			ids[i] = p.Id()
 		}
-		s := storage.ServiceStorageOfChain(f.ChainId())
+		s := storage.StorageOfChain(f.ChainId())
 		identifier := f.identifier(token0, token1)
 		return s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: ids})
 	}

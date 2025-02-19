@@ -8,6 +8,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -125,7 +126,7 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
 	if err != nil {
 		return nil, err
@@ -140,6 +141,9 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 }
 
 func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	if config.GrpcStorage() {
+		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	}
 	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
 	return crypto.Keccak256Hash(data).Hex()
 }
@@ -148,7 +152,7 @@ func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, to
 	p := f.builder(f, address, token0, token1)
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(token0, token1)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")

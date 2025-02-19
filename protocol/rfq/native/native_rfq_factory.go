@@ -21,12 +21,26 @@ import (
 type NativeRfqProtocolFactory struct {
 	protocol.BaseFactory
 
+	version  int
 	client   *nativeClient
 	protocol atomic.Pointer[nativeRfqProtocol]
 }
 
 func NewNativeRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, apiKey string) protocol.Factory {
 	f := &NativeRfqProtocolFactory{}
+	u, _ := url.Parse(apiUrl)
+	f.client = &nativeClient{
+		c:      &http.Client{Timeout: 3 * time.Second},
+		apiUrl: u,
+		apiKey: apiKey,
+	}
+	f.EnsureBaseFactory(ctx, address, name)
+	f.Flgs.Rfq = true
+	return f
+}
+
+func NewNativeV2RfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, apiKey string) protocol.Factory {
+	f := &NativeRfqProtocolFactory{version: 2}
 	u, _ := url.Parse(apiUrl)
 	f.client = &nativeClient{
 		c:      &http.Client{Timeout: 3 * time.Second},
@@ -72,7 +86,11 @@ func (f *NativeRfqProtocolFactory) initializeProtocol() (err error) {
 					p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 					p.EnsureBaseProtocol(f, f.Address)
 					p.SkipSubscribe()
-					p.Abi = abis.Get(native.NativeRouterABI)
+					if f.version == 2 {
+						p.Abi = abis.Get(native.NativeV2RouterABI)
+					} else {
+						p.Abi = abis.Get(native.NativeRouterABI)
+					}
 					p.Flgs.Sendable = true
 					p.Flgs.RequireExactInput = true
 					f.protocol.Store(p)

@@ -2,6 +2,10 @@ host: 0.0.0.0:8080
 redis:
     host: 127.0.0.1:6379
 storageServer: http://localhost:5800
+storage:
+    grpcHost: localhost
+    grpcPort: 5801
+    path: /Users/lightkool/Work/tmp/badger
 log:
     path: /tmp/server.log
     level: debug

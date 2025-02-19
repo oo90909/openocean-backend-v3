@@ -1,6 +1,8 @@
 package storage
 
 import (
+	"backend.v3/config"
+	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -36,4 +38,11 @@ type Storage interface {
 	FetchToken(address common.Address) (*Token, error)
 
 	PersistToken(t *Token) error
+}
+
+func StorageOfChain(chainId chain.ChainId) Storage {
+	if config.GrpcStorage() {
+		return grpcStorageInstances.InstanceOf(chainId)
+	}
+	return serviceStorageInstances.InstanceOf(chainId)
 }

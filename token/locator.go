@@ -129,7 +129,7 @@ var tokenLocatorInstances = chain.NewChainInstances(func(chainId chain.ChainId) 
 	tl := &cachedTokenLocator{
 		tl: &onchainTokenLocator{
 			chainId: chainId,
-			s:       storage.ServiceStorageOfChain(chainId),
+			s:       storage.StorageOfChain(chainId),
 			m:       multicall.MulticallOfChain(chainId),
 			logger:  chainId.Logger().With().Str("scope", "locator").Logger(),
 		},

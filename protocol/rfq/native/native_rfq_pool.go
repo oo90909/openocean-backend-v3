@@ -67,7 +67,35 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	}
 
 	var data []byte
-	if sign.FunctionCall == "tradeRFQT" {
+	if p.Factory().(*NativeRfqProtocolFactory).version == 2 {
+		order := sign.Orders[0]
+		var quoteId [16]byte
+		hex.Decode(quoteId[:], []byte(order.QuoteID[2:]))
+		signature, _ := hex.DecodeString(order.Signature[2:])
+		widgetFeeSignature, _ := hex.DecodeString(order.WidgetFeeSignature[2:])
+		externalSwapCalldata, _ := hex.DecodeString(order.ExternalSwapCalldata[2:])
+		data, _ = p.Abi.Pack(sign.FunctionCall, native.IQuoteRFQTQuote{
+			Pool:              order.Pool,
+			Signer:            order.Signer,
+			Recipient:         order.Recipient,
+			SellerToken:       order.SellerToken,
+			BuyerToken:        order.BuyerToken,
+			SellerTokenAmount: toBig(order.SellerTokenAmount),
+			BuyerTokenAmount:  toBig(order.BuyerTokenAmount),
+			DeadlineTimestamp: order.DeadlineTimestamp,
+			Nonce:             order.Nonce,
+			QuoteId:           quoteId,
+			MultiHop:          order.MultiHop,
+			Signature:         signature,
+			WidgetFee: native.IQuoteWidgetFee{
+				FeeRecipient: order.WidgetFee.FeeRecipient,
+				FeeRate:      toBig(order.WidgetFee.FeeRate),
+			},
+			WidgetFeeSignature:   widgetFeeSignature,
+			ExternalSwapCalldata: externalSwapCalldata,
+			AmountOutMinimum:     constants.BigZero,
+		})
+	} else if sign.FunctionCall == "tradeRFQT" {
 		order := sign.Orders[0]
 		var quoteId [16]byte
 		hex.Decode(quoteId[:], []byte(order.QuoteID[2:]))
