@@ -791,6 +791,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Uni, showable: true},
 		{code: name.Dyor, showable: true},
 	},
+	chain.Flare: {
+		{code: name.Wflr, showable: false, fixed: true},
+		{code: name.SparkDexV2, showable: true},
+		{code: name.SparkDexV3, showable: true},
+		{code: name.Blazeswap, showable: true},
+		{code: name.EnosysDexV2, showable: true},
+		//{code: name.EnosysDexV3, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

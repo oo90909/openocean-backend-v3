@@ -50,6 +50,7 @@ const (
 	Sonic     ChainId = 146
 	Bera      ChainId = 80094
 	Uni       ChainId = 130
+	Flare     ChainId = 14
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -87,6 +88,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Sonic,
 	Bera,
 	Uni,
+	Flare,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -135,6 +137,7 @@ var (
 		Sonic:     "sonic",
 		Bera:      "bera",
 		Uni:       "uni",
+		Flare:     "flare",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -182,6 +185,7 @@ var (
 		Sonic:     time.Second, // approximate
 		Bera:      2 * time.Second,
 		Uni:       time.Second,
+		Flare:     2 * time.Second,
 	}
 )
 

@@ -38,8 +38,9 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Gravity:   NewCachedToken(chain.Gravity, common.HexToAddress("0xbb859e225ac8fb6be1c7e38d87b767e95fef0ebd"), 18, "WG", "Wrapped G"),
 	chain.Ape:       NewCachedToken(chain.Ape, common.HexToAddress("0x48b62137EdfA95a428D35C09E44256a739F6B557"), 18, "WAPE", "Wrapped ApeCoin"),
 	chain.Sonic:     NewCachedToken(chain.Sonic, common.HexToAddress("0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"), 18, "WS", "Wrapped Sonic"),
-	chain.Bera:      NewCachedToken(chain.Bera, common.HexToAddress("0x6969696969696969696969696969696969696969"), 18, "WBRRA", "Berachain bArtio"),
+	chain.Bera:      NewCachedToken(chain.Bera, common.HexToAddress("0x6969696969696969696969696969696969696969"), 18, "WBRRA", "Wrapped Bera"),
 	chain.Uni:       NewCachedToken(chain.Uni, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
+	chain.Flare:     NewCachedToken(chain.Flare, common.HexToAddress("0x1D80c49BbBCd1C0911346656B529DF9E5c2F783d"), 18, "WBRRA", "Wrapped Flare"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -89,6 +90,7 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Ape:       {"APE", "APE Token"},
 	chain.Sonic:     {"S", "Sonic Token"},
 	chain.Bera:      {"BERA", "BERA Token"},
+	chain.Flare:     {"FLR", " Flare Token"},
 }
 
 // tokens with incompatible interface
