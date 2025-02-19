@@ -797,7 +797,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SparkDexV3, showable: true},
 		{code: name.Blazeswap, showable: true},
 		{code: name.EnosysDexV2, showable: true},
-		//{code: name.EnosysDexV3, showable: true},
+		{code: name.EnosysDexV3, showable: true},
 	},
 }
 

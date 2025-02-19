@@ -65,19 +65,19 @@ func registerFlareFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	// // EnosysDex V3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.EnosysDexV3,
-	// 		common.HexToAddress("0x17AA157AC8C54034381b840Cb8f6bf7Fc355f0de"),
-	// 		uniswap.DefaultV3Fees,
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.,
-	// 			StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
-	// 		},
-	// 	),
-	// )
+	// EnosysDex V3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.EnosysDexV3,
+			common.HexToAddress("0x17AA157AC8C54034381b840Cb8f6bf7Fc355f0de"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.EnosysDex,
+				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			},
+		),
+	)
 
 }

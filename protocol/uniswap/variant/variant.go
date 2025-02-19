@@ -60,4 +60,5 @@ const (
 	Kodiak
 	Bulla
 	SparkDex
+	EnosysDex
 )
