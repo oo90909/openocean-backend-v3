@@ -784,6 +784,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Burrbear, showable: true},
 		{code: name.MemeSwap, showable: true},
 	},
+	chain.Uni: {
+		{code: name.WethUni, showable: false, fixed: true},
+		{code: name.UniswapV2Uni, showable: true},
+		{code: name.UniswapV3Uni, showable: true},
+		{code: name.Dyor, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

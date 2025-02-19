@@ -310,4 +310,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Bera),
 		token.EtherOnChain(chain.Bera).Wrapped(),
 	},
+	chain.Uni: {
+		token.EtherOnChain(chain.Uni),
+		token.EtherOnChain(chain.Uni).Wrapped(),
+	},
 }

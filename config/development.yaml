@@ -331,3 +331,12 @@ bera:
     pollingInterval: 15
     pollingHeaders: true
     debug: true
+
+uni:
+    websocketUrl: "wss://unichain-rpc.publicnode.com"
+    jsonRpcUrl: "https://0xrpc.io/uni"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true

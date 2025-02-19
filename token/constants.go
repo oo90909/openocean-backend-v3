@@ -39,6 +39,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Ape:       NewCachedToken(chain.Ape, common.HexToAddress("0x48b62137EdfA95a428D35C09E44256a739F6B557"), 18, "WAPE", "Wrapped ApeCoin"),
 	chain.Sonic:     NewCachedToken(chain.Sonic, common.HexToAddress("0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"), 18, "WS", "Wrapped Sonic"),
 	chain.Bera:      NewCachedToken(chain.Bera, common.HexToAddress("0x6969696969696969696969696969696969696969"), 18, "WBRRA", "Berachain bArtio"),
+	chain.Uni:       NewCachedToken(chain.Uni, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 }
 
 var stableTokens = set.NewMapSet([]string{

@@ -1,0 +1,9 @@
+package name
+
+// Uni
+var (
+	WethUni      ProtocolName = "WETH"
+	UniswapV2Uni ProtocolName = "UniswapV2"
+	UniswapV3Uni ProtocolName = "UniswapV3"
+	Dyor         ProtocolName = "DyorSwap"
+)
