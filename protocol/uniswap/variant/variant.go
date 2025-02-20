@@ -59,4 +59,6 @@ const (
 	ThickV2
 	Kodiak
 	Bulla
+	SparkDex
+	EnosysDex
 )
