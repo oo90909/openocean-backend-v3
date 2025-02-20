@@ -41,7 +41,7 @@ func registerUniFactories(ctx protocol.Context) {
 		ctx,
 		name.Dyor,
 		common.HexToAddress("0x6c86ab200661512fDBd27Da4Bb87dF15609A2806"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		&uniswap.Fee{Numerator: 30, Denominator: 10000},
 		uniswap.UniswapV2FactoryAbi,
 	))
 
