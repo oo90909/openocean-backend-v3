@@ -319,4 +319,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Flare),
 		token.EtherOnChain(chain.Flare).Wrapped(),
 	},
+	chain.MonadTest: {
+		token.EtherOnChain(chain.MonadTest),
+		token.EtherOnChain(chain.MonadTest).Wrapped(),
+	},
 }

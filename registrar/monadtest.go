@@ -1,0 +1,57 @@
+package registrar
+
+import (
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/wrapper"
+	"github.com/ethereum/go-ethereum/common"
+)
+
+func registerMonadTestFactories(ctx protocol.Context) {
+	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wmon, nil))
+
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2MonadTest,
+		common.HexToAddress("0x733e88f248b742db6c14c0b1713af5ad7fdd59d0"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3MonadTest,
+			common.HexToAddress("0x961235a9020b05c44df1026d956d1f4d78014276"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+			},
+		),
+	)
+
+	// PancakeV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PancakeV2MonadTest,
+		common.HexToAddress("0xCE3478A9E0167a6Bc5716DC39DbbbfAc38F27623"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BeanV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.BeanV2MonadTest,
+		common.HexToAddress("0x0085388Da29e74b66ac6b6fF690973bE05403f67"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+}

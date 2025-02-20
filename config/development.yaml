@@ -350,3 +350,12 @@ flare:
     pollingInterval: 15
     pollingHeaders: true
     debug: true
+
+monad_test:
+    websocketUrl: "https://testnet-rpc.monad.xyz"
+    jsonRpcUrl: "https://testnet-rpc.monad.xyz"
+    callerContract: "0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"
+    exchangeContract: "0x7E19B0d2d2D3A9C8dD05c72acE0EA5398c09d381"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
