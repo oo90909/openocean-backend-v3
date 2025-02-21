@@ -805,6 +805,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3MonadTest, showable: true},
 		{code: name.PancakeV2MonadTest, showable: true},
 		{code: name.BeanV2MonadTest, showable: true},
+		{code: name.LfjV22MonadTest, showable: true},
 	},
 }
 
