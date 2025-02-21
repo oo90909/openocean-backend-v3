@@ -279,7 +279,7 @@ func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, 
 			return nil, err
 		}
 		fee := event.Fee.Uint64()
-		if f.config.Variant == variant.NoVariant {
+		if f.Abi == SolidlyV3FactoryAbi {
 			fee = event.TickSpacing.Uint64()
 		}
 		return s.addFee(fee), nil
@@ -289,7 +289,7 @@ func (f *UniswapV3ProtocolFactory) processLog(s *uniswapV3Fees, log *types.Log, 
 			return nil, err
 		}
 		fee := event.Fee.Uint64()
-		if f.config.Variant == variant.NoVariant {
+		if f.Abi == SolidlyV3FactoryAbi {
 			fee = event.TickSpacing.Uint64()
 		}
 		pair := fmt.Sprintf("%s%s%s%s%d", event.Token0, constants.PairSep, event.Token1, constants.PairSep, fee)
