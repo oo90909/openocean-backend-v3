@@ -92,7 +92,7 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Sonic:     {"S", "Sonic Token"},
 	chain.Bera:      {"BERA", "BERA Token"},
 	chain.Flare:     {"FLR", " Flare Token"},
-	chain.MonadTest: {"MON", " MON Token"},
+	chain.MonadTest: {"MON", " Monad Token"},
 }
 
 // tokens with incompatible interface

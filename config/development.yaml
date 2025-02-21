@@ -354,8 +354,8 @@ flare:
 monad_test:
     websocketUrl: "https://testnet-rpc.monad.xyz"
     jsonRpcUrl: "https://testnet-rpc.monad.xyz"
-    callerContract: "0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"
-    exchangeContract: "0x7E19B0d2d2D3A9C8dD05c72acE0EA5398c09d381"
+    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
     debug: true

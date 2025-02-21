@@ -7,4 +7,5 @@ var (
 	UniswapV3MonadTest ProtocolName = "UniswapV3"
 	PancakeV2MonadTest ProtocolName = "PancakeV2"
 	BeanV2MonadTest    ProtocolName = "BeanExchange"
+	LfjV22MonadTest    ProtocolName = "LFJV2.2"
 )

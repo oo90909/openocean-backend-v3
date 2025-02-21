@@ -82,7 +82,7 @@ func registerSonicFactories(ctx protocol.Context) {
 		name.Metropolis,
 		common.HexToAddress("0x39D966c1BaFe7D3F1F53dA4845805E15f7D6EE43"),
 		common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
-		[]uint64{1, 2, 5, 10, 15, 20, 25, 30, 50, 100},
+		append(traderjoe.DefaultBinSteps, 30),
 	))
 
 	// SpookySwap

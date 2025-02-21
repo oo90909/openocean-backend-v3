@@ -3,6 +3,7 @@ package registrar
 import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
@@ -52,6 +53,15 @@ func registerMonadTestFactories(ctx protocol.Context) {
 		common.HexToAddress("0x0085388Da29e74b66ac6b6fF690973bE05403f67"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// LFJ V2.2
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.LfjV22MonadTest,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+		traderjoe.DefaultBinSteps,
 	))
 
 }
