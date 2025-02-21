@@ -1,0 +1,10 @@
+package name
+
+// MonadTest
+var (
+	Wmon               ProtocolName = "WMON"
+	UniswapV2MonadTest ProtocolName = "UniswapV2"
+	UniswapV3MonadTest ProtocolName = "UniswapV3"
+	PancakeV2MonadTest ProtocolName = "PancakeV2"
+	BeanV2MonadTest    ProtocolName = "BeanExchange"
+)

@@ -799,6 +799,13 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.EnosysDexV2, showable: true},
 		{code: name.EnosysDexV3, showable: true},
 	},
+	chain.MonadTest: {
+		{code: name.Wmon, showable: false, fixed: true},
+		{code: name.UniswapV2MonadTest, showable: true},
+		{code: name.UniswapV3MonadTest, showable: true},
+		{code: name.PancakeV2MonadTest, showable: true},
+		{code: name.BeanV2MonadTest, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

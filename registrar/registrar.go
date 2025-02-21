@@ -50,6 +50,7 @@ var registers = map[chain.ChainId]*register{
 	chain.Bera:      {f: registerBeraFactories},
 	chain.Uni:       {f: registerUniFactories},
 	chain.Flare:     {f: registerFlareFactories},
+	chain.MonadTest: {f: registerMonadTestFactories},
 }
 
 func RegisterFactories(chainId chain.ChainId) {
