@@ -335,4 +335,13 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// DeFive
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.DeFive,
+		common.HexToAddress("0x47524ca6578E172878aBf6fD6f3E1Cd106c551e6"),
+		&uniswap.Fee{Numerator: 18, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 }
