@@ -671,7 +671,17 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
-	registerVenus(ctx)
+	// WOUSD
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.Wousd,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x2A8e1E676Ec238d8A992307B495b45B3fEAa5e86"), 18), // OUSD
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xd2af830e8cbdfed6cc11bab697bb25496ed6fa62"), 18), // WOUSD
+		),
+	)
+
+	// registerVenus(ctx)
 	registerCurves(ctx)
 }
 
@@ -860,6 +870,13 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x9c3b46c0ceb5b9e304fcd6d88fc50f7dd24b31bc"),
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 			ethTokens["frxETH"],
+		).AddMetaWithConfig(
+			common.HexToAddress("0x87650D7bbfC3A9F10587d7778206671719d9910D"),
+			[]token.Token{
+				token.NewPartialToken(chain.Eth, common.HexToAddress("0x2A8e1E676Ec238d8A992307B495b45B3fEAa5e86"), 18), // ousd,
+				crv3,
+			},
+			curve.V1Config{Gas: 340_000},
 		),
 	)
 
