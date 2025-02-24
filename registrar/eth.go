@@ -681,7 +681,7 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
-	// registerVenus(ctx)
+	registerVenus(ctx)
 	registerCurves(ctx)
 }
 
