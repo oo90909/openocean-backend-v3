@@ -139,11 +139,11 @@ func (s *storageServer) SaveToken(_ context.Context, t *pb.Token) (*emptypb.Empt
 func newStorageServer(path string) *storageServer {
 	return &storageServer{
 		protocols: cache.NewLoadableSimpleCache(func(chainId chain.ChainId) (*badger.DB, error) {
-			option := badger.DefaultOptions(filepath.Join(path, "protocols", chainId.Name()))
+			option := badger.DefaultOptions(filepath.Join(path, "protocols", fmt.Sprintf("%d", chainId)))
 			return badger.Open(option)
 		}),
 		tokens: cache.NewLoadableSimpleCache(func(chainId chain.ChainId) (*badger.DB, error) {
-			option := badger.DefaultOptions(filepath.Join(path, "tokens", chainId.Name()))
+			option := badger.DefaultOptions(filepath.Join(path, "tokens", fmt.Sprintf("%d", chainId)))
 			return badger.Open(option)
 		}),
 	}
