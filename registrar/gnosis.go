@@ -99,6 +99,17 @@ func registerGnosisFactories(ctx protocol.Context) {
 		),
 	)
 
+	// USDC Transmuter
+	ctx.MustRegisterFactory(
+		staking.NewUsdcTransmuterProtocolFactory(
+			ctx,
+			name.USDCTransmuter,
+			common.HexToAddress("0x0392A2F5Ac47388945D8c84212469F545fAE52B2"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83"), 6), // usdc
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2a22f9c3b484c3629090feed35f17ff8f88f76f0"), 6), // usdc.e
+		),
+	)
+
 	registerGnosisCurves(ctx)
 }
 

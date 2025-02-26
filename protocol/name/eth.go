@@ -56,4 +56,5 @@ const (
 	Usd0         ProtocolName = "UsualBond"
 	Usdx         ProtocolName = "Usdx"
 	NativeV2     ProtocolName = "NativeV2"
+	Wousd        ProtocolName = "WOUSD"
 )

@@ -12,4 +12,5 @@ var (
 	Protocolink      ProtocolName = "sDai"
 	UniswapV3Gnosis  ProtocolName = "UniswapV3"
 	AaveV3Gnosis     ProtocolName = "AaveV3"
+	USDCTransmuter   ProtocolName = "USDCTransmuter"
 )

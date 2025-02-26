@@ -92,6 +92,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Usd0, showable: true},
 		{code: name.Usdx, showable: true},
 		{code: name.NativeV2, showable: true},
+		{code: name.Wousd, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -651,6 +652,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Gnosis, showable: true},
 		{code: name.AaveV3Gnosis, showable: true},
 		{code: name.Protocolink, showable: true},
+		{code: name.USDCTransmuter, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -774,6 +776,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwapXCL, showable: true},
 		{code: name.Wos, showable: true},
 		{code: name.ShadowV2, showable: true},
+		{code: name.DeFive, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
