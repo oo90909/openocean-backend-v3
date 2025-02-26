@@ -53,6 +53,7 @@ type ShardingBlockManager struct {
 	poller          sync.Once
 	pollingInterval time.Duration
 	pollingHeaders  bool
+	pollingCapacity int
 	subscribed      set.Set[common.Address]
 	blockSpeed      time.Duration
 }
@@ -71,8 +72,9 @@ func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockMan
 		logChan:     make(chan types.Log),
 		errChan:     make(chan error),
 
-		pollingInterval: conf.PollingInterval,
+		pollingInterval: max(conf.PollingInterval, conf.ChainId.BlockSpeed()),
 		pollingHeaders:  conf.PollingHeaders,
+		pollingCapacity: 1000, // TODO config capacity
 		subscribed:      set.NewSyncMapSet[common.Address](),
 		blockSpeed:      conf.ChainId.BlockSpeed(),
 	}
@@ -267,7 +269,10 @@ func appendSubscribers(subscribers [][]common.Address, capacity int, addresses .
 }
 
 // marker for a complete log polling operation
-var period = &subscriberLog{}
+var (
+	period          = &subscriberLog{}
+	errBlockLatency = errors.New("block latency")
+)
 
 func (m *ShardingBlockManager) pollLogs() {
 	var from, to, failures uint64
@@ -310,49 +315,82 @@ Infinite:
 				}
 				return filter.Size() < size
 			})
-			subscribers = appendSubscribers(subscribers, 100, addresses...) // TODO capacity
+			subscribers = appendSubscribers(subscribers, m.pollingCapacity, addresses...)
 		}
 
 		if len(subscribers) > 0 {
-			if h := m.header.Load(); h != nil {
-				to = h.Number.Uint64()
-				d := time.Since(time.Unix(int64(h.Time), 0))
-				if d < 3*time.Second {
-					to = to - max(uint64(3*time.Second/m.blockSpeed), 1)
-				}
-			} else if to, err = blockNumber(m.c); err != nil {
+			// if h := m.header.Load(); h != nil {
+			// 	to = h.Number.Uint64()
+			// 	d := time.Since(time.Unix(int64(h.Time), 0))
+			// 	if d < 3*time.Second {
+			// 		to = to - max(uint64(3*time.Second/m.blockSpeed), 1)
+			// 	}
+			// } else if to, err = blockNumber(m.c); err != nil {
+			// 	m.logger.Error().Err(err).Msg("failed to fetch block number")
+			// 	continue
+			// }
+			if to, err = blockNumber(m.c); err != nil {
 				m.logger.Error().Err(err).Msg("failed to fetch block number")
+				continue
+			} else if to < from {
+				err = errBlockLatency
 				continue
 			}
 
-			if to > from {
-				m.logger.Debug().Uint64("from", from).Uint64("to", to).Msg("polling logs")
-				logs := make([][]types.Log, len(subscribers))
-				for i, subscriber := range subscribers {
-					if logs[i], err = filterLogs(m.c, subscriber, from, to); err != nil {
-						m.logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscriber)).Err(err).Msg("failed to fetch logs")
-						failures++
-						continue Infinite
-					}
-				}
+			m.logger.Debug().Uint64("from", from).Uint64("to", to).Msg("polling logs")
+			logs := make([][]types.Log, len(subscribers))
+			// for i, subscriber := range subscribers {
+			// 	if logs[i], err = filterLogs(m.c, subscriber, from, to); err != nil {
+			// 		m.logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscriber)).Err(err).Msg("failed to fetch logs")
+			// 		failures++
+			// 		continue Infinite
+			// 	}
+			// }
 
-				// the order of logs is critical!!!
-				lgs := slices.Flat(logs)
-				goslices.SortStableFunc(lgs, func(a, b types.Log) int {
-					if a.BlockNumber == b.BlockNumber {
-						return cmp.Compare(a.Index, b.Index)
-					}
-					return cmp.Compare(a.BlockNumber, b.BlockNumber)
-				})
-				for i := range lgs {
-					m.dispatchLog(&lgs[i])
+			batch := make(chan chan any, len(subscribers))
+			go func() {
+				defer close(batch)
+				for _, subscriber := range subscribers {
+					ch := make(chan any, 1)
+					go func() {
+						defer close(ch)
+						if logs, err := filterLogs(m.c, subscriber, from, to); err != nil {
+							ch <- err
+						} else {
+							ch <- logs
+						}
+					}()
+					batch <- ch
 				}
-				// dispatch the period log
-				m.dispatchLog(nil)
-
-				from = to + 1
-				failures = 0
+			}()
+			var i int
+			for ch := range batch {
+				v := <-ch
+				if err, ok := v.(error); ok {
+					m.logger.Error().Uint64("from", from).Uint64("to", to).Int("capacity", len(subscribers[i])).Err(err).Msg("failed to fetch logs")
+					failures++
+					continue Infinite
+				}
+				logs[i] = v.([]types.Log)
+				i++
 			}
+
+			// the order of logs is critical!!!
+			lgs := slices.Flat(logs)
+			goslices.SortStableFunc(lgs, func(a, b types.Log) int {
+				if a.BlockNumber == b.BlockNumber {
+					return cmp.Compare(a.Index, b.Index)
+				}
+				return cmp.Compare(a.BlockNumber, b.BlockNumber)
+			})
+			for i := range lgs {
+				m.dispatchLog(&lgs[i])
+			}
+			// dispatch the period log
+			m.dispatchLog(nil)
+
+			from = to + 1
+			failures = 0
 		}
 
 		<-time.NewTimer(m.pollingInterval).C
