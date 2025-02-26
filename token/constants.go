@@ -103,5 +103,6 @@ var _ = NewCachedToken(chain.Eth, common.HexToAddress("0xbdEB4b83251Fb146687fa19
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0xF1290473E210b2108A85237fbCd7b6eb42Cc654F"), 18, "HEDG", "HedgeTrade")
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0xE0B7927c4aF23765Cb51314A0E0521A9645F0E2A"), 9, "DGO", "DGO")
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x0Ba45A8b5d5575935B8158a88C631E9F9C95a2e5"), 18, "TT", "Tellor Tributes")
+var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x431ad2ff6a9C365805eBaD47Ee021148d6f7DBe0"), 18, "DF", "dForce")
 
 var _ = NewCachedToken(chain.OntEvm, common.HexToAddress("0x72b0f5612802d473a13716db71a0348bcf631d98"), 6, "USDT", "Ontology USDT Token")
