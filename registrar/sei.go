@@ -32,7 +32,7 @@ func registerSeiFactories(ctx protocol.Context) {
 		ctx,
 		name.Jellyverse,
 		common.HexToAddress("0xfb43069f6d0473b85686a85f4ce4fc1fd8f00875"),
-		"https://graph.mainnet.jellyverse.org/subgraphs/name/jelly/verse",
+		"https://graph.jellyverse.org/",
 		nil,
 	))
 
