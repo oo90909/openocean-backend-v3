@@ -121,6 +121,10 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		err = goerrors.New("unsupported input token or output token")
 		return
 	}
+	if request.In.Equals(request.Out) {
+		err = goerrors.New("identical input token and output token")
+		return
+	}
 
 	amount, ok := new(big.Int).SetString(c.Query("amount"), 10)
 	if !ok || amount.Cmp(constants.BigZero) <= 0 {
