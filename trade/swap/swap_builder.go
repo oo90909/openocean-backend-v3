@@ -80,6 +80,9 @@ func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
 		if fee != nil && fee.Cmp(constants.BigZero) > 0 {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableDirectRoute)
 		}
+		if b.Request.Account == constants.FeeCollector {
+			cb.Flags = cb.Flags.Set(trade.DisableSlippageCollection)
+		}
 		if cb.Flags.IsSet(trade.DisableSlippageCollection) {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization)
 		}
