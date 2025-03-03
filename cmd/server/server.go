@@ -86,6 +86,9 @@ func workerSize() int {
 	} else {
 		size = runtime.NumCPU()
 	}
+	if config.Syncer() {
+		size *= 2
+	}
 	return size * 3 / 2
 }
 

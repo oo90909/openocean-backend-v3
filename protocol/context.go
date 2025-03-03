@@ -56,8 +56,8 @@ var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*pro
 		chainId:           chainId,
 		factories:         make(map[string]Factory),
 		wrappingFactories: make([]WrappingFactory, 0),
-		callablesChan:     make(chan *callablesTask, 4),
-		awaresChan:        make(chan []state.MulticallStateAware, 4),
+		callablesChan:     make(chan *callablesTask, 64),
+		awaresChan:        make(chan []state.MulticallStateAware, 1024),
 		logger:            chainId.Logger().With().Str("scope", "context").Logger(),
 	}
 	go ctx.handleCallables()
@@ -372,7 +372,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 		eagerAwares := make([]state.MulticallStateAware, 0, len(awares)-cached.Size())
 		lazyAwares := make([]state.MulticallStateAware, 0, cached.Size())
 		for _, aware := range awares {
-			if cached.Has(aware.(Protocol).Id()) {
+			if cached.Has(aware.(Protocol).Id()) || config.Syncer() {
 				lazyAwares = append(lazyAwares, aware)
 			} else {
 				eagerAwares = append(eagerAwares, aware)
