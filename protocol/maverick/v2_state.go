@@ -152,7 +152,7 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 		return d
 	}
 
-	for tick := s.Ticks[int32(activeTick.Int64())]; tick.ReserveA.Cmp(constants.BigZero) == 0 && tick.ReserveB.Cmp(constants.BigZero) == 0; {
+	for tick, ok := s.Ticks[int32(activeTick.Int64())]; !ok || tick.ReserveA.Cmp(constants.BigZero) == 0 && tick.ReserveB.Cmp(constants.BigZero) == 0; {
 		if d.TokenAIn {
 			activeTick = new(big.Int).Add(activeTick, constants.BigOne)
 		} else {
