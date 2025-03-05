@@ -1,6 +1,7 @@
 package trade
 
 import (
+	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -34,8 +35,8 @@ func FlagsOfReferrer(flags SwapFlags, referrer common.Address) SwapFlags {
 	return flags
 }
 
-func ConnectorsOfReferrer(referrer common.Address) []common.Address {
-	if referrer == Euler {
+func ConnectorsOfReferrer(chainId chain.ChainId, referrer common.Address) []common.Address {
+	if chainId == chain.Eth && referrer == Euler {
 		return []common.Address{
 			common.HexToAddress("0xD9A442856C234a39a81a089C06451EBAa4306a72"), // pufETH
 			common.HexToAddress("0x35fA164735182de50811E8e2E824cFb9B6118ac2"), // eETH
