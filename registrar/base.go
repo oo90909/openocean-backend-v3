@@ -427,7 +427,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			ctx,
 			name.AerodromeV3,
 			common.HexToAddress("0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A"),
-			[]uint64{1, 50, 100, 200, 2000}, // AerodromeV3 identifies pool with tickSpacing instead of fee
+			[]uint64{1, 10, 50, 100, 200, 2000}, // AerodromeV3 identifies pool with tickSpacing instead of fee
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3, // AerodromeV3 is a VelodromeV3 clone on base chain
