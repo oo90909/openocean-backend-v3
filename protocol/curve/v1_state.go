@@ -62,7 +62,9 @@ func (s *curveV1State) clone() *curveV1State {
 	c.A = s.A
 	c.Fee = s.Fee
 	c.AdminFee = s.AdminFee
-	c.TotalSupply = new(big.Int).Set(s.TotalSupply)
+	if s.TotalSupply != nil {
+		c.TotalSupply = new(big.Int).Set(s.TotalSupply)
+	}
 	c.Balances = make([]*big.Int, len(s.Balances))
 	for i, b := range s.Balances {
 		c.Balances[i] = new(big.Int).Set(b)
