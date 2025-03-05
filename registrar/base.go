@@ -85,7 +85,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			name.MaverickV1Base,
 			common.HexToAddress("0xB2855783a346735e4AAe0c1eb894DEf861Fa9b45"),
 			common.HexToAddress("0x6E230D0e457Ea2398FB3A22FB7f9B7F68F06a14d"),
-			"https://api.studio.thegraph.com/query/42519/maverick-base/version/latest",
+			"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/CSxkHjxpG1TxTBQMn55uG1DWpdD4Lsix4RNX4RTLvK4T",
 		),
 	)
 
@@ -557,9 +557,9 @@ func registerBaseGambits(ctx protocol.Context) {
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		baseTokens["usdbc"],
 		baseTokens["usdc"],
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9EaF8C1E34F05a589EDa6BAfdF391Cf6Ad3CB239"), 18), // YFI
-		baseTokens["dai"],
-		baseTokens["cbeth"],
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8),  // cbBTC
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42"), 6),  // EURC
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x940181a94A35A4569E4529A3CDfB74e38FD98631"), 18), // AERO
 	))
 
 	// Voodoo
