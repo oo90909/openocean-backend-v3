@@ -174,7 +174,7 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		}
 		request.Connectors = route.CustomizedConnectors(request.ChainId, tokens)
 	} else {
-		request.Connectors = route.DefaultConnectors(request.ChainId)
+		request.Connectors = route.CustomizedConnectors(request.ChainId, trade.ConnectorsOfReferrer(request.Referrer))
 	}
 
 	request.Flags = c.MustGet("flags").(trade.SwapFlags)
