@@ -662,7 +662,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		ctx,
 		name.BalancerV2Arb,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://api.studio.thegraph.com/query/75376/balancer-arbitrum-v2/version/latest",
+		"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/98cQDy6tufTJtshDCuhh9z2kWXsQWBHVh2bqnLHsGAeS",
 		nil,
 	))
 
