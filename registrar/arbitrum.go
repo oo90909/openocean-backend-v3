@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -746,6 +747,19 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
 		),
 	)
+
+	// Spark PSM
+	ctx.MustRegisterFactory(psm.NewSparkPsmProtocolFactory(
+		ctx,
+		name.SparkPSMArb,
+		common.HexToAddress("0x2B05F8e1cACC6974fD79A673a341Fe1f58d27266"),
+		common.HexToAddress("0xEE2816c1E1eed14d444552654Ed3027abC033A36"),
+		[]token.Token{
+			arbTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6491c05A82219b8D1479057361ff1654749b876b"), 18),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdDb46999F8891663a8F2828d25298f70416d7610"), 18),
+		},
+	))
 
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
