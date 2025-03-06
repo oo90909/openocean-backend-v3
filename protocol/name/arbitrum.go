@@ -63,4 +63,5 @@ const (
 	WusdmArb        ProtocolName = "WUSDM"
 	ElkArb          ProtocolName = "Elk"
 	UsdxArb         ProtocolName = "Usdx"
+	SparkPSMArb     ProtocolName = "Skypsm"
 )

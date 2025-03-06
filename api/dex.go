@@ -288,6 +288,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WusdmArb, showable: true},
 		{code: name.ElkArb, showable: true},
 		{code: name.UsdxArb, showable: true},
+		{code: name.SparkPSMArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
