@@ -76,6 +76,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xabD587f2607542723b17f14d00d99b987C29b074"), 18, "SDEX", "SmarDex Token"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x5979D7b546E38E414F7E9822514be443A4800529"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x6491c05A82219b8D1479057361ff1654749b876b"), 18, "USDS", "USDS Stablecoin"),
 	},
 	chain.Base: {
 		token.EtherOnChain(chain.Base),
