@@ -531,6 +531,15 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SushiSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SushiSwapBase,
+		common.HexToAddress("0x71524B4f93c58fcbF659783284E38825f0622859"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }
