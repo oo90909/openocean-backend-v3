@@ -82,7 +82,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Blast,
 	Mode,
 	Rootstock,
-	// OntEvm,
+	OntEvm,
 	Moonriver,
 	Gravity,
 	Ape,
@@ -184,8 +184,8 @@ var (
 		OntEvm:    30 * time.Second,
 		Moonriver: 6 * time.Second,
 		Gravity:   250 * time.Millisecond,
-		Ape:       time.Second, // approximate
-		Sonic:     time.Second, // approximate
+		Ape:       time.Second,            // approximate
+		Sonic:     500 * time.Millisecond, // approximate
 		Bera:      2 * time.Second,
 		Uni:       time.Second,
 		Flare:     2 * time.Second,
