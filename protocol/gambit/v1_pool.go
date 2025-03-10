@@ -66,6 +66,49 @@ var (
 			"type": "function"
 		}
     ]`))
+	pythNetworkAbi, _ = abi.JSON(strings.NewReader(`[
+	{
+		"inputs": [
+			{
+				"internalType": "bytes32",
+				"name": "id",
+				"type": "bytes32"
+			}
+		],
+		"name": "getEmaPriceUnsafe",
+		"outputs": [
+			{
+				"components": [
+					{
+						"internalType": "int64",
+						"name": "price",
+						"type": "int64"
+					},
+					{
+						"internalType": "uint64",
+						"name": "conf",
+						"type": "uint64"
+					},
+					{
+						"internalType": "int32",
+						"name": "expo",
+						"type": "int32"
+					},
+					{
+						"internalType": "uint256",
+						"name": "publishTime",
+						"type": "uint256"
+					}
+				],
+				"internalType": "struct PythStructs.Price",
+				"name": "price",
+				"type": "tuple"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]`))
 )
 
 type priceFeedVariant int
@@ -75,9 +118,10 @@ const (
 	priceFeedVariantKinetix
 	priceFeedVaraintMycelium
 	priceFeedVaraintZkera
+	priceFeedVaraintNavigator
 )
 
-func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variant priceFeedVariant, token common.Address) []*multicall.ContractCall {
+func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variant priceFeedVariant, token common.Address, id common.Hash) []*multicall.ContractCall {
 	calls := []*multicall.ContractCall{
 		vault.Call("stableTokens", token),      // set by governor, no event
 		vault.Call("whitelistedTokens", token), // set by governor, no event
@@ -91,9 +135,13 @@ func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variant pr
 		pf.Call("spreadBasisPoints", token),
 		pf.Call("isAdjustmentAdditive", token),
 		pf.Call("adjustmentBasisPoints", token),
-		pf.Call("priceDecimals", token),
+		//pf.Call("priceDecimals", token),
 	}
-
+	if variant == priceFeedVaraintNavigator {
+		calls = append(calls, pf.Call("adjustmentBasisPoints", token))
+	} else {
+		calls = append(calls, pf.Call("priceDecimals", token))
+	}
 	// handle price feed varaints
 	switch variant {
 	case priceFeedVariantKinetix:
@@ -102,6 +150,8 @@ func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variant pr
 		calls = append(calls, oracle.Call("latestAnswer"), fast.Call("prices", token), fast.Call("favorFastPrice0"))
 	case priceFeedVaraintZkera:
 		calls = append(calls, vault.Call("getMinPrice", token), vault.Call("getMaxPrice", token))
+	case priceFeedVaraintNavigator:
+		calls = append(calls, oracle.Call("getEmaPriceUnsafe", id), fast.Call("prices", token), fast.Call("favorFastPrice", token))
 	default:
 		calls = append(calls, oracle.Call("latestAnswer"), fast.Call("prices", token), fast.Call("favorFastPrice", token))
 	}
@@ -126,6 +176,9 @@ type gambitV1Protocol struct {
 	// for Kinetix/kava
 	dataFeeds   []common.Address
 	dataFeedIds []common.Hash
+
+	pythNetwork  common.Address
+	priceFeedIds []common.Hash
 }
 
 func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -202,6 +255,22 @@ func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		case priceFeedVaraintZkera:
 			state.Tokens[i].MinPrice = raws[i*offset+bias+14].(*big.Int)
 			state.Tokens[i].MaxPrice = raws[i*offset+bias+15].(*big.Int)
+		case priceFeedVaraintNavigator:
+			data := (raws[i*offset+bias+14].(struct {
+				Price       int64    "json:\"price\""
+				Conf        uint64   "json:\"conf\""
+				Expo        int32    "json:\"expo\""
+				PublishTime *big.Int "json:\"publishTime\""
+			}))
+			e := big.NewInt(int64(data.Expo))
+			state.Price.Tokens[i].PriceDecimals = e.Abs(e)
+			state.Price.Tokens[i].OraclePrice = new(big.Int).SetUint64(uint64(data.Price))
+
+			state.Price.Tokens[i].FastPrice = raws[i*offset+bias+15].(*big.Int)
+			state.Price.Tokens[i].FavorFastPrice = raws[i*offset+bias+16].(bool)
+			state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
+			state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
+
 		default:
 			state.Price.Tokens[i].OraclePrice = raws[i*offset+bias+14].(*big.Int)
 			state.Price.Tokens[i].FastPrice = raws[i*offset+bias+15].(*big.Int)
@@ -255,17 +324,23 @@ func (p *gambitV1Protocol) Calls() []*multicall.ContractCall {
 			fast.Call("maxPriceUpdateDelay"),
 		)
 	}
-
+	var pythNetwork *multicall.Contract
+	if p.priceFeedVariant() == priceFeedVaraintNavigator {
+		pythNetwork = multicall.NewContract(p.pythNetwork, &pythNetworkAbi)
+	}
 	for i, token := range p.tokens {
 		switch p.priceFeedVariant() {
 		case priceFeedVariantKinetix:
 			dataFeed := multicall.NewContract(p.dataFeeds[i], &dataFeedAbi)
-			calls = append(calls, p.variant.calls(vault, pf, fast, dataFeed, p.priceFeedVariant(), token.Address())...)
+			calls = append(calls, p.variant.calls(vault, pf, fast, dataFeed, p.priceFeedVariant(), token.Address(), constants.ChainlinkAnswerUpdatedEventId)...)
 		case priceFeedVaraintZkera:
-			calls = append(calls, p.variant.calls(vault, pf, fast, nil, p.priceFeedVariant(), token.Address())...)
+			calls = append(calls, p.variant.calls(vault, pf, fast, nil, p.priceFeedVariant(), token.Address(), constants.ChainlinkAnswerUpdatedEventId)...)
+		case priceFeedVaraintNavigator:
+			id := p.priceFeedIds[i]
+			calls = append(calls, p.variant.calls(vault, pf, fast, pythNetwork, p.priceFeedVariant(), token.Address(), id)...)
 		default:
 			chainlink := multicall.NewContract(p.chainlinks[i], &abis.ChainlinkAbi)
-			calls = append(calls, p.variant.calls(vault, pf, fast, chainlink, p.priceFeedVariant(), token.Address())...)
+			calls = append(calls, p.variant.calls(vault, pf, fast, chainlink, p.priceFeedVariant(), token.Address(), constants.ChainlinkAnswerUpdatedEventId)...)
 		}
 	}
 	return calls
@@ -280,6 +355,8 @@ func (p *gambitV1Protocol) priceFeedVariant() priceFeedVariant {
 		return priceFeedVaraintMycelium
 	case string(name.Zkera):
 		return priceFeedVaraintZkera
+	case string(name.Navigator):
+		return priceFeedVaraintNavigator
 	default:
 		return 0
 	}
@@ -354,11 +431,21 @@ func (p *gambitV1Protocol) initialize() (err error) {
 	p.priceFeed = raws[1].(common.Address)
 
 	mc = multicall.NewContract(p.priceFeed, vaultPriceFeedAbi)
-	calls = make([]*multicall.ContractCall, len(p.tokens)+1)
+	callLength := len(p.tokens) + 1
+	if p.variant == V1VariantNavigator {
+		callLength += 1
+	}
+	calls = make([]*multicall.ContractCall, callLength)
 	calls[0] = mc.Call("secondaryPriceFeed")
+	if p.variant == V1VariantNavigator {
+		calls[1] = mc.Call("pythNetwork")
+	}
+
 	for i, t := range p.tokens {
 		if p.variant == V1VariantKinetix || p.variant == V1VariantQuick {
 			calls[i+1] = mc.Call("priceFeedProxies", t.Address())
+		} else if p.variant == V1VariantNavigator {
+			calls[i+2] = mc.Call("priceFeeds0", t.Address())
 		} else {
 			calls[i+1] = mc.Call("priceFeeds", t.Address())
 		}
@@ -370,7 +457,7 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		return
 	}
 	p.fastPriceFeed = raws[0].(common.Address)
-
+	p.pythNetwork = raws[1].(common.Address)
 	c, err := gambit.NewFastPriceFeedCaller(p.fastPriceFeed, p.ChainId().RpcClient())
 	if err != nil {
 		return
@@ -391,6 +478,8 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		err = p.initializeDatafeeds(m, raws[1:])
 	case priceFeedVaraintZkera:
 		p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(5 * time.Minute)
+	case priceFeedVaraintNavigator:
+		err = p.initializePriceData(raws[2:])
 	default:
 		err = p.initializeChainlinks(m, raws[1:])
 	}
@@ -424,6 +513,15 @@ func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []a
 	}
 	p.chainlinkEvents = chainlinkEvents
 	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, p.chainlinkEvents...)
+	return
+}
+
+func (p *gambitV1Protocol) initializePriceData(raws []any) (err error) {
+	priceFeedIds := make([]common.Hash, len(raws))
+	for i, raw := range raws {
+		priceFeedIds[i] = raw.([32]byte)
+	}
+	p.priceFeedIds = priceFeedIds
 	return
 }
 

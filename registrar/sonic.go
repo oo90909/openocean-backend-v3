@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
+	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -342,6 +343,21 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0x47524ca6578E172878aBf6fD6f3E1Cd106c551e6"),
 		&uniswap.Fee{Numerator: 18, Denominator: 10000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Navigator
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Navigator,
+		common.HexToAddress("0xe9263682E837eFabb145f8C632B9d2c518D90652"),
+		gambit.V1VariantNavigator,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6),
+		//token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x309C92261178fA0CF748A855e90Ae73FDb79EBc7"), 18), // WETH
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18), // WETH
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x541FD749419CA806a8bc7da8ac23D346f2dF8B77"), 18), // SolvBTC
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6),  // scUSD
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6),  // USDT
 	))
 
 }
