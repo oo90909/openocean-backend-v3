@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
@@ -538,6 +539,15 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0x71524B4f93c58fcbF659783284E38825f0622859"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Base,
+		common.HexToAddress("0x03C01Acae3D0173a93d819efDc832C7C4F153B06"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
 	))
 
 	registerBaseGambits(ctx)

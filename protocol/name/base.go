@@ -48,4 +48,5 @@ const (
 	SparkPSM            ProtocolName = "Skypsm"
 	Wsoeth              ProtocolName = "WSOETH"
 	SushiSwapBase       ProtocolName = "SushiSwap"
+	SwaapV2Base         ProtocolName = "Swaap"
 )
