@@ -360,4 +360,14 @@ func registerSonicFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6),  // USDT
 	))
 
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Sonic,
+			common.HexToAddress("0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3"),
+			3,
+		),
+	)
+
 }

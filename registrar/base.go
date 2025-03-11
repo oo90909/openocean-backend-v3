@@ -550,6 +550,16 @@ func registerBaseFactories(ctx protocol.Context) {
 		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
 	))
 
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Base,
+			common.HexToAddress("0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"),
+			3,
+		),
+	)
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }

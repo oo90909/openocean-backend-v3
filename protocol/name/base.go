@@ -49,4 +49,5 @@ const (
 	Wsoeth              ProtocolName = "WSOETH"
 	SushiSwapBase       ProtocolName = "SushiSwap"
 	SwaapV2Base         ProtocolName = "Swaap"
+	AaveV3Base          ProtocolName = "AaveV3"
 )
