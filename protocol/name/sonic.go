@@ -24,4 +24,6 @@ var (
 	Wos             ProtocolName = "WOS"
 	ShadowV2        ProtocolName = "ShadowV2"
 	DeFive          ProtocolName = "DeFive"
+	Navigator       ProtocolName = "Navigator"
+	AaveV3Sonic     ProtocolName = "AaveV3"
 )

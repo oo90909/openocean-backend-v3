@@ -47,4 +47,7 @@ const (
 	VirtualFun          ProtocolName = "VirtualFun"
 	SparkPSM            ProtocolName = "Skypsm"
 	Wsoeth              ProtocolName = "WSOETH"
+	SushiSwapBase       ProtocolName = "SushiSwap"
+	SwaapV2Base         ProtocolName = "Swaap"
+	AaveV3Base          ProtocolName = "AaveV3"
 )

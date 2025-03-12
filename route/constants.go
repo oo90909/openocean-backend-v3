@@ -91,6 +91,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x54016a4848a38f257B6E96331F7404073Fd9c32C"), 18, "SCALE", "Scale"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x820C137fa70C8691f0e44Dc420a5e53c168921Dc"), 18, "USDS", "USDS Stablecoin"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x9EaF8C1E34F05a589EDa6BAfdF391Cf6Ad3CB239"), 18, "YFI", "yearn.finance"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b"), 18, "tBTC", "Base tBTC v2"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x333333C465a19C85f85c6CfbED7B16b0B26E3333"), 18, "ORA", "ORA Coin"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x35E5dB674D8e93a03d814FA0ADa70731efe8a4b9"), 18, "USR", "Resolv USD"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -306,6 +310,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
 		token.EtherOnChain(chain.Bera).Wrapped(),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0xD77552D3849ab4D8C3b189A9582d0ba4C1F4f912"), 18, "wgBERA", "Wrapped gBERA"),
 	},
 	chain.Uni: {
 		token.EtherOnChain(chain.Uni),

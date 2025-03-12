@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
@@ -528,6 +529,34 @@ func registerBaseFactories(ctx protocol.Context) {
 			name.Wsoeth,
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xDBFeFD2e8460a6Ee4955A68582F85708BAEA60A3"), 18), // SOETH
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7FcD174E80f264448ebeE8c88a7C4476AAF58Ea6"), 18), // WSOETH
+		),
+	)
+
+	// SushiSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SushiSwapBase,
+		common.HexToAddress("0x71524B4f93c58fcbF659783284E38825f0622859"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// Swaap
+	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(
+		ctx,
+		name.SwaapV2Base,
+		common.HexToAddress("0x03C01Acae3D0173a93d819efDc832C7C4F153B06"),
+		"https://api.swaap.finance",
+		"AIzaSyB5DLDN5jv_3C0eJVMoPonYmYcJNmUWbSc",
+	))
+
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveProtocolFactory(
+			ctx,
+			name.AaveV3Base,
+			common.HexToAddress("0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"),
+			3,
 		),
 	)
 

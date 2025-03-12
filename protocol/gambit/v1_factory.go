@@ -16,6 +16,7 @@ var (
 	equityAbi         = abis.Get(gambit.EquityABI)
 	kinetixAbi        = abis.Get(gambit.KinetixABI)
 	quickAbi          = abis.Get(gambit.QuickABI)
+	navigatorAbi      = abis.Get(gambit.NavigatorABI)
 	vaultPriceFeedAbi = abis.Get(gambit.VaultPriceFeedABI)
 	fastPriceFeedAbi  = abis.Get(gambit.FastPriceFeedABI)
 )
@@ -28,6 +29,7 @@ const (
 	V1VariantEquity    V1Variant = "Usde"
 	V1VariantQuick     V1Variant = "Usdq"
 	V1VariantKinetix   V1Variant = "Usdk"
+	V1VariantNavigator V1Variant = "Usdn"
 )
 
 func (v V1Variant) abi() *abi.ABI {
@@ -40,6 +42,8 @@ func (v V1Variant) abi() *abi.ABI {
 		return kinetixAbi
 	case V1VariantQuick:
 		return quickAbi
+	case V1VariantNavigator:
+		return navigatorAbi
 	default:
 		return vaultAbi
 	}
