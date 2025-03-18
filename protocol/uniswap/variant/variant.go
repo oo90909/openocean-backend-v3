@@ -62,4 +62,5 @@ const (
 	Spark
 	Enosys
 	Sailor
+	UbeswapV3
 )

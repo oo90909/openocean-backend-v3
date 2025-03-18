@@ -581,6 +581,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Mobius, showable: false},
 		{code: name.Mento, showable: true},
 		{code: name.BancorCarbonCelo, showable: true},
+		{code: name.UbeswapV3, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},

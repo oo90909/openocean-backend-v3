@@ -8,4 +8,5 @@ var (
 	UniswapV3Celo    ProtocolName = "UniswapV3"
 	Mento            ProtocolName = "Mento"
 	BancorCarbonCelo ProtocolName = "BancorCarbon"
+	UbeswapV3        ProtocolName = "UbeswapV3"
 )
