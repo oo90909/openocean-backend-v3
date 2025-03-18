@@ -146,3 +146,16 @@ func (p *solidlyLikeProtocol) processLog(s *solidlyState, log *types.Log, header
 		return nil, nil
 	}
 }
+
+func (p *solidlyLikeProtocol) ProtocolFee(from, to token.Token) float64 {
+	var fee float64
+	if s := p.StaleState(); s != nil {
+		fn := new(big.Float).SetInt(s.FeeNumerators[0])
+		if len(s.FeeNumerators) > 1 && to.SortsBefore(from) {
+			fn.SetInt(s.FeeNumerators[1])
+		}
+		fd := new(big.Float).SetInt(s.FeeDenominator)
+		fee, _ = fn.Quo(fn, fd).Float64()
+	}
+	return fee
+}

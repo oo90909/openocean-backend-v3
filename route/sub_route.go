@@ -252,13 +252,18 @@ func (sr *subRoute) description(idx uint8) trade.SubRoute {
 	for i, parts := range sr.distribution(idx) {
 		if parts > 0 {
 			p := sr.protocols[i]
-			_, ok := p.(*wrapper.NativeWrapper)
+			var fee float64
+			if fp, ok := p.(protocol.FeeProtocol); ok {
+				fee = fp.ProtocolFee(sr.from, sr.to)
+			}
+			_, native := p.(*wrapper.NativeWrapper)
 			dexes = append(dexes, trade.Dex{
 				Name:       p.Name(),
 				Id:         p.Id(),
 				Parts:      parts,
 				Percentage: float32(parts) * 100 / float32(sr.partition),
-				Native:     ok && parts == sr.partition,
+				Fee:        fee,
+				Native:     native && parts == sr.partition,
 			})
 		}
 	}

@@ -181,6 +181,7 @@ type Dex struct {
 	Id         string  `json:"id"`
 	Parts      uint8   `json:"parts"`
 	Percentage float32 `json:"percentage"`
+	Fee        float64 `json:"fee"`
 	Native     bool    `json:"-"`
 }
 
