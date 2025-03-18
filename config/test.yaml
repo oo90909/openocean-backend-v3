@@ -122,7 +122,7 @@ kava:
 sei:
     websocketUrl: "wss://evm-ws.sei-apis.com"
     jsonRpcUrl: "https://evm-rpc.sei-apis.com"
-    callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
+    callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e60"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
@@ -175,7 +175,7 @@ scroll:
 celo:
     websocketUrl: "https://celo.drpc.org"
     jsonRpcUrl: "https://celo.drpc.org"
-    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
+    callerContract: "0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     pollingInterval: 30
