@@ -61,4 +61,6 @@ const (
 	Bulla
 	Spark
 	Enosys
+	Sailor
+	UbeswapV3
 )

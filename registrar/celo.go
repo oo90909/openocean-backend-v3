@@ -93,4 +93,19 @@ func registerCeloFactories(ctx protocol.Context) {
 			common.HexToAddress("0x6619871118D144c1c28eC3b23036FC1f0829ed3a"),
 		),
 	)
+
+	// UbeswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UbeswapV3,
+			common.HexToAddress("0x67FEa58D5a5a4162cED847E13c2c81c73bf8aeC4"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UbeswapV3,
+				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
+			},
+		),
+	)
 }

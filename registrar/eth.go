@@ -681,6 +681,28 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Arm registry
+	ctx.MustRegisterFactory(
+		staking.NewArmRegistryFactory(
+			ctx,
+			name.OriginARM,
+			common.HexToAddress("0x6bac785889A4127dB0e0CeFEE88E0a9F1Aaf3cC7"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"), 18), // OETH
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			0,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewArmRegistryFactory(
+			ctx,
+			name.OriginARM,
+			common.HexToAddress("0x85B78AcA6Deae198fBF201c82DAF6Ca21942acc6"),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // OETH
+			1,
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 }

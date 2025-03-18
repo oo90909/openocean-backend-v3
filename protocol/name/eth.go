@@ -57,4 +57,5 @@ const (
 	Usdx         ProtocolName = "Usdx"
 	NativeV2     ProtocolName = "NativeV2"
 	Wousd        ProtocolName = "WOUSD"
+	OriginARM    ProtocolName = "OriginARM"
 )

@@ -93,6 +93,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Usdx, showable: true},
 		{code: name.NativeV2, showable: false},
 		{code: name.Wousd, showable: true},
+		{code: name.OriginARM, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -525,6 +526,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OkuSei, showable: true},
 		{code: name.BancorCarbonSei, showable: true},
 		{code: name.DragonSwapV2, showable: true},
+		{code: name.Sailor, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -579,6 +581,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Mobius, showable: false},
 		{code: name.Mento, showable: true},
 		{code: name.BancorCarbonCelo, showable: true},
+		{code: name.UbeswapV3, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},
