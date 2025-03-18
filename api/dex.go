@@ -526,6 +526,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OkuSei, showable: true},
 		{code: name.BancorCarbonSei, showable: true},
 		{code: name.DragonSwapV2, showable: true},
+		{code: name.Sailor, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},

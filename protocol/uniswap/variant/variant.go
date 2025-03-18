@@ -61,4 +61,5 @@ const (
 	Bulla
 	Spark
 	Enosys
+	Sailor
 )

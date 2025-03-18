@@ -97,4 +97,22 @@ func registerSeiFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Sailor
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Sailor,
+			common.HexToAddress("0xA51136931fdd3875902618bF6B3abe38Ab2D703b"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.Sailor,
+				StateMulticall:      common.HexToAddress("0x396871457fC7769F7eB850A096527eD7e8652Ade"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
 }
