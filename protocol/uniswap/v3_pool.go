@@ -309,3 +309,13 @@ func (p *solidlyV3Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 	}
 }
+
+func (p *uniswapV3Protocol) ProtocolFee(from, to token.Token) float64 {
+	var fee float64
+	fn := new(big.Float).SetUint64(p.fee)
+	if s := p.StaleState(); s != nil && s.Fee > 0 {
+		fn.SetUint64(s.Fee)
+	}
+	fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
+	return fee
+}

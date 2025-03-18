@@ -96,6 +96,12 @@ type Identifiable interface {
 	Identifier() string
 }
 
+type FeeProtocol interface {
+	Protocol
+
+	ProtocolFee(from, to token.Token) float64
+}
+
 type BaseProtocol struct {
 	factory Factory
 	address common.Address

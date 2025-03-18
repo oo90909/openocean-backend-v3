@@ -221,3 +221,15 @@ func (p *algebraProtocol) processLog(s *algebraState, log *types.Log, header *ty
 		return nil, nil
 	}
 }
+
+func (p *algebraProtocol) ProtocolFee(from, to token.Token) float64 {
+	var fee float64
+	if s := p.StaleState(); s != nil {
+		fn := new(big.Float).SetUint64(s.Pool.Fees[0])
+		if len(s.Pool.Fees) > 1 && to.SortsBefore(from) {
+			fn.SetUint64(s.Pool.Fees[1])
+		}
+		fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
+	}
+	return fee
+}
