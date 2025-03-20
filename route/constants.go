@@ -167,6 +167,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1"), 6, "USDC", "USDC"),
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0xB75D0B03c06A926e488e2659DF1A861F860bD3d1"), 6, "USDT", "USDT"),
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x160345fC359604fC6e70E3c5fAcbdE5F7A9342d8"), 18, "WETH", "WETH"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x0555E30da8f98308EdB960aa94C0Db47230d2B9c"), 8, "WBTC", "Wrapped BTC"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x541FD749419CA806a8bc7da8ac23D346f2dF8B77"), 18, "SolvBTC", "Solv BTC"),
 	},
 	chain.Telos: {
 		token.EtherOnChain(chain.Telos),
