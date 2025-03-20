@@ -312,7 +312,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xb0695ce12c56AAe40894235e2d1888D0b62Dd110"), 18, "FIVE", "DeFive"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xA04BC7140c26fc9BB1F36B1A604C7A5a88fb0E70"), 18, "SWPx", "SwapX"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x43eDD7f3831b08FE70B7555ddD373C8bF65a9050"), 18, "frxETH", "Frax Ether"),
-		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x3bcE5CB273F0F148010BbEa2470e7b5df84C7812"), 18, "scETH", "Sonic ETH"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xb1e25689D55734FD3ffFc939c4C3Eb52DFf8A794"), 18, "OS", "Origin Sonic"),
 	},
 	chain.Bera: {
