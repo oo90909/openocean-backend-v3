@@ -95,6 +95,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b"), 18, "tBTC", "Base tBTC v2"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x333333C465a19C85f85c6CfbED7B16b0B26E3333"), 18, "ORA", "ORA Coin"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x35E5dB674D8e93a03d814FA0ADa70731efe8a4b9"), 18, "USR", "Resolv USD"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22"), 18, "cbETH", "Coinbase Wrapped Staked ETH"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -306,6 +307,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6, "scUSD", "Sonic USD"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xddF26B42C1d903De8962d3F79a74a501420d5F19"), 18, "EQUAL", "Equalizer on Sonic"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xb0695ce12c56AAe40894235e2d1888D0b62Dd110"), 18, "FIVE", "DeFive"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xA04BC7140c26fc9BB1F36B1A604C7A5a88fb0E70"), 18, "SWPx", "SwapX"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x43eDD7f3831b08FE70B7555ddD373C8bF65a9050"), 18, "frxETH", "Frax Ether"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x3bcE5CB273F0F148010BbEa2470e7b5df84C7812"), 18, "scETH", "Sonic ETH"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xb1e25689D55734FD3ffFc939c4C3Eb52DFf8A794"), 18, "OS", "Origin Sonic"),
 	},
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
