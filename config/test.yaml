@@ -122,7 +122,7 @@ kava:
 sei:
     websocketUrl: "wss://evm-ws.sei-apis.com"
     jsonRpcUrl: "https://evm-rpc.sei-apis.com"
-    callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e60"
+    callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
