@@ -27,4 +27,5 @@ var (
 	Navigator       ProtocolName = "Navigator"
 	AaveV3Sonic     ProtocolName = "AaveV3"
 	Amped           ProtocolName = "AmpedFinance"
+	CurveSonic      ProtocolName = "Curve"
 )

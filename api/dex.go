@@ -787,6 +787,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Navigator, showable: true},
 		{code: name.AaveV3Sonic, showable: true},
 		{code: name.Amped, showable: true},
+		{code: name.CurveSonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
