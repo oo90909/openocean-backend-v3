@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/croc"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
@@ -189,7 +190,66 @@ func (p *ambientProtocol) Compute(from token.Token, to token.Token, blockNumber 
 }
 
 func (p *ambientProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
 
+	abi := abis.Get(croc.CrocSwapDexABI)
+	var data []byte
+	if from.Equals(p.base) {
+		data, _ = abi.Pack(
+			"swap",
+			ambientToken(p.base),
+			ambientToken(p.quote),
+			p.index,
+			true,
+			true,
+			amount,
+			uint16(0),
+			maxSqrtRatio,
+			constants.BigZero,
+			uint8(0),
+		)
+	} else {
+		data, _ = abi.Pack(
+			"swap",
+			ambientToken(p.base),
+			ambientToken(p.quote),
+			p.index,
+			false,
+			false,
+			amount,
+			uint16(0),
+			minSqrtRatio,
+			constants.BigZero,
+			uint8(0),
+		)
+	}
+
+	target := p.Factory().(*AmbientProtocolFactory).dex
+	var call openocean.IOpenOceanCallerCallDescription
+	if from.Native() {
+		call = b.BuildCallWithTargetAndValue(data, target, amount)
+	} else {
+		call = b.BuildCallWithTarget(data, target)
+	}
+	bias := big.NewInt(4 + 32*5)
+
+	if from.Native() {
+		if b.FirstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
+		}
+	} else {
+		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+		if b.FirstInRoute {
+			b.Append(approve, call)
+		} else {
+			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
+	}
 }
 
 func (p *ambientProtocol) Identifier() string {

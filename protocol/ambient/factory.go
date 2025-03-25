@@ -23,6 +23,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 type poolIndices struct {
@@ -46,7 +48,7 @@ func NewAmbientProtocolFactory(ctx protocol.Context, name name.ProtocolName, dex
 		nilsInStorage: set.NewSyncMapSet[string](),
 		protocolsSet:  set.NewSyncMapSet[protocol.Protocol](),
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{query}, nil)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{dex}, nil)
 	f.EnsureBaseFactory(ctx, query, name)
 	f.Abi = abis.Get(croc.CrocQueryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
@@ -67,12 +69,31 @@ func (f *AmbientProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
 }
 
 func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
+	defer func() {
+		if r := recover(); r != nil || err != nil {
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
+			go func() {
+				time.Sleep(10 * time.Second)
+				f.refreshPoolIndices()
+			}()
+		} else {
+			go func() {
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
+				f.refreshPoolIndices()
+			}()
+		}
+	}()
+
 	key := fmt.Sprintf("croc:%d:%s", f.ChainId(), f.ProtocolName())
 	state := f.StaleState()
 	if state == nil {
 		state = new(poolIndices)
 		if value, _ := rdb.Get(key); value != "" {
-			if err = json.Unmarshal([]byte(value), state); err == nil {
+			if err = json.Unmarshal([]byte(value), state); err == nil && len(state.Indices) > 0 {
 				f.SetState(state, 0) // set the cached indices
 			}
 		}
@@ -87,6 +108,9 @@ func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	_, raws, err := m.Aggregate(ctx, calls...)
+	if err != nil {
+		return
+	}
 
 	indices := make([]*big.Int, 0)
 	for i, raw := range raws {
