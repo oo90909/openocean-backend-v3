@@ -6,6 +6,7 @@ import (
 	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/ambient"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
@@ -235,5 +236,13 @@ func registerScrollFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Ambient
+	ctx.MustRegisterFactory(ambient.NewAmbientProtocolFactory(
+		ctx,
+		name.AmbientScroll,
+		common.HexToAddress("0xaaaaAAAACB71BF2C8CaE522EA5fa455571A74106"),
+		common.HexToAddress("0x62223e90605845Cf5CC6DAE6E0de4CDA130d6DDf"),
+	))
 
 }

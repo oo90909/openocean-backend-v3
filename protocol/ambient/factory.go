@@ -106,7 +106,7 @@ func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
 }
 
 func (f *AmbientProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if from.Equals(to) {
+	if from.Equals(to) || from.Equals(to.Wrapped()) || to.Equals(from.Wrapped()) {
 		return nil
 	}
 	token0, token1 := ambientToken(from), ambientToken(to)
@@ -114,7 +114,11 @@ func (f *AmbientProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 		token0, token1 = token1, token0
 	}
 
-	indices := f.StaleState().Indices
+	state := f.StaleState()
+	if state == nil {
+		return nil
+	}
+	indices := state.Indices
 	ps := make([]protocol.Protocol, 0, len(indices))
 	for _, index := range indices {
 		pair := fmt.Sprintf("%s%s%s%s%d", token0, constants.PairSep, token1, constants.PairSep, index.Uint64())
@@ -146,7 +150,7 @@ func (f *AmbientProtocolFactory) getProtocol(pair string) (protocol.Protocol, er
 	}
 	index, _ := new(big.Int).SetString(parts[2], 0)
 
-	s := storage.ServiceStorageOfChain(f.ChainId())
+	s := storage.StorageOfChain(f.ChainId())
 	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1, index))
 	if err != nil {
 		return nil, err
@@ -161,7 +165,7 @@ func (f *AmbientProtocolFactory) getProtocol(pair string) (protocol.Protocol, er
 }
 
 func (f *AmbientProtocolFactory) identifier(base token.Token, quote token.Token, index *big.Int) string {
-	return crypto.Keccak256Hash(base.Address().Bytes(), quote.Address().Bytes(), index.Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), ambientToken(base).Bytes(), ambientToken(quote).Bytes(), index.Bytes()).Hex()
 }
 
 func (f *AmbientProtocolFactory) createProtocol(base, quote token.Token, index *big.Int, persist bool) protocol.Protocol {
@@ -170,6 +174,10 @@ func (f *AmbientProtocolFactory) createProtocol(base, quote token.Token, index *
 		quote: quote,
 		index: index,
 	}
+	p.hash = crypto.Keccak256Hash(abis.Encode(
+		[]abi.Type{abis.AddressType, abis.AddressType, abis.Uint256Type},
+		ambientToken(p.base), ambientToken(p.quote), p.index,
+	))
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.dex}, nil)
 	p.EnsureBaseProtocolWithId(f, f.dex, fmt.Sprintf("%s-%s-%s-%d", f.ProtocolName(), ambientToken(base), ambientToken(quote), index.Uint64()))
 	p.SkipSubscribe()
@@ -178,7 +186,7 @@ func (f *AmbientProtocolFactory) createProtocol(base, quote token.Token, index *
 
 	if persist {
 		go func() {
-			s := storage.ServiceStorageOfChain(f.ChainId())
+			s := storage.StorageOfChain(f.ChainId())
 			identifier := f.identifier(base, quote, index)
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{f.dex.Hex()}}); err != nil {
 				f.Logger.Error().Stringer("addr", f.dex).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
@@ -237,6 +245,7 @@ func (f *AmbientProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 				})
 				ps = append(ps, p)
 			}
+			f.nilsInStorage.Remove(pair)
 		}
 		return ps
 	}

@@ -14,6 +14,14 @@ func prefix(value string) string {
 	return fmt.Sprintf("openocean:v3:%s", value)
 }
 
+func Set(key string, value any) (string, error) {
+	return rdb.Set(context.Background(), key, value, 0).Result()
+}
+
+func Get(key string) (string, error) {
+	return rdb.Get(context.Background(), key).Result()
+}
+
 func AddToHash(key string, field any, value any) (int64, error) {
 	return rdb.HSet(context.Background(), prefix(key), field, value).Result()
 }

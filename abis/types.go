@@ -1,6 +1,7 @@
 package abis
 
 import (
+	"bytes"
 	"strings"
 
 	"backend.v3/abis/generated/erc20"
@@ -66,3 +67,19 @@ var (
         }
     ]`))
 )
+
+func EncodePacked(args ...[]byte) []byte {
+	return bytes.Join(args, nil)
+}
+
+func Encode(types []abi.Type, args ...interface{}) (data []byte) {
+	arguments := make(abi.Arguments, len(types))
+	for i, t := range types {
+		arguments[i] = abi.Argument{Type: t}
+	}
+	data, err := arguments.Pack(args...)
+	if err != nil {
+		panic(err)
+	}
+	return
+}
