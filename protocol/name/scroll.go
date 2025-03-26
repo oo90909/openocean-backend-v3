@@ -17,4 +17,5 @@ var (
 	Tokan                 ProtocolName = "Tokan"
 	SushiSwapV3Scroll     ProtocolName = "SushiSwapV3"
 	UniswapV3Scroll       ProtocolName = "UniswapV3"
+	AmbientScroll         ProtocolName = "Ambient"
 )

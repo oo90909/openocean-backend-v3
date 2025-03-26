@@ -574,6 +574,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Tokan, showable: true},
 		{code: name.SushiSwapV3Scroll, showable: true},
 		{code: name.UniswapV3Scroll, showable: true},
+		{code: name.AmbientScroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},

@@ -200,7 +200,7 @@ func Chain(name string) (conf ChainConfig, ok bool) {
 }
 
 func RpcContext() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 6*time.Second)
+	return context.WithTimeout(context.Background(), 10*time.Second)
 }
 
 func load() error {
