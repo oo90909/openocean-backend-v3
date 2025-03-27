@@ -78,7 +78,7 @@ func (p *ambientProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (p *ambientProtocol) Calls() []*multicall.ContractCall {
-	if p.tick == nil {
+	if p.tick == nil || p.pool.Schema == 0 {
 		return nil
 	}
 	f := p.Factory().(*AmbientProtocolFactory)

@@ -1,6 +1,8 @@
 package ambient
 
-import "backend.v3/constants"
+import (
+	"backend.v3/constants"
+)
 
 func hasSwapLeft(c *curve, swap *swapDirective) bool {
 	var inLimit bool

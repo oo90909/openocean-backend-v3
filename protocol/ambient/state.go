@@ -121,7 +121,7 @@ func (s *ambientState) adjustTickLiquidity(accum *pairFlow, bumpTick Tick, c *cu
 	}
 
 	level := s.Levels[int(bumpTick)]
-	delta := netLotsOnLiquidity(level.bidLots, level.askLots)
+	delta := netLotsOnLiquidity(level.BidLots, level.AskLots)
 	if !swap.isBuy {
 		delta = delta.Neg(delta)
 	}
