@@ -226,6 +226,7 @@ func (p *ambientProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 			uint8(0),
 		)
 	}
+	data, _ = p.Abi.Pack("userCmd", uint16(1), data[4:])
 
 	target := p.Factory().(*AmbientProtocolFactory).dex
 	var call openocean.IOpenOceanCallerCallDescription
@@ -234,7 +235,7 @@ func (p *ambientProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	} else {
 		call = b.BuildCallWithTarget(data, target)
 	}
-	bias := big.NewInt(4 + 32*5)
+	bias := big.NewInt(4 + 32*8)
 
 	if from.Native() {
 		if b.FirstInRoute {
