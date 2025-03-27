@@ -382,10 +382,9 @@ ontevm:
     debug: true
 
 swell:
-    websocketUrl: "https://rpc.ankr.com/swell"
-    jsonRpcUrl: "https://rpc.ankr.com/swell"
+    websocketUrl: "wss://lb.drpc.org/ogws?network=swell&dkey=AqeTeBFVGU5MtWj47enX4AL0Awzs78UR7oQo8qIilXTF"
+    jsonRpcUrl: "https://lb.drpc.org/ogrpc?network=swell&dkey=AqeTeBFVGU5MtWj47enX4AL0Awzs78UR7oQo8qIilXTF"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
-    pollingHeaders: true
     debug: true
