@@ -72,6 +72,8 @@ func (p *ambientProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 	s.LowestTick = low24
 	s.HighestTick = high24
+	s.FeeRate = p.pool.FeeRate
+	s.ProtocolTake = p.pool.ProtocolTake
 	return &s
 }
 
@@ -184,7 +186,7 @@ func (p *ambientProtocol) Compute(from token.Token, to token.Token, blockNumber 
 	gas := gasstation.GetOrDefault(p, 180_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		output := state.compute(from.Equals(p.base), input, p.pool)
+		output := state.compute(from.Equals(p.base), input)
 		return output, gas, nil
 	}
 }
