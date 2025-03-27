@@ -52,6 +52,7 @@ const (
 	Uni       ChainId = 130
 	Flare     ChainId = 14
 	MonadTest ChainId = 10143
+	Swell     ChainId = 1923
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -91,6 +92,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Uni,
 	Flare,
 	MonadTest,
+	Swell,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -141,6 +143,7 @@ var (
 		Uni:       "uni",
 		Flare:     "flare",
 		MonadTest: "monad_test",
+		Swell:     "swell",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -190,6 +193,7 @@ var (
 		Uni:       time.Second,
 		Flare:     2 * time.Second,
 		MonadTest: 500 * time.Millisecond,
+		Swell:     2 * time.Second,
 	}
 )
 

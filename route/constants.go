@@ -333,4 +333,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.MonadTest),
 		token.EtherOnChain(chain.MonadTest).Wrapped(),
 	},
+	chain.Swell: {
+		token.EtherOnChain(chain.Swell),
+		token.EtherOnChain(chain.Swell).Wrapped(),
+	},
 }
