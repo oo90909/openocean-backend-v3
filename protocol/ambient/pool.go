@@ -226,7 +226,7 @@ func (p *ambientProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 			uint8(0),
 		)
 	}
-	data, _ = p.Abi.Pack("userCmd", uint16(1), data[4:])
+	data, _ = abi.Pack("userCmd", uint16(1), data[4:])
 
 	target := p.Factory().(*AmbientProtocolFactory).dex
 	var call openocean.IOpenOceanCallerCallDescription
