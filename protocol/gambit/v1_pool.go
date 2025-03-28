@@ -501,7 +501,7 @@ func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []a
 	chainlinks := make([]common.Address, len(p.tokens))
 	calls := make([]*multicall.ContractCall, len(p.tokens))
 	method := "aggregator"
-	if p.Name() == string(name.Amped) {
+	if p.variant == V1VariantAmped {
 		method = "pyth"
 	}
 	for i, raw := range raws {

@@ -606,7 +606,7 @@ func registerBaseGambits(ctx protocol.Context) {
 		ctx,
 		name.AmpedBase,
 		common.HexToAddress("0xed33E4767B8d68bd7F64c429Ce4989686426a926"),
-		gambit.V1VariantDefault,
+		gambit.V1VariantAmped,
 		baseTokens["usdc"],
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8), // cbBTC

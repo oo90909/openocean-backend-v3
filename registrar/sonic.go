@@ -377,7 +377,7 @@ func registerSonicFactories(ctx protocol.Context) {
 		ctx,
 		name.Amped,
 		common.HexToAddress("0x5B8caae7cC6Ea61fb96Fd251C4Bc13e48749C7Da"),
-		gambit.V1VariantDefault,
+		gambit.V1VariantAmped,
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6),
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18), // WETH

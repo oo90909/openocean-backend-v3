@@ -30,6 +30,7 @@ const (
 	V1VariantQuick     V1Variant = "Usdq"
 	V1VariantKinetix   V1Variant = "Usdk"
 	V1VariantNavigator V1Variant = "Usdn"
+	V1VariantAmped     V1Variant = "Usdg"
 )
 
 func (v V1Variant) abi() *abi.ABI {
