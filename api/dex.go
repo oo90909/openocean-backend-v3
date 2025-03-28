@@ -94,6 +94,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NativeV2, showable: false},
 		{code: name.Wousd, showable: true},
 		{code: name.OriginARM, showable: true},
+		{code: name.Ambient, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},

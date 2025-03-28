@@ -58,4 +58,5 @@ const (
 	NativeV2     ProtocolName = "NativeV2"
 	Wousd        ProtocolName = "WOUSD"
 	OriginARM    ProtocolName = "OriginARM"
+	Ambient      ProtocolName = "Ambient"
 )

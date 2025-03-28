@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/ambient"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
@@ -702,6 +703,14 @@ func registerEthFactories(ctx protocol.Context) {
 			1,
 		),
 	)
+
+	// Ambient
+	ctx.MustRegisterFactory(ambient.NewAmbientProtocolFactory(
+		ctx,
+		name.Ambient,
+		common.HexToAddress("0xAaAaAAAaA24eEeb8d57D431224f73832bC34f688"),
+		common.HexToAddress("0xCA00926b6190c2C59336E73F02569c356d7B6b56"),
+	))
 
 	registerVenus(ctx)
 	registerCurves(ctx)
