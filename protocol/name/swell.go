@@ -1,6 +1,6 @@
 package name
 
-// MonadTest
+// Swell
 var (
 	WethSwell        ProtocolName = "WETH"
 	AmbientSwell     ProtocolName = "Ambient"
