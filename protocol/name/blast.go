@@ -18,4 +18,5 @@ var (
 	Fenix             ProtocolName = "Fenix"
 	Ring              ProtocolName = "Ring"
 	OvernightBlast    ProtocolName = "Overnight"
+	AmbientBlast      ProtocolName = "Ambient"
 )

@@ -714,6 +714,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BladeSwapV3, showable: true},
 		{code: name.Ring, showable: false},
 		{code: name.OvernightBlast, showable: true},
+		{code: name.AmbientBlast, showable: true},
 	},
 	chain.Mode: {
 		{code: name.WethMode, showable: false, fixed: true},

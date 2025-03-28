@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/ambient"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
@@ -173,4 +174,12 @@ func registerBlastFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x870a8F46b62B8BDeda4c02530C1750CddF2ED32e"), 18),
 		),
 	)
+
+	// Ambient
+	ctx.MustRegisterFactory(ambient.NewAmbientProtocolFactory(
+		ctx,
+		name.AmbientBlast,
+		common.HexToAddress("0xaAaaaAAAFfe404EE9433EEf0094b6382D81fb958"),
+		common.HexToAddress("0xA3BD3bE19012De72190c885FB270beb93e36a8A7"),
+	))
 }
