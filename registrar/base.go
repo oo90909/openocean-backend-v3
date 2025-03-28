@@ -600,6 +600,18 @@ func registerBaseGambits(ctx protocol.Context) {
 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		baseTokens["usdc"],
 	))
+
+	// Amped
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.AmpedBase,
+		common.HexToAddress("0xed33E4767B8d68bd7F64c429Ce4989686426a926"),
+		gambit.V1VariantDefault,
+		baseTokens["usdc"],
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8), // cbBTC
+		token.NewCachedToken(ctx.ChainId(), common.HexToAddress("0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"), 18, "VIRTUAL", "Virtual Protocol"),
+	))
 }
 
 func registerBaseCurves(ctx protocol.Context) {

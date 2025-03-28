@@ -500,10 +500,14 @@ func (p *gambitV1Protocol) initialize() (err error) {
 func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []any) (err error) {
 	chainlinks := make([]common.Address, len(p.tokens))
 	calls := make([]*multicall.ContractCall, len(p.tokens))
+	method := "aggregator"
+	if p.Name() == string(name.Amped) {
+		method = "pyth"
+	}
 	for i, raw := range raws {
 		chainlink := raw.(common.Address)
 		chainlinks[i] = chainlink
-		calls[i] = multicall.NewContract(chainlink, &abis.ChainlinkAbi).Call("aggregator") // get the underlying chainlink aggregator
+		calls[i] = multicall.NewContract(chainlink, &abis.ChainlinkAbi).Call(method) // get the underlying chainlink aggregator
 	}
 	p.chainlinks = chainlinks
 

@@ -50,4 +50,5 @@ const (
 	SushiSwapBase       ProtocolName = "SushiSwap"
 	SwaapV2Base         ProtocolName = "Swaap"
 	AaveV3Base          ProtocolName = "AaveV3"
+	AmpedBase           ProtocolName = "AmpedFinance"
 )

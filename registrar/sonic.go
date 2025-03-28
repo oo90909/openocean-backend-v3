@@ -6,10 +6,12 @@ import (
 	"time"
 
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
@@ -370,4 +372,43 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Amped
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Amped,
+		common.HexToAddress("0x5B8caae7cC6Ea61fb96Fd251C4Bc13e48749C7Da"),
+		gambit.V1VariantDefault,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6),
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18), // WETH
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x79bbF4508B1391af3A0F4B30bb5FC4aa9ab0E07C"), 18), // Anon
+	))
+
+	registerSonicCurves(ctx)
+
+}
+
+func registerSonicCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Sonic)
+
+	// CurveV1
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveSonic,
+			common.HexToAddress("0x427Caf62D66fCec08FA55F0991DBCA66a8BfA7E7"),
+		).AddNg(
+			common.HexToAddress("0xd3dc6b2c947f1bca4d4a85114b34a71985606cd2"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6), // USDT
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6), // USDC
+		).AddNg(
+			common.HexToAddress("0xff11f56281247ead18db76fd23b252156738fa94"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3bcE5CB273F0F148010BbEa2470e7b5df84C7812"), 18), // scETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18), // WETH
+		).AddNg(
+			common.HexToAddress("0x2fd7ccda50ed88fe17e15f3d5d8d51da4ccb43f3"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6), // scUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6), // USDC
+		),
+	)
 }
