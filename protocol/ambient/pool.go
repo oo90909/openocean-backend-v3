@@ -72,11 +72,13 @@ func (p *ambientProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 	s.LowestTick = low24
 	s.HighestTick = high24
+	s.FeeRate = p.pool.FeeRate
+	s.ProtocolTake = p.pool.ProtocolTake
 	return &s
 }
 
 func (p *ambientProtocol) Calls() []*multicall.ContractCall {
-	if p.tick == nil {
+	if p.tick == nil || p.pool.Schema == 0 {
 		return nil
 	}
 	f := p.Factory().(*AmbientProtocolFactory)
@@ -184,7 +186,7 @@ func (p *ambientProtocol) Compute(from token.Token, to token.Token, blockNumber 
 	gas := gasstation.GetOrDefault(p, 180_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		output := state.compute(from.Equals(p.base), input, p.pool)
+		output := state.compute(from.Equals(p.base), input)
 		return output, gas, nil
 	}
 }
@@ -226,6 +228,7 @@ func (p *ambientProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 			uint8(0),
 		)
 	}
+	data, _ = abi.Pack("userCmd", uint16(1), data[4:])
 
 	target := p.Factory().(*AmbientProtocolFactory).dex
 	var call openocean.IOpenOceanCallerCallDescription
@@ -234,7 +237,7 @@ func (p *ambientProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 	} else {
 		call = b.BuildCallWithTarget(data, target)
 	}
-	bias := big.NewInt(4 + 32*5)
+	bias := big.NewInt(4 + 32*8)
 
 	if from.Native() {
 		if b.FirstInRoute {

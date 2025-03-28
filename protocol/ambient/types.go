@@ -12,13 +12,13 @@ type swapPool struct {
 }
 
 type bookLevel struct {
-	bidLots *big.Int
-	askLots *big.Int
+	BidLots *big.Int `json:"b"`
+	AskLots *big.Int `json:"a"`
 }
 
 func toBookLevel(val *big.Int) (l bookLevel) {
-	l.bidLots = solidity.U96(new(big.Int).Set(val))
+	l.BidLots = solidity.U96(new(big.Int).Set(val))
 	askLots := new(big.Int).Lsh(val, 64)
-	l.askLots = solidity.U96(askLots.Rsh(askLots, 160))
+	l.AskLots = solidity.U96(askLots.Rsh(askLots, 160))
 	return
 }

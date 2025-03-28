@@ -42,6 +42,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Uni:       NewCachedToken(chain.Uni, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 	chain.Flare:     NewCachedToken(chain.Flare, common.HexToAddress("0x1D80c49BbBCd1C0911346656B529DF9E5c2F783d"), 18, "WBRRA", "Wrapped Flare"),
 	chain.MonadTest: NewCachedToken(chain.MonadTest, common.HexToAddress("0x760afe86e5de5fa0ee542fc7b7b713e1c5425701"), 18, "WMON", "Wrapped Monad"),
+	chain.Swell:     NewCachedToken(chain.MonadTest, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 }
 
 var stableTokens = set.NewMapSet([]string{

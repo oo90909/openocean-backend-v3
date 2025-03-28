@@ -3,7 +3,6 @@ package ambient
 import (
 	"math/big"
 
-	"backend.v3/abis/generated/croc"
 	"backend.v3/constants"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -19,30 +18,32 @@ func (c *curve) clone() *curve {
 }
 
 type ambientState struct {
-	Hash        common.Hash        `json:"h"`
-	Curve       curve              `json:"c"`
-	Terminus    map[int16]*big.Int `json:"tb"`
-	Mezzanine   map[int8]*big.Int  `json:"mb"`
-	Levels      map[int]bookLevel  `json:"l"`
-	LowestTick  int                `json:"lt"`
-	HighestTick int                `json:"ht"`
+	Hash         common.Hash        `json:"h"`
+	Curve        curve              `json:"c"`
+	Terminus     map[int16]*big.Int `json:"tb"`
+	Mezzanine    map[int8]*big.Int  `json:"mb"`
+	Levels       map[int]bookLevel  `json:"l"`
+	LowestTick   int                `json:"lt"`
+	HighestTick  int                `json:"ht"`
+	FeeRate      uint16             `json:"fr"`
+	ProtocolTake uint8              `json:"pt"`
 }
 
-func (s *ambientState) compute(zeroForOne bool, input *big.Int, pool croc.PoolSpecsPool) *big.Int {
+func (s *ambientState) compute(zeroForOne bool, input *big.Int) *big.Int {
 	var limitPrice *big.Int
 	if zeroForOne {
 		limitPrice, _ = getSqrtRatioAtTick(Tick(s.HighestTick))
 	} else {
 		limitPrice, _ = getSqrtRatioAtTick(Tick(s.LowestTick))
 	}
-	base, quote := s.swap(zeroForOne, input, limitPrice, pool)
+	base, quote := s.swap(zeroForOne, input, limitPrice)
 	if zeroForOne {
 		return new(big.Int).Neg(quote)
 	}
 	return new(big.Int).Neg(base)
 }
 
-func (s *ambientState) swap(zeroForOne bool, amount, limitPrice *big.Int, pool croc.PoolSpecsPool) (baseFlow, quoteFlow *big.Int) {
+func (s *ambientState) swap(zeroForOne bool, amount, limitPrice *big.Int) (baseFlow, quoteFlow *big.Int) {
 	if zeroForOne == (s.Curve.PriceRoot.Cmp(limitPrice) >= 0) {
 		return constants.BigZero, constants.BigZero
 	}
@@ -66,8 +67,8 @@ func (s *ambientState) swap(zeroForOne bool, amount, limitPrice *big.Int, pool c
 		limitPrice: limitPrice,
 	}
 	p := &swapPool{
-		feeRate:      pool.FeeRate,
-		protocolTake: pool.ProtocolTake,
+		feeRate:      s.FeeRate,
+		protocolTake: s.ProtocolTake,
 	}
 
 	for doMore := true; doMore; {
@@ -87,7 +88,7 @@ func (s *ambientState) swap(zeroForOne bool, amount, limitPrice *big.Int, pool c
 				}
 			}
 			if doMore {
-				midTick = s.adjTickLiq(accum, bumpTick, c, swap)
+				midTick = s.adjustTickLiquidity(accum, bumpTick, c, swap)
 			}
 		}
 	}
@@ -114,13 +115,13 @@ func (s *ambientState) pinBitmap(start Tick, upper bool) (Tick, bool) {
 	return next, spill
 }
 
-func (s *ambientState) adjTickLiq(accum *pairFlow, bumpTick Tick, c *curve, swap *swapDirective) Tick {
+func (s *ambientState) adjustTickLiquidity(accum *pairFlow, bumpTick Tick, c *curve, swap *swapDirective) Tick {
 	if !bumpTick.finite() {
 		return bumpTick
 	}
 
 	level := s.Levels[int(bumpTick)]
-	delta := netLotsOnLiquidity(level.bidLots, level.askLots)
+	delta := netLotsOnLiquidity(level.BidLots, level.AskLots)
 	if !swap.isBuy {
 		delta = delta.Neg(delta)
 	}

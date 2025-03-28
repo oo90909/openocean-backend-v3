@@ -823,6 +823,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BeanV2MonadTest, showable: true},
 		{code: name.LfjV22MonadTest, showable: true},
 	},
+	chain.Swell: {
+		{code: name.WethSwell, showable: false, fixed: true},
+		{code: name.AmbientSwell, showable: true},
+		{code: name.VelodromeV2Swell, showable: true},
+		{code: name.VelodromeV3Swell, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

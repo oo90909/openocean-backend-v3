@@ -151,7 +151,7 @@ func getTickAtSqrtRatio(sqrtRatioX64 *big.Int) (Tick, error) {
 
 	var msb int64
 	r := new(big.Int).Set(ratio)
-	for i := 7; i > 0; i-- {
+	for i := 7; i >= 0; i-- {
 		f := new(big.Int).Lsh(constants.BigOne, uint(math.Pow(2, float64(i))))
 		f = f.Sub(f, constants.BigOne)
 		if r.Cmp(f) > 0 {

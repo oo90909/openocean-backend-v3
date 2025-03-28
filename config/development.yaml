@@ -2,7 +2,6 @@ host: 0.0.0.0:8080
 redis:
     host: 127.0.0.1:6379
 storageServer: http://localhost:5800
-
 log:
     path: /tmp/server.log
     level: debug
@@ -355,6 +354,15 @@ monad_test:
     websocketUrl: "https://testnet-rpc.monad.xyz"
     jsonRpcUrl: "https://testnet-rpc.monad.xyz"
     callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
+
+swell:
+    websocketUrl: "https://rpc.ankr.com/swell"
+    jsonRpcUrl: "https://rpc.ankr.com/swell"
+    callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true

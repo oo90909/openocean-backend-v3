@@ -256,6 +256,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x5bE26527e817998A7206475496fDE1E68957c5A6"), 18, "USDY", "Ondo U.S. Dollar Yield"),
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xcDA86A272531e8640cD7F1a92c01839911B90bb0"), 18, "mETH", "mETH"),
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111"), 18, "WETH", "WETH"),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xdEAddEaDdeadDEadDEADDEAddEADDEAddead1111"), 18, "WETH", "WETH"),
 	},
 	chain.Manta: {
 		token.EtherOnChain(chain.Manta),
@@ -332,5 +333,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.MonadTest: {
 		token.EtherOnChain(chain.MonadTest),
 		token.EtherOnChain(chain.MonadTest).Wrapped(),
+	},
+	chain.Swell: {
+		token.EtherOnChain(chain.Swell),
+		token.EtherOnChain(chain.Swell).Wrapped(),
 	},
 }
