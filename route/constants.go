@@ -281,6 +281,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Rootstock: {
 		token.EtherOnChain(chain.Rootstock),
 		token.EtherOnChain(chain.Rootstock).Wrapped(),
+		token.NewCachedToken(chain.Rootstock, common.HexToAddress("0xEf213441a85DF4d7acBdAe0Cf78004E1e486BB96"), 18, "rUSDT", "rUSDT"),
+		token.NewCachedToken(chain.Rootstock, common.HexToAddress("0xAF368c91793cb22739386DFCBbB2f1A9E4bcBEBf"), 6, "USDT", "USDT"),
+		token.NewCachedToken(chain.Rootstock, common.HexToAddress("0xE700691Da7B9851F2F35f8b8182C69C53ccad9DB"), 18, "DOC", "Dollar on Chain"),
+		token.NewCachedToken(chain.Rootstock, common.HexToAddress("0x2aCc95758f8b5F583470bA265Eb685a8f45fC9D5"), 18, "RIF", "RIF"),
 	},
 	chain.OntEvm: {
 		token.EtherOnChain(chain.OntEvm),
