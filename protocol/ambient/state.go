@@ -3,8 +3,12 @@ package ambient
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 )
 
 func (c *curve) clone() *curve {
@@ -29,7 +33,14 @@ type ambientState struct {
 	ProtocolTake uint8              `json:"pt"`
 }
 
-func (s *ambientState) compute(zeroForOne bool, input *big.Int) *big.Int {
+func (s *ambientState) compute(zeroForOne bool, input *big.Int) (output *big.Int) {
+	defer func() {
+		if r := recover(); r != nil {
+			config.GlobalLogger().WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			output = constants.BigZero
+		}
+	}()
+
 	var limitPrice *big.Int
 	if zeroForOne {
 		limitPrice, _ = getSqrtRatioAtTick(Tick(s.HighestTick))
@@ -38,9 +49,11 @@ func (s *ambientState) compute(zeroForOne bool, input *big.Int) *big.Int {
 	}
 	base, quote := s.swap(zeroForOne, input, limitPrice)
 	if zeroForOne {
-		return new(big.Int).Neg(quote)
+		output = new(big.Int).Neg(quote)
+	} else {
+		output = new(big.Int).Neg(base)
 	}
-	return new(big.Int).Neg(base)
+	return math.BigMax(output, constants.BigZero)
 }
 
 func (s *ambientState) swap(zeroForOne bool, amount, limitPrice *big.Int) (baseFlow, quoteFlow *big.Int) {

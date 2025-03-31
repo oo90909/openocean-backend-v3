@@ -1,6 +1,10 @@
 package ambient
 
-import "math/big"
+import (
+	"math/big"
+
+	"backend.v3/pkg/solidity"
+)
 
 type swapDirective struct {
 	isBuy      bool
@@ -13,7 +17,7 @@ func assignFees(
 	liqFees *big.Int, exchFees *big.Int, inBaseQty bool,
 ) (paidBase *big.Int, paidQuote *big.Int, paidProto *big.Int) {
 	paidBase, paidQuote = new(big.Int), new(big.Int)
-	totalFees := new(big.Int).Add(liqFees, exchFees)
+	totalFees := solidity.ToInt128(new(big.Int).Add(liqFees, exchFees))
 	if inBaseQty {
 		paidQuote.Set(totalFees)
 	} else {

@@ -1,6 +1,10 @@
 package ambient
 
-import "math/big"
+import (
+	"math/big"
+
+	"backend.v3/pkg/solidity"
+)
 
 type pairFlow struct {
 	baseFlow   *big.Int
@@ -19,6 +23,6 @@ func (f *pairFlow) accumSwap(inBaseQty bool, base *big.Int, quote *big.Int, prot
 }
 
 func (f *pairFlow) accumFlow(base *big.Int, quote *big.Int) {
-	f.baseFlow.Add(f.baseFlow, base)
-	f.quoteFlow.Add(f.quoteFlow, quote)
+	f.baseFlow = solidity.ToInt128(f.baseFlow.Add(f.baseFlow, base))
+	f.quoteFlow = solidity.ToInt128(f.quoteFlow.Add(f.quoteFlow, quote))
 }

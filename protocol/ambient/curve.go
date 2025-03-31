@@ -74,8 +74,8 @@ func calcFeeOverFlow(flow *big.Int, feeRate uint16, protoProp uint8) (*big.Int, 
 	totalFee := new(big.Int).Mul(flow, big.NewInt(int64(feeRate)))
 	totalFee.Div(totalFee, big.NewInt(1_000_000))
 	protoFee := new(big.Int).Mul(totalFee, big.NewInt(int64(protoProp)))
-	protoFee.Div(protoFee, big.NewInt(256))
-	liqFee := new(big.Int).Sub(totalFee, protoFee)
+	protoFee = solidity.U128(protoFee.Div(protoFee, big.NewInt(256)))
+	liqFee := new(big.Int).Sub(solidity.U128(totalFee), protoFee)
 	return liqFee, protoFee
 }
 
@@ -157,7 +157,7 @@ func priceToTokenPrecision(liq *big.Int, price *big.Int, inBase bool) *big.Int {
 	step := divQ64(liq, new(big.Int).Sub(price, constants.BigOne))
 	start := divQ64(liq, price)
 	delta := new(big.Int).Sub(step, start)
-	return delta.Add(delta, constants.BigOne)
+	return solidity.U128(delta.Add(delta, constants.BigOne))
 }
 
 func (c *curve) swapOverCurve(inBase, isBuy bool, amount, limitPrice *big.Int) (paidBase, paidQuote, left *big.Int) {
