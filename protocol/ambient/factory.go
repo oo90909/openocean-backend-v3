@@ -64,7 +64,8 @@ func NewAmbientProtocolFactory(ctx protocol.Context, name name.ProtocolName, dex
 	return f
 }
 
-func (f *AmbientProtocolFactory) AfterRegistered(_ protocol.FactoryRegistry) {
+func (f *AmbientProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
+	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
 	go f.refreshPoolIndices()
 }
 
@@ -94,7 +95,7 @@ func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
 		state = new(poolIndices)
 		if value, _ := rdb.Get(key); value != "" {
 			if err = json.Unmarshal([]byte(value), state); err == nil && len(state.Indices) > 0 {
-				f.SetState(state, 0) // set the cached indices
+				f.SetState(state, f.StateBlockNumber()) // set the cached indices
 			}
 		}
 	}
@@ -122,7 +123,7 @@ func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
 	}
 
 	state = &poolIndices{Indices: indices}
-	f.SetState(state, 0)
+	f.SetState(state, f.StateBlockNumber())
 	if value, err := json.Marshal(state); err == nil {
 		rdb.Set(key, value)
 	}
