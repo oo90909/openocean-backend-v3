@@ -341,7 +341,7 @@ func registerBscFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
 		ctx,
 		name.WooV2Bsc,
-		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x5520385bFcf07Ec87C4c53A7d8d65595Dff69FA4"),
 		common.HexToAddress("0xAA9c15cd603428cA8ddD45e933F8EfE3Afbcc173"),
 	))
 
