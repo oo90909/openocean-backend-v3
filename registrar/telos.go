@@ -102,4 +102,19 @@ func registerTelosFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// UniswapV3 == Oku
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Telos,
+			common.HexToAddress("0xcb2436774C3e191c85056d248EF4260ce5f27A9D"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+			},
+		),
+	)
 }
