@@ -192,6 +192,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Celo, common.HexToAddress("0x37f750B7cC259A2f741AF45294f6a16572CF5cAd"), 6, "USDC", "USD Coin"),
 		token.NewCachedToken(chain.Celo, common.HexToAddress("0x617f3112bf5397D0467D315cC709EF968D9ba546"), 6, "USDT", "Tether USD"),
 		token.NewCachedToken(chain.Celo, common.HexToAddress("0x66803FB87aBd4aaC3cbB3fAd7C3aa01f6F3FB207"), 18, "WETH", "Wrapped Ether"),
+		token.NewCachedToken(chain.Celo, common.HexToAddress("0x918146359264C492BD6934071c6Bd31C854EDBc3"), 18, "mCUSD", "Moola interest bearing CUSD"),
 	},
 	chain.Aurora: {
 		token.EtherOnChain(chain.Aurora),
