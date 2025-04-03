@@ -387,6 +387,8 @@ func registerSonicFactories(ctx protocol.Context) {
 
 	registerSonicCurves(ctx)
 
+	// stout
+	registerSonicDusx(ctx)
 }
 
 func registerSonicCurves(ctx protocol.Context) {
@@ -410,6 +412,27 @@ func registerSonicCurves(ctx protocol.Context) {
 			common.HexToAddress("0x2fd7ccda50ed88fe17e15f3d5d8d51da4ccb43f3"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6), // scUSD
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6), // USDC
+		),
+	)
+}
+
+func registerSonicDusx(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Sonic)
+
+	ctx.MustRegisterFactory(
+		staking.NewDUSXPhrotocolFactory(
+			ctx,
+			name.Sout,
+			common.HexToAddress("0xa1ba6ee9ea1abb234281117a3e8ba0995252fd0a"),
+			common.HexToAddress("0x2a7d5d7D71332bbeA18fb72Ba335EaF4857A1b45"),
+		).Add(
+			common.HexToAddress("0x24E2A86176F209CcE828714c48f804fd7444A89a"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe30e73Cc52EF50A4E4a8b1a3dd0b002b2276F854"), 18), // DUSX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x29219dd400f2Bf60E5a23d13Be72B486D4038894"), 6),  // USDC.e
+		).Add(
+			common.HexToAddress("0xB969195dB5d756AC7a7EA78a69F20Fe1f172a494"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xe30e73Cc52EF50A4E4a8b1a3dd0b002b2276F854"), 18), // DUSX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6),  // USDT
 		),
 	)
 }
