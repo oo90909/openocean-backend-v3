@@ -141,7 +141,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
 		ctx,
 		name.WooV2Arb,
-		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x5520385bFcf07Ec87C4c53A7d8d65595Dff69FA4"),
 		common.HexToAddress("0x28D2B949024FE50627f1EbC5f0Ca3Ca721148E40"),
 	))
 
