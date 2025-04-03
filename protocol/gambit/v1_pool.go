@@ -109,6 +109,8 @@ var (
 		"type": "function"
 	}
 ]`))
+	abiSonicPyth    = common.HexToAddress("0x2880aB155794e7179c9eE2e38200202908C17B43")
+	abiSonicPythAbi = abis.Get(abi3.PythPriceABI)
 )
 
 type priceFeedVariant int
@@ -119,6 +121,7 @@ const (
 	priceFeedVaraintMycelium
 	priceFeedVaraintZkera
 	priceFeedVaraintNavigator
+	priceFeedVaraintAmped
 )
 
 func (v V1Variant) calls(vault, pf, fast, oracle *multicall.Contract, variant priceFeedVariant, token common.Address) []*multicall.ContractCall {
@@ -358,6 +361,8 @@ func (p *gambitV1Protocol) priceFeedVariant() priceFeedVariant {
 		return priceFeedVaraintZkera
 	case string(name.Navigator):
 		return priceFeedVaraintNavigator
+	case string(name.Amped):
+		return priceFeedVaraintAmped
 	default:
 		return 0
 	}
@@ -486,6 +491,8 @@ func (p *gambitV1Protocol) initialize() (err error) {
 			priceFeedIds[i] = raw.([32]byte)
 		}
 		p.priceFeedIds = priceFeedIds
+	case priceFeedVaraintAmped:
+		err = p.initializeDataPrices(m, raws[1:])
 	default:
 		err = p.initializeChainlinks(m, raws[1:])
 	}
@@ -500,14 +507,10 @@ func (p *gambitV1Protocol) initialize() (err error) {
 func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []any) (err error) {
 	chainlinks := make([]common.Address, len(p.tokens))
 	calls := make([]*multicall.ContractCall, len(p.tokens))
-	method := "aggregator"
-	if p.variant == V1VariantAmped {
-		method = "pyth"
-	}
 	for i, raw := range raws {
 		chainlink := raw.(common.Address)
 		chainlinks[i] = chainlink
-		calls[i] = multicall.NewContract(chainlink, &abis.ChainlinkAbi).Call(method) // get the underlying chainlink aggregator
+		calls[i] = multicall.NewContract(chainlink, &abis.ChainlinkAbi).Call("aggregator") // get the underlying chainlink aggregator
 	}
 	p.chainlinks = chainlinks
 
@@ -523,6 +526,30 @@ func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []a
 	}
 	p.chainlinkEvents = chainlinkEvents
 	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, p.chainlinkEvents...)
+	return
+}
+
+func (p *gambitV1Protocol) initializeDataPrices(m *multicall.Multicall, raws []any) (err error) {
+	chainlinks := make([]common.Address, len(raws))
+	calls := make([]*multicall.ContractCall, len(raws))
+	for i, raw := range raws {
+		chainlinks[i] = raw.(common.Address)
+		calls[i] = multicall.NewContract(raw.(common.Address), abiSonicPythAbi).Call("priceId")
+	}
+	p.chainlinks = chainlinks
+
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	_, raws, err = m.Aggregate(ctx, calls...)
+	if err != nil {
+		return
+	}
+	dataFeedIds := make([]common.Hash, len(raws))
+	for i, raw := range raws {
+		dataFeedIds[i] = raw.([32]byte)
+	}
+	p.dataFeedIds = dataFeedIds
+	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, abiSonicPyth)
 	return
 }
 
@@ -603,6 +630,18 @@ func (p *gambitV1Protocol) processLog(s *gambitV1State, log *types.Log, header *
 			if i := slices.Index(p.dataFeedIds, event.BeaconId); i >= 0 {
 				c := s.clone()
 				c.Price.Tokens[i].OraclePrice = event.Value
+				c.Tokens[i].MinPrice = c.Price.getPrice(i, false)
+				c.Tokens[i].MaxPrice = c.Price.getPrice(i, true)
+				return c, nil
+			}
+		} else if log.Address == abiSonicPyth && log.Topics[0] == abiSonicPythAbi.Events["PriceFeedUpdate"].ID {
+			event := new(abi3.PythPricePriceFeedUpdate)
+			if err := state.Unpack(event, "PriceFeedUpdate", abiSonicPythAbi, log); err != nil {
+				return nil, err
+			}
+			if i := slices.Index(p.dataFeedIds, event.Id); i >= 0 {
+				c := s.clone()
+				c.Price.Tokens[i].OraclePrice = big.NewInt(event.Price)
 				c.Tokens[i].MinPrice = c.Price.getPrice(i, false)
 				c.Tokens[i].MaxPrice = c.Price.getPrice(i, true)
 				return c, nil
