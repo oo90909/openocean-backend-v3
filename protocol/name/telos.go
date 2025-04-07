@@ -12,4 +12,5 @@ var (
 	VelocimeterCarbon     ProtocolName = "VelocimeterCarbon"
 	Meridian              ProtocolName = "Meridian"
 	ElkTelos              ProtocolName = "Elk"
+	UniswapV3Telos        ProtocolName = "UniswapV3"
 )

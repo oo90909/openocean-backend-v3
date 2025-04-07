@@ -185,7 +185,7 @@ func registerMantleFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
 		ctx,
 		name.WooV2Mantle,
-		common.HexToAddress("0xEd9e3f98bBed560e66B89AaC922E29D4596A9642"),
+		common.HexToAddress("0x5520385bFcf07Ec87C4c53A7d8d65595Dff69FA4"),
 		common.HexToAddress("0x86b223E83D2FA43456b433687c8F47A35a9bE24C"),
 	))
 

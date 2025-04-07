@@ -155,7 +155,7 @@ zksync:
 telos:
     websocketUrl: "wss://rpc.telos.net"
     jsonRpcUrl: "https://rpc.telos.net"
-    callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
+    callerContract: "0xB45373129B4220160b92bd2320869f44d48eCd01"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
     pollingInterval: 30
