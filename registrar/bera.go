@@ -79,13 +79,13 @@ func registerBeraFactories(ctx protocol.Context) {
 			var q struct {
 				PoolGetPools []balancer.V2BeraGraphPool `graphql:"poolGetPools(first: 1000, skip: $skip, where: {chainIn: BERACHAIN})"`
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			ctxq, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
-			err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
+			err := c.Query(ctxq, &q, map[string]any{"skip": graphql.Int(skip)})
 			if err != nil {
 				return nil, err
 			}
-			return balancer.PoolGetPoolsToPools((q.PoolGetPools)), nil
+			return balancer.PoolGetPoolsToPools((q.PoolGetPools), common.HexToAddress("0x4Be03f781C497A489E3cB0287833452cA9B9E80B"), ctx.ChainId()), nil
 		},
 	))
 

@@ -11,9 +11,11 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
 	"backend.v3/abis/generated/openocean"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/distribution"
+	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"backend.v3/state"
@@ -469,17 +471,31 @@ func (p *baseBalanceV2Protocol) composableBackend() (composableBalancerV2Protoco
 }
 
 var (
-	PoolGetPoolsToPools func(poolGetPools []V2BeraGraphPool) []V2GraphPool = func(poolGetPools []V2BeraGraphPool) []V2GraphPool {
+	PoolGetPoolsToPools func(poolGetPools []V2BeraGraphPool, vault common.Address, chainId chain.ChainId) []V2GraphPool = func(poolGetPools []V2BeraGraphPool, vault common.Address, chainId chain.ChainId) []V2GraphPool {
 		pools := make([]V2GraphPool, len(poolGetPools))
+		calls := make([]*multicall.ContractCall, len(poolGetPools))
+
+		mc := multicall.NewContract(vault, v2VaultAbi)
 		for i, v := range poolGetPools {
 			pools[i].Id = v.Id
 			pools[i].Address = v.Address
 			pools[i].PoolType = convertToCamelCase(string(v.Type))
 			pools[i].Tokens = v.AllTokens
 
-			tokenLists := make([]graphql.String, len(v.AllTokens))
-			for i, token := range v.AllTokens {
-				tokenLists[i] = token.Address
+			calls[i] = mc.Call("getPoolTokens", common.HexToHash(string(v.Id)))
+		}
+
+		ctx, _ := config.RpcContext()
+		m := multicall.MulticallOfChain(chainId)
+		_, raws, err := m.Aggregate(ctx, calls...)
+		if err != nil {
+			return []V2GraphPool{}
+		}
+		for i, raw := range raws {
+			poolInfo := raw.([]any)
+			tokenLists := make([]graphql.String, len(pools[i].Tokens))
+			for j, address := range poolInfo[0].([]common.Address) {
+				tokenLists[j] = graphql.String(strings.ToLower(address.Hex()))
 			}
 			pools[i].TokensList = tokenLists
 		}
