@@ -58,6 +58,16 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 		})
 		version.GET("/permit2", permit2Handler)
 	}
+	internal := r.Group("/internal/:chainId", func(c *gin.Context) {
+		flags, _ := strconv.Atoi(c.Query("flags"))
+		referrer := common.HexToAddress(c.Query("referrer"))
+		c.Set("flags", trade.FlagsOfReferrer(trade.SwapFlags(flags), referrer))
+	})
+	{
+		internal.GET("/quote_debug", func(c *gin.Context) {
+			handleQuoteDebug(c)
+		})
+	}
 	return r
 }
 

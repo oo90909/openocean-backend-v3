@@ -200,6 +200,12 @@ type Quote struct {
 	Path         *Path       `json:"path,omitempty"`
 }
 
+type QuoteDebug struct {
+	Quote
+
+	States map[string]string `json:"states"`
+}
+
 type Swap struct {
 	Quote
 
