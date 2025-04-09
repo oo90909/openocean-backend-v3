@@ -1,7 +1,7 @@
 // Code generated - DO NOT EDIT.
 // This file is a generated binding and any manual changes will be lost.
 
-package abi3
+package pyth
 
 import (
 	"errors"
@@ -29,113 +29,113 @@ var (
 	_ = abi.ConvertType
 )
 
-// PythPriceMetaData contains all meta data concerning the PythPrice contract.
-var PythPriceMetaData = &bind.MetaData{
+// PythAggregatorMetaData contains all meta data concerning the PythAggregator contract.
+var PythAggregatorMetaData = &bind.MetaData{
 	ABI: "[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_pyth\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"_priceId\",\"type\":\"bytes32\"},{\"internalType\":\"uint8\",\"name\":\"__decimals\",\"type\":\"uint8\"},{\"internalType\":\"uint8\",\"name\":\"__inputDecimals\",\"type\":\"uint8\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"decimals\",\"outputs\":[{\"internalType\":\"uint8\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"description\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"getAnswer\",\"outputs\":[{\"internalType\":\"int256\",\"name\":\"\",\"type\":\"int256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint80\",\"name\":\"_roundId\",\"type\":\"uint80\"}],\"name\":\"getRoundData\",\"outputs\":[{\"internalType\":\"uint80\",\"name\":\"roundId\",\"type\":\"uint80\"},{\"internalType\":\"int256\",\"name\":\"answer\",\"type\":\"int256\"},{\"internalType\":\"uint256\",\"name\":\"startedAt\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"updatedAt\",\"type\":\"uint256\"},{\"internalType\":\"uint80\",\"name\":\"answeredInRound\",\"type\":\"uint80\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"getTimestamp\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"latestAnswer\",\"outputs\":[{\"internalType\":\"int256\",\"name\":\"\",\"type\":\"int256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"latestRound\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"latestRoundData\",\"outputs\":[{\"internalType\":\"uint80\",\"name\":\"roundId\",\"type\":\"uint80\"},{\"internalType\":\"int256\",\"name\":\"answer\",\"type\":\"int256\"},{\"internalType\":\"uint256\",\"name\":\"startedAt\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"updatedAt\",\"type\":\"uint256\"},{\"internalType\":\"uint80\",\"name\":\"answeredInRound\",\"type\":\"uint80\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"latestTimestamp\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"priceId\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pyth\",\"outputs\":[{\"internalType\":\"contractIPyth\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes[]\",\"name\":\"priceUpdateData\",\"type\":\"bytes[]\"}],\"name\":\"updateFeeds\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"version\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"id\",\"type\":\"bytes32\"},{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"publishTime\",\"type\":\"uint64\"},{\"indexed\":false,\"internalType\":\"int64\",\"name\":\"price\",\"type\":\"int64\"},{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"conf\",\"type\":\"uint64\"}],\"name\":\"PriceFeedUpdate\",\"type\":\"event\"}]",
 }
 
-// PythPriceABI is the input ABI used to generate the binding from.
-// Deprecated: Use PythPriceMetaData.ABI instead.
-var PythPriceABI = PythPriceMetaData.ABI
+// PythAggregatorABI is the input ABI used to generate the binding from.
+// Deprecated: Use PythAggregatorMetaData.ABI instead.
+var PythAggregatorABI = PythAggregatorMetaData.ABI
 
-// PythPrice is an auto generated Go binding around an Ethereum contract.
-type PythPrice struct {
-	PythPriceCaller     // Read-only binding to the contract
-	PythPriceTransactor // Write-only binding to the contract
-	PythPriceFilterer   // Log filterer for contract events
+// PythAggregator is an auto generated Go binding around an Ethereum contract.
+type PythAggregator struct {
+	PythAggregatorCaller     // Read-only binding to the contract
+	PythAggregatorTransactor // Write-only binding to the contract
+	PythAggregatorFilterer   // Log filterer for contract events
 }
 
-// PythPriceCaller is an auto generated read-only Go binding around an Ethereum contract.
-type PythPriceCaller struct {
+// PythAggregatorCaller is an auto generated read-only Go binding around an Ethereum contract.
+type PythAggregatorCaller struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// PythPriceTransactor is an auto generated write-only Go binding around an Ethereum contract.
-type PythPriceTransactor struct {
+// PythAggregatorTransactor is an auto generated write-only Go binding around an Ethereum contract.
+type PythAggregatorTransactor struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// PythPriceFilterer is an auto generated log filtering Go binding around an Ethereum contract events.
-type PythPriceFilterer struct {
+// PythAggregatorFilterer is an auto generated log filtering Go binding around an Ethereum contract events.
+type PythAggregatorFilterer struct {
 	contract *bind.BoundContract // Generic contract wrapper for the low level calls
 }
 
-// PythPriceSession is an auto generated Go binding around an Ethereum contract,
+// PythAggregatorSession is an auto generated Go binding around an Ethereum contract,
 // with pre-set call and transact options.
-type PythPriceSession struct {
-	Contract     *PythPrice        // Generic contract binding to set the session for
+type PythAggregatorSession struct {
+	Contract     *PythAggregator   // Generic contract binding to set the session for
 	CallOpts     bind.CallOpts     // Call options to use throughout this session
 	TransactOpts bind.TransactOpts // Transaction auth options to use throughout this session
 }
 
-// PythPriceCallerSession is an auto generated read-only Go binding around an Ethereum contract,
+// PythAggregatorCallerSession is an auto generated read-only Go binding around an Ethereum contract,
 // with pre-set call options.
-type PythPriceCallerSession struct {
-	Contract *PythPriceCaller // Generic contract caller binding to set the session for
-	CallOpts bind.CallOpts    // Call options to use throughout this session
+type PythAggregatorCallerSession struct {
+	Contract *PythAggregatorCaller // Generic contract caller binding to set the session for
+	CallOpts bind.CallOpts         // Call options to use throughout this session
 }
 
-// PythPriceTransactorSession is an auto generated write-only Go binding around an Ethereum contract,
+// PythAggregatorTransactorSession is an auto generated write-only Go binding around an Ethereum contract,
 // with pre-set transact options.
-type PythPriceTransactorSession struct {
-	Contract     *PythPriceTransactor // Generic contract transactor binding to set the session for
-	TransactOpts bind.TransactOpts    // Transaction auth options to use throughout this session
+type PythAggregatorTransactorSession struct {
+	Contract     *PythAggregatorTransactor // Generic contract transactor binding to set the session for
+	TransactOpts bind.TransactOpts         // Transaction auth options to use throughout this session
 }
 
-// PythPriceRaw is an auto generated low-level Go binding around an Ethereum contract.
-type PythPriceRaw struct {
-	Contract *PythPrice // Generic contract binding to access the raw methods on
+// PythAggregatorRaw is an auto generated low-level Go binding around an Ethereum contract.
+type PythAggregatorRaw struct {
+	Contract *PythAggregator // Generic contract binding to access the raw methods on
 }
 
-// PythPriceCallerRaw is an auto generated low-level read-only Go binding around an Ethereum contract.
-type PythPriceCallerRaw struct {
-	Contract *PythPriceCaller // Generic read-only contract binding to access the raw methods on
+// PythAggregatorCallerRaw is an auto generated low-level read-only Go binding around an Ethereum contract.
+type PythAggregatorCallerRaw struct {
+	Contract *PythAggregatorCaller // Generic read-only contract binding to access the raw methods on
 }
 
-// PythPriceTransactorRaw is an auto generated low-level write-only Go binding around an Ethereum contract.
-type PythPriceTransactorRaw struct {
-	Contract *PythPriceTransactor // Generic write-only contract binding to access the raw methods on
+// PythAggregatorTransactorRaw is an auto generated low-level write-only Go binding around an Ethereum contract.
+type PythAggregatorTransactorRaw struct {
+	Contract *PythAggregatorTransactor // Generic write-only contract binding to access the raw methods on
 }
 
-// NewPythPrice creates a new instance of PythPrice, bound to a specific deployed contract.
-func NewPythPrice(address common.Address, backend bind.ContractBackend) (*PythPrice, error) {
-	contract, err := bindPythPrice(address, backend, backend, backend)
+// NewPythAggregator creates a new instance of PythAggregator, bound to a specific deployed contract.
+func NewPythAggregator(address common.Address, backend bind.ContractBackend) (*PythAggregator, error) {
+	contract, err := bindPythAggregator(address, backend, backend, backend)
 	if err != nil {
 		return nil, err
 	}
-	return &PythPrice{PythPriceCaller: PythPriceCaller{contract: contract}, PythPriceTransactor: PythPriceTransactor{contract: contract}, PythPriceFilterer: PythPriceFilterer{contract: contract}}, nil
+	return &PythAggregator{PythAggregatorCaller: PythAggregatorCaller{contract: contract}, PythAggregatorTransactor: PythAggregatorTransactor{contract: contract}, PythAggregatorFilterer: PythAggregatorFilterer{contract: contract}}, nil
 }
 
-// NewPythPriceCaller creates a new read-only instance of PythPrice, bound to a specific deployed contract.
-func NewPythPriceCaller(address common.Address, caller bind.ContractCaller) (*PythPriceCaller, error) {
-	contract, err := bindPythPrice(address, caller, nil, nil)
+// NewPythAggregatorCaller creates a new read-only instance of PythAggregator, bound to a specific deployed contract.
+func NewPythAggregatorCaller(address common.Address, caller bind.ContractCaller) (*PythAggregatorCaller, error) {
+	contract, err := bindPythAggregator(address, caller, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &PythPriceCaller{contract: contract}, nil
+	return &PythAggregatorCaller{contract: contract}, nil
 }
 
-// NewPythPriceTransactor creates a new write-only instance of PythPrice, bound to a specific deployed contract.
-func NewPythPriceTransactor(address common.Address, transactor bind.ContractTransactor) (*PythPriceTransactor, error) {
-	contract, err := bindPythPrice(address, nil, transactor, nil)
+// NewPythAggregatorTransactor creates a new write-only instance of PythAggregator, bound to a specific deployed contract.
+func NewPythAggregatorTransactor(address common.Address, transactor bind.ContractTransactor) (*PythAggregatorTransactor, error) {
+	contract, err := bindPythAggregator(address, nil, transactor, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &PythPriceTransactor{contract: contract}, nil
+	return &PythAggregatorTransactor{contract: contract}, nil
 }
 
-// NewPythPriceFilterer creates a new log filterer instance of PythPrice, bound to a specific deployed contract.
-func NewPythPriceFilterer(address common.Address, filterer bind.ContractFilterer) (*PythPriceFilterer, error) {
-	contract, err := bindPythPrice(address, nil, nil, filterer)
+// NewPythAggregatorFilterer creates a new log filterer instance of PythAggregator, bound to a specific deployed contract.
+func NewPythAggregatorFilterer(address common.Address, filterer bind.ContractFilterer) (*PythAggregatorFilterer, error) {
+	contract, err := bindPythAggregator(address, nil, nil, filterer)
 	if err != nil {
 		return nil, err
 	}
-	return &PythPriceFilterer{contract: contract}, nil
+	return &PythAggregatorFilterer{contract: contract}, nil
 }
 
-// bindPythPrice binds a generic wrapper to an already deployed contract.
-func bindPythPrice(address common.Address, caller bind.ContractCaller, transactor bind.ContractTransactor, filterer bind.ContractFilterer) (*bind.BoundContract, error) {
-	parsed, err := PythPriceMetaData.GetAbi()
+// bindPythAggregator binds a generic wrapper to an already deployed contract.
+func bindPythAggregator(address common.Address, caller bind.ContractCaller, transactor bind.ContractTransactor, filterer bind.ContractFilterer) (*bind.BoundContract, error) {
+	parsed, err := PythAggregatorMetaData.GetAbi()
 	if err != nil {
 		return nil, err
 	}
@@ -146,46 +146,46 @@ func bindPythPrice(address common.Address, caller bind.ContractCaller, transacto
 // sets the output to result. The result type might be a single field for simple
 // returns, a slice of interfaces for anonymous returns and a struct for named
 // returns.
-func (_PythPrice *PythPriceRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
-	return _PythPrice.Contract.PythPriceCaller.contract.Call(opts, result, method, params...)
+func (_PythAggregator *PythAggregatorRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
+	return _PythAggregator.Contract.PythAggregatorCaller.contract.Call(opts, result, method, params...)
 }
 
 // Transfer initiates a plain transaction to move funds to the contract, calling
 // its default method if one is available.
-func (_PythPrice *PythPriceRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _PythPrice.Contract.PythPriceTransactor.contract.Transfer(opts)
+func (_PythAggregator *PythAggregatorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _PythAggregator.Contract.PythAggregatorTransactor.contract.Transfer(opts)
 }
 
 // Transact invokes the (paid) contract method with params as input values.
-func (_PythPrice *PythPriceRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
-	return _PythPrice.Contract.PythPriceTransactor.contract.Transact(opts, method, params...)
+func (_PythAggregator *PythAggregatorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
+	return _PythAggregator.Contract.PythAggregatorTransactor.contract.Transact(opts, method, params...)
 }
 
 // Call invokes the (constant) contract method with params as input values and
 // sets the output to result. The result type might be a single field for simple
 // returns, a slice of interfaces for anonymous returns and a struct for named
 // returns.
-func (_PythPrice *PythPriceCallerRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
-	return _PythPrice.Contract.contract.Call(opts, result, method, params...)
+func (_PythAggregator *PythAggregatorCallerRaw) Call(opts *bind.CallOpts, result *[]interface{}, method string, params ...interface{}) error {
+	return _PythAggregator.Contract.contract.Call(opts, result, method, params...)
 }
 
 // Transfer initiates a plain transaction to move funds to the contract, calling
 // its default method if one is available.
-func (_PythPrice *PythPriceTransactorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
-	return _PythPrice.Contract.contract.Transfer(opts)
+func (_PythAggregator *PythAggregatorTransactorRaw) Transfer(opts *bind.TransactOpts) (*types.Transaction, error) {
+	return _PythAggregator.Contract.contract.Transfer(opts)
 }
 
 // Transact invokes the (paid) contract method with params as input values.
-func (_PythPrice *PythPriceTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
-	return _PythPrice.Contract.contract.Transact(opts, method, params...)
+func (_PythAggregator *PythAggregatorTransactorRaw) Transact(opts *bind.TransactOpts, method string, params ...interface{}) (*types.Transaction, error) {
+	return _PythAggregator.Contract.contract.Transact(opts, method, params...)
 }
 
 // Decimals is a free data retrieval call binding the contract method 0x313ce567.
 //
 // Solidity: function decimals() view returns(uint8)
-func (_PythPrice *PythPriceCaller) Decimals(opts *bind.CallOpts) (uint8, error) {
+func (_PythAggregator *PythAggregatorCaller) Decimals(opts *bind.CallOpts) (uint8, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "decimals")
+	err := _PythAggregator.contract.Call(opts, &out, "decimals")
 
 	if err != nil {
 		return *new(uint8), err
@@ -200,23 +200,23 @@ func (_PythPrice *PythPriceCaller) Decimals(opts *bind.CallOpts) (uint8, error) 
 // Decimals is a free data retrieval call binding the contract method 0x313ce567.
 //
 // Solidity: function decimals() view returns(uint8)
-func (_PythPrice *PythPriceSession) Decimals() (uint8, error) {
-	return _PythPrice.Contract.Decimals(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) Decimals() (uint8, error) {
+	return _PythAggregator.Contract.Decimals(&_PythAggregator.CallOpts)
 }
 
 // Decimals is a free data retrieval call binding the contract method 0x313ce567.
 //
 // Solidity: function decimals() view returns(uint8)
-func (_PythPrice *PythPriceCallerSession) Decimals() (uint8, error) {
-	return _PythPrice.Contract.Decimals(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) Decimals() (uint8, error) {
+	return _PythAggregator.Contract.Decimals(&_PythAggregator.CallOpts)
 }
 
 // Description is a free data retrieval call binding the contract method 0x7284e416.
 //
 // Solidity: function description() pure returns(string)
-func (_PythPrice *PythPriceCaller) Description(opts *bind.CallOpts) (string, error) {
+func (_PythAggregator *PythAggregatorCaller) Description(opts *bind.CallOpts) (string, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "description")
+	err := _PythAggregator.contract.Call(opts, &out, "description")
 
 	if err != nil {
 		return *new(string), err
@@ -231,23 +231,23 @@ func (_PythPrice *PythPriceCaller) Description(opts *bind.CallOpts) (string, err
 // Description is a free data retrieval call binding the contract method 0x7284e416.
 //
 // Solidity: function description() pure returns(string)
-func (_PythPrice *PythPriceSession) Description() (string, error) {
-	return _PythPrice.Contract.Description(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) Description() (string, error) {
+	return _PythAggregator.Contract.Description(&_PythAggregator.CallOpts)
 }
 
 // Description is a free data retrieval call binding the contract method 0x7284e416.
 //
 // Solidity: function description() pure returns(string)
-func (_PythPrice *PythPriceCallerSession) Description() (string, error) {
-	return _PythPrice.Contract.Description(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) Description() (string, error) {
+	return _PythAggregator.Contract.Description(&_PythAggregator.CallOpts)
 }
 
 // GetAnswer is a free data retrieval call binding the contract method 0xb5ab58dc.
 //
 // Solidity: function getAnswer(uint256 ) view returns(int256)
-func (_PythPrice *PythPriceCaller) GetAnswer(opts *bind.CallOpts, arg0 *big.Int) (*big.Int, error) {
+func (_PythAggregator *PythAggregatorCaller) GetAnswer(opts *bind.CallOpts, arg0 *big.Int) (*big.Int, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "getAnswer", arg0)
+	err := _PythAggregator.contract.Call(opts, &out, "getAnswer", arg0)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -262,21 +262,21 @@ func (_PythPrice *PythPriceCaller) GetAnswer(opts *bind.CallOpts, arg0 *big.Int)
 // GetAnswer is a free data retrieval call binding the contract method 0xb5ab58dc.
 //
 // Solidity: function getAnswer(uint256 ) view returns(int256)
-func (_PythPrice *PythPriceSession) GetAnswer(arg0 *big.Int) (*big.Int, error) {
-	return _PythPrice.Contract.GetAnswer(&_PythPrice.CallOpts, arg0)
+func (_PythAggregator *PythAggregatorSession) GetAnswer(arg0 *big.Int) (*big.Int, error) {
+	return _PythAggregator.Contract.GetAnswer(&_PythAggregator.CallOpts, arg0)
 }
 
 // GetAnswer is a free data retrieval call binding the contract method 0xb5ab58dc.
 //
 // Solidity: function getAnswer(uint256 ) view returns(int256)
-func (_PythPrice *PythPriceCallerSession) GetAnswer(arg0 *big.Int) (*big.Int, error) {
-	return _PythPrice.Contract.GetAnswer(&_PythPrice.CallOpts, arg0)
+func (_PythAggregator *PythAggregatorCallerSession) GetAnswer(arg0 *big.Int) (*big.Int, error) {
+	return _PythAggregator.Contract.GetAnswer(&_PythAggregator.CallOpts, arg0)
 }
 
 // GetRoundData is a free data retrieval call binding the contract method 0x9a6fc8f5.
 //
 // Solidity: function getRoundData(uint80 _roundId) view returns(uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
-func (_PythPrice *PythPriceCaller) GetRoundData(opts *bind.CallOpts, _roundId *big.Int) (struct {
+func (_PythAggregator *PythAggregatorCaller) GetRoundData(opts *bind.CallOpts, _roundId *big.Int) (struct {
 	RoundId         *big.Int
 	Answer          *big.Int
 	StartedAt       *big.Int
@@ -284,7 +284,7 @@ func (_PythPrice *PythPriceCaller) GetRoundData(opts *bind.CallOpts, _roundId *b
 	AnsweredInRound *big.Int
 }, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "getRoundData", _roundId)
+	err := _PythAggregator.contract.Call(opts, &out, "getRoundData", _roundId)
 
 	outstruct := new(struct {
 		RoundId         *big.Int
@@ -310,35 +310,35 @@ func (_PythPrice *PythPriceCaller) GetRoundData(opts *bind.CallOpts, _roundId *b
 // GetRoundData is a free data retrieval call binding the contract method 0x9a6fc8f5.
 //
 // Solidity: function getRoundData(uint80 _roundId) view returns(uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
-func (_PythPrice *PythPriceSession) GetRoundData(_roundId *big.Int) (struct {
+func (_PythAggregator *PythAggregatorSession) GetRoundData(_roundId *big.Int) (struct {
 	RoundId         *big.Int
 	Answer          *big.Int
 	StartedAt       *big.Int
 	UpdatedAt       *big.Int
 	AnsweredInRound *big.Int
 }, error) {
-	return _PythPrice.Contract.GetRoundData(&_PythPrice.CallOpts, _roundId)
+	return _PythAggregator.Contract.GetRoundData(&_PythAggregator.CallOpts, _roundId)
 }
 
 // GetRoundData is a free data retrieval call binding the contract method 0x9a6fc8f5.
 //
 // Solidity: function getRoundData(uint80 _roundId) view returns(uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
-func (_PythPrice *PythPriceCallerSession) GetRoundData(_roundId *big.Int) (struct {
+func (_PythAggregator *PythAggregatorCallerSession) GetRoundData(_roundId *big.Int) (struct {
 	RoundId         *big.Int
 	Answer          *big.Int
 	StartedAt       *big.Int
 	UpdatedAt       *big.Int
 	AnsweredInRound *big.Int
 }, error) {
-	return _PythPrice.Contract.GetRoundData(&_PythPrice.CallOpts, _roundId)
+	return _PythAggregator.Contract.GetRoundData(&_PythAggregator.CallOpts, _roundId)
 }
 
 // GetTimestamp is a free data retrieval call binding the contract method 0xb633620c.
 //
 // Solidity: function getTimestamp(uint256 ) view returns(uint256)
-func (_PythPrice *PythPriceCaller) GetTimestamp(opts *bind.CallOpts, arg0 *big.Int) (*big.Int, error) {
+func (_PythAggregator *PythAggregatorCaller) GetTimestamp(opts *bind.CallOpts, arg0 *big.Int) (*big.Int, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "getTimestamp", arg0)
+	err := _PythAggregator.contract.Call(opts, &out, "getTimestamp", arg0)
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -353,23 +353,23 @@ func (_PythPrice *PythPriceCaller) GetTimestamp(opts *bind.CallOpts, arg0 *big.I
 // GetTimestamp is a free data retrieval call binding the contract method 0xb633620c.
 //
 // Solidity: function getTimestamp(uint256 ) view returns(uint256)
-func (_PythPrice *PythPriceSession) GetTimestamp(arg0 *big.Int) (*big.Int, error) {
-	return _PythPrice.Contract.GetTimestamp(&_PythPrice.CallOpts, arg0)
+func (_PythAggregator *PythAggregatorSession) GetTimestamp(arg0 *big.Int) (*big.Int, error) {
+	return _PythAggregator.Contract.GetTimestamp(&_PythAggregator.CallOpts, arg0)
 }
 
 // GetTimestamp is a free data retrieval call binding the contract method 0xb633620c.
 //
 // Solidity: function getTimestamp(uint256 ) view returns(uint256)
-func (_PythPrice *PythPriceCallerSession) GetTimestamp(arg0 *big.Int) (*big.Int, error) {
-	return _PythPrice.Contract.GetTimestamp(&_PythPrice.CallOpts, arg0)
+func (_PythAggregator *PythAggregatorCallerSession) GetTimestamp(arg0 *big.Int) (*big.Int, error) {
+	return _PythAggregator.Contract.GetTimestamp(&_PythAggregator.CallOpts, arg0)
 }
 
 // LatestAnswer is a free data retrieval call binding the contract method 0x50d25bcd.
 //
 // Solidity: function latestAnswer() view returns(int256)
-func (_PythPrice *PythPriceCaller) LatestAnswer(opts *bind.CallOpts) (*big.Int, error) {
+func (_PythAggregator *PythAggregatorCaller) LatestAnswer(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "latestAnswer")
+	err := _PythAggregator.contract.Call(opts, &out, "latestAnswer")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -384,23 +384,23 @@ func (_PythPrice *PythPriceCaller) LatestAnswer(opts *bind.CallOpts) (*big.Int, 
 // LatestAnswer is a free data retrieval call binding the contract method 0x50d25bcd.
 //
 // Solidity: function latestAnswer() view returns(int256)
-func (_PythPrice *PythPriceSession) LatestAnswer() (*big.Int, error) {
-	return _PythPrice.Contract.LatestAnswer(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) LatestAnswer() (*big.Int, error) {
+	return _PythAggregator.Contract.LatestAnswer(&_PythAggregator.CallOpts)
 }
 
 // LatestAnswer is a free data retrieval call binding the contract method 0x50d25bcd.
 //
 // Solidity: function latestAnswer() view returns(int256)
-func (_PythPrice *PythPriceCallerSession) LatestAnswer() (*big.Int, error) {
-	return _PythPrice.Contract.LatestAnswer(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) LatestAnswer() (*big.Int, error) {
+	return _PythAggregator.Contract.LatestAnswer(&_PythAggregator.CallOpts)
 }
 
 // LatestRound is a free data retrieval call binding the contract method 0x668a0f02.
 //
 // Solidity: function latestRound() view returns(uint256)
-func (_PythPrice *PythPriceCaller) LatestRound(opts *bind.CallOpts) (*big.Int, error) {
+func (_PythAggregator *PythAggregatorCaller) LatestRound(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "latestRound")
+	err := _PythAggregator.contract.Call(opts, &out, "latestRound")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -415,21 +415,21 @@ func (_PythPrice *PythPriceCaller) LatestRound(opts *bind.CallOpts) (*big.Int, e
 // LatestRound is a free data retrieval call binding the contract method 0x668a0f02.
 //
 // Solidity: function latestRound() view returns(uint256)
-func (_PythPrice *PythPriceSession) LatestRound() (*big.Int, error) {
-	return _PythPrice.Contract.LatestRound(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) LatestRound() (*big.Int, error) {
+	return _PythAggregator.Contract.LatestRound(&_PythAggregator.CallOpts)
 }
 
 // LatestRound is a free data retrieval call binding the contract method 0x668a0f02.
 //
 // Solidity: function latestRound() view returns(uint256)
-func (_PythPrice *PythPriceCallerSession) LatestRound() (*big.Int, error) {
-	return _PythPrice.Contract.LatestRound(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) LatestRound() (*big.Int, error) {
+	return _PythAggregator.Contract.LatestRound(&_PythAggregator.CallOpts)
 }
 
 // LatestRoundData is a free data retrieval call binding the contract method 0xfeaf968c.
 //
 // Solidity: function latestRoundData() view returns(uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
-func (_PythPrice *PythPriceCaller) LatestRoundData(opts *bind.CallOpts) (struct {
+func (_PythAggregator *PythAggregatorCaller) LatestRoundData(opts *bind.CallOpts) (struct {
 	RoundId         *big.Int
 	Answer          *big.Int
 	StartedAt       *big.Int
@@ -437,7 +437,7 @@ func (_PythPrice *PythPriceCaller) LatestRoundData(opts *bind.CallOpts) (struct 
 	AnsweredInRound *big.Int
 }, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "latestRoundData")
+	err := _PythAggregator.contract.Call(opts, &out, "latestRoundData")
 
 	outstruct := new(struct {
 		RoundId         *big.Int
@@ -463,35 +463,35 @@ func (_PythPrice *PythPriceCaller) LatestRoundData(opts *bind.CallOpts) (struct 
 // LatestRoundData is a free data retrieval call binding the contract method 0xfeaf968c.
 //
 // Solidity: function latestRoundData() view returns(uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
-func (_PythPrice *PythPriceSession) LatestRoundData() (struct {
+func (_PythAggregator *PythAggregatorSession) LatestRoundData() (struct {
 	RoundId         *big.Int
 	Answer          *big.Int
 	StartedAt       *big.Int
 	UpdatedAt       *big.Int
 	AnsweredInRound *big.Int
 }, error) {
-	return _PythPrice.Contract.LatestRoundData(&_PythPrice.CallOpts)
+	return _PythAggregator.Contract.LatestRoundData(&_PythAggregator.CallOpts)
 }
 
 // LatestRoundData is a free data retrieval call binding the contract method 0xfeaf968c.
 //
 // Solidity: function latestRoundData() view returns(uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
-func (_PythPrice *PythPriceCallerSession) LatestRoundData() (struct {
+func (_PythAggregator *PythAggregatorCallerSession) LatestRoundData() (struct {
 	RoundId         *big.Int
 	Answer          *big.Int
 	StartedAt       *big.Int
 	UpdatedAt       *big.Int
 	AnsweredInRound *big.Int
 }, error) {
-	return _PythPrice.Contract.LatestRoundData(&_PythPrice.CallOpts)
+	return _PythAggregator.Contract.LatestRoundData(&_PythAggregator.CallOpts)
 }
 
 // LatestTimestamp is a free data retrieval call binding the contract method 0x8205bf6a.
 //
 // Solidity: function latestTimestamp() view returns(uint256)
-func (_PythPrice *PythPriceCaller) LatestTimestamp(opts *bind.CallOpts) (*big.Int, error) {
+func (_PythAggregator *PythAggregatorCaller) LatestTimestamp(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "latestTimestamp")
+	err := _PythAggregator.contract.Call(opts, &out, "latestTimestamp")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -506,23 +506,23 @@ func (_PythPrice *PythPriceCaller) LatestTimestamp(opts *bind.CallOpts) (*big.In
 // LatestTimestamp is a free data retrieval call binding the contract method 0x8205bf6a.
 //
 // Solidity: function latestTimestamp() view returns(uint256)
-func (_PythPrice *PythPriceSession) LatestTimestamp() (*big.Int, error) {
-	return _PythPrice.Contract.LatestTimestamp(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) LatestTimestamp() (*big.Int, error) {
+	return _PythAggregator.Contract.LatestTimestamp(&_PythAggregator.CallOpts)
 }
 
 // LatestTimestamp is a free data retrieval call binding the contract method 0x8205bf6a.
 //
 // Solidity: function latestTimestamp() view returns(uint256)
-func (_PythPrice *PythPriceCallerSession) LatestTimestamp() (*big.Int, error) {
-	return _PythPrice.Contract.LatestTimestamp(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) LatestTimestamp() (*big.Int, error) {
+	return _PythAggregator.Contract.LatestTimestamp(&_PythAggregator.CallOpts)
 }
 
 // PriceId is a free data retrieval call binding the contract method 0x31189334.
 //
 // Solidity: function priceId() view returns(bytes32)
-func (_PythPrice *PythPriceCaller) PriceId(opts *bind.CallOpts) ([32]byte, error) {
+func (_PythAggregator *PythAggregatorCaller) PriceId(opts *bind.CallOpts) ([32]byte, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "priceId")
+	err := _PythAggregator.contract.Call(opts, &out, "priceId")
 
 	if err != nil {
 		return *new([32]byte), err
@@ -537,23 +537,23 @@ func (_PythPrice *PythPriceCaller) PriceId(opts *bind.CallOpts) ([32]byte, error
 // PriceId is a free data retrieval call binding the contract method 0x31189334.
 //
 // Solidity: function priceId() view returns(bytes32)
-func (_PythPrice *PythPriceSession) PriceId() ([32]byte, error) {
-	return _PythPrice.Contract.PriceId(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) PriceId() ([32]byte, error) {
+	return _PythAggregator.Contract.PriceId(&_PythAggregator.CallOpts)
 }
 
 // PriceId is a free data retrieval call binding the contract method 0x31189334.
 //
 // Solidity: function priceId() view returns(bytes32)
-func (_PythPrice *PythPriceCallerSession) PriceId() ([32]byte, error) {
-	return _PythPrice.Contract.PriceId(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) PriceId() ([32]byte, error) {
+	return _PythAggregator.Contract.PriceId(&_PythAggregator.CallOpts)
 }
 
 // Pyth is a free data retrieval call binding the contract method 0xf98d06f0.
 //
 // Solidity: function pyth() view returns(address)
-func (_PythPrice *PythPriceCaller) Pyth(opts *bind.CallOpts) (common.Address, error) {
+func (_PythAggregator *PythAggregatorCaller) Pyth(opts *bind.CallOpts) (common.Address, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "pyth")
+	err := _PythAggregator.contract.Call(opts, &out, "pyth")
 
 	if err != nil {
 		return *new(common.Address), err
@@ -568,23 +568,23 @@ func (_PythPrice *PythPriceCaller) Pyth(opts *bind.CallOpts) (common.Address, er
 // Pyth is a free data retrieval call binding the contract method 0xf98d06f0.
 //
 // Solidity: function pyth() view returns(address)
-func (_PythPrice *PythPriceSession) Pyth() (common.Address, error) {
-	return _PythPrice.Contract.Pyth(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) Pyth() (common.Address, error) {
+	return _PythAggregator.Contract.Pyth(&_PythAggregator.CallOpts)
 }
 
 // Pyth is a free data retrieval call binding the contract method 0xf98d06f0.
 //
 // Solidity: function pyth() view returns(address)
-func (_PythPrice *PythPriceCallerSession) Pyth() (common.Address, error) {
-	return _PythPrice.Contract.Pyth(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) Pyth() (common.Address, error) {
+	return _PythAggregator.Contract.Pyth(&_PythAggregator.CallOpts)
 }
 
 // Version is a free data retrieval call binding the contract method 0x54fd4d50.
 //
 // Solidity: function version() pure returns(uint256)
-func (_PythPrice *PythPriceCaller) Version(opts *bind.CallOpts) (*big.Int, error) {
+func (_PythAggregator *PythAggregatorCaller) Version(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
-	err := _PythPrice.contract.Call(opts, &out, "version")
+	err := _PythAggregator.contract.Call(opts, &out, "version")
 
 	if err != nil {
 		return *new(*big.Int), err
@@ -599,41 +599,41 @@ func (_PythPrice *PythPriceCaller) Version(opts *bind.CallOpts) (*big.Int, error
 // Version is a free data retrieval call binding the contract method 0x54fd4d50.
 //
 // Solidity: function version() pure returns(uint256)
-func (_PythPrice *PythPriceSession) Version() (*big.Int, error) {
-	return _PythPrice.Contract.Version(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorSession) Version() (*big.Int, error) {
+	return _PythAggregator.Contract.Version(&_PythAggregator.CallOpts)
 }
 
 // Version is a free data retrieval call binding the contract method 0x54fd4d50.
 //
 // Solidity: function version() pure returns(uint256)
-func (_PythPrice *PythPriceCallerSession) Version() (*big.Int, error) {
-	return _PythPrice.Contract.Version(&_PythPrice.CallOpts)
+func (_PythAggregator *PythAggregatorCallerSession) Version() (*big.Int, error) {
+	return _PythAggregator.Contract.Version(&_PythAggregator.CallOpts)
 }
 
 // UpdateFeeds is a paid mutator transaction binding the contract method 0xbc36c0a9.
 //
 // Solidity: function updateFeeds(bytes[] priceUpdateData) payable returns()
-func (_PythPrice *PythPriceTransactor) UpdateFeeds(opts *bind.TransactOpts, priceUpdateData [][]byte) (*types.Transaction, error) {
-	return _PythPrice.contract.Transact(opts, "updateFeeds", priceUpdateData)
+func (_PythAggregator *PythAggregatorTransactor) UpdateFeeds(opts *bind.TransactOpts, priceUpdateData [][]byte) (*types.Transaction, error) {
+	return _PythAggregator.contract.Transact(opts, "updateFeeds", priceUpdateData)
 }
 
 // UpdateFeeds is a paid mutator transaction binding the contract method 0xbc36c0a9.
 //
 // Solidity: function updateFeeds(bytes[] priceUpdateData) payable returns()
-func (_PythPrice *PythPriceSession) UpdateFeeds(priceUpdateData [][]byte) (*types.Transaction, error) {
-	return _PythPrice.Contract.UpdateFeeds(&_PythPrice.TransactOpts, priceUpdateData)
+func (_PythAggregator *PythAggregatorSession) UpdateFeeds(priceUpdateData [][]byte) (*types.Transaction, error) {
+	return _PythAggregator.Contract.UpdateFeeds(&_PythAggregator.TransactOpts, priceUpdateData)
 }
 
 // UpdateFeeds is a paid mutator transaction binding the contract method 0xbc36c0a9.
 //
 // Solidity: function updateFeeds(bytes[] priceUpdateData) payable returns()
-func (_PythPrice *PythPriceTransactorSession) UpdateFeeds(priceUpdateData [][]byte) (*types.Transaction, error) {
-	return _PythPrice.Contract.UpdateFeeds(&_PythPrice.TransactOpts, priceUpdateData)
+func (_PythAggregator *PythAggregatorTransactorSession) UpdateFeeds(priceUpdateData [][]byte) (*types.Transaction, error) {
+	return _PythAggregator.Contract.UpdateFeeds(&_PythAggregator.TransactOpts, priceUpdateData)
 }
 
-// PythPricePriceFeedUpdateIterator is returned from FilterPriceFeedUpdate and is used to iterate over the raw logs and unpacked data for PriceFeedUpdate events raised by the PythPrice contract.
-type PythPricePriceFeedUpdateIterator struct {
-	Event *PythPricePriceFeedUpdate // Event containing the contract specifics and raw log
+// PythAggregatorPriceFeedUpdateIterator is returned from FilterPriceFeedUpdate and is used to iterate over the raw logs and unpacked data for PriceFeedUpdate events raised by the PythAggregator contract.
+type PythAggregatorPriceFeedUpdateIterator struct {
+	Event *PythAggregatorPriceFeedUpdate // Event containing the contract specifics and raw log
 
 	contract *bind.BoundContract // Generic contract to use for unpacking event data
 	event    string              // Event name to use for unpacking event data
@@ -647,7 +647,7 @@ type PythPricePriceFeedUpdateIterator struct {
 // Next advances the iterator to the subsequent event, returning whether there
 // are any more events found. In case of a retrieval or parsing error, false is
 // returned and Error() can be queried for the exact failure.
-func (it *PythPricePriceFeedUpdateIterator) Next() bool {
+func (it *PythAggregatorPriceFeedUpdateIterator) Next() bool {
 	// If the iterator failed, stop iterating
 	if it.fail != nil {
 		return false
@@ -656,7 +656,7 @@ func (it *PythPricePriceFeedUpdateIterator) Next() bool {
 	if it.done {
 		select {
 		case log := <-it.logs:
-			it.Event = new(PythPricePriceFeedUpdate)
+			it.Event = new(PythAggregatorPriceFeedUpdate)
 			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 				it.fail = err
 				return false
@@ -671,7 +671,7 @@ func (it *PythPricePriceFeedUpdateIterator) Next() bool {
 	// Iterator still in progress, wait for either a data or an error event
 	select {
 	case log := <-it.logs:
-		it.Event = new(PythPricePriceFeedUpdate)
+		it.Event = new(PythAggregatorPriceFeedUpdate)
 		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
 			it.fail = err
 			return false
@@ -687,19 +687,19 @@ func (it *PythPricePriceFeedUpdateIterator) Next() bool {
 }
 
 // Error returns any retrieval or parsing error occurred during filtering.
-func (it *PythPricePriceFeedUpdateIterator) Error() error {
+func (it *PythAggregatorPriceFeedUpdateIterator) Error() error {
 	return it.fail
 }
 
 // Close terminates the iteration process, releasing any pending underlying
 // resources.
-func (it *PythPricePriceFeedUpdateIterator) Close() error {
+func (it *PythAggregatorPriceFeedUpdateIterator) Close() error {
 	it.sub.Unsubscribe()
 	return nil
 }
 
-// PythPricePriceFeedUpdate represents a PriceFeedUpdate event raised by the PythPrice contract.
-type PythPricePriceFeedUpdate struct {
+// PythAggregatorPriceFeedUpdate represents a PriceFeedUpdate event raised by the PythAggregator contract.
+type PythAggregatorPriceFeedUpdate struct {
 	Id          [32]byte
 	PublishTime uint64
 	Price       int64
@@ -710,31 +710,31 @@ type PythPricePriceFeedUpdate struct {
 // FilterPriceFeedUpdate is a free log retrieval operation binding the contract event 0xd06a6b7f4918494b3719217d1802786c1f5112a6c1d88fe2cfec00b4584f6aec.
 //
 // Solidity: event PriceFeedUpdate(bytes32 indexed id, uint64 publishTime, int64 price, uint64 conf)
-func (_PythPrice *PythPriceFilterer) FilterPriceFeedUpdate(opts *bind.FilterOpts, id [][32]byte) (*PythPricePriceFeedUpdateIterator, error) {
+func (_PythAggregator *PythAggregatorFilterer) FilterPriceFeedUpdate(opts *bind.FilterOpts, id [][32]byte) (*PythAggregatorPriceFeedUpdateIterator, error) {
 
 	var idRule []interface{}
 	for _, idItem := range id {
 		idRule = append(idRule, idItem)
 	}
 
-	logs, sub, err := _PythPrice.contract.FilterLogs(opts, "PriceFeedUpdate", idRule)
+	logs, sub, err := _PythAggregator.contract.FilterLogs(opts, "PriceFeedUpdate", idRule)
 	if err != nil {
 		return nil, err
 	}
-	return &PythPricePriceFeedUpdateIterator{contract: _PythPrice.contract, event: "PriceFeedUpdate", logs: logs, sub: sub}, nil
+	return &PythAggregatorPriceFeedUpdateIterator{contract: _PythAggregator.contract, event: "PriceFeedUpdate", logs: logs, sub: sub}, nil
 }
 
 // WatchPriceFeedUpdate is a free log subscription operation binding the contract event 0xd06a6b7f4918494b3719217d1802786c1f5112a6c1d88fe2cfec00b4584f6aec.
 //
 // Solidity: event PriceFeedUpdate(bytes32 indexed id, uint64 publishTime, int64 price, uint64 conf)
-func (_PythPrice *PythPriceFilterer) WatchPriceFeedUpdate(opts *bind.WatchOpts, sink chan<- *PythPricePriceFeedUpdate, id [][32]byte) (event.Subscription, error) {
+func (_PythAggregator *PythAggregatorFilterer) WatchPriceFeedUpdate(opts *bind.WatchOpts, sink chan<- *PythAggregatorPriceFeedUpdate, id [][32]byte) (event.Subscription, error) {
 
 	var idRule []interface{}
 	for _, idItem := range id {
 		idRule = append(idRule, idItem)
 	}
 
-	logs, sub, err := _PythPrice.contract.WatchLogs(opts, "PriceFeedUpdate", idRule)
+	logs, sub, err := _PythAggregator.contract.WatchLogs(opts, "PriceFeedUpdate", idRule)
 	if err != nil {
 		return nil, err
 	}
@@ -744,8 +744,8 @@ func (_PythPrice *PythPriceFilterer) WatchPriceFeedUpdate(opts *bind.WatchOpts, 
 			select {
 			case log := <-logs:
 				// New log arrived, parse the event and forward to the user
-				event := new(PythPricePriceFeedUpdate)
-				if err := _PythPrice.contract.UnpackLog(event, "PriceFeedUpdate", log); err != nil {
+				event := new(PythAggregatorPriceFeedUpdate)
+				if err := _PythAggregator.contract.UnpackLog(event, "PriceFeedUpdate", log); err != nil {
 					return err
 				}
 				event.Raw = log
@@ -769,9 +769,9 @@ func (_PythPrice *PythPriceFilterer) WatchPriceFeedUpdate(opts *bind.WatchOpts, 
 // ParsePriceFeedUpdate is a log parse operation binding the contract event 0xd06a6b7f4918494b3719217d1802786c1f5112a6c1d88fe2cfec00b4584f6aec.
 //
 // Solidity: event PriceFeedUpdate(bytes32 indexed id, uint64 publishTime, int64 price, uint64 conf)
-func (_PythPrice *PythPriceFilterer) ParsePriceFeedUpdate(log types.Log) (*PythPricePriceFeedUpdate, error) {
-	event := new(PythPricePriceFeedUpdate)
-	if err := _PythPrice.contract.UnpackLog(event, "PriceFeedUpdate", log); err != nil {
+func (_PythAggregator *PythAggregatorFilterer) ParsePriceFeedUpdate(log types.Log) (*PythAggregatorPriceFeedUpdate, error) {
+	event := new(PythAggregatorPriceFeedUpdate)
+	if err := _PythAggregator.contract.UnpackLog(event, "PriceFeedUpdate", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log

@@ -12,6 +12,7 @@ import (
 	"backend.v3/abis/generated/abi3"
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/gambit"
+	"backend.v3/abis/generated/pyth"
 	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
@@ -67,50 +68,49 @@ var (
 		}
     ]`))
 	pythNetworkAbi, _ = abi.JSON(strings.NewReader(`[
-	{
-		"inputs": [
-			{
-				"internalType": "bytes32",
-				"name": "id",
-				"type": "bytes32"
-			}
-		],
-		"name": "getEmaPriceUnsafe",
-		"outputs": [
-			{
-				"components": [
-					{
-						"internalType": "int64",
-						"name": "price",
-						"type": "int64"
-					},
-					{
-						"internalType": "uint64",
-						"name": "conf",
-						"type": "uint64"
-					},
-					{
-						"internalType": "int32",
-						"name": "expo",
-						"type": "int32"
-					},
-					{
-						"internalType": "uint256",
-						"name": "publishTime",
-						"type": "uint256"
-					}
-				],
-				"internalType": "struct PythStructs.Price",
-				"name": "price",
-				"type": "tuple"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	}
-]`))
-	abiSonicPyth    = common.HexToAddress("0x2880aB155794e7179c9eE2e38200202908C17B43")
-	abiSonicPythAbi = abis.Get(abi3.PythPriceABI)
+        {
+            "inputs": [
+                {
+                    "internalType": "bytes32",
+                    "name": "id",
+                    "type": "bytes32"
+                }
+            ],
+            "name": "getEmaPriceUnsafe",
+            "outputs": [
+                {
+                    "components": [
+                        {
+                            "internalType": "int64",
+                            "name": "price",
+                            "type": "int64"
+                        },
+                        {
+                            "internalType": "uint64",
+                            "name": "conf",
+                            "type": "uint64"
+                        },
+                        {
+                            "internalType": "int32",
+                            "name": "expo",
+                            "type": "int32"
+                        },
+                        {
+                            "internalType": "uint256",
+                            "name": "publishTime",
+                            "type": "uint256"
+                        }
+                    ],
+                    "internalType": "struct PythStructs.Price",
+                    "name": "price",
+                    "type": "tuple"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        }
+    ]`))
+	pythAggregatorAbi = abis.Get(pyth.PythAggregatorABI)
 )
 
 type priceFeedVariant int
@@ -272,7 +272,6 @@ func (p *gambitV1Protocol) NormalizeState(raw any, blockNumber uint64) any {
 			state.Price.Tokens[i].OraclePrice = new(big.Int).SetUint64(uint64(data.Price))
 			state.Tokens[i].MinPrice = state.Price.getPrice(i, false)
 			state.Tokens[i].MaxPrice = state.Price.getPrice(i, true)
-
 		default:
 			state.Price.Tokens[i].OraclePrice = raws[i*offset+bias+14].(*big.Int)
 			state.Price.Tokens[i].FastPrice = raws[i*offset+bias+15].(*big.Int)
@@ -492,7 +491,7 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		}
 		p.priceFeedIds = priceFeedIds
 	case priceFeedVaraintAmped:
-		err = p.initializeDataPrices(m, raws[1:])
+		err = p.initializePyth(m, raws[1:])
 	default:
 		err = p.initializeChainlinks(m, raws[1:])
 	}
@@ -529,12 +528,16 @@ func (p *gambitV1Protocol) initializeChainlinks(m *multicall.Multicall, raws []a
 	return
 }
 
-func (p *gambitV1Protocol) initializeDataPrices(m *multicall.Multicall, raws []any) (err error) {
+func (p *gambitV1Protocol) initializePyth(m *multicall.Multicall, raws []any) (err error) {
 	chainlinks := make([]common.Address, len(raws))
-	calls := make([]*multicall.ContractCall, len(raws))
+	calls := make([]*multicall.ContractCall, len(raws)+1)
 	for i, raw := range raws {
 		chainlinks[i] = raw.(common.Address)
-		calls[i] = multicall.NewContract(raw.(common.Address), abiSonicPythAbi).Call("priceId")
+		pyth := multicall.NewContract(raw.(common.Address), pythAggregatorAbi)
+		if i == 0 {
+			calls[i] = pyth.Call("pyth")
+		}
+		calls[i+1] = pyth.Call("priceId")
 	}
 	p.chainlinks = chainlinks
 
@@ -544,12 +547,13 @@ func (p *gambitV1Protocol) initializeDataPrices(m *multicall.Multicall, raws []a
 	if err != nil {
 		return
 	}
+	p.pythNetwork = raws[0].(common.Address)
 	dataFeedIds := make([]common.Hash, len(raws))
-	for i, raw := range raws {
+	for i, raw := range raws[1:] {
 		dataFeedIds[i] = raw.([32]byte)
 	}
 	p.dataFeedIds = dataFeedIds
-	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, abiSonicPyth)
+	p.LogSubscriberConfig.Collaterals = append(p.LogSubscriberConfig.Collaterals, p.pythNetwork)
 	return
 }
 
@@ -634,9 +638,9 @@ func (p *gambitV1Protocol) processLog(s *gambitV1State, log *types.Log, header *
 				c.Tokens[i].MaxPrice = c.Price.getPrice(i, true)
 				return c, nil
 			}
-		} else if log.Address == abiSonicPyth && log.Topics[0] == abiSonicPythAbi.Events["PriceFeedUpdate"].ID {
-			event := new(abi3.PythPricePriceFeedUpdate)
-			if err := state.Unpack(event, "PriceFeedUpdate", abiSonicPythAbi, log); err != nil {
+		} else if log.Address == p.pythNetwork && log.Topics[0] == pythAggregatorAbi.Events["PriceFeedUpdate"].ID {
+			event := new(pyth.PythAggregatorPriceFeedUpdate)
+			if err := state.Unpack(event, "PriceFeedUpdate", pythAggregatorAbi, log); err != nil {
 				return nil, err
 			}
 			if i := slices.Index(p.dataFeedIds, event.Id); i >= 0 {
