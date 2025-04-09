@@ -326,7 +326,7 @@ func (c ChainId) PollingInterval() time.Duration {
 	if conf, ok := config.Chain(c.Name()); ok {
 		return time.Duration(conf.PollingInterval) * time.Second
 	}
-	return 0
+	return c.BlockSpeed()
 }
 
 func (c ChainId) PollingHeaders() bool {
