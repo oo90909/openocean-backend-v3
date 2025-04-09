@@ -79,9 +79,9 @@ func registerBeraFactories(ctx protocol.Context) {
 			var q struct {
 				PoolGetPools []balancer.V2BeraGraphPool `graphql:"poolGetPools(first: 1000, skip: $skip, where: {chainIn: BERACHAIN})"`
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			ctxq, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
-			err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
+			err := c.Query(ctxq, &q, map[string]any{"skip": graphql.Int(skip)})
 			if err != nil {
 				return nil, err
 			}

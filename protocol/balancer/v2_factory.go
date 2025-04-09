@@ -3,12 +3,15 @@ package balancer
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
+	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -108,7 +111,9 @@ func (f *BalancerV2ProtocolFactory) registerProtocols() (err error) {
 		}
 		time.Sleep(500 * time.Millisecond) // reduce rate limit errors
 	}
-
+	if f.ProtocolName() == string(name.BeraSwap) && len(pools) > 0 {
+		pools = f.GetTokenList(pools)
+	}
 	protocols := make(map[string][]protocol.Protocol)
 	for _, p := range pools {
 		p.ensure(f.ChainId(), f.pools).addProtocolTo(f, protocols)
@@ -122,6 +127,32 @@ func (f *BalancerV2ProtocolFactory) registerProtocols() (err error) {
 		})
 	}
 	return
+}
+
+func (f *BalancerV2ProtocolFactory) GetTokenList(pools []*V2Pool) []*V2Pool {
+
+	calls := make([]*multicall.ContractCall, len(pools))
+	mc := multicall.NewContract(f.Address, v2VaultAbi)
+
+	for i, v := range pools {
+		calls[i] = mc.Call("getPoolTokens", common.HexToHash(string(v.Id)))
+	}
+	ctx, _ := config.RpcContext()
+	m := multicall.MulticallOfChain(f.ChainId())
+	_, raws, err := m.Aggregate(ctx, calls...)
+	if err != nil {
+		return []*V2Pool{}
+	}
+	for i, raw := range raws {
+		poolInfo := raw.([]any)
+		tokenLists := make([]graphql.String, len(pools[i].Tokens))
+		for j, address := range poolInfo[0].([]common.Address) {
+			tokenLists[j] = graphql.String(strings.ToLower(address.Hex()))
+		}
+		pools[i].TokensList = tokenLists
+		f.pools[string(pools[i].Address)].TokensList = pools[i].TokensList
+	}
+	return pools
 }
 
 func (f *BalancerV2ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
