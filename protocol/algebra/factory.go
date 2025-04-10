@@ -2,6 +2,7 @@ package algebra
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 
 	"backend.v3/abis"
@@ -16,6 +17,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap/entities"
+	umath "backend.v3/protocol/uniswap/math"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/state"
 	"backend.v3/token"
@@ -137,7 +139,9 @@ var (
 			Fees: []uint64{uint64(pool.GlobalState.LastFee)},
 		}
 		state.Slot0.SqrtPriceX96 = pool.GlobalState.Price
-		state.Slot0.Tick = pool.GlobalState.Tick
+		// the tick fetched could be inaccurate, so we need to calculate it
+		tick, _ := umath.GetTickAtSqrtRatio(pool.GlobalState.Price)
+		state.Slot0.Tick = big.NewInt(int64(tick))
 
 		return state
 	}
