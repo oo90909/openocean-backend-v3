@@ -8,7 +8,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -38,6 +37,37 @@ var (
 			return nil, err
 		}
 		return q.Pools, nil
+	}
+
+	BeraSwapPoolQuery PoolQuery = func(c *graphql.Client, skip int) ([]V2GraphPool, error) {
+		var q struct {
+			PoolGetPools []V2BeraGraphPool `graphql:"poolGetPools(first: 1000, skip: $skip, where: {chainIn: BERACHAIN})"`
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
+		if err != nil {
+			return nil, err
+		}
+
+		toCamelCase := func(s string) graphql.String {
+			words := strings.Split(s, "_")
+			for i, word := range words {
+				if len(words[i]) > 0 {
+					words[i] = strings.Join([]string{word[:1], strings.ToLower(word[1:])}, "")
+				}
+			}
+			return graphql.String(strings.Join(words, ""))
+		}
+
+		pools := make([]V2GraphPool, len(q.PoolGetPools))
+		for i, v := range q.PoolGetPools {
+			pools[i].Id = v.Id
+			pools[i].Address = v.Address
+			pools[i].PoolType = toCamelCase(string(v.Type))
+			pools[i].Tokens = v.AllTokens
+		}
+		return pools, nil
 	}
 )
 
@@ -93,9 +123,10 @@ func (f *BalancerV2ProtocolFactory) registerProtocols() (err error) {
 	f.Logger.Info().Msg("register all protocols")
 	pools := make([]*V2Pool, 0, 16)
 	for skip := 0; ; skip += 1000 {
-		ps, err := f.query(f.client, skip)
+		var ps []V2GraphPool
+		ps, err = f.query(f.client, skip)
 		if err != nil {
-			return err
+			return
 		}
 		for i := range ps {
 			id := string(ps[i].Id)
@@ -111,8 +142,9 @@ func (f *BalancerV2ProtocolFactory) registerProtocols() (err error) {
 		}
 		time.Sleep(500 * time.Millisecond) // reduce rate limit errors
 	}
-	if f.ProtocolName() == string(name.BeraSwap) && len(pools) > 0 {
-		pools = f.GetTokenList(pools)
+
+	if pools, err = f.ensureTokensList(pools); err != nil {
+		return
 	}
 	protocols := make(map[string][]protocol.Protocol)
 	for _, p := range pools {
@@ -129,30 +161,28 @@ func (f *BalancerV2ProtocolFactory) registerProtocols() (err error) {
 	return
 }
 
-func (f *BalancerV2ProtocolFactory) GetTokenList(pools []*V2Pool) []*V2Pool {
+func (f *BalancerV2ProtocolFactory) ensureTokensList(pools []*V2Pool) ([]*V2Pool, error) {
+	if f.ProtocolName() != string(name.BeraSwap) || len(pools) == 0 { // TODO remove protocol name check
+		return pools, nil
+	}
 
 	calls := make([]*multicall.ContractCall, len(pools))
 	mc := multicall.NewContract(f.Address, v2VaultAbi)
-
-	for i, v := range pools {
-		calls[i] = mc.Call("getPoolTokens", common.HexToHash(string(v.Id)))
+	for i, pool := range pools {
+		calls[i] = mc.Call("getPoolTokens", common.HexToHash(string(pool.Id)))
 	}
-	ctx, _ := config.RpcContext()
 	m := multicall.MulticallOfChain(f.ChainId())
-	_, raws, err := m.Aggregate(ctx, calls...)
-	if err != nil {
-		return []*V2Pool{}
-	}
+	raws := multicall.Aggregate(m, calls...)
+
 	for i, raw := range raws {
-		poolInfo := raw.([]any)
-		tokenLists := make([]graphql.String, len(pools[i].Tokens))
-		for j, address := range poolInfo[0].([]common.Address) {
-			tokenLists[j] = graphql.String(strings.ToLower(address.Hex()))
+		pool := pools[i]
+		tokens := raw.([]any)[0].([]common.Address)
+		pool.TokensList = make([]graphql.String, len(tokens))
+		for j, t := range tokens {
+			pool.TokensList[j] = graphql.String(strings.ToLower(t.Hex()))
 		}
-		pools[i].TokensList = tokenLists
-		f.pools[string(pools[i].Address)].TokensList = pools[i].TokensList
 	}
-	return pools
+	return pools, nil
 }
 
 func (f *BalancerV2ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {

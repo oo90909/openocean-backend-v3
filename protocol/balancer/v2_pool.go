@@ -6,7 +6,6 @@ import (
 	goslices "slices"
 	"strings"
 	"time"
-	"unicode"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
@@ -24,16 +23,18 @@ import (
 	"github.com/shurcooL/graphql"
 )
 
+type PoolType string
+
 // PoolTypes
 const (
-	poolTypeStable           = "Stable"
-	poolTypeMetaStable       = "MetaStable"
-	poolTypeWeighted         = "Weighted"
-	poolTypeComposableStable = "ComposableStable"
+	PoolTypeStable           PoolType = "Stable"
+	PoolTypeMetaStable       PoolType = "MetaStable"
+	PoolTypeWeighted         PoolType = "Weighted"
+	PoolTypeComposableStable PoolType = "ComposableStable"
 
-	poolTypeGyro2 = "Gyro2"
-	poolTypeGyro3 = "Gyro3"
-	poolTypeGyroE = "GyroE"
+	PoolTypeGyro2 PoolType = "Gyro2"
+	PoolTypeGyro3 PoolType = "Gyro3"
+	PoolTypeGyroE PoolType = "GyroE"
 )
 
 type V2GraphPool struct {
@@ -193,13 +194,13 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 	// 	return pr
 	// }
 
-	switch p.PoolType {
-	case poolTypeStable, poolTypeMetaStable:
+	switch PoolType(p.PoolType) {
+	case PoolTypeStable, PoolTypeMetaStable:
 		pr := &balancerV2StableProtocol{
 			baseBalanceV2Protocol: baseBalanceV2Protocol{
 				vault:    f.Address,
 				poolId:   common.HexToHash(string(p.Id)),
-				poolType: string(p.PoolType),
+				poolType: PoolType(p.PoolType),
 				tokens:   p.tokens,
 				backends: backends,
 			},
@@ -211,12 +212,12 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
 		return pr
 
-	case poolTypeWeighted:
+	case PoolTypeWeighted:
 		pr := &balancerV2WeightedProtocol{
 			baseBalanceV2Protocol: baseBalanceV2Protocol{
 				vault:    f.Address,
 				poolId:   common.HexToHash(string(p.Id)),
-				poolType: string(p.PoolType),
+				poolType: PoolType(p.PoolType),
 				tokens:   p.tokens,
 				backends: backends,
 			},
@@ -228,12 +229,12 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
 		return pr
 
-	case poolTypeComposableStable:
+	case PoolTypeComposableStable:
 		pr := &balancerV2ComposableStableProtocol{
 			baseBalanceV2Protocol: baseBalanceV2Protocol{
 				vault:    f.Address,
 				poolId:   common.HexToHash(string(p.Id)),
-				poolType: string(p.PoolType),
+				poolType: PoolType(p.PoolType),
 				tokens:   p.tokens,
 				backends: backends,
 			},
@@ -246,12 +247,12 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(time.Minute)
 		return pr
 
-	case poolTypeGyro2:
+	case PoolTypeGyro2:
 		pr := &gyro2Protocol{
 			baseBalanceV2Protocol: baseBalanceV2Protocol{
 				vault:    f.Address,
 				poolId:   common.HexToHash(string(p.Id)),
-				poolType: string(p.PoolType),
+				poolType: PoolType(p.PoolType),
 				tokens:   p.tokens,
 				backends: backends,
 			},
@@ -263,12 +264,12 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
 		return pr
 
-	case poolTypeGyro3:
+	case PoolTypeGyro3:
 		pr := &gyro3Protocol{
 			baseBalanceV2Protocol: baseBalanceV2Protocol{
 				vault:    f.Address,
 				poolId:   common.HexToHash(string(p.Id)),
-				poolType: string(p.PoolType),
+				poolType: PoolType(p.PoolType),
 				tokens:   p.tokens,
 				backends: backends,
 			},
@@ -280,12 +281,12 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
 		return pr
 
-	case poolTypeGyroE:
+	case PoolTypeGyroE:
 		pr := &gyroEProtocol{
 			baseBalanceV2Protocol: baseBalanceV2Protocol{
 				vault:    f.Address,
 				poolId:   common.HexToHash(string(p.Id)),
-				poolType: string(p.PoolType),
+				poolType: PoolType(p.PoolType),
 				tokens:   p.tokens,
 				backends: backends,
 			},
@@ -313,7 +314,7 @@ type composableBalancerV2Protocol interface {
 type baseBalanceV2Protocol struct {
 	vault    common.Address
 	poolId   common.Hash
-	poolType string
+	poolType PoolType
 	tokens   []token.Token
 	backends []protocol.Protocol
 }
@@ -466,34 +467,4 @@ func (p *baseBalanceV2Protocol) composableBackend() (composableBalancerV2Protoco
 		return p, ok
 	}
 	return nil, false
-}
-
-var (
-	PoolGetPoolsToPools func(poolGetPools []V2BeraGraphPool) []V2GraphPool = func(poolGetPools []V2BeraGraphPool) []V2GraphPool {
-		pools := make([]V2GraphPool, len(poolGetPools))
-		for i, v := range poolGetPools {
-			pools[i].Id = v.Id
-			pools[i].Address = v.Address
-			pools[i].PoolType = convertToCamelCase(string(v.Type))
-			pools[i].Tokens = v.AllTokens
-
-			tokenLists := make([]graphql.String, len(v.AllTokens))
-			for i, token := range v.AllTokens {
-				tokenLists[i] = token.Address
-			}
-			pools[i].TokensList = tokenLists
-		}
-		return pools
-	}
-)
-
-func convertToCamelCase(s string) graphql.String {
-	words := strings.Split(s, "_")
-	for i := range words {
-		words[i] = strings.ToLower(words[i]) // 先转小写
-		if len(words[i]) > 0 {
-			words[i] = string(unicode.ToUpper(rune(words[i][0]))) + words[i][1:]
-		}
-	}
-	return graphql.String(strings.Join(words, ""))
 }

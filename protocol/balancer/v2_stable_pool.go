@@ -23,7 +23,7 @@ func (p *balancerV2StableProtocol) NormalizeState(raw any, blockNumber uint64) a
 	raws := raw.([]any)
 
 	var rates []*big.Int
-	if p.poolType == poolTypeMetaStable {
+	if p.poolType == PoolTypeMetaStable {
 		rates = raws[3].([]*big.Int)
 	} else {
 		rates = make([]*big.Int, len(p.tokens))
@@ -48,7 +48,7 @@ func (p *balancerV2StableProtocol) Calls() []*multicall.ContractCall {
 		mc.Call("getAmplificationParameter"),
 		mc.Call("getSwapFeePercentage"),
 	}
-	if p.poolType == poolTypeMetaStable {
+	if p.poolType == PoolTypeMetaStable {
 		calls = append(calls, mc.Call("getScalingFactors"))
 	}
 	return calls
