@@ -129,7 +129,8 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 	// keep track of swap state
 	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
-	state.sqrtPriceX96 = new(big.Int).Set(p.sqrtRatioX96)
+	// state.sqrtPriceX96 = new(big.Int).Set(p.sqrtRatioX96)
+	state.sqrtPriceX96, _ = math.GetSqrtRatioAtTick(p.tickCurrent)
 	state.tick = p.tickCurrent
 	state.liquidity = new(big.Int).Set(p.liquidity)
 
