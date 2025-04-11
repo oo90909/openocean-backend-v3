@@ -1,6 +1,9 @@
 package registrar
 
 import (
+	"math/big"
+
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
@@ -44,5 +47,29 @@ func registerUniFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 30, Denominator: 10000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// VelodromeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.VelodromeV3Uni,
+			common.HexToAddress("0x04625B046C69577EfC40e6c0Bb83CDBAfab5a55F"),
+			[]uint64{1, 50, 100, 200, 2000}, // VelodromeV3 identifies pool with tickSpacing instead of fee
+			uniswap.CanonicalFactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.VelodromeV3,
+				StateMulticall: common.HexToAddress("0xb5486f71C902fe0844Bb07221Fa8f47834d90B1b"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(common.HexToAddress("0x04625B046C69577EfC40e6c0Bb83CDBAfab5a55F"), uniswap.CanonicalFactoryAbi)
+						return mc.Call("getSwapFee", pool)
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
 
 }
