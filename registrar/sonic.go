@@ -386,11 +386,11 @@ func registerSonicFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 18), // scUSD
 	))
 
-	// Sout
+	// Stout
 	ctx.MustRegisterFactory(
 		staking.NewDUSXPhrotocolFactory(
 			ctx,
-			name.Sout,
+			name.Stout,
 			common.HexToAddress("0xa1ba6ee9ea1abb234281117a3e8ba0995252fd0a"),
 			common.HexToAddress("0x2a7d5d7D71332bbeA18fb72Ba335EaF4857A1b45"),
 		).Add(

@@ -28,5 +28,5 @@ var (
 	AaveV3Sonic     ProtocolName = "AaveV3"
 	Amped           ProtocolName = "AmpedFinance"
 	CurveSonic      ProtocolName = "Curve"
-	Sout            ProtocolName = "Sout"
+	Stout           ProtocolName = "Stout"
 )
