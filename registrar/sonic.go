@@ -383,6 +383,7 @@ func registerSonicFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x50c42dEAcD8Fc9773493ED674b675bE577f2634b"), 18), // WETH
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x79bbF4508B1391af3A0F4B30bb5FC4aa9ab0E07C"), 18), // Anon
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE5DA20F15420aD15DE0fa650600aFc998bbE3955"), 18), // stS
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 18), // scUSD
 	))
 
 	// Sout
