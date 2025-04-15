@@ -122,7 +122,7 @@ kava:
 sei:
     websocketUrl: "wss://evm-ws.sei-apis.com"
     jsonRpcUrl: "https://evm-rpc.sei-apis.com"
-    callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
+    callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
@@ -348,7 +348,7 @@ bera:
 uni:
     websocketUrl: "wss://unichain-rpc.publicnode.com"
     jsonRpcUrl: "https://unichain-rpc.publicnode.com"
-    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    callerContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
