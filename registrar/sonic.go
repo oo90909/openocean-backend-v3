@@ -294,6 +294,8 @@ func registerSonicFactories(ctx protocol.Context) {
 			},
 		},
 		solidly.SolidlyFactoryAbi,
+	).Disable(
+		common.HexToAddress("0xFf3cAca58c5af69cE846C9a7cDE54d6B31a1B452"),
 	))
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
 		ctx,
