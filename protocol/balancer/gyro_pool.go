@@ -61,7 +61,7 @@ func (p *gyro2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 	gas := big.NewInt(130_000) // TODO gas price
 
 	var compute distribution.Compute = func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input), gas, nil
+		return state.compute(indices.i, indices.j, input, nil), gas, nil
 	}
 	if indices.i < 0 {
 		if c, ok := p.composableBackend(); ok && indices.j >= 0 {
@@ -269,7 +269,7 @@ func (p *gyroEProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 	gas := big.NewInt(130_000) // TODO gas price
 
 	var compute distribution.Compute = func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input), gas, nil
+		return state.compute(indices.i, indices.j, input, nil), gas, nil
 	}
 	if indices.i < 0 {
 		if c, ok := p.composableBackend(); ok && indices.j >= 0 {

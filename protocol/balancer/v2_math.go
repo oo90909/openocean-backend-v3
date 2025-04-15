@@ -109,6 +109,9 @@ func divUpFixed(x, y *big.Int) *big.Int {
 	if r.Cmp(math.MaxBig256) > 0 {
 		panic("divUp: overflow")
 	}
+	if r.Cmp(constants.BigZero) == 0 {
+		return r
+	}
 	return r.Sub(r, constants.BigOne).Quo(r, y).Add(r, constants.BigOne)
 }
 

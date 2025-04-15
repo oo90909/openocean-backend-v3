@@ -158,6 +158,7 @@ func (sr *subRoute) buildCalls(b *trade.CallsBuilder, idx uint8, prev *subRoute,
 
 	distributed.Range(func(index int, part uint8, value protocol.Protocol, cd trade.CallDistribution) {
 		args := protocol.SwapArguments{
+			ProtocolId: value.Id(),
 			Siblings: goslices.DeleteFunc(distributed.Values(), func(p protocol.Protocol) bool {
 				return p == value
 			}),

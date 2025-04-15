@@ -31,13 +31,16 @@ func (s *gyro2State) calculateInvariant(balances []*big.Int) *big.Int {
 	return calculateQuadratic(calculateQuadraticTerms(balances, s.Sqrts[0], s.Sqrts[1]))
 }
 
-func (s *gyro2State) compute(i, j int, input *big.Int) (output *big.Int) {
+func (s *gyro2State) compute(i, j int, input *big.Int, scaling []*big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			output = constants.BigZero
 		}
 	}()
 
+	if len(scaling) > 0 {
+		input = new(big.Int).Mul(input, scaling[i])
+	}
 	fee := mulUp(input, s.SwapFee)
 	input = new(big.Int).Sub(input, fee)
 	input = mulDown(input, s.Rates[i])
@@ -53,7 +56,11 @@ func (s *gyro2State) compute(i, j int, input *big.Int) (output *big.Int) {
 	if output.Cmp(balances[j]) > 0 {
 		return constants.BigZero
 	}
-	output = divDownFixed(output, s.Rates[j])
+	rate := s.Rates[j]
+	if len(scaling) > 0 {
+		rate = new(big.Int).Mul(scaling[j], rate)
+	}
+	output = divDownFixed(output, rate)
 	return
 }
 
@@ -204,13 +211,16 @@ func (s *gyroEState) virtualOffsets() []*big.Int {
 	return offsets
 }
 
-func (s *gyroEState) compute(i, j int, input *big.Int) (output *big.Int) {
+func (s *gyroEState) compute(i, j int, input *big.Int, scaling []*big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			output = constants.BigZero
 		}
 	}()
 
+	if len(scaling) > 0 {
+		input = new(big.Int).Mul(input, scaling[i])
+	}
 	fee := mulUp(input, s.SwapFee)
 	input = new(big.Int).Sub(input, fee)
 	input = mulDown(input, s.Rates[i])
@@ -250,7 +260,11 @@ func (s *gyroEState) compute(i, j int, input *big.Int) (output *big.Int) {
 	}
 
 	output = output.Sub(out, output)
-	output = divDownFixed(output, s.Rates[j])
+	rate := s.Rates[j]
+	if len(scaling) > 0 {
+		rate = new(big.Int).Mul(scaling[j], rate)
+	}
+	output = divDownFixed(output, rate)
 	return
 }
 

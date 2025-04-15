@@ -1,0 +1,264 @@
+package balancer
+
+import (
+	"fmt"
+	"time"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/balancer"
+	"backend.v3/config"
+	"backend.v3/constants"
+	"backend.v3/pkg/cache"
+	"backend.v3/pkg/multicall"
+	"backend.v3/pkg/set"
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/state"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
+)
+
+var (
+	v3FactoryAbi = abis.Get(balancer.BalancerV3FactoryABI)
+	v3VaultAbi   = abis.Get(balancer.BalancerV3VaultABI)
+	v3RouterAbi  = abis.Get(balancer.BalancerV3RouterABI)
+)
+
+type BalancerV3ProtocolFactory struct {
+	protocol.BaseStatefulProtocolFactory[protocol.NilState]
+
+	vault     common.Address
+	router    common.Address
+	poolType  PoolType
+	pools     set.Set[common.Address]
+	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
+}
+
+func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, poolType PoolType, factory, vault, router common.Address) protocol.Factory {
+	f := &BalancerV3ProtocolFactory{
+		vault:     vault,
+		router:    router,
+		poolType:  poolType,
+		pools:     set.NewSyncMapSet[common.Address](),
+		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
+	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
+	f.Abi = v3FactoryAbi
+	return f
+}
+
+func (f *BalancerV3ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
+	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
+	go f.registerProtocols()
+}
+
+func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
+	defer func() {
+		if r := recover(); r != nil || err != nil {
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
+			go func() {
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerProtocols()
+			}()
+		} else {
+			go func() {
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
+				f.registerProtocols()
+			}()
+		}
+	}()
+
+	factory, err := balancer.NewBalancerV3FactoryCaller(f.Address, f.ChainId().RpcClient())
+	if err != nil {
+		return
+	}
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	pools, err := factory.GetPools(&bind.CallOpts{Context: ctx})
+	if err != nil {
+		return
+	}
+
+	vault := multicall.NewContract(f.vault, v3VaultAbi)
+	calls := make([]*multicall.ContractCall, len(pools))
+	for i, pool := range pools {
+		calls[i] = vault.Call("getPoolTokens", pool)
+	}
+	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
+	for i, raw := range raws {
+		tokens := raw.([]common.Address)
+		f.addProtocol(pools[i], tokens)
+	}
+
+	return
+}
+
+func (f *BalancerV3ProtocolFactory) addProtocol(pool common.Address, addresses []common.Address) (err error) {
+	if !f.pools.Has(pool) {
+		tl := token.TokenLocatorOfChain(f.ChainId())
+		tokens := make([]token.Token, len(addresses))
+		for i, addr := range addresses {
+			if tokens[i], err = tl.MustLocate(addr); err != nil {
+				return
+			}
+		}
+
+		if f.pools.Add(pool) {
+			p := f.createProtocol(pool, tokens)
+			for i := 0; i < len(tokens); i++ {
+				for j := i + 1; j < len(tokens); j++ {
+					token0 := tokens[i]
+					token1 := tokens[j]
+					if token1.SortsBefore(token0) {
+						token0, token1 = token1, token0
+					}
+					pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+					f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+						if len(current) == 0 {
+							return []protocol.Protocol{p}, nil
+						}
+						return append(current, p), nil
+					})
+				}
+			}
+		}
+	}
+	return
+}
+
+func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, tokens []token.Token) protocol.Protocol {
+	switch f.poolType {
+	case PoolTypeGyroE:
+		p := &v3GyroEProtocol{
+			baseBalanceV3Protocol: baseBalanceV3Protocol{
+				vault:    f.vault,
+				router:   f.router,
+				poolType: f.poolType,
+				tokens:   tokens,
+			},
+		}
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureBaseProtocol(f, address)
+		p.Abi = abis.Get(balancer.BalancerV2GyroEPoolABI)
+		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+		return p
+
+	case PoolTypeGyro2:
+		p := &v3Gyro2Protocol{
+			baseBalanceV3Protocol: baseBalanceV3Protocol{
+				vault:    f.vault,
+				router:   f.router,
+				poolType: f.poolType,
+				tokens:   tokens,
+			},
+		}
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureBaseProtocol(f, address)
+		p.Abi = abis.Get(balancer.BalancerV2Gyro2PoolABI)
+		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+		return p
+
+	case PoolTypeStable:
+		p := &balancerV3StableProtocol{
+			baseBalanceV3Protocol: baseBalanceV3Protocol{
+				vault:    f.vault,
+				router:   f.router,
+				poolType: f.poolType,
+				tokens:   tokens,
+			},
+		}
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureBaseProtocol(f, address)
+		p.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
+		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+		return p
+
+	case PoolTypeWeighted:
+		p := &balancerV3WeightedProtocol{
+			baseBalanceV3Protocol: baseBalanceV3Protocol{
+				vault:    f.vault,
+				router:   f.router,
+				poolType: f.poolType,
+				tokens:   tokens,
+			},
+		}
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureBaseProtocol(f, address)
+		p.Abi = abis.Get(balancer.BalancerV2WeightedPoolABI)
+		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+		return p
+	}
+	return nil
+}
+
+func (f *BalancerV3ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	if from.Equals(to) {
+		return nil
+	}
+	token0, token1 := from, to
+	if to.SortsBefore(from) {
+		token0, token1 = token1, token0
+	}
+	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	if !f.protocols.Has(pair) {
+		return nil
+	}
+	ps, _ := f.protocols.Get(pair)
+	return ps
+}
+
+func (f *BalancerV3ProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
+	switch log.Topics[0] {
+	case f.Abi.Events["PoolCreated"].ID:
+		event := new(balancer.BalancerV3FactoryPoolCreated)
+		if err := state.Unpack(event, "PoolCreated", f.Abi, log); err != nil {
+			return nil, err
+		}
+		go f.add(event.Pool)
+		return nil, nil
+	default:
+		return nil, nil
+	}
+}
+
+func (f *BalancerV3ProtocolFactory) add(pool common.Address) (err error) {
+	defer func() {
+		if r := recover(); r != nil || err != nil {
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Stringer("pool", pool).Err(err).Send()
+			}
+			go func() {
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.add(pool)
+			}()
+		}
+	}()
+
+	vault, err := balancer.NewBalancerV3VaultCaller(f.vault, f.ChainId().RpcClient())
+	if err != nil {
+		return
+	}
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	tokens, err := vault.GetPoolTokens(&bind.CallOpts{Context: ctx}, pool)
+	if err != nil {
+		return
+	}
+	err = f.addProtocol(pool, tokens)
+	return
+}

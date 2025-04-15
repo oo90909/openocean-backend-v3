@@ -63,6 +63,7 @@ func (args *ComputeArguments) EnsureCompute(p Protocol, c distribution.Compute) 
 }
 
 type SwapArguments struct {
+	ProtocolId string
 	Prev       []Protocol
 	Next       []Protocol
 	Siblings   []Protocol

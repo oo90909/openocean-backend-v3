@@ -761,6 +761,40 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		},
 	))
 
+	// BalancerV3
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableArb,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0x44d33798dddCdAbc93Fe6a40C80588033Dc502d3"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3Weighted,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0xD961E30156C2E0D0d925A0De45f931CB7815e970"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+	))
+	// ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+	// 	ctx,
+	// 	name.BalancerV3Gyro2Arb,
+	// 	balancer.PoolTypeGyro2,
+	// 	common.HexToAddress("0x65A22Ec32c37835Ad5E77Eb6f7452Ac59E113a9F"),
+	// 	common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+	// 	common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+	// ))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3GyroEArb,
+		balancer.PoolTypeGyroE,
+		common.HexToAddress("0x88ED12A90142fDBFe2a28f7d5b48927254C7e760"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+	))
+
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
 }

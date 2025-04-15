@@ -291,6 +291,10 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ElkArb, showable: true},
 		{code: name.UsdxArb, showable: true},
 		{code: name.SparkPSMArb, showable: true},
+		{code: name.BalancerV3StableArb, showable: true},
+		{code: name.BalancerV3WeightedArb, showable: true},
+		{code: name.BalancerV3Gyro2Arb, showable: false},
+		{code: name.BalancerV3GyroEArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
