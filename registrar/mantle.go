@@ -8,7 +8,6 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
-	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -173,13 +172,13 @@ func registerMantleFactories(ctx protocol.Context) {
 	))
 
 	// Native
-	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
-		ctx,
-		name.NativeMantle,
-		common.HexToAddress("0xc6f7a7ba5388bFB5774bFAa87D350b7793FD9ef1"),
-		"https://newapi.native.org",
-		"589a9336226d9847a2e798314245cb11a030746d",
-	))
+	// ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+	// 	ctx,
+	// 	name.NativeMantle,
+	// 	common.HexToAddress("0xc6f7a7ba5388bFB5774bFAa87D350b7793FD9ef1"),
+	// 	"https://newapi.native.org",
+	// 	"589a9336226d9847a2e798314245cb11a030746d",
+	// ))
 
 	// WooV2
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(

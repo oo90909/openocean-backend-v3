@@ -18,7 +18,6 @@ import (
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/hashflow"
-	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
@@ -467,13 +466,13 @@ func registerBscFactories(ctx protocol.Context) {
 	))
 
 	// Native
-	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
-		ctx,
-		name.NativeBsc,
-		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
-		"https://newapi.native.org",
-		"589a9336226d9847a2e798314245cb11a030746d",
-	))
+	// ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+	// 	ctx,
+	// 	name.NativeBsc,
+	// 	common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+	// 	"https://newapi.native.org",
+	// 	"589a9336226d9847a2e798314245cb11a030746d",
+	// ))
 
 	// Lif3
 	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(

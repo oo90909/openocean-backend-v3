@@ -20,7 +20,6 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
-	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -401,13 +400,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	// Native
-	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
-		ctx,
-		name.NativePolygon,
-		common.HexToAddress("0x8C42Cf13fBEA2Ac15B0Fe5a5F3Cf35EeC65D7d7D"),
-		"https://newapi.native.org",
-		"589a9336226d9847a2e798314245cb11a030746d",
-	))
+	// ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+	// 	ctx,
+	// 	name.NativePolygon,
+	// 	common.HexToAddress("0x8C42Cf13fBEA2Ac15B0Fe5a5F3Cf35EeC65D7d7D"),
+	// 	"https://newapi.native.org",
+	// 	"589a9336226d9847a2e798314245cb11a030746d",
+	// ))
 
 	// Swaap
 	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(

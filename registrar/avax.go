@@ -14,7 +14,6 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/rfq/hashflow"
-	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -243,13 +242,13 @@ func registerAvaxFactories(ctx protocol.Context) {
 	))
 
 	// Native
-	ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
-		ctx,
-		name.NativeAvax,
-		common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
-		"https://newapi.native.org",
-		"589a9336226d9847a2e798314245cb11a030746d",
-	))
+	// ctx.MustRegisterFactory(native.NewNativeRfqProtocolFactory(
+	// 	ctx,
+	// 	name.NativeAvax,
+	// 	common.HexToAddress("0xEAd050515E10fDB3540ccD6f8236C46790508A76"),
+	// 	"https://newapi.native.org",
+	// 	"589a9336226d9847a2e798314245cb11a030746d",
+	// ))
 
 	// WooV2
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
