@@ -772,7 +772,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
-		name.BalancerV3Weighted,
+		name.BalancerV3WeightedArb,
 		balancer.PoolTypeWeighted,
 		common.HexToAddress("0xD961E30156C2E0D0d925A0De45f931CB7815e970"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
