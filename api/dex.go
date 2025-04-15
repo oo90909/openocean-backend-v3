@@ -530,6 +530,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BancorCarbonSei, showable: true},
 		{code: name.DragonSwapV2, showable: true},
 		{code: name.Sailor, showable: true},
+		{code: name.YakaV3, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -810,6 +811,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2Uni, showable: true},
 		{code: name.UniswapV3Uni, showable: true},
 		{code: name.Dyor, showable: true},
+		{code: name.VelodromeV3Uni, showable: true},
 	},
 	chain.Flare: {
 		{code: name.Wflr, showable: false, fixed: true},

@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/name"
@@ -114,5 +115,19 @@ func registerSeiFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// YakaV3
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.YakaV3,
+		common.HexToAddress("0xEdbBc263C74865e67C6b16F47740Fa3901b95Ae1"),
+		algebra.Config{
+			Variant:             variant.Yaka,
+			StateMulticall:      common.HexToAddress("0x8543F6852958353a77B3dfe1Aec849dbCE83B315"),
+			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
+			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
+			FlatTicks:           true,
+		},
+	))
 
 }
