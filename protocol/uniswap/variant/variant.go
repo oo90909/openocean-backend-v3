@@ -63,4 +63,5 @@ const (
 	Enosys
 	Sailor
 	UbeswapV3
+	Yaka
 )
