@@ -405,13 +405,13 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 
 const (
 	awaresThreshold = 200
-	awaresDuration  = 2 * time.Second
+	awaresDuration  = 500 * time.Millisecond
 )
 
 func (ctx *protocolContext) handleAwares() {
 	awares := make([]state.MulticallStateAware, 0, awaresThreshold*6/5) // expand 20%
 	t := time.NewTimer(awaresDuration)
-	h := func(stop bool) {
+	h := func(awares []state.MulticallStateAware) {
 		defer func() {
 			if r := recover(); r != nil {
 				ctx.logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
@@ -420,11 +420,8 @@ func (ctx *protocolContext) handleAwares() {
 				ctx.mutex.Unlock(aware.(Protocol).Id())
 			}
 			awares = make([]state.MulticallStateAware, 0, awaresThreshold*6/5)
-			if stop && !t.Stop() {
-				<-t.C
-			}
-			t.Reset(awaresDuration)
 		}()
+		ctx.logger.Debug().Int("awares", len(awares)).Msg("lazily update states")
 		ctx.preflight(awares)
 		if ctx.chainId == chain.Gravity {
 			fetcher := state.NewMulticallStateFetcherWithBlock(ctx.m, math.MaxUint64, awares...)
@@ -439,15 +436,12 @@ func (ctx *protocolContext) handleAwares() {
 		select {
 		case value := <-ctx.awaresChan:
 			awares = append(awares, value...)
-			if len(awares) >= awaresThreshold {
-				h(true)
-			}
 		case <-t.C:
 			if len(awares) > 0 {
-				h(false)
-			} else {
-				t.Reset(awaresDuration)
+				go h(awares)
+				awares = make([]state.MulticallStateAware, 0, awaresThreshold*6/5)
 			}
+			t.Reset(awaresDuration)
 		}
 	}
 }
