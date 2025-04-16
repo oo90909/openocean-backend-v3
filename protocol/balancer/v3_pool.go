@@ -52,7 +52,7 @@ func (p *baseBalanceV3Protocol) BuildCalls(from token.Token, to token.Token, b *
 	call := b.BuildCallWithTarget(swap, p.router)
 	bias := big.NewInt(4 + 32*3)
 
-	approve, approveBias := b.SafeApproveCall(from, p.router, amount)
+	approve, approveBias := b.Permit2ApproveCall(from, p.router, amount)
 	if b.FirstInRoute {
 		b.Append(approve, call)
 	} else {

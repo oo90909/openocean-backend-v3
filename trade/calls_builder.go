@@ -435,3 +435,8 @@ func (b *CallsBuilder) IzumiCall(factory, pool common.Address, from, to token.To
 	data, _ := abis.CallerAbi.Pack("izumiSwap", pool, zeroForOne, amount, receiver, bytes.Join(path, nil))
 	return b.BuildCall(data), big.NewInt(4 + 32*2)
 }
+
+func (b *CallsBuilder) Permit2ApproveCall(t token.Token, spender common.Address, amount *big.Int) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
+	data, _ := abis.Permit2Abi.Pack("approve", t.Address(), spender, amount, constants.BigZero)
+	return b.BuildCallWithTarget(data, b.Request.ChainId.Permit2()), big.NewInt(4 + 32 + 32)
+}
