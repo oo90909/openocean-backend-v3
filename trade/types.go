@@ -198,6 +198,7 @@ type Quote struct {
 	EstimatedGas string      `json:"estimatedGas"`
 	DexOutputs   []DexOutput `json:"dexes,omitempty"`
 	Path         *Path       `json:"path,omitempty"`
+	Exchange     string      `json:"exchange"`
 }
 
 type QuoteDebug struct {
@@ -218,6 +219,7 @@ type Swap struct {
 	ChainId     chain.ChainId `json:"chainId"`
 	RfqDeadline uint64        `json:"rfqDeadline"`
 	GmxFee      uint64        `json:"gmxFee"`
+	BlockNumber uint64        `json:"bn"`
 }
 
 type MultiSwapRequest struct {

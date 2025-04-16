@@ -57,6 +57,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 		if !config.Syncer() {
 			path := b.Path()
 			prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
+			conf, _ := config.Chain(request.ChainId.Name())
 			quote := trade.Quote{
 				In: trade.Token{
 					Token: storage.Token{
@@ -81,6 +82,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 				EstimatedGas: b.EstimatedGas().String(),
 				DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
 				Path:         &path,
+				Exchange:     conf.ExchangeContract,
 			}
 			ch <- &quote
 		}
