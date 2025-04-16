@@ -219,7 +219,7 @@ type Swap struct {
 	ChainId     chain.ChainId `json:"chainId"`
 	RfqDeadline uint64        `json:"rfqDeadline"`
 	GmxFee      uint64        `json:"gmxFee"`
-	BlockNumber uint64        `json:"bn"`
+	BlockNumber uint64        `json:"blockNumber"`
 }
 
 type MultiSwapRequest struct {
