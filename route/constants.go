@@ -328,6 +328,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Bera),
 		token.EtherOnChain(chain.Bera).Wrapped(),
 		token.NewCachedToken(chain.Bera, common.HexToAddress("0xD77552D3849ab4D8C3b189A9582d0ba4C1F4f912"), 18, "wgBERA", "Wrapped gBERA"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce"), 18, "HONEY", "Honey"),
 	},
 	chain.Uni: {
 		token.EtherOnChain(chain.Uni),
