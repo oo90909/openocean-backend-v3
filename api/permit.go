@@ -16,34 +16,6 @@ import (
 )
 
 var (
-	typeHash = crypto.Keccak256([]byte("EIP712Domain(string name,uint256 chainId,address verifyingContract)"))
-	hashName = crypto.Keccak256([]byte("Permit2"))
-
-	permit2 = map[chain.ChainId]string{
-		chain.Zksync: "0x0000000000225e31D15943971F47aD3022F714Fa",
-	}
-	permit2DomainSeparator = chain.NewChainInstances(func(chainId chain.ChainId) ([]byte, error) {
-		c, ok := permit2[chainId]
-		if !ok {
-			c = "0x000000000022D473030F116dDEE9F6B43aC78BA3" // default permit2 address
-		}
-		p := common.HexToAddress(c)
-		if p == constants.ZeroAddress {
-			return nil, chain.UnsupportedChainError(chainId)
-		}
-		args := abi.Arguments{
-			{Type: abis.Bytes32Type},
-			{Type: abis.Bytes32Type},
-			{Type: abis.Uint256Type},
-			{Type: abis.AddressType},
-		}
-		data, err := args.Pack(common.BytesToHash(typeHash), common.BytesToHash(hashName), new(big.Int).SetUint64(uint64(chainId)), p)
-		if err != nil {
-			return nil, err
-		}
-		return crypto.Keccak256(data), nil
-	})
-
 	tokenPermissionTypeHash = common.HexToHash("0x618358ac3db8dc274f0cd8829da7e234bd48cd73c4a740aede1adec9846d06a1")
 	permitTransferTypeHash  = common.HexToHash("0x939c21a48a8dbe3a9a2404a1d46691e4d39f6583d6ec6b35714604c986d80106")
 )
@@ -92,7 +64,7 @@ func (r *Permit2Request) Hash() (hash []byte, err error) {
 	}
 	hash = crypto.Keccak256(hash)
 
-	hash = crypto.Keccak256([]byte{0x19, 0x01}, permit2DomainSeparator.InstanceOf(r.ChainId), hash)
+	hash = crypto.Keccak256([]byte{0x19, 0x01}, r.ChainId.Permit2DomainSeparator(), hash)
 	return
 }
 
