@@ -39,7 +39,7 @@ func (p *baseBalanceV3Protocol) BuildCalls(from token.Token, to token.Token, b *
 	}
 
 	swap, _ := v3RouterAbi.Pack(
-		"swapSingleTokenExactOut",
+		"swapSingleTokenExactIn",
 		common.HexToAddress(args.ProtocolId),
 		from.Address(),
 		to.Address(),
