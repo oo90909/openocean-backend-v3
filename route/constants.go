@@ -329,6 +329,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Bera).Wrapped(),
 		token.NewCachedToken(chain.Bera, common.HexToAddress("0xD77552D3849ab4D8C3b189A9582d0ba4C1F4f912"), 18, "wgBERA", "Wrapped gBERA"),
 		token.NewCachedToken(chain.Bera, common.HexToAddress("0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce"), 18, "HONEY", "Honey"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0x2F6F07CDcf3588944Bf4C42aC74ff24bF56e7590"), 18, "WETH", "WETH"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0x9b6761bf2397Bb5a6624a856cC84A3A14Dcd3fe5"), 18, "iBERA", "Infrared BERA"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0xac03CABA51e17c86c921E1f6CBFBdC91F8BB2E6b"), 18, "iBGT", "Infrared BGT"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0x1cE0a25D13CE4d52071aE7e02Cf1F6606F4C79d3"), 18, "NECT", "Nectar"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0x0555E30da8f98308EdB960aa94C0Db47230d2B9c"), 8, "WBTC", "Wrapped BTC"),
 	},
 	chain.Uni: {
 		token.EtherOnChain(chain.Uni),
