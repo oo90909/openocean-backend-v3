@@ -198,7 +198,7 @@ type Quote struct {
 	EstimatedGas string      `json:"estimatedGas"`
 	DexOutputs   []DexOutput `json:"dexes,omitempty"`
 	Path         *Path       `json:"path,omitempty"`
-	Exchange     string      `json:"exchange"`
+	Exchange     *string     `json:"exchange,omitempty"`
 }
 
 type QuoteDebug struct {

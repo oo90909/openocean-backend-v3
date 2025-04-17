@@ -82,7 +82,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 				EstimatedGas: b.EstimatedGas().String(),
 				DexOutputs:   api.DexOutputs(request.ChainId, b.ProtocolOutputs()),
 				Path:         &path,
-				Exchange:     conf.ExchangeContract,
+				Exchange:     &conf.ExchangeContract,
 			}
 			ch <- &quote
 		}
