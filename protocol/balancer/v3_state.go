@@ -1,6 +1,7 @@
 package balancer
 
 import (
+	"fmt"
 	"math/big"
 
 	"backend.v3/abis/generated/balancer"
@@ -121,15 +122,23 @@ func (s *v3StableState) compute(i, j int, input *big.Int) (output *big.Int) {
 		balances[k] = mulDown(b, s.Rates[k])
 	}
 
-	invariant := s.invariant(balances) // invariant calculation of composable stable pools will always round down
-
-	balances[i] = new(big.Int).Add(balances[i], input)
-	balance := s.balanceGivenInvariant(balances, invariant, j)
-
-	output = new(big.Int).Sub(balances[j], balance)
-	output = output.Sub(output, constants.BigOne)
+	output, _ = s.computeWithBalances(i, j, input, balances)
 	output = divDownFixed(output, new(big.Int).Mul(s.ScalingFactors[j], s.Rates[j]))
 	return
+}
+
+func (s *v3StableState) computeWithBalances(i, j int, input *big.Int, balances []*big.Int) (*big.Int, []*big.Int) {
+	newBalances := make([]*big.Int, len(balances))
+	copy(newBalances, balances)
+
+	invariant := s.invariant(newBalances) // invariant calculation of composable stable pools will always round down
+	newBalances[i] = new(big.Int).Add(newBalances[i], input)
+	balance := s.balanceGivenInvariant(newBalances, invariant, j)
+
+	output := new(big.Int).Sub(newBalances[j], balance)
+	output = output.Sub(output, constants.BigOne)
+	newBalances[j] = new(big.Int).Sub(newBalances[j], output)
+	return output, newBalances
 }
 
 func (s *v3StableState) invariant(balances []*big.Int) *big.Int {
@@ -233,4 +242,46 @@ func (s *v3WeightedState) compute(i, j int, input *big.Int) (output *big.Int) {
 	power := powUpFixed(base, exponent)
 	output = divDownFixed(mulDown(s.Balances[j], complement(power)), new(big.Int).Mul(s.ScalingFactors[j], s.Rates[j]))
 	return
+}
+
+type v3StableSurgeState struct {
+	v3StableState
+
+	SurgeThresholdPercentage *big.Int `json:"stp"`
+	MaxSurgeFeePercentage    *big.Int `json:"msfp"`
+}
+
+func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int) {
+	balances := make([]*big.Int, len(s.Balances))
+	for k, b := range s.Balances {
+		balances[k] = mulDown(b, s.Rates[k])
+	}
+
+	state := &v3StableState{
+		Balances:       s.Balances,
+		Amp:            s.Amp,
+		SwapFee:        s.SwapFee,
+		Rates:          s.Rates,
+		Paused:         s.Paused,
+		ScalingFactors: s.ScalingFactors,
+	}
+	if s.MaxSurgeFeePercentage.Cmp(s.SwapFee) >= 0 {
+		fmt.Println(balances)
+		_, newBalances := s.computeWithBalances(i, j, mulDown(new(big.Int).Mul(input, s.ScalingFactors[i]), s.Rates[i]), balances)
+		fmt.Println(newBalances)
+		imbalance := calculateImbalance(newBalances)
+		if imbalance.Cmp(constants.BigZero) != 0 && imbalance.Cmp(calculateImbalance(balances)) > 0 && imbalance.Cmp(s.SurgeThresholdPercentage) > 0 {
+			state.SwapFee = new(big.Int).Add(
+				s.SwapFee,
+				mulDown(
+					new(big.Int).Sub(s.MaxSurgeFeePercentage, s.SwapFee),
+					divDownFixed(
+						imbalance.Sub(imbalance, s.SurgeThresholdPercentage),
+						complement(s.SurgeThresholdPercentage),
+					),
+				),
+			)
+		}
+	}
+	return state.compute(i, j, input)
 }

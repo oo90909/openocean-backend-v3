@@ -33,6 +33,7 @@ type BalancerV3ProtocolFactory struct {
 
 	vault     common.Address
 	router    common.Address
+	hook      common.Address
 	poolType  PoolType
 	pools     set.Set[common.Address]
 	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
@@ -43,6 +44,21 @@ func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 		vault:     vault,
 		router:    router,
 		poolType:  poolType,
+		pools:     set.NewSyncMapSet[common.Address](),
+		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
+	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
+	f.EnsureBaseFactory(ctx, factory, name)
+	f.Abi = v3FactoryAbi
+	return f
+}
+
+func NewBalancerV3StableSurgeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault, router, hook common.Address) protocol.Factory {
+	f := &BalancerV3ProtocolFactory{
+		vault:     vault,
+		router:    router,
+		hook:      hook,
+		poolType:  PoolTypeStableSurge,
 		pools:     set.NewSyncMapSet[common.Address](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
@@ -171,6 +187,22 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 
 	case PoolTypeStable:
 		p := &balancerV3StableProtocol{
+			baseBalanceV3Protocol: baseBalanceV3Protocol{
+				vault:    f.vault,
+				router:   f.router,
+				poolType: f.poolType,
+				tokens:   tokens,
+			},
+		}
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureBaseProtocol(f, address)
+		p.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
+		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+		return p
+
+	case PoolTypeStableSurge:
+		p := &balancerV3StableSurgeProtocol{
 			baseBalanceV3Protocol: baseBalanceV3Protocol{
 				vault:    f.vault,
 				router:   f.router,

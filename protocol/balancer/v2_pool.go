@@ -31,6 +31,7 @@ const (
 	PoolTypeMetaStable       PoolType = "MetaStable"
 	PoolTypeWeighted         PoolType = "Weighted"
 	PoolTypeComposableStable PoolType = "ComposableStable"
+	PoolTypeStableSurge      PoolType = "StableSurge"
 
 	PoolTypeGyro2 PoolType = "Gyro2"
 	PoolTypeGyro3 PoolType = "Gyro3"
