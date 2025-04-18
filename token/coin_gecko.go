@@ -21,6 +21,7 @@ type coinGeckoConfig struct {
 
 var coinGeckoConfigs = map[chain.ChainId]coinGeckoConfig{
 	chain.Rootstock: {platform: "rootstock", against: "btc"},
+	chain.Zksync:    {platform: "zksync", against: "eth"},
 }
 
 type coinGeckoClient struct {
