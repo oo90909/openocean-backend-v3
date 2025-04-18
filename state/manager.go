@@ -82,6 +82,14 @@ func NewShardingBlockManager(conf ShardingBlockManangerConfig) *ShardingBlockMan
 		m.dispatchers[i] = m.initDispatcher()
 	}
 	go m.dispatch()
+	go func() {
+		// eagerly load the latest block header
+		ctx, cancel := config.RpcContext()
+		defer cancel()
+		if header, err := m.c.HeaderByNumber(ctx, nil); err == nil {
+			m.header.CompareAndSwap(nil, header)
+		}
+	}()
 	return m
 }
 
