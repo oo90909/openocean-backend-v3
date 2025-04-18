@@ -106,7 +106,7 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 						return output, gas, err
 					})
 				} else if sr.to.Equals(token.UsdPlusZkSync) {
-					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, sr.computeEndureImpact(compute, 1.2))
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, sr.computeEndureImpact(compute, 1))
 				} else {
 					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
 				}
