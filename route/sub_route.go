@@ -6,6 +6,7 @@ import (
 	"math/big"
 	goslices "slices"
 
+	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
@@ -104,6 +105,8 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 						}
 						return output, gas, err
 					})
+				} else if sr.to.Equals(token.UsdPlusZkSync) {
+					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, sr.computeEndureImpact(compute, 1.5))
 				} else {
 					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, compute)
 				}
@@ -272,5 +275,28 @@ func (sr *subRoute) description(idx uint8) trade.SubRoute {
 		To:    sr.to.Address().Hex(),
 		Parts: sr.partition,
 		Dexes: dexes,
+	}
+}
+
+func (sr *subRoute) computeEndureImpact(compute distribution.Compute, impact float64) distribution.Compute {
+	return func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		output, gas, err := compute(i, input)
+
+		pi, po := new(big.Int), new(big.Int)
+		if p, ok := sr.parent.pricesToNative[sr.from.Address()]; ok {
+			pi.Set(p)
+		}
+		if p, ok := sr.parent.pricesToNative[sr.to.Address()]; ok {
+			po.Set(p)
+		}
+		if pi.Cmp(constants.BigZero) != 0 && po.Cmp(constants.BigZero) != 0 {
+			r := new(big.Rat).SetFrac(po.Mul(po, output), pi.Mul(pi, input))
+			result, _ := r.Float64()
+			if result >= impact {
+				return constants.BigZero, constants.BigZero, nil
+			}
+		}
+
+		return output, gas, err
 	}
 }

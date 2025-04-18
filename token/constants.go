@@ -107,3 +107,5 @@ var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x0Ba45A8b5d5575935B8158a
 var _ = NewCachedToken(chain.Eth, common.HexToAddress("0x431ad2ff6a9C365805eBaD47Ee021148d6f7DBe0"), 18, "DF", "dForce")
 
 var _ = NewCachedToken(chain.OntEvm, common.HexToAddress("0x72b0f5612802d473a13716db71a0348bcf631d98"), 6, "USDT", "Ontology USDT Token")
+
+var UsdPlusZkSync = NewPartialToken(chain.Zksync, common.HexToAddress("0x8E86e46278518EFc1C5CEd245cBA2C7e3ef11557"), 6)
