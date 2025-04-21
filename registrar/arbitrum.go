@@ -767,14 +767,14 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		balancer.PoolTypeStable,
 		common.HexToAddress("0x44d33798dddCdAbc93Fe6a40C80588033Dc502d3"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
 		ctx,
 		name.BalancerV3StableArb,
 		common.HexToAddress("0x86e67E115f96DF37239E0479441303De0de7bc2b"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 		common.HexToAddress("0x0Fa0f9990D7969a7aE6f9961d663E4A201Ed6417"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
@@ -783,7 +783,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		balancer.PoolTypeWeighted,
 		common.HexToAddress("0xD961E30156C2E0D0d925A0De45f931CB7815e970"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	))
 	// ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 	// 	ctx,
@@ -791,7 +791,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	// 	balancer.PoolTypeGyro2,
 	// 	common.HexToAddress("0x65A22Ec32c37835Ad5E77Eb6f7452Ac59E113a9F"),
 	// 	common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-	// 	common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+	// 	common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	// ))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
@@ -799,7 +799,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		balancer.PoolTypeGyroE,
 		common.HexToAddress("0x88ED12A90142fDBFe2a28f7d5b48927254C7e760"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	))
 
 	registerArbGambits(ctx)

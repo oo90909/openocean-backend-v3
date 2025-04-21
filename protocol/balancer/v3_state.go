@@ -1,11 +1,11 @@
 package balancer
 
 import (
-	"fmt"
 	"math/big"
 
 	"backend.v3/abis/generated/balancer"
 	"backend.v3/constants"
+	"backend.v3/protocol"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 )
 
@@ -77,8 +77,9 @@ func computeYieldFee(delta, percentage, scalingFactor, rate *big.Int) *big.Int {
 type v3GyroEState struct {
 	gyroEState
 
-	Paused         bool       `json:"ps"`
-	ScalingFactors []*big.Int `json:"sl"`
+	Paused         bool                     `json:"ps"`
+	ScalingFactors []*big.Int               `json:"sl"`
+	Erc4626States  []*protocol.Erc4626State `json:"erc4626"`
 }
 
 func (s *v3GyroEState) compute(i, j int, input *big.Int) *big.Int {
@@ -88,8 +89,9 @@ func (s *v3GyroEState) compute(i, j int, input *big.Int) *big.Int {
 type v3Gyro2State struct {
 	gyro2State
 
-	Paused         bool       `json:"ps"`
-	ScalingFactors []*big.Int `json:"sl"`
+	Paused         bool                     `json:"ps"`
+	ScalingFactors []*big.Int               `json:"sl"`
+	Erc4626States  []*protocol.Erc4626State `json:"erc4626"`
 }
 
 func (s *v3Gyro2State) compute(i, j int, input *big.Int) *big.Int {
@@ -97,12 +99,13 @@ func (s *v3Gyro2State) compute(i, j int, input *big.Int) *big.Int {
 }
 
 type v3StableState struct {
-	Balances       []*big.Int `json:"bals"`
-	Amp            *big.Int   `json:"amp"`
-	SwapFee        *big.Int   `json:"fee"`
-	Rates          []*big.Int `json:"rates"`
-	Paused         bool       `json:"ps"`
-	ScalingFactors []*big.Int `json:"sl"`
+	Balances       []*big.Int               `json:"bals"`
+	Amp            *big.Int                 `json:"amp"`
+	SwapFee        *big.Int                 `json:"fee"`
+	Rates          []*big.Int               `json:"rates"`
+	Paused         bool                     `json:"ps"`
+	ScalingFactors []*big.Int               `json:"sl"`
+	Erc4626States  []*protocol.Erc4626State `json:"erc4626"`
 }
 
 func (s *v3StableState) compute(i, j int, input *big.Int) (output *big.Int) {
@@ -207,12 +210,13 @@ func (s *v3StableState) balanceGivenInvariant(balances []*big.Int, invariant *bi
 }
 
 type v3WeightedState struct {
-	Balances       []*big.Int `json:"bals"`
-	Weights        []*big.Int `json:"ws"`
-	SwapFee        *big.Int   `json:"fee"`
-	Rates          []*big.Int `json:"rates"`
-	Paused         bool       `json:"ps"`
-	ScalingFactors []*big.Int `json:"sl"`
+	Balances       []*big.Int               `json:"bals"`
+	Weights        []*big.Int               `json:"ws"`
+	SwapFee        *big.Int                 `json:"fee"`
+	Rates          []*big.Int               `json:"rates"`
+	Paused         bool                     `json:"ps"`
+	ScalingFactors []*big.Int               `json:"sl"`
+	Erc4626States  []*protocol.Erc4626State `json:"erc4626"`
 }
 
 func (s *v3WeightedState) ensure() *v3WeightedState {
@@ -266,9 +270,7 @@ func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int)
 		ScalingFactors: s.ScalingFactors,
 	}
 	if s.MaxSurgeFeePercentage.Cmp(s.SwapFee) >= 0 {
-		fmt.Println(balances)
 		_, newBalances := s.computeWithBalances(i, j, mulDown(new(big.Int).Mul(input, s.ScalingFactors[i]), s.Rates[i]), balances)
-		fmt.Println(newBalances)
 		imbalance := calculateImbalance(newBalances)
 		if imbalance.Cmp(constants.BigZero) != 0 && imbalance.Cmp(calculateImbalance(balances)) > 0 && imbalance.Cmp(s.SurgeThresholdPercentage) > 0 {
 			state.SwapFee = new(big.Int).Add(

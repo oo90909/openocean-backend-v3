@@ -2,6 +2,7 @@ package balancer
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"backend.v3/abis"
@@ -25,7 +26,7 @@ import (
 var (
 	v3FactoryAbi = abis.Get(balancer.BalancerV3FactoryABI)
 	v3VaultAbi   = abis.Get(balancer.BalancerV3VaultABI)
-	v3RouterAbi  = abis.Get(balancer.BalancerV3RouterABI)
+	v3RouterAbi  = abis.Get(balancer.BalancerV3BatchRouterABI)
 )
 
 type BalancerV3ProtocolFactory struct {
@@ -104,15 +105,24 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 		return
 	}
 
+	updated := make([]common.Address, 0)
+	for _, pool := range pools {
+		if !f.pools.Has(pool) {
+			updated = append(updated, pool)
+		}
+	}
+
 	vault := multicall.NewContract(f.vault, v3VaultAbi)
-	calls := make([]*multicall.ContractCall, len(pools))
-	for i, pool := range pools {
+	calls := make([]*multicall.ContractCall, len(updated))
+	for i, pool := range updated {
 		calls[i] = vault.Call("getPoolTokens", pool)
 	}
 	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 	for i, raw := range raws {
 		tokens := raw.([]common.Address)
-		f.addProtocol(pools[i], tokens)
+		if err = f.addProtocol(updated[i], tokens); err != nil {
+			return
+		}
 	}
 
 	return
@@ -128,12 +138,44 @@ func (f *BalancerV3ProtocolFactory) addProtocol(pool common.Address, addresses [
 			}
 		}
 
+		vault := multicall.NewContract(f.vault, v3VaultAbi)
+		calls := make([]*multicall.ContractCall, len(tokens))
+		for i, t := range tokens {
+			calls[i] = vault.Call("getERC4626BufferAsset", t.Address())
+		}
+		m := multicall.MulticallOfChain(f.ChainId())
+		ctx, cancel := config.RpcContext()
+		defer cancel()
+		var raws []any
+		_, raws, err = m.Aggregate(ctx, calls...)
+		if err != nil {
+			return
+		}
+		assets := make([]token.Token, len(raws))
+		for i, raw := range raws {
+			addr := raw.(common.Address)
+			if addr != constants.ZeroAddress {
+				if assets[i], err = tl.MustLocate(addr); err != nil {
+					return
+				}
+			}
+		}
+
 		if f.pools.Add(pool) {
-			p := f.createProtocol(pool, tokens)
-			for i := 0; i < len(tokens); i++ {
-				for j := i + 1; j < len(tokens); j++ {
-					token0 := tokens[i]
-					token1 := tokens[j]
+			p := f.createProtocol(pool, tokens, assets)
+
+			merged := make([]token.Token, len(tokens))
+			copy(merged, tokens)
+			for _, asset := range assets {
+				if asset != nil && !slices.ContainsFunc(merged, func(e token.Token) bool { return e.Equals(asset) }) {
+					merged = append(merged, asset)
+				}
+			}
+
+			for i := 0; i < len(merged); i++ {
+				for j := i + 1; j < len(merged); j++ {
+					token0 := merged[i]
+					token1 := merged[j]
 					if token1.SortsBefore(token0) {
 						token0, token1 = token1, token0
 					}
@@ -151,7 +193,7 @@ func (f *BalancerV3ProtocolFactory) addProtocol(pool common.Address, addresses [
 	return
 }
 
-func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, tokens []token.Token) protocol.Protocol {
+func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, tokens []token.Token, assets []token.Token) protocol.Protocol {
 	switch f.poolType {
 	case PoolTypeGyroE:
 		p := &v3GyroEProtocol{
@@ -160,9 +202,10 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 				router:   f.router,
 				poolType: f.poolType,
 				tokens:   tokens,
+				assets:   assets,
 			},
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
 		p.EnsureBaseProtocol(f, address)
 		p.Abi = abis.Get(balancer.BalancerV2GyroEPoolABI)
 		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
@@ -176,9 +219,10 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 				router:   f.router,
 				poolType: f.poolType,
 				tokens:   tokens,
+				assets:   assets,
 			},
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
 		p.EnsureBaseProtocol(f, address)
 		p.Abi = abis.Get(balancer.BalancerV2Gyro2PoolABI)
 		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
@@ -192,9 +236,10 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 				router:   f.router,
 				poolType: f.poolType,
 				tokens:   tokens,
+				assets:   assets,
 			},
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
 		p.EnsureBaseProtocol(f, address)
 		p.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
 		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
@@ -208,9 +253,10 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 				router:   f.router,
 				poolType: f.poolType,
 				tokens:   tokens,
+				assets:   assets,
 			},
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
 		p.EnsureBaseProtocol(f, address)
 		p.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
 		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
@@ -224,9 +270,10 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 				router:   f.router,
 				poolType: f.poolType,
 				tokens:   tokens,
+				assets:   assets,
 			},
 		}
-		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil) // TODO
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
 		p.EnsureBaseProtocol(f, address)
 		p.Abi = abis.Get(balancer.BalancerV2WeightedPoolABI)
 		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}

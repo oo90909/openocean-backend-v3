@@ -2,7 +2,6 @@ package balancer
 
 import (
 	"math/big"
-	"slices"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
@@ -28,6 +27,7 @@ func (p *balancerV3StableProtocol) NormalizeState(raw any, blockNumber uint64) a
 		Rates:          b.Rates,
 		Paused:         b.Paused,
 		ScalingFactors: b.ScalingFactors,
+		Erc4626States:  p.erc4626States(raws[4:]),
 	}
 	return s
 }
@@ -35,12 +35,13 @@ func (p *balancerV3StableProtocol) NormalizeState(raw any, blockNumber uint64) a
 func (p *balancerV3StableProtocol) Calls() []*multicall.ContractCall {
 	vault := multicall.NewContract(p.vault, v3VaultAbi)
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	return []*multicall.ContractCall{
+	calls := []*multicall.ContractCall{
 		vault.Call("getPoolConfig", p.Address()),
 		vault.Call("getPoolTokenInfo", p.Address()),
 		vault.Call("getPoolTokenRates", p.Address()),
 		mc.Call("getAmplificationParameter"),
 	}
+	return append(calls, p.erc4626Calls()...)
 }
 
 func (p *balancerV3StableProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -49,18 +50,12 @@ func (p *balancerV3StableProtocol) Compute(from token.Token, to token.Token, blo
 		return nil
 	}
 
-	var indices = &struct {
-		i int
-		j int
-	}{
-		i: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) }),
-		j: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) }),
-	}
+	indices := p.indices(from, to)
 	gas := big.NewInt(130_000) // TODO gas price
 
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input), gas, nil
-	}
+	return p.baseBalanceV3Protocol.compute(func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		return state.compute(indices.I(), indices.J(), input), gas, nil
+	}, state.Erc4626States, indices)
 }
 
 type balancerV3StableSurgeProtocol struct {
@@ -80,6 +75,7 @@ func (p *balancerV3StableSurgeProtocol) NormalizeState(raw any, blockNumber uint
 			Rates:          b.Rates,
 			Paused:         b.Paused,
 			ScalingFactors: b.ScalingFactors,
+			Erc4626States:  p.erc4626States(raws[6:]),
 		},
 		SurgeThresholdPercentage: raws[4].(*big.Int),
 		MaxSurgeFeePercentage:    raws[5].(*big.Int),
@@ -91,7 +87,7 @@ func (p *balancerV3StableSurgeProtocol) Calls() []*multicall.ContractCall {
 	vault := multicall.NewContract(p.vault, v3VaultAbi)
 	mc := multicall.NewContract(p.Address(), p.Abi)
 	hook := multicall.NewContract(p.Factory().(*BalancerV3ProtocolFactory).hook, abis.Get(balancer.BalancerV3StableSurgeHookABI))
-	return []*multicall.ContractCall{
+	calls := []*multicall.ContractCall{
 		vault.Call("getPoolConfig", p.Address()),
 		vault.Call("getPoolTokenInfo", p.Address()),
 		vault.Call("getPoolTokenRates", p.Address()),
@@ -99,6 +95,7 @@ func (p *balancerV3StableSurgeProtocol) Calls() []*multicall.ContractCall {
 		hook.Call("getSurgeThresholdPercentage", p.Address()),
 		hook.Call("getMaxSurgeFeePercentage", p.Address()),
 	}
+	return append(calls, p.erc4626Calls()...)
 }
 
 func (p *balancerV3StableSurgeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -107,16 +104,10 @@ func (p *balancerV3StableSurgeProtocol) Compute(from token.Token, to token.Token
 		return nil
 	}
 
-	var indices = &struct {
-		i int
-		j int
-	}{
-		i: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) }),
-		j: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) }),
-	}
+	indices := p.indices(from, to)
 	gas := big.NewInt(130_000) // TODO gas price
 
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input), gas, nil
-	}
+	return p.baseBalanceV3Protocol.compute(func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		return state.compute(indices.I(), indices.J(), input), gas, nil
+	}, state.Erc4626States, indices)
 }

@@ -2,7 +2,6 @@ package balancer
 
 import (
 	"math/big"
-	"slices"
 
 	"backend.v3/abis/generated/balancer"
 	"backend.v3/distribution"
@@ -29,6 +28,7 @@ func (p *v3GyroEProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		},
 		Paused:         b.Paused,
 		ScalingFactors: b.ScalingFactors,
+		Erc4626States:  p.erc4626States(raws[4:]),
 	}
 	params := raws[3].([]any)
 	abi.ConvertType(params[0], &s.Params)
@@ -40,12 +40,13 @@ func (p *v3GyroEProtocol) NormalizeState(raw any, blockNumber uint64) any {
 func (p *v3GyroEProtocol) Calls() []*multicall.ContractCall {
 	vault := multicall.NewContract(p.vault, v3VaultAbi)
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	return []*multicall.ContractCall{
+	calls := []*multicall.ContractCall{
 		vault.Call("getPoolConfig", p.Address()),
 		vault.Call("getPoolTokenInfo", p.Address()),
 		vault.Call("getPoolTokenRates", p.Address()),
 		mc.Call("getECLPParams"),
 	}
+	return append(calls, p.erc4626Calls()...)
 }
 
 func (p *v3GyroEProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -54,18 +55,12 @@ func (p *v3GyroEProtocol) Compute(from token.Token, to token.Token, blockNumber 
 		return nil
 	}
 
-	var indices = &struct {
-		i int
-		j int
-	}{
-		i: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) }),
-		j: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) }),
-	}
+	indices := p.indices(from, to)
 	gas := big.NewInt(130_000) // TODO gas price
 
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input), gas, nil
-	}
+	return p.baseBalanceV3Protocol.compute(func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		return state.compute(indices.I(), indices.J(), input), gas, nil
+	}, state.Erc4626States, indices)
 }
 
 type v3Gyro2Protocol struct {
@@ -85,6 +80,7 @@ func (p *v3Gyro2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		},
 		Paused:         b.Paused,
 		ScalingFactors: b.ScalingFactors,
+		Erc4626States:  p.erc4626States(raws[4:]),
 	}
 	var data balancer.Gyro2CLPPoolImmutableData
 	abi.ConvertType(raws[3], &data)
@@ -97,12 +93,13 @@ func (p *v3Gyro2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 func (p *v3Gyro2Protocol) Calls() []*multicall.ContractCall {
 	vault := multicall.NewContract(p.vault, v3VaultAbi)
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	return []*multicall.ContractCall{
+	calls := []*multicall.ContractCall{
 		vault.Call("getPoolConfig", p.Address()),
 		vault.Call("getPoolTokenInfo", p.Address()),
 		vault.Call("getPoolTokenRates", p.Address()),
 		mc.Call("getGyro2CLPPoolImmutableData"),
 	}
+	return append(calls, p.erc4626Calls()...)
 }
 
 func (p *v3Gyro2Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -111,16 +108,10 @@ func (p *v3Gyro2Protocol) Compute(from token.Token, to token.Token, blockNumber 
 		return nil
 	}
 
-	var indices = &struct {
-		i int
-		j int
-	}{
-		i: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(from) }),
-		j: slices.IndexFunc(p.tokens, func(v token.Token) bool { return v.Equals(to) }),
-	}
+	indices := p.indices(from, to)
 	gas := big.NewInt(130_000) // TODO gas price
 
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input), gas, nil
-	}
+	return p.baseBalanceV3Protocol.compute(func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		return state.compute(indices.I(), indices.J(), input), gas, nil
+	}, state.Erc4626States, indices)
 }
