@@ -256,6 +256,12 @@ type v3StableSurgeState struct {
 }
 
 func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int) {
+	defer func() {
+		if r := recover(); r != nil {
+			output = constants.BigZero
+		}
+	}()
+
 	balances := make([]*big.Int, len(s.Balances))
 	for k, b := range s.Balances {
 		balances[k] = mulDown(b, s.Rates[k])
