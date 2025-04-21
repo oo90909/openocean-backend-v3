@@ -2,6 +2,8 @@ package solidity
 
 import (
 	"math/big"
+
+	"backend.v3/constants"
 )
 
 var (
@@ -16,3 +18,17 @@ const (
 	MaxInt24 = 8388607
 	MinInt24 = -8388608
 )
+
+func MulDivRoundingUp(a, b, denominator *big.Int) *big.Int {
+	product := new(big.Int).Mul(a, b)
+	result, remainder := product.QuoRem(product, denominator, new(big.Int))
+	if remainder.Cmp(constants.BigZero) != 0 {
+		result = result.Add(result, constants.BigOne)
+	}
+	return result
+}
+
+func MulDivRoundingDown(a, b, denominator *big.Int) *big.Int {
+	product := new(big.Int).Mul(a, b)
+	return product.Quo(product, denominator)
+}

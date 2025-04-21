@@ -2,14 +2,43 @@ package protocol
 
 import (
 	"encoding/json"
+	"math/big"
 	"sync/atomic"
 
 	"backend.v3/config"
+	"backend.v3/constants"
+	"backend.v3/pkg/solidity"
 	"backend.v3/state"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 )
 
 type NilState struct{}
+
+type Erc4626State struct {
+	TotalSupply   *big.Int `json:"ts"`
+	TotalAssets   *big.Int `json:"ta"`
+	DecimalOffset uint8    `json:"dec"`
+}
+
+func (s *Erc4626State) Deposit(amount *big.Int) *big.Int {
+	return solidity.MulDivRoundingDown(
+		amount,
+		new(big.Int).Add(s.TotalSupply, constants.BigPows[s.DecimalOffset]),
+		new(big.Int).Add(s.TotalAssets, constants.BigOne),
+	)
+}
+
+func (s *Erc4626State) Redeem(amount *big.Int) *big.Int {
+	return solidity.MulDivRoundingDown(
+		amount,
+		new(big.Int).Add(s.TotalAssets, constants.BigOne),
+		new(big.Int).Add(s.TotalSupply, constants.BigPows[s.DecimalOffset]),
+	)
+}
+
+func (s *Erc4626State) Gas() *big.Int {
+	return big.NewInt(800_000)
+}
 
 type baseStatefulStateAware[S any] struct {
 	state.StatefulLogSubscriber[S]
