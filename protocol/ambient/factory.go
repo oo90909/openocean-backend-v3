@@ -91,7 +91,7 @@ func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
 
 	key := fmt.Sprintf("croc:%d:%s", f.ChainId(), f.ProtocolName())
 	state := f.StaleState()
-	if state == nil {
+	if state == nil || len(state.Indices) == 0 {
 		state = new(poolIndices)
 		if value, _ := rdb.Get(key); value != "" {
 			if err = json.Unmarshal([]byte(value), state); err == nil && len(state.Indices) > 0 {
