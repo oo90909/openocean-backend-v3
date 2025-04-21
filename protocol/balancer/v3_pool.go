@@ -79,9 +79,9 @@ func (p *baseBalanceV3Protocol) BuildCalls(from token.Token, to token.Token, b *
 	var path balancer.IBatchRouterSwapPathExactAmountIn
 	indices := p.indices(from, to)
 
-	if indices.tokenI > 0 {
+	if indices.tokenI >= 0 {
 		path.TokenIn = p.tokens[indices.tokenI].Address()
-	} else if indices.assetI > 0 {
+	} else if indices.assetI >= 0 {
 		path.TokenIn = p.assets[indices.assetI].Address()
 	}
 	if indices.assetI >= 0 {
