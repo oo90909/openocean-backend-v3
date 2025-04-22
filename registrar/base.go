@@ -581,46 +581,46 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
-	//registerBaseGambits(ctx)
-	//registerBaseCurves(ctx)
+	registerBaseGambits(ctx)
+	registerBaseCurves(ctx)
 }
 
 func registerBaseGambits(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Base)
 
 	// SynthSwapPerp
-	// ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-	// 	ctx,
-	// 	name.SynthSwapPerp,
-	// 	common.HexToAddress("0xB70cf5E6eCd1733448912A9f251D35A17aF94fF6"),
-	// 	gambit.V1VariantDefault,
-	// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
-	// 	baseTokens["usdbc"],
-	// ))
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.SynthSwapPerp,
+		common.HexToAddress("0xB70cf5E6eCd1733448912A9f251D35A17aF94fF6"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		baseTokens["usdbc"],
+	))
 
-	// // Morphex
-	// ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-	// 	ctx,
-	// 	name.MorphexBase,
-	// 	common.HexToAddress("0xec8d8D4b215727f3476FF0ab41c406FA99b4272C"),
-	// 	gambit.V1VariantDefault,
-	// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
-	// 	baseTokens["usdbc"],
-	// 	baseTokens["usdc"],
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8),  // cbBTC
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42"), 6),  // EURC
-	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x940181a94A35A4569E4529A3CDfB74e38FD98631"), 18), // AERO
-	// ))
+	// Morphex
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.MorphexBase,
+		common.HexToAddress("0xec8d8D4b215727f3476FF0ab41c406FA99b4272C"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		baseTokens["usdbc"],
+		baseTokens["usdc"],
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"), 8),  // cbBTC
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42"), 6),  // EURC
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x940181a94A35A4569E4529A3CDfB74e38FD98631"), 18), // AERO
+	))
 
-	// // Voodoo
-	// ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-	// 	ctx,
-	// 	name.Voodoo,
-	// 	common.HexToAddress("0x4F188Afdc40e6D2Ddddf5fd1b2DF7AEF7Da52f50"),
-	// 	gambit.V1VariantDefault,
-	// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
-	// 	baseTokens["usdc"],
-	// ))
+	// Voodoo
+	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+		ctx,
+		name.Voodoo,
+		common.HexToAddress("0x4F188Afdc40e6D2Ddddf5fd1b2DF7AEF7Da52f50"),
+		gambit.V1VariantDefault,
+		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		baseTokens["usdc"],
+	))
 
 	// Amped
 	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
