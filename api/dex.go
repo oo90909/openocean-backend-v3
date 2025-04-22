@@ -95,6 +95,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Wousd, showable: true},
 		{code: name.OriginARM, showable: true},
 		{code: name.Ambient, showable: true},
+		{code: name.AaveStata, showable: true},
+		{code: name.AaveStataV2, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -348,6 +350,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwaapV2Base, showable: true},
 		{code: name.AaveV3Base, showable: true},
 		{code: name.AmpedBase, showable: true},
+		{code: name.AaveStataBase, showable: true},
+		{code: name.AaveStataV2Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

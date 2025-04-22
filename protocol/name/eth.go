@@ -59,4 +59,6 @@ const (
 	Wousd        ProtocolName = "WOUSD"
 	OriginARM    ProtocolName = "OriginARM"
 	Ambient      ProtocolName = "Ambient"
+	AaveStata    ProtocolName = "AaveV3Stata"
+	AaveStataV2  ProtocolName = "AaveV3StataV2"
 )
