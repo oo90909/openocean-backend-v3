@@ -91,13 +91,16 @@ func (f *AmbientProtocolFactory) refreshPoolIndices() (err error) {
 
 	key := fmt.Sprintf("croc:%d:%s", f.ChainId(), f.ProtocolName())
 	state := f.StaleState()
-	if state == nil || len(state.Indices) == 0 {
+	if len(state.Indices) == 0 || !config.Master() {
 		state = new(poolIndices)
 		if value, _ := rdb.Get(key); value != "" {
 			if err = json.Unmarshal([]byte(value), state); err == nil && len(state.Indices) > 0 {
 				f.SetState(state, f.StateBlockNumber()) // set the cached indices
 			}
 		}
+	}
+	if !config.Master() {
+		return
 	}
 
 	m := multicall.MulticallOfChain(f.ChainId())
