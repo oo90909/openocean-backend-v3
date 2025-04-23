@@ -711,8 +711,30 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xCA00926b6190c2C59336E73F02569c356d7B6b56"),
 	))
 
+	// Aave stata
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStata,
+			common.HexToAddress("0x411D79b8cC43384FDE66CaBf9b6a17180c842511"),
+			common.HexToAddress("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
+			1,
+		),
+	)
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataV2,
+			common.HexToAddress("0xCb0b5cA20b6C5C02A9A3B2cE433650768eD2974F"),
+			common.HexToAddress("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
+			2,
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
+
 }
 
 func registerVenus(ctx protocol.Context) {

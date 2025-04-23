@@ -560,6 +560,27 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Aave stata
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataBase,
+			common.HexToAddress("0x940F9a5d5F9ED264990D0eaee1F3DD60B4Cb9A22"),
+			common.HexToAddress("0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"),
+			1,
+		),
+	)
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataV2Base,
+			common.HexToAddress("0x78d33BF0014ab169725F2Ea5a62b200F2977faeE"),
+			common.HexToAddress("0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"),
+			2,
+		),
+	)
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }
