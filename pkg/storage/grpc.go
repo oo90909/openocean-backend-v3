@@ -49,6 +49,10 @@ func (s *grpcStorage) PersistProtocols(name string, identifier string, protocols
 	return nil
 }
 
+func (s *grpcStorage) PersistProtocolsSync(name string, identifier string, protocols *LoadedProtocols) error {
+	return s.persistProtocols(identifier, protocols)
+}
+
 func (s *grpcStorage) persistProtocols(identifier string, protocols *LoadedProtocols) error {
 	ctx, cancel := context.WithTimeout(context.Background(), s.timeout)
 	defer cancel()
@@ -89,6 +93,10 @@ func (s *grpcStorage) PersistToken(t *Token) error {
 		s.tc <- t
 	}
 	return nil
+}
+
+func (s *grpcStorage) PersistTokenSync(t *Token) error {
+	return s.persistToken(t)
 }
 
 func (s *grpcStorage) persistToken(t *Token) error {
