@@ -30,6 +30,10 @@ func AddMultiToHash(key string, values map[string]any) (int64, error) {
 	return rdb.HSet(context.Background(), prefix(key), values).Result()
 }
 
+func GetFromHash(key, field string) (string, error) {
+	return rdb.HGet(context.Background(), prefix(key), field).Result()
+}
+
 func GetMultiFromHash(key string, fields ...string) ([]any, error) {
 	return rdb.HMGet(context.Background(), prefix(key), fields...).Result()
 }
