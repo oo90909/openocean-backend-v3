@@ -40,6 +40,14 @@ type Storage interface {
 	PersistToken(t *Token) error
 }
 
+type SyncStorage interface {
+	Storage
+
+	PersistProtocolsSync(name string, identifier string, protocols *LoadedProtocols) error
+
+	PersistTokenSync(t *Token) error
+}
+
 func StorageOfChain(chainId chain.ChainId) Storage {
 	if config.GrpcStorage() {
 		return grpcStorageInstances.InstanceOf(chainId)

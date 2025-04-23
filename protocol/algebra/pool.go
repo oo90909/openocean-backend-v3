@@ -217,6 +217,35 @@ func (p *algebraProtocol) processLog(s *algebraState, log *types.Log, header *ty
 			return nil, err
 		}
 		return s.onSwap(event)
+	case p.Abi.Events["Burn0"].ID:
+		event := new(algebra.AlgebraPoolBurn0)
+		if err := state.Unpack(event, "Burn0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onBurn(&algebra.AlgebraPoolBurn{
+			Owner:           event.Owner,
+			BottomTick:      event.BottomTick,
+			TopTick:         event.TopTick,
+			LiquidityAmount: event.LiquidityAmount,
+			Amount0:         event.Amount0,
+			Amount1:         event.Amount1,
+			Raw:             event.Raw,
+		})
+	case p.Abi.Events["Swap0"].ID:
+		event := new(algebra.AlgebraPoolSwap0)
+		if err := state.Unpack(event, "Swap0", p.Abi, log); err != nil {
+			return nil, err
+		}
+		return s.onSwap(&algebra.AlgebraPoolSwap{
+			Sender:    event.Sender,
+			Recipient: event.Recipient,
+			Amount0:   event.Amount0,
+			Amount1:   event.Amount1,
+			Price:     event.Price,
+			Liquidity: event.Liquidity,
+			Tick:      event.Tick,
+			Raw:       event.Raw,
+		})
 	default:
 		return nil, nil
 	}

@@ -31,7 +31,7 @@ func (c *LoadableSimpleCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, er
 func (c *LoadableSimpleCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, error) {
 	c.mu.Lock()
 	exist, ok := c.data[key]
-	e := newEntry[K, V](key, func(key K) (V, error) {
+	e := newEntry(key, func(key K) (V, error) {
 		var current V
 		if ok {
 			current, _ = exist.getOrLoad(nil)
@@ -86,7 +86,7 @@ func (c *LoadableSimpleCache[K, V]) getEntry(key K, loader Loader[K, V]) *entry[
 			if loader == nil {
 				loader = c.loader
 			}
-			e = newEntry[K, V](key, loader)
+			e = newEntry(key, loader)
 			c.data[key] = e
 		}
 		c.mu.Unlock()

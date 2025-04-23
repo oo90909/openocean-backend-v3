@@ -1,0 +1,350 @@
+package uniswap
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"backend.v3/abis"
+	"backend.v3/abis/generated/uniswap"
+	"backend.v3/config"
+	"backend.v3/constants"
+	"backend.v3/pkg/cache"
+	"backend.v3/pkg/rdb"
+	"backend.v3/pkg/set"
+	"backend.v3/pkg/storage"
+	"backend.v3/protocol"
+	"backend.v3/protocol/name"
+	"backend.v3/state"
+	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/crypto"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
+	"github.com/shurcooL/graphql"
+)
+
+type V4PoolQuery func(c *graphql.Client, bn uint64, skip int) ([]V4GraphPool, error)
+
+var defaultV4PoolQuery V4PoolQuery = func(c *graphql.Client, bn uint64, skip int) ([]V4GraphPool, error) {
+	var q struct {
+		Pools []V4GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: createdAtBlockNumber, orderDirection: asc, where: {createdAtBlockNumber_gt: $bn})"`
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip), "bn": strconv.Itoa(int(bn))})
+	if err != nil {
+		return nil, err
+	}
+	return q.Pools, nil
+}
+
+type uniswapV4GraphState struct {
+	BlockNumber uint64 `json:"bn"`
+}
+
+type UniswapV4ProtocolFactory struct {
+	protocol.BaseStatefulProtocolFactory[uniswapV4GraphState]
+
+	state         common.Address
+	router        common.Address
+	client        *graphql.Client
+	query         V4PoolQuery
+	nils          set.Set[string]
+	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
+	protocolsById sync.Map
+}
+
+func NewUniswapV4ProtocolFactory(ctx protocol.Context, name name.ProtocolName, manager, state, router common.Address, graphUrl string, query V4PoolQuery) protocol.Factory {
+	if query == nil {
+		query = defaultV4PoolQuery
+	}
+	f := &UniswapV4ProtocolFactory{
+		state:  state,
+		router: router,
+		client: graphql.NewClient(graphUrl, nil),
+		query:  query,
+		nils:   set.NewSyncMapSet[string](),
+	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
+	f.EnsureBaseFactory(ctx, manager, name)
+	f.Abi = abis.Get(uniswap.UniswapV4PoolManagerABI)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
+	f.nils = f.Scale().NilSet(f, f.nils)
+	f.BeforeInvalidate = func() bool {
+		f.protocolsById.Range(func(_, value any) bool {
+			value.(*uniswapV4Protocol).Invalidate()
+			return true
+		})
+		return false
+	}
+	f.Scale().OnNotification(f, func(value string) {
+		if v, loaded := f.createOrLoadProtocol(value); v != nil && !loaded {
+			p := v.(*uniswapV4Protocol)
+			pair := fmt.Sprintf("%s%s%s", uniswapV4Token(p.token0), constants.PairSep, uniswapV4Token(p.token1))
+			f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+				if len(current) == 0 {
+					return nil, cache.ErrCanNotLoadValue // do not cache pair hasn't be accessed
+				}
+				return append(current, p), nil
+			})
+		}
+	})
+	return f
+}
+
+func (f *UniswapV4ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
+	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
+	if config.Master() {
+		go f.registerProtocols()
+	}
+}
+
+func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
+	defer func() {
+		if r := recover(); r != nil || err != nil {
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Err(err).Send()
+			}
+			go func() {
+				time.Sleep(30 * time.Second) // retry after 30 seconds
+				f.registerProtocols()
+			}()
+		} else {
+			go func() {
+				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
+				f.registerProtocols()
+			}()
+		}
+	}()
+
+	key := fmt.Sprintf("uniswapV4:%d:graph", f.ChainId())
+	state := f.StaleState()
+	if state.BlockNumber == 0 {
+		state = new(uniswapV4GraphState)
+		if value, _ := rdb.GetFromHash(key, f.Address.Hex()); value != "" {
+			if err = json.Unmarshal([]byte(value), state); err == nil {
+				f.SetState(state, f.StateBlockNumber()) // set the cached indices
+			}
+		}
+	}
+
+	bn := state.BlockNumber
+	for skip := 0; ; skip += 1000 {
+		var ps []V4GraphPool
+		ps, err = f.query(f.client, state.BlockNumber, skip)
+		if err != nil || len(ps) == 0 {
+			return
+		}
+		for i := range ps {
+			if err = f.storeProtocol(common.HexToHash(string(ps[i].Id)), ps[i].PoolKey()); err != nil {
+				return
+			}
+		}
+
+		last, _ := strconv.Atoi(string(ps[len(ps)-1].CreatedAtBlockNumber))
+		bn = max(bn, uint64(last))
+		if len(ps) < 1000 {
+			break
+		}
+		time.Sleep(100 * time.Millisecond) // reduce rate limit errors
+	}
+
+	state = &uniswapV4GraphState{BlockNumber: bn}
+	f.SetState(state, f.StateBlockNumber())
+	if value, err := json.Marshal(state); err == nil {
+		rdb.AddToHash(key, f.Address.Hex(), value)
+	}
+	return
+}
+
+func (f *UniswapV4ProtocolFactory) identifier(token0 common.Address, token1 common.Address) string {
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Bytes(), token1.Bytes()).Hex()
+}
+
+func (f *UniswapV4ProtocolFactory) storeProtocol(poolId common.Hash, key uniswap.PoolKey) (err error) {
+	s := storage.StorageOfChain(f.ChainId()).(storage.SyncStorage)
+	identifier := f.identifier(key.Currency0, key.Currency1)
+	id := strings.Join([]string{
+		poolId.Hex(),
+		key.Currency0.Hex(),
+		key.Currency1.Hex(),
+		key.Fee.String(),
+		key.TickSpacing.String(),
+		key.Hooks.Hex(),
+	}, constants.PairSep)
+
+	defer func() {
+		if r := recover(); r != nil || err != nil {
+			if r != nil {
+				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+			} else if err != nil {
+				f.Logger.Error().Stringer("id", poolId).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
+			}
+		} else {
+			pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1)
+			if p, loaded := f.createOrLoadProtocol(id); p != nil && !loaded {
+				f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+					if len(current) == 0 {
+						return nil, cache.ErrCanNotLoadValue // do not cache pair hasn't be accessed
+					}
+					return append(current, p), nil
+				})
+			}
+			f.nils.Remove(pair)
+			f.Scale().Notify(f, id)
+		}
+	}()
+
+	err = s.PersistProtocolsSync(
+		f.ProtocolName(),
+		f.identifier(key.Currency0, key.Currency1),
+		&storage.LoadedProtocols{Ids: []string{id}},
+	)
+	return
+}
+
+func (f *UniswapV4ProtocolFactory) createProtocol(poolId common.Hash, key uniswap.PoolKey) protocol.Protocol {
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, _ := tl.MustLocate(key.Currency0)
+	token1, _ := tl.MustLocate(key.Currency1)
+
+	p := &uniswapV4Protocol{
+		poolId:      poolId,
+		token0:      token0,
+		token1:      token1,
+		fee:         key.Fee,
+		tickSpacing: key.TickSpacing,
+		hooks:       key.Hooks,
+	}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
+	p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.ProtocolName(), poolId))
+	p.SkipSubscribe() // logs will be handled in factory
+	p.Flgs.Sendable = true
+	p.Abi = abis.Get(uniswap.UniswapV4StateViewABI)
+	p.LogSubscriberConfig.Serialized = true // hack do not remove
+	p.EnsureBaseStatefulProtocol()
+	after := p.AfterStateSet
+	p.AfterStateSet = func(s *uniswapV4State, blockNumber uint64) {
+		if s != nil && s.ticks != nil {
+			p.ticks.Set(&s.ticks)
+		}
+		after(s, blockNumber)
+	}
+
+	return p
+}
+
+func (f *UniswapV4ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+	if from.Equals(to) {
+		return nil
+	}
+	token0, token1 := uniswapV4Token(from), uniswapV4Token(to)
+	if token1.Cmp(token0) < 0 {
+		token0, token1 = token1, token0
+	}
+
+	pair := fmt.Sprintf("%s%s%s", token0, constants.PairSep, token1)
+	if f.nils.Has(pair) {
+		return nil
+	}
+	if ps, err := f.protocols.Get(pair); err == nil {
+		return ps
+	} else if err != cache.ErrCanNotLoadValue {
+		f.Logger.Error().
+			Stringer("token0", token0).
+			Stringer("token1", token1).
+			Err(err).
+			Msg("failed to get protocol")
+	}
+
+	return nil
+}
+
+func (f *UniswapV4ProtocolFactory) getProtocols(pair string) ([]protocol.Protocol, error) {
+	parts := strings.Split(pair, constants.PairSep)
+	token0 := common.HexToAddress(parts[0])
+	token1 := common.HexToAddress(parts[1])
+
+	s := storage.StorageOfChain(f.ChainId())
+	stored, err := s.FetchProtocols(f.ProtocolName(), f.identifier(token0, token1))
+	if err != nil {
+		return nil, err
+	} else if len(stored) == 0 {
+		f.nils.Add(pair)
+		return nil, cache.ErrCanNotLoadValue
+	}
+
+	ps := make([]protocol.Protocol, 0, len(stored))
+	for _, v := range stored {
+		if p, loaded := f.createOrLoadProtocol(v.Id); p != nil && !loaded {
+			ps = append(ps, p)
+		}
+	}
+	return ps, nil
+}
+
+func (f *UniswapV4ProtocolFactory) createOrLoadProtocol(id string) (protocol.Protocol, bool) {
+	parts := strings.Split(id, constants.PairSep)
+	poolId := common.HexToHash(parts[0])
+	var key uniswap.PoolKey
+	key.Currency0 = common.HexToAddress(parts[1])
+	key.Currency1 = common.HexToAddress(parts[2])
+	key.Fee, _ = new(big.Int).SetString(parts[3], 0)
+	key.TickSpacing, _ = new(big.Int).SetString(parts[4], 0)
+	key.Hooks = common.HexToAddress(parts[5])
+
+	if !hasSwapPermission(key.Hooks) {
+		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key))
+		return p.(protocol.Protocol), loaded
+	}
+	f.Logger.Debug().Stringer("poolId", poolId).Stringer("hook", key.Hooks).Msg("unsupported hook")
+	return nil, false
+}
+
+func (f *UniswapV4ProtocolFactory) processLog(s *uniswapV4GraphState, log *types.Log, header *types.Header) (*uniswapV4GraphState, error) {
+	switch log.Topics[0] {
+	case f.Abi.Events["Initialize"].ID:
+		event := new(uniswap.UniswapV4PoolManagerInitialize)
+		if err := state.Unpack(event, "Initialize", f.Abi, log); err != nil {
+			return nil, err
+		}
+		go f.storeProtocol(event.Id, uniswap.PoolKey{
+			Currency0:   event.Currency0,
+			Currency1:   event.Currency1,
+			Fee:         event.Fee,
+			TickSpacing: event.TickSpacing,
+			Hooks:       event.Hooks,
+		})
+
+	case f.Abi.Events["ProtocolFeeUpdated"].ID, f.Abi.Events["ModifyLiquidity"].ID, f.Abi.Events["Swap"].ID:
+		id := log.Topics[1]
+		if v, ok := f.protocolsById.Load(id); ok {
+			p := v.(*uniswapV4Protocol)
+			dispatchLog(p, log, header)
+		}
+	}
+
+	return nil, nil
+}
+
+func uniswapV4Token(t token.Token) common.Address {
+	if t.Native() {
+		return constants.ZeroAddress
+	}
+	return t.Address()
+}
+
+func dispatchLog(p *uniswapV4Protocol, log *types.Log, header *types.Header) {
+	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
+		p.Invalidate()
+	}
+}

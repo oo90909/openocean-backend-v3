@@ -11,13 +11,15 @@ import (
 )
 
 var (
-	AddressType, _ = abi.NewType("address", "", nil)
-	BoolType, _    = abi.NewType("bool", "", nil)
-	BytesType, _   = abi.NewType("bytes", "", nil)
-	Bytes32Type, _ = abi.NewType("bytes32", "", nil)
-	Uint8Type, _   = abi.NewType("uint8", "", nil)
-	Uint24Type, _  = abi.NewType("uint24", "", nil)
-	Uint256Type, _ = abi.NewType("uint256", "", nil)
+	AddressType    = MustNewType("address", "", nil)
+	BoolType       = MustNewType("bool", "", nil)
+	BytesType      = MustNewType("bytes", "", nil)
+	Bytes32Type    = MustNewType("bytes32", "", nil)
+	Uint8Type      = MustNewType("uint8", "", nil)
+	Uint24Type     = MustNewType("uint24", "", nil)
+	Uint256Type    = MustNewType("uint256", "", nil)
+	BytesArrayType = MustNewType("bytes[]", "", nil)
+	Uint128Type    = MustNewType("uint128", "", nil)
 )
 
 var (
@@ -80,6 +82,14 @@ var (
         }
     ]`))
 )
+
+func MustNewType(t string, internalType string, components []abi.ArgumentMarshaling) (typ abi.Type) {
+	var err error
+	if typ, err = abi.NewType(t, internalType, components); err != nil {
+		panic(err)
+	}
+	return
+}
 
 func EncodePacked(args ...[]byte) []byte {
 	return bytes.Join(args, nil)

@@ -36,7 +36,7 @@ func (c *LoadableLRUCache[K, V]) GetOrLoad(key K, loader Loader[K, V]) (V, error
 func (c *LoadableLRUCache[K, V]) Reload(key K, reloader Reloader[K, V]) (V, error) {
 	c.mu.Lock()
 	exist, ok := c.data.Get(key)
-	e := newEntry[K, V](key, func(key K) (V, error) {
+	e := newEntry(key, func(key K) (V, error) {
 		var current V
 		if ok {
 			current, _ = exist.(*entry[K, V]).getOrLoad(nil)
@@ -114,7 +114,7 @@ func (c *LoadableLRUCache[K, V]) getEntry(key K, loader Loader[K, V]) *entry[K, 
 			if loader == nil {
 				loader = c.loader
 			}
-			e = newEntry[K, V](key, loader)
+			e = newEntry(key, loader)
 			c.data.Add(key, e)
 		}
 		c.mu.Unlock()
