@@ -2,7 +2,6 @@ package wrapper
 
 import (
 	"math/big"
-	"strings"
 	"sync"
 	"time"
 
@@ -19,7 +18,6 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
-	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -27,36 +25,11 @@ import (
 	"github.com/rs/zerolog"
 )
 
-var (
-	stataAbi   = abis.Get(aave.AaveStataABI)
-	stataV2Abi = abis.Get(aave.AaveStataV2ABI)
-	PoolAbi, _ = abi.JSON(strings.NewReader(`[{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "asset",
-				"type": "address"
-			}
-		],
-		"name": "getReserveNormalizedIncome",
-		"outputs": [
-			{
-				"internalType": "uint256",
-				"name": "",
-				"type": "uint256"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	}]`))
-)
-
 type AaveStataProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.NilState]
 
 	ctx       protocol.Context
 	name      name.ProtocolName
-	factory   common.Address
 	pool      common.Address
 	version   uint8
 	protocols sync.Map
@@ -66,18 +39,17 @@ func NewAaveStataProtocolFactory(ctx protocol.Context, name name.ProtocolName, f
 	f := &AaveStataProtocolFactory{
 		ctx:     ctx,
 		name:    name,
-		factory: factory,
 		pool:    pool,
 		version: version,
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	if version == 2 {
-		f.Abi = stataV2Abi
+		f.Abi = abis.Get(aave.AaveStataV2ABI)
 	} else {
-		f.Abi = stataAbi
+		f.Abi = abis.Get(aave.AaveStataABI)
 	}
-	f.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+	f.Flgs.Wrapping = true
 	return f
 }
 
@@ -99,12 +71,23 @@ func (f *AaveStataProtocolFactory) GetProtocols(from token.Token, to token.Token
 	return nil
 }
 
+func (f *AaveStataProtocolFactory) UnderlyingOf(wrapper token.Token) token.Token {
+	if p, ok := f.protocols.Load(wrapper.Address()); ok {
+		w := p.(*aaveStataWrapper)
+		if w.Wrapper().Equals(wrapper) {
+			return w.Underlying()
+		}
+	}
+	return nil
+}
+
 func (f *AaveStataProtocolFactory) create(wrapper, underlying, aToken token.Token) protocol.Protocol { //wrapper=stata
-	w := &aaveStataWrapper{wrapper: wrapper, underlying: underlying, aToken: aToken}
+	w := &aaveStataWrapper{wrapper: wrapper, asset: underlying, aToken: aToken}
 	w.EnsureStatefulLogSubscriber(f.ctx, []common.Address{wrapper.Address()}, nil)
 	w.EnsureBaseProtocol(f, wrapper.Address())
 	w.Flgs.Sendable = true
 	w.Abi = f.Abi
+	w.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
 	return w
 }
 
@@ -129,26 +112,21 @@ func (f *AaveStataProtocolFactory) registerMarkets() (err error) {
 				time.Sleep(30 * time.Second) // retry after 30 seconds
 				f.registerMarkets()
 			}()
-		} else {
-			go func() {
-				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
-				f.registerMarkets()
-			}()
 		}
 	}()
 
 	f.Logger.Info().Msg("register all stata markets")
-	c, err := aave.NewAaveStataCaller(f.factory, f.Context().RpcClient())
+	c, err := aave.NewAaveStataCaller(f.Address, f.Context().RpcClient())
 	if err != nil {
 		return
 	}
 	ctx, cancel := config.RpcContext()
 	defer cancel()
-	staticATokens, err := c.GetStaticATokens(&bind.CallOpts{Context: ctx})
+	tokens, err := c.GetStaticATokens(&bind.CallOpts{Context: ctx})
 	if err != nil {
 		return
 	}
-	f.createMarkets(staticATokens)
+	f.createMarkets(tokens...)
 
 	return
 }
@@ -165,93 +143,66 @@ func (f *AaveStataProtocolFactory) registerV2Markets() (err error) {
 				time.Sleep(30 * time.Second) // retry after 30 seconds
 				f.registerV2Markets()
 			}()
-		} else {
-			go func() {
-				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
-				f.registerV2Markets()
-			}()
 		}
 	}()
 
-	f.Logger.Info().Msg("register all statav2 markets")
-	c, err := aave.NewAaveStataV2Caller(f.factory, f.Context().RpcClient())
+	f.Logger.Info().Msg("register all stata v2 markets")
+	c, err := aave.NewAaveStataV2Caller(f.Address, f.Context().RpcClient())
 	if err != nil {
 		return
 	}
 	ctx, cancel := config.RpcContext()
 	defer cancel()
-	stataTokens, err := c.GetStataTokens(&bind.CallOpts{Context: ctx})
+	tokens, err := c.GetStataTokens(&bind.CallOpts{Context: ctx})
 	if err != nil {
 		return
 	}
-	f.createMarkets(stataTokens)
+	f.createMarkets(tokens...)
+
 	return
 }
 
-func (f *AaveStataProtocolFactory) createMarkets(staticATokens []common.Address) (err error) {
-
-	if len(staticATokens) > 0 {
-
-		var calls []*multicall.ContractCall
-		var newStataTokens []common.Address
-		for _, r := range staticATokens {
-
-			if _, ok := f.protocols.Load(r); ok {
-				continue
-			}
-			newStataTokens = append(newStataTokens, r)
-			mc := multicall.NewContract(r, stataAbi)
-			calls = append(calls, mc.Call("asset"))
-			calls = append(calls, mc.Call("aToken"))
-		}
-		results := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
-
-		tl := token.TokenLocatorOfChain(f.ChainId())
-		for i := range len(newStataTokens) {
-			staticTokenAddress := newStataTokens[i]
-
-			asset := results[i*2].(common.Address)
-			aTokenAddress := results[i*2+1].(common.Address)
-			underlying, err := tl.Locate(asset)
-			if err != nil {
-				continue
-			}
-			aToken, err := tl.Locate(aTokenAddress)
-			if err != nil {
-				continue
-			}
-			staticToken, err := tl.Locate(staticTokenAddress)
-			if err != nil {
-				continue
-			}
-
-			f.protocols.Store(staticTokenAddress, f.create(staticToken, underlying, aToken))
+func (f *AaveStataProtocolFactory) createMarkets(stataTokens ...common.Address) {
+	var calls []*multicall.ContractCall
+	var statas []common.Address
+	for _, stata := range stataTokens {
+		if _, ok := f.protocols.Load(stata); !ok {
+			mc := multicall.NewContract(stata, f.Abi)
+			calls = append(calls, mc.Call("asset"), mc.Call("aToken"))
+			statas = append(statas, stata)
 		}
 	}
-	return
+
+	if len(statas) > 0 {
+		raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
+
+		tl := token.TokenLocatorOfChain(f.ChainId())
+		for i, stata := range statas {
+			wrapper, _ := tl.MustLocate(stata)
+			asset, _ := tl.MustLocate(raws[i*2].(common.Address))
+			aToken, _ := tl.MustLocate(raws[i*2+1].(common.Address))
+			if wrapper != nil && asset != nil && aToken != nil {
+				f.protocols.Store(stata, f.create(wrapper, asset, aToken))
+			}
+		}
+	}
 }
 
 func (f *AaveStataProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == f.Abi.Events["StaticTokenCreated"].ID {
+	switch log.Topics[0] {
+	case f.Abi.Events["StaticTokenCreated"].ID:
 		event := new(aave.AaveStataStaticTokenCreated)
 		if err := state.Unpack(event, "StaticTokenCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
-		staticAddress := event.StaticAToken
+		go f.createMarkets(event.StaticAToken)
 
-		if _, ok := f.protocols.Load(staticAddress); !ok {
-			f.createMarkets([]common.Address{staticAddress})
-		}
-	} else if log.Topics[0] == f.Abi.Events["StataTokenCreated"].ID {
+	case f.Abi.Events["StataTokenCreated"].ID:
 		event := new(aave.AaveStataV2StataTokenCreated)
 		if err := state.Unpack(event, "StataTokenCreated", f.Abi, log); err != nil {
 			return nil, err
 		}
-		stataAddress := event.StataToken
-
-		if _, ok := f.protocols.Load(stataAddress); !ok {
-			f.createMarkets([]common.Address{stataAddress})
-		}
+		go f.createMarkets(event.StataToken)
 	}
 
 	return nil, nil
@@ -264,13 +215,13 @@ type aaveStataState struct {
 type aaveStataWrapper struct {
 	protocol.BaseStatefulProtocol[aaveStataState]
 
-	wrapper    token.Token
-	underlying token.Token
-	aToken     token.Token
+	wrapper token.Token
+	asset   token.Token
+	aToken  token.Token
 }
 
 func (w *aaveStataWrapper) Supports(t token.Token) bool {
-	return w.underlying.Equals(t) || w.wrapper.Equals(t) || w.aToken.Equals(t)
+	return w.asset.Equals(t) || w.wrapper.Equals(t) || w.aToken.Equals(t)
 }
 
 func (w *aaveStataWrapper) NormalizeState(raw any, blockNumber uint64) any {
@@ -281,9 +232,9 @@ func (w *aaveStataWrapper) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (w *aaveStataWrapper) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(w.Factory().(*AaveStataProtocolFactory).pool, &PoolAbi)
+	mc := multicall.NewContract(w.Factory().(*AaveStataProtocolFactory).pool, v3PoolAbi)
 	return []*multicall.ContractCall{
-		mc.Call("getReserveNormalizedIncome", w.underlying.Address()),
+		mc.Call("getReserveNormalizedIncome", w.asset.Address()),
 	}
 }
 
@@ -297,14 +248,15 @@ func (w *aaveStataWrapper) Compute(from token.Token, to token.Token, blockNumber
 		var v struct{}
 		args.Values()[protocol.InvalidateExactOutput] = v
 	}
-	rate := state.Rate
+
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
 		if from.Equals(w.wrapper) {
-			output = output.Mul(output, rate).Div(output, constants.BigPows[27])
+			output = output.Mul(output, state.Rate).Div(output, constants.BigPows[27])
 		} else {
-			output = output.Mul(output, constants.BigPows[27]).Div(output, rate)
+			output = output.Mul(output, constants.BigPows[27]).Div(output, state.Rate)
 		}
+
 		return output, gas, nil
 	}
 }
@@ -317,20 +269,19 @@ func (w *aaveStataWrapper) BuildCalls(from token.Token, to token.Token, b *trade
 	}
 	owner := b.Request.Caller
 
+	var data []byte
 	var approve openocean.IOpenOceanCallerCallDescription
 	var approveBias *big.Int
-	var data []byte
-
 	if w.Factory().(*AaveStataProtocolFactory).version == 2 {
 		if from.Equals(w.wrapper) {
-			if to.Equals(w.underlying) {
+			if to.Equals(w.asset) {
 				data, _ = w.Abi.Pack("redeem", amount, receiver, owner)
 			} else {
 				data, _ = w.Abi.Pack("redeemATokens", amount, receiver, owner)
 			}
 		} else if to.Equals(w.wrapper) {
 			approve, approveBias = b.SafeApproveCall(from, w.Address(), amount)
-			if from.Equals(w.underlying) {
+			if from.Equals(w.asset) {
 				data, _ = w.Abi.Pack("deposit", amount, receiver)
 			} else {
 				data, _ = w.Abi.Pack("depositATokens", amount, receiver)
@@ -338,21 +289,20 @@ func (w *aaveStataWrapper) BuildCalls(from token.Token, to token.Token, b *trade
 		}
 	} else {
 		if from.Equals(w.wrapper) {
-			if to.Equals(w.underlying) {
+			if to.Equals(w.asset) {
 				data, _ = w.Abi.Pack("redeem0", amount, receiver, owner, true)
 			} else {
 				data, _ = w.Abi.Pack("redeem0", amount, receiver, owner, false)
 			}
 		} else if to.Equals(w.wrapper) {
 			approve, approveBias = b.SafeApproveCall(from, w.Address(), amount)
-			if from.Equals(w.underlying) {
+			if from.Equals(w.asset) {
 				data, _ = w.Abi.Pack("deposit", amount, receiver, uint16(0), true)
 			} else {
 				data, _ = w.Abi.Pack("deposit", amount, receiver, uint16(0), false)
 			}
 		}
 	}
-
 	call := b.BuildCallWithTarget(data, w.Address())
 	bias := big.NewInt(4)
 
@@ -372,7 +322,7 @@ func (w *aaveStataWrapper) BuildCalls(from token.Token, to token.Token, b *trade
 }
 
 func (w *aaveStataWrapper) Underlying() token.Token {
-	return w.underlying
+	return w.asset
 }
 
 func (w *aaveStataWrapper) Wrapper() token.Token {
