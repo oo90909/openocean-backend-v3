@@ -300,7 +300,11 @@ func (w *aaveStataWrapper) Compute(from token.Token, to token.Token, blockNumber
 	rate := state.Rate
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
-		output = output.Mul(output, constants.BigPows[27]).Div(output, rate)
+		if from.Equals(w.wrapper) {
+			output = output.Mul(output, rate).Div(output, constants.BigPows[27])
+		} else {
+			output = output.Mul(output, constants.BigPows[27]).Div(output, rate)
+		}
 		return output, gas, nil
 	}
 }
