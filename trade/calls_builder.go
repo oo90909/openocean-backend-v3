@@ -201,7 +201,11 @@ func (b *CallsBuilder) SafeApproveCall(t token.Token, spender common.Address, am
 }
 
 func (b *CallsBuilder) SingleDistributionCall(t token.Token, call openocean.IOpenOceanCallerCallDescription, bias *big.Int) *CallsBuilder {
-	data, _ := abis.CallerAbi.Pack("singleDistributionCall", t.Address(), b.distribution.Encode(), call, bias)
+	return b.SingleDistributionCallWith(t, call, bias, b.distribution)
+}
+
+func (b *CallsBuilder) SingleDistributionCallWith(t token.Token, call openocean.IOpenOceanCallerCallDescription, bias *big.Int, distribution CallDistribution) *CallsBuilder {
+	data, _ := abis.CallerAbi.Pack("singleDistributionCall", t.Address(), distribution.Encode(), call, bias)
 	return b.Append(b.BuildCall(data))
 }
 

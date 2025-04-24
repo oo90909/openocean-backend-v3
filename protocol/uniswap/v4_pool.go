@@ -1,6 +1,7 @@
 package uniswap
 
 import (
+	"bytes"
 	"math/big"
 
 	"backend.v3/abis"
@@ -63,7 +64,8 @@ type PathKey struct {
 }
 
 var (
-	ExactInputParams = abi.Arguments{
+	ExactInputParamsPrefix = common.BigToHash(big.NewInt(0x20))
+	ExactInputParams       = abi.Arguments{
 		{Name: "currencyIn", Type: abis.AddressType},
 		{Name: "path", Type: abis.MustNewType("tuple[]", "", []abi.ArgumentMarshaling{
 			{Name: "intermediateCurrency", Type: "address"},
@@ -188,26 +190,51 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-	receiver := p.Receiver(b, args)
 
-	actions := []byte{SwapExactIn, Settle, Take}
-	params := make([][]byte, 3)
-	params[0], _ = ExactInputParams.Pack(
-		uniswapV4Token(from),
-		[]PathKey{
-			{
+	var path *v4Path
+	if v, ok := args.PrevValues()["uniswapV4Path"]; ok {
+		path = v.(*v4Path)
+		path.path = append(path.path, PathKey{
+			IntermediateCurrency: uniswapV4Token(to),
+			Fee:                  p.fee,
+			TickSpacing:          p.tickSpacing,
+			Hooks:                p.hooks,
+			HookData:             []byte{},
+		})
+	} else {
+		path = &v4Path{
+			from:         from,
+			amount:       amount,
+			distribution: b.Distribution(),
+			path: []PathKey{{
 				IntermediateCurrency: uniswapV4Token(to),
 				Fee:                  p.fee,
 				TickSpacing:          p.tickSpacing,
 				Hooks:                p.hooks,
 				HookData:             []byte{},
-			},
-		},
-		amount,
+			}},
+			firstInRoute: b.FirstInRoute,
+		}
+	}
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+		if next, ok := args.Next[0].(*uniswapV4Protocol); ok && next.Factory() == p.Factory() {
+			args.Values()["uniswapV4Path"] = path
+			return
+		}
+	}
+	receiver := p.Receiver(b, args)
+
+	actions := []byte{SwapExactIn, Settle, Take}
+	params := make([][]byte, 3)
+	params[0], _ = ExactInputParams.Pack(
+		uniswapV4Token(path.from),
+		path.path,
+		path.amount,
 		constants.BigZero,
 	)
+	params[0] = bytes.Join([][]byte{ExactInputParamsPrefix[:], params[0]}, nil)
 	params[1], _ = SettleParams.Pack(
-		uniswapV4Token(from),
+		uniswapV4Token(path.from),
 		constants.BigZero,
 		true,
 	)
@@ -221,22 +248,22 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 	data, _ = abis.Get(uniswap.UniversalRouterABI).Pack("execute", []byte{0x10}, [][]byte{data})
 	router := p.Factory().(*UniswapV4ProtocolFactory).router
 
-	if from.Native() {
-		call := b.BuildCallWithTargetAndValue(data, router, amount)
-		bias := big.NewInt(4 + 32*18)
+	if path.from.Native() {
+		call := b.BuildCallWithTargetAndValue(data, router, path.amount)
+		bias := big.NewInt(4 + 32*19)
 		if b.FirstInRoute {
 			b.Append(call)
 		} else {
-			b.SingleDistributionCall(from, call, bias)
+			b.SingleDistributionCallWith(path.from, call, bias, path.distribution)
 		}
 	} else {
 		call := b.BuildCallWithTarget(data, router)
-		bias := big.NewInt(4 + 32*18)
-		approve, approveBias := b.Permit2ApproveCalls(from, router, amount)
+		bias := big.NewInt(4 + 32*19)
+		approve, approveBias := b.Permit2ApproveCalls(path.from, router, path.amount)
 		if b.FirstInRoute {
 			b.Append(approve[0], approve[1], call)
 		} else {
-			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve[0], approve[1], call}, []*big.Int{approveBias[0], approveBias[1], bias})
+			b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve[0], approve[1], call}, []*big.Int{approveBias[0], approveBias[1], bias}, path.distribution)
 		}
 	}
 }
@@ -298,4 +325,12 @@ func (p *uniswapV4Protocol) processLog(s *uniswapV4State, log *types.Log, header
 		return s.ModifyLiquidity(event)
 	}
 	return nil, nil
+}
+
+type v4Path struct {
+	from         token.Token
+	amount       *big.Int
+	distribution trade.CallDistribution
+	path         []PathKey
+	firstInRoute bool
 }
