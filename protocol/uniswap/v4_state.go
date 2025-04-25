@@ -11,7 +11,6 @@ import (
 	"backend.v3/protocol/rfq"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/token"
-	"github.com/ethereum/go-ethereum/common"
 	"github.com/shurcooL/graphql"
 )
 
@@ -88,8 +87,8 @@ func (s *uniswapV4State) ModifyLiquidity(event *uniswap.UniswapV4PoolManagerModi
 	}, nil
 }
 
-func hasSwapPermission(hook common.Address) bool {
-	flags := uint64(hook[common.AddressLength-1]) | uint64(hook[common.AddressLength-2])<<8
+func hasSwapPermission(hook []byte) bool {
+	flags := uint64(hook[len(hook)-1]) | uint64(hook[len(hook)-2])<<8
 	// TODO only check beforeSwap and afterSwap flags for now
 	return (flags&(1<<7)) != 0 || (flags&(1<<6)) != 0
 }

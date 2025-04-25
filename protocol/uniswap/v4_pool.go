@@ -102,7 +102,8 @@ type uniswapV4Protocol struct {
 	fee         *big.Int
 	tickSpacing *big.Int
 	hooks       common.Address
-	ticks       rfq.OffchainState[ke.Ticks]
+
+	ticks rfq.OffchainState[ke.Ticks]
 }
 
 func (p *uniswapV4Protocol) NormalizeState(raw any, blockNumber uint64) any {
