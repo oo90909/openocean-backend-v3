@@ -1,9 +1,7 @@
 package uniswap
 
 import (
-	"context"
 	"math/big"
-	"time"
 
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
@@ -105,19 +103,4 @@ func (t *V4GraphTick) Tick() (tick ke.Tick) {
 	tick.LiquidityNet, _ = new(big.Int).SetString(string(t.LiquidityNet), 0)
 	tick.LiquidityGross, _ = new(big.Int).SetString(string(t.LiquidityGross), 0)
 	return
-}
-
-type V4TickQuery func(c *graphql.Client, skip int, poolIds ...string) ([]V4GraphTick, error)
-
-var defaultV4TickQuery V4TickQuery = func(c *graphql.Client, skip int, poolIds ...string) ([]V4GraphTick, error) {
-	var q struct {
-		Ticks []V4GraphTick `graphql:"ticks(first: 1000, skip: $skip, orderBy: tickIdx, orderDirection: asc, where: {poolAddress_in: $poolIds})"`
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip), "poolIds": poolIds})
-	if err != nil {
-		return nil, err
-	}
-	return q.Ticks, nil
 }

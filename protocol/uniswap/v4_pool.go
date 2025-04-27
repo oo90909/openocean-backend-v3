@@ -137,31 +137,8 @@ func (p *uniswapV4Protocol) setTicks(ticks ke.Ticks) {
 	}
 }
 
-func (p *uniswapV4Protocol) loadTicks() (err error) {
-	defer func() {
-		if err != nil {
-			p.Logger.Error().Stringer("id", p.poolId).Err(err).Msg("failed to load ticks")
-			p.Invalidate() // TODO retry
-		}
-	}()
-
-	ticks := make(ke.Ticks, 0)
-	query := defaultV4TickQuery
-	for skip := 0; ; skip += 1000 {
-		var ts []V4GraphTick
-		ts, err = query(p.Factory().(*UniswapV4ProtocolFactory).client, skip, p.poolId.Hex())
-		if err != nil {
-			return
-		}
-		for i := range ts {
-			ticks = append(ticks, ts[i].Tick())
-		}
-		if len(ts) < 1000 {
-			break
-		}
-	}
-	p.setTicks(ticks)
-	return
+func (p *uniswapV4Protocol) loadTicks() {
+	p.Factory().(*UniswapV4ProtocolFactory).protocolsChan <- p
 }
 
 func (p *uniswapV4Protocol) Supports(t token.Token) bool {
@@ -192,9 +169,9 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 		amount = b.EffectiveInput()
 	}
 
-	var path *v4Path
+	var path *uniswapV4Path
 	if v, ok := args.PrevValues()["uniswapV4Path"]; ok {
-		path = v.(*v4Path)
+		path = v.(*uniswapV4Path)
 		path.path = append(path.path, PathKey{
 			IntermediateCurrency: uniswapV4Token(to),
 			Fee:                  p.fee,
@@ -203,7 +180,7 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 			HookData:             []byte{},
 		})
 	} else {
-		path = &v4Path{
+		path = &uniswapV4Path{
 			from:         from,
 			amount:       amount,
 			distribution: b.Distribution(),
@@ -328,7 +305,7 @@ func (p *uniswapV4Protocol) processLog(s *uniswapV4State, log *types.Log, header
 	return nil, nil
 }
 
-type v4Path struct {
+type uniswapV4Path struct {
 	from         token.Token
 	amount       *big.Int
 	distribution trade.CallDistribution
