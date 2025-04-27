@@ -3,7 +3,6 @@ package uniswap
 import (
 	"math/big"
 
-	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/rfq"
@@ -54,15 +53,15 @@ func (s *uniswapV4State) NewPool(from, token0, token1 token.Token) *entities.Poo
 	return entities.NewPool(token0, token1, protocolFee.swapFee(s.LpFee), s.SqrtPriceX96, s.Liquidity, int(s.Tick.Int64()), int(s.TickSpacing.Int64()), *ticks, *ticks, false)
 }
 
-func (s *uniswapV4State) ModifyLiquidity(event *uniswap.UniswapV4PoolManagerModifyLiquidity) (*uniswapV4State, error) {
-	tickLower := int(event.TickLower.Int64())
-	tickUpper := int(event.TickUpper.Int64())
+func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswapV4State, error) {
+	tickLower := int(lower.Int64())
+	tickUpper := int(upper.Int64())
 
 	if s.Ticks.Get() == nil {
 		// the ticks is stilling being loaded, corner case
 		return nil, entities.ErrTickNotFound
 	}
-	liquidityDelta := event.LiquidityDelta
+	liquidityDelta := delta
 	ticks := *s.Ticks.Get()
 	ticks = ticks.Update(tickLower, liquidityDelta, true)
 	ticks = ticks.Update(tickUpper, liquidityDelta, false)

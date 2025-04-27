@@ -40,6 +40,10 @@ func (s *Erc4626State) Gas() *big.Int {
 	return big.NewInt(800_000)
 }
 
+type BlockState struct {
+	BlockNumber uint64 `json:"bn"`
+}
+
 type baseStatefulStateAware[S any] struct {
 	state.StatefulLogSubscriber[S]
 	initialized   atomic.Bool

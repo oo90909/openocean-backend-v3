@@ -22,6 +22,7 @@ import (
 	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
 )
@@ -254,6 +255,49 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 			b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve[0], approve[1], call}, []*big.Int{approveBias[0], approveBias[1], bias}, path.distribution)
 		}
 	}
+}
+
+func (p *pancakeV4CLProtocol) processLog(s *uniswapV4State, log *types.Log, header *types.Header) (*uniswapV4State, error) {
+	abi := p.Factory().(*PancakeV4CLProtocolFactory).Abi
+	switch log.Topics[0] {
+	case abi.Events["ProtocolFeeUpdated"].ID:
+		event := new(uniswap.PancakeV4ClPoolManagerProtocolFeeUpdated)
+		if err := state.Unpack(event, "ProtocolFeeUpdated", abi, log); err != nil {
+			return nil, err
+		}
+		return &uniswapV4State{
+			SqrtPriceX96: s.SqrtPriceX96,
+			Tick:         s.Tick,
+			ProtocolFees: v4ProtocolFees(event.ProtocolFee),
+			LpFee:        s.LpFee,
+			Liquidity:    s.Liquidity,
+			TickSpacing:  s.TickSpacing,
+			Ticks:        s.Ticks,
+		}, nil
+
+	case abi.Events["Swap"].ID:
+		event := new(uniswap.PancakeV4ClPoolManagerSwap)
+		if err := state.Unpack(event, "Swap", abi, log); err != nil {
+			return nil, err
+		}
+		return &uniswapV4State{
+			SqrtPriceX96: event.SqrtPriceX96,
+			Tick:         event.Tick,
+			ProtocolFees: s.ProtocolFees,
+			LpFee:        s.LpFee,
+			Liquidity:    event.Liquidity,
+			TickSpacing:  s.TickSpacing,
+			Ticks:        s.Ticks,
+		}, nil
+
+	case abi.Events["ModifyLiquidity"].ID:
+		event := new(uniswap.PancakeV4ClPoolManagerModifyLiquidity)
+		if err := state.Unpack(event, "ModifyLiquidity", abi, log); err != nil {
+			return nil, err
+		}
+		return s.ModifyLiquidity(event.TickLower, event.TickUpper, event.LiquidityDelta)
+	}
+	return nil, nil
 }
 
 type pancakeV4CLPath struct {

@@ -62,12 +62,8 @@ var defaultV4TickQuery V4TickQuery = func(c *graphql.Client, skip int, poolIds .
 	return q.Ticks, nil
 }
 
-type uniswapV4GraphState struct {
-	BlockNumber uint64 `json:"bn"`
-}
-
 type UniswapV4ProtocolFactory struct {
-	protocol.BaseStatefulProtocolFactory[uniswapV4GraphState]
+	protocol.BaseStatefulProtocolFactory[protocol.BlockState]
 
 	state         common.Address
 	router        common.Address
@@ -209,7 +205,7 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 	key := fmt.Sprintf("uniswapV4:%d:graph", f.ChainId())
 	state := f.StaleState()
 	if state.BlockNumber == 0 {
-		state = new(uniswapV4GraphState)
+		state = new(protocol.BlockState)
 		if value, _ := rdb.GetFromHash(key, f.Address.Hex()); value != "" {
 			if err = json.Unmarshal([]byte(value), state); err == nil {
 				f.SetState(state, f.StateBlockNumber()) // set the cached indices
@@ -238,7 +234,7 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 		time.Sleep(100 * time.Millisecond) // reduce rate limit errors
 	}
 
-	state = &uniswapV4GraphState{BlockNumber: bn}
+	state = &protocol.BlockState{BlockNumber: bn}
 	f.SetState(state, f.StateBlockNumber())
 	if value, err := json.Marshal(state); err == nil {
 		rdb.AddToHash(key, f.Address.Hex(), value)
@@ -390,7 +386,7 @@ func (f *UniswapV4ProtocolFactory) createOrLoadProtocol(id string) (protocol.Pro
 	return nil, false
 }
 
-func (f *UniswapV4ProtocolFactory) processLog(s *uniswapV4GraphState, log *types.Log, header *types.Header) (*uniswapV4GraphState, error) {
+func (f *UniswapV4ProtocolFactory) processLog(s *protocol.BlockState, log *types.Log, header *types.Header) (*protocol.BlockState, error) {
 	switch log.Topics[0] {
 	case f.Abi.Events["Initialize"].ID:
 		event := new(uniswap.UniswapV4PoolManagerInitialize)
@@ -409,11 +405,17 @@ func (f *UniswapV4ProtocolFactory) processLog(s *uniswapV4GraphState, log *types
 		id := log.Topics[1]
 		if v, ok := f.protocolsById.Load(id); ok {
 			p := v.(*uniswapV4Protocol)
-			dispatchLog(p, log, header)
+			f.dispatchLog(p, log, header)
 		}
 	}
 
 	return nil, nil
+}
+
+func (f *UniswapV4ProtocolFactory) dispatchLog(p *uniswapV4Protocol, log *types.Log, header *types.Header) {
+	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
+		p.Invalidate()
+	}
 }
 
 func uniswapV4Token(t token.Token) common.Address {
@@ -421,10 +423,4 @@ func uniswapV4Token(t token.Token) common.Address {
 		return constants.ZeroAddress
 	}
 	return t.Address()
-}
-
-func dispatchLog(p *uniswapV4Protocol, log *types.Log, header *types.Header) {
-	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
-		p.Invalidate()
-	}
 }

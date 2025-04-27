@@ -18,16 +18,18 @@ import (
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
 )
 
 type PancakeV4CLProtocolFactory struct {
-	protocol.BaseStatefulProtocolFactory[uniswapV4GraphState]
+	protocol.BaseStatefulProtocolFactory[protocol.BlockState]
 
 	router        common.Address
 	lens          common.Address
@@ -44,21 +46,21 @@ func NewPancakeV4CLProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 		deployment: deployment,
 		nils:       set.NewSyncMapSet[string](),
 	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, nil) // TODO
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
 	f.EnsureBaseFactory(ctx, manager, name)
 	f.Abi = abis.Get(uniswap.PancakeV4ClPoolManagerABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
 	f.nils = f.Scale().NilSet(f, f.nils)
 	f.BeforeInvalidate = func() bool {
 		f.protocolsById.Range(func(_, value any) bool {
-			value.(*uniswapV4Protocol).Invalidate()
+			value.(*pancakeV4CLProtocol).Invalidate()
 			return true
 		})
 		return false
 	}
 	f.Scale().OnNotification(f, func(value string) {
 		if v, loaded := f.createOrLoadProtocol(value); v != nil && !loaded {
-			p := v.(*uniswapV4Protocol)
+			p := v.(*pancakeV4CLProtocol)
 			pair := fmt.Sprintf("%s%s%s", uniswapV4Token(p.token0), constants.PairSep, uniswapV4Token(p.token1))
 			f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 				if len(current) == 0 {
@@ -98,10 +100,10 @@ func (f *PancakeV4CLProtocolFactory) registerProtocols() (err error) {
 		}
 	}()
 
-	key := fmt.Sprintf("uniswapV4:%d:graph", f.ChainId())
+	key := fmt.Sprintf("pancakeV4:%d:graph", f.ChainId())
 	state := f.StaleState()
 	if state.BlockNumber == 0 {
-		state = new(uniswapV4GraphState)
+		state = new(protocol.BlockState)
 		if value, _ := rdb.GetFromHash(key, f.Address.Hex()); value != "" {
 			if err = json.Unmarshal([]byte(value), state); err == nil {
 				f.SetState(state, f.StateBlockNumber()) // set the cached indices
@@ -150,7 +152,7 @@ func (f *PancakeV4CLProtocolFactory) registerProtocols() (err error) {
 		bn = max(bn, event.Raw.BlockNumber)
 	}
 
-	state = &uniswapV4GraphState{BlockNumber: bn + 1}
+	state = &protocol.BlockState{BlockNumber: bn + 1}
 	f.SetState(state, f.StateBlockNumber())
 	if value, err := json.Marshal(state); err == nil {
 		rdb.AddToHash(key, f.Address.Hex(), value)
@@ -218,7 +220,7 @@ func (f *PancakeV4CLProtocolFactory) createProtocol(poolId common.Hash, key unis
 		tickSpacing: new(big.Int).SetBytes(key.Parameters[27:30]), // and(shr(16, params), 0xffff)
 		parameters:  key.Parameters,
 	}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, nil) // TODO
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
 	p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.ProtocolName(), poolId))
 	p.SkipSubscribe() // logs will be handled in factory
 	p.Flgs.Sendable = true
@@ -303,28 +305,34 @@ func (f *PancakeV4CLProtocolFactory) createOrLoadProtocol(id string) (protocol.P
 	return nil, false
 }
 
-// func (f *PancakeV4ClProtocolFactory) processLog(s *uniswapV4GraphState, log *types.Log, header *types.Header) (*uniswapV4GraphState, error) {
-// 	switch log.Topics[0] {
-// 	case f.Abi.Events["Initialize"].ID:
-// 		event := new(uniswap.UniswapV4PoolManagerInitialize)
-// 		if err := state.Unpack(event, "Initialize", f.Abi, log); err != nil {
-// 			return nil, err
-// 		}
-// 		go f.storeProtocol(event.Id, uniswap.ClPoolKey{
-// 			Currency0:   event.Currency0,
-// 			Currency1:   event.Currency1,
-// 			Fee:         event.Fee,
-// 			TickSpacing: event.TickSpacing,
-// 			Hooks:       event.Hooks,
-// 		})
+func (f *PancakeV4CLProtocolFactory) processLog(s *protocol.BlockState, log *types.Log, header *types.Header) (*protocol.BlockState, error) {
+	switch log.Topics[0] {
+	case f.Abi.Events["Initialize"].ID:
+		event := new(uniswap.PancakeV4ClPoolManagerInitialize)
+		if err := state.Unpack(event, "Initialize", f.Abi, log); err != nil {
+			return nil, err
+		}
+		go f.storeProtocol(event.Id, uniswap.ClPoolKey{
+			Currency0:  event.Currency0,
+			Currency1:  event.Currency1,
+			Hooks:      event.Hooks,
+			Fee:        event.Fee,
+			Parameters: event.Parameters,
+		})
 
-// 	case f.Abi.Events["ProtocolFeeUpdated"].ID, f.Abi.Events["ModifyLiquidity"].ID, f.Abi.Events["Swap"].ID:
-// 		id := log.Topics[1]
-// 		if v, ok := f.protocolsById.Load(id); ok {
-// 			p := v.(*uniswapV4Protocol)
-// 			dispatchLog(p, log, header)
-// 		}
-// 	}
+	case f.Abi.Events["ProtocolFeeUpdated"].ID, f.Abi.Events["ModifyLiquidity"].ID, f.Abi.Events["Swap"].ID:
+		id := log.Topics[1]
+		if v, ok := f.protocolsById.Load(id); ok {
+			p := v.(*pancakeV4CLProtocol)
+			f.dispatchLog(p, log, header)
+		}
+	}
 
-// 	return nil, nil
-// }
+	return nil, nil
+}
+
+func (f *PancakeV4CLProtocolFactory) dispatchLog(p *pancakeV4CLProtocol, log *types.Log, header *types.Header) {
+	if err := p.Update([]*types.Log{log}, map[uint64]*types.Header{log.BlockNumber: header}); err != nil {
+		p.Invalidate()
+	}
+}

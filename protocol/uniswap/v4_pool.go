@@ -300,7 +300,7 @@ func (p *uniswapV4Protocol) processLog(s *uniswapV4State, log *types.Log, header
 		if err := state.Unpack(event, "ModifyLiquidity", abi, log); err != nil {
 			return nil, err
 		}
-		return s.ModifyLiquidity(event)
+		return s.ModifyLiquidity(event.TickLower, event.TickUpper, event.LiquidityDelta)
 	}
 	return nil, nil
 }
