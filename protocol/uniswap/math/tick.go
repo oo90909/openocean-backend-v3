@@ -197,3 +197,12 @@ func GetTickAtSqrtRatio(sqrtRatioX96 *big.Int) (int, error) {
 		return int(tickLow), nil
 	}
 }
+
+func BitmapRange(tickSpacing int) (low int16, high int16) {
+	lowInt := MinTick / tickSpacing
+	if MinTick%tickSpacing != 0 {
+		lowInt--
+	}
+	highInt := MaxTick / tickSpacing
+	return int16(lowInt >> 8), int16(highInt >> 8)
+}
