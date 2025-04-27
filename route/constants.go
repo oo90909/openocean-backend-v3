@@ -35,6 +35,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5"), 18, "USD0", "Usual USD"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x35D8949372D46B7a3D5A56006AE77B215fc69bC0"), 18, "USD0++", "USD0 Liquid Bond"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x8236a87084f8B84306f72007F36F2618A5634494"), 8, "LBTC", "Lombard Staked Bitcoin"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 8, "GHO", "GHO Token"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
@@ -96,6 +97,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x333333C465a19C85f85c6CfbED7B16b0B26E3333"), 18, "ORA", "ORA Coin"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x35E5dB674D8e93a03d814FA0ADa70731efe8a4b9"), 18, "USR", "Resolv USD"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22"), 18, "cbETH", "Coinbase Wrapped Staked ETH"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x6Bb7a212910682DCFdbd5BCBb3e28FB4E8da10Ee"), 18, "GHO", "Gho Token"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -340,6 +342,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Uni: {
 		token.EtherOnChain(chain.Uni),
 		token.EtherOnChain(chain.Uni).Wrapped(),
+		token.NewCachedToken(chain.Uni, common.HexToAddress("0x9151434b16b9763660705744891fA906F660EcC5"), 6, "USD₮0", "USD₮0"),
 	},
 	chain.Flare: {
 		token.EtherOnChain(chain.Flare),
