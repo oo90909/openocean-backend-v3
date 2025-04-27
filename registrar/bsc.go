@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -444,7 +445,7 @@ func registerBscFactories(ctx protocol.Context) {
 			name.MaverickV1Bsc,
 			common.HexToAddress("0x76311728FF86054Ad4Ac52D2E9Ca005BC702f589"),
 			common.HexToAddress("0x9e10c5Ab6DCcD5F709D223EE60Ca912c2C2dbC56"),
-			"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/7VEqwcqpDbjGtJ3Ej2KEbrrGJVoRihY4pjiTtkAcH3uz",
+			config.TheGraphUrl("7VEqwcqpDbjGtJ3Ej2KEbrrGJVoRihY4pjiTtkAcH3uz"),
 		),
 	)
 

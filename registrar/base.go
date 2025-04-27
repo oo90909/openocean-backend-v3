@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
@@ -86,7 +87,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			name.MaverickV1Base,
 			common.HexToAddress("0xB2855783a346735e4AAe0c1eb894DEf861Fa9b45"),
 			common.HexToAddress("0x6E230D0e457Ea2398FB3A22FB7f9B7F68F06a14d"),
-			"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/CSxkHjxpG1TxTBQMn55uG1DWpdD4Lsix4RNX4RTLvK4T",
+			config.TheGraphUrl("CSxkHjxpG1TxTBQMn55uG1DWpdD4Lsix4RNX4RTLvK4T"),
 		),
 	)
 
@@ -330,7 +331,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		ctx,
 		name.BalancerV2Base,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/E7XyutxXVLrp8njmjF16Hh38PCJuHm12RRyMt5ma4ctX",
+		config.TheGraphUrl("E7XyutxXVLrp8njmjF16Hh38PCJuHm12RRyMt5ma4ctX"),
 		nil,
 	))
 

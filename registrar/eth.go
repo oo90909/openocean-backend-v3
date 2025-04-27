@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
@@ -423,7 +424,7 @@ func registerEthFactories(ctx protocol.Context) {
 		ctx,
 		name.BalancerV2,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/C4ayEZP2yTXRAB8vSaTrgN4m9anTe9Mdm2ViyiAuV9TV",
+		config.TheGraphUrl("C4ayEZP2yTXRAB8vSaTrgN4m9anTe9Mdm2ViyiAuV9TV"),
 		nil,
 	))
 
@@ -733,15 +734,15 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// UniswapV4
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
-	// 	ctx,
-	// 	name.UniswapV4,
-	// 	common.HexToAddress("0x000000000004444c5dc75cB358380D2e3dE08A90"),
-	// 	common.HexToAddress("0x7fFE42C4a5DEeA5b0feC41C94C136Cf115597227"),
-	// 	common.HexToAddress("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"),
-	// 	"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G",
-	// 	nil,
-	// ))
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+		ctx,
+		name.UniswapV4,
+		common.HexToAddress("0x000000000004444c5dc75cB358380D2e3dE08A90"),
+		common.HexToAddress("0x7fFE42C4a5DEeA5b0feC41C94C136Cf115597227"),
+		common.HexToAddress("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"),
+		config.TheGraphUrl("DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G"),
+		nil,
+	))
 
 	registerVenus(ctx)
 	registerCurves(ctx)
