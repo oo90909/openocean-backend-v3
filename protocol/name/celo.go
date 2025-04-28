@@ -9,4 +9,5 @@ var (
 	Mento            ProtocolName = "Mento"
 	BancorCarbonCelo ProtocolName = "BancorCarbon"
 	UbeswapV3        ProtocolName = "UbeswapV3"
+	VelodromeV3Celo  ProtocolName = "VelodromeSlipstream"
 )
