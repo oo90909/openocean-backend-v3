@@ -112,7 +112,7 @@ func (p *uniswapV4Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	state := &uniswapV4State{
 		SqrtPriceX96: slot0[0].(*big.Int),
 		Tick:         slot0[1].(*big.Int),
-		ProtocolFees: v4ProtocolFees(slot0[2].(*big.Int)),
+		ProtocolFees: ProtocolFees(slot0[2].(*big.Int)),
 		LpFee:        slot0[3].(*big.Int),
 		Liquidity:    raws[1].(*big.Int),
 		TickSpacing:  p.tickSpacing,
@@ -223,7 +223,7 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 	)
 
 	data, _ := ActionsRouterParams.Pack(actions, params)
-	data, _ = abis.Get(uniswap.UniversalRouterABI).Pack("execute", []byte{0x10}, [][]byte{data})
+	data, _ = UniversalRouterAbi.Pack("execute", []byte{0x10}, [][]byte{data})
 	router := p.Factory().(*UniswapV4ProtocolFactory).router
 
 	if path.from.Native() {
@@ -273,7 +273,7 @@ func (p *uniswapV4Protocol) processLog(s *uniswapV4State, log *types.Log, header
 		return &uniswapV4State{
 			SqrtPriceX96: s.SqrtPriceX96,
 			Tick:         s.Tick,
-			ProtocolFees: v4ProtocolFees(event.ProtocolFee),
+			ProtocolFees: ProtocolFees(event.ProtocolFee),
 			LpFee:        s.LpFee,
 			Liquidity:    s.Liquidity,
 			TickSpacing:  s.TickSpacing,

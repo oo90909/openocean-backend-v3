@@ -32,6 +32,8 @@ import (
 	"github.com/shurcooL/graphql"
 )
 
+var UniversalRouterAbi = abis.Get(uniswap.UniversalRouterABI)
+
 type V4PoolQuery func(c *graphql.Client, bn uint64, skip int) ([]V4GraphPool, error)
 
 var defaultV4PoolQuery V4PoolQuery = func(c *graphql.Client, bn uint64, skip int) ([]V4GraphPool, error) {
@@ -378,7 +380,7 @@ func (f *UniswapV4ProtocolFactory) createOrLoadProtocol(id string) (protocol.Pro
 	key.TickSpacing, _ = new(big.Int).SetString(parts[4], 0)
 	key.Hooks = common.HexToAddress(parts[5])
 
-	if !hasSwapPermission(key.Hooks[:]) {
+	if !HasSwapPermission(key.Hooks[:]) {
 		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key))
 		return p.(protocol.Protocol), loaded
 	}

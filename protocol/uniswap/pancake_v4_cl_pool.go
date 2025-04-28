@@ -70,7 +70,7 @@ func (p *pancakeV4CLProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	state := &uniswapV4State{
 		SqrtPriceX96: slot0[0].(*big.Int),
 		Tick:         slot0[1].(*big.Int),
-		ProtocolFees: v4ProtocolFees(slot0[2].(*big.Int)),
+		ProtocolFees: ProtocolFees(slot0[2].(*big.Int)),
 		LpFee:        slot0[3].(*big.Int),
 		Liquidity:    raws[1].(*big.Int),
 		TickSpacing:  p.tickSpacing,
@@ -179,7 +179,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 
 	f := p.Factory().(*PancakeV4CLProtocolFactory)
 	var path *pancakeV4CLPath
-	if v, ok := args.PrevValues()["pancakeV4CLPath"]; ok {
+	if v, ok := args.PrevValues()["pancakeV4Path"]; ok {
 		path = v.(*pancakeV4CLPath)
 		path.path = append(path.path, CLPathKey{
 			IntermediateCurrency: uniswapV4Token(to),
@@ -207,7 +207,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	}
 	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*pancakeV4CLProtocol); ok && next.Factory() == p.Factory() {
-			args.Values()["pancakeV4CLPath"] = path
+			args.Values()["pancakeV4Path"] = path
 			return
 		}
 	}
@@ -234,7 +234,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	)
 
 	data, _ := ActionsRouterParams.Pack(actions, params)
-	data, _ = abis.Get(uniswap.UniversalRouterABI).Pack("execute", []byte{0x10}, [][]byte{data})
+	data, _ = UniversalRouterAbi.Pack("execute", []byte{0x10}, [][]byte{data})
 	router := f.router
 
 	if path.from.Native() {
@@ -257,27 +257,38 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	}
 }
 
+func (p *pancakeV4CLProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
+	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
+	if state != nil {
+		cast := state.(*uniswapV4State)
+		if cast.Ticks != nil {
+			p.ticks.Set(cast.Ticks.Get())
+		}
+		cast.Ticks = &p.ticks
+	}
+	return state, blockNumber, err
+}
+
 func (p *pancakeV4CLProtocol) processLog(s *uniswapV4State, log *types.Log, header *types.Header) (*uniswapV4State, error) {
-	abi := p.Factory().(*PancakeV4CLProtocolFactory).Abi
 	switch log.Topics[0] {
-	case abi.Events["ProtocolFeeUpdated"].ID:
+	case p.Abi.Events["ProtocolFeeUpdated"].ID:
 		event := new(uniswap.PancakeV4ClPoolManagerProtocolFeeUpdated)
-		if err := state.Unpack(event, "ProtocolFeeUpdated", abi, log); err != nil {
+		if err := state.Unpack(event, "ProtocolFeeUpdated", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return &uniswapV4State{
 			SqrtPriceX96: s.SqrtPriceX96,
 			Tick:         s.Tick,
-			ProtocolFees: v4ProtocolFees(event.ProtocolFee),
+			ProtocolFees: ProtocolFees(event.ProtocolFee),
 			LpFee:        s.LpFee,
 			Liquidity:    s.Liquidity,
 			TickSpacing:  s.TickSpacing,
 			Ticks:        s.Ticks,
 		}, nil
 
-	case abi.Events["Swap"].ID:
+	case p.Abi.Events["Swap"].ID:
 		event := new(uniswap.PancakeV4ClPoolManagerSwap)
-		if err := state.Unpack(event, "Swap", abi, log); err != nil {
+		if err := state.Unpack(event, "Swap", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return &uniswapV4State{
@@ -290,9 +301,9 @@ func (p *pancakeV4CLProtocol) processLog(s *uniswapV4State, log *types.Log, head
 			Ticks:        s.Ticks,
 		}, nil
 
-	case abi.Events["ModifyLiquidity"].ID:
+	case p.Abi.Events["ModifyLiquidity"].ID:
 		event := new(uniswap.PancakeV4ClPoolManagerModifyLiquidity)
-		if err := state.Unpack(event, "ModifyLiquidity", abi, log); err != nil {
+		if err := state.Unpack(event, "ModifyLiquidity", p.Abi, log); err != nil {
 			return nil, err
 		}
 		return s.ModifyLiquidity(event.TickLower, event.TickUpper, event.LiquidityDelta)

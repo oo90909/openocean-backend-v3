@@ -165,6 +165,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ElkBsc, showable: true},
 		{code: name.UsdxBsc, showable: true},
 		{code: name.PancakeV4CL, showable: true},
+		{code: name.PancakeV4Bin, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},

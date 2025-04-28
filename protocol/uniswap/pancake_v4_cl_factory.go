@@ -217,14 +217,14 @@ func (f *PancakeV4CLProtocolFactory) createProtocol(poolId common.Hash, key unis
 		token1:      token1,
 		hooks:       key.Hooks,
 		fee:         key.Fee,
-		tickSpacing: new(big.Int).SetBytes(key.Parameters[27:30]), // and(shr(16, params), 0xffff)
+		tickSpacing: new(big.Int).SetBytes(key.Parameters[27:30]), // and(shr(16, params), 0xffffff)
 		parameters:  key.Parameters,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
 	p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.ProtocolName(), poolId))
 	p.SkipSubscribe() // logs will be handled in factory
 	p.Flgs.Sendable = true
-	p.Abi = abis.Get(uniswap.PancakeV4ClPoolManagerABI)
+	p.Abi = f.Abi
 	p.LogSubscriberConfig.Serialized = true // hack do not remove
 	p.EnsureBaseStatefulProtocol()
 	after := p.AfterStateSet
@@ -297,7 +297,7 @@ func (f *PancakeV4CLProtocolFactory) createOrLoadProtocol(id string) (protocol.P
 	key.Fee, _ = new(big.Int).SetString(parts[4], 0)
 	key.Parameters = common.HexToHash(parts[5])
 
-	if !hasSwapPermission(key.Parameters[:]) {
+	if !HasSwapPermission(key.Parameters[:]) {
 		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key))
 		return p.(protocol.Protocol), loaded
 	}

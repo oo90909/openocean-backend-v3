@@ -11,16 +11,16 @@ import (
 	"github.com/shurcooL/graphql"
 )
 
-type v4ProtocolFee uint16
+type ProtocolFee uint16
 
-func v4ProtocolFees(value *big.Int) []v4ProtocolFee {
-	return []v4ProtocolFee{
-		v4ProtocolFee(value.Uint64() & 0xfff),
-		v4ProtocolFee(value.Uint64() >> 12),
+func ProtocolFees(value *big.Int) []ProtocolFee {
+	return []ProtocolFee{
+		ProtocolFee(value.Uint64() & 0xfff),
+		ProtocolFee(value.Uint64() >> 12),
 	}
 }
 
-func (f v4ProtocolFee) swapFee(lpFee *big.Int) uint64 {
+func (f ProtocolFee) SwapFee(lpFee *big.Int) uint64 {
 	if f == 0 {
 		return lpFee.Uint64()
 	}
@@ -33,7 +33,7 @@ func (f v4ProtocolFee) swapFee(lpFee *big.Int) uint64 {
 type uniswapV4State struct {
 	SqrtPriceX96 *big.Int                     `json:"sqrtX96"`
 	Tick         *big.Int                     `json:"tick"`
-	ProtocolFees []v4ProtocolFee              `json:"pf"`
+	ProtocolFees []ProtocolFee                `json:"pf"`
 	LpFee        *big.Int                     `json:"lf"`
 	Liquidity    *big.Int                     `json:"liq"`
 	TickSpacing  *big.Int                     `json:"tickSpacing"`
@@ -43,14 +43,14 @@ type uniswapV4State struct {
 }
 
 func (s *uniswapV4State) NewPool(from, token0, token1 token.Token) *entities.Pool {
-	var protocolFee v4ProtocolFee
+	var protocolFee ProtocolFee
 	if from.Equals(token0) {
 		protocolFee = s.ProtocolFees[0]
 	} else {
 		protocolFee = s.ProtocolFees[1]
 	}
 	ticks := s.Ticks.Get()
-	return entities.NewPool(token0, token1, protocolFee.swapFee(s.LpFee), s.SqrtPriceX96, s.Liquidity, int(s.Tick.Int64()), int(s.TickSpacing.Int64()), *ticks, *ticks, false)
+	return entities.NewPool(token0, token1, protocolFee.SwapFee(s.LpFee), s.SqrtPriceX96, s.Liquidity, int(s.Tick.Int64()), int(s.TickSpacing.Int64()), *ticks, *ticks, false)
 }
 
 func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswapV4State, error) {
@@ -84,7 +84,7 @@ func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswap
 	}, nil
 }
 
-func hasSwapPermission(hook []byte) bool {
+func HasSwapPermission(hook []byte) bool {
 	flags := uint64(hook[len(hook)-1]) | uint64(hook[len(hook)-2])<<8
 	// TODO only check beforeSwap and afterSwap flags for now
 	return (flags&(1<<7)) != 0 || (flags&(1<<6)) != 0
