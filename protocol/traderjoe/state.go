@@ -207,7 +207,7 @@ func (s *traderJoeState) compute(swapForY bool, input *big.Int) (output *big.Int
 		}
 		bin, ok = s.Bins.find(binId, swapForY, false)
 		if !ok {
-			return output
+			return constants.BigZero
 		}
 		binId = bin.Id
 	}
