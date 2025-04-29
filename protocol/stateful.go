@@ -7,6 +7,7 @@ import (
 
 	"backend.v3/config"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/solidity"
 	"backend.v3/state"
 	"github.com/ethereum/go-ethereum/accounts/abi"
@@ -121,11 +122,21 @@ func (p *BaseStatefulProtocol[S]) UpdateStateInRedis(s *S) {
 }
 
 func (p *BaseStatefulProtocol[S]) EnsureBaseStatefulProtocol() {
-	if config.Master() && p.AfterStateSet == nil {
-		p.AfterStateSet = func(s *S, blockNumber uint64) {
-			if s != nil {
-				p.fallback.Store(s)
-				p.UpdateStateInRedis(s)
+	if config.Master() {
+		if p.AfterStateSet == nil {
+			p.AfterStateSet = func(s *S, blockNumber uint64) {
+				if s != nil {
+					p.fallback.Store(s)
+					p.UpdateStateInRedis(s)
+				}
+			}
+		}
+		if !config.Test() && p.AfterInvalidate == nil {
+			p.AfterInvalidate = func() {
+				ctx := p.factory.Context()
+				if pr, ok := ctx.GetProtocol(p.Id()); ok && ctx.ChainId() == chain.Base {
+					go ctx.UpdateStates(pr)
+				}
 			}
 		}
 	}
