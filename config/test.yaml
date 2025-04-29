@@ -14,6 +14,7 @@ gin:
     log: /data/log/openocean/gin.log
     errorLog: /data/log/openocean/gin.error.log
 pidFile: /root/server.pid
+theGraphKey: 57c3462e669845673be91b19f1952f01
 
 eth:
     websocketUrl: "https://ethereum-rpc.publicnode.com"
@@ -175,7 +176,7 @@ scroll:
 celo:
     websocketUrl: "https://celo.drpc.org"
     jsonRpcUrl: "https://celo.drpc.org"
-    callerContract: "0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"
+    callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     pollingInterval: 30
