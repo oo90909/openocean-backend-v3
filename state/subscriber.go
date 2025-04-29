@@ -35,6 +35,7 @@ type StatefulLogSubscriber[S any] struct {
 	ProcessBlockLogsFunc func(state *S, logs []*types.Log, header *types.Header) (*S, error)
 	AfterStateSet        func(state *S, blockNumber uint64) // state set callback
 	BeforeInvalidate     func() bool                        // invalidation precondition, return false to interrupt invalidation
+	AfterInvalidate      func()
 	LogSubscriberConfig  LogSubscriberConfig
 }
 
@@ -183,6 +184,9 @@ func (sls *StatefulLogSubscriber[S]) SetTracking(tracking bool) {
 func (sls *StatefulLogSubscriber[S]) Invalidate() {
 	if sls.BeforeInvalidate == nil || sls.BeforeInvalidate() {
 		sls.valid.Store(false)
+	}
+	if sls.AfterInvalidate != nil {
+		sls.AfterInvalidate()
 	}
 }
 

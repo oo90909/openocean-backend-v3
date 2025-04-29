@@ -257,7 +257,11 @@ func (c ChainId) WsUrl() string {
 var wsClientInstances = NewChainInstances(func(chainId ChainId) (*ethclient.Client, error) {
 	ctx, cancel := config.RpcContext()
 	defer cancel()
-	return ethclient.DialContext(ctx, chainId.WsUrl())
+	client, err := ethclient.DialContext(ctx, chainId.WsUrl())
+	if err != nil {
+		config.GlobalLogger().Error().Str("chain", chainId.Name()).Str("url", chainId.WsUrl()).Err(err).Msg("connection error")
+	}
+	return client, err
 })
 
 func (c ChainId) WsClient() *ethclient.Client {
@@ -319,6 +323,9 @@ func (c ChainId) BlockSpeed() time.Duration {
 }
 
 func (c ChainId) BlocksInDuration(d time.Duration) uint64 {
+	if c == Base {
+		d = 10 * time.Second // TODO patch for base chain to verify the effect
+	}
 	return max(uint64(d/c.BlockSpeed()), 1)
 }
 

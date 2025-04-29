@@ -211,6 +211,7 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.Flgs.Sendable = true
 		pr.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
 		return pr
 
 	case PoolTypeWeighted:
@@ -228,6 +229,7 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.Flgs.Sendable = true
 		pr.Abi = abis.Get(balancer.BalancerV2WeightedPoolABI)
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
 		return pr
 
 	case PoolTypeComposableStable:
@@ -245,7 +247,7 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.Flgs.Sendable = true
 		pr.Abi = abis.Get(balancer.BalancerV2ComposableStablePoolABI)
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
-		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(time.Minute)
+		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
 		return pr
 
 	case PoolTypeGyro2:
@@ -263,6 +265,7 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.Flgs.Sendable = true
 		pr.Abi = abis.Get(balancer.BalancerV2Gyro2PoolABI)
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
 		return pr
 
 	case PoolTypeGyro3:
@@ -280,6 +283,7 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.Flgs.Sendable = true
 		pr.Abi = abis.Get(balancer.BalancerV2Gyro3PoolABI)
 		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
 		return pr
 
 	case PoolTypeGyroE:
