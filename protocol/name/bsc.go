@@ -56,4 +56,6 @@ const (
 	VenusBsc          ProtocolName = "Venus"
 	ElkBsc            ProtocolName = "Elk"
 	UsdxBsc           ProtocolName = "Usdx"
+	PancakeV4CL       ProtocolName = "PancakeV4 CLPool"
+	PancakeV4Bin      ProtocolName = "PancakeV4 BinPool"
 )

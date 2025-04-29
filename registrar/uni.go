@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
@@ -75,11 +76,11 @@ func registerUniFactories(ctx protocol.Context) {
 	// UniswapV4
 	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
 		ctx,
-		name.UniswapV4,
+		name.UniswapV4Uni,
 		common.HexToAddress("0x1f98400000000000000000000000000000000004"),
 		common.HexToAddress("0x86e8631a016f9068c3f085faf484ee3f5fdee8f2"),
 		common.HexToAddress("0xef740bf23acae26f6492b10de645d6b98dc8eaf3"),
-		"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/EoCvJ5tyMLMJcTnLQwWpjAtPdn74PcrZgzfcT5bYxNBH",
+		config.TheGraphUrl("EoCvJ5tyMLMJcTnLQwWpjAtPdn74PcrZgzfcT5bYxNBH"),
 		nil,
 	))
 

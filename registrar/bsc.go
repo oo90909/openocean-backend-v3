@@ -3,6 +3,7 @@ package registrar
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -444,7 +445,7 @@ func registerBscFactories(ctx protocol.Context) {
 			name.MaverickV1Bsc,
 			common.HexToAddress("0x76311728FF86054Ad4Ac52D2E9Ca005BC702f589"),
 			common.HexToAddress("0x9e10c5Ab6DCcD5F709D223EE60Ca912c2C2dbC56"),
-			"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/7VEqwcqpDbjGtJ3Ej2KEbrrGJVoRihY4pjiTtkAcH3uz",
+			config.TheGraphUrl("7VEqwcqpDbjGtJ3Ej2KEbrrGJVoRihY4pjiTtkAcH3uz"),
 		),
 	)
 
@@ -581,6 +582,24 @@ func registerBscFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18), // USDX
 		),
 	)
+
+	// PancakeV4
+	// ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactory(
+	// 	ctx,
+	// 	name.PancakeV4CL,
+	// 	common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
+	// 	common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+	// 	common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
+	// 	47214308, // deployment block number of the pool manager
+	// ))
+	// ctx.MustRegisterFactory(traderjoe.NewPancakeV4BinProtocolFactory(
+	// 	ctx,
+	// 	name.PancakeV4Bin,
+	// 	common.HexToAddress("0xC697d2898e0D09264376196696c51D7aBbbAA4a9"),
+	// 	common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+	// 	common.HexToAddress("0x7461Bd2FA6BaAb2E5d87cf9e8DEdcc9ceF0971d4"),
+	// 	47214336,
+	// ))
 
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)

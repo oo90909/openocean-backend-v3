@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"time"
 
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -351,7 +352,7 @@ func registerAvaxNerves(ctx protocol.Context) {
 		ctx,
 		name.BalancerV2Avax,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://gateway.thegraph.com/api/46d94493a192947117e93d4b5d4fe562/subgraphs/id/7asfmtQA1KYu6CP7YVm5kv4bGxVyfAHEiptt2HMFgkHu",
+		config.TheGraphUrl("7asfmtQA1KYu6CP7YVm5kv4bGxVyfAHEiptt2HMFgkHu"),
 		nil,
 	))
 }

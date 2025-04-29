@@ -3,6 +3,7 @@ package config
 import (
 	"context"
 	"flag"
+	"fmt"
 	"io"
 	"net/url"
 	"os"
@@ -51,8 +52,9 @@ type config struct {
 		ErrorLog string `yaml:"errorLog"`
 		Disabled bool   `yaml:"disabled"`
 	} `yaml:"gin"`
-	PidFile string                 `yaml:"pidFile"`
-	Chains  map[string]ChainConfig `yaml:",inline"`
+	PidFile     string                 `yaml:"pidFile"`
+	TheGraphKey string                 `yaml:"theGraphKey"`
+	Chains      map[string]ChainConfig `yaml:",inline"`
 }
 
 const (
@@ -200,7 +202,15 @@ func Chain(name string) (conf ChainConfig, ok bool) {
 }
 
 func RpcContext() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 10*time.Second)
+	return context.WithTimeout(context.Background(), 30*time.Second)
+}
+
+func TheGraphUrl(id string) string {
+	key := Global().TheGraphKey
+	if key == "" {
+		key = "46d94493a192947117e93d4b5d4fe562"
+	}
+	return fmt.Sprintf("https://gateway.thegraph.com/api/%s/subgraphs/id/%s", key, id)
 }
 
 func load() error {

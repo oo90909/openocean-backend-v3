@@ -97,7 +97,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Ambient, showable: true},
 		{code: name.AaveStata, showable: true},
 		{code: name.AaveStataV2, showable: true},
-		{code: name.UniswapV4, showable: false},
+		{code: name.UniswapV4, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -164,6 +164,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VenusBsc, showable: true},
 		{code: name.ElkBsc, showable: true},
 		{code: name.UsdxBsc, showable: true},
+		{code: name.PancakeV4CL, showable: false},
+		{code: name.PancakeV4Bin, showable: false},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -596,6 +598,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Mento, showable: true},
 		{code: name.BancorCarbonCelo, showable: true},
 		{code: name.UbeswapV3, showable: true},
+		{code: name.VelodromeV3Celo, showable: true},
 	},
 	chain.Aurora: {
 		{code: name.WethAurora, showable: false, fixed: true},

@@ -109,7 +109,7 @@ func (bin *traderJoeBin) notEmpty(swapForY bool) bool {
 	return bin.ReserveX.Cmp(constants.BigZero) > 0
 }
 
-func (bin *traderJoeBin) getAmounts(f *traderJoeFee, activeId *big.Int, binStep uint64, swapForY bool, input *big.Int) (in *big.Int, out *big.Int, fee *big.Int) {
+func (bin *traderJoeBin) getAmounts(totalFee *big.Int, activeId *big.Int, binStep uint64, swapForY bool, input *big.Int) (in *big.Int, out *big.Int, fee *big.Int) {
 	price := priceFromId(activeId, binStep)
 	var reserve, maxIn *big.Int
 	if swapForY {
@@ -120,7 +120,6 @@ func (bin *traderJoeBin) getAmounts(f *traderJoeFee, activeId *big.Int, binStep 
 		maxIn = mulShiftRoundUp(reserve, price, scaleOffset)
 	}
 
-	totalFee := f.totalFee(binStep)
 	maxFee := feeAmount(maxIn, totalFee)
 	maxIn = maxIn.Add(maxIn, maxFee)
 
@@ -197,7 +196,7 @@ func (s *traderJoeState) compute(swapForY bool, input *big.Int) (output *big.Int
 	for {
 		if bin.notEmpty(swapForY) {
 			f = f.updateVolatilityAccumulator(binId)
-			in, out, _ := bin.getAmounts(f, binId, s.BinStep, swapForY, amount)
+			in, out, _ := bin.getAmounts(f.totalFee(s.BinStep), binId, s.BinStep, swapForY, amount)
 			amount = amount.Sub(amount, in)
 			output = output.Add(output, out)
 		}
@@ -249,7 +248,7 @@ func (s *traderJoeState) onDepositedToBins(ids []*big.Int, amounts []*big.Int, h
 						ReserveX: new(big.Int).Add(s.Bins[i].ReserveX, delta.ReserveX),
 						ReserveY: new(big.Int).Add(s.Bins[i].ReserveY, delta.ReserveY),
 					})
-					if id.Cmp(s.ActiveId) == 0 {
+					if id.Cmp(s.ActiveId) == 0 && f != nil {
 						f = f.clone().updateReferences(s.ActiveId, int64(header.Time)).updateVolatilityAccumulator(s.ActiveId)
 					}
 				} else {

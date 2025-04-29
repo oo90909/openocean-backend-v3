@@ -1,0 +1,62 @@
+[
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "poolId",
+                "type": "bytes32"
+            }
+        ],
+        "name": "getNonEmptyBinIds",
+        "outputs": [
+            {
+                "internalType": "uint24[]",
+                "name": "binIds",
+                "type": "uint24[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "poolId",
+                "type": "bytes32"
+            },
+            {
+                "internalType": "uint24",
+                "name": "binId",
+                "type": "uint24"
+            }
+        ],
+        "name": "getBin",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "uint24",
+                        "name": "binId",
+                        "type": "uint24"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "reserveX",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "reserveY",
+                        "type": "uint256"
+                    }
+                ],
+                "internalType": "struct PopulatedBin",
+                "name": "bin",
+                "type": "tuple"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
+]
