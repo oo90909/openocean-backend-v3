@@ -2,7 +2,6 @@ package traderjoe
 
 import (
 	"bytes"
-	"fmt"
 	"math/big"
 	"slices"
 
@@ -136,7 +135,6 @@ func (p *pancakeV4BinProtocol) Compute(from token.Token, to token.Token, blockNu
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := state.compute(swapForY, input)
-		fmt.Println(p.poolId, input, output)
 		return output, gas, nil
 	}
 }
