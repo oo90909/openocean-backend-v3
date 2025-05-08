@@ -91,7 +91,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Treehouse, showable: true},
 		{code: name.Usd0, showable: true},
 		{code: name.Usdx, showable: true},
-		{code: name.NativeV2, showable: false},
+		{code: name.NativeV2, showable: true},
 		{code: name.Wousd, showable: true},
 		{code: name.OriginARM, showable: true},
 		{code: name.Ambient, showable: true},
@@ -166,6 +166,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UsdxBsc, showable: true},
 		{code: name.PancakeV4CL, showable: false},
 		{code: name.PancakeV4Bin, showable: false},
+		{code: name.NativeV2Bsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
