@@ -2,16 +2,11 @@ package native
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"math/big"
 	"net/http"
 	"net/url"
-	"time"
 
-	"backend.v3/constants"
-	"backend.v3/protocol/rfq"
-	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -25,6 +20,7 @@ type orderBookV2 struct {
 }
 
 type signRequestV2 struct {
+	Chain    string
 	TokenIn  common.Address
 	TokenOut common.Address
 	Amount   *big.Int
@@ -81,16 +77,15 @@ type orderV2 struct {
 }
 
 type nativeV2Client struct {
-	c         *http.Client
-	apiUrl    *url.URL
-	apiKey    string
-	chainName string
+	c      *http.Client
+	apiUrl *url.URL
+	apiKey string
 }
 
-func (cc *nativeV2Client) orderBook() ([]orderBookV2, error) {
+func (cc *nativeV2Client) orderBook(chainName string) ([]orderBookV2, error) {
 	u := cc.apiUrl.JoinPath("v1", "orderbook")
 	q := u.Query()
-	q.Set("chain", cc.chainName)
+	q.Set("chain", chainName)
 	u.RawQuery = q.Encode()
 	req, _ := http.NewRequest(http.MethodGet, u.String(), nil)
 	req.Header.Set("apiKey", cc.apiKey)
@@ -116,8 +111,8 @@ func (cc *nativeV2Client) orderBook() ([]orderBookV2, error) {
 func (cc *nativeV2Client) sign(request signRequestV2) (*signV2, error) {
 	u := cc.apiUrl.JoinPath("v1", "firm-quote")
 	q := u.Query()
-	q.Set("src_chain", cc.chainName)
-	q.Set("dst_chain", cc.chainName)
+	q.Set("src_chain", request.Chain)
+	q.Set("dst_chain", request.Chain)
 	q.Set("token_in", request.TokenIn.Hex())
 	q.Set("token_out", request.TokenOut.Hex())
 	q.Set("amount_wei", request.Amount.String())
@@ -145,36 +140,4 @@ func (cc *nativeV2Client) sign(request signRequestV2) (*signV2, error) {
 		return nil, err
 	}
 	return &s, nil
-}
-
-type levelsV2 struct {
-	Prices [][2]*big.Float `json:"prices"`
-}
-
-type nativeV2RfqState struct {
-	Levels    map[string]*levelsV2 `json:"levels"`
-	Timestamp time.Time            `json:"ts"`
-}
-
-func (s *nativeV2RfqState) compute(from, to token.Token, input *big.Int) *big.Int {
-	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
-	levels := s.Levels[pair]
-	size := rfq.Normalize(input, from.Decimals())
-	output := big.NewFloat(0)
-	for i := range levels.Prices {
-		q := levels.Prices[i][0]
-		p := levels.Prices[i][1]
-		if size.Cmp(q) > 0 {
-			output = output.Add(output, new(big.Float).Mul(q, p))
-			size = size.Sub(size, q)
-		} else {
-			output = output.Add(output, new(big.Float).Mul(size, p))
-			size.SetFloat64(0)
-			break
-		}
-	}
-	if size.Cmp(big.NewFloat(0)) > 0 {
-		return constants.BigZero
-	}
-	return rfq.Denormalize(output, to.Decimals())
 }
