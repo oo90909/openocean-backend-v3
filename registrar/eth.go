@@ -22,6 +22,7 @@ import (
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
+	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -370,13 +371,13 @@ func registerEthFactories(ctx protocol.Context) {
 	// ))
 
 	// NativeV2
-	// ctx.MustRegisterFactory(native.NewNativeV2RfqProtocolFactory(
-	// 	ctx,
-	// 	name.NativeV2,
-	// 	common.HexToAddress("0x5C0aBf0F651613696A5c57efafC6ab59A460B32d"),
-	// 	"https://v2.api.native.org/swap-api-v2",
-	// 	"8f2570858c984c0fa8feb898b9f5e9fc7eb87def",
-	// ))
+	ctx.MustRegisterFactory(native.NewNativeV2RfqProtocolFactory(
+		ctx,
+		name.NativeV2,
+		common.HexToAddress("0xa42C9F74AC8CB3d957ec1bD1C96B9CCEcC1950Aa"),
+		"https://v2.api.native.org/swap-api-v2",
+		"81e543a6372bd31f1d26f2babe19ca34f3f5b77f",
+	))
 
 	// Swaap
 	ctx.MustRegisterFactory(swaap.NewSwaapRfqProtocolFactory(

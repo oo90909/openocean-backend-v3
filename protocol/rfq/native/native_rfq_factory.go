@@ -39,19 +39,6 @@ func NewNativeRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, a
 	return f
 }
 
-func NewNativeV2RfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, apiKey string) protocol.Factory {
-	f := &NativeRfqProtocolFactory{version: 2}
-	u, _ := url.Parse(apiUrl)
-	f.client = &nativeClient{
-		c:      &http.Client{Timeout: 3 * time.Second},
-		apiUrl: u,
-		apiKey: apiKey,
-	}
-	f.EnsureBaseFactory(ctx, address, name)
-	f.Flgs.Rfq = true
-	return f
-}
-
 func (f *NativeRfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 	go f.initializeProtocol()
 	if config.Master() {
