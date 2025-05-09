@@ -68,7 +68,7 @@ func (f *NativeV2RfqProtocolFactory) refreshOrderBooks() {
 	}()
 
 	for {
-		<-time.NewTimer(10 * time.Second).C // refersh every 10 seconds
+		<-time.NewTimer(3 * time.Second).C // refersh every 3 seconds
 
 		orderbooks, err := f.client.orderBook(f.protocol.chainName)
 		if err != nil {
