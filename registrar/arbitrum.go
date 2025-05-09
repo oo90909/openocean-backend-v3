@@ -99,6 +99,14 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			common.HexToAddress("0x6C4E795f3f844010096563449AcbcCD8681A5E45"),
 		),
 	)
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Arb,
+			common.HexToAddress("0xa6Cf3d163358aF376ec5e8B7Cc5e102a05FdE63D"), // DPP factory
+			common.HexToAddress("0x6C4E795f3f844010096563449AcbcCD8681A5E45"),
+		),
+	)
 
 	// Swapr
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(

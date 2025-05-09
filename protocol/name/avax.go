@@ -34,4 +34,5 @@ var (
 	TraderJoeV22Avax ProtocolName = "TraderJoeV2.2"
 	UniswapV2Avax    ProtocolName = "UniswapV2"
 	UniswapV3Avax    ProtocolName = "UniswapV3"
+	DodoV2Avax       ProtocolName = "DODOv2"
 )

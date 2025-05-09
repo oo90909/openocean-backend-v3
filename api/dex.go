@@ -474,6 +474,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.TraderJoeV22Avax, showable: true},
 		{code: name.UniswapV2Avax, showable: true},
 		{code: name.UniswapV3Avax, showable: true},
+		{code: name.DodoV2Avax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
