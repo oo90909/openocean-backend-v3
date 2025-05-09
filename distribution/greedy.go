@@ -184,7 +184,7 @@ func (d *greedyDistribution[B]) proceed(p *greedyParticipant, steps *list.List, 
 
 		if output.Cmp(p.output) > 0 {
 			p.delta = new(big.Int).Sub(output, p.output)
-			p.deltaExcludeGas = new(big.Int).Sub(outputExcludeGas, p.outputExcludeGas)
+			p.deltaExcludeGas = new(big.Int).Sub(p.delta, gasFactor)
 			p.next.output = output
 			p.next.gas = gas
 			p.next.outputExcludeGas = outputExcludeGas
