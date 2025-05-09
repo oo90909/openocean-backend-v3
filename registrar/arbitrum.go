@@ -803,6 +803,27 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	))
 
+	// Aave stata
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataArb,
+			common.HexToAddress("0x411D79b8cC43384FDE66CaBf9b6a17180c842511"),
+			common.HexToAddress("0x794a61358D6845594F94dc1DB02A252b5b4814aD"),
+			1,
+		),
+	)
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataV2Arb,
+			common.HexToAddress("0xd85922fFF51ba4130cEC7c499db4Ac3Eb9981EaD"),
+			common.HexToAddress("0x794a61358D6845594F94dc1DB02A252b5b4814aD"),
+			2,
+		),
+	)
+
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
 }

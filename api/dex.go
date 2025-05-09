@@ -301,6 +301,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedArb, showable: true},
 		{code: name.BalancerV3Gyro2Arb, showable: false},
 		{code: name.BalancerV3GyroEArb, showable: true},
+		{code: name.AaveStataArb, showable: true},
+		{code: name.AaveStataV2Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -430,6 +432,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SolidlyV3Op, showable: true},
 		{code: name.WusdmOp, showable: true},
 		{code: name.Synthetix, showable: true},
+		{code: name.AaveStataOp, showable: true},
+		{code: name.AaveStataV2Op, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
@@ -808,6 +812,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Amped, showable: true},
 		{code: name.CurveSonic, showable: true},
 		{code: name.Stout, showable: true},
+		{code: name.AaveStataSonic, showable: true},
+		{code: name.AaveStataV2Sonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},

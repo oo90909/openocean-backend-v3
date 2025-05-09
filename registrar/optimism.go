@@ -328,6 +328,27 @@ func registerOptimismFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Optimism, common.HexToAddress("0x8c6f28f2f1a3c87f0f938b96d27520d9751ec8d9"), 18), // sUSD
 		),
 	)
+
+	// Aave stata
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataOp,
+			common.HexToAddress("0x22D76094730fA377184100EFB8CEfC673B89B372"),
+			common.HexToAddress("0x794a61358D6845594F94dc1DB02A252b5b4814aD"),
+			1,
+		),
+	)
+	// Aave
+	ctx.MustRegisterFactory(
+		wrapper.NewAaveStataProtocolFactory(
+			ctx,
+			name.AaveStataV2Op,
+			common.HexToAddress("0x170d6D6FCAbF0Ba3932a03d5f470c16c39c18e39"),
+			common.HexToAddress("0x794a61358D6845594F94dc1DB02A252b5b4814aD"),
+			2,
+		),
+	)
 }
 
 func registerOpCurves(ctx protocol.Context) {

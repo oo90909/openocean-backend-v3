@@ -68,4 +68,6 @@ const (
 	BalancerV3WeightedArb ProtocolName = "BalancerV3 Weighted"
 	BalancerV3Gyro2Arb    ProtocolName = "BalancerV3 Gyro2CLP"
 	BalancerV3GyroEArb    ProtocolName = "BalancerV3 GyroECLP"
+	AaveStataArb          ProtocolName = "AaveV3Stata"
+	AaveStataV2Arb        ProtocolName = "AaveV3StataV2"
 )
