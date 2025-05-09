@@ -104,11 +104,6 @@
     },
     {
         "inputs": [],
-        "name": "Permit2TokenMismatch",
-        "type": "error"
-    },
-    {
-        "inputs": [],
         "name": "QuoteExpired",
         "type": "error"
     },
@@ -215,6 +210,25 @@
             }
         ],
         "name": "NativePoolUpdated",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "previousOwner",
+                "type": "address"
+            },
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "newOwner",
+                "type": "address"
+            }
+        ],
+        "name": "OwnershipTransferStarted",
         "type": "event"
     },
     {
@@ -434,6 +448,13 @@
     },
     {
         "inputs": [],
+        "name": "acceptOwnership",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [],
         "name": "eip712Domain",
         "outputs": [
             {
@@ -473,142 +494,6 @@
             }
         ],
         "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "components": [
-                    {
-                        "internalType": "address",
-                        "name": "swapper",
-                        "type": "address"
-                    },
-                    {
-                        "internalType": "address",
-                        "name": "marketMaker",
-                        "type": "address"
-                    },
-                    {
-                        "internalType": "address",
-                        "name": "tokenIn",
-                        "type": "address"
-                    },
-                    {
-                        "internalType": "address",
-                        "name": "tokenOut",
-                        "type": "address"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "amountIn",
-                        "type": "uint256"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "amountOut",
-                        "type": "uint256"
-                    },
-                    {
-                        "internalType": "address",
-                        "name": "recipient",
-                        "type": "address"
-                    },
-                    {
-                        "internalType": "address",
-                        "name": "pool",
-                        "type": "address"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "nonce",
-                        "type": "uint256"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "deadline",
-                        "type": "uint256"
-                    },
-                    {
-                        "internalType": "bytes",
-                        "name": "signature",
-                        "type": "bytes"
-                    },
-                    {
-                        "internalType": "bytes",
-                        "name": "orderBookSig",
-                        "type": "bytes"
-                    },
-                    {
-                        "internalType": "bytes32",
-                        "name": "orderBookDigest",
-                        "type": "bytes32"
-                    },
-                    {
-                        "components": [
-                            {
-                                "internalType": "address",
-                                "name": "feeRecipient",
-                                "type": "address"
-                            },
-                            {
-                                "internalType": "uint256",
-                                "name": "feeRate",
-                                "type": "uint256"
-                            }
-                        ],
-                        "internalType": "struct IQuote.WidgetFee",
-                        "name": "widgetFee",
-                        "type": "tuple"
-                    }
-                ],
-                "internalType": "struct IQuote.PermitQuote",
-                "name": "quote",
-                "type": "tuple"
-            },
-            {
-                "components": [
-                    {
-                        "components": [
-                            {
-                                "internalType": "address",
-                                "name": "token",
-                                "type": "address"
-                            },
-                            {
-                                "internalType": "uint256",
-                                "name": "amount",
-                                "type": "uint256"
-                            }
-                        ],
-                        "internalType": "struct ISignatureTransfer.TokenPermissions",
-                        "name": "permitted",
-                        "type": "tuple"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "nonce",
-                        "type": "uint256"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "deadline",
-                        "type": "uint256"
-                    }
-                ],
-                "internalType": "struct ISignatureTransfer.PermitTransferFrom",
-                "name": "swapperPermit",
-                "type": "tuple"
-            },
-            {
-                "internalType": "bytes",
-                "name": "swapperSig",
-                "type": "bytes"
-            }
-        ],
-        "name": "fillOrder",
-        "outputs": [],
-        "stateMutability": "nonpayable",
         "type": "function"
     },
     {
@@ -701,6 +586,19 @@
                 "internalType": "bool",
                 "name": "",
                 "type": "bool"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "pendingOwner",
+        "outputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
             }
         ],
         "stateMutability": "view",
@@ -927,6 +825,16 @@
                 "internalType": "struct IQuote.RFQTQuote",
                 "name": "quote",
                 "type": "tuple"
+            },
+            {
+                "internalType": "uint256",
+                "name": "actualSellerAmount",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "actualMinOutputAmount",
+                "type": "uint256"
             }
         ],
         "name": "tradeRFQT",

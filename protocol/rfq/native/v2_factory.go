@@ -3,7 +3,6 @@ package native
 import (
 	"net/http"
 	"net/url"
-	"sync/atomic"
 	"time"
 
 	"backend.v3/abis"
@@ -23,60 +22,41 @@ type NativeV2RfqProtocolFactory struct {
 	protocol.BaseFactory
 
 	client   *nativeV2Client
-	protocol atomic.Pointer[nativeV2RfqProtocol]
+	protocol *nativeV2RfqProtocol
 }
 
 func NewNativeV2RfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, apiKey string) protocol.Factory {
 	f := &NativeV2RfqProtocolFactory{}
 	u, _ := url.Parse(apiUrl)
-	f.EnsureBaseFactory(ctx, address, name)
-	chainName := f.ChainId().Name()
-	if f.ChainId() == chain.Eth {
-		chainName = "ethereum"
-	}
 	f.client = &nativeV2Client{
-		c:         &http.Client{Timeout: 3 * time.Second},
-		apiUrl:    u,
-		apiKey:    apiKey,
-		chainName: chainName,
+		c:      &http.Client{Timeout: 3 * time.Second},
+		apiUrl: u,
+		apiKey: apiKey,
 	}
+	f.EnsureBaseFactory(ctx, address, name)
 	f.Flgs.Rfq = true
+
+	p := &nativeV2RfqProtocol{
+		nativeRfqProtocol: nativeRfqProtocol{
+			chainName: nativeChainName(ctx.ChainId()),
+			tokens:    set.NewSyncMapSet[common.Address](),
+		},
+	}
+	p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
+	p.EnsureBaseProtocol(f, f.Address)
+	p.SkipSubscribe()
+	p.Abi = abis.Get(native.NativeV2RouterABI)
+	p.Flgs.Sendable = true
+	p.Flgs.RequireExactInput = true
+	f.protocol = p
+
 	return f
 }
 
 func (f *NativeV2RfqProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
-	go f.initializeProtocol()
 	if config.Master() {
 		go f.refreshOrderBooks()
 	}
-}
-
-func (f *NativeV2RfqProtocolFactory) initializeProtocol() (err error) {
-	defer func() {
-		if r := recover(); r != nil || err != nil {
-			if r != nil {
-				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
-			} else if err != nil {
-				f.Logger.Warn().Err(err).Send()
-			}
-			go func() {
-				time.Sleep(30 * time.Second) // retry after 30 seconds
-				f.initializeProtocol()
-			}()
-		}
-	}()
-
-	if f.protocol.Load() == nil {
-		p := &nativeV2RfqProtocol{tokens: set.NewSyncMapSet[common.Address]()}
-		p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
-		p.EnsureBaseProtocol(f, f.Address)
-		p.SkipSubscribe()
-		p.Abi = abis.Get(native.NativeV2RouterABI)
-		p.Flgs.Sendable = true
-		p.Flgs.RequireExactInput = true
-		f.protocol.Store(p)
-	}
-	return
 }
 
 func (f *NativeV2RfqProtocolFactory) refreshOrderBooks() {
@@ -88,16 +68,14 @@ func (f *NativeV2RfqProtocolFactory) refreshOrderBooks() {
 	}()
 
 	for {
-		<-time.NewTimer(10 * time.Second).C // refersh every 10 seconds
+		<-time.NewTimer(3 * time.Second).C // refersh every 3 seconds
 
-		orderbooks, err := f.client.orderBook()
+		orderbooks, err := f.client.orderBook(f.protocol.chainName)
 		if err != nil {
 			f.Logger.Warn().Str("refresh", "OrderBooks").Stringer("timeout", f.client.c.Timeout).Err(err).Send()
 			continue
 		}
-		if p := f.protocol.Load(); p != nil {
-			p.setOrderBooks(orderbooks)
-		}
+		f.protocol.setOrderBooks(orderbooks)
 	}
 }
 
@@ -105,11 +83,17 @@ func (f *NativeV2RfqProtocolFactory) GetProtocols(from, to token.Token) []protoc
 	if from.Equals(to) {
 		return nil
 	}
-	if p := f.protocol.Load(); p != nil {
-		if p.tokens.Size() == 0 || p.Supports(from) && p.Supports(to) {
-			// in slave nodes, tokens will be initialized from cached state
-			return []protocol.Protocol{p}
-		}
+	if p := f.protocol; p.tokens.Size() == 0 || p.Supports(from) && p.Supports(to) {
+		// in slave nodes, tokens will be initialized from cached state
+		return []protocol.Protocol{p}
 	}
 	return nil
+}
+
+func nativeChainName(chainId chain.ChainId) string {
+	if chainId == chain.Eth {
+		return "ethereum"
+	}
+	// TODO further customization
+	return chainId.Name()
 }

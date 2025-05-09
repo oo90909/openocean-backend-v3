@@ -9,43 +9,15 @@ import (
 
 	"backend.v3/config"
 	"backend.v3/constants"
-	"backend.v3/distribution"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
-	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"backend.v3/trade"
-	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 type nativeV2RfqProtocol struct {
-	rfq.BaseStatefulRfqProtocol[nativeV2RfqState]
-
-	tokens set.Set[common.Address]
-}
-
-func (p *nativeV2RfqProtocol) Supports(t token.Token) bool {
-	return p.tokens.Has(nativeRfqToken(t))
-}
-
-func (p *nativeV2RfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	if !args.PrevSupportExactOutput() {
-		return nil
-	}
-	state := p.State(blockNumber)
-	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
-		return nil
-	}
-	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
-	if _, ok := state.Levels[pair]; !ok {
-		return nil
-	}
-	gas := gasstation.GetOrDefault(p, 400_000)
-
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(from, to, input), gas, nil
-	}
+	nativeRfqProtocol
 }
 
 func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
@@ -53,6 +25,7 @@ func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	receiver := p.Receiver(b, args)
 
 	sign, err := p.Factory().(*NativeV2RfqProtocolFactory).client.sign(signRequestV2{
+		Chain:    p.chainName,
 		TokenIn:  nativeRfqToken(from),
 		TokenOut: nativeRfqToken(to),
 		Amount:   amount,
@@ -63,11 +36,15 @@ func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 		panic(err)
 	}
 
+	// replace calldata actualSellerAmount with amount
+	data, _ := hex.DecodeString(sign.TxRequest.Calldata[2:])
+	values, _ := p.Abi.Methods["tradeRFQT"].Inputs.Unpack(data[4:])
+	data, _ = p.Abi.Pack("tradeRFQT", values[0], amount, values[2])
+
 	value := constants.BigZero
 	if from.Native() {
 		value = amount
 	}
-	data, _ := hex.DecodeString(sign.TxRequest.Calldata[2:])
 	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
 
 	if from.Native() {
@@ -80,7 +57,7 @@ func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 }
 
 func (p *nativeV2RfqProtocol) setOrderBooks(orders []orderBookV2) {
-	state := make(map[string]*levelsV2)
+	state := make(map[string]*levels)
 
 	tokens := set.NewMapSet[common.Address]()
 	p.tokens.Range(func(t common.Address) bool {
@@ -108,8 +85,9 @@ func (p *nativeV2RfqProtocol) setOrderBooks(orders []orderBookV2) {
 				}
 			}
 
-			state[pair] = &levelsV2{
-				Prices: prices,
+			state[pair] = &levels{
+				Prices:  prices,
+				Minimum: big.NewFloat(0),
 			}
 		}
 	}
@@ -117,13 +95,13 @@ func (p *nativeV2RfqProtocol) setOrderBooks(orders []orderBookV2) {
 		return p.tokens.Remove(t)
 	})
 
-	p.StatefulLogSubscriber.SetState(&nativeV2RfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
 
 func (p *nativeV2RfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if config.Slave() && state != nil {
-		s := state.(*nativeV2RfqState)
+		s := state.(*nativeRfqState)
 		for pair := range s.Levels {
 			parts := strings.Split(pair, constants.PairSep)
 			p.tokens.Add(common.HexToAddress(parts[0]))
