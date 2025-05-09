@@ -36,11 +36,16 @@ func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 		panic(err)
 	}
 
+	// replace calldata actualSellerAmount with amount
+	data, _ := hex.DecodeString(sign.TxRequest.Calldata[2:])
+	tradeRFQTArgs := make(map[string]interface{})
+	p.Abi.Methods["tradeRFQT"].Inputs.UnpackIntoMap(tradeRFQTArgs, data[4:])
+	data, _ = p.Abi.Pack("tradeRFQT", tradeRFQTArgs["quote"], amount, tradeRFQTArgs["actualMinOutputAmount"])
+
 	value := constants.BigZero
 	if from.Native() {
 		value = amount
 	}
-	data, _ := hex.DecodeString(sign.TxRequest.Calldata[2:])
 	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
 
 	if from.Native() {
