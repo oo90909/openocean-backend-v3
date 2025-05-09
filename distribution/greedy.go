@@ -52,7 +52,7 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 				if a.deltaParts() == b.deltaParts() {
 					first := a.deltaExcludeGas
 					second := b.deltaExcludeGas
-					if first.Cmp(constants.BigZero) < 0 && second.Cmp(constants.BigZero) < 0 {
+					if first.Cmp(constants.BigZero) <= 0 || second.Cmp(constants.BigZero) <= 0 {
 						first = a.delta
 						second = b.delta
 					}
@@ -134,7 +134,7 @@ type deltaStep struct {
 var blankStep = deltaStep{index: -1}
 
 func (p *greedyParticipant) deltaParts() uint8 {
-	if p.parts == p.floorParts {
+	if max(p.parts, p.next.parts) == p.floorParts {
 		return p.floorParts
 	}
 	return 1
@@ -206,7 +206,7 @@ func (d *greedyDistribution[B]) rollback(p *greedyParticipant, step deltaStep) *
 
 		p.next.output = nil
 		p.next.gas = nil
-		p.outputExcludeGas = nil
+		p.next.outputExcludeGas = nil
 		p.next.parts = 0
 	} else {
 		// rollback one step
@@ -245,7 +245,7 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 			}
 		}
 
-		if p.deltaExcludeGas.Cmp(constants.BigZero) < 0 && deltaExcludeGas.Cmp(constants.BigZero) < 0 {
+		if p.deltaExcludeGas.Cmp(constants.BigZero) <= 0 || deltaExcludeGas.Cmp(constants.BigZero) <= 0 {
 			challenged = p.delta.Cmp(delta) > 0
 		} else {
 			challenged = p.deltaExcludeGas.Cmp(deltaExcludeGas) > 0
@@ -253,8 +253,9 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 		if challenged {
 			for _, el := range elements {
 				if step := steps.Remove(el).(deltaStep); step != blankStep {
-					c := d.rollback(candidates[step.index], step)
-					if c.parts == c.floorParts {
+					c := candidates[step.index]
+					c = d.rollback(candidates[step.index], step)
+					if c.next.parts == 0 && c.parts == c.floorParts {
 						delete(candidates, step.index)
 					}
 				}
