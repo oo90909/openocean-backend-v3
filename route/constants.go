@@ -262,6 +262,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xcDA86A272531e8640cD7F1a92c01839911B90bb0"), 18, "mETH", "mETH"),
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xdEAddEaDdeadDEadDEADDEAddEADDEAddead1111"), 18, "WETH", "WETH"),
 		token.NewCachedToken(chain.Mantle, common.HexToAddress("0xE6829d9a7eE3040e1276Fa75293Bde931859e8fA"), 18, "cmETH", "cmETH"),
+		token.NewCachedToken(chain.Mantle, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
 	},
 	chain.Manta: {
 		token.EtherOnChain(chain.Manta),
