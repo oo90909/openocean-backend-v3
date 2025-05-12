@@ -54,7 +54,7 @@ func registerSwellFactories(ctx protocol.Context) {
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3,
-				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(common.HexToAddress("0x04625B046C69577EfC40e6c0Bb83CDBAfab5a55F"), uniswap.CanonicalFactoryAbi)

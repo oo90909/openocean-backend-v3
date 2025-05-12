@@ -273,7 +273,7 @@ func registerBscFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x593F39A4Ba26A9c8ed2128ac95D109E8e403C485"),
+				StateMulticall: common.HexToAddress("0xa8F8296f4053fd65e89b245d6c7F983a70234C8b"),
 			},
 		),
 	)
@@ -288,7 +288,7 @@ func registerBscFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.PancakeV3,
-				StateMulticall:      common.HexToAddress("0x9DAd2ED7ADc6eaacf81589Cd043579c9684E5C81"),
+				StateMulticall:      common.HexToAddress("0x817B08b9a8b091088ccDf286117Bf23084207D73"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -305,7 +305,7 @@ func registerBscFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.ApeswapV3,
-				StateMulticall: common.HexToAddress("0x593F39A4Ba26A9c8ed2128ac95D109E8e403C485"),
+				StateMulticall: common.HexToAddress("0xa8F8296f4053fd65e89b245d6c7F983a70234C8b"),
 			},
 		),
 	)

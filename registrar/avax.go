@@ -269,7 +269,7 @@ func registerAvaxFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Pharaoh,
-				StateMulticall: common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
+				StateMulticall: common.HexToAddress("0xC27d980B71d5978F8B6DE9E1Ba01ed001D8760D3"),
 			},
 		),
 	)
@@ -293,7 +293,7 @@ func registerAvaxFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x30F6B9b6485ff0B67E881f5ac80D3F1c70A4B23d"),
+				StateMulticall: common.HexToAddress("0xa9C0cdEd336699547aaC4f9De5A11Ada979BC59a"),
 			},
 		),
 	)

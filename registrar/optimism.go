@@ -48,7 +48,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x4FF0dEC5f9a763Aa1E5C2a962aa6f4eDFeE4f9eA"),
+				StateMulticall: common.HexToAddress("0x9BA0B9c177846e6E447a5293C0f687E18df9dA08"),
 			},
 		),
 	)
@@ -213,7 +213,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3,
-				StateMulticall: common.HexToAddress("0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"),
+				StateMulticall: common.HexToAddress("0xE07f9293ADe766Bffdf5e8548aD50425D49D5b25"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(common.HexToAddress("0x548118C7E0B865C2CfA94D15EC86B666468ac758"), uniswap.CanonicalFactoryAbi)
@@ -235,7 +235,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3New,
-				StateMulticall: common.HexToAddress("0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"),
+				StateMulticall: common.HexToAddress("0xE07f9293ADe766Bffdf5e8548aD50425D49D5b25"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(common.HexToAddress("0xCc0bDDB707055e04e497aB22a59c2aF4391cd12F"), uniswap.CanonicalFactoryAbi)
@@ -289,7 +289,7 @@ func registerOptimismFactories(ctx protocol.Context) {
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.NoVariant,
-				StateMulticall: common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+				StateMulticall: common.HexToAddress("0x18bE885cB78ceC6D3F8F1A5770c671bc80C40411"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)

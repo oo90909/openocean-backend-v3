@@ -32,7 +32,7 @@ func registerMantaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Aperture,
-				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
+				StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
 			},
 		),
 	)
@@ -47,7 +47,7 @@ func registerMantaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.QuickSwap,
-				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
+				StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
 			},
 		),
 	)
@@ -62,7 +62,7 @@ func registerMantaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Oku,
-				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
+				StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
 			},
 		),
 	)
