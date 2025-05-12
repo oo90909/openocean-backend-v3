@@ -1,6 +1,7 @@
 package uniswap
 
 import (
+	"cmp"
 	"fmt"
 	"math/big"
 	goslices "slices"
@@ -79,6 +80,9 @@ var (
 			Ticks:      pool.Ticks,
 		}, p).(*pivot)
 
+		goslices.SortStableFunc(p.TickBitmap, func(a, b entities.TickBitmapMapping) int { return cmp.Compare(a.Index, b.Index) })
+		goslices.SortStableFunc(p.Ticks, func(a, b entities.TickMapping) int { return a.Index.Cmp(b.Index) })
+
 		state := &entities.PoolState{
 			Liquidity:   pool.Liquidity,
 			TickSpacing: pool.TickSpacing,
@@ -103,6 +107,9 @@ var (
 			TickBitmap: pool.TickBitmap,
 			Ticks:      pool.Ticks,
 		}, p).(*pivot)
+
+		goslices.SortStableFunc(p.TickBitmap, func(a, b entities.TickBitmapMapping) int { return cmp.Compare(a.Index, b.Index) })
+		goslices.SortStableFunc(p.Ticks, func(a, b entities.TickMapping) int { return a.Index.Cmp(b.Index) })
 
 		state := &entities.PoolState{
 			Liquidity:   pool.Liquidity,
