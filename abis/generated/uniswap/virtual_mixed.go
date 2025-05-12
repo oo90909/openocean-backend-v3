@@ -47,7 +47,7 @@ type BondingData struct {
 
 // VirtualMixedMetaData contains all meta data concerning the VirtualMixed contract.
 var VirtualMixedMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[],\"name\":\"buyTax\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"sellTax\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"tokenAddress\",\"type\":\"address\"}],\"name\":\"sell\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"tokenAddress\",\"type\":\"address\"}],\"name\":\"buy\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"tokenInfo\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"creator\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"agentToken\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"_name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"ticker\",\"type\":\"string\"},{\"internalType\":\"uint256\",\"name\":\"supply\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"price\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketCap\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"liquidity\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"volume\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"volume24H\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"prevPrice\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"lastUpdated\",\"type\":\"uint256\"}],\"internalType\":\"structBonding.Data\",\"name\":\"data\",\"type\":\"tuple\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"twitter\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"telegram\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"youtube\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"website\",\"type\":\"string\"},{\"internalType\":\"bool\",\"name\":\"trading\",\"type\":\"bool\"},{\"internalType\":\"bool\",\"name\":\"tradingOnUniswap\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"reserve0\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"reserve1\",\"type\":\"uint256\"}],\"name\":\"Mint\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"agentToken\",\"type\":\"address\"}],\"name\":\"Graduated\",\"type\":\"event\"}]",
+	ABI: "[{\"inputs\":[],\"name\":\"buyTax\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"sellTax\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"tokenAddress\",\"type\":\"address\"}],\"name\":\"sell\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"tokenAddress\",\"type\":\"address\"}],\"name\":\"buy\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"tokenInfo\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"creator\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"pair\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"agentToken\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"_name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"ticker\",\"type\":\"string\"},{\"internalType\":\"uint256\",\"name\":\"supply\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"price\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketCap\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"liquidity\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"volume\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"volume24H\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"prevPrice\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"lastUpdated\",\"type\":\"uint256\"}],\"internalType\":\"structBonding.Data\",\"name\":\"data\",\"type\":\"tuple\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"twitter\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"telegram\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"youtube\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"website\",\"type\":\"string\"},{\"internalType\":\"bool\",\"name\":\"trading\",\"type\":\"bool\"},{\"internalType\":\"bool\",\"name\":\"tradingOnVirtualMixed\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"reserve0\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"reserve1\",\"type\":\"uint256\"}],\"name\":\"Mint\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"agentToken\",\"type\":\"address\"}],\"name\":\"Graduated\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"tokenAddress\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMin\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"}],\"name\":\"buy\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amountIn\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"tokenAddress\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amountOutMin\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"}],\"name\":\"sell\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}]",
 }
 
 // VirtualMixedABI is the input ABI used to generate the binding from.
@@ -379,6 +379,27 @@ func (_VirtualMixed *VirtualMixedTransactorSession) Buy(amountIn *big.Int, token
 	return _VirtualMixed.Contract.Buy(&_VirtualMixed.TransactOpts, amountIn, tokenAddress)
 }
 
+// Buy0 is a paid mutator transaction binding the contract method 0x706910ff.
+//
+// Solidity: function buy(uint256 amountIn, address tokenAddress, uint256 amountOutMin, uint256 deadline) payable returns(bool)
+func (_VirtualMixed *VirtualMixedTransactor) Buy0(opts *bind.TransactOpts, amountIn *big.Int, tokenAddress common.Address, amountOutMin *big.Int, deadline *big.Int) (*types.Transaction, error) {
+	return _VirtualMixed.contract.Transact(opts, "buy0", amountIn, tokenAddress, amountOutMin, deadline)
+}
+
+// Buy0 is a paid mutator transaction binding the contract method 0x706910ff.
+//
+// Solidity: function buy(uint256 amountIn, address tokenAddress, uint256 amountOutMin, uint256 deadline) payable returns(bool)
+func (_VirtualMixed *VirtualMixedSession) Buy0(amountIn *big.Int, tokenAddress common.Address, amountOutMin *big.Int, deadline *big.Int) (*types.Transaction, error) {
+	return _VirtualMixed.Contract.Buy0(&_VirtualMixed.TransactOpts, amountIn, tokenAddress, amountOutMin, deadline)
+}
+
+// Buy0 is a paid mutator transaction binding the contract method 0x706910ff.
+//
+// Solidity: function buy(uint256 amountIn, address tokenAddress, uint256 amountOutMin, uint256 deadline) payable returns(bool)
+func (_VirtualMixed *VirtualMixedTransactorSession) Buy0(amountIn *big.Int, tokenAddress common.Address, amountOutMin *big.Int, deadline *big.Int) (*types.Transaction, error) {
+	return _VirtualMixed.Contract.Buy0(&_VirtualMixed.TransactOpts, amountIn, tokenAddress, amountOutMin, deadline)
+}
+
 // Sell is a paid mutator transaction binding the contract method 0x4189a68e.
 //
 // Solidity: function sell(uint256 amountIn, address tokenAddress) returns(bool)
@@ -398,6 +419,27 @@ func (_VirtualMixed *VirtualMixedSession) Sell(amountIn *big.Int, tokenAddress c
 // Solidity: function sell(uint256 amountIn, address tokenAddress) returns(bool)
 func (_VirtualMixed *VirtualMixedTransactorSession) Sell(amountIn *big.Int, tokenAddress common.Address) (*types.Transaction, error) {
 	return _VirtualMixed.Contract.Sell(&_VirtualMixed.TransactOpts, amountIn, tokenAddress)
+}
+
+// Sell0 is a paid mutator transaction binding the contract method 0xb233e056.
+//
+// Solidity: function sell(uint256 amountIn, address tokenAddress, uint256 amountOutMin, uint256 deadline) returns(bool)
+func (_VirtualMixed *VirtualMixedTransactor) Sell0(opts *bind.TransactOpts, amountIn *big.Int, tokenAddress common.Address, amountOutMin *big.Int, deadline *big.Int) (*types.Transaction, error) {
+	return _VirtualMixed.contract.Transact(opts, "sell0", amountIn, tokenAddress, amountOutMin, deadline)
+}
+
+// Sell0 is a paid mutator transaction binding the contract method 0xb233e056.
+//
+// Solidity: function sell(uint256 amountIn, address tokenAddress, uint256 amountOutMin, uint256 deadline) returns(bool)
+func (_VirtualMixed *VirtualMixedSession) Sell0(amountIn *big.Int, tokenAddress common.Address, amountOutMin *big.Int, deadline *big.Int) (*types.Transaction, error) {
+	return _VirtualMixed.Contract.Sell0(&_VirtualMixed.TransactOpts, amountIn, tokenAddress, amountOutMin, deadline)
+}
+
+// Sell0 is a paid mutator transaction binding the contract method 0xb233e056.
+//
+// Solidity: function sell(uint256 amountIn, address tokenAddress, uint256 amountOutMin, uint256 deadline) returns(bool)
+func (_VirtualMixed *VirtualMixedTransactorSession) Sell0(amountIn *big.Int, tokenAddress common.Address, amountOutMin *big.Int, deadline *big.Int) (*types.Transaction, error) {
+	return _VirtualMixed.Contract.Sell0(&_VirtualMixed.TransactOpts, amountIn, tokenAddress, amountOutMin, deadline)
 }
 
 // VirtualMixedGraduatedIterator is returned from FilterGraduated and is used to iterate over the raw logs and unpacked data for Graduated events raised by the VirtualMixed contract.
