@@ -9,8 +9,8 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
-	"backend.v3/config"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
@@ -217,6 +217,10 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
+		if f.ChainId() == chain.Optimism && stored[0].Id == common.HexToAddress("0xbbfbA05C1ABD4fAE3465DC3e1Fa414e10c38a93e").Hex() && fee == 100 {
+			// TODO skip dirty SolidlyV3/op pools
+			return true
+		}
 		return e.Id == constants.ZeroAddress.Hex()
 	}) {
 		f.nilsInStorage.Add(pair)
@@ -227,15 +231,7 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 }
 
 func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
-	}
-	if v := f.config.Variant; v == variant.NoVariant { // solidlyV3
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
-	} else if v == variant.VelodromeV3 || v == variant.VelodromeV3New {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
 }
 
 func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, fee uint64, persist bool) protocol.Protocol {
