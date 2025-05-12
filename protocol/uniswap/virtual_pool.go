@@ -104,9 +104,9 @@ func (p *virtualProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 
 	var data []byte
 	if from.Equals(p.asset) {
-		data, _ = virtualMixedAbi.Pack("buy", amount, to.Address())
+		data, _ = virtualMixedAbi.Pack("buy0", amount, to.Address(), constants.BigZero, constants.Deadline)
 	} else {
-		data, _ = virtualMixedAbi.Pack("sell", amount, from.Address())
+		data, _ = virtualMixedAbi.Pack("sell0", amount, from.Address(), constants.BigZero, constants.Deadline)
 	}
 	call := b.BuildCallWithTarget(data, p.Factory().(*VirtualProtocolFactory).bonding)
 	bias := big.NewInt(4)
