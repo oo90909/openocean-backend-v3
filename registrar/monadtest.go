@@ -32,7 +32,7 @@ func registerMonadTestFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+				StateMulticall: common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
 			},
 		),
 	)

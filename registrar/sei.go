@@ -70,7 +70,7 @@ func registerSeiFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Oku,
-				StateMulticall: common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
 		),
 	)
@@ -94,7 +94,7 @@ func registerSeiFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Dragon,
-				StateMulticall: common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
 		),
 	)
@@ -109,7 +109,7 @@ func registerSeiFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.Sailor,
-				StateMulticall:      common.HexToAddress("0x396871457fC7769F7eB850A096527eD7e8652Ade"),
+				StateMulticall:      common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},

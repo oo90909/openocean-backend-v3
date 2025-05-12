@@ -35,7 +35,7 @@ func registerBeraFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.Kodiak,
-				StateMulticall:      common.HexToAddress("0x81f30003e1d02901b160dd9c9a4f4209febdac39"),
+				StateMulticall:      common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},

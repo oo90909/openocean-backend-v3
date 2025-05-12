@@ -159,7 +159,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x6Dc993Fe1e945A640576B4Dca81281d8e998DF71"),
+				StateMulticall: common.HexToAddress("0x9915d29439f736C941594e0c35cF88F96Ab1d3be"),
 			},
 		),
 	)
@@ -319,7 +319,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Retro,
-				StateMulticall: common.HexToAddress("0x6Dc993Fe1e945A640576B4Dca81281d8e998DF71"),
+				StateMulticall: common.HexToAddress("0x9915d29439f736C941594e0c35cF88F96Ab1d3be"),
 			},
 		),
 	)
@@ -334,7 +334,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.ApeswapV3,
-				StateMulticall: common.HexToAddress("0x6Dc993Fe1e945A640576B4Dca81281d8e998DF71"),
+				StateMulticall: common.HexToAddress("0x9915d29439f736C941594e0c35cF88F96Ab1d3be"),
 			},
 		),
 	)

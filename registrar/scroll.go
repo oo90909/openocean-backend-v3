@@ -63,7 +63,7 @@ func registerScrollFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Metavault,
-				StateMulticall: common.HexToAddress("0xba6c1933235fECa781fe896562895AdB59dedb8C"),
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 			},
 		),
 	)
@@ -87,7 +87,7 @@ func registerScrollFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Zebra,
-				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 			},
 		),
 	)
@@ -125,7 +125,7 @@ func registerScrollFactories(ctx protocol.Context) {
 	// 		uniswap.UniswapV3FactoryAbi,
 	// 		uniswap.V3Config{
 	// 			Variant:        variant.Keller,
-	// 			StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+	// 			StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 	// 		},
 	// 	),
 	// )
@@ -165,7 +165,7 @@ func registerScrollFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.RamsesV2,
-				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
@@ -217,7 +217,7 @@ func registerScrollFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SushiSwapV3,
-				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 			},
 		),
 	)
@@ -232,7 +232,7 @@ func registerScrollFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 			},
 		),
 	)

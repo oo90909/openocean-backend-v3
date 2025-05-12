@@ -63,7 +63,7 @@ func registerZksyncFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Koi,
-				StateMulticall: common.HexToAddress("0xEEbB50700E6F9749FD936e734698573eaf65709E"),
+				StateMulticall: common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
 			},
 		),
 	)
@@ -214,7 +214,7 @@ func registerZksyncFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.PancakeV3,
-				StateMulticall:      common.HexToAddress("0xFBa3DF3A4Bfb70D1aD4A56CFC0b5A5Afa2D8f180"),
+				StateMulticall:      common.HexToAddress("0x6d8e9Bd8f845F51a224E216B6Dd25D5e593D8dD3"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -332,7 +332,7 @@ func registerZksyncFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0xEEbB50700E6F9749FD936e734698573eaf65709E"),
+				StateMulticall: common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
 			},
 		),
 	)
