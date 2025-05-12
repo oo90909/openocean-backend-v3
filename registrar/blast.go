@@ -68,7 +68,7 @@ func registerBlastFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
 		),
 	)
@@ -83,7 +83,7 @@ func registerBlastFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Thruster,
-				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
 		),
 	)
@@ -150,7 +150,7 @@ func registerBlastFactories(ctx protocol.Context) {
 	// 		uniswap.UniswapV3FactoryAbi,
 	// 		uniswap.V3Config{
 	// 			Variant:        variant.Ring,
-	// 			StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+	// 			StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 	// 		},
 	// 	),
 	// )

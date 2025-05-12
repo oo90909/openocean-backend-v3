@@ -37,7 +37,7 @@ func registerCeloFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
+				StateMulticall: common.HexToAddress("0x07749429d3D9047a966B28a489500325bac9F1b6"),
 			},
 		),
 	)
@@ -107,7 +107,7 @@ func registerCeloFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UbeswapV3,
-				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
+				StateMulticall: common.HexToAddress("0x07749429d3D9047a966B28a489500325bac9F1b6"),
 			},
 		),
 	)
@@ -122,7 +122,7 @@ func registerCeloFactories(ctx protocol.Context) {
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3,
-				StateMulticall: common.HexToAddress("0x3fedA11492E0EB27fda3f1Eec8F91E3168597863"),
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(common.HexToAddress("0x04625B046C69577EfC40e6c0Bb83CDBAfab5a55F"), uniswap.CanonicalFactoryAbi)
