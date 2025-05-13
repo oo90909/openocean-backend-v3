@@ -48,11 +48,9 @@ func registerBeraFactories(ctx protocol.Context) {
 		name.Bulla,
 		common.HexToAddress("0x79164EA9C1AA75d19DDFc71eBEAEA8092D1e71CE"),
 		algebra.Config{
-			Variant:             variant.Bulla,
-			StateMulticall:      common.HexToAddress("0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.Bulla,
+			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			FlatTicks:      true,
 		},
 	))
 

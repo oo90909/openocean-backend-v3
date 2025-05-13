@@ -55,11 +55,9 @@ func registerSonicFactories(ctx protocol.Context) {
 		name.SilverSwap,
 		common.HexToAddress("0xb860200BD68dc39cEAfd6ebb82883f189f4CdA76"),
 		algebra.Config{
-			Variant:             variant.SpiritSwapV3,
-			StateMulticall:      common.HexToAddress("0x0b1019859C10FC7018081f29580724455Fe9FeE0"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.SpiritSwapV3,
+			StateMulticall: common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
+			FlatTicks:      true,
 		},
 	))
 
@@ -302,11 +300,9 @@ func registerSonicFactories(ctx protocol.Context) {
 		name.SwapXCL,
 		common.HexToAddress("0x8121a3F8c4176E9765deEa0B95FA2BDfD3016794"),
 		algebra.Config{
-			Variant:             variant.SwapX,
-			StateMulticall:      common.HexToAddress("0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.SwapX,
+			StateMulticall: common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
+			FlatTicks:      true,
 		},
 	))
 

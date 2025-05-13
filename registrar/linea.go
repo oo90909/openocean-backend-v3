@@ -68,7 +68,7 @@ func registerLineaFactories(ctx protocol.Context) {
 		common.HexToAddress("0x622b2c98123D303ae067DB4925CD6282B3A08D0F"),
 		algebra.Config{
 			Variant:        variant.Lynex,
-			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
 			FlatTicks:      true,
 		},
 	))

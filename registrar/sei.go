@@ -122,11 +122,9 @@ func registerSeiFactories(ctx protocol.Context) {
 		name.YakaV3,
 		common.HexToAddress("0xEdbBc263C74865e67C6b16F47740Fa3901b95Ae1"),
 		algebra.Config{
-			Variant:             variant.Yaka,
-			StateMulticall:      common.HexToAddress("0xB87ebe523b4D58e34fEE0CB62158fD92CbD6970d"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.Yaka,
+			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			FlatTicks:      true,
 		},
 	))
 
