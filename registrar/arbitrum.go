@@ -482,7 +482,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0x9C2ABD632771b433E5E7507BcaA41cA3b25D8544"),
 		algebra.Config{
 			Variant:        variant.ZyberswapV3,
-			StateMulticall: common.HexToAddress("0xcd7C50ba57136b6B461168D1f634E2CffA4c298D"),
+			StateMulticall: common.HexToAddress("0xA2fB58dd5c9aF18C1195120d0Da54D3b50237953"),
 		},
 	))
 
@@ -573,7 +573,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0x1a3c9B1d2F0529D97f2afC5136Cc23e58f1FD35B"),
 		algebra.Config{
 			Variant:             variant.CamelotV3,
-			StateMulticall:      common.HexToAddress("0x2cB568442a102dF518b3D37CBD0d2884523C940B"),
+			StateMulticall:      common.HexToAddress("0x1dc8146786FE2B9233a5588Bf41c4c143715431B"),
 			StateMulticallAbi:   algebra.V19StateMulticallAbi,
 			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
 			FlatTicks:           true,

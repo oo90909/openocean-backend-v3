@@ -116,10 +116,9 @@ func registerMantleFactories(ctx protocol.Context) {
 		name.SwapSicleMantle,
 		common.HexToAddress("0xc848bc597903b4200b9427a3d7f61e3ff0553913"),
 		algebra.Config{
-			Variant:             variant.SwapSicle,
-			StateMulticall:      common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
-			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.SwapSicle,
+			StateMulticall: common.HexToAddress("0x07749429d3D9047a966B28a489500325bac9F1b6"),
+			FlatTicks:      true,
 		},
 	))
 

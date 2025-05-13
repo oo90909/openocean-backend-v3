@@ -43,7 +43,7 @@ func registerMetisFactories(ctx protocol.Context) {
 		common.HexToAddress("0xC5BfA92f27dF36d268422EE314a1387bB5ffB06A"),
 		algebra.Config{
 			Variant:             variant.Hercules,
-			StateMulticall:      common.HexToAddress("0xba6c1933235fECa781fe896562895AdB59dedb8C"),
+			StateMulticall:      common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
 			StateMulticallAbi:   algebra.V19StateMulticallAbi,
 			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
 			FlatTicks:           true,

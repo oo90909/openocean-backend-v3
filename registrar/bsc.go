@@ -435,7 +435,7 @@ func registerBscFactories(ctx protocol.Context) {
 		common.HexToAddress("0x306F06C147f064A010530292A1EB6737c3e378e4"),
 		algebra.Config{
 			Variant:        variant.ThenaFusion,
-			StateMulticall: common.HexToAddress("0x0838d98f275559561B7EfD1C440bBCaa6758383a"),
+			StateMulticall: common.HexToAddress("0xE90c17b18e31b71D0c56807BDd7638F2700F500b"),
 		},
 	))
 

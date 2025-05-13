@@ -442,7 +442,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x411b0fAcC3489691f28ad58c47006AF5E3Ab3A28"),
 		algebra.Config{
 			Variant:        variant.QuickswapV3,
-			StateMulticall: common.HexToAddress("0xfb948e6e23eb58ec7320ddb60df9115de07141ec"),
+			StateMulticall: common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
 		},
 	))
 

@@ -38,7 +38,7 @@ func registerApeFactories(ctx protocol.Context) {
 		common.HexToAddress("0x10aA510d94E094Bd643677bd2964c3EE085Daffc"),
 		algebra.Config{
 			Variant:             variant.CamelotV3,
-			StateMulticall:      common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
+			StateMulticall:      common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
 			StateMulticallAbi:   algebra.V19StateMulticallAbi,
 			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
 			FlatTicks:           true,
