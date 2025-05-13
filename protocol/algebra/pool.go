@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/algebra"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -26,6 +27,7 @@ type algebraProtocol struct {
 	token1      token.Token
 	config      *Config
 	bitmapRange atomic.Int32
+	tickSpacing int
 }
 
 func (p *algebraProtocol) amplifyBitmapQueryRange(current int32) bool {
@@ -72,6 +74,23 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 		abi = abis.Get(algebra.AlgebraStateMulticallABI)
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
+
+	if p.ChainId() == chain.Sei && p.tickSpacing > 0 {
+		low, high := math.BitmapRange(p.tickSpacing)
+		return []*multicall.ContractCall{
+			mc.Call(
+				"getFullState",
+				p.Factory().(*AlgebraProtocolFactory).Address,
+				p.token0.Address(),
+				p.token1.Address(),
+				low,
+				high,
+			),
+			multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+			multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+		}
+	}
+
 	return []*multicall.ContractCall{
 		mc.Call(
 			"getFullStateWithRelativeBitmaps",
@@ -261,4 +280,28 @@ func (p *algebraProtocol) ProtocolFee(from, to token.Token) float64 {
 		fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
 	}
 	return fee
+}
+
+func (p *algebraProtocol) Preflight() bool {
+	if p.tickSpacing > 0 {
+		return false
+	} else if p.config.FlatTicks {
+		p.tickSpacing = 1
+		return false
+	}
+	state := p.StaleState()
+	if state != nil {
+		p.tickSpacing = int(state.Pool.TickSpacing.Int64())
+		return false
+	}
+	return true
+}
+
+func (p *algebraProtocol) SetPreflight(raw any, blockNumber uint64) {
+	tickSpacing := raw.([]any)[0].(*big.Int)
+	p.tickSpacing = int(tickSpacing.Int64())
+}
+
+func (p *algebraProtocol) PreflightCalls() []*multicall.ContractCall {
+	return []*multicall.ContractCall{multicall.NewContract(p.Address(), p.Abi).Call("tickSpacing")}
 }
