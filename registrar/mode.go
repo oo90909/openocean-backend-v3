@@ -102,10 +102,9 @@ func registerModeFactories(ctx protocol.Context) {
 		name.KimV4,
 		common.HexToAddress("0xb5f00c2c5f8821155d8ed27e31932cfd9db3c5d5"),
 		algebra.Config{
-			Variant:             variant.KimV4,
-			StateMulticall:      common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
-			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.KimV4,
+			StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
+			FlatTicks:      true,
 		},
 	))
 

@@ -38,7 +38,7 @@ func registerGravityFactories(ctx protocol.Context) {
 		common.HexToAddress("0x10aA510d94E094Bd643677bd2964c3EE085Daffc"),
 		algebra.Config{
 			Variant:             variant.CamelotV3,
-			StateMulticall:      common.HexToAddress("0xff4a06e3eb9561f4605e5274ea25c13060e60c37"),
+			StateMulticall:      common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
 			StateMulticallAbi:   algebra.V19StateMulticallAbi,
 			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
 			FlatTicks:           true,

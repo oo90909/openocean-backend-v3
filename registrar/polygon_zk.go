@@ -30,7 +30,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 		common.HexToAddress("0x4B9f4d2435Ef65559567e5DbFC1BbB37abC43B57"),
 		algebra.Config{
 			Variant:        variant.QuickswapV3,
-			StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
+			StateMulticall: common.HexToAddress("0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"),
 		},
 	))
 

@@ -116,7 +116,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0xC207628E5e2b59E9C690071e68c7C1c4193b0252"),
 		algebra.Config{
 			Variant:        variant.SwapBasedV3,
-			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			StateMulticall: common.HexToAddress("0x1Dd8FA2D9965A0B99F15c1Dfc1a54a0296C33fE4"),
 			FlatTicks:      true,
 		},
 	))
@@ -137,7 +137,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0xa37359E63D1aa44C0ACb2a4605D3B45785C97eE3"),
 		algebra.Config{
 			Variant:        variant.SynthSwapV3,
-			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			StateMulticall: common.HexToAddress("0x1Dd8FA2D9965A0B99F15c1Dfc1a54a0296C33fE4"),
 			FlatTicks:      true,
 		},
 	))

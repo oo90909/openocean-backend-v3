@@ -1,8 +1,9 @@
 package algebra
 
 import (
+	"cmp"
 	"fmt"
-	"math/big"
+	goslices "slices"
 	"strings"
 
 	"backend.v3/abis"
@@ -17,7 +18,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap/entities"
-	umath "backend.v3/protocol/uniswap/math"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/state"
 	"backend.v3/token"
@@ -29,8 +29,8 @@ import (
 )
 
 var (
-	V19StateMulticallAbi      = abis.Get(algebra.AlgebraV19StateMulticallABI)
-	SpiritV3StateMultciallAbi = abis.Get(algebra.SpiritV3StateMulticallABI)
+	V19StateMulticallAbi = abis.Get(algebra.AlgebraV19StateMulticallABI)
+	// SpiritV3StateMultciallAbi = abis.Get(algebra.SpiritV3StateMulticallABI)
 )
 
 type Config struct {
@@ -59,6 +59,9 @@ var (
 			TickBitmap: pool.TickBitmap,
 			Ticks:      pool.Ticks,
 		}, p).(*pivot)
+
+		goslices.SortStableFunc(p.TickBitmap, func(a, b entities.TickBitmapMapping) int { return cmp.Compare(a.Index, b.Index) })
+		goslices.SortStableFunc(p.Ticks, func(a, b entities.TickMapping) int { return a.Index.Cmp(b.Index) })
 
 		state := &poolState{
 			PoolState: &entities.PoolState{
@@ -89,6 +92,9 @@ var (
 			Ticks:      pool.Ticks,
 		}, p).(*pivot)
 
+		goslices.SortStableFunc(p.TickBitmap, func(a, b entities.TickBitmapMapping) int { return cmp.Compare(a.Index, b.Index) })
+		goslices.SortStableFunc(p.Ticks, func(a, b entities.TickMapping) int { return a.Index.Cmp(b.Index) })
+
 		state := &poolState{
 			PoolState: &entities.PoolState{
 				Liquidity:   pool.Liquidity,
@@ -105,46 +111,46 @@ var (
 		return state
 	}
 
-	SpiritV3StatePoolNormalizer func(result any, flatTicks bool) *poolState = func(result any, flatTicks bool) *poolState {
-		pool := new(algebra.ISpiritV3StateMulticallStateResult)
-		pool = abi.ConvertType(result, pool).(*algebra.ISpiritV3StateMulticallStateResult)
+	// SpiritV3StatePoolNormalizer func(result any, flatTicks bool) *poolState = func(result any, flatTicks bool) *poolState {
+	// 	pool := new(algebra.ISpiritV3StateMulticallStateResult)
+	// 	pool = abi.ConvertType(result, pool).(*algebra.ISpiritV3StateMulticallStateResult)
 
-		p := new(pivot)
-		p = abi.ConvertType(struct {
-			TickBitmap []algebra.ISpiritV3StateMulticallTickBitMapMappings
-		}{
-			TickBitmap: pool.TickBitmap,
-		}, p).(*pivot)
+	// 	p := new(pivot)
+	// 	p = abi.ConvertType(struct {
+	// 		TickBitmap []algebra.ISpiritV3StateMulticallTickBitMapMappings
+	// 	}{
+	// 		TickBitmap: pool.TickBitmap,
+	// 	}, p).(*pivot)
 
-		var ticks entities.Ticks
-		for i := range pool.Ticks {
-			tick := &pool.Ticks[i]
-			ticks = append(ticks, entities.TickMapping{
-				Index: tick.Index,
-				Value: entities.Tick{
-					LiquidityGross: tick.Value.LiquidityTotal,
-					LiquidityNet:   tick.Value.LiquidityDelta,
-				},
-			})
-		}
+	// 	var ticks entities.Ticks
+	// 	for i := range pool.Ticks {
+	// 		tick := &pool.Ticks[i]
+	// 		ticks = append(ticks, entities.TickMapping{
+	// 			Index: tick.Index,
+	// 			Value: entities.Tick{
+	// 				LiquidityGross: tick.Value.LiquidityTotal,
+	// 				LiquidityNet:   tick.Value.LiquidityDelta,
+	// 			},
+	// 		})
+	// 	}
 
-		state := &poolState{
-			PoolState: &entities.PoolState{
-				Liquidity:   pool.Liquidity,
-				TickSpacing: pool.TickSpacing,
-				TickBitmap:  p.TickBitmap,
-				Ticks:       ticks,
-				FlatTicks:   flatTicks,
-			},
-			Fees: []uint64{uint64(pool.GlobalState.LastFee)},
-		}
-		state.Slot0.SqrtPriceX96 = pool.GlobalState.Price
-		// the tick fetched could be inaccurate, so we need to calculate it
-		tick, _ := umath.GetTickAtSqrtRatio(pool.GlobalState.Price)
-		state.Slot0.Tick = big.NewInt(int64(tick))
+	// 	state := &poolState{
+	// 		PoolState: &entities.PoolState{
+	// 			Liquidity:   pool.Liquidity,
+	// 			TickSpacing: pool.TickSpacing,
+	// 			TickBitmap:  p.TickBitmap,
+	// 			Ticks:       ticks,
+	// 			FlatTicks:   flatTicks,
+	// 		},
+	// 		Fees: []uint64{uint64(pool.GlobalState.LastFee)},
+	// 	}
+	// 	state.Slot0.SqrtPriceX96 = pool.GlobalState.Price
+	// 	// the tick fetched could be inaccurate, so we need to calculate it
+	// 	tick, _ := umath.GetTickAtSqrtRatio(pool.GlobalState.Price)
+	// 	state.Slot0.Tick = big.NewInt(int64(tick))
 
-		return state
-	}
+	// 	return state
+	// }
 )
 
 type AlgebraProtocolFactory struct {

@@ -312,11 +312,9 @@ func registerFantomFactories(ctx protocol.Context) {
 		name.SpiritSwapV3,
 		common.HexToAddress("0xb860200BD68dc39cEAfd6ebb82883f189f4CdA76"),
 		algebra.Config{
-			Variant:             variant.SpiritSwapV3,
-			StateMulticall:      common.HexToAddress("0x1742e72F2e08827F73F3ce98d6c5D72BfC62C5aD"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.SpiritSwapV3,
+			StateMulticall: common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+			FlatTicks:      true,
 		},
 	))
 
