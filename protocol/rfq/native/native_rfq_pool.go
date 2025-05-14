@@ -43,7 +43,7 @@ func (p *nativeRfqProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	if _, ok := state.Levels[pair]; !ok {
 		return nil
 	}
-	gas := gasstation.GetOrDefault(p, 400_000)
+	gas := gasstation.GetOrDefault(p, 160_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input), gas, nil
