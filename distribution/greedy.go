@@ -52,10 +52,10 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 				if a.deltaParts() == b.deltaParts() {
 					first := a.deltaExcludeGas
 					second := b.deltaExcludeGas
-					if first.Cmp(constants.BigZero) <= 0 || second.Cmp(constants.BigZero) <= 0 {
-						first = a.delta
-						second = b.delta
-					}
+					// if first.Cmp(constants.BigZero) <= 0 || second.Cmp(constants.BigZero) <= 0 {
+					// 	first = a.delta
+					// 	second = b.delta
+					// }
 					return second.Cmp(first)
 				}
 				return cmp.Compare(b.parts, a.parts)
@@ -141,7 +141,7 @@ func (p *greedyParticipant) deltaParts() uint8 {
 }
 
 func (p *greedyParticipant) deltaStep() deltaStep {
-	if p.delta.Cmp(constants.BigZero) == 0 && p.deltaExcludeGas.Cmp(constants.BigZero) == 0 {
+	if p.delta.Cmp(constants.BigZero) == 0 && p.deltaExcludeGas.Cmp(MinValue) == 0 {
 		return blankStep
 	}
 	return deltaStep{
@@ -191,7 +191,7 @@ func (d *greedyDistribution[B]) proceed(p *greedyParticipant, steps *list.List, 
 			p.next.parts = p.parts + 1
 		} else { // usually means output drop down to zero
 			p.delta = constants.BigZero
-			p.deltaExcludeGas = constants.BigZero
+			p.deltaExcludeGas = MinValue
 		}
 	}
 	return p
@@ -228,13 +228,14 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 	var challenged bool
 	if parts := p.deltaParts(); steps.Len() >= int(parts) {
 		delta := new(big.Int)
-		deltaExcludeGas := new(big.Int)
 		elements := make([]*list.Element, 0)
 		for el := steps.Back(); el != nil; el = el.Prev() {
 			elements = append(elements, el)
 			if step := el.Value.(deltaStep); step != blankStep {
 				delta = delta.Add(delta, step.delta)
-				deltaExcludeGas = deltaExcludeGas.Add(deltaExcludeGas, step.deltaExcludeGas)
+				if c := candidates[step.index]; c.floorParts == step.parts {
+					delta = delta.Add(delta, step.deltaExcludeGas).Sub(delta, step.delta)
+				}
 			}
 
 			if parts--; parts == 0 {
@@ -245,17 +246,13 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 			}
 		}
 
-		if p.deltaExcludeGas.Cmp(constants.BigZero) <= 0 || deltaExcludeGas.Cmp(constants.BigZero) <= 0 {
-			challenged = p.delta.Cmp(delta) > 0
-		} else {
-			challenged = p.deltaExcludeGas.Cmp(deltaExcludeGas) > 0
-		}
+		challenged = p.outputExcludeGas.Cmp(delta) > 0
 		if challenged {
 			for _, el := range elements {
 				if step := steps.Remove(el).(deltaStep); step != blankStep {
 					c := candidates[step.index]
 					c = d.rollback(candidates[step.index], step)
-					if c.next.parts == 0 && c.parts == c.floorParts {
+					if c.floorParts == step.parts {
 						delete(candidates, step.index)
 					}
 				}
