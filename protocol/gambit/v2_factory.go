@@ -39,7 +39,7 @@ func NewGmxV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, excha
 		vault:  vault,
 		router: router,
 		client: &gmxV2Client{
-			c:      &http.Client{Timeout: time.Second},
+			c:      &http.Client{Timeout: 5 * time.Second},
 			apiUrl: u,
 		},
 	}
