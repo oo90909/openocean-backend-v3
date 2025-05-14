@@ -8,6 +8,7 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/slices"
@@ -31,6 +32,7 @@ type uniswapV3Protocol struct {
 	fee         uint64
 	config      *V3Config
 	bitmapRange atomic.Int32
+	tickSpacing int
 }
 
 func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
@@ -84,6 +86,24 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 		abi = abis.Get(uniswap.V3StateMulticallABI)
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
+
+	if p.ChainId() == chain.Sei && p.tickSpacing >= 10 {
+		low, high := math.BitmapRange(p.tickSpacing)
+		return []*multicall.ContractCall{
+			mc.Call(
+				"getFullState",
+				p.Factory().(*UniswapV3ProtocolFactory).Address,
+				p.token0.Address(),
+				p.token1.Address(),
+				new(big.Int).SetUint64(p.fee),
+				low,
+				high,
+			),
+			multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+			multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+		}
+	}
+
 	calls := []*multicall.ContractCall{
 		mc.Call(
 			"getFullStateWithRelativeBitmaps",
@@ -318,4 +338,25 @@ func (p *uniswapV3Protocol) ProtocolFee(from, to token.Token) float64 {
 	}
 	fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
 	return fee
+}
+
+func (p *uniswapV3Protocol) Preflight() bool {
+	if p.tickSpacing > 0 {
+		return false
+	}
+	state := p.StaleState()
+	if state != nil {
+		p.tickSpacing = int(state.Pool.TickSpacing.Int64())
+		return false
+	}
+	return true
+}
+
+func (p *uniswapV3Protocol) SetPreflight(raw any, blockNumber uint64) {
+	tickSpacing := raw.([]any)[0].(*big.Int)
+	p.tickSpacing = int(tickSpacing.Int64())
+}
+
+func (p *uniswapV3Protocol) PreflightCalls() []*multicall.ContractCall {
+	return []*multicall.ContractCall{multicall.NewContract(p.Address(), p.Abi).Call("tickSpacing")}
 }
