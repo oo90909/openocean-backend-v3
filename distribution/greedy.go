@@ -232,9 +232,10 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 		for el := steps.Back(); el != nil; el = el.Prev() {
 			elements = append(elements, el)
 			if step := el.Value.(deltaStep); step != blankStep {
-				delta = delta.Add(delta, step.delta)
 				if c := candidates[step.index]; c.floorParts == step.parts {
-					delta = delta.Add(delta, step.deltaExcludeGas).Sub(delta, step.delta)
+					delta = delta.Add(delta, step.deltaExcludeGas)
+				} else {
+					delta = delta.Add(delta, step.delta)
 				}
 			}
 
@@ -246,13 +247,13 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 			}
 		}
 
-		challenged = p.outputExcludeGas.Cmp(delta) > 0
+		challenged = p.deltaExcludeGas.Cmp(delta) > 0
 		if challenged {
 			for _, el := range elements {
 				if step := steps.Remove(el).(deltaStep); step != blankStep {
 					c := candidates[step.index]
 					c = d.rollback(candidates[step.index], step)
-					if c.floorParts == step.parts {
+					if c.next.parts == 0 && c.parts == c.floorParts {
 						delete(candidates, step.index)
 					}
 				}
