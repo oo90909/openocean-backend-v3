@@ -86,7 +86,7 @@ func registerKavaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.KinetixV3,
-				StateMulticall: common.HexToAddress("0x07749429d3D9047a966B28a489500325bac9F1b6"),
+				StateMulticall: common.HexToAddress("0xfE9a934A8607EF020aDf22D4431d6cE6005Aa4d3"),
 			},
 		),
 	)

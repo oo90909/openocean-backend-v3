@@ -69,10 +69,9 @@ func registerTelosFactories(ctx protocol.Context) {
 		name.SwapSicleV3Telos,
 		common.HexToAddress("0xA09BAbf9A48003ae9b9333966a8Bda94d820D0d9"),
 		algebra.Config{
-			Variant:             variant.SwapSicle,
-			StateMulticall:      common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
-			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.SwapSicle,
+			StateMulticall: common.HexToAddress("0xdeC876911cBE9428265af0D12132c52ee8642a99"),
+			FlatTicks:      true,
 		},
 	))
 
@@ -113,7 +112,7 @@ func registerTelosFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
 			},
 		),
 	)

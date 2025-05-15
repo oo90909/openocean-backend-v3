@@ -68,7 +68,7 @@ func registerBlastFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
 		),
 	)
@@ -83,7 +83,7 @@ func registerBlastFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Thruster,
-				StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
 		),
 	)
@@ -94,10 +94,9 @@ func registerBlastFactories(ctx protocol.Context) {
 		name.FenixV3,
 		common.HexToAddress("0x7a44CD060afC1B6F4c80A2B9b37f4473E74E25Df"),
 		algebra.Config{
-			Variant:             variant.Fenix,
-			StateMulticall:      common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
-			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.Fenix,
+			StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+			FlatTicks:      true,
 		},
 	))
 
@@ -126,10 +125,9 @@ func registerBlastFactories(ctx protocol.Context) {
 		name.BladeSwapV3,
 		common.HexToAddress("0xA87DbF5082Af26c9A6Ab2B854E378f704638CCa5"),
 		algebra.Config{
-			Variant:             variant.Blade,
-			StateMulticall:      common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
-			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.Blade,
+			StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+			FlatTicks:      true,
 		},
 	))
 
@@ -150,7 +148,7 @@ func registerBlastFactories(ctx protocol.Context) {
 	// 		uniswap.UniswapV3FactoryAbi,
 	// 		uniswap.V3Config{
 	// 			Variant:        variant.Ring,
-	// 			StateMulticall: common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
+	// 			StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 	// 		},
 	// 	),
 	// )

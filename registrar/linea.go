@@ -68,7 +68,7 @@ func registerLineaFactories(ctx protocol.Context) {
 		common.HexToAddress("0x622b2c98123D303ae067DB4925CD6282B3A08D0F"),
 		algebra.Config{
 			Variant:        variant.Lynex,
-			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
 			FlatTicks:      true,
 		},
 	))
@@ -83,7 +83,7 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SushiSwapV3,
-				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+				StateMulticall: common.HexToAddress("0x6d8e9Bd8f845F51a224E216B6Dd25D5e593D8dD3"),
 			},
 		),
 	)
@@ -114,7 +114,7 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Metavault,
-				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+				StateMulticall: common.HexToAddress("0x6d8e9Bd8f845F51a224E216B6Dd25D5e593D8dD3"),
 			},
 		),
 	)
@@ -138,7 +138,7 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.PancakeV3,
-				StateMulticall:      common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
+				StateMulticall:      common.HexToAddress("0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -200,7 +200,7 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Pharaoh,
-				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				StateMulticall: common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
@@ -313,7 +313,7 @@ func registerLineaFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Oku,
-				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+				StateMulticall: common.HexToAddress("0x6d8e9Bd8f845F51a224E216B6Dd25D5e593D8dD3"),
 			},
 		),
 	)

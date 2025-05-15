@@ -74,7 +74,7 @@ func registerModeFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.SupSwapV3,
-				StateMulticall:      common.HexToAddress("0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"),
+				StateMulticall:      common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -91,7 +91,7 @@ func registerModeFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SwapModeV3,
-				StateMulticall: common.HexToAddress("0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"),
+				StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
 			},
 		),
 	)
@@ -102,10 +102,9 @@ func registerModeFactories(ctx protocol.Context) {
 		name.KimV4,
 		common.HexToAddress("0xb5f00c2c5f8821155d8ed27e31932cfd9db3c5d5"),
 		algebra.Config{
-			Variant:             variant.KimV4,
-			StateMulticall:      common.HexToAddress("0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"),
-			StatePoolNormalizer: algebra.AlgebraStatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.KimV4,
+			StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
+			FlatTicks:      true,
 		},
 	))
 
@@ -131,7 +130,7 @@ func registerModeFactories(ctx protocol.Context) {
 			uniswap.CanonicalFactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.VelodromeV3,
-				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
+				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(common.HexToAddress("0x04625b046c69577efc40e6c0bb83cdbafab5a55f"), uniswap.CanonicalFactoryAbi)

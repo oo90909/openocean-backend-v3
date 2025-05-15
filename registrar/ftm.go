@@ -273,7 +273,7 @@ func registerFantomFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.Skeleton,
-				StateMulticall:      common.HexToAddress("0x6d8e9bd8f845f51a224e216b6dd25d5e593d8dd3"),
+				StateMulticall:      common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -290,7 +290,7 @@ func registerFantomFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.Thick,
-				StateMulticall:      common.HexToAddress("0x6d8e9bd8f845f51a224e216b6dd25d5e593d8dd3"),
+				StateMulticall:      common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -312,11 +312,9 @@ func registerFantomFactories(ctx protocol.Context) {
 		name.SpiritSwapV3,
 		common.HexToAddress("0xb860200BD68dc39cEAfd6ebb82883f189f4CdA76"),
 		algebra.Config{
-			Variant:             variant.SpiritSwapV3,
-			StateMulticall:      common.HexToAddress("0x1742e72F2e08827F73F3ce98d6c5D72BfC62C5aD"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.SpiritSwapV3,
+			StateMulticall: common.HexToAddress("0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"),
+			FlatTicks:      true,
 		},
 	))
 
@@ -330,7 +328,7 @@ func registerFantomFactories(ctx protocol.Context) {
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.NoVariant,
-				StateMulticall: common.HexToAddress("0x01Ec93c289cB003e741f621cDD4FE837243f8905"),
+				StateMulticall: common.HexToAddress("0x23eBCD701fd92867235aEB0174B7c444b9B2b3Ad"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
@@ -354,7 +352,7 @@ func registerFantomFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SpookyV3,
-				StateMulticall: common.HexToAddress("0x6d8e9bd8f845f51a224e216b6dd25d5e593d8dd3"),
+				StateMulticall: common.HexToAddress("0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"),
 			},
 		),
 	)

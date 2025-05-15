@@ -35,7 +35,7 @@ func registerBeraFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.Kodiak,
-				StateMulticall:      common.HexToAddress("0x81f30003e1d02901b160dd9c9a4f4209febdac39"),
+				StateMulticall:      common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -48,11 +48,9 @@ func registerBeraFactories(ctx protocol.Context) {
 		name.Bulla,
 		common.HexToAddress("0x79164EA9C1AA75d19DDFc71eBEAEA8092D1e71CE"),
 		algebra.Config{
-			Variant:             variant.Bulla,
-			StateMulticall:      common.HexToAddress("0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"),
-			StateMulticallAbi:   algebra.SpiritV3StateMultciallAbi,
-			StatePoolNormalizer: algebra.SpiritV3StatePoolNormalizer,
-			FlatTicks:           true,
+			Variant:        variant.Bulla,
+			StateMulticall: common.HexToAddress("0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"),
+			FlatTicks:      true,
 		},
 	))
 

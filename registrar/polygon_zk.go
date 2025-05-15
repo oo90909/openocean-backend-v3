@@ -30,7 +30,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 		common.HexToAddress("0x4B9f4d2435Ef65559567e5DbFC1BbB37abC43B57"),
 		algebra.Config{
 			Variant:        variant.QuickswapV3,
-			StateMulticall: common.HexToAddress("0xB45373129B4220160b92bd2320869f44d48eCd01"),
+			StateMulticall: common.HexToAddress("0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"),
 		},
 	))
 
@@ -44,7 +44,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.DoveSwapV3,
-				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				StateMulticall: common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
 			},
 		),
 	)
@@ -59,7 +59,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.SushiSwapV3,
-				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				StateMulticall: common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
 			},
 		),
 	)
@@ -83,7 +83,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.PancakeV3,
-				StateMulticall:      common.HexToAddress("0xdeC876911cBE9428265af0D12132c52ee8642a99"),
+				StateMulticall:      common.HexToAddress("0x1aA298Ae7c53D8DAFA200ED49608649BFA76a446"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -135,7 +135,7 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x10D443594cbE2ECc2574dF8710fFC6a9A2f46c74"),
+				StateMulticall: common.HexToAddress("0x573d43b31F7E937117b319a4A9f098c0bf72AE05"),
 			},
 		),
 	)

@@ -177,8 +177,9 @@ func registerEthFactories(ctx protocol.Context) {
 			uniswap.DefaultV3Fees,
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x9c764D2e92dA68E4CDfD784B902283A095ff8b63"),
+				Variant: variant.UniswapV3,
+				// StateMulticall: common.HexToAddress("0x9c764D2e92dA68E4CDfD784B902283A095ff8b63"),
+				StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
 			},
 		).Disable(
 			common.HexToAddress("0xf5Dae9E48D268f1b607f19D8bf22f0DFb904147D"),
@@ -195,7 +196,7 @@ func registerEthFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:             variant.PancakeV3,
-				StateMulticall:      common.HexToAddress("0x80898f80cFA3Fa3AbF410d90e69aDc432AE5D4c2"),
+				StateMulticall:      common.HexToAddress("0x3b37830DCFe11849B8bF25A49816147E7D261Ac7"),
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
@@ -439,7 +440,7 @@ func registerEthFactories(ctx protocol.Context) {
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.NoVariant,
-				StateMulticall: common.HexToAddress("0x018feadd83a8f2ad4d2508469a3a3215483c4377"),
+				StateMulticall: common.HexToAddress("0xEc11395462BC83e7A2a313F20C816593831fe5c2"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
 						mc := multicall.NewContract(pool, uniswap.SolidlyV3PoolAbi)
