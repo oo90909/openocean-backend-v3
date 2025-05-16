@@ -90,4 +90,23 @@ func registerBeraFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
+	// yBera
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.YBera,
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),                                                                 // Bera
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x982940eBfC5caa2F5b5a82AAc2Dfa99F18BB7dA4"), 18), // yBera
+		),
+	)
+	// yHONEY
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.YHoney,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce"), 18), // Honey
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC82971BcFF09171e16Ac08AEE9f4EA3fB16C3BDC"), 18), // yHoney
+		),
+	)
+
 }
