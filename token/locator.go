@@ -30,21 +30,34 @@ type onchainTokenLocator struct {
 	s       storage.Storage
 	m       *multicall.Multicall
 	logger  zerolog.Logger
+	hooks   []func(Token) Token
 }
 
-func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
+func (tl *onchainTokenLocator) Locate(address common.Address) (t Token, err error) {
+	defer func() {
+		if err == nil {
+			for _, hook := range tl.hooks {
+				t = hook(t)
+			}
+		}
+		return
+	}()
+
 	if tl.chainId != chain.Celo && address == constants.EthAddress || address == constants.ZeroAddress || address == constants.MaticAddress {
 		// Celo chain has no native token
-		return EtherOnChain(tl.chainId), nil
+		t = EtherOnChain(tl.chainId)
+		return
 	}
 
 	key := fmt.Sprintf("%d-%s", tl.chainId, address)
 	if cached, ok := tokenCache.Load(key); ok {
-		return cached.(Token), nil
+		t = cached.(Token)
+		return
 	}
 
-	if t, err := tl.s.FetchToken(address); err == nil && !t.Blank() {
-		return NewToken(tl.chainId, common.HexToAddress(t.Address), t.Decimals, t.Symbol, t.Name), nil
+	if st, se := tl.s.FetchToken(address); se == nil && !st.Blank() {
+		t = NewToken(tl.chainId, common.HexToAddress(st.Address), st.Decimals, st.Symbol, st.Name)
+		return
 	}
 
 	c := multicall.NewContract(address, abis.Get(erc20.ERC20ABI))
@@ -59,7 +72,7 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 	_, results, err := tl.m.Aggregate(ctx, calls...)
 	if err != nil {
 		tl.logger.Error().Stringer("addr", address).Err(err).Msg("failed to locate token")
-		return nil, err
+		return
 	}
 	decimals := results[0].(uint8)
 	symbol := results[1].(string)
@@ -71,7 +84,8 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (Token, error) {
 		}
 	}()
 
-	return NewToken(tl.chainId, address, decimals, symbol, name), nil
+	t = NewToken(tl.chainId, address, decimals, symbol, name)
+	return
 }
 
 func (tl *onchainTokenLocator) MustLocate(address common.Address) (Token, error) {
@@ -142,4 +156,9 @@ var tokenLocatorInstances = chain.NewChainInstances(func(chainId chain.ChainId) 
 
 func TokenLocatorOfChain(chainId chain.ChainId) TokenLocator {
 	return tokenLocatorInstances.InstanceOf(chainId)
+}
+
+func RegisterHook(chainId chain.ChainId, hooks ...func(Token) Token) {
+	tl := TokenLocatorOfChain(chainId).(*cachedTokenLocator).tl.(*onchainTokenLocator)
+	tl.hooks = append(tl.hooks, hooks...)
 }
