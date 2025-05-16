@@ -12,6 +12,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
+	"backend.v3/token/tax"
 	"backend.v3/trade"
 )
 
@@ -93,15 +94,27 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 			if compute == nil {
 				outputs[i] = distribution.NewEmptyComputationOutputs(p)
 			} else {
-				if t, ok := sr.from.(token.TaxableToken); ok {
+				if t, ok := sr.from.(tax.TaxToken); ok {
 					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
-						return compute(i, t.Input(input))
+						return compute(i, t.Input(input, tax.TaxTokenArgs{
+							Prev:             args.Prev,
+							PrevOutputs:      args.PrevOutputs,
+							PrevDistribution: args.PrevDistribution,
+							Current:          p,
+							Next:             args.Next,
+						}))
 					})
-				} else if t, ok := sr.to.(token.TaxableToken); ok {
+				} else if t, ok := sr.to.(tax.TaxToken); ok {
 					outputs[i] = distribution.NewLazyComputationOutputs(p, amount, sr.partition, func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
 						output, gas, err := compute(i, input)
 						if err == nil {
-							output = t.Output(output)
+							output = t.Output(output, tax.TaxTokenArgs{
+								Prev:             args.Prev,
+								PrevOutputs:      args.PrevOutputs,
+								PrevDistribution: args.PrevDistribution,
+								Current:          p,
+								Next:             args.Next,
+							})
 						}
 						return output, gas, err
 					})

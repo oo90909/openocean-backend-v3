@@ -27,6 +27,10 @@ type Result struct {
 	ReturnData any  `json:"returnData"`
 }
 
+func (r *Result) Data() any {
+	return r.ReturnData.([]any)[0]
+}
+
 func NewMulticall(chainId chain.ChainId, address common.Address, client *ethclient.Client) *Multicall {
 	return NewMulticallWithCollaborators(chainId, address, client, nil)
 }
