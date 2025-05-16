@@ -88,6 +88,8 @@ func registerKavaFactories(ctx protocol.Context) {
 				Variant:        variant.KinetixV3,
 				StateMulticall: common.HexToAddress("0xfE9a934A8607EF020aDf22D4431d6cE6005Aa4d3"),
 			},
+		).Disable(
+			common.HexToAddress("0x2c0b777dBa715e41E40b2A784706c3aD9ce72684"),
 		),
 	)
 
