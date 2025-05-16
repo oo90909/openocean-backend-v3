@@ -25,4 +25,6 @@ var (
 	WombatOp       ProtocolName = "Wombat"
 	WusdmOp        ProtocolName = "WUSDM"
 	Synthetix      ProtocolName = "Synthetix"
+	AaveStataOp    ProtocolName = "AaveV3Stata"
+	AaveStataV2Op  ProtocolName = "AaveV3StataV2"
 )
