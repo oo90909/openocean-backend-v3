@@ -342,7 +342,7 @@ Infinite:
 				continue
 			} else if to < from {
 				err = errBlockLatency
-				m.logger.Error().Uint64("from", from).Uint64("to", to).Err(err).Send()
+				m.logger.Warn().Uint64("from", from).Uint64("to", to).Err(err).Send()
 				continue
 			}
 
