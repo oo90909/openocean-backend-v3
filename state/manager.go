@@ -342,6 +342,7 @@ Infinite:
 				continue
 			} else if to < from {
 				err = errBlockLatency
+				m.logger.Warn().Uint64("from", from).Uint64("to", to).Err(err).Send()
 				continue
 			}
 
@@ -462,8 +463,10 @@ func (m *ShardingBlockManager) dispatch() {
 				return
 			}
 			m.logger.Error().Err(err).Msg("subscription failure")
-			for _, d := range m.dispatchers {
-				d.logChan <- nil // send nil value to notify dispatchers for subscription error
+			if m.pollingInterval == 0 {
+				for _, d := range m.dispatchers {
+					d.logChan <- nil // send nil value to notify dispatchers for subscription error
+				}
 			}
 			go m.Subscribe()
 		}
