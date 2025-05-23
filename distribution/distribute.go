@@ -34,7 +34,7 @@ type Distribution interface {
 	Compute(priceToNative *big.Int, gasPrice *big.Int) Distribution
 }
 
-type computationOutputsDistribution[B any] struct {
+type simpleDistribution[B any] struct {
 	outs      []ComputationOutputs[B]
 	partition uint8
 
@@ -44,27 +44,27 @@ type computationOutputsDistribution[B any] struct {
 	distribution []uint8
 }
 
-func NewComputationOutputsDistribution[B any](outputs []ComputationOutputs[B], partition uint8) Distribution {
-	return &computationOutputsDistribution[B]{outs: outputs, partition: partition}
+func NewSimpleDistribution[B any](outputs []ComputationOutputs[B], partition uint8) Distribution {
+	return &simpleDistribution[B]{outs: outputs, partition: partition}
 }
 
-func (d *computationOutputsDistribution[B]) Output() *big.Int {
+func (d *simpleDistribution[B]) Output() *big.Int {
 	return d.output
 }
 
-func (d *computationOutputsDistribution[B]) Outputs() []*big.Int {
+func (d *simpleDistribution[B]) Outputs() []*big.Int {
 	return d.outputs
 }
 
-func (d *computationOutputsDistribution[B]) EstimatedGas() *big.Int {
+func (d *simpleDistribution[B]) EstimatedGas() *big.Int {
 	return d.estimatedGas
 }
 
-func (d *computationOutputsDistribution[B]) Distribution() []uint8 {
+func (d *simpleDistribution[B]) Distribution() []uint8 {
 	return d.distribution
 }
 
-func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.Int) Distribution {
+func (d *simpleDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.Int) Distribution {
 	if priceToNative == nil {
 		priceToNative = constants.BigZero
 	}
@@ -72,11 +72,11 @@ func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasP
 		gasPrice = constants.BigZero
 	}
 
-	particpants := make([]*particpant, len(d.outs))
+	particpants := make([]*participant, len(d.outs))
 	for i := range d.outs {
 		particpants[i] = d.participant(i, d.partition, priceToNative, gasPrice)
 	}
-	slices.SortStableFunc(particpants, func(a, b *particpant) int {
+	slices.SortStableFunc(particpants, func(a, b *participant) int {
 		first := a.outputExcludeGas
 		second := b.outputExcludeGas
 		if first.Cmp(constants.BigZero) < 0 && second.Cmp(constants.BigZero) < 0 {
@@ -88,7 +88,7 @@ func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasP
 	})
 
 	// start chanlleging
-	candidates := make([]*particpant, len(particpants))
+	candidates := make([]*participant, len(particpants))
 	candidates[0] = particpants[0]
 	if !candidates[0].exclusive {
 		for i := 0; i < len(particpants)-1; i++ {
@@ -137,7 +137,7 @@ func (d *computationOutputsDistribution[B]) Compute(priceToNative *big.Int, gasP
 	return d
 }
 
-type particpant struct {
+type participant struct {
 	index            int
 	output           *big.Int
 	gas              *big.Int
@@ -146,7 +146,7 @@ type particpant struct {
 	exclusive        bool
 }
 
-func (d *computationOutputsDistribution[B]) participant(index int, parts uint8, priceToNative *big.Int, gasPrice *big.Int) *particpant {
+func (d *simpleDistribution[B]) participant(index int, parts uint8, priceToNative *big.Int, gasPrice *big.Int) *participant {
 	out := d.outs[index]
 	output, gas, err := out.Output(parts - 1)
 	if err != nil {
@@ -160,7 +160,7 @@ func (d *computationOutputsDistribution[B]) participant(index int, parts uint8, 
 	} else {
 		outputExcludeGas = outputExcludeGas.Sub(output, gasFactor)
 	}
-	return &particpant{
+	return &participant{
 		index:            index,
 		output:           output,
 		gas:              gas,
@@ -170,7 +170,7 @@ func (d *computationOutputsDistribution[B]) participant(index int, parts uint8, 
 	}
 }
 
-func (d *computationOutputsDistribution[B]) nextChallenger(particpants []*particpant, index int) (*particpant, int) {
+func (d *simpleDistribution[B]) nextChallenger(particpants []*participant, index int) (*participant, int) {
 	for i := index + 1; i < len(particpants); i++ {
 		particpant := particpants[i]
 		if !particpant.exclusive {
