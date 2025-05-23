@@ -97,6 +97,12 @@ func (pf *pathFinder) ensureConnectors() {
 			pf.toConnector = pf.ctx.UnderlyingOf(pf.to)
 		}
 	}
+	depth := pf.deepLevel
+	if pf.fromConnector != nil || pf.toConnector != nil {
+		depth++
+	}
+	d := route.ConnectorsDiscovererOfChain(pf.ctx.ChainId())
+	pf.connectors = d.DiscoverConnectors(pf.from, pf.to, pf.connectors, int(depth))
 }
 
 func (pf *pathFinder) ensurePricesToNative() {

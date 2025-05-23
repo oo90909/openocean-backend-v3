@@ -15,11 +15,11 @@ func prefix(value string) string {
 }
 
 func Set(key string, value any) (string, error) {
-	return rdb.Set(context.Background(), key, value, 0).Result()
+	return rdb.Set(context.Background(), prefix(key), value, 0).Result()
 }
 
 func Get(key string) (string, error) {
-	return rdb.Get(context.Background(), key).Result()
+	return rdb.Get(context.Background(), prefix(key)).Result()
 }
 
 func AddToHash(key string, field any, value any) (int64, error) {
@@ -38,6 +38,10 @@ func GetMultiFromHash(key string, fields ...string) ([]any, error) {
 	return rdb.HMGet(context.Background(), prefix(key), fields...).Result()
 }
 
+func ScanHash(key string, cursor uint64, count int64) ([]string, uint64, error) {
+	return rdb.HScan(context.Background(), prefix(key), cursor, "", count).Result()
+}
+
 func Publish(channel string, message any) (int64, error) {
 	return rdb.Publish(context.Background(), prefix(channel), message).Result()
 }
@@ -48,6 +52,17 @@ func Subscribe(channels ...string) *redis.PubSub {
 		cs = append(cs, prefix(channel))
 	}
 	return rdb.Subscribe(context.Background(), cs...)
+}
+
+func ScriptLoad(script string) (string, error) {
+	return rdb.ScriptLoad(context.Background(), script).Result()
+}
+
+func ExecuteScript(scriptHash string, keys []string, args ...any) (any, error) {
+	for i, key := range keys {
+		keys[i] = prefix(key)
+	}
+	return rdb.EvalSha(context.Background(), scriptHash, keys, args...).Result()
 }
 
 func init() {

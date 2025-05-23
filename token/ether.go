@@ -61,6 +61,10 @@ func (e *ether) Stable() bool {
 	return false
 }
 
+func (e *ether) GraphId() int64 {
+	return 0
+}
+
 var etherCache sync.Map
 
 func EtherOnChain(chainId chain.ChainId) Token {

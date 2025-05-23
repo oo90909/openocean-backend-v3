@@ -31,6 +31,7 @@ type token struct {
 	decimals uint8
 	symbol   string
 	name     string
+	id       int64
 }
 
 var blankToken Token = &token{}
@@ -83,6 +84,14 @@ func (t *token) Blank() bool {
 
 func (t *token) Stable() bool {
 	return stableTokens.Has(t.symbol)
+}
+
+func (t *token) GraphId() int64 {
+	return t.id
+}
+
+func (t *token) SetGraphId(id int64) {
+	t.id = id
 }
 
 func NewToken(chainId chain.ChainId, address common.Address, decimals uint8, symbol string, name string) Token {

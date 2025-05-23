@@ -8,6 +8,7 @@ import (
 	goslices "slices"
 	"strings"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
@@ -81,6 +82,15 @@ func (b *builder) EnsureOrDispose(reg protocol.Registry, c Connectors, r *Route)
 		return nil
 	}
 	r.subRoutes = append(r.subRoutes, b.buildSubRoute(from, r.to, protocols, r))
+
+	if config.Master() {
+		go func() {
+			d := ConnectorsDiscovererOfChain(r.from.ChainId()).(*graphConnectorsDiscoverer)
+			for _, sr := range r.subRoutes {
+				d.ch <- [2]token.Token{sr.from, sr.to}
+			}
+		}()
+	}
 	return r
 }
 

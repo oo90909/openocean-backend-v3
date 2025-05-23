@@ -11,6 +11,7 @@ import (
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
+	"backend.v3/protocol"
 	"backend.v3/trade"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gammazero/workerpool"
@@ -26,6 +27,14 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 		r.Use(gin.RecoveryWithWriter(ew))
 	}
 	version := r.Group(fmt.Sprintf("/%s/:chainId", api.Version), func(c *gin.Context) {
+		if chainId, err := chain.ParseChainId(c.Param("chainId")); err != nil {
+			c.AbortWithStatus(http.StatusBadRequest)
+			return
+		} else {
+			// eagerly initialize protocol context to apply token hooks
+			protocol.ContextOfChain(chainId)
+		}
+
 		flags, _ := strconv.Atoi(c.Query("flags"))
 		referrer := common.HexToAddress(c.Query("referrer"))
 		c.Set("flags", trade.FlagsOfReferrer(trade.SwapFlags(flags), referrer))

@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/token/graph"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
@@ -75,6 +76,7 @@ var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*pro
 			}
 		})
 	}
+	token.RegisterHook(chainId, graph.GraphIdHook)
 	return ctx, nil
 })
 
