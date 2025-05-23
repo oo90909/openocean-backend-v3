@@ -234,7 +234,7 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, uint64(fee), false), nil
+	return f.createProtocol(common.HexToAddress(stored[len(stored)-1].Id), token0, token1, uint64(fee), false), nil
 }
 
 func (f *UniswapV3ProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
