@@ -43,8 +43,13 @@ func GraphIdHook(t token.Token) token.Token {
 			l.Error().Stringer("address", t.Address()).Err(err).Msg("failed to generate token graph id")
 			return t
 		}
-		id, _ := strconv.Atoi(value.(string))
-		gid.SetGraphId(int64(id))
+
+		id, ok := value.(int64)
+		if !ok {
+			v, _ := strconv.Atoi(value.(string))
+			id = int64(v)
+		}
+		gid.SetGraphId(id)
 	}
 	return t
 }

@@ -3,6 +3,7 @@ package route
 import (
 	"math/big"
 
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
@@ -72,6 +73,8 @@ func (r *Route) WithinProtocols(predicate protocol.Predicate, part uint8) bool {
 }
 
 func (r *Route) BuildCalls(b *trade.CallsBuilder, part uint8) {
+	defer r.setConnectorEdges()
+
 	for i, sr := range r.subRoutes {
 		var prev, next *subRoute
 		if i > 0 {
@@ -85,6 +88,8 @@ func (r *Route) BuildCalls(b *trade.CallsBuilder, part uint8) {
 }
 
 func (r *Route) Description(parts uint8) trade.Route {
+	defer r.setConnectorEdges()
+
 	subRoutes := make([]trade.SubRoute, 0, len(r.subRoutes))
 	idx := parts - 1
 
@@ -119,6 +124,17 @@ func (r *Route) Description(parts uint8) trade.Route {
 		Parts:      parts,
 		Percentage: float32(parts) * 100 / float32(r.partition),
 		SubRoutes:  subRoutes,
+	}
+}
+
+func (r *Route) setConnectorEdges() {
+	if config.Master() {
+		go func() {
+			d := ConnectorsDiscovererOfChain(r.from.ChainId()).(*graphConnectorsDiscoverer)
+			for _, sr := range r.subRoutes {
+				d.ch <- [2]token.Token{sr.from, sr.to}
+			}
+		}()
 	}
 }
 
