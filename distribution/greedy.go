@@ -251,8 +251,7 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 		if challenged {
 			for _, el := range elements {
 				if step := steps.Remove(el).(deltaStep); step != blankStep {
-					c := candidates[step.index]
-					c = d.rollback(candidates[step.index], step)
+					c := d.rollback(candidates[step.index], step)
 					if c.next.parts == 0 && c.parts == c.floorParts {
 						delete(candidates, step.index)
 					}
@@ -311,7 +310,7 @@ func floorOutput[B any](out ComputationOutputs[B], lowParts, highParts uint8) (*
 	if err == nil && output.Cmp(constants.BigZero) > 0 {
 		return output, gas, lowParts
 	}
-	if highParts-lowParts == 1 {
+	if highParts-lowParts <= 1 {
 		output, gas, err = out.Output(highParts - 1)
 		if err == nil && output.Cmp(constants.BigZero) > 0 {
 			return output, gas, highParts
