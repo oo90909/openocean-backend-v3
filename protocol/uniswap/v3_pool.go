@@ -1,12 +1,14 @@
 package uniswap
 
 import (
+	"fmt"
 	"math/big"
 	"sync/atomic"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/distribution"
@@ -21,6 +23,7 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
@@ -33,6 +36,7 @@ type uniswapV3Protocol struct {
 	config      *V3Config
 	bitmapRange atomic.Int32
 	tickSpacing int
+	purged      atomic.Bool
 }
 
 func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
@@ -48,6 +52,10 @@ func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
 }
 
 func (p *uniswapV3Protocol) NillableOnError(err error) bool {
+	if f := p.Factory().(*UniswapV3ProtocolFactory); f.Abi == SolidlyV3FactoryAbi && p.purged.CompareAndSwap(false, true) {
+		// check if this pool is dirty for SolidlyV3 like
+		go p.purge(f)
+	}
 	// TODO check error type
 	br := entities.ShrinkBitmapQueryRange(p.bitmapRange.Load())
 	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
@@ -359,4 +367,35 @@ func (p *uniswapV3Protocol) SetPreflight(raw any, blockNumber uint64) {
 
 func (p *uniswapV3Protocol) PreflightCalls() []*multicall.ContractCall {
 	return []*multicall.ContractCall{multicall.NewContract(p.Address(), p.Abi).Call("tickSpacing")}
+}
+
+func (p *uniswapV3Protocol) purge(f *UniswapV3ProtocolFactory) (err error) {
+	defer func() {
+		if err != nil {
+			p.purged.Store(false)
+		}
+	}()
+
+	c, err := uniswap.NewSolidlyV3FactoryCaller(f.Address, f.Context().RpcClient())
+	if err != nil {
+		p.Logger.Warn().Err(err).Msg("failed to purge pool")
+		return
+	}
+
+	token0, token1 := p.token0.Address(), p.token1.Address()
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	pool, err := c.GetPool(&bind.CallOpts{Context: ctx}, token0, token1, new(big.Int).SetUint64(p.fee))
+	if err != nil {
+		p.Logger.Warn().Err(err).Msg("failed to purge pool")
+		return
+	}
+
+	if pool != p.Address() {
+		p.Logger.Info().Stringer("token0", token0).Stringer("token1", token1).Uint64("fee", p.fee).Msg("dirty pool")
+		pair := fmt.Sprintf("%s%s%s%s%d", token0, constants.PairSep, token1, constants.PairSep, p.fee)
+		f.nilsInStorage.Add(pair)
+		f.protocols.Remove(pair)
+	}
+	return
 }
