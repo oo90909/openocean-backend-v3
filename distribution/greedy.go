@@ -311,7 +311,7 @@ func floorOutput[B any](out ComputationOutputs[B], lowParts, highParts uint8) (*
 	if err == nil && output.Cmp(constants.BigZero) > 0 {
 		return output, gas, lowParts
 	}
-	if highParts-lowParts == 1 {
+	if highParts-lowParts <= 1 {
 		output, gas, err = out.Output(highParts - 1)
 		if err == nil && output.Cmp(constants.BigZero) > 0 {
 			return output, gas, highParts
