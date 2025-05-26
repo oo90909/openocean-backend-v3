@@ -251,8 +251,7 @@ func (d *greedyDistribution[B]) challenge(p *greedyParticipant, steps *list.List
 		if challenged {
 			for _, el := range elements {
 				if step := steps.Remove(el).(deltaStep); step != blankStep {
-					c := candidates[step.index]
-					c = d.rollback(candidates[step.index], step)
+					c := d.rollback(candidates[step.index], step)
 					if c.next.parts == 0 && c.parts == c.floorParts {
 						delete(candidates, step.index)
 					}
