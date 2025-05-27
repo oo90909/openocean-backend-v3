@@ -11,6 +11,7 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
+	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/maverick"
@@ -579,6 +580,20 @@ func registerBaseFactories(ctx protocol.Context) {
 			common.HexToAddress("0x78d33BF0014ab169725F2Ea5a62b200F2977faeE"),
 			common.HexToAddress("0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"),
 			2,
+		),
+	)
+
+	// CloberV2
+	ctx.MustRegisterFactory(
+		clober.NewCloberV2ProtocolFactory(
+			ctx,
+			name.CloberV2Base,
+			common.HexToAddress("0xCe687cBF1a587691e495ce24eb7ad9F13Fc7be1D"),
+			common.HexToAddress("0x382CCccbD3b142D7DA063bF68cd0c89634767F76"),
+			common.HexToAddress("0xbfb608D67340fa54bA31614C293750EeB573c795"),
+			"https://subgraph.satsuma-prod.com/f6a8c4889b7b/clober/v2-core-subgraph-base/api",
+			true,
+			100,
 		),
 	)
 

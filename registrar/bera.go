@@ -109,4 +109,13 @@ func registerBeraFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Beradrome
+	ctx.MustRegisterFactory(staking.NewBeroProtocolFactory(
+		ctx,
+		name.Beradrome,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFCBD14DC51f0A4d49d5E53C2E0950e0bC26d0Dce"), 18), // Honey
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7838CEc5B11298Ff6a9513Fa385621B765C74174"), 18), // Bero
+		common.HexToAddress("0x7838CEc5B11298Ff6a9513Fa385621B765C74174"),
+	))
+
 }

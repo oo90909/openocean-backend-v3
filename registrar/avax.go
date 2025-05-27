@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
@@ -437,6 +438,16 @@ func registerAvaxCurves(ctx protocol.Context) {
 			common.HexToAddress("0xd7bb79aee866672419999a0496d99c54741d67b5"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfaB550568C688d5D8A52C7d794cb93Edc26eC0eC"), 6), // axlUSDC
 			avaxTokens["usdc"],
+		),
+	)
+
+	// DodoV2
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Avax,
+			common.HexToAddress("0xb7865a5ceE051d35B09A48b624D7057d3362655a"), // DPP factory
+			common.HexToAddress("0xB2570F5381ee94dd75FbF303e6889F19199922AA"),
 		),
 	)
 
