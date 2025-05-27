@@ -167,6 +167,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV4CL, showable: false},
 		{code: name.PancakeV4Bin, showable: false},
 		{code: name.NativeV2Bsc, showable: true},
+		{code: name.UniswapV4Bsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -222,6 +223,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VirtuSwapPolygon, showable: true},
 		{code: name.WusdmPolygon, showable: true},
 		{code: name.ElkPolygon, showable: true},
+		{code: name.UniswapV4Polygon, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},
@@ -303,6 +305,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3GyroEArb, showable: true},
 		{code: name.AaveStataArb, showable: true},
 		{code: name.AaveStataV2Arb, showable: true},
+		{code: name.UniswapV4Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -359,6 +362,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStataBase, showable: true},
 		{code: name.AaveStataV2Base, showable: true},
 		{code: name.CloberV2Base, showable: true},
+		{code: name.UniswapV4Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -435,6 +439,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Synthetix, showable: true},
 		{code: name.AaveStataOp, showable: true},
 		{code: name.AaveStataV2Op, showable: true},
+		{code: name.UniswapV4Op, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},

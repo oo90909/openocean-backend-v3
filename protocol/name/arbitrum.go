@@ -70,4 +70,5 @@ const (
 	BalancerV3GyroEArb    ProtocolName = "BalancerV3 GyroECLP"
 	AaveStataArb          ProtocolName = "AaveV3Stata"
 	AaveStataV2Arb        ProtocolName = "AaveV3StataV2"
+	UniswapV4Arb          ProtocolName = "UniswapV4"
 )

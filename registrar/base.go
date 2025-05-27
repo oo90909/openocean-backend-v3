@@ -597,6 +597,17 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+		ctx,
+		name.UniswapV4Base,
+		common.HexToAddress("0x498581fF718922c3f8e6A244956aF099B2652b2b"),
+		common.HexToAddress("0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71"),
+		common.HexToAddress("0x6fF5693b99212Da76ad316178A184AB56D299b43"),
+		config.TheGraphUrl("HNCFA9TyBqpo5qpe6QreQABAA1kV8g46mhkCcicu6v2R"),
+		nil,
+	))
+
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 }

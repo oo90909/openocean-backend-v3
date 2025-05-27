@@ -50,4 +50,5 @@ const (
 	BalancerV2Polygon   ProtocolName = "BalancerV2"
 	WusdmPolygon        ProtocolName = "WUSDM"
 	ElkPolygon          ProtocolName = "ELK"
+	UniswapV4Polygon    ProtocolName = "UniswapV4"
 )

@@ -59,4 +59,5 @@ const (
 	PancakeV4CL       ProtocolName = "PancakeV4 CLPool"
 	PancakeV4Bin      ProtocolName = "PancakeV4 BinPool"
 	NativeV2Bsc       ProtocolName = "NativeV2"
+	UniswapV4Bsc      ProtocolName = "UniswapV4"
 )

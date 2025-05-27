@@ -303,9 +303,6 @@ func registerOptimismFactories(ctx protocol.Context) {
 		),
 	)
 
-	registerOpCurves(ctx)
-	registerOpGambits(ctx)
-
 	// WUSDM
 	ctx.MustRegisterFactory(
 		staking.NewUsdmWrapperFactory(
@@ -349,6 +346,20 @@ func registerOptimismFactories(ctx protocol.Context) {
 			2,
 		),
 	)
+
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+		ctx,
+		name.UniswapV4Op,
+		common.HexToAddress("0x9a13F98Cb987694C9F086b1F5eB990EeA8264Ec3"),
+		common.HexToAddress("0xc18a3169788F4F75A170290584ECA6395C75Ecdb"),
+		common.HexToAddress("0x851116D9223fabED8E56C0E6b8Ad0c31d98B3507"),
+		config.TheGraphUrl("6RBtsmGUYfeLeZsYyxyKSUiaA6WpuC69shMEQ1Cfuj9u"),
+		nil,
+	))
+
+	registerOpCurves(ctx)
+	registerOpGambits(ctx)
 }
 
 func registerOpCurves(ctx protocol.Context) {
