@@ -58,7 +58,7 @@ func registerBeraFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(staking.NewHoneyProtocolFactory(
 		ctx,
 		name.HoneySwap,
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x549943e04f40284185054145c6e4e9568c1d3241"), 6),  // USDC.e
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x688e72142674041f8f6af4c808a4045ca1d6ac82"), 6),  // BYUSD
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfcbd14dc51f0a4d49d5e53c2e0950e0bc26d0dce"), 18), // Honey
 		common.HexToAddress("0xA4aFef880F5cE1f63c9fb48F661E27F8B4216401"),
 	))
