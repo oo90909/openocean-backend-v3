@@ -832,6 +832,17 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		),
 	)
 
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+		ctx,
+		name.UniswapV4Arb,
+		common.HexToAddress("0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32"),
+		common.HexToAddress("0x76Fd297e2D437cd7f76d50F01AfE6160f86e9990"),
+		common.HexToAddress("0xA51afAFe0263b40EdaEf0Df8781eA9aa03E381a3"),
+		config.TheGraphUrl("G5TsTKNi8yhPSV7kycaE23oWbqv9zzNqR49FoEQjzq1r"),
+		nil,
+	))
+
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
 }

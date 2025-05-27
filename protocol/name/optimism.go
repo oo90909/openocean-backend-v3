@@ -27,4 +27,5 @@ var (
 	Synthetix      ProtocolName = "Synthetix"
 	AaveStataOp    ProtocolName = "AaveV3Stata"
 	AaveStataV2Op  ProtocolName = "AaveV3StataV2"
+	UniswapV4Op    ProtocolName = "UniswapV4"
 )

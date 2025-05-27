@@ -551,8 +551,6 @@ func registerPolygonFactories(ctx protocol.Context) {
 		),
 	)
 
-	registerPolygonCurves(ctx)
-
 	// Elk
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
@@ -561,6 +559,19 @@ func registerPolygonFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+		ctx,
+		name.UniswapV4Polygon,
+		common.HexToAddress("0x67366782805870060151383F4BbFF9daB53e5cD6"),
+		common.HexToAddress("0x5eA1bD7974c8A611cBAB0bDCAFcB1D9CC9b3BA5a"),
+		common.HexToAddress("0x1095692A6237d83C6a72F3F5eFEdb9A670C49223"),
+		config.TheGraphUrl("CwpebM66AH5uqS5sreKij8yEkkPcHvmyEs7EwFtdM5ND"),
+		nil,
+	))
+
+	registerPolygonCurves(ctx)
 }
 
 func registerPolygonCurves(ctx protocol.Context) {

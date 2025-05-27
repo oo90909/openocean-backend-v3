@@ -619,6 +619,17 @@ func registerBscFactories(ctx protocol.Context) {
 	// 	47214336,
 	// ))
 
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+		ctx,
+		name.UniswapV4Bsc,
+		common.HexToAddress("0x28e2Ea090877bF75740558f6BFB36A5ffeE9e9dF"),
+		common.HexToAddress("0xd13Dd3D6E93f276FAfc9Db9E6BB47C1180aeE0c4"),
+		common.HexToAddress("0x1906c1d672b88cD1B9aC7593301cA990F94Eae07"),
+		config.TheGraphUrl("2qQpC8inZPZL4tYfRQPFGZhsE8mYzE67n5z3Yf5uuKMu"),
+		nil,
+	))
+
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)
