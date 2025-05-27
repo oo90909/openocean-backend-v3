@@ -12,4 +12,5 @@ var (
 	MemeSwap  ProtocolName = "MemeSwap"
 	YBera     ProtocolName = "yBERA"
 	YHoney    ProtocolName = "yHoney"
+	Beradrome ProtocolName = "Beradrome"
 )

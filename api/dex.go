@@ -358,6 +358,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AmpedBase, showable: true},
 		{code: name.AaveStataBase, showable: true},
 		{code: name.AaveStataV2Base, showable: true},
+		{code: name.CloberV2Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -478,6 +479,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.TraderJoeV22Avax, showable: true},
 		{code: name.UniswapV2Avax, showable: true},
 		{code: name.UniswapV3Avax, showable: true},
+		{code: name.DodoV2Avax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
@@ -826,6 +828,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.MemeSwap, showable: true},
 		{code: name.YBera, showable: true},
 		{code: name.YHoney, showable: true},
+		{code: name.Beradrome, showable: true},
 	},
 	chain.Uni: {
 		{code: name.WethUni, showable: false, fixed: true},
