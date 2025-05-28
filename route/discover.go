@@ -116,7 +116,10 @@ func (d *graphConnectorsDiscoverer) discoverConnectors(g graph.Graph, from, to t
 		}
 		ids[i] = id
 	}
-	f, t := simple.Node(ids[0]), simple.Node(ids[1])
+	f, t := g.Node(ids[0]), g.Node(ids[1])
+	if f == nil || t == nil {
+		return exists
+	}
 
 	var path []int64
 	q := list.New()
