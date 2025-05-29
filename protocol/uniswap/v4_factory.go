@@ -335,7 +335,7 @@ func (f *UniswapV4ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		return nil
 	}
 	if ps, err := f.protocols.Get(pair); err == nil {
-		return ps
+		return f.limitProtocols(ps, 4) // TODO fixed for now
 	} else if err != cache.ErrCanNotLoadValue {
 		f.Logger.Error().
 			Stringer("token0", token0).
@@ -345,6 +345,29 @@ func (f *UniswapV4ProtocolFactory) GetProtocols(from token.Token, to token.Token
 	}
 
 	return nil
+}
+
+func (f *UniswapV4ProtocolFactory) limitProtocols(ps []protocol.Protocol, count int) []protocol.Protocol {
+	if len(ps) <= count {
+		return ps
+	}
+	var results, extras []protocol.Protocol
+	for _, v := range ps {
+		p := v.(*uniswapV4Protocol)
+		s := p.StaleState()
+		if s == nil {
+			extras = append(extras, v)
+		} else {
+			results = append(results, v)
+		}
+	}
+	slices.SortStableFunc(results, func(a, b protocol.Protocol) int {
+		return b.(*uniswapV4Protocol).StaleState().Liquidity.Cmp(a.(*uniswapV4Protocol).StaleState().Liquidity)
+	})
+	if len(results) > count {
+		results = results[:count]
+	}
+	return append(results, extras...)
 }
 
 func (f *UniswapV4ProtocolFactory) getProtocols(pair string) ([]protocol.Protocol, error) {
