@@ -219,6 +219,14 @@ func registerPolygonFactories(ctx protocol.Context) {
 			common.HexToAddress("0x67Df06D0a3c9ab146358C9CE97403C6b00B234d6"),
 		),
 	)
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Polygon,
+			common.HexToAddress("0xd24153244066F0afA9415563bFC7Ba248bfB7a51"), // DPP factory
+			common.HexToAddress("0x67Df06D0a3c9ab146358C9CE97403C6b00B234d6"),
+		),
+	)
 
 	// Dystopia
 	ctx.MustRegisterFactory(
