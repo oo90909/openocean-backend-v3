@@ -7,14 +7,17 @@ import (
 	"time"
 
 	"backend.v3/abis/generated/clober"
+	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 )
 
 type Liquidity struct {
@@ -72,9 +75,6 @@ func (p *cloberV2Protocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *cloberV2Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	if !args.PrevSupportExactOutput() {
-		return nil
-	}
 	state := p.State(blockNumber)
 	if state == nil || !state.IsOpened {
 		return nil
@@ -87,7 +87,10 @@ func (p *cloberV2Protocol) Compute(from token.Token, to token.Token, blockNumber
 }
 
 func (p *cloberV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	amount := b.EffectiveInput()
+	amount := constants.BigOne
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
 	deadline := uint64(time.Now().Add(2 * 60 * time.Second).Unix())
 	tokensToSettle := []common.Address{}
 	for _, addr := range []token.Token{from, to} {
@@ -96,6 +99,7 @@ func (p *cloberV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade
 		}
 	}
 
+	bias := big.NewInt(4 + 8*32)
 	data, _ := p.Abi.Pack("spend", []clober.IControllerSpendOrderParams{{
 		Id:             p.bookId,
 		LimitPrice:     constants.BigZero,
@@ -115,10 +119,55 @@ func (p *cloberV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade
 	call := b.BuildCallWithTargetAndValue(data, p.Address(), value)
 
 	if from.Native() {
-		b.Append(call)
+		if b.FirstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
+		}
 	} else {
-		approve, _ := b.SafeApproveCall(from, p.Address(), amount)
-		b.Append(approve, call)
+		approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+		if b.FirstInRoute {
+			b.Append(approve, call)
+		} else {
+			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
 	}
 	b.SetRfqDeadline(deadline)
+}
+
+func (p *cloberV2Protocol) processLog(s *cloberV2State, log *types.Log, header *types.Header) (*cloberV2State, error) {
+	switch log.Topics[0] {
+	case v2BookManagerAbi.Events["Make"].ID:
+		event := new(clober.CloberV2BookManagerMake)
+		if err := state.Unpack(event, "Make", v2BookManagerAbi, log); err != nil {
+			return nil, err
+		}
+		if p.bookId.Cmp(event.BookId) == 0 {
+			p.Invalidate()
+			return nil, nil
+		}
+		return s, nil
+	case v2BookManagerAbi.Events["Open"].ID:
+		event := new(clober.CloberV2BookManagerOpen)
+		if err := state.Unpack(event, "Open", v2BookManagerAbi, log); err != nil {
+			return nil, err
+		}
+		if p.bookId.Cmp(event.Id) == 0 {
+			p.Invalidate()
+			return nil, nil
+		}
+		return s, nil
+	case v2BookManagerAbi.Events["Take"].ID:
+		event := new(clober.CloberV2BookManagerTake)
+		if err := state.Unpack(event, "Take", v2BookManagerAbi, log); err != nil {
+			return nil, err
+		}
+		if p.bookId.Cmp(event.BookId) == 0 {
+			p.Invalidate()
+			return nil, nil
+		}
+		return s, nil
+	default:
+		return nil, nil
+	}
 }
