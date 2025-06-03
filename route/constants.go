@@ -49,6 +49,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82"), 18, "CAKE", "PancakeSwap Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xCC42724C6683B7E57334c4E856f4c9965ED682bD"), 18, "MATIC", "Matic Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xfdc66a08b0d0dc44c17bbd471b88f49f50cdd20f"), 18, "SDEX", "SmarDex Token"),
+		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d"), 18, "USD1", "World Liberty Financial USD"),
 	},
 	chain.Polygon: {
 		token.EtherOnChain(chain.Polygon),
