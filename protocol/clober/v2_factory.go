@@ -125,12 +125,10 @@ func (f *CloberV2ProtocolFactory) createProtocol(bookId *big.Int, unitSize *big.
 		base:     base,
 		quote:    quote,
 	}
-	p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
-	p.EnsureBaseProtocol(f, f.Address)
-	p.SkipSubscribe()
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.bookManager}, p.processLog)
+	p.EnsureBaseProtocolWithId(f, f.Address, cloberV2Id(f.ProtocolName(), bookId))
 	p.Abi = v2ControllerAbi
 	p.Flgs.Sendable = false
-	p.Flgs.RequireExactInput = true
 
 	return p
 }
