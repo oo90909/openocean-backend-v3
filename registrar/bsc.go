@@ -427,14 +427,14 @@ func registerBscFactories(ctx protocol.Context) {
 			common.HexToAddress("0x0aB58740A864d4ffFdefFa39C24Bf2845CdE9a09"),
 		),
 	)
-	ctx.MustRegisterFactory(
-		dodo.NewDodoV2ProtocolFactory(
-			ctx,
-			name.DodoV2Bsc,
-			common.HexToAddress("0xd9CAc3D964327e47399aebd8e1e6dCC4c251DaAE"), // DPP factory
-			common.HexToAddress("0xe5e9b0Cab984b58b7e7AE17707d633295d5a4C4d"),
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	dodo.NewDodoV2ProtocolFactory(
+	// 		ctx,
+	// 		name.DodoV2Bsc,
+	// 		common.HexToAddress("0xd9CAc3D964327e47399aebd8e1e6dCC4c251DaAE"), // DPP factory
+	// 		common.HexToAddress("0xe5e9b0Cab984b58b7e7AE17707d633295d5a4C4d"),
+	// 	),
+	// )
 
 	// ThenaFusion
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
