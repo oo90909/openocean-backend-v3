@@ -1,6 +1,7 @@
 package clober
 
 import (
+	"fmt"
 	"math/big"
 
 	"backend.v3/constants"
@@ -71,4 +72,8 @@ func quoteToBase(tick, quote *big.Int, roundingUp bool) *big.Int {
 	x := new(big.Int).Lsh(quote, PRICE_PRECISION)
 	price, _ := ToPrice(tick)
 	return Divide(x, price, roundingUp)
+}
+
+func cloberV2Id(protocolName string, bookId *big.Int) string {
+	return fmt.Sprint(protocolName, "-", bookId)
 }
