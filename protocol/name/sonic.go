@@ -32,4 +32,5 @@ var (
 	AaveStataSonic   ProtocolName = "AaveV3Stata"
 	AaveStataV2Sonic ProtocolName = "AaveV3StataV2"
 	StableJack       ProtocolName = "StableJack"
+	OriginARMSonic   ProtocolName = "OriginARM"
 )

@@ -404,6 +404,18 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Arm registry
+	ctx.MustRegisterFactory(
+		staking.NewArmRegistryFactory(
+			ctx,
+			name.OriginARMSonic,
+			common.HexToAddress("0x2F872623d1E1Af5835b08b0E49aAd2d81d649D30"),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb1e25689D55734FD3ffFc939c4C3Eb52DFf8A794"), 18), // OS
+			1,
+		),
+	)
+
 	// Aave stata
 	ctx.MustRegisterFactory(
 		wrapper.NewAaveStataProtocolFactory(
