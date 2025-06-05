@@ -322,7 +322,7 @@ func (f *UniswapV4ProtocolFactory) createProtocol(poolId common.Hash, key uniswa
 }
 
 func (f *UniswapV4ProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if from.Equals(to) {
+	if from.Equals(to) || token.NativeAndWrapper(from, to) {
 		return nil
 	}
 	token0, token1 := uniswapV4Token(from), uniswapV4Token(to)

@@ -2,6 +2,7 @@ package route
 
 import (
 	"math/big"
+	goslices "slices"
 
 	"backend.v3/config"
 	"backend.v3/constants"
@@ -157,15 +158,23 @@ func (r *Route) maxOutput() *big.Int {
 	return new(big.Int).Sub(output, gasFactor)
 }
 
-func overlap(reg protocol.Registry, first *Route, second *Route) bool {
+func (r *Route) reduce(ps set.Set[protocol.Protocol]) *Route {
+	for _, sr := range r.subRoutes {
+		sr.protocols = goslices.DeleteFunc(sr.protocols, func(p protocol.Protocol) bool { return ps.Has(p) })
+	}
+	return r
+}
+
+func overlap(reg protocol.Registry, first *Route, second *Route) (bool, set.Set[protocol.Protocol]) {
 	for _, firstSubRoute := range first.subRoutes {
 		for _, secondSubRoute := range second.subRoutes {
 			if firstSubRoute.conflicts(secondSubRoute) {
-				return true
+				return true, nil
 			}
 		}
 	}
 
+	ps := set.NewMapSet[protocol.Protocol]()
 	for id, firstInvolved := range first.involved {
 		p, ok := reg.GetProtocol(id)
 		if !ok {
@@ -179,10 +188,12 @@ func overlap(reg protocol.Registry, first *Route, second *Route) bool {
 		secondInvolved, ok := second.involved[id]
 		if ok {
 			intersection := firstInvolved.Intersect(secondInvolved)
-			return intersection.Size() > 0
+			if intersection.Size() > 0 {
+				ps.Add(p)
+			}
 		}
 	}
-	return false
+	return false, ps
 }
 
 func Reduce(reg protocol.Registry, routes []*Route) []*Route {
@@ -197,12 +208,21 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 		if !removed.Has(first) {
 			for j := i + 1; j < len(routes); j++ {
 				second := routes[j]
-				if !removed.Has(second) && overlap(reg, first, second) {
-					if outputs[i].Cmp(outputs[j]) >= 0 {
-						removed.Add(second)
-					} else {
-						removed.Add(first)
-						break
+				if !removed.Has(second) {
+					if ok, ps := overlap(reg, first, second); ok {
+						if outputs[i].Cmp(outputs[j]) >= 0 {
+							removed.Add(second)
+						} else {
+							removed.Add(first)
+							break
+						}
+					} else if ps.Size() > 0 {
+						if outputs[i].Cmp(outputs[j]) >= 0 {
+							second.reduce(ps)
+						} else {
+							first.reduce(ps)
+							break
+						}
 					}
 				}
 			}

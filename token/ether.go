@@ -74,3 +74,7 @@ func EtherOnChain(chainId chain.ChainId) Token {
 	stored, _ := etherCache.LoadOrStore(chainId, &ether{chainId: chainId})
 	return stored.(*ether)
 }
+
+func NativeAndWrapper(a, b Token) bool {
+	return (a.Native() && b.Equals(a.Wrapped())) || (b.Native() && a.Equals(b.Wrapped()))
+}
