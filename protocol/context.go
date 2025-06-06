@@ -238,6 +238,9 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 					defer close(pc)
 
 					protocols := f.GetProtocols(from, to)
+					if r, ok := f.(Reducer); ok {
+						protocols = r.Reduce(protocols)
+					}
 					for _, p := range protocols {
 						ctx.RegisterProtocol(p)
 						if predicate == nil || predicate(p) {

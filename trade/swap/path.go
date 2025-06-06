@@ -193,7 +193,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 		for i, r := range routes {
 			outputs[i] = r.Outputs()
 		}
-		dist := distribution.NewGreedyDistribution(outputs, pf.partition)
+		dist := distribution.NewSimpleDistribution(outputs, pf.partition)
 		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}

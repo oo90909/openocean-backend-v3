@@ -335,7 +335,7 @@ func (f *UniswapV4ProtocolFactory) GetProtocols(from token.Token, to token.Token
 		return nil
 	}
 	if ps, err := f.protocols.Get(pair); err == nil {
-		return f.limitProtocols(ps, 4) // TODO fixed for now
+		return ps
 	} else if err != cache.ErrCanNotLoadValue {
 		f.Logger.Error().
 			Stringer("token0", token0).
@@ -347,7 +347,8 @@ func (f *UniswapV4ProtocolFactory) GetProtocols(from token.Token, to token.Token
 	return nil
 }
 
-func (f *UniswapV4ProtocolFactory) limitProtocols(ps []protocol.Protocol, count int) []protocol.Protocol {
+func (f *UniswapV4ProtocolFactory) Reduce(ps []protocol.Protocol) []protocol.Protocol {
+	count := 4 // TODO fixed for now
 	if len(ps) <= count {
 		return ps
 	}
