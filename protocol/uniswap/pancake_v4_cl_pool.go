@@ -61,7 +61,7 @@ type pancakeV4CLProtocol struct {
 	tickSpacing *big.Int
 	parameters  [32]byte
 
-	ticks rfq.OffchainState[ke.Ticks]
+	ticks rfq.OffchainState[UniswapV4Ticks]
 }
 
 func (p *pancakeV4CLProtocol) NormalizeState(raw any, blockNumber uint64) any {
@@ -89,7 +89,7 @@ func (p *pancakeV4CLProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *pancakeV4CLProtocol) setTicks(ticks ke.Ticks) {
-	p.ticks.Set(&ticks)
+	p.ticks.Set(AsUniswapV4Ticks(ticks).Ensure(int(p.tickSpacing.Int64())))
 	if state := p.StaleState(); state != nil {
 		p.UpdateStateInRedis(state)
 	}
@@ -155,7 +155,7 @@ func (p *pancakeV4CLProtocol) Supports(t token.Token) bool {
 
 func (p *pancakeV4CLProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.Liquidity.Cmp(constants.BigZero) == 0 {
 		return nil
 	}
 	ticks := state.Ticks.Get()
@@ -262,7 +262,7 @@ func (p *pancakeV4CLProtocol) UnmarshalStateInRedis(value string) (any, uint64, 
 	if state != nil {
 		cast := state.(*uniswapV4State)
 		if cast.Ticks != nil {
-			p.ticks.Set(cast.Ticks.Get())
+			p.ticks.Set(cast.Ticks.Get().Ensure(int(p.tickSpacing.Int64())))
 		}
 		cast.Ticks = &p.ticks
 	}
