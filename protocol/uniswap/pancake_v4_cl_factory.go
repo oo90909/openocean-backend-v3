@@ -230,7 +230,7 @@ func (f *PancakeV4CLProtocolFactory) createProtocol(poolId common.Hash, key unis
 	after := p.AfterStateSet
 	p.AfterStateSet = func(s *uniswapV4State, blockNumber uint64) {
 		if s != nil && s.ticks != nil {
-			p.ticks.Set(&s.ticks)
+			p.ticks.Set(s.ticks)
 		}
 		after(s, blockNumber)
 	}
