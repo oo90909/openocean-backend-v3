@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"time"
 
+	pendleabi "backend.v3/abis/generated/pendle"
 	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
@@ -15,6 +16,7 @@ import (
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
@@ -302,6 +304,7 @@ func registerAvaxFactories(ctx protocol.Context) {
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)
+	registerAvaxStableJack(ctx)
 }
 
 func registerAvaxNerves(ctx protocol.Context) {
@@ -463,4 +466,44 @@ func registerAvaxCurves(ctx protocol.Context) {
 	// 		curve.V2Config{MetaExecutor: common.HexToAddress("0x58e57cA18B7A47112b877E31929798Cd3D703b0f"), Gas: 1_200_000},
 	// 	),
 	// )
+}
+
+func registerAvaxStableJack(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Avalanche)
+	// Stable Jack
+	ctx.MustRegisterFactory(
+		pendle.NewJackProtocolFactory(
+			ctx,
+			name.StableJackAvax,
+			common.HexToAddress("0x3272f8F59e2D60cBAC50d906b443a05A0776aF82"),
+		).Add(
+			common.HexToAddress("0xb79a06e4cbf379f4676983d1a6d83e996c3a63c4"),
+			common.HexToAddress("0xeF7F582334d5CEe6F8A7130d0B5B380E39f7817e"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xDf788AD40181894dA035B827cDF55C523bf52F67"), 18), // rsWAVAX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x737d122B69A732cDB7CE126C1e044c2bfB2fbfA1"), 18), // PT
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2Fb74DCAC32c49030D34649F0794F517f69B733A"), 18), // YT
+			pendleabi.DTokenRegistryGroupCore{
+				AToken:            common.HexToAddress("0xE8a62E85E4D835446337af532Ec2c8aD1c576f4D"),
+				XToken:            common.HexToAddress("0x737d122B69A732cDB7CE126C1e044c2bfB2fbfA1"),
+				BaseToken:         common.HexToAddress("0xf010696e0BE614511516bE0DdB89AFf06B6cA440"),
+				YieldBearingToken: common.HexToAddress("0xDf788AD40181894dA035B827cDF55C523bf52F67"),
+				WethToken:         common.HexToAddress("0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"),
+			},
+			1,
+		).Add(
+			common.HexToAddress("0xDb8b3Bd77b7a28c2835C9E8E3c15f7ADBc2Cd267"),
+			common.HexToAddress("0xF287cd1757b48c5eAA6D91854f1fD5d1886637C8"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x06d47F3fb376649c3A9Dafe069B3D6E35572219E"), 18), // savUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD46765985fb0E8AD889FD5eE3Db62722c4ecf58f"), 18), // PT
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1326a1b025BC099197654FE027A6B2361Fe4899c"), 18), // YT
+			pendleabi.DTokenRegistryGroupCore{
+				AToken:            common.HexToAddress("0x5c5925eB93E4c3DeD928a16A5f4E40c6561E7E83"),
+				XToken:            common.HexToAddress("0xD46765985fb0E8AD889FD5eE3Db62722c4ecf58f"),
+				BaseToken:         common.HexToAddress("0xC37914DacF56418A385a4883512Be8b8279c94C5"),
+				YieldBearingToken: common.HexToAddress("0x06d47F3fb376649c3A9Dafe069B3D6E35572219E"),
+				WethToken:         common.HexToAddress("0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"),
+			},
+			2,
+		),
+	)
 }
