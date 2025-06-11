@@ -103,10 +103,11 @@ func (f *FluidDexProtocolFactory) registerPools() (err error) {
 	if len(allPools) > 0 {
 		tl := token.TokenLocatorOfChain(f.ChainId())
 		for _, pool := range allPools {
-			pair := fmt.Sprintf("%s%s%s", pool.Token0, constants.PairSep, pool.Token1)
+
+			token0, _ := tl.MustLocate(pool.Token0)
+			token1, _ := tl.MustLocate(pool.Token1)
+			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
 			if !f.protocols.Has(pair) {
-				token0, _ := tl.MustLocate(pool.Token0)
-				token1, _ := tl.MustLocate(pool.Token1)
 				f.protocols.Set(pair, f.create(pool.Pool, token0, token1))
 			}
 		}
