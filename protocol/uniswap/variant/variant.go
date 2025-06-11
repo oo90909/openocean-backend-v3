@@ -64,4 +64,5 @@ const (
 	Sailor
 	UbeswapV3
 	Yaka
+	Honeypop
 )
