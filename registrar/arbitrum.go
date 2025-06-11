@@ -11,6 +11,7 @@ import (
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
@@ -841,6 +842,13 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xA51afAFe0263b40EdaEf0Df8781eA9aa03E381a3"),
 		config.TheGraphUrl("G5TsTKNi8yhPSV7kycaE23oWbqv9zzNqR49FoEQjzq1r"),
 		nil,
+	))
+
+	// Fluid
+	ctx.MustRegisterFactory(fluid.NewFluidDexProtocolFactory(
+		ctx,
+		name.FluidDexArb,
+		common.HexToAddress("0x666A400b8cDA0Dc9b59D61706B0F982dDdAF2d98"),
 	))
 
 	registerArbGambits(ctx)

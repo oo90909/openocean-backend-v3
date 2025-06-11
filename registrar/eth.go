@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gsm"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/maverick"
@@ -744,6 +745,13 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"),
 		config.TheGraphUrl("DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G"),
 		nil,
+	))
+
+	// Fluid
+	ctx.MustRegisterFactory(fluid.NewFluidDexProtocolFactory(
+		ctx,
+		name.FluidDexETH,
+		common.HexToAddress("0xC93876C0EEd99645DD53937b25433e311881A27C"),
 	))
 
 	registerVenus(ctx)

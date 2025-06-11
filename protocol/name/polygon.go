@@ -51,4 +51,5 @@ const (
 	WusdmPolygon        ProtocolName = "WUSDM"
 	ElkPolygon          ProtocolName = "ELK"
 	UniswapV4Polygon    ProtocolName = "UniswapV4"
+	FluidDexPolygon     ProtocolName = "FluidDex"
 )

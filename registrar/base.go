@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
@@ -610,6 +611,13 @@ func registerBaseFactories(ctx protocol.Context) {
 
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
+
+	// Fluid
+	ctx.MustRegisterFactory(fluid.NewFluidDexProtocolFactory(
+		ctx,
+		name.FluidDex,
+		common.HexToAddress("0x41E6055a282F8b7Abdb8D22Bcd85c2A0eE22e38A"),
+	))
 }
 
 func registerBaseGambits(ctx protocol.Context) {

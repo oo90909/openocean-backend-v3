@@ -55,4 +55,5 @@ const (
 	AaveStataV2Base     ProtocolName = "AaveV3StataV2"
 	CloberV2Base        ProtocolName = "CloberV2"
 	UniswapV4Base       ProtocolName = "UniswapV4"
+	FluidDex            ProtocolName = "FluidDex"
 )
