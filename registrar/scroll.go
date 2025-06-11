@@ -57,7 +57,7 @@ func registerScrollFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(
 		uniswap.NewUniswapV3ProtocolFactory(
 			ctx,
-			name.MetavaultLinea,
+			name.MetavaultV3Scroll,
 			common.HexToAddress("0x9367c561915f9D062aFE3b57B18e30dEC62b8488"),
 			uniswap.DefaultV3Fees,
 			uniswap.UniswapV3FactoryAbi,
@@ -244,5 +244,19 @@ func registerScrollFactories(ctx protocol.Context) {
 		common.HexToAddress("0xaaaaAAAACB71BF2C8CaE522EA5fa455571A74106"),
 		common.HexToAddress("0x62223e90605845Cf5CC6DAE6E0de4CDA130d6DDf"),
 	))
+
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Honeypop,
+			common.HexToAddress("0x1d25AF2b0992bf227b350860Ea80Bad47382CAf6"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Honeypop,
+				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
+			},
+		),
+	)
 
 }
