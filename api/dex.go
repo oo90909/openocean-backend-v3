@@ -98,6 +98,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStata, showable: true},
 		{code: name.AaveStataV2, showable: true},
 		{code: name.UniswapV4, showable: true},
+		{code: name.FluidDexETH, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -224,6 +225,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.WusdmPolygon, showable: true},
 		{code: name.ElkPolygon, showable: true},
 		{code: name.UniswapV4Polygon, showable: true},
+		{code: name.FluidDexPolygon, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},
@@ -306,6 +308,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStataArb, showable: true},
 		{code: name.AaveStataV2Arb, showable: true},
 		{code: name.UniswapV4Arb, showable: true},
+		{code: name.FluidDexArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -363,6 +366,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStataV2Base, showable: true},
 		{code: name.CloberV2Base, showable: true},
 		{code: name.UniswapV4Base, showable: true},
+		{code: name.FluidDex, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
