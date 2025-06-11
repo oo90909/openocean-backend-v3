@@ -31,15 +31,15 @@ func (f ProtocolFee) SwapFee(lpFee *big.Int) uint64 {
 }
 
 type uniswapV4State struct {
-	SqrtPriceX96 *big.Int                     `json:"sqrtX96"`
-	Tick         *big.Int                     `json:"tick"`
-	ProtocolFees []ProtocolFee                `json:"pf"`
-	LpFee        *big.Int                     `json:"lf"`
-	Liquidity    *big.Int                     `json:"liq"`
-	TickSpacing  *big.Int                     `json:"tickSpacing"`
-	Ticks        *rfq.OffchainState[ke.Ticks] `json:"ticks,omitempty"` // reuse kyber's ticks implementation
+	SqrtPriceX96 *big.Int                           `json:"sqrtX96"`
+	Tick         *big.Int                           `json:"tick"`
+	ProtocolFees []ProtocolFee                      `json:"pf"`
+	LpFee        *big.Int                           `json:"lf"`
+	Liquidity    *big.Int                           `json:"liq"`
+	TickSpacing  *big.Int                           `json:"tickSpacing"`
+	Ticks        *rfq.OffchainState[UniswapV4Ticks] `json:"ticks,omitempty"` // reuse kyber's ticks implementation
 
-	ticks ke.Ticks // transient holder for ticks
+	ticks *UniswapV4Ticks // transient holder for ticks
 }
 
 func (s *uniswapV4State) NewPool(from, token0, token1 token.Token) *entities.Pool {
@@ -50,7 +50,7 @@ func (s *uniswapV4State) NewPool(from, token0, token1 token.Token) *entities.Poo
 		protocolFee = s.ProtocolFees[1]
 	}
 	ticks := s.Ticks.Get()
-	return entities.NewPool(token0, token1, protocolFee.SwapFee(s.LpFee), s.SqrtPriceX96, s.Liquidity, int(s.Tick.Int64()), int(s.TickSpacing.Int64()), *ticks, *ticks, false)
+	return entities.NewPool(token0, token1, protocolFee.SwapFee(s.LpFee), s.SqrtPriceX96, s.Liquidity, int(s.Tick.Int64()), int(s.TickSpacing.Int64()), ticks, ticks, false)
 }
 
 func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswapV4State, error) {
@@ -62,7 +62,7 @@ func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswap
 		return nil, entities.ErrTickNotFound
 	}
 	liquidityDelta := delta
-	ticks := *s.Ticks.Get()
+	ticks := s.Ticks.Get().ticks
 	ticks = ticks.Update(tickLower, liquidityDelta, true)
 	ticks = ticks.Update(tickUpper, liquidityDelta, false)
 
@@ -80,7 +80,7 @@ func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswap
 		Liquidity:    liquidity,
 		TickSpacing:  s.TickSpacing,
 		Ticks:        s.Ticks,
-		ticks:        ticks,
+		ticks:        AsUniswapV4Ticks(ticks).Ensure(int(s.TickSpacing.Int64())),
 	}, nil
 }
 
