@@ -166,7 +166,7 @@ telos:
 scroll:
     websocketUrl: "wss://scroll-mainnet.g.alchemy.com/v2/WHLpXncPset5wB52TqgQFN1FCKck3eLn"
     jsonRpcUrl: "https://scroll-mainnet.g.alchemy.com/v2/WHLpXncPset5wB52TqgQFN1FCKck3eLn"
-    callerContract: "0xfE9a934A8607EF020aDf22D4431d6cE6005Aa4d3"
+    callerContract: "0x1aA298Ae7c53D8DAFA200ED49608649BFA76a446"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     pollingInterval: 30
