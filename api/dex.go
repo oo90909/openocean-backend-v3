@@ -485,6 +485,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV2Avax, showable: true},
 		{code: name.UniswapV3Avax, showable: true},
 		{code: name.DodoV2Avax, showable: true},
+		{code: name.StableJackAvax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
@@ -601,6 +602,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiSwapV3Scroll, showable: true},
 		{code: name.UniswapV3Scroll, showable: true},
 		{code: name.AmbientScroll, showable: true},
+		{code: name.MetavaultV3Scroll, showable: true},
+		{code: name.Honeypop, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
@@ -821,6 +824,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Stout, showable: true},
 		{code: name.AaveStataSonic, showable: true},
 		{code: name.AaveStataV2Sonic, showable: true},
+		{code: name.StableJack, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
