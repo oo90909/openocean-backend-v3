@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/mantis"
@@ -577,6 +578,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0x1095692A6237d83C6a72F3F5eFEdb9A670C49223"),
 		config.TheGraphUrl("CwpebM66AH5uqS5sreKij8yEkkPcHvmyEs7EwFtdM5ND"),
 		nil,
+	))
+
+	// Fluid
+	ctx.MustRegisterFactory(fluid.NewFluidDexProtocolFactory(
+		ctx,
+		name.FluidDexPolygon,
+		common.HexToAddress("0x18DeDd1cF3Af3537D4e726D2Aa81004D65DA8581"),
 	))
 
 	registerPolygonCurves(ctx)

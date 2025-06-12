@@ -18,4 +18,6 @@ var (
 	SushiSwapV3Scroll     ProtocolName = "SushiSwapV3"
 	UniswapV3Scroll       ProtocolName = "UniswapV3"
 	AmbientScroll         ProtocolName = "Ambient"
+	MetavaultV3Scroll     ProtocolName = "MetavaultV3"
+	Honeypop              ProtocolName = "Honeypop"
 )
