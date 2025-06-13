@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	DefaultRoutePartition    uint8 = 10
+	DefaultRoutePartition    uint8 = 20
 	DefaultSubRoutePartition uint8 = 50
 	SimpleRoutePartition     uint8 = 1
 	SimpleSubRoutePartition  uint8 = 1

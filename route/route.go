@@ -2,7 +2,6 @@ package route
 
 import (
 	"math/big"
-	goslices "slices"
 
 	"backend.v3/config"
 	"backend.v3/constants"
@@ -158,9 +157,22 @@ func (r *Route) maxOutput() *big.Int {
 	return new(big.Int).Sub(output, gasFactor)
 }
 
+type noopProtocol struct {
+	protocol.Protocol
+}
+
+func (*noopProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	return nil
+}
+
 func (r *Route) reduce(ps set.Set[protocol.Protocol]) *Route {
 	for _, sr := range r.subRoutes {
-		sr.protocols = goslices.DeleteFunc(sr.protocols, func(p protocol.Protocol) bool { return ps.Has(p) })
+		for i, p := range sr.protocols {
+			if ps.Has(p) {
+				sr.protocols[i] = &noopProtocol{Protocol: p}
+				sr.dists[r.partition-1] = nil
+			}
+		}
 	}
 	return r
 }
