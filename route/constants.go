@@ -333,7 +333,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x59524D5667B299c0813Ba3c99a11C038a3908fBC"), 18, "YOKO", "Yoko"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6, "USDT", "Bridged USDT (Sonic Labs)"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x6202B9f02E30E5e1c62Cc01E4305450E5d83b926"), 6, "xUSD", "Staked Stream USD"),
-		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 6, "wOS", "Wrapped Origin Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 18, "wOS", "Wrapped Origin Sonic"),
 	},
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
