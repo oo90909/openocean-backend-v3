@@ -141,6 +141,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x6e84a6216eA6dACC71eE8E6b0a5B7322EEbC0fDd"), 18, "JOE", "JoeToken"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xDf788AD40181894dA035B827cDF55C523bf52F67"), 18, "rsAVAX", "Yak Milk Suzaku Restaked sAVAX"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x06d47F3fb376649c3A9Dafe069B3D6E35572219E"), 18, "savUSD", "Staked avUSD"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x24dE8771bC5DdB3362Db529Fc3358F2df3A0E346"), 18, "avUSD", "avUSD"),
 	},
 	chain.Fantom: {
 		token.EtherOnChain(chain.Fantom),
