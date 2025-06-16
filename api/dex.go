@@ -873,6 +873,18 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelodromeV2Swell, showable: true},
 		{code: name.VelodromeV3Swell, showable: true},
 	},
+	chain.Hyper: {
+		{code: name.Whyper, showable: false, fixed: true},
+		{code: name.HyperSwapV2, showable: true},
+		{code: name.HyperSwapV3, showable: true},
+		{code: name.Hypurr, showable: true},
+		{code: name.KittenSwap, showable: true},
+		{code: name.KittenSwapCL, showable: true},
+		{code: name.Laminar, showable: true},
+		{code: name.LaminarV3, showable: true},
+		{code: name.CurveHyper, showable: true},
+		{code: name.CurveV2Hyper, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
