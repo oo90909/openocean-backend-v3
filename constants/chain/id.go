@@ -197,7 +197,7 @@ var (
 		Flare:     2 * time.Second,
 		MonadTest: 500 * time.Millisecond,
 		Swell:     2 * time.Second,
-		Hyper:     10 * time.Second,
+		Hyper:     time.Second,
 	}
 )
 
