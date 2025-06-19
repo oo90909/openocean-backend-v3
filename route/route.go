@@ -170,7 +170,6 @@ func (r *Route) reduce(ps set.Set[protocol.Protocol]) *Route {
 		for i, p := range sr.protocols {
 			if ps.Has(p) {
 				sr.protocols[i] = &noopProtocol{Protocol: p}
-				sr.dists[r.partition-1] = nil
 			}
 		}
 	}
