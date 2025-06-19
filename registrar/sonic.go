@@ -454,25 +454,25 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
 	))
-	// ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
-	// 	ctx,
-	// 	name.BalancerV3StableSonic,
-	// 	common.HexToAddress("0x6187f6c78ca4d89490d959e9c629b93214e6776e"),
-	// 	common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-	// 	common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
-	// 	common.HexToAddress("0x8A83Aa9bb7C4Cff14ae0aEcec0fB9ef234901c0C"),
-	// ))
-	// ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
-	// 	ctx,
-	// 	name.BalancerV3GyroESonic,
-	// 	balancer.PoolTypeGyroE,
-	// 	common.HexToAddress("0xf023731dD8758D7C869af10005e6380Cb57775a9"),
-	// 	common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
-	// 	common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
-	// ))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableSonic,
+		common.HexToAddress("0x6187f6c78ca4d89490d959e9c629b93214e6776e"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
+		common.HexToAddress("0x8A83Aa9bb7C4Cff14ae0aEcec0fB9ef234901c0C"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3GyroESonic,
+		balancer.PoolTypeGyroE,
+		common.HexToAddress("0xf023731dD8758D7C869af10005e6380Cb57775a9"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
+	))
 
-	// registerSonicCurves(ctx)
-	// registerSonicStableJack(ctx)
+	registerSonicCurves(ctx)
+	registerSonicStableJack(ctx)
 }
 
 func registerSonicCurves(ctx protocol.Context) {
