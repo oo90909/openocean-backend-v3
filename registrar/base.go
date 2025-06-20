@@ -612,7 +612,7 @@ func registerBaseFactories(ctx protocol.Context) {
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 
-	Fluid
+	// Fluid
 	ctx.MustRegisterFactory(fluid.NewFluidDexProtocolFactory(
 		ctx,
 		name.FluidDex,
