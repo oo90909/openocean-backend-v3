@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/maverick"
@@ -595,6 +596,24 @@ func registerBaseFactories(ctx protocol.Context) {
 			"https://subgraph.satsuma-prod.com/f6a8c4889b7b/clober/v2-core-subgraph-base/api",
 			true,
 			100,
+		),
+	)
+
+	// DodoV2
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Base,
+			common.HexToAddress("0x200D866Edf41070DE251Ef92715a6Ea825A5Eb80"), // DSP factory
+			common.HexToAddress("0x4aAe1d041C01078725dB016BA4D4F72455CaF931"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		dodo.NewDodoV2ProtocolFactory(
+			ctx,
+			name.DodoV2Base,
+			common.HexToAddress("0xc0F9553Df63De5a97Fe64422c8578D0657C360f7"), // DPP factory
+			common.HexToAddress("0x4aAe1d041C01078725dB016BA4D4F72455CaF931"),
 		),
 	)
 
