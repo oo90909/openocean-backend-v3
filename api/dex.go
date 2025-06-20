@@ -99,6 +99,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStataV2, showable: true},
 		{code: name.UniswapV4, showable: true},
 		{code: name.FluidDexETH, showable: true},
+		{code: name.Gammaswap, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -367,6 +368,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CloberV2Base, showable: true},
 		{code: name.UniswapV4Base, showable: true},
 		{code: name.FluidDex, showable: true},
+		{code: name.GammaswapBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

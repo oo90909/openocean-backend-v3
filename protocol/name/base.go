@@ -56,4 +56,5 @@ const (
 	CloberV2Base        ProtocolName = "CloberV2"
 	UniswapV4Base       ProtocolName = "UniswapV4"
 	FluidDex            ProtocolName = "FluidDex"
+	GammaswapBase       ProtocolName = "Gammaswap"
 )

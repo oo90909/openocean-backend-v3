@@ -63,4 +63,5 @@ const (
 	AaveStataV2  ProtocolName = "AaveV3StataV2"
 	UniswapV4    ProtocolName = "UniswapV4"
 	FluidDexETH  ProtocolName = "FluidDex"
+	Gammaswap    ProtocolName = "Gammaswap"
 )

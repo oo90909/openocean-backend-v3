@@ -612,11 +612,20 @@ func registerBaseFactories(ctx protocol.Context) {
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
 
-	// Fluid
+	Fluid
 	ctx.MustRegisterFactory(fluid.NewFluidDexProtocolFactory(
 		ctx,
 		name.FluidDex,
 		common.HexToAddress("0x41E6055a282F8b7Abdb8D22Bcd85c2A0eE22e38A"),
+	))
+
+	// Gammaswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.GammaswapBase,
+		common.HexToAddress("0x9a9a171c69cc811dc6b59bb2f9990e34a22fc971"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
 	))
 }
 

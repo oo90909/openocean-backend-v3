@@ -754,6 +754,15 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xC93876C0EEd99645DD53937b25433e311881A27C"),
 	))
 
+	// Gammaswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Gammaswap,
+		common.HexToAddress("0x5FbE219e88f6c6F214Ce6f5B1fcAa0294F31aE1b"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 
