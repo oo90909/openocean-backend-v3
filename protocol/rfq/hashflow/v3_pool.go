@@ -80,7 +80,13 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	quoteAmount, _ := new(big.Int).SetString(q.QuoteAmount, 0)
 	var txId [32]byte
 	hex.Decode(txId[:], []byte(q.TxId[2:]))
-	signature, _ := hex.DecodeString(sign.Quotes[0].Signature[2:])
+	var signature []byte
+	if !strings.HasPrefix(sign.Quotes[0].Signature, "0x") {
+		signature, _ = hex.DecodeString(sign.Quotes[0].Signature)
+	} else {
+		signature, _ = hex.DecodeString(sign.Quotes[0].Signature[2:])
+	}
+
 	data, _ := p.Abi.Pack("tradeRFQT", hashflow.IQuoteRFQTQuote{
 		Pool:                     q.Pool,
 		ExternalAccount:          q.ExternalAccount,

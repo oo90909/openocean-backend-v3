@@ -34,6 +34,7 @@ type markets struct {
 	Yt              string `json:"yt"`
 	Sy              string `json:"sy"`
 	UnderlyingAsset string `json:"underlyingAsset"`
+	Expiry          string `json:"expiry"`
 }
 
 type pendleClient struct {
@@ -56,6 +57,7 @@ type pendleState struct {
 	State        *readState `json:"rs"`
 	Index        *big.Int   `json:"index"`
 	ExchangeRate *big.Int   `json:"er"`
+	IsExpired    bool       `json:"e"`
 }
 
 type MarketPreCompute struct {
@@ -99,6 +101,9 @@ func (hc *pendleClient) marketMakers(chainId chain.ChainId) (*marketMakers, erro
 }
 
 func (s *pendleState) compute(baseIn bool, input *big.Int) *big.Int {
+	if s.IsExpired {
+		return constants.BigZero
+	}
 
 	readState := s.State
 	index := pyIndexCurrent(s.Index, s.ExchangeRate)
