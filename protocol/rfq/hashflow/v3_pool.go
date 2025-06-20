@@ -82,7 +82,7 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	var txId [32]byte
 	hex.Decode(txId[:], []byte(q.TxId[2:]))
 	var signature []byte
-	if p.Factory().ChainId() == chain.Eth {
+	if p.Factory().ChainId() == chain.Eth && !strings.HasPrefix(sign.Quotes[0].Signature, "0x") {
 		signature, _ = hex.DecodeString(sign.Quotes[0].Signature)
 	} else {
 		signature, _ = hex.DecodeString(sign.Quotes[0].Signature[2:])
