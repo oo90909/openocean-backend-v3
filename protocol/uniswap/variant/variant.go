@@ -65,4 +65,6 @@ const (
 	UbeswapV3
 	Yaka
 	Honeypop
+	HyperSwap
+	Laminar
 )

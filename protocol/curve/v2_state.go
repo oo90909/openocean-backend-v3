@@ -99,32 +99,32 @@ type curveV2State struct {
 	Constants *curveV2Constants `json:"-"`
 
 	// used by tweakPrice()
-	LastPricesTimestamp *big.Int `json:"lpts"`
-	XcpProfit           *big.Int `json:"xcp"`
-	VirtualPrice        *big.Int `json:"vp"`
-	AllowedExtraProfit  *big.Int `json:"aep"`
-	AdjustmentStep      *big.Int `json:"astep"`
+	//LastPricesTimestamp *big.Int `json:"lpts"`
+	XcpProfit          *big.Int `json:"xcp"`
+	VirtualPrice       *big.Int `json:"vp"`
+	AllowedExtraProfit *big.Int `json:"aep"`
+	AdjustmentStep     *big.Int `json:"astep"`
 }
 
 func (s *curveV2State) clone() *curveV2State {
 	c := &curveV2State{
-		Killed:              s.Killed,
-		InitialAGamma:       s.InitialAGamma,
-		InitialAGammaTime:   s.InitialAGammaTime,
-		FutureAGamma:        s.FutureAGamma,
-		FuturaAGammaTime:    s.FuturaAGammaTime,
-		FeeGamma:            s.FeeGamma,
-		MidFee:              s.MidFee,
-		OutFee:              s.OutFee,
-		D:                   s.D,
-		Token:               s.Token,
-		TokenSupply:         s.TokenSupply,
-		Constants:           s.Constants,
-		LastPricesTimestamp: s.LastPricesTimestamp,
-		XcpProfit:           s.XcpProfit,
-		VirtualPrice:        s.VirtualPrice,
-		AllowedExtraProfit:  s.AllowedExtraProfit,
-		AdjustmentStep:      s.AdjustmentStep,
+		Killed:            s.Killed,
+		InitialAGamma:     s.InitialAGamma,
+		InitialAGammaTime: s.InitialAGammaTime,
+		FutureAGamma:      s.FutureAGamma,
+		FuturaAGammaTime:  s.FuturaAGammaTime,
+		FeeGamma:          s.FeeGamma,
+		MidFee:            s.MidFee,
+		OutFee:            s.OutFee,
+		D:                 s.D,
+		Token:             s.Token,
+		TokenSupply:       s.TokenSupply,
+		Constants:         s.Constants,
+		//LastPricesTimestamp: s.LastPricesTimestamp,
+		XcpProfit:          s.XcpProfit,
+		VirtualPrice:       s.VirtualPrice,
+		AllowedExtraProfit: s.AllowedExtraProfit,
+		AdjustmentStep:     s.AdjustmentStep,
 	}
 	c.Balances = make([]*big.Int, len(s.Balances))
 	for i, b := range s.Balances {

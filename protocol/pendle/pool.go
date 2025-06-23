@@ -59,6 +59,7 @@ func (p *pendleProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		State:        fromPendleState(abi.ConvertType(raws[0], state).(*pendle.MarketState)),
 		Index:        raws[1].(*big.Int),
 		ExchangeRate: raws[2].(*big.Int),
+		IsExpired:    raws[3].(bool),
 	}
 	return s
 }
@@ -71,6 +72,7 @@ func (p *pendleProtocol) Calls() []*multicall.ContractCall {
 		mc.Call("readState", p.Address()),
 		yt.Call("pyIndexStored"),
 		sy.Call("exchangeRate"),
+		mc.Call("isExpired"),
 	}
 }
 

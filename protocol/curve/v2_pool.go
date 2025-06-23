@@ -31,32 +31,32 @@ type curveV2Protocol struct {
 func (p *curveV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	state := &curveV2State{
-		InitialAGamma:       raws[0].(*big.Int),
-		InitialAGammaTime:   raws[1].(*big.Int),
-		FutureAGamma:        raws[2].(*big.Int),
-		FuturaAGammaTime:    raws[3].(*big.Int),
-		FeeGamma:            raws[4].(*big.Int),
-		MidFee:              raws[5].(*big.Int),
-		OutFee:              raws[6].(*big.Int),
-		D:                   raws[7].(*big.Int),
-		TokenSupply:         raws[8].(*big.Int),
-		Constants:           newV2Constants(p.tokens),
-		LastPricesTimestamp: raws[9].(*big.Int),
-		XcpProfit:           raws[10].(*big.Int),
-		VirtualPrice:        raws[11].(*big.Int),
-		AllowedExtraProfit:  raws[12].(*big.Int),
-		AdjustmentStep:      raws[13].(*big.Int),
+		InitialAGamma:     raws[0].(*big.Int),
+		InitialAGammaTime: raws[1].(*big.Int),
+		FutureAGamma:      raws[2].(*big.Int),
+		FuturaAGammaTime:  raws[3].(*big.Int),
+		FeeGamma:          raws[4].(*big.Int),
+		MidFee:            raws[5].(*big.Int),
+		OutFee:            raws[6].(*big.Int),
+		D:                 raws[7].(*big.Int),
+		TokenSupply:       raws[8].(*big.Int),
+		Constants:         newV2Constants(p.tokens),
+		//LastPricesTimestamp: raws[9].(*big.Int),
+		XcpProfit:          raws[9].(*big.Int),
+		VirtualPrice:       raws[10].(*big.Int),
+		AllowedExtraProfit: raws[11].(*big.Int),
+		AdjustmentStep:     raws[12].(*big.Int),
 	}
 	n := len(p.tokens)
 	state.Balances = make([]*big.Int, n)
 	for i := range p.tokens {
-		state.Balances[i] = raws[i+14].(*big.Int)
+		state.Balances[i] = raws[i+13].(*big.Int)
 	}
 	state.Prices = make([]curveV2Price, n-1)
 	for i := 0; i < n-1; i++ {
-		state.Prices[i].Scale = raws[14+n+i*3].(*big.Int)
-		state.Prices[i].Oracle = raws[15+n+i*3].(*big.Int)
-		state.Prices[i].Last = raws[16+n+i*3].(*big.Int)
+		state.Prices[i].Scale = raws[13+n+i*3].(*big.Int)
+		state.Prices[i].Oracle = raws[14+n+i*3].(*big.Int)
+		state.Prices[i].Last = raws[15+n+i*3].(*big.Int)
 	}
 	if p.config.PoolToken == constants.ZeroAddress {
 		state.Token = raws[len(raws)-1].(common.Address)
@@ -78,7 +78,7 @@ func (p *curveV2Protocol) Calls() []*multicall.ContractCall {
 		mc.Call("out_fee"),
 		mc.Call("D"),
 		multicall.NewContract(p.config.PoolToken, abis.Erc20Abi).Call("totalSupply"),
-		mc.Call("last_prices_timestamp"),
+		//mc.Call("last_prices_timestamp"),
 		mc.Call("xcp_profit"),
 		mc.Call("virtual_price"),
 		mc.Call("allowed_extra_profit"),

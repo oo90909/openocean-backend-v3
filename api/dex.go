@@ -367,6 +367,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CloberV2Base, showable: true},
 		{code: name.UniswapV4Base, showable: true},
 		{code: name.FluidDex, showable: true},
+		{code: name.DodoV2Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -829,6 +830,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStataSonic, showable: true},
 		{code: name.AaveStataV2Sonic, showable: true},
 		{code: name.StableJack, showable: true},
+		{code: name.OriginARMSonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
@@ -872,6 +874,18 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AmbientSwell, showable: true},
 		{code: name.VelodromeV2Swell, showable: true},
 		{code: name.VelodromeV3Swell, showable: true},
+	},
+	chain.Hyper: {
+		{code: name.Whyper, showable: false, fixed: true},
+		{code: name.HyperSwapV2, showable: true},
+		{code: name.HyperSwapV3, showable: true},
+		{code: name.Hypurr, showable: true},
+		{code: name.KittenSwap, showable: true},
+		{code: name.KittenSwapCL, showable: true},
+		{code: name.Laminar, showable: true},
+		{code: name.LaminarV3, showable: true},
+		{code: name.CurveHyper, showable: true},
+		{code: name.CurveV2Hyper, showable: true},
 	},
 }
 

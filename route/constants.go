@@ -141,6 +141,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x6e84a6216eA6dACC71eE8E6b0a5B7322EEbC0fDd"), 18, "JOE", "JoeToken"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xDf788AD40181894dA035B827cDF55C523bf52F67"), 18, "rsAVAX", "Yak Milk Suzaku Restaked sAVAX"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x06d47F3fb376649c3A9Dafe069B3D6E35572219E"), 18, "savUSD", "Staked avUSD"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x24dE8771bC5DdB3362Db529Fc3358F2df3A0E346"), 18, "avUSD", "avUSD"),
 	},
 	chain.Fantom: {
 		token.EtherOnChain(chain.Fantom),
@@ -333,7 +334,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x59524D5667B299c0813Ba3c99a11C038a3908fBC"), 18, "YOKO", "Yoko"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6, "USDT", "Bridged USDT (Sonic Labs)"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x6202B9f02E30E5e1c62Cc01E4305450E5d83b926"), 6, "xUSD", "Staked Stream USD"),
-		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 6, "wOS", "Wrapped Origin Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 18, "wOS", "Wrapped Origin Sonic"),
 	},
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
@@ -369,5 +370,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Swell, common.HexToAddress("0xA6cB988942610f6731e664379D15fFcfBf282b44"), 18, "weETH", "Wrapped eETH"),
 		token.NewCachedToken(chain.Swell, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
 		token.NewCachedToken(chain.Swell, common.HexToAddress("0x7c98E0779EB5924b3ba8cE3B17648539ed5b0Ecc"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
+	},
+	chain.Hyper: {
+		token.EtherOnChain(chain.Hyper),
+		token.EtherOnChain(chain.Hyper).Wrapped(),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDeOFT"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"), 6, "USD₮0", "USD₮0"),
 	},
 }
