@@ -1,0 +1,15 @@
+package name
+
+// Hyper
+var (
+	Whyper       ProtocolName = "Whyper"
+	HyperSwapV2  ProtocolName = "HyperSwapV2"
+	HyperSwapV3  ProtocolName = "HyperSwapV3"
+	Hypurr       ProtocolName = "HypurrFi"
+	KittenSwap   ProtocolName = "KittenSwap"
+	KittenSwapCL ProtocolName = "KittenSwapCL"
+	Laminar      ProtocolName = "Laminar"
+	LaminarV3    ProtocolName = "LaminarV3"
+	CurveHyper   ProtocolName = "Curve"
+	CurveV2Hyper ProtocolName = "CurveV2"
+)

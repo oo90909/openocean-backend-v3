@@ -371,4 +371,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Swell, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
 		token.NewCachedToken(chain.Swell, common.HexToAddress("0x7c98E0779EB5924b3ba8cE3B17648539ed5b0Ecc"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 	},
+	chain.Hyper: {
+		token.EtherOnChain(chain.Hyper),
+		token.EtherOnChain(chain.Hyper).Wrapped(),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDeOFT"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"), 6, "USD₮0", "USD₮0"),
+	},
 }
