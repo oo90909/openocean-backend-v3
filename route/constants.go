@@ -141,6 +141,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x6e84a6216eA6dACC71eE8E6b0a5B7322EEbC0fDd"), 18, "JOE", "JoeToken"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0xDf788AD40181894dA035B827cDF55C523bf52F67"), 18, "rsAVAX", "Yak Milk Suzaku Restaked sAVAX"),
 		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x06d47F3fb376649c3A9Dafe069B3D6E35572219E"), 18, "savUSD", "Staked avUSD"),
+		token.NewCachedToken(chain.Avalanche, common.HexToAddress("0x24dE8771bC5DdB3362Db529Fc3358F2df3A0E346"), 18, "avUSD", "avUSD"),
 	},
 	chain.Fantom: {
 		token.EtherOnChain(chain.Fantom),
@@ -333,7 +334,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x59524D5667B299c0813Ba3c99a11C038a3908fBC"), 18, "YOKO", "Yoko"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x6047828dc181963ba44974801FF68e538dA5eaF9"), 6, "USDT", "Bridged USDT (Sonic Labs)"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x6202B9f02E30E5e1c62Cc01E4305450E5d83b926"), 6, "xUSD", "Staked Stream USD"),
-		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 6, "wOS", "Wrapped Origin Sonic"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 18, "wOS", "Wrapped Origin Sonic"),
 	},
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
