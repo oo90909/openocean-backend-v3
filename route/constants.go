@@ -376,5 +376,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Hyper).Wrapped(),
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDeOFT"),
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"), 6, "USD₮0", "USD₮0"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xBe6727B535545C67d5cAa73dEa54865B92CF7907"), 18, "UETH", "Unit Ethereum"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x02c6a2fA58cC01A18B8D9E00eA48d65E4dF26c70"), 18, "feUSD", "feUSD"),
 	},
 }
