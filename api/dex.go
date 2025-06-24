@@ -373,6 +373,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FluidDex, showable: true},
 		{code: name.DodoV2Base, showable: true},
 		{code: name.GammaswapBase, showable: true},
+		{code: name.Yo, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
