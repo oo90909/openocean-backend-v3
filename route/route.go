@@ -3,7 +3,6 @@ package route
 import (
 	"math/big"
 
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/set"
@@ -128,14 +127,14 @@ func (r *Route) Description(parts uint8) trade.Route {
 }
 
 func (r *Route) setConnectorEdges() {
-	if config.Master() {
-		go func() {
-			d := ConnectorsDiscovererOfChain(r.from.ChainId()).(*graphConnectorsDiscoverer)
-			for _, sr := range r.subRoutes {
-				d.ch <- [2]token.Token{sr.from, sr.to}
-			}
-		}()
-	}
+	// if config.Master() {
+	// 	go func() {
+	// 		d := ConnectorsDiscovererOfChain(r.from.ChainId()).(*graphConnectorsDiscoverer)
+	// 		for _, sr := range r.subRoutes {
+	// 			d.ch <- [2]token.Token{sr.from, sr.to}
+	// 		}
+	// 	}()
+	// }
 }
 
 func (r *Route) maxOutput() *big.Int {
