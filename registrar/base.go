@@ -240,6 +240,8 @@ func registerBaseFactories(ctx protocol.Context) {
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
+		).Disable(
+			common.HexToAddress("0xfDAd0872bed539b943d5704be24A35A322B940D9"),
 		),
 	)
 
