@@ -100,6 +100,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV4, showable: true},
 		{code: name.FluidDexETH, showable: true},
 		{code: name.Gammaswap, showable: true},
+		{code: name.BalancerV3StableEth, showable: true},
+		{code: name.BalancerV3WeightedEth, showable: true},
+		{code: name.BalancerV3GyroEEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
