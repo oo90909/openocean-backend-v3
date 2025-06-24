@@ -66,6 +66,5 @@ const (
 	Gammaswap             ProtocolName = "Gammaswap"
 	BalancerV3StableEth   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedEth ProtocolName = "BalancerV3 Weighted"
-	BalancerV3Gyro2Eth    ProtocolName = "BalancerV3 Gyro2CLP"
 	BalancerV3GyroEEth    ProtocolName = "BalancerV3 GyroECLP"
 )
