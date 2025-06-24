@@ -805,8 +805,8 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
 	))
 
-	// registerVenus(ctx)
-	// registerCurves(ctx)
+	registerVenus(ctx)
+	registerCurves(ctx)
 
 }
 
