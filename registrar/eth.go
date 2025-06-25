@@ -754,6 +754,57 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xC93876C0EEd99645DD53937b25433e311881A27C"),
 	))
 
+	// Gammaswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Gammaswap,
+		common.HexToAddress("0x5FbE219e88f6c6F214Ce6f5B1fcAa0294F31aE1b"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// BalancerV3
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableEth,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0xB9d01CA61b9C181dA1051bFDd28e1097e920AB14"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableEth,
+		common.HexToAddress("0xD53F5d8d926fb2a0f7Be614B16e649B8aC102D83"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+		common.HexToAddress("0xb18fA0cb5DE8cecB8899AAE6e38b1B7ed77885dA"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableEth,
+		common.HexToAddress("0x355bd33f0033066bb3de396a6d069be57353ad95"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+		common.HexToAddress("0xBDbADc891BB95DEE80eBC491699228EF0f7D6fF1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3WeightedEth,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0x201efd508c8dfe9de1a13c2452863a78cb2a86cc"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3GyroEEth,
+		balancer.PoolTypeGyroE,
+		common.HexToAddress("0xE9B0a3bc48178D7FE2F5453C8bc1415d73F966d0"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	))
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 
