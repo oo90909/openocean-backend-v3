@@ -72,6 +72,8 @@ func (r *Route) WithinProtocols(predicate protocol.Predicate, part uint8) bool {
 }
 
 func (r *Route) BuildCalls(b *trade.CallsBuilder, part uint8) {
+	defer r.setConnectorEdges()
+
 	for i, sr := range r.subRoutes {
 		var prev, next *subRoute
 		if i > 0 {
@@ -85,6 +87,8 @@ func (r *Route) BuildCalls(b *trade.CallsBuilder, part uint8) {
 }
 
 func (r *Route) Description(parts uint8) trade.Route {
+	defer r.setConnectorEdges()
+
 	subRoutes := make([]trade.SubRoute, 0, len(r.subRoutes))
 	idx := parts - 1
 
@@ -122,6 +126,17 @@ func (r *Route) Description(parts uint8) trade.Route {
 	}
 }
 
+func (r *Route) setConnectorEdges() {
+	// if config.Master() {
+	// 	go func() {
+	// 		d := ConnectorsDiscovererOfChain(r.from.ChainId()).(*graphConnectorsDiscoverer)
+	// 		for _, sr := range r.subRoutes {
+	// 			d.ch <- [2]token.Token{sr.from, sr.to}
+	// 		}
+	// 	}()
+	// }
+}
+
 func (r *Route) maxOutput() *big.Int {
 	output, gas, _ := r.outputs.Output(r.partition - 1)
 	priceToNative, ok := r.pricesToNative[r.to.Address()]
@@ -141,15 +156,35 @@ func (r *Route) maxOutput() *big.Int {
 	return new(big.Int).Sub(output, gasFactor)
 }
 
-func overlap(reg protocol.Registry, first *Route, second *Route) bool {
+type noopProtocol struct {
+	protocol.Protocol
+}
+
+func (*noopProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	return nil
+}
+
+func (r *Route) reduce(ps set.Set[protocol.Protocol]) *Route {
+	for _, sr := range r.subRoutes {
+		for i, p := range sr.protocols {
+			if ps.Has(p) {
+				sr.protocols[i] = &noopProtocol{Protocol: p}
+			}
+		}
+	}
+	return r
+}
+
+func overlap(reg protocol.Registry, first *Route, second *Route) (bool, set.Set[protocol.Protocol]) {
 	for _, firstSubRoute := range first.subRoutes {
 		for _, secondSubRoute := range second.subRoutes {
 			if firstSubRoute.conflicts(secondSubRoute) {
-				return true
+				return true, nil
 			}
 		}
 	}
 
+	ps := set.NewMapSet[protocol.Protocol]()
 	for id, firstInvolved := range first.involved {
 		p, ok := reg.GetProtocol(id)
 		if !ok {
@@ -163,10 +198,12 @@ func overlap(reg protocol.Registry, first *Route, second *Route) bool {
 		secondInvolved, ok := second.involved[id]
 		if ok {
 			intersection := firstInvolved.Intersect(secondInvolved)
-			return intersection.Size() > 0
+			if intersection.Size() > 0 {
+				ps.Add(p)
+			}
 		}
 	}
-	return false
+	return false, ps
 }
 
 func Reduce(reg protocol.Registry, routes []*Route) []*Route {
@@ -181,12 +218,21 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 		if !removed.Has(first) {
 			for j := i + 1; j < len(routes); j++ {
 				second := routes[j]
-				if !removed.Has(second) && overlap(reg, first, second) {
-					if outputs[i].Cmp(outputs[j]) >= 0 {
-						removed.Add(second)
-					} else {
-						removed.Add(first)
-						break
+				if !removed.Has(second) {
+					if ok, ps := overlap(reg, first, second); ok {
+						if outputs[i].Cmp(outputs[j]) >= 0 {
+							removed.Add(second)
+						} else {
+							removed.Add(first)
+							break
+						}
+					} else if ps.Size() > 0 {
+						if outputs[i].Cmp(outputs[j]) >= 0 {
+							second.reduce(ps)
+						} else {
+							first.reduce(ps)
+							break
+						}
 					}
 				}
 			}

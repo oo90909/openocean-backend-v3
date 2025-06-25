@@ -124,3 +124,7 @@ type CallableFactory interface {
 
 	AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []Protocol
 }
+
+type Reducer interface {
+	Reduce([]Protocol) []Protocol
+}

@@ -129,7 +129,14 @@ func (c Connectors) Hash() string {
 }
 
 func DefaultConnectors(chainId chain.ChainId) Connectors {
-	return defaultConnectors[chainId]
+	tl := token.TokenLocatorOfChain(chainId)
+	d := defaultConnectors[chainId]
+	cs := make(Connectors, len(d))
+	for i, c := range d {
+		// reload tokens via locator to apply hooks
+		cs[i], _ = tl.Locate(c.Address())
+	}
+	return cs
 }
 
 func CustomizedConnectors(chainId chain.ChainId, tokens []common.Address) Connectors {
@@ -140,6 +147,6 @@ func CustomizedConnectors(chainId chain.ChainId, tokens []common.Address) Connec
 			connectors = append(connectors, c)
 		}
 	}
-	cs, _ := defaultConnectors[chainId].AddFirst(connectors...)
+	cs, _ := DefaultConnectors(chainId).AddFirst(connectors...)
 	return cs
 }

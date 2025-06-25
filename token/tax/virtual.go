@@ -14,6 +14,7 @@ import (
 	"backend.v3/pkg/rdb"
 	"backend.v3/pkg/slices"
 	"backend.v3/token"
+	"backend.v3/token/graph"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -27,6 +28,14 @@ type virtualAgentToken struct {
 	BuyTaxBasisPoints       *big.Int         `json:"bt"`
 	TotalSellTaxBasisPoints *big.Int         `json:"tst"`
 	SellTaxBasisPoints      *big.Int         `json:"st"`
+}
+
+func (t *virtualAgentToken) GraphId() int64 {
+	return t.Token.(graph.GraphIder).GraphId()
+}
+
+func (t *virtualAgentToken) SetGraphId(id int64) {
+	t.Token.(graph.GraphIdSetter).SetGraphId(id)
 }
 
 func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {

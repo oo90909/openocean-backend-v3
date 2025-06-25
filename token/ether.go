@@ -61,6 +61,10 @@ func (e *ether) Stable() bool {
 	return false
 }
 
+func (e *ether) GraphId() int64 {
+	return 0
+}
+
 var etherCache sync.Map
 
 func EtherOnChain(chainId chain.ChainId) Token {
@@ -69,4 +73,8 @@ func EtherOnChain(chainId chain.ChainId) Token {
 	}
 	stored, _ := etherCache.LoadOrStore(chainId, &ether{chainId: chainId})
 	return stored.(*ether)
+}
+
+func NativeAndWrapper(a, b Token) bool {
+	return (a.Native() && b.Equals(a.Wrapped())) || (b.Native() && a.Equals(b.Wrapped()))
 }

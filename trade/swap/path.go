@@ -97,6 +97,12 @@ func (pf *pathFinder) ensureConnectors() {
 			pf.toConnector = pf.ctx.UnderlyingOf(pf.to)
 		}
 	}
+	// depth := pf.deepLevel
+	// if pf.fromConnector != nil || pf.toConnector != nil {
+	// 	depth++
+	// }
+	// d := route.ConnectorsDiscovererOfChain(pf.ctx.ChainId())
+	// pf.connectors = d.DiscoverConnectors(pf.from, pf.to, pf.connectors, int(depth))
 }
 
 func (pf *pathFinder) ensurePricesToNative() {
@@ -187,7 +193,7 @@ func (pf *pathFinder) compute(amount *big.Int, blockNumber uint64) *pathFinder {
 		for i, r := range routes {
 			outputs[i] = r.Outputs()
 		}
-		dist := distribution.NewComputationOutputsDistribution(outputs, pf.partition)
+		dist := distribution.NewSimpleDistribution(outputs, pf.partition)
 		pf.distribution = dist.Compute(pf.pricesToNative[pf.to.Address()], pf.gasPrice)
 		pf.routes = routes
 	}

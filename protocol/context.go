@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"backend.v3/token/graph"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
@@ -75,6 +76,7 @@ var contextInstances = chain.NewChainInstances(func(chainId chain.ChainId) (*pro
 			}
 		})
 	}
+	token.RegisterHook(chainId, graph.GraphIdHook)
 	return ctx, nil
 })
 
@@ -236,6 +238,9 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 					defer close(pc)
 
 					protocols := f.GetProtocols(from, to)
+					if r, ok := f.(Reducer); ok {
+						protocols = r.Reduce(protocols)
+					}
 					for _, p := range protocols {
 						ctx.RegisterProtocol(p)
 						if predicate == nil || predicate(p) {

@@ -125,7 +125,7 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 				}
 			}
 		}
-		dist = distribution.NewComputationOutputsDistribution(outputs, sr.partition)
+		dist = distribution.NewGreedyDistribution(outputs, sr.partition)
 		sr.dists[idx] = dist.Compute(sr.parent.pricesToNative[sr.to.Address()], sr.parent.gasPrice)
 		if idx == sr.parent.partition-1 {
 			sr.maximums = outputs // this case will always meet
@@ -137,9 +137,11 @@ func (sr *subRoute) compute(idx uint8, amount *big.Int, blockNumber uint64, prev
 func (sr *subRoute) conflicts(other *subRoute) bool {
 	if sr.from.Equals(other.from) && sr.to.Equals(other.to) {
 		return !slices.Every(sr.protocols, func(_ int, e protocol.Protocol) bool {
-			return e.Factory().Flags().Wrapping
+			f := e.Factory().Flags()
+			return f.Wrapping || f.Rfq
 		}) || !slices.Every(other.protocols, func(_ int, e protocol.Protocol) bool {
-			return e.Factory().Flags().Wrapping
+			f := e.Factory().Flags()
+			return f.Wrapping || f.Rfq
 		})
 	}
 	if sr.from.Equals(other.to) && sr.to.Equals(other.from) {
