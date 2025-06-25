@@ -637,6 +637,41 @@ func registerBaseFactories(ctx protocol.Context) {
 		name.FluidDex,
 		common.HexToAddress("0x41E6055a282F8b7Abdb8D22Bcd85c2A0eE22e38A"),
 	))
+
+	// Gammaswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.GammaswapBase,
+		common.HexToAddress("0x9a9a171c69cc811dc6b59bb2f9990e34a22fc971"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// yo
+	ctx.MustRegisterFactory(
+		staking.NewYoWrapperFactory(
+			ctx,
+			name.Yo,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4200000000000000000000000000000000000006"), 18), // WETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3a43aec53490cb9fa922847385d82fe25d0e9de7"), 18), // yoETH
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewYoWrapperFactory(
+			ctx,
+			name.Yo,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"), 18), // WBTC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xbcbc8cb4d1e8ed048a6276a5e94a3e952660bcbc"), 18), // yoBTC
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewYoWrapperFactory(
+			ctx,
+			name.Yo,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"), 18), // USDC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0000000f2eb9f69274678c76222b35eec7588a65"), 18), // yoUSD
+		),
+	)
 }
 
 func registerBaseGambits(ctx protocol.Context) {

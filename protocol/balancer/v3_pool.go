@@ -44,10 +44,16 @@ func (p *baseBalanceV3Protocol) erc4626States(raws []any) []*protocol.Erc4626Sta
 	var idx int
 	for i, asset := range p.assets {
 		if asset != nil {
+			var do uint8
+			if p.tokens[i].Decimals() < asset.Decimals() {
+				do = asset.Decimals() - p.tokens[i].Decimals()
+			} else {
+				do = p.tokens[i].Decimals() - asset.Decimals()
+			}
 			states[i] = &protocol.Erc4626State{
 				TotalSupply:   raws[idx*2].(*big.Int),
 				TotalAssets:   raws[idx*2+1].(*big.Int),
-				DecimalOffset: p.tokens[i].Decimals() - asset.Decimals(),
+				DecimalOffset: do,
 			}
 			idx++
 		}

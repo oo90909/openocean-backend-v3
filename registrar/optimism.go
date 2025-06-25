@@ -358,6 +358,40 @@ func registerOptimismFactories(ctx protocol.Context) {
 		nil,
 	))
 
+	// BalancerV3
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableOp,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0x268e2ee1413d768b6e2dc3f5a4ddc9ae03d9af42"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xad89051bed8d96f045e8912ae1672c6c0bf8a85e"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3WeightedOp,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0x0f08eef2c785aa5e7539684af04755dec1347b7c"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xad89051bed8d96f045e8912ae1672c6c0bf8a85e"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableOp,
+		common.HexToAddress("0x3beb058de1a25dd24223fd9e1796df8589429ace"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xad89051bed8d96f045e8912ae1672c6c0bf8a85e"),
+		common.HexToAddress("0xF39CA6ede9BF7820a952b52f3c94af526bAB9015"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3GyroEOp,
+		balancer.PoolTypeGyroE,
+		common.HexToAddress("0x22625eedd92c81a219a83e1dc48f88d54786b017"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xad89051bed8d96f045e8912ae1672c6c0bf8a85e"),
+	))
+
 	registerOpCurves(ctx)
 	registerOpGambits(ctx)
 }
