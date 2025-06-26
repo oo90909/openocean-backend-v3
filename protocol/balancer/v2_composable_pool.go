@@ -138,8 +138,8 @@ func (p *balancerV2ComposableStableProtocol) computeJoin(t token.Token, blockNum
 	}
 	return func(idx uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := state.compute(i, state.BptIndex, input)
-		output, _, err := compute(idx, output)
-		return output, constants.BigZero, err
+		output, gas, err := compute(idx, output)
+		return output, new(big.Int).Add(gas, new(big.Int).Div(gas, constants.BigTwo)), err
 	}
 }
 
@@ -159,6 +159,6 @@ func (p *balancerV2ComposableStableProtocol) computeExit(t token.Token, blockNum
 			return output, gas, err
 		}
 		output = state.compute(state.BptIndex, j, output)
-		return output, constants.BigZero, err
+		return output, new(big.Int).Add(gas, new(big.Int).Div(gas, constants.BigTwo)), err
 	}
 }
