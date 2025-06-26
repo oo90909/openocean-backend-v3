@@ -78,7 +78,7 @@ bsc:
     websocketUrl: "https://bsc-dataseed.bnbchain.org"
     jsonRpcUrl: "https://bsc-dataseed.bnbchain.org"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x43412489Fe93404f9A60F1BF654A26256aa74565"
+    callerContract: "0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x394767C060fC000f7AE5fbe907C442fbC5f6d1B9"
     useOffchainOracle: true
