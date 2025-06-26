@@ -106,6 +106,21 @@ type v3StableState struct {
 	Paused         bool                     `json:"ps"`
 	ScalingFactors []*big.Int               `json:"sl"`
 	Erc4626States  []*protocol.Erc4626State `json:"erc4626"`
+	Invariant      *big.Int                 `json:"inv"`
+}
+
+func (s *v3StableState) ensureInvariant() {
+	defer func() {
+		if r := recover(); r != nil {
+			s.Invariant = constants.BigZero
+		}
+	}()
+
+	balances := make([]*big.Int, len(s.Balances))
+	for k, b := range s.Balances {
+		balances[k] = mulDown(b, s.Rates[k])
+	}
+	s.Invariant = s.invariant(balances)
 }
 
 func (s *v3StableState) compute(i, j int, input *big.Int) (output *big.Int) {
@@ -134,7 +149,7 @@ func (s *v3StableState) computeWithBalances(i, j int, input *big.Int, balances [
 	newBalances := make([]*big.Int, len(balances))
 	copy(newBalances, balances)
 
-	invariant := s.invariant(newBalances) // invariant calculation of composable stable pools will always round down
+	invariant := new(big.Int).Set(s.Invariant)
 	newBalances[i] = new(big.Int).Add(newBalances[i], input)
 	balance := s.balanceGivenInvariant(newBalances, invariant, j)
 
@@ -274,6 +289,7 @@ func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int)
 		Rates:          s.Rates,
 		Paused:         s.Paused,
 		ScalingFactors: s.ScalingFactors,
+		Invariant:      s.Invariant,
 	}
 	if s.MaxSurgeFeePercentage.Cmp(s.SwapFee) >= 0 {
 		_, newBalances := s.computeWithBalances(i, j, mulDown(new(big.Int).Mul(input, s.ScalingFactors[i]), s.Rates[i]), balances)

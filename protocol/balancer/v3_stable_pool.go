@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
+	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -29,6 +30,7 @@ func (p *balancerV3StableProtocol) NormalizeState(raw any, blockNumber uint64) a
 		ScalingFactors: b.ScalingFactors,
 		Erc4626States:  p.erc4626States(raws[4:]),
 	}
+	s.ensureInvariant()
 	return s
 }
 
@@ -46,7 +48,7 @@ func (p *balancerV3StableProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV3StableProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Paused {
+	if state == nil || state.Paused || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
 		return nil
 	}
 
@@ -80,6 +82,7 @@ func (p *balancerV3StableSurgeProtocol) NormalizeState(raw any, blockNumber uint
 		SurgeThresholdPercentage: raws[4].(*big.Int),
 		MaxSurgeFeePercentage:    raws[5].(*big.Int),
 	}
+	s.ensureInvariant()
 	return s
 }
 
@@ -100,7 +103,7 @@ func (p *balancerV3StableSurgeProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV3StableSurgeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Paused {
+	if state == nil || state.Paused || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
 		return nil
 	}
 
