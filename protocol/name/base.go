@@ -59,4 +59,5 @@ const (
 	DodoV2Base          ProtocolName = "DODOv2"
 	GammaswapBase       ProtocolName = "Gammaswap"
 	Yo                  ProtocolName = "YO"
+	BebopBase           ProtocolName = "Bebop"
 )

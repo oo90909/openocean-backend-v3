@@ -67,4 +67,5 @@ const (
 	BalancerV3StableEth   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedEth ProtocolName = "BalancerV3 Weighted"
 	BalancerV3GyroEEth    ProtocolName = "BalancerV3 GyroECLP"
+	BebopEth              ProtocolName = "Bebop"
 )

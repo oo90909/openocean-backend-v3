@@ -21,6 +21,7 @@ import (
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
+	"backend.v3/protocol/rfq/bebop"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -803,6 +804,17 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xE9B0a3bc48178D7FE2F5453C8bc1415d73F966d0"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	))
+
+	// Bebop
+	ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
+		ctx,
+		name.BebopEth,
+		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
+		"https://api.bebop.xyz",
+		"wss://api.bebop.xyz",
+		"5cb73c60-9285-4550-bdd2-e4edde746df9",
+		"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	))
 
 	registerVenus(ctx)

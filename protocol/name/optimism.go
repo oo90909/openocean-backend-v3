@@ -31,4 +31,5 @@ var (
 	BalancerV3StableOp   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedOp ProtocolName = "BalancerV3 Weighted"
 	BalancerV3GyroEOp    ProtocolName = "BalancerV3 GyroECLP"
+	BebopOp              ProtocolName = "Bebop"
 )

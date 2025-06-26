@@ -103,6 +103,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableEth, showable: true},
 		{code: name.BalancerV3WeightedEth, showable: true},
 		{code: name.BalancerV3GyroEEth, showable: true},
+		{code: name.BebopEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -173,6 +174,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV4Bin, showable: false},
 		{code: name.NativeV2Bsc, showable: true},
 		{code: name.UniswapV4Bsc, showable: true},
+		{code: name.BebopBsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -313,6 +315,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveStataV2Arb, showable: true},
 		{code: name.UniswapV4Arb, showable: true},
 		{code: name.FluidDexArb, showable: true},
+		{code: name.BebopArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -374,6 +377,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DodoV2Base, showable: true},
 		{code: name.GammaswapBase, showable: true},
 		{code: name.Yo, showable: true},
+		{code: name.BebopBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -454,6 +458,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableOp, showable: true},
 		{code: name.BalancerV3WeightedOp, showable: true},
 		{code: name.BalancerV3GyroEOp, showable: true},
+		{code: name.BebopOp, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
