@@ -7,13 +7,28 @@ import (
 )
 
 type v2StableState struct {
-	Balances []*big.Int `json:"bals"`
-	Amp      *big.Int   `json:"amp"`
-	SwapFee  *big.Int   `json:"fee"`
-	Rates    []*big.Int `json:"rates"`
+	Balances  []*big.Int `json:"bals"`
+	Amp       *big.Int   `json:"amp"`
+	SwapFee   *big.Int   `json:"fee"`
+	Rates     []*big.Int `json:"rates"`
+	Invariant *big.Int   `json:"inv"`
 }
 
-func (s *v2StableState) compute(i, j int, input *big.Int, composable bool) (output *big.Int) {
+func (s *v2StableState) ensureInvariant() {
+	defer func() {
+		if r := recover(); r != nil {
+			s.Invariant = constants.BigZero
+		}
+	}()
+
+	balances := make([]*big.Int, len(s.Balances))
+	for k, b := range s.Balances {
+		balances[k] = mulDown(b, s.Rates[k])
+	}
+	s.Invariant = s.invariant(balances, true)
+}
+
+func (s *v2StableState) compute(i, j int, input *big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
 			output = constants.BigZero
@@ -29,7 +44,7 @@ func (s *v2StableState) compute(i, j int, input *big.Int, composable bool) (outp
 		balances[k] = mulDown(b, s.Rates[k])
 	}
 
-	invariant := s.invariant(balances, !composable) // invariant calculation of composable stable pools will always round down
+	invariant := new(big.Int).Set(s.Invariant)
 	balances[i] = new(big.Int).Add(balances[i], input)
 	balance := s.balanceGivenInvariant(balances, invariant, j)
 

@@ -13,6 +13,21 @@ type v2ComposableStableState struct {
 	Supply   *big.Int `json:"supply"`
 }
 
+func (s *v2ComposableStableState) ensureInvariant() {
+	defer func() {
+		if r := recover(); r != nil {
+			s.Invariant = constants.BigZero
+		}
+	}()
+
+	balances := make([]*big.Int, len(s.Balances))
+	for k, b := range s.Balances {
+		balances[k] = mulDown(b, s.Rates[k])
+	}
+	balances = slices.Delete(balances, s.BptIndex, s.BptIndex+1)
+	s.Invariant = s.invariant(balances, false)
+}
+
 func (s *v2ComposableStableState) compute(i, j int, input *big.Int) (output *big.Int) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -35,12 +50,13 @@ func (s *v2ComposableStableState) compute(i, j int, input *big.Int) (output *big
 			j--
 		}
 		stable := &v2StableState{
-			Balances: balances,
-			Amp:      s.Amp,
-			SwapFee:  s.SwapFee,
-			Rates:    rates,
+			Balances:  balances,
+			Amp:       s.Amp,
+			SwapFee:   s.SwapFee,
+			Rates:     rates,
+			Invariant: s.Invariant,
 		}
-		return stable.compute(i, j, input, true)
+		return stable.compute(i, j, input)
 	}
 
 	fee := mulUp(input, s.SwapFee)
@@ -95,7 +111,7 @@ func (s *v2ComposableStableState) joinSwap(balances []*big.Int, amounts []*big.I
 		newBalances[i] = new(big.Int).Add(b, amount)
 	}
 
-	invariantRatio = divDownFixed(s.invariant(newBalances, false), s.invariant(balances, false))
+	invariantRatio = divDownFixed(s.invariant(newBalances, false), s.Invariant)
 	if invariantRatio.Cmp(one) > 0 {
 		return mulDown(s.Supply, new(big.Int).Sub(invariantRatio, one))
 	}
@@ -103,7 +119,7 @@ func (s *v2ComposableStableState) joinSwap(balances []*big.Int, amounts []*big.I
 }
 
 func (s *v2ComposableStableState) exitSwap(balances []*big.Int, idx int, input *big.Int) *big.Int {
-	invariant := s.invariant(balances, false)
+	invariant := new(big.Int).Set(s.Invariant)
 	newInvariant := mulUp(divUpFixed(new(big.Int).Sub(s.Supply, input), s.Supply), invariant)
 	balance := s.balanceGivenInvariant(balances, newInvariant, idx)
 	amount := new(big.Int).Sub(balances[idx], balance)

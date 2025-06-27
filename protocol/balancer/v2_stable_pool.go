@@ -32,12 +32,14 @@ func (p *balancerV2StableProtocol) NormalizeState(raw any, blockNumber uint64) a
 		}
 	}
 
-	return &v2StableState{
+	s := &v2StableState{
 		Balances: raws[0].([]any)[1].([]*big.Int),
 		Amp:      raws[1].([]any)[0].(*big.Int),
 		SwapFee:  raws[2].(*big.Int),
 		Rates:    rates,
 	}
+	s.ensureInvariant()
+	return s
 }
 
 func (p *balancerV2StableProtocol) Calls() []*multicall.ContractCall {
@@ -56,7 +58,7 @@ func (p *balancerV2StableProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV2StableProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
 		return nil
 	}
 
@@ -70,7 +72,7 @@ func (p *balancerV2StableProtocol) Compute(from token.Token, to token.Token, blo
 	gas := big.NewInt(130_000) // TODO gas price
 
 	var compute distribution.Compute = func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(indices.i, indices.j, input, false), gas, nil
+		return state.compute(indices.i, indices.j, input), gas, nil
 	}
 	if indices.i < 0 {
 		if c, ok := p.composableBackend(); ok && indices.j >= 0 {
@@ -97,12 +99,14 @@ func (p *balancerV2StableProtocol) processLog(s *v2StableState, log *types.Log, 
 			if err := p.processBalances(balances, log); err != nil {
 				return nil, err
 			}
-			return &v2StableState{
+			s := &v2StableState{
 				Balances: balances,
 				Amp:      s.Amp,
 				SwapFee:  s.SwapFee,
 				Rates:    s.Rates,
-			}, nil
+			}
+			s.ensureInvariant()
+			return s, nil
 		}
 		return nil, nil
 	}
@@ -115,10 +119,11 @@ func (p *balancerV2StableProtocol) processLog(s *v2StableState, log *types.Log, 
 			return nil, err
 		}
 		return &v2StableState{
-			Balances: s.Balances,
-			Amp:      event.CurrentValue,
-			SwapFee:  s.SwapFee,
-			Rates:    s.Rates,
+			Balances:  s.Balances,
+			Amp:       event.CurrentValue,
+			SwapFee:   s.SwapFee,
+			Rates:     s.Rates,
+			Invariant: s.Invariant,
 		}, nil
 
 	case p.Abi.Events["PriceRateCacheUpdated"].ID:
@@ -134,10 +139,11 @@ func (p *balancerV2StableProtocol) processLog(s *v2StableState, log *types.Log, 
 		copy(rates, s.Rates)
 		rates[i] = mulDown(constants.BigPows[36-p.tokens[i].Decimals()], event.Rate)
 		return &v2StableState{
-			Balances: s.Balances,
-			Amp:      s.Amp,
-			SwapFee:  s.SwapFee,
-			Rates:    rates,
+			Balances:  s.Balances,
+			Amp:       s.Amp,
+			SwapFee:   s.SwapFee,
+			Rates:     rates,
+			Invariant: s.Invariant,
 		}, nil
 
 	default:

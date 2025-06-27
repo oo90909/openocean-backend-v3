@@ -21,7 +21,7 @@ type balancerV2ComposableStableProtocol struct {
 
 func (p *balancerV2ComposableStableProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
-	return &v2ComposableStableState{
+	s := &v2ComposableStableState{
 		v2StableState: v2StableState{
 			Balances: raws[0].([]any)[1].([]*big.Int),
 			Amp:      raws[1].([]any)[0].(*big.Int),
@@ -31,6 +31,8 @@ func (p *balancerV2ComposableStableProtocol) NormalizeState(raw any, blockNumber
 		BptIndex: int(raws[4].(*big.Int).Int64()),
 		Supply:   raws[5].(*big.Int),
 	}
+	s.ensureInvariant()
+	return s
 }
 
 func (p *balancerV2ComposableStableProtocol) Calls() []*multicall.ContractCall {
@@ -48,7 +50,7 @@ func (p *balancerV2ComposableStableProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV2ComposableStableProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
 		return nil
 	}
 
@@ -89,7 +91,7 @@ func (p *balancerV2ComposableStableProtocol) processLog(s *v2ComposableStableSta
 			if err := p.processBalances(balances, log); err != nil {
 				return nil, err
 			}
-			return &v2ComposableStableState{
+			s := &v2ComposableStableState{
 				v2StableState: v2StableState{
 					Balances: balances,
 					Amp:      s.Amp,
@@ -98,7 +100,9 @@ func (p *balancerV2ComposableStableProtocol) processLog(s *v2ComposableStableSta
 				},
 				BptIndex: s.BptIndex,
 				Supply:   s.Supply,
-			}, nil
+			}
+			s.ensureInvariant()
+			return s, nil
 		}
 		return nil, nil
 	}
@@ -112,10 +116,11 @@ func (p *balancerV2ComposableStableProtocol) processLog(s *v2ComposableStableSta
 		}
 		return &v2ComposableStableState{
 			v2StableState: v2StableState{
-				Balances: s.Balances,
-				Amp:      event.CurrentValue,
-				SwapFee:  s.SwapFee,
-				Rates:    s.Rates,
+				Balances:  s.Balances,
+				Amp:       event.CurrentValue,
+				SwapFee:   s.SwapFee,
+				Rates:     s.Rates,
+				Invariant: s.Invariant,
 			},
 			BptIndex: s.BptIndex,
 			Supply:   s.Supply,
