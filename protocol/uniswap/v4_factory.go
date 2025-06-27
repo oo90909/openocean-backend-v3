@@ -139,43 +139,47 @@ func (f *UniswapV4ProtocolFactory) loadTicks() {
 			}
 		case <-t.C:
 			if len(poolIds) > 0 {
-				go func(poolIds []string) (err error) {
-					defer func() {
-						if err != nil {
-							f.Logger.Error().Int("pools", len(poolIds)).Err(err).Msg("failed to load ticks")
-						}
-						for _, poolId := range poolIds {
-							if p, loaded := pools.LoadAndDelete(poolId); loaded && err != nil {
-								p.(*uniswapV4Protocol).Invalidate() // TODO retry
+				size := 30
+
+				for i := 0; i < len(poolIds); i += size {
+					go func(poolIds []string) (err error) {
+						defer func() {
+							if err != nil {
+								f.Logger.Error().Int("pools", len(poolIds)).Err(err).Msg("failed to load ticks")
+							}
+							for _, poolId := range poolIds {
+								if p, loaded := pools.LoadAndDelete(poolId); loaded && err != nil {
+									p.(*uniswapV4Protocol).Invalidate() // TODO retry
+								}
+							}
+						}()
+
+						f.Logger.Debug().Int("pools", len(poolIds)).Msg("loading ticks")
+						ticks := make(map[string]ke.Ticks)
+						query := defaultV4TickQuery
+						for skip := 0; ; skip += 1000 {
+							var ts []V4GraphTick
+							ts, err = query(f.client, skip, poolIds...)
+							if err != nil {
+								return
+							}
+							for i := range ts {
+								poolId := string(ts[i].PoolAddress)
+								ticks[poolId] = append(ticks[poolId], ts[i].Tick())
+							}
+							if len(ts) < 1000 {
+								break
 							}
 						}
-					}()
-
-					f.Logger.Debug().Int("pools", len(poolIds)).Msg("loading ticks")
-					ticks := make(map[string]ke.Ticks)
-					query := defaultV4TickQuery
-					for skip := 0; ; skip += 1000 {
-						var ts []V4GraphTick
-						ts, err = query(f.client, skip, poolIds...)
-						if err != nil {
-							return
+						for k, v := range ticks {
+							slices.SortStableFunc(v, func(a, b ke.Tick) int { return a.Index.Cmp(b.Index) })
+							if p, loaded := pools.Load(k); loaded {
+								p.(*uniswapV4Protocol).setTicks(v)
+							}
 						}
-						for i := range ts {
-							poolId := string(ts[i].PoolAddress)
-							ticks[poolId] = append(ticks[poolId], ts[i].Tick())
-						}
-						if len(ts) < 1000 {
-							break
-						}
-					}
-					for k, v := range ticks {
-						slices.SortStableFunc(v, func(a, b ke.Tick) int { return a.Index.Cmp(b.Index) })
-						if p, loaded := pools.Load(k); loaded {
-							p.(*uniswapV4Protocol).setTicks(v)
-						}
-					}
-					return
-				}(poolIds)
+						return
+					}(poolIds[i:min(i+size, len(poolIds))])
+				}
 
 				poolIds = make([]string, 0)
 			}
