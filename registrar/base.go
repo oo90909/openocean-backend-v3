@@ -662,16 +662,16 @@ func registerBaseFactories(ctx protocol.Context) {
 		staking.NewYoWrapperFactory(
 			ctx,
 			name.Yo,
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"), 18), // WBTC
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xbcbc8cb4d1e8ed048a6276a5e94a3e952660bcbc"), 18), // yoBTC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"), 8), // WBTC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xbcbc8cb4d1e8ed048a6276a5e94a3e952660bcbc"), 8), // yoBTC
 		),
 	)
 	ctx.MustRegisterFactory(
 		staking.NewYoWrapperFactory(
 			ctx,
 			name.Yo,
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"), 18), // USDC
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0000000f2eb9f69274678c76222b35eec7588a65"), 18), // yoUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"), 6), // USDC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0000000f2eb9f69274678c76222b35eec7588a65"), 6), // yoUSD
 		),
 	)
 }
