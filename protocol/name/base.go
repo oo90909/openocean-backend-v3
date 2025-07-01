@@ -60,4 +60,5 @@ const (
 	GammaswapBase       ProtocolName = "Gammaswap"
 	Yo                  ProtocolName = "YO"
 	BebopBase           ProtocolName = "Bebop"
+	DexalotBase         ProtocolName = "Dexalot"
 )

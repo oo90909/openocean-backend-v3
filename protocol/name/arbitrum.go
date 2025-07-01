@@ -73,4 +73,5 @@ const (
 	UniswapV4Arb          ProtocolName = "UniswapV4"
 	FluidDexArb           ProtocolName = "FluidDex"
 	BebopArb              ProtocolName = "Bebop"
+	DexalotArb            ProtocolName = "Dexalot"
 )
