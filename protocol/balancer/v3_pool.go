@@ -18,6 +18,11 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
+var (
+	minWrapAmount = big.NewInt(10000)
+	minSwapAmount = big.NewInt(1000000)
+)
+
 type baseBalanceV3Protocol struct {
 	vault    common.Address
 	router   common.Address
@@ -159,13 +164,27 @@ func (i *v3Indices) J() int {
 }
 
 func (i *v3Indices) wrap(amount *big.Int, states []*protocol.Erc4626State) (*big.Int, *big.Int, bool) {
+	if amount.Cmp(minWrapAmount) < 0 {
+		return constants.BigZero, constants.BigZero, true
+	}
 	state := states[i.assetI]
-	return state.Deposit(amount), state.Gas(), i.assetI == i.tokenJ
+	output := state.Deposit(amount)
+	if output.Cmp(minWrapAmount) < 0 {
+		return constants.BigZero, constants.BigZero, true
+	}
+	return output, state.Gas(), i.assetI == i.tokenJ
 }
 
 func (i *v3Indices) unwrap(amount *big.Int, states []*protocol.Erc4626State) (*big.Int, *big.Int, bool) {
+	if amount.Cmp(minWrapAmount) < 0 {
+		return constants.BigZero, constants.BigZero, true
+	}
 	state := states[i.assetJ]
-	return state.Redeem(amount), state.Gas(), i.assetJ == i.tokenI
+	output := state.Redeem(amount)
+	if output.Cmp(minWrapAmount) < 0 {
+		return constants.BigZero, constants.BigZero, true
+	}
+	return output, state.Gas(), i.assetJ == i.tokenI
 }
 
 func (i *v3Indices) wrapOrUnwrap(amount *big.Int, states []*protocol.Erc4626State, in bool) (*big.Int, *big.Int, bool) {
