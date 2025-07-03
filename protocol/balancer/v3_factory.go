@@ -9,6 +9,7 @@ import (
 	"backend.v3/abis/generated/balancer"
 	"backend.v3/config"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/set"
@@ -153,9 +154,9 @@ func (f *BalancerV3ProtocolFactory) addProtocol(pool common.Address, addresses [
 		}
 		assets := make([]token.Token, len(raws))
 		for i, raw := range raws {
-			addr := raw.(common.Address)
-			if addr != constants.ZeroAddress {
-				if assets[i], err = tl.MustLocate(addr); err != nil {
+			asset := raw.(common.Address)
+			if f.validAsset(asset) {
+				if assets[i], err = tl.MustLocate(asset); err != nil {
 					return
 				}
 			}
@@ -340,4 +341,14 @@ func (f *BalancerV3ProtocolFactory) add(pool common.Address) (err error) {
 	}
 	err = f.addProtocol(pool, tokens)
 	return
+}
+
+func (f *BalancerV3ProtocolFactory) validAsset(asset common.Address) bool {
+	if f.ChainId() == chain.Eth {
+		if asset.Hex() == "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3" {
+			// USDe's staked 0x9D39A5DE30e57443BfF2A8307A4256c8797A3497 cannot perform redeem or withdraw by vault
+			return false
+		}
+	}
+	return asset != constants.ZeroAddress
 }
