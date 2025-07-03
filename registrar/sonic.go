@@ -550,6 +550,20 @@ func registerSonicStableJack(ctx protocol.Context) {
 				WethToken:         common.HexToAddress("0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"),
 			},
 			1,
+		).Add(
+			common.HexToAddress("0x4f22F13828C27b6d8FdEac116155d1Df15F31875"),
+			common.HexToAddress("0xbabb106337734755cf4d2041bcac78ee6f09e0ee"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9fb76f7ce5fceaa2c42887ff441d46095e494206"), 6),  // wstkscUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE8dcBc94a1A852E7F53713a0E927eF16D980b278"), 18), // PT
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8e1E17343B8e4F5e1baA868500163212e00366cc"), 18), // YT
+			pendleabi.DTokenRegistryGroupCore{
+				AToken:            common.HexToAddress("0x3c2FC726f88fcD3181aF4B313c8a9791E6D5Ac25"),
+				XToken:            common.HexToAddress("0xE8dcBc94a1A852E7F53713a0E927eF16D980b278"),
+				BaseToken:         common.HexToAddress("0xa45a770dc22946BfdaB681C33Fd6134599979106"),
+				YieldBearingToken: common.HexToAddress("0xB27F555175E67783BA16f11DE3168F87693E3c8F"),
+				WethToken:         common.HexToAddress("0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"),
+			},
+			1,
 		),
 	)
 }
