@@ -184,7 +184,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurvePolygon, showable: true},
 		{code: name.ApeswapPolygon, showable: true},
 		{code: name.WaultswapPolygon, showable: true},
-		{code: name.KyberSwapPolygon, showable: true},
+		{code: name.KyberSwapPolygon, showable: false},
 		{code: name.JetSwapPolygon, showable: true},
 		{code: name.BalancerV2Polygon, showable: true},
 		{code: name.SynapsePolygon, showable: true},

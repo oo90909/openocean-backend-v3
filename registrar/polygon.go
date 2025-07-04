@@ -2,7 +2,6 @@ package registrar
 
 import (
 	"math/big"
-	"time"
 
 	"backend.v3/config"
 	"backend.v3/constants"
@@ -15,7 +14,6 @@ import (
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
-	"backend.v3/protocol/kyber"
 	"backend.v3/protocol/mantis"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
@@ -115,13 +113,13 @@ func registerPolygonFactories(ctx protocol.Context) {
 	))
 
 	// KyberSwap
-	ctx.MustRegisterFactory(
-		kyber.NewKyberSwapProtocolFactory(
-			ctx,
-			name.KyberSwapPolygon,
-			common.HexToAddress("0x5f1fe642060b5b9658c15721ea22e982643c095c"),
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	kyber.NewKyberSwapProtocolFactory(
+	// 		ctx,
+	// 		name.KyberSwapPolygon,
+	// 		common.HexToAddress("0x5f1fe642060b5b9658c15721ea22e982643c095c"),
+	// 	),
+	// )
 
 	// JetSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -593,7 +591,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 func registerPolygonCurves(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Polygon)
 
-	am3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"), 18)
+	//am3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"), 18)
 
 	// CurveV1
 	ctx.MustRegisterFactory(
@@ -601,41 +599,42 @@ func registerPolygonCurves(ctx protocol.Context) {
 			ctx,
 			name.CurvePolygon,
 			common.HexToAddress("0x722272D36ef0Da72FF51c5A65Db7b870E2e8D4ee"),
-		).AddWithConfig(
-			common.HexToAddress("0x445FE580eF8d70FF569aB36e80c647af338db351"),
-			[]token.Token{
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x27F8D03b3a2196956ED754baDc28D73be8830A6e"), 18),
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1a13F4Ca1d028320A707D99520AbFefca3998b7F"), 6),
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60D55F02A771d515e077c9C2403a1ef324885CeC"), 6),
-			},
-			curve.V1Config{
-				PoolToken:     common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
-				Underlyings:   []token.Token{polygonTokens["dai"], polygonTokens["usdc.e"], polygonTokens["usdt"]},
-				DynamicFee:    true,
-				Gas:           500_000,
-				PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
-			},
-		).AddMetaWithConfig(
-			common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),
-			[]token.Token{polygonTokens["miMATIC"], am3crv},
-			curve.V1Config{MetaExecutor: common.HexToAddress("0x5ab5c56b9db92ba45a0b46a207286cd83c15c939"), Gas: 800_000},
 		).AddNg(
 			common.HexToAddress("0xd8001cE95A13168AA4F7D70b5298962b7cADf6Dd"),
 			polygonTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
 		),
+		// .AddWithConfig(
+		// 	common.HexToAddress("0x445FE580eF8d70FF569aB36e80c647af338db351"),
+		// 	[]token.Token{
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x27F8D03b3a2196956ED754baDc28D73be8830A6e"), 18),
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1a13F4Ca1d028320A707D99520AbFefca3998b7F"), 6),
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x60D55F02A771d515e077c9C2403a1ef324885CeC"), 6),
+		// 	},
+		// 	curve.V1Config{
+		// 		PoolToken:     common.HexToAddress("0xE7a24EF0C5e95Ffb0f6684b813A78F2a3AD7D171"),
+		// 		Underlyings:   []token.Token{polygonTokens["dai"], polygonTokens["usdc.e"], polygonTokens["usdt"]},
+		// 		DynamicFee:    true,
+		// 		Gas:           500_000,
+		// 		PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
+		// 	},
+		// ).AddMetaWithConfig(
+		// 	common.HexToAddress("0x447646e84498552e62ecf097cc305eabfff09308"),
+		// 	[]token.Token{polygonTokens["miMATIC"], am3crv},
+		// 	curve.V1Config{MetaExecutor: common.HexToAddress("0x5ab5c56b9db92ba45a0b46a207286cd83c15c939"), Gas: 800_000},
+		// )
 	)
 
 	// CurveV2
-	ctx.MustRegisterFactory(
-		curve.NewStaticCurveV2ProtocolFactory(
-			ctx,
-			name.CurveV2Polygon,
-			common.HexToAddress("0xE5De15A9C9bBedb4F5EC13B131E61245f2983A69"),
-		).AddMetaWithConfig(
-			common.HexToAddress("0x92215849c439e1f8612b6646060b4e3e5ef822cc"),
-			[]token.Token{am3crv, polygonTokens["wbtc"], polygonTokens["weth"]},
-			curve.V2Config{MetaExecutor: common.HexToAddress("0x1d8b86e3D88cDb2d34688e87E72F388Cb541B7C8"), Gas: 1_100_000},
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	curve.NewStaticCurveV2ProtocolFactory(
+	// 		ctx,
+	// 		name.CurveV2Polygon,
+	// 		common.HexToAddress("0xE5De15A9C9bBedb4F5EC13B131E61245f2983A69"),
+	// 	).AddMetaWithConfig(
+	// 		common.HexToAddress("0x92215849c439e1f8612b6646060b4e3e5ef822cc"),
+	// 		[]token.Token{am3crv, polygonTokens["wbtc"], polygonTokens["weth"]},
+	// 		curve.V2Config{MetaExecutor: common.HexToAddress("0x1d8b86e3D88cDb2d34688e87E72F388Cb541B7C8"), Gas: 1_100_000},
+	// 	),
+	// )
 }
