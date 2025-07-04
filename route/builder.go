@@ -35,11 +35,11 @@ type builder struct {
 	subRoutes map[string]map[string]*subRoute
 }
 
-func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate) Builder {
-	return NewBuilderWith(disabled, predicate, DefaultSubRoutePartition, false)
+func NewBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8) Builder {
+	return NewBuilderExclusive(disabled, predicate, partition, false)
 }
 
-func NewBuilderWith(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, exclusive bool) Builder {
+func NewBuilderExclusive(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, exclusive bool) Builder {
 	if predicate == nil {
 		predicate = func(p protocol.Protocol) bool { return true }
 	}
@@ -192,7 +192,7 @@ type gmxV2Builder struct {
 	names set.Set[name.ProtocolName]
 }
 
-func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, names set.Set[name.ProtocolName]) Builder {
+func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, names set.Set[name.ProtocolName]) Builder {
 	d := set.NewMapSet[name.ProtocolName]()
 	disabled.Range(func(n name.ProtocolName) bool {
 		if !names.Has(n) {
@@ -200,7 +200,7 @@ func NewGmxV2Builder(disabled set.Set[name.ProtocolName], predicate protocol.Pre
 		}
 		return true
 	})
-	b := NewBuilderWith(d, predicate, DefaultSubRoutePartition, true)
+	b := NewBuilderExclusive(d, predicate, partition, true)
 	return &gmxV2Builder{
 		builder: b.(*builder),
 		names:   names,
@@ -234,8 +234,8 @@ type degenBuilder struct {
 	degenPool set.Set[string]
 }
 
-func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, degenPool set.Set[string]) Builder {
-	b := NewBuilder(disabled, predicate)
+func NewDegenBuilder(disabled set.Set[name.ProtocolName], predicate protocol.Predicate, partition uint8, degenPool set.Set[string]) Builder {
+	b := NewBuilder(disabled, predicate, partition)
 	return &degenBuilder{
 		builder:   b.(*builder),
 		degenPool: degenPool,
