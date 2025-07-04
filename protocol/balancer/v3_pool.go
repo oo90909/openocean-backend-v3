@@ -95,20 +95,24 @@ func (p *baseBalanceV3Protocol) BuildCalls(from token.Token, to token.Token, b *
 	} else if indices.assetI >= 0 {
 		path.TokenIn = p.assets[indices.assetI].Address()
 	}
+
+	var finished bool
 	if indices.assetI >= 0 {
 		path.Steps = append(path.Steps, balancer.IBatchRouterSwapPathStep{
 			Pool:     p.tokens[indices.assetI].Address(),
 			TokenOut: p.tokens[indices.assetI].Address(),
 			IsBuffer: true,
 		})
+		finished = indices.assetI == indices.tokenJ
 	} else if indices.tokenI >= 0 && indices.assetJ == indices.tokenI {
 		path.Steps = append(path.Steps, balancer.IBatchRouterSwapPathStep{
 			Pool:     p.tokens[indices.tokenI].Address(),
 			TokenOut: p.assets[indices.tokenI].Address(),
 			IsBuffer: true,
 		})
+		finished = true
 	}
-	if indices.assetI != indices.tokenJ && indices.assetJ != indices.tokenI {
+	if !finished {
 		path.Steps = append(path.Steps, balancer.IBatchRouterSwapPathStep{
 			Pool:     common.HexToAddress(args.ProtocolId),
 			TokenOut: p.tokens[indices.J()].Address(),
@@ -121,6 +125,7 @@ func (p *baseBalanceV3Protocol) BuildCalls(from token.Token, to token.Token, b *
 			})
 		}
 	}
+
 	path.ExactAmountIn = amount
 	path.MinAmountOut = constants.BigZero
 
