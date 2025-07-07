@@ -40,40 +40,63 @@ func handleMultiSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 				if r := recover(); r != nil {
 					config.GlobalLogger().
 						WithLevel(zerolog.PanicLevel).
-						Str("api", "swap").
+						Str("api", "multi_swap").
 						Str("request", c.Request.RequestURI).
 						Stack().
 						Err(errors.Errorf("%v (recovered)", r)).
 						Send()
 				}
 			}
-			close(ch)
+			if config.Syncer() {
+				close(ch)
+			}
 		}()
 
 		ctx := protocol.ContextOfChain(request.ChainId)
 		b.Build(ctx)
 
 		if !config.Syncer() {
-			prices := ctx.Oracle().PricesToUsd(append([]token.Token{request.Out}, request.In...)...)
-			conf, _ := config.Chain(request.ChainId.Name())
-			swap := trade.MultiSwap{
-				In: b.In(prices[1:]),
-				Out: trade.Token{
-					Token: storage.Token{
-						Address:  request.Out.Address().Hex(),
-						Decimals: request.Out.Decimals(),
-						Symbol:   request.Out.Symbol(),
-						Name:     request.Out.Name(),
+			go func() {
+				defer func() {
+					if r := recover(); r != nil {
+						if r := recover(); r != nil {
+							config.GlobalLogger().
+								WithLevel(zerolog.PanicLevel).
+								Str("api", "multi_swap").
+								Str("request", c.Request.RequestURI).
+								Stack().
+								Err(errors.Errorf("%v (recovered)", r)).
+								Send()
+						}
+					}
+					close(ch)
+				}()
+
+				// The settle process may require third party api calls
+				// so performing in a separate goroutine to release the thread pool
+				b.Settle()
+
+				prices := ctx.Oracle().PricesToUsd(append([]token.Token{request.Out}, request.In...)...)
+				conf, _ := config.Chain(request.ChainId.Name())
+				swap := trade.MultiSwap{
+					In: b.In(prices[1:]),
+					Out: trade.Token{
+						Token: storage.Token{
+							Address:  request.Out.Address().Hex(),
+							Decimals: request.Out.Decimals(),
+							Symbol:   request.Out.Symbol(),
+							Name:     request.Out.Name(),
+						},
+						Price: prices[0],
 					},
-					Price: prices[0],
-				},
-				From:     request.Account.Hex(),
-				To:       conf.ExchangeContract,
-				Swap:     b.Swap(),
-				GasPrice: request.GasPrice.String(),
-				ChainId:  request.ChainId,
-			}
-			ch <- &swap
+					From:     request.Account.Hex(),
+					To:       conf.ExchangeContract,
+					Swap:     b.Swap(),
+					GasPrice: request.GasPrice.String(),
+					ChainId:  request.ChainId,
+				}
+				ch <- &swap
+			}()
 		}
 	})
 
