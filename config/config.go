@@ -54,6 +54,7 @@ type config struct {
 	} `yaml:"gin"`
 	PidFile     string                 `yaml:"pidFile"`
 	TheGraphKey string                 `yaml:"theGraphKey"`
+	Profiling   bool                   `yaml:"profiling"`
 	Chains      map[string]ChainConfig `yaml:",inline"`
 }
 
