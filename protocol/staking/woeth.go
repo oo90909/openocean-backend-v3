@@ -96,7 +96,7 @@ func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	return []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("totalAssets"),
-		multicall.NewContract(p.Address(), abis.Erc20Abi).Call("balanceOf", p.asset.Address()),
+		multicall.NewContract(p.asset.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
 }
 
