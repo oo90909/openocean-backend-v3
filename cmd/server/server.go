@@ -75,7 +75,9 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 	r := restful.GinEngine(config.GinLog(), config.GinErrorLog(), workerpool.New(workerSize()))
-	r.Use(cors.Default())
+	if config.Global().Profiling {
+		r.Use(cors.Default())
+	}
 	graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
 }
 
