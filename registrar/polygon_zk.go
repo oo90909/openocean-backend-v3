@@ -5,7 +5,6 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
-	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -112,18 +111,18 @@ func registerPolygonZkFactories(ctx protocol.Context) {
 	))
 
 	// QuickSwapPerp
-	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-		ctx,
-		name.QuickSwapPerp,
-		common.HexToAddress("0x99B31498B0a1Dae01fc3433e3Cb60F095340935C"),
-		gambit.V1VariantQuick,
-		token.EtherOnChain(ctx.ChainId()).Wrapped(),
-		polygonZkTokens["usdc"],
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xEA034fb02eB1808C2cc3adbC15f447B93CbE08e1"), 8),  // WBTC
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa2036f0538221a77A3937F1379699f44945018d0"), 18), // MATIC
-		polygonZkTokens["usdt"],
-		polygonZkTokens["dai"],
-	))
+	// ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+	// 	ctx,
+	// 	name.QuickSwapPerp,
+	// 	common.HexToAddress("0x99B31498B0a1Dae01fc3433e3Cb60F095340935C"),
+	// 	gambit.V1VariantQuick,
+	// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
+	// 	polygonZkTokens["usdc"],
+	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xEA034fb02eB1808C2cc3adbC15f447B93CbE08e1"), 8),  // WBTC
+	// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa2036f0538221a77A3937F1379699f44945018d0"), 18), // MATIC
+	// 	polygonZkTokens["usdt"],
+	// 	polygonZkTokens["dai"],
+	// ))
 
 	// UniswapV3 == Oku
 	ctx.MustRegisterFactory(
