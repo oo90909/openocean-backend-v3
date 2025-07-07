@@ -140,7 +140,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{}, // deprecated hashflow
 		{code: name.AnkrBsc, showable: true},
-		{code: name.AnnexBsc, showable: true},
+		{code: name.AnnexBsc, showable: false},
 		{}, // deprecated KyberElastic
 		{code: name.IzumiBsc, showable: true},
 		{code: name.Nomiswap, showable: true},
@@ -326,7 +326,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwapBasedV3, showable: true},
 		{code: name.SynthSwap, showable: true},
 		{code: name.SynthSwapV3, showable: true},
-		{code: name.SynthSwapPerp, showable: true},
+		{code: name.SynthSwapPerp, showable: false},
 		{code: name.Aerodrome, showable: true},
 		{code: name.SmarDexBase, showable: true},
 		{code: name.CurveBase, showable: true},
@@ -337,7 +337,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV3Base, showable: true},
 		{code: name.DackieV2, showable: true},
 		{code: name.DackieV3, showable: true},
-		{code: name.RocketSwap, showable: true},
+		{code: name.RocketSwap, showable: false},
 		{code: name.WooV2Base, showable: true},
 		{code: name.EqualizerBase, showable: true},
 		{code: name.MoonBase, showable: true},
@@ -510,7 +510,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{}, // deprecated waka
 		{}, // deprecated synapse
 		{code: name.JetSwapFtm, showable: true},
-		{code: name.BeethovenX, showable: true},
+		{code: name.BeethovenX, showable: false},
 		{code: name.HyperJumpFtm, showable: true},
 		{code: name.PaintSwap, showable: true},
 		{}, // low tvl iron
@@ -690,7 +690,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},                                    // wooV2 no tvl
 		{code: name.PancakeV2PolygonZk, showable: true},
 		{code: name.PancakeV3PolygonZk, showable: true},
-		{code: name.QuickSwapPerp, showable: true},
+		{code: name.QuickSwapPerp, showable: false},
 		{code: name.SushiSwapV3PolygonZk, showable: true},
 		{code: name.UniswapV3PolygonZk, showable: true},
 	},
