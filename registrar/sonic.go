@@ -48,6 +48,8 @@ func registerSonicFactories(ctx protocol.Context) {
 			},
 			solidly.SolidlyFactoryAbi,
 			solidly.VariantEqualizer,
+		).Disable(
+			common.HexToAddress("0x9c71483463e4b23685685ee8b523df48ebd5415e"),
 		),
 	)
 
