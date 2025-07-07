@@ -56,8 +56,9 @@ func (f *OethWrapperFactory) UnderlyingOf(wrapper token.Token) token.Token {
 }
 
 type woethState struct {
-	Supply *big.Int `json:"s"`
-	Assets *big.Int `json:"a"`
+	Supply        *big.Int `json:"s"`
+	Assets        *big.Int `json:"a"`
+	AssetsBalance *big.Int `json:"ab"`
 }
 
 func (s *woethState) deposit(amount *big.Int) *big.Int {
@@ -67,7 +68,11 @@ func (s *woethState) deposit(amount *big.Int) *big.Int {
 
 func (s *woethState) redeem(amount *big.Int) *big.Int {
 	r := new(big.Int).Mul(amount, s.Assets)
-	return r.Quo(r, s.Supply)
+	out := r.Quo(r, s.Supply)
+	if s.AssetsBalance.Cmp(out) > 0 {
+		return out
+	}
+	return constants.BigZero
 }
 
 type oethWrapper struct {
@@ -80,8 +85,9 @@ type oethWrapper struct {
 func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &woethState{
-		Supply: raws[0].(*big.Int),
-		Assets: raws[1].(*big.Int),
+		Supply:        raws[0].(*big.Int),
+		Assets:        raws[1].(*big.Int),
+		AssetsBalance: raws[2].(*big.Int),
 	}
 }
 
@@ -90,6 +96,7 @@ func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	return []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("totalAssets"),
+		multicall.NewContract(p.Address(), abis.Erc20Abi).Call("balanceOf", p.asset.Address()),
 	}
 }
 
