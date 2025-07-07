@@ -14,6 +14,7 @@ import (
 	"backend.v3/pkg/set"
 	"github.com/gammazero/workerpool"
 	"github.com/gin-contrib/cors"
+	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
 )
 
@@ -75,8 +76,9 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 	r := restful.GinEngine(config.GinLog(), config.GinErrorLog(), workerpool.New(workerSize()))
+	r.Use(cors.Default())
 	if config.Global().Profiling {
-		r.Use(cors.Default())
+		pprof.Register(r)
 	}
 	graceful.ListenAndServe(host, r, !graceful.Forked() && fork)
 }
