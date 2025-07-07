@@ -778,19 +778,19 @@ func registerBscCurves(ctx protocol.Context) {
 	)
 
 	// Annex
-	ctx.MustRegisterFactory(
-		curve.NewStaticCurveV1ProtocolFactory(
-			ctx,
-			name.AnnexBsc,
-			common.HexToAddress("0x50086caf6a8b4aEF941D6512aD0d2a25c48469A9"),
-		).AddWithPoolToken(
-			common.HexToAddress("0x860822cac26fb7e74e2cfad2642bc8a14d512270"),
-			[]token.Token{
-				bscTokens["usdc"], bscTokens["usdt"], bscTokens["busd"], token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x14016E85a25aeb13065688cAFB43044C2ef86784"), 18), bscTokens["dai"],
-			},
-			common.HexToAddress("0x9Eb4B992486cBfe84C90f17323E6BA73cbd42B59"),
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	curve.NewStaticCurveV1ProtocolFactory(
+	// 		ctx,
+	// 		name.AnnexBsc,
+	// 		common.HexToAddress("0x50086caf6a8b4aEF941D6512aD0d2a25c48469A9"),
+	// 	).AddWithPoolToken(
+	// 		common.HexToAddress("0x860822cac26fb7e74e2cfad2642bc8a14d512270"),
+	// 		[]token.Token{
+	// 			bscTokens["usdc"], bscTokens["usdt"], bscTokens["busd"], token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x14016E85a25aeb13065688cAFB43044C2ef86784"), 18), bscTokens["dai"],
+	// 		},
+	// 		common.HexToAddress("0x9Eb4B992486cBfe84C90f17323E6BA73cbd42B59"),
+	// 	),
+	// )
 
 	// PancakeStableSwap
 	ctx.MustRegisterFactory(

@@ -3,12 +3,10 @@ package registrar
 import (
 	"math/big"
 
-	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
-	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/kyber"
@@ -298,13 +296,13 @@ func registerFantomFactories(ctx protocol.Context) {
 	)
 
 	// BeethovenX
-	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
-		ctx,
-		name.BeethovenX,
-		common.HexToAddress("0x20dd72Ed959b6147912C2e529F0a0C651c33c9ce"),
-		config.TheGraphUrl("4XKeW12D2RAhqefPYT3MLoT64p1JnT5TBLnYaNeSLA8k"),
-		nil,
-	))
+	// ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+	// 	ctx,
+	// 	name.BeethovenX,
+	// 	common.HexToAddress("0x20dd72Ed959b6147912C2e529F0a0C651c33c9ce"),
+	// 	config.TheGraphUrl("4XKeW12D2RAhqefPYT3MLoT64p1JnT5TBLnYaNeSLA8k"),
+	// 	nil,
+	// ))
 
 	// SpiritSwapV3
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
