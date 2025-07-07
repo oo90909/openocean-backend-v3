@@ -246,13 +246,13 @@ func registerBaseFactories(ctx protocol.Context) {
 	)
 
 	// RocketSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.RocketSwap,
-		common.HexToAddress("0x1B8128c3A1B7D20053D10763ff02466ca7FF99FC"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.RocketSwap,
+	// 	common.HexToAddress("0x1B8128c3A1B7D20053D10763ff02466ca7FF99FC"),
+	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
 	// WooV2
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
@@ -680,14 +680,14 @@ func registerBaseGambits(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Base)
 
 	// SynthSwapPerp
-	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
-		ctx,
-		name.SynthSwapPerp,
-		common.HexToAddress("0xB70cf5E6eCd1733448912A9f251D35A17aF94fF6"),
-		gambit.V1VariantDefault,
-		token.EtherOnChain(ctx.ChainId()).Wrapped(),
-		baseTokens["usdbc"],
-	))
+	// ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+	// 	ctx,
+	// 	name.SynthSwapPerp,
+	// 	common.HexToAddress("0xB70cf5E6eCd1733448912A9f251D35A17aF94fF6"),
+	// 	gambit.V1VariantDefault,
+	// 	token.EtherOnChain(ctx.ChainId()).Wrapped(),
+	// 	baseTokens["usdbc"],
+	// ))
 
 	// Morphex
 	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(

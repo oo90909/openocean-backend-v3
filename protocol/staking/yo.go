@@ -73,13 +73,13 @@ type yoWrapper struct {
 	*oethWrapper
 }
 
-func (p *yoWrapper) NormalizeState(raw any, blockNumber uint64) any {
-	raws := raw.([]any)
-	return &woethState{
-		Supply: new(big.Int).Add(raws[0].(*big.Int), constants.BigOne),
-		Assets: new(big.Int).Add(raws[1].(*big.Int), constants.BigOne),
-	}
-}
+// func (p *yoWrapper) NormalizeState(raw any, blockNumber uint64) any {
+// 	raws := raw.([]any)
+// 	return &woethState{
+// 		Supply: new(big.Int).Add(raws[0].(*big.Int), constants.BigOne),
+// 		Assets: new(big.Int).Add(raws[1].(*big.Int), constants.BigOne),
+// 	}
+// }
 
 func (p *yoWrapper) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne

@@ -1,12 +1,10 @@
 package staking
 
 import (
-	"math/big"
 	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/staking"
-	"backend.v3/constants"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -37,10 +35,10 @@ type usdmWrapper struct {
 	*oethWrapper
 }
 
-func (p *usdmWrapper) NormalizeState(raw any, blockNumber uint64) any {
-	raws := raw.([]any)
-	return &woethState{
-		Supply: new(big.Int).Add(raws[0].(*big.Int), constants.BigOne),
-		Assets: new(big.Int).Add(raws[1].(*big.Int), constants.BigOne),
-	}
-}
+// func (p *usdmWrapper) NormalizeState(raw any, blockNumber uint64) any {
+// 	raws := raw.([]any)
+// 	return &woethState{
+// 		Supply: new(big.Int).Add(raws[0].(*big.Int), constants.BigOne),
+// 		Assets: new(big.Int).Add(raws[1].(*big.Int), constants.BigOne),
+// 	}
+// }
