@@ -69,7 +69,7 @@ func (s *woethState) deposit(amount *big.Int) *big.Int {
 func (s *woethState) redeem(amount *big.Int) *big.Int {
 	r := new(big.Int).Mul(amount, s.Assets)
 	out := r.Quo(r, s.Supply)
-	if s.AssetsBalance.Cmp(out) > 0 {
+	if s.AssetsBalance != nil && s.AssetsBalance.Cmp(out) > 0 {
 		return out
 	}
 	return constants.BigZero
