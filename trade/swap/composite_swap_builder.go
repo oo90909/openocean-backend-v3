@@ -46,16 +46,20 @@ func (b *CompositeSwapBuilder) Build(ctx protocol.Context) *CompositeSwapBuilder
 
 	if !config.Syncer() {
 		b.pf = b.pf.compute(amounts, ctx.LatestBlockNumber())
+	}
+	return b
+}
 
-		b.builders = make([]*SwapBuilder, len(requests))
-		for i := range requests {
-			builder := &SwapBuilder{
-				Request: requests[i],
-				pf:      b.pf.finders[i],
-			}
-			builder.build(amounts[i], nil, nil)
-			b.builders[i] = builder
+func (b *CompositeSwapBuilder) Settle() *CompositeSwapBuilder {
+	requests := b.Request.Requests()
+	b.builders = make([]*SwapBuilder, len(requests))
+	for i := range requests {
+		builder := &SwapBuilder{
+			Request: requests[i],
+			pf:      b.pf.finders[i],
 		}
+		builder.Settle()
+		b.builders[i] = builder
 	}
 	return b
 }

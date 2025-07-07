@@ -29,7 +29,7 @@ type SwapBuilder struct {
 }
 
 func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
-	amount, fee, feeShare := b.Request.AmountAndFees()
+	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
 		predicate := protocolPredicate(b.Request.Flags)
 		partition := route.SubRoutePartition(b.Request.ChainId)
@@ -57,13 +57,13 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 
 	if !config.Syncer() {
 		b.pf = b.pf.compute(amount, ctx.LatestBlockNumber())
-		b.build(amount, fee, feeShare)
 	}
 	return b
 }
 
-func (b *SwapBuilder) build(amount, fee, feeShare *big.Int) {
+func (b *SwapBuilder) Settle() {
 	if b.Output = b.pf.output(); b.Request.Account != constants.ZeroAddress && b.Output.Cmp(constants.BigZero) > 0 {
+		amount, fee, feeShare := b.Request.AmountAndFees()
 		if b.Request.PriorityReferrerFee > 0 && b.pf.withinProtocols(func(p protocol.Protocol) bool {
 			return b.Request.PriorityProtocols.Has(name.ProtocolName(p.Name()))
 		}) {

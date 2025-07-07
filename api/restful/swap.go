@@ -42,53 +42,74 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 					Err(errors.Errorf("%v (recovered)", r)).
 					Send()
 			}
-			close(ch)
+			if config.Syncer() {
+				close(ch)
+			}
 		}()
 
 		ctx := protocol.ContextOfChain(request.ChainId)
 		b.Build(ctx)
 
 		if !config.Syncer() {
-			prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
-			conf, _ := config.Chain(request.ChainId.Name())
-			swap := trade.Swap{
-				Quote: trade.Quote{
-					In: trade.Token{
-						Token: storage.Token{
-							Address:  request.In.Address().Hex(),
-							Decimals: request.In.Decimals(),
-							Symbol:   request.In.Symbol(),
-							Name:     request.In.Name(),
+			go func() {
+				defer func() {
+					if r := recover(); r != nil {
+						config.GlobalLogger().
+							WithLevel(zerolog.PanicLevel).
+							Str("api", "swap").
+							Str("request", c.Request.RequestURI).
+							Stack().
+							Err(errors.Errorf("%v (recovered)", r)).
+							Send()
+					}
+					close(ch)
+				}()
+
+				// The settle process may require third party api calls
+				// so performing in a separate goroutine to release the thread pool
+				b.Settle()
+
+				prices := ctx.Oracle().PricesToUsd(request.In, request.Out)
+				conf, _ := config.Chain(request.ChainId.Name())
+				swap := trade.Swap{
+					Quote: trade.Quote{
+						In: trade.Token{
+							Token: storage.Token{
+								Address:  request.In.Address().Hex(),
+								Decimals: request.In.Decimals(),
+								Symbol:   request.In.Symbol(),
+								Name:     request.In.Name(),
+							},
+							Price: prices[0],
 						},
-						Price: prices[0],
-					},
-					Out: trade.Token{
-						Token: storage.Token{
-							Address:  request.Out.Address().Hex(),
-							Decimals: request.Out.Decimals(),
-							Symbol:   request.Out.Symbol(),
-							Name:     request.Out.Name(),
+						Out: trade.Token{
+							Token: storage.Token{
+								Address:  request.Out.Address().Hex(),
+								Decimals: request.Out.Decimals(),
+								Symbol:   request.Out.Symbol(),
+								Name:     request.Out.Name(),
+							},
+							Price: prices[1],
 						},
-						Price: prices[1],
+						Input:        request.Amount.String(),
+						Output:       b.Output.String(),
+						EstimatedGas: b.EstimatedGas().String(),
 					},
-					Input:        request.Amount.String(),
-					Output:       b.Output.String(),
-					EstimatedGas: b.EstimatedGas().String(),
-				},
-				MinOutput:   b.MinOutput().String(),
-				From:        request.Account.Hex(),
-				To:          conf.ExchangeContract,
-				Value:       b.Value().String(),
-				GasPrice:    request.GasPrice.String(),
-				Data:        hexutil.Encode(b.Data()),
-				ChainId:     request.ChainId,
-				RfqDeadline: b.RfqDeadline,
-				BlockNumber: ctx.LatestBlockNumber(),
-			}
-			if b.GmxFee != nil {
-				swap.GmxFee = b.GmxFee.Uint64()
-			}
-			ch <- &swap
+					MinOutput:   b.MinOutput().String(),
+					From:        request.Account.Hex(),
+					To:          conf.ExchangeContract,
+					Value:       b.Value().String(),
+					GasPrice:    request.GasPrice.String(),
+					Data:        hexutil.Encode(b.Data()),
+					ChainId:     request.ChainId,
+					RfqDeadline: b.RfqDeadline,
+					BlockNumber: ctx.LatestBlockNumber(),
+				}
+				if b.GmxFee != nil {
+					swap.GmxFee = b.GmxFee.Uint64()
+				}
+				ch <- &swap
+			}()
 		}
 	})
 
