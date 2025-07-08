@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/rfq/bebop"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
@@ -628,6 +629,17 @@ func registerBscFactories(ctx protocol.Context) {
 		common.HexToAddress("0x1906c1d672b88cD1B9aC7593301cA990F94Eae07"),
 		config.TheGraphUrl("2qQpC8inZPZL4tYfRQPFGZhsE8mYzE67n5z3Yf5uuKMu"),
 		nil,
+	))
+
+	// Bebop
+	ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
+		ctx,
+		name.BebopBsc,
+		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
+		"https://api.bebop.xyz",
+		"wss://api.bebop.xyz",
+		"5cb73c60-9285-4550-bdd2-e4edde746df9",
+		"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	))
 
 	registerBscVenus(ctx)
