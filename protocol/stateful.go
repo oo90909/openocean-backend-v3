@@ -7,7 +7,6 @@ import (
 
 	"backend.v3/config"
 	"backend.v3/constants"
-	"backend.v3/constants/chain"
 	"backend.v3/pkg/solidity"
 	"backend.v3/state"
 	"github.com/ethereum/go-ethereum/accounts/abi"
@@ -135,10 +134,10 @@ func (p *BaseStatefulProtocol[S]) EnsureBaseStatefulProtocol() {
 				}
 			}
 		}
-		if !config.Test() && p.AfterInvalidate == nil {
+		if config.Production() && p.AfterInvalidate == nil {
 			p.AfterInvalidate = func() {
 				ctx := p.factory.Context()
-				if pr, ok := ctx.GetProtocol(p.Id()); ok && ctx.ChainId() == chain.Base {
+				if pr, ok := ctx.GetProtocol(p.Id()); ok {
 					go ctx.UpdateStates(pr)
 				}
 			}
