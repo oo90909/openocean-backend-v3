@@ -816,6 +816,18 @@ func registerEthFactories(ctx protocol.Context) {
 	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	// ))
 
+	// Ring Exchange
+	ctx.MustRegisterFactory(
+		uniswap.NewRingV2ProtocolFactory(
+			ctx,
+			name.RingExchangeEth,
+			common.HexToAddress("0xeb2A625B704d73e82946D8d026E1F588Eed06416"),
+			common.HexToAddress("0x39d1d8fcC5E6EEAf567Bce4e29B94fec956D3519"),
+			common.HexToAddress("0x7D86394139bf1122E82FDF45Bb4e3b038A4464DD"),
+			&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 

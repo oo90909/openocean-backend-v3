@@ -104,6 +104,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedEth, showable: true},
 		{code: name.BalancerV3GyroEEth, showable: true},
 		{code: name.BebopEth, showable: false},
+		{code: name.RingExchangeEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
