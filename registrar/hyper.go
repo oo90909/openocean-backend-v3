@@ -129,7 +129,7 @@ func registerHyperFactories(ctx protocol.Context) {
 			ctx,
 			name.Valantis,
 			common.HexToAddress("0x5365b6ef09253c7abc0a9286ec578a9f4b413b7d"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1"), 18), //feUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1"), 18), //stHYPE
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		),
 	)
