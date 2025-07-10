@@ -419,15 +419,15 @@ func registerSonicFactories(ctx protocol.Context) {
 	)
 
 	// Aave stata
-	ctx.MustRegisterFactory(
-		wrapper.NewAaveStataProtocolFactory(
-			ctx,
-			name.AaveStataSonic,
-			common.HexToAddress("0x0727a6494095511078d63143a8a1e90b9f310880"),
-			common.HexToAddress("0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3"),
-			1,
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	wrapper.NewAaveStataProtocolFactory(
+	// 		ctx,
+	// 		name.AaveStataSonic,
+	// 		common.HexToAddress("0x0727a6494095511078d63143a8a1e90b9f310880"),
+	// 		common.HexToAddress("0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3"),
+	// 		1,
+	// 	),
+	// )
 	// Aave
 	ctx.MustRegisterFactory(
 		wrapper.NewAaveStataProtocolFactory(
