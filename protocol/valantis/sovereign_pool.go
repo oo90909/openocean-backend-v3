@@ -40,6 +40,7 @@ func (p *sovereignProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	reserves := raws[0].([]any)
 	state := &sovereignState{
+		Reserve0:                reserves[0].(*big.Int),
 		Reserve1:                reserves[1].(*big.Int),
 		FeeStepwiseInBips:       raws[1].([]uint32),
 		MinThresholdToken1:      raws[2].(*big.Int),

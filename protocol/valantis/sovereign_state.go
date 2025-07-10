@@ -7,6 +7,7 @@ import (
 )
 
 type sovereignState struct {
+	Reserve0 *big.Int `json:"reserve0"`
 	Reserve1 *big.Int `json:"reserve1"`
 
 	FeeStepwiseInBips []uint32 `json:"bips"`
@@ -18,16 +19,13 @@ type sovereignState struct {
 }
 
 func (s *sovereignState) compute(token0 bool, input *big.Int) (output *big.Int) {
-	if token0 {
-		if s.MinThresholdToken1.Cmp(constants.BigZero) == 0 ||
-			s.MaxThresholdToken1.Cmp(constants.BigZero) == 0 ||
-			s.MaxThresholdToken1.Cmp(s.MinThresholdToken1) <= 0 {
-			return constants.BigZero
-		}
-	}
 	feeInBips := s.getSwapFeeInBips(token0, input)
 	q := new(big.Int).Mul(input, constants.FeeDenominator)
-	return q.Div(q, new(big.Int).Add(feeInBips, constants.FeeDenominator))
+	output = q.Div(q, new(big.Int).Add(feeInBips, constants.FeeDenominator))
+	if (token0 && output.Cmp(s.Reserve1) > 0) || (!token0 && output.Cmp(s.Reserve0) > 0) {
+		return constants.BigZero
+	}
+	return output
 }
 
 func (s *sovereignState) getSwapFeeInBips(token0 bool, amountIn *big.Int) *big.Int {
@@ -35,6 +33,11 @@ func (s *sovereignState) getSwapFeeInBips(token0 bool, amountIn *big.Int) *big.I
 		minThresholdToken1Cache := s.MinThresholdToken1
 		maxThresholdToken1Cache := s.MaxThresholdToken1
 		numStepsToken0FeeCurveCache := s.NumStepsToken0FeeCurve
+		if s.MinThresholdToken1.Cmp(constants.BigZero) == 0 ||
+			s.MaxThresholdToken1.Cmp(constants.BigZero) == 0 ||
+			s.MaxThresholdToken1.Cmp(s.MinThresholdToken1) <= 0 {
+			return constants.BigZero
+		}
 		reserve1Total := new(big.Int).Add(s.Reserve1, s.AmountToken1LendingPool)
 		expectedToken1Out := amountIn
 		amount1AfterSwap := constants.BigZero
