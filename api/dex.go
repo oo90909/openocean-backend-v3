@@ -908,7 +908,11 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
-	chain.Eth: {},
+	chain.Eth:      {name.BebopEth},
+	chain.Arbitrum: {name.BebopArb},
+	chain.Base:     {name.BebopBase},
+	chain.Bsc:      {name.BebopBsc},
+	chain.Optimism: {name.BebopOp},
 }
 
 func ShowableDexes(chainId chain.ChainId) []IndexedDex {
