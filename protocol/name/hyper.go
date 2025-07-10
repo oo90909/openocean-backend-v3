@@ -12,4 +12,5 @@ var (
 	LaminarV3    ProtocolName = "LaminarV3"
 	CurveHyper   ProtocolName = "Curve"
 	CurveV2Hyper ProtocolName = "CurveV2"
+	Valantis     ProtocolName = "Valantis"
 )
