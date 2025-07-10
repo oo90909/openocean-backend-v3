@@ -1,4 +1,4 @@
-package woo
+package valantis
 
 import (
 	"math/big"
@@ -9,7 +9,7 @@ import (
 type sovereignState struct {
 	Reserve1 *big.Int `json:"reserve1"`
 
-	FeeStepwiseInBips []*big.Int `json:"bips"`
+	FeeStepwiseInBips []uint32 `json:"bips"`
 
 	MinThresholdToken1      *big.Int `json:"minToken1"`
 	MaxThresholdToken1      *big.Int `json:"maxToken1"`
@@ -27,7 +27,7 @@ func (s *sovereignState) compute(token0 bool, input *big.Int) (output *big.Int) 
 	}
 	feeInBips := s.getSwapFeeInBips(token0, input)
 	q := new(big.Int).Mul(input, constants.FeeDenominator)
-	return q.Div(q, feeInBips.Add(feeInBips, constants.FeeDenominator))
+	return q.Div(q, new(big.Int).Add(feeInBips, constants.FeeDenominator))
 }
 
 func (s *sovereignState) getSwapFeeInBips(token0 bool, amountIn *big.Int) *big.Int {
@@ -41,7 +41,7 @@ func (s *sovereignState) getSwapFeeInBips(token0 bool, amountIn *big.Int) *big.I
 		if reserve1Total.Cmp(expectedToken1Out) > 0 {
 			amount1AfterSwap = new(big.Int).Sub(reserve1Total, expectedToken1Out)
 		}
-		var feeInBips *big.Int
+		var feeInBips uint32
 		if amount1AfterSwap.Cmp(maxThresholdToken1Cache) > 0 {
 			feeInBips = s.FeeStepwiseInBips[0]
 		} else {
@@ -54,8 +54,9 @@ func (s *sovereignState) getSwapFeeInBips(token0 bool, amountIn *big.Int) *big.I
 				feeInBips = s.FeeStepwiseInBips[tickNumber.Int64()]
 			}
 		}
-		p := new(big.Int).Mul(constants.FeeDenominator, feeInBips)
-		return p.Div(p, new(big.Int).Sub(constants.FeeDenominator, feeInBips))
+		a := 10000 * feeInBips
+		b := 10000 - feeInBips
+		return new(big.Int).SetUint64(uint64(a / b))
 	}
 	return constants.BigZero
 }

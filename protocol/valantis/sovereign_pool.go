@@ -1,4 +1,4 @@
-package woo
+package valantis
 
 import (
 	"math/big"
@@ -32,10 +32,6 @@ type sovereignProtocol struct {
 	withdrawalModule common.Address
 }
 
-func (p *sovereignProtocol) tokens() []token.Token {
-	return []token.Token{p.token0, p.token1}
-}
-
 func (p *sovereignProtocol) Supports(t token.Token) bool {
 	return p.token0.Equals(t) || p.token1.Equals(t)
 }
@@ -45,7 +41,7 @@ func (p *sovereignProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	reserves := raws[0].([]any)
 	state := &sovereignState{
 		Reserve1:                reserves[1].(*big.Int),
-		FeeStepwiseInBips:       raws[1].([]*big.Int),
+		FeeStepwiseInBips:       raws[1].([]uint32),
 		MinThresholdToken1:      raws[2].(*big.Int),
 		MaxThresholdToken1:      raws[3].(*big.Int),
 		NumStepsToken0FeeCurve:  raws[4].(*big.Int),
@@ -95,8 +91,8 @@ func (p *sovereignProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 			IsSwapCallback: false,
 			IsZeroToOne:    from.Equals(p.token0),
 			AmountIn:       amount,
-			AmountOutMin:   constants.BigZero,
-			Deadline:       expires.Add(expires, big.NewInt(60)),
+			AmountOutMin:   b.Request.MinOutput(args.Output),
+			Deadline:       new(big.Int).Add(expires, big.NewInt(120)),
 			Recipient:      receiver,
 			SwapTokenOut:   to.Address(),
 			SwapContext:    valantis.SovereignPoolSwapContextData{},
@@ -104,11 +100,11 @@ func (p *sovereignProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 	)
 	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4 + 32*3)
-	transfer, transferBias := b.SafeTransferCall(from, p.Address(), amount)
+	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
 	if b.FirstInRoute {
-		b.Append(transfer, call)
+		b.Append(approve, call)
 	} else {
-		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{transfer, call}, []*big.Int{transferBias, bias})
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 	}
 }
 

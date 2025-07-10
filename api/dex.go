@@ -903,6 +903,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.LaminarV3, showable: true},
 		{code: name.CurveHyper, showable: true},
 		{code: name.CurveV2Hyper, showable: true},
+		{code: name.Valantis, showable: true},
 	},
 }
 

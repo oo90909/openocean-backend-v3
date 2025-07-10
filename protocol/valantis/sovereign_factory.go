@@ -1,10 +1,10 @@
-package woo
+package valantis
 
 import (
 	"time"
 
 	"backend.v3/abis"
-	"backend.v3/abis/generated/woo"
+	"backend.v3/abis/generated/valantis"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -26,7 +26,7 @@ func NewSovereignProtocolFactory(ctx protocol.Context, name name.ProtocolName, p
 	p.EnsureStatefulLogSubscriber(ctx, []common.Address{pool}, nil)
 	p.EnsureBaseProtocol(f, pool)
 	p.Flgs.Sendable = true
-	p.Abi = abis.Get(woo.WooPoolV2ABI)
+	p.Abi = abis.Get(valantis.SovereignPoolABI)
 	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
 	f.protocol = p
 

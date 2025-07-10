@@ -11,6 +11,7 @@ import (
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/valantis"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -120,6 +121,16 @@ func registerHyperFactories(ctx protocol.Context) {
 				Variant:        variant.Laminar,
 				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
 			},
+		),
+	)
+
+	ctx.MustRegisterFactory(
+		valantis.NewSovereignProtocolFactory(
+			ctx,
+			name.Valantis,
+			common.HexToAddress("0x5365b6ef09253c7abc0a9286ec578a9f4b413b7d"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1"), 18), //feUSD
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		),
 	)
 
