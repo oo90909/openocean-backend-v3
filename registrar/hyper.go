@@ -143,7 +143,7 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
 		algebra.Config{
 			Variant:        variant.Gliquid,
-			StateMulticall: common.HexToAddress("0x02509dB29C97EABDA2959e7b46F737F23eAa89dA"),
+			StateMulticall: common.HexToAddress("0x6652117505061D72D126c64a993e5E166dd0dA9e"),
 			FlatTicks:      true,
 		},
 	))
