@@ -864,6 +864,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.YBera, showable: true},
 		{code: name.YHoney, showable: true},
 		{code: name.Beradrome, showable: true},
+		{code: name.Arbera, showable: true},
 	},
 	chain.Uni: {
 		{code: name.WethUni, showable: false, fixed: true},

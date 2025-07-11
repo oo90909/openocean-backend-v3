@@ -118,4 +118,23 @@ func registerBeraFactories(ctx protocol.Context) {
 		common.HexToAddress("0x7838CEc5B11298Ff6a9513Fa385621B765C74174"),
 	))
 
+	// Arbera
+	ctx.MustRegisterFactory(staking.NewArberaWrapperFactory(
+		ctx,
+		name.Arbera,
+		common.HexToAddress("0xf4735ba574964B7754c2F165146911f03ec94D30"),
+	))
+	ctx.MustRegisterFactory(staking.NewArberaZapFactory(
+		ctx,
+		name.Arbera,
+		common.HexToAddress("0xcEc42C8ddcC73065090d36DB1E17188D0767fcC6"),
+		common.HexToAddress("0xdC06ec361CF28a610B2f0fC3D25854cF68141610"),                                           // brLBGT/brarBERO v2 pool
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xBaadCC2962417C01Af99fb2B7C75706B9bd6Babe"), 18), // LBGT
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFace73a169e2CA2934036C8Af9f464b5De9eF0ca"), 18), // stLBGT
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x883899D0111d69f85Fdfd19e4B89E613F231B781"), 18), // brLBGT
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xFa7767BBB3d832217ABaa86e5f2654429B3BF29F"), 18), // arBERO
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0C1f965EB5221B8Daca960dAc1cCfdA5a97B7Dd7"), 18), // brarBERO
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3fd02eaDDb07080b8E2640aFb6D52F10D6396926"), 18), // starBERO
+	))
+
 }
