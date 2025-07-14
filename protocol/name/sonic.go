@@ -36,4 +36,5 @@ var (
 	BalancerV3StableSonic   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedSonic ProtocolName = "BalancerV3 Weighted"
 	BalancerV3GyroESonic    ProtocolName = "BalancerV3 GyroECLP"
+	Silo                    ProtocolName = "Silo"
 )

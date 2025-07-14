@@ -473,6 +473,14 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
 	))
 
+	// Silo
+	ctx.MustRegisterFactory(staking.NewXSiloProtocolFactory(
+		ctx,
+		name.Silo,
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb098AFC30FCE67f1926e735Db6fDadFE433E61db"), 18), // SILO
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4451765739b2D7BCe5f8BC95Beaf966c45E1Dcc9"), 18), // xSILO
+	))
+
 	registerSonicCurves(ctx)
 	registerSonicStableJack(ctx)
 }

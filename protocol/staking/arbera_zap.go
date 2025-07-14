@@ -349,11 +349,11 @@ type arberaLBGTStakingState struct {
 }
 
 func (s *arberaLBGTStakingState) deposit(amount *big.Int) *big.Int {
-	return new(big.Int).Div(new(big.Int).Mul(amount, s.TotalSupply), s.TotalAssets) // todo ceil
+	return new(big.Int).Div(new(big.Int).Mul(amount, s.TotalSupply), s.TotalAssets)
 }
 
 func (s *arberaLBGTStakingState) redeem(amount *big.Int) *big.Int {
-	return new(big.Int).Div(new(big.Int).Mul(amount, s.TotalAssets), s.TotalSupply) // todo floor
+	return new(big.Int).Div(new(big.Int).Mul(amount, s.TotalAssets), s.TotalSupply)
 }
 
 type arberaLBGTStakingpProtocol struct {

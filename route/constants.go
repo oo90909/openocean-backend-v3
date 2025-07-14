@@ -355,6 +355,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9F0dF7799f6FDAd409300080cfF680f5A23df4b1"), 18, "wOS", "Wrapped Origin Sonic"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x9fb76f7ce5FCeAA2C42887ff441D46095E494206"), 6, "wstkscUSD", "Wrapped stkscUSD"),
 		// token.NewCachedToken(chain.Sonic, common.HexToAddress("0x578Ee1ca3a8E1b54554Da1Bf7C583506C4CD11c6"), 6, "aSonUSDC", "Aave Sonic USDC"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xb098AFC30FCE67f1926e735Db6fDadFE433E61db"), 18, "SILO", "Silo Token"),
 	},
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
