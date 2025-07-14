@@ -80,15 +80,15 @@ func (cc *swaapClient) prices(chainId chain.ChainId) (*prices, error) {
 	var p prices
 	err = json.Unmarshal(data, &p)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to unmarshal prices response: %v, request: %v, error: %w", string(data), u.String(), err)
 	}
 	return &p, nil
 }
 
 func (cc *swaapClient) quote(request *quoteRequest) (*quote, error) {
 	u := cc.apiUrl.JoinPath("v1", "rfq", "quote")
-	data, _ := json.Marshal(request)
-	req, _ := http.NewRequest(http.MethodPost, u.String(), bytes.NewReader(data))
+	rq, _ := json.Marshal(request)
+	req, _ := http.NewRequest(http.MethodPost, u.String(), bytes.NewReader(rq))
 	req.Header.Set("x-api-key", cc.apiKey)
 	req.Header.Set("Content-Type", "application/json")
 	res, err := cc.c.Do(req)
@@ -97,15 +97,18 @@ func (cc *swaapClient) quote(request *quoteRequest) (*quote, error) {
 	}
 
 	defer res.Body.Close()
-	data, err = io.ReadAll(res.Body)
+	rp, err := io.ReadAll(res.Body)
 	if err != nil {
 		return nil, err
 	}
 
 	var q quote
-	err = json.Unmarshal(data, &q)
+	err = json.Unmarshal(rp, &q)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to unmarshal quote response: %v, request: %v, error: %w", string(rp), string(rq), err)
+	}
+	if !q.Success {
+		return nil, fmt.Errorf("failed to call quote api response: %v, request: %v", string(rp), string(rq))
 	}
 	return &q, nil
 }

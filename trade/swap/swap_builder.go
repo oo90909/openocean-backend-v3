@@ -32,14 +32,15 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 	amount, _, _ := b.Request.AmountAndFees()
 	if b.pf == nil {
 		predicate := protocolPredicate(b.Request.Flags)
+		partition := route.SubRoutePartition(b.Request.ChainId)
 		builders := []route.Builder{}
 		if b.Request.Flags.IsSet(trade.EnableDegen) {
-			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, b.Request.DegenPool))
+			builders = append(builders, route.NewDegenBuilder(b.Request.Disabled, predicate, partition, b.Request.DegenPool))
 		} else {
-			builders = append(builders, route.NewBuilder(b.Request.Disabled, predicate))
+			builders = append(builders, route.NewBuilder(b.Request.Disabled, predicate, partition))
 		}
 		if b.Request.Flags.IsSet(trade.EnableGmxV2) {
-			builders = append(builders, route.NewGmxV2Builder(b.Request.Disabled, predicate, protocol.GmxProtocols(b.Request.ChainId)))
+			builders = append(builders, route.NewGmxV2Builder(b.Request.Disabled, predicate, partition, protocol.GmxProtocols(b.Request.ChainId)))
 		}
 		b.pf = newPathFinder(
 			ctx,
@@ -47,7 +48,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 			b.Request.Out,
 			b.Request.Connectors,
 			b.Request.DeepLevel,
-			route.DefaultRoutePartition,
+			route.RoutePartition(b.Request.ChainId),
 			b.Request.GasPrice,
 			builders...,
 		)

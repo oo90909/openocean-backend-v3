@@ -851,6 +851,17 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0x666A400b8cDA0Dc9b59D61706B0F982dDdAF2d98"),
 	))
 
+	// Bebop
+	// ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
+	// 	ctx,
+	// 	name.BebopArb,
+	// 	common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
+	// 	"https://api.bebop.xyz",
+	// 	"wss://api.bebop.xyz",
+	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
+	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
+	// ))
+
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
 }

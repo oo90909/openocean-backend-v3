@@ -1,6 +1,7 @@
 package route
 
 import (
+	"backend.v3/config"
 	"backend.v3/constants/chain"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -12,6 +13,20 @@ const (
 	SimpleRoutePartition     uint8 = 1
 	SimpleSubRoutePartition  uint8 = 1
 )
+
+func RoutePartition(chainId chain.ChainId) uint8 {
+	if conf, ok := config.Chain(chainId.Name()); ok && conf.Partitions.Route > 0 {
+		return conf.Partitions.Route
+	}
+	return DefaultRoutePartition
+}
+
+func SubRoutePartition(chainId chain.ChainId) uint8 {
+	if conf, ok := config.Chain(chainId.Name()); ok && conf.Partitions.SubRoute > 0 {
+		return conf.Partitions.SubRoute
+	}
+	return DefaultSubRoutePartition
+}
 
 var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Eth: {

@@ -61,11 +61,11 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		TokenIn:      swaapRfqToken(from),
 		TokenOut:     swaapRfqToken(to),
 		Amount:       amount.String(),
-		Tolerance:    0.03, // price tolerance. should be > 0 or will be mapped to 0.01618034 (1.618034%)
+		Tolerance:    0.1, // price tolerance. should be > 0 or will be mapped to 0.01618034 (1.618034%)
 		NetworkID:    p.ChainId(),
-		ReferralFees: 0.0001, // e.g. 0.0001 for 1bps
+		ReferralFees: 0, // e.g. 0.0001 for 1bps
 	})
-	if err != nil || !quote.Success {
+	if err != nil {
 		panic(err)
 	}
 

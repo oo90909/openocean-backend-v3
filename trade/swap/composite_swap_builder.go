@@ -34,7 +34,7 @@ func (b *CompositeSwapBuilder) Build(ctx protocol.Context) *CompositeSwapBuilder
 				req.DeepLevel,
 				route.SimpleRoutePartition,
 				req.GasPrice,
-				route.NewBuilderWith(req.Disabled, protocolPredicate(req.Flags), route.SimpleSubRoutePartition, false),
+				route.NewBuilderExclusive(req.Disabled, protocolPredicate(req.Flags), route.SimpleSubRoutePartition, false),
 			)
 		}
 		b.pf = &compositePathFinder{

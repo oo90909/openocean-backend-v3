@@ -1,0 +1,251 @@
+[
+    {
+		"inputs": [],
+		"name": "alm",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+    {
+		"inputs": [],
+		"name": "swapFeeModule",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+    {
+		"inputs": [],
+		"name": "getReserves",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+    {
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "alm",
+				"type": "address"
+			}
+		],
+		"name": "ALMSet",
+		"type": "event"
+	},
+    {
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "swapFeeModule",
+				"type": "address"
+			}
+		],
+		"name": "SwapFeeModuleSet",
+		"type": "event"
+	},
+    {
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "withdrawalModule",
+				"type": "address"
+			}
+		],
+		"name": "WithdrawalModuleSet",
+		"type": "event"
+	},
+    {
+		"inputs": [],
+		"name": "withdrawalModule",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+    {
+		"inputs": [
+			{
+				"components": [
+					{
+						"internalType": "bool",
+						"name": "isSwapCallback",
+						"type": "bool"
+					},
+					{
+						"internalType": "bool",
+						"name": "isZeroToOne",
+						"type": "bool"
+					},
+					{
+						"internalType": "uint256",
+						"name": "amountIn",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "amountOutMin",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "deadline",
+						"type": "uint256"
+					},
+					{
+						"internalType": "address",
+						"name": "recipient",
+						"type": "address"
+					},
+					{
+						"internalType": "address",
+						"name": "swapTokenOut",
+						"type": "address"
+					},
+					{
+						"components": [
+							{
+								"internalType": "bytes",
+								"name": "externalContext",
+								"type": "bytes"
+							},
+							{
+								"internalType": "bytes",
+								"name": "verifierContext",
+								"type": "bytes"
+							},
+							{
+								"internalType": "bytes",
+								"name": "swapCallbackContext",
+								"type": "bytes"
+							},
+							{
+								"internalType": "bytes",
+								"name": "swapFeeModuleContext",
+								"type": "bytes"
+							}
+						],
+						"internalType": "struct SovereignPoolSwapContextData",
+						"name": "swapContext",
+						"type": "tuple"
+					}
+				],
+				"internalType": "struct SovereignPoolSwapParams",
+				"name": "_swapParams",
+				"type": "tuple"
+			}
+		],
+		"name": "swap",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "amountInUsed",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "amountOut",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+    {
+		"inputs": [],
+		"name": "amountToken1LendingPool",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+    {
+		"inputs": [],
+		"name": "getToken0FeeInBips",
+		"outputs": [
+			{
+				"internalType": "uint32[]",
+				"name": "",
+				"type": "uint32[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "maxThresholdToken1",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "minThresholdToken1",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "numStepsToken0FeeCurve",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]

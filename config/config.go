@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,19 +17,38 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+type Partitions struct {
+	Route    uint8
+	SubRoute uint8
+}
+
+func (p *Partitions) UnmarshalYAML(value *yaml.Node) error {
+	parts := strings.Split(value.Value, ",")
+	if len(parts) > 0 {
+		part, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
+		p.Route = min(uint8(part), 100)
+	}
+	if len(parts) > 1 {
+		part, _ := strconv.Atoi(strings.TrimSpace(parts[1]))
+		p.SubRoute = min(uint8(part), 100)
+	}
+	return nil
+}
+
 type ChainConfig struct {
-	WsUrl                  string   `yaml:"websocketUrl"`
-	RpcUrl                 string   `yaml:"jsonRpcUrl"`
-	CollaborateRpcUrls     []string `yaml:"collaborateRpcUrls"`
-	ExchangeContract       string   `yaml:"exchangeContract"`
-	CallerContract         string   `yaml:"callerContract"`
-	StateContract          string   `yaml:"stateContract"`
-	UseOffchainOracle      bool     `yaml:"useOffchainOracle"`
-	OffchainOracleContract string   `yaml:"offchainOracleContract"`
-	BlockSpeed             int64    `yaml:"blockSpeedInMillis"`
-	PollingInterval        int64    `yaml:"pollingInterval"`
-	PollingHeaders         bool     `yaml:"pollingHeaders"`
-	Debug                  bool     `yaml:"debug"`
+	WsUrl                  string     `yaml:"websocketUrl"`
+	RpcUrl                 string     `yaml:"jsonRpcUrl"`
+	CollaborateRpcUrls     []string   `yaml:"collaborateRpcUrls"`
+	ExchangeContract       string     `yaml:"exchangeContract"`
+	CallerContract         string     `yaml:"callerContract"`
+	StateContract          string     `yaml:"stateContract"`
+	UseOffchainOracle      bool       `yaml:"useOffchainOracle"`
+	OffchainOracleContract string     `yaml:"offchainOracleContract"`
+	BlockSpeed             int64      `yaml:"blockSpeedInMillis"`
+	PollingInterval        int64      `yaml:"pollingInterval"`
+	PollingHeaders         bool       `yaml:"pollingHeaders"`
+	Partitions             Partitions `yaml:"partitions"`
+	Debug                  bool       `yaml:"debug"`
 }
 
 type config struct {
