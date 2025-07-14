@@ -2,7 +2,6 @@ package registrar
 
 import (
 	"math/big"
-	"time"
 
 	pendleabi "backend.v3/abis/generated/pendle"
 	"backend.v3/config"
@@ -406,20 +405,6 @@ func registerAvaxCurves(ctx protocol.Context) {
 		).Add(
 			common.HexToAddress("0xAEA2E71b631fA93683BCF256A8689dFa0e094fcD"),
 			avaxTokens["mim"], avaxTokens["usdt.e"], avaxTokens["usdc.e"],
-		).AddWithConfig(
-			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
-			[]token.Token{
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x47AFa96Cdc9fAb46904A55a6ad4bf6660B53c38a"), 18),
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x46A51127C3ce23fb7AB1DE06226147F446e4a857"), 6),
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x532E6537FEA298397212F09A61e03311686f548e"), 6),
-			},
-			curve.V1Config{
-				PoolToken:     common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"),
-				Underlyings:   []token.Token{avaxTokens["dai.e"], avaxTokens["usdc.e"], avaxTokens["usdt.e"]},
-				DynamicFee:    true,
-				Gas:           600_000,
-				PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
-			},
 		).AddMetaWithConfig(
 			common.HexToAddress("0x6BF6fc7EaF84174bb7e1610Efd865f0eBD2AA96D"),
 			[]token.Token{
@@ -455,6 +440,21 @@ func registerAvaxCurves(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfaB550568C688d5D8A52C7d794cb93Edc26eC0eC"), 6), // axlUSDC
 			avaxTokens["usdc"],
 		),
+		// .AddWithConfig(
+		// 	common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
+		// 	[]token.Token{
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x47AFa96Cdc9fAb46904A55a6ad4bf6660B53c38a"), 18),
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x46A51127C3ce23fb7AB1DE06226147F446e4a857"), 6),
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x532E6537FEA298397212F09A61e03311686f548e"), 6),
+		// 	},
+		// 	curve.V1Config{
+		// 		PoolToken:     common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"),
+		// 		Underlyings:   []token.Token{avaxTokens["dai.e"], avaxTokens["usdc.e"], avaxTokens["usdt.e"]},
+		// 		DynamicFee:    true,
+		// 		Gas:           600_000,
+		// 		PollingBlocks: ctx.ChainId().BlocksInDuration(30 * time.Second), // TODO using complicate aave events to replace polling
+		// 	},
+		// )
 	)
 
 	// DodoV2
