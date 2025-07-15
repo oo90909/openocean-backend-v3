@@ -607,7 +607,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		dexalot.NewDexalotRfqProtocolFactory(
 			ctx,
 			name.DexalotBase,
-			common.HexToAddress("0xF977814e90dA44bFA03b6295A0616a897441aceC"), // Hot Wallet
+			common.HexToAddress("0x000000000000000000000000000000000000dEaD"), // Burn address
 			common.HexToAddress("0x1FD108cf42A59c635bD4703b8DbC8a741ff834Be"),
 			"https://api.dexalot.com",
 			"c269538f-1451-4e7e-baf6-2c5857063984",
