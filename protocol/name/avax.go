@@ -36,4 +36,5 @@ var (
 	UniswapV3Avax    ProtocolName = "UniswapV3"
 	DodoV2Avax       ProtocolName = "DODOv2"
 	StableJackAvax   ProtocolName = "StableJack"
+	DexalotAvax      ProtocolName = "Dexalot"
 )

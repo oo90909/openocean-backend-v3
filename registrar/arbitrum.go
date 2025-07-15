@@ -21,6 +21,7 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/dexalot"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
@@ -861,6 +862,18 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
 	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	// ))
+
+	// Dexalot
+	ctx.MustRegisterFactory(
+		dexalot.NewDexalotRfqProtocolFactory(
+			ctx,
+			name.DexalotArb,
+			common.HexToAddress("0xF977814e90dA44bFA03b6295A0616a897441aceC"), // Hot Wallet
+			common.HexToAddress("0x010224949cCa211Fb5dDfEDD28Dc8Bf9D2990368"),
+			"https://api.dexalot.com",
+			"c269538f-1451-4e7e-baf6-2c5857063984",
+		),
+	)
 
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)

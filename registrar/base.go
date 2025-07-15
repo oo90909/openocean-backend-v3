@@ -21,6 +21,7 @@ import (
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
+	"backend.v3/protocol/rfq/dexalot"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -598,6 +599,18 @@ func registerBaseFactories(ctx protocol.Context) {
 			"https://subgraph.satsuma-prod.com/f6a8c4889b7b/clober/v2-core-subgraph-base/api",
 			true,
 			100,
+		),
+	)
+
+	// Dexalot
+	ctx.MustRegisterFactory(
+		dexalot.NewDexalotRfqProtocolFactory(
+			ctx,
+			name.DexalotBase,
+			common.HexToAddress("0xF977814e90dA44bFA03b6295A0616a897441aceC"), // Hot Wallet
+			common.HexToAddress("0x1FD108cf42A59c635bD4703b8DbC8a741ff834Be"),
+			"https://api.dexalot.com",
+			"c269538f-1451-4e7e-baf6-2c5857063984",
 		),
 	)
 
