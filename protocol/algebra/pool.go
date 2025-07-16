@@ -75,7 +75,7 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
 
-	if p.ChainId() == chain.Sei && p.tickSpacing > 0 {
+	if (p.ChainId() == chain.Sei || p.ChainId() == chain.Hyper) && p.tickSpacing > 0 {
 		low, high := math.BitmapRange(p.tickSpacing)
 		return []*multicall.ContractCall{
 			mc.Call(

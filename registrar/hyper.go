@@ -6,6 +6,8 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
@@ -133,6 +135,28 @@ func registerHyperFactories(ctx protocol.Context) {
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		),
 	)
+
+	// Gliquid
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Gliquid,
+		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
+		algebra.Config{
+			Variant:        variant.Gliquid,
+			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
+			FlatTicks:      true,
+		},
+	))
+
+	// hyperchonk
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.HyperChonk,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0xcb2dcB9905c6844EF33586A75402d6431b151418"),
+		common.HexToAddress("0xbc198EBF1eBDdE1209716B149b11713CC7F40B83"),
+		common.HexToAddress("0x6c63890351189086CADE327b7cB6b853dF933072"),
+	))
 
 	registerHyperCurves(ctx)
 

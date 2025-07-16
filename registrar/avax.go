@@ -16,6 +16,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/pendle"
+	"backend.v3/protocol/rfq/dexalot"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
@@ -297,6 +298,18 @@ func registerAvaxFactories(ctx protocol.Context) {
 				Variant:        variant.UniswapV3,
 				StateMulticall: common.HexToAddress("0xa9C0cdEd336699547aaC4f9De5A11Ada979BC59a"),
 			},
+		),
+	)
+
+	// Dexalot
+	ctx.MustRegisterFactory(
+		dexalot.NewDexalotRfqProtocolFactory(
+			ctx,
+			name.DexalotAvax,
+			common.HexToAddress("0xefdc8FC1145ea88e3f5698eE7b7b432F083B4246"), // Hot Wallet
+			common.HexToAddress("0xEed3c159F3A96aB8d41c8B9cA49EE1e5071A7cdD"),
+			"https://api.dexalot.com",
+			"c269538f-1451-4e7e-baf6-2c5857063984",
 		),
 	)
 

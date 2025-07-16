@@ -13,4 +13,6 @@ var (
 	CurveHyper   ProtocolName = "Curve"
 	CurveV2Hyper ProtocolName = "CurveV2"
 	Valantis     ProtocolName = "Valantis"
+	Gliquid      ProtocolName = "Gliquid"
+	HyperChonk   ProtocolName = "HyperChonk"
 )

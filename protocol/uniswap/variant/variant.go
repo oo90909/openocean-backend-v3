@@ -67,4 +67,5 @@ const (
 	Honeypop
 	HyperSwap
 	Laminar
+	Gliquid
 )

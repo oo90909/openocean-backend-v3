@@ -104,6 +104,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedEth, showable: true},
 		{code: name.BalancerV3GyroEEth, showable: true},
 		{code: name.BebopEth, showable: false},
+		{code: name.RingExchangeEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -316,6 +317,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV4Arb, showable: true},
 		{code: name.FluidDexArb, showable: true},
 		{code: name.BebopArb, showable: false},
+		{code: name.DexalotArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -378,6 +380,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.GammaswapBase, showable: true},
 		{code: name.Yo, showable: true},
 		{code: name.BebopBase, showable: false},
+		{code: name.DexalotBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -497,7 +500,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{code: name.HashflowV3Avax, showable: true},
-		{},
+		{code: name.DexalotAvax, showable: true},
 		{code: name.NativeAvax, showable: false},
 		{code: name.PharaohV3, showable: true},
 		{code: name.TraderJoeV22Avax, showable: true},
@@ -848,6 +851,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableSonic, showable: true},
 		{code: name.BalancerV3WeightedSonic, showable: true},
 		{code: name.BalancerV3GyroESonic, showable: true},
+		{code: name.Silo, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
@@ -861,6 +865,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.YBera, showable: true},
 		{code: name.YHoney, showable: true},
 		{code: name.Beradrome, showable: true},
+		{code: name.Arbera, showable: true},
 	},
 	chain.Uni: {
 		{code: name.WethUni, showable: false, fixed: true},
@@ -904,6 +909,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveHyper, showable: true},
 		{code: name.CurveV2Hyper, showable: true},
 		{code: name.Valantis, showable: true},
+		{code: name.Gliquid, showable: true},
+		{code: name.HyperChonk, showable: true},
 	},
 }
 
