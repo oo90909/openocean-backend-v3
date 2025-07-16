@@ -376,6 +376,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.EtherOnChain(chain.Uni),
 		token.EtherOnChain(chain.Uni).Wrapped(),
 		token.NewCachedToken(chain.Uni, common.HexToAddress("0x9151434b16b9763660705744891fA906F660EcC5"), 6, "USD₮0", "USD₮0"),
+		token.NewCachedToken(chain.Uni, common.HexToAddress("0x078d782b760474a361dda0af3839290b0ef57ad6"), 6, "USDC", "USDC"),
 	},
 	chain.Flare: {
 		token.EtherOnChain(chain.Flare),
