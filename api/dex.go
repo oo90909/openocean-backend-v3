@@ -317,7 +317,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV4Arb, showable: true},
 		{code: name.FluidDexArb, showable: true},
 		{code: name.BebopArb, showable: false},
-		{code: name.DexalotArb, showable: true},
+		{code: name.DexalotArb, showable: false},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -380,7 +380,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.GammaswapBase, showable: true},
 		{code: name.Yo, showable: true},
 		{code: name.BebopBase, showable: false},
-		{code: name.DexalotBase, showable: true},
+		{code: name.DexalotBase, showable: false},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -500,7 +500,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{},
 		{},
 		{code: name.HashflowV3Avax, showable: true},
-		{code: name.DexalotAvax, showable: true},
+		{code: name.DexalotAvax, showable: false},
 		{code: name.NativeAvax, showable: false},
 		{code: name.PharaohV3, showable: true},
 		{code: name.TraderJoeV22Avax, showable: true},
