@@ -15,4 +15,6 @@ var (
 	Valantis     ProtocolName = "Valantis"
 	Gliquid      ProtocolName = "Gliquid"
 	HyperChonk   ProtocolName = "HyperChonk"
+	Hybra        ProtocolName = "Hybra"
+	HybraCL      ProtocolName = "HybraCL"
 )

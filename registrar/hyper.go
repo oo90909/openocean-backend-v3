@@ -157,6 +157,39 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbc198EBF1eBDdE1209716B149b11713CC7F40B83"),
 		common.HexToAddress("0x6c63890351189086CADE327b7cB6b853dF933072"),
 	))
+	// hybraV2
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Hybra,
+			common.HexToAddress("0x9c7397c9C5ecC400992843408D3A283fE9108009"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0x9c7397c9C5ecC400992843408D3A283fE9108009"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// HybraCL
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.HybraCL,
+			common.HexToAddress("0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Hybra,
+				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			},
+		),
+	)
 
 	registerHyperCurves(ctx)
 
