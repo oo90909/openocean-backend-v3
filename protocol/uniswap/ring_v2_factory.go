@@ -203,7 +203,12 @@ func (f *RingV2ProtocolFactory) getProtocol(pair string) (protocol.Protocol, err
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, false), nil
+	fwToken0 := f.toFwToken(token0)
+	fwToken1 := f.toFwToken(token1)
+	if fwToken0 == nil || fwToken1 == nil {
+		return nil, cache.ErrCanNotLoadValue
+	}
+	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, fwToken0, fwToken1, false), nil
 }
 
 func (f *RingV2ProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
@@ -214,20 +219,7 @@ func (f *RingV2ProtocolFactory) identifier(token0 token.Token, token1 token.Toke
 	return crypto.Keccak256Hash(data).Hex()
 }
 
-func (f *RingV2ProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *ringV2Protocol {
-	tl := token.TokenLocatorOfChain(f.ChainId())
-	state := f.StaleState()
-
-	t0, exists := state.WrappedTokens[token0.Address()]
-	if !exists {
-		return nil
-	}
-	t1, exists := state.WrappedTokens[token1.Address()]
-	if !exists {
-		return nil
-	}
-	fwToken0, _ := tl.MustLocate(t0)
-	fwToken1, _ := tl.MustLocate(t1)
+func (f *RingV2ProtocolFactory) createProtocol(address common.Address, token0, token1, fwToken0, fwToken1 token.Token, persist bool) *ringV2Protocol {
 	p := &ringV2Protocol{router: f.router, fee: f.fee, token0: token0, token1: token1, fwToken0: fwToken0, fwToken1: fwToken1}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
 	p.EnsureBaseProtocol(f, address)
@@ -260,18 +252,13 @@ func (f *RingV2ProtocolFactory) GetProtocolCalls(from, to token.Token) []*multic
 		return nil
 	}
 
-	state := f.StaleState()
-	wFrom, exists := state.WrappedTokens[from.Address()]
-	if !exists {
+	fwToken0 := f.toFwToken(token0)
+	fwToken1 := f.toFwToken(token1)
+	if fwToken0 == nil || fwToken1 == nil {
 		return nil
 	}
-	wTo, exists := state.WrappedTokens[to.Address()]
-	if !exists {
-		return nil
-	}
-
 	mc := multicall.NewContract(f.Address, f.Abi)
-	return []*multicall.ContractCall{mc.Call("getPair", wFrom, wTo)}
+	return []*multicall.ContractCall{mc.Call("getPair", fwToken0.Address(), fwToken1.Address())}
 }
 
 func (f *RingV2ProtocolFactory) AfterCalled(from, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
@@ -289,12 +276,33 @@ func (f *RingV2ProtocolFactory) AfterCalled(from, to token.Token, calls []*multi
 				f.nils.Add(pair)
 				return nil
 			} else {
+				fwToken0 := f.toFwToken(token0)
+				fwToken1 := f.toFwToken(token1)
+				if fwToken0 == nil || fwToken1 == nil {
+					return nil
+				}
 				p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-					return f.createProtocol(address, token0, token1, true), nil
+					return f.createProtocol(address, token0, token1, fwToken0, fwToken1, true), nil
 				})
 				return []protocol.Protocol{p}
 			}
 		}
 	}
 	return nil
+}
+
+func (f *RingV2ProtocolFactory) toFwToken(t token.Token) token.Token {
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	state := f.StaleState()
+
+	fwAddress, exists := state.WrappedTokens[t.Address()]
+	if !exists {
+		return nil
+	}
+
+	fwToken, err := tl.MustLocate(fwAddress)
+	if err != nil {
+		return nil
+	}
+	return fwToken
 }

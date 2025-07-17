@@ -1025,6 +1025,10 @@ func registerCurves(ctx protocol.Context) {
 				crv3,
 			},
 			curve.V1Config{Gas: 340_000},
+		).AddNg(
+			common.HexToAddress("0xC2921134073151490193AC7369313c8e0b08e1E7"),
+			ethTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC139190F447e929f090Edeb554D95AbB8b18aC1C"), 18),
 		),
 	)
 
