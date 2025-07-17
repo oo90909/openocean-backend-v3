@@ -135,6 +135,15 @@ func registerHyperFactories(ctx protocol.Context) {
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		),
 	)
+	ctx.MustRegisterFactory(
+		valantis.NewSovereignProtocolFactory(
+			ctx,
+			name.Valantis,
+			common.HexToAddress("0x88B214eC94276B825E641820D5C97a9042F9Dd60"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfD739d4e423301CE9385c1fb8850539D657C296D"), 18), //kHYPE
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+		),
+	)
 
 	// Gliquid
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
@@ -166,7 +175,11 @@ func registerHyperFactories(ctx protocol.Context) {
 			&solidly.Fee{
 				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
 					mc := multicall.NewContract(common.HexToAddress("0x9c7397c9C5ecC400992843408D3A283fE9108009"), solidly.FeeFactoryAbi)
-					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+					if stable {
+						return []*multicall.ContractCall{mc.Call("stableFee")}
+					} else {
+						return []*multicall.ContractCall{mc.Call("volatileFee")}
+					}
 				},
 				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
 					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
@@ -182,7 +195,7 @@ func registerHyperFactories(ctx protocol.Context) {
 			ctx,
 			name.HybraCL,
 			common.HexToAddress("0x2dC0Ec0F0db8bAF250eCccF268D7dFbF59346E5E"),
-			uniswap.DefaultV3Fees,
+			append(uniswap.DefaultV3Fees, 200, 2500, 7500),
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Hybra,
