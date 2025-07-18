@@ -126,6 +126,7 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Valantis
 	ctx.MustRegisterFactory(
 		valantis.NewSovereignProtocolFactory(
 			ctx,
@@ -157,7 +158,7 @@ func registerHyperFactories(ctx protocol.Context) {
 		},
 	))
 
-	// hyperchonk
+	// HyperChonk
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
 		name.HyperChonk,
@@ -166,7 +167,8 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbc198EBF1eBDdE1209716B149b11713CC7F40B83"),
 		common.HexToAddress("0x6c63890351189086CADE327b7cB6b853dF933072"),
 	))
-	// hybraV2
+
+	// HybraV2
 	ctx.MustRegisterFactory(
 		solidly.NewSolidlyLikeProtocolFactory(
 			ctx,
