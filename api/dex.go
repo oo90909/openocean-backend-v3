@@ -911,6 +911,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Valantis, showable: true},
 		{code: name.Gliquid, showable: true},
 		{code: name.HyperChonk, showable: true},
+		{code: name.Hybra, showable: true},
+		{code: name.HybraCL, showable: true},
 	},
 }
 

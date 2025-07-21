@@ -68,4 +68,5 @@ const (
 	HyperSwap
 	Laminar
 	Gliquid
+	Hybra
 )
