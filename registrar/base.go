@@ -9,6 +9,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/clober"
@@ -698,6 +699,44 @@ func registerBaseFactories(ctx protocol.Context) {
 	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
 	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	// ))
+	registerBaseAngle(ctx)
+
+}
+
+
+func registerBaseAngle(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Base)
+
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.AngleBase,
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x0000206329b97DB379d5E1Bf586BbDB969C63274"), 18), // USDA
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x0022228a2cc5E7eF0274A7Baa600d44da5aB5776"), 18), // stUSD
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.AngleBase,
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xA61BeB4A3d02decb01039e378237032B351125B4"), 18), // EURA
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x004626A008B1aCdC4c74ab51644093b155e59A23"), 18), // stEUR
+		),
+	)
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.AngleBase,
+			common.HexToAddress("0xBA0e73218a80C3deC1213d64873aF83B02cE0455"), // Transmuter (EURA)
+		),
+	)
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.AngleBase,
+			common.HexToAddress("0x222222880e079445Df703c0604706E71a538Fd4f"), // Transmuter (USDA)
+		),
+	)
 }
 
 func registerBaseGambits(ctx protocol.Context) {

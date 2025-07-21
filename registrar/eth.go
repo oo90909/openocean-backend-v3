@@ -9,6 +9,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/ambient"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
@@ -830,7 +831,43 @@ func registerEthFactories(ctx protocol.Context) {
 
 	registerVenus(ctx)
 	registerCurves(ctx)
+	registerEthAngle(ctx)
 
+}
+
+func registerEthAngle(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Eth)
+
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.AngleEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0000206329b97DB379d5E1Bf586BbDB969C63274"), 18), // USDA
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0022228a2cc5E7eF0274A7Baa600d44da5aB5776"), 18), // stUSD
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.AngleEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18), // EURA
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x004626A008B1aCdC4c74ab51644093b155e59A23"), 18), // stEUR
+		),
+	)
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.AngleEth,
+			common.HexToAddress("0x00253582b2a3FE112feEC532221d9708c64cEFAb"), // Transmuter (EURA)
+		),
+	)
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.AngleEth,
+			common.HexToAddress("0x222222fD79264BBE280b4986F6FEfBC3524d0137"), // Transmuter (USDA)
+		),
+	)
 }
 
 func registerVenus(ctx protocol.Context) {
