@@ -306,7 +306,7 @@ func registerAvaxFactories(ctx protocol.Context) {
 		dexalot.NewDexalotRfqProtocolFactory(
 			ctx,
 			name.DexalotAvax,
-			common.HexToAddress("0xefdc8FC1145ea88e3f5698eE7b7b432F083B4246"), // Hot Wallet
+			common.HexToAddress("0x000000000000000000000000000000000000dEaD"), // Burn Address
 			common.HexToAddress("0xEed3c159F3A96aB8d41c8B9cA49EE1e5071A7cdD"),
 			"https://api.dexalot.com",
 			"c269538f-1451-4e7e-baf6-2c5857063984",

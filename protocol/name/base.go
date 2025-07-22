@@ -61,4 +61,5 @@ const (
 	Yo                  ProtocolName = "YO"
 	BebopBase           ProtocolName = "Bebop"
 	DexalotBase         ProtocolName = "Dexalot"
+	AngleBase           ProtocolName = "Angle"
 )

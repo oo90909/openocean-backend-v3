@@ -105,6 +105,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3GyroEEth, showable: true},
 		{code: name.BebopEth, showable: false},
 		{code: name.RingExchangeEth, showable: true},
+		{code: name.AngleEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -381,6 +382,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Yo, showable: true},
 		{code: name.BebopBase, showable: false},
 		{code: name.DexalotBase, showable: true},
+		{code: name.AngleBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -852,6 +854,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedSonic, showable: true},
 		{code: name.BalancerV3GyroESonic, showable: true},
 		{code: name.Silo, showable: true},
+		{code: name.Rings, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
