@@ -53,6 +53,7 @@ var ethTokens = map[string]token.Token{
 	"gho":    token.NewCachedToken(chain.Eth, common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
 	"usdx":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18),
 	"frxETH": token.NewPartialToken(chain.Eth, common.HexToAddress("0x5E8422345238F34275888049021821E8E08CAa1f"), 18),
+	"usr":    token.NewPartialToken(chain.Eth, common.HexToAddress("0x66a1E37c9b0eAddca17d3662D6c05F4DECf3e110"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -1066,6 +1067,22 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xC2921134073151490193AC7369313c8e0b08e1E7"),
 			ethTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC139190F447e929f090Edeb554D95AbB8b18aC1C"), 18),
+		).AddNg(
+			common.HexToAddress("0x4628f13651eaD6793F8d838B34B8f8522Fb0cc52"),
+			ethTokens["gho"],
+			ethTokens["usr"],
+		).AddNg(
+			common.HexToAddress("0x3eE841F47947FEFbE510366E4bbb49e145484195"),
+			ethTokens["usr"],
+			ethTokens["usdc"],
+		).AddNg(
+			common.HexToAddress("0x38De22a3175708D45E7c7c64CD78479C8B56f76E"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x865377367054516e17014CcdED1e7d814EDC9ce4"), 18), // DOLA
+			ethTokens["usr"],
+		).AddNg(
+			common.HexToAddress("0x42cf3B7e98a1BBc51ED6e5C09F5A93743E600889"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1202F5C7b4B9E47a1A484E8B270be34dbbC75055"), 18), // wstUSR
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4956b52aE2fF65D74CA2d61207523288e4528f96"), 18),
 		),
 	)
 
