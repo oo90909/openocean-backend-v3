@@ -137,4 +137,14 @@ func registerBeraFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3fd02eaDDb07080b8E2640aFb6D52F10D6396926"), 18), // starBERO
 	))
 
+	// sWBERA
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.SwBera,
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),                                                                 // wBera
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x118D2cEeE9785eaf70C15Cd74CD84c9f8c3EeC9a"), 18), // sWBERA
+		),
+	)
+
 }

@@ -14,4 +14,5 @@ var (
 	YHoney    ProtocolName = "yHoney"
 	Beradrome ProtocolName = "Beradrome"
 	Arbera    ProtocolName = "Arbera"
+	SwBera    ProtocolName = "swBERA"
 )
