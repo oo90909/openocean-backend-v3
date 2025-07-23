@@ -178,11 +178,11 @@ func registerSonicFactories(ctx protocol.Context) {
 	))
 
 	// BeethovenX
-	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactory(
+	ctx.MustRegisterFactory(balancer.NewBeethovenXV2ProtocolFactory(
 		ctx,
 		name.BeethovenXSonic,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
-		"https://api.studio.thegraph.com/query/73674/balancer-v2-sonic/version/latest",
+		"https://gateway.thegraph.com/api/subgraphs/id/wwazpiPPt5oJMiTNnQ2VjVxKnKakGDuE2FfEZPD4TKj",
 		func(c *graphql.Client, skip int) ([]balancer.V2GraphPool, error) {
 			var q struct {
 				Pools []balancer.V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true})"`
@@ -194,6 +194,9 @@ func registerSonicFactories(ctx protocol.Context) {
 				return nil, err
 			}
 			return q.Pools, nil
+		},
+		map[string]string{
+			"Authorization": "Bearer 5dfebdab9b66815006c4b184fc5cdd90",
 		},
 	))
 
