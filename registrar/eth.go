@@ -1112,13 +1112,6 @@ func registerCurves(ctx protocol.Context) {
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD533a949740bb3306d119CC777fa900bA034cd52"), 18), //crv
 			},
 			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14")},
-		).AddWithConfig(
-			common.HexToAddress("0xC907ba505C2E1cbc4658c395d4a2c7E6d2c32656"),
-			[]token.Token{
-				ethTokens["usr"],
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4956b52aE2fF65D74CA2d61207523288e4528f96"), 18),
-			},
-			curve.V2Config{Gas: 170_000},
 		),
 	)
 }
