@@ -52,6 +52,28 @@ func registerSonicFactories(ctx protocol.Context) {
 			common.HexToAddress("0x9c71483463e4b23685685ee8b523df48ebd5415e"),
 		),
 	)
+	ctx.MustRegisterFactory(
+		staking.NewEliteRingsFactory(
+			ctx,
+			name.EqualizerSonic,
+			common.HexToAddress("0x7f142a18f1B476809c4994C63811feF4afD14134"),
+			common.HexToAddress("0xB0C855A7FB3716EBC1c4505218De4bF2186125Ba"),
+			common.HexToAddress("0x0966CAE7338518961c2d35493D3EB481A75bb86B"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6), // scUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd4aA386bfCEEeDd9De0875B3BA07f51808592e22"), 6), // eliteRingsScUSD
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewEliteRingsFactory(
+			ctx,
+			name.EqualizerSonic,
+			common.HexToAddress("0xBa65aa3954878a9B225b10355e1e24Cc4dD10692"),
+			common.HexToAddress("0xB82Beb0860BDe0838e7B721d747528F24A258825"),
+			common.HexToAddress("0x1Ec2b9a77A7226ACD457954820197F89B3E3a578"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3bcE5CB273F0F148010BbEa2470e7b5df84C7812"), 18), // scETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdc2dE2f2C0122FF7cb8482DC47DA75a6a5D1A88B"), 18), // eliteRingsScETH
+		),
+	)
 
 	// SilverSwap
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
@@ -481,35 +503,13 @@ func registerSonicFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4451765739b2D7BCe5f8BC95Beaf966c45E1Dcc9"), 18), // xSILO
 	))
 
-	// Rings
+	// Trevee stkscUSD
 	ctx.MustRegisterFactory(
 		staking.NewOethWrapperFactory(
 			ctx,
-			name.Rings,
+			name.TreveeStkscUSD,
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4D85bA8c3918359c78Ed09581E5bc7578ba932ba"), 6), // stkscUSD
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9fb76f7ce5FCeAA2C42887ff441D46095E494206"), 6), // wstkscUSD
-		),
-	)
-	ctx.MustRegisterFactory(
-		staking.NewEliteRingsFactory(
-			ctx,
-			name.Rings,
-			common.HexToAddress("0x7f142a18f1B476809c4994C63811feF4afD14134"),
-			common.HexToAddress("0xB0C855A7FB3716EBC1c4505218De4bF2186125Ba"),
-			common.HexToAddress("0x0966CAE7338518961c2d35493D3EB481A75bb86B"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd3DCe716f3eF535C5Ff8d041c1A41C3bd89b97aE"), 6), // scUSD
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xd4aA386bfCEEeDd9De0875B3BA07f51808592e22"), 6), // eliteRingsScUSD
-		),
-	)
-	ctx.MustRegisterFactory(
-		staking.NewEliteRingsFactory(
-			ctx,
-			name.Rings,
-			common.HexToAddress("0xBa65aa3954878a9B225b10355e1e24Cc4dD10692"),
-			common.HexToAddress("0xB82Beb0860BDe0838e7B721d747528F24A258825"),
-			common.HexToAddress("0x1Ec2b9a77A7226ACD457954820197F89B3E3a578"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3bcE5CB273F0F148010BbEa2470e7b5df84C7812"), 18), // scETH
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdc2dE2f2C0122FF7cb8482DC47DA75a6a5D1A88B"), 18), // eliteRingsScETH
 		),
 	)
 
