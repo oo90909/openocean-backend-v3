@@ -313,6 +313,40 @@ func registerAvaxFactories(ctx protocol.Context) {
 		),
 	)
 
+	// BalancerV3
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableAvax,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0xEAedc32a51c510d35ebC11088fD5fF2b47aACF2E"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableAvax,
+		common.HexToAddress("0x18cc3c68a5e64b40c846aa6e45312cbcbb94f71b"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
+		common.HexToAddress("0x86705Ee19c0509Ff68F1118C55ee2ebdE383D122"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3WeightedAvax,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0xD961E30156C2E0D0d925A0De45f931CB7815e970"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3GyroEAvax,
+		balancer.PoolTypeGyroE,
+		common.HexToAddress("0x268E2EE1413D768b6e2dc3F5a4ddc9Ae03d9AF42"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
+	))
+
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)

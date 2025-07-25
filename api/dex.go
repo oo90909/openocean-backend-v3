@@ -510,6 +510,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV3Avax, showable: true},
 		{code: name.DodoV2Avax, showable: true},
 		{code: name.StableJackAvax, showable: true},
+		{code: name.BalancerV3StableAvax, showable: true},
+		{code: name.BalancerV3WeightedAvax, showable: true},
+		{code: name.BalancerV3GyroEAvax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
