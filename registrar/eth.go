@@ -9,6 +9,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/ambient"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
@@ -52,6 +53,7 @@ var ethTokens = map[string]token.Token{
 	"gho":    token.NewCachedToken(chain.Eth, common.HexToAddress("0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"), 18, "GHO", "Gho Token"),
 	"usdx":   token.NewPartialToken(chain.Eth, common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18),
 	"frxETH": token.NewPartialToken(chain.Eth, common.HexToAddress("0x5E8422345238F34275888049021821E8E08CAa1f"), 18),
+	"usr":    token.NewPartialToken(chain.Eth, common.HexToAddress("0x66a1E37c9b0eAddca17d3662D6c05F4DECf3e110"), 18),
 }
 
 func registerEthFactories(ctx protocol.Context) {
@@ -830,7 +832,43 @@ func registerEthFactories(ctx protocol.Context) {
 
 	registerVenus(ctx)
 	registerCurves(ctx)
+	registerEthAngle(ctx)
 
+}
+
+func registerEthAngle(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Eth)
+
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.AngleEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0000206329b97DB379d5E1Bf586BbDB969C63274"), 18), // USDA
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0022228a2cc5E7eF0274A7Baa600d44da5aB5776"), 18), // stUSD
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.AngleEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18), // EURA
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x004626A008B1aCdC4c74ab51644093b155e59A23"), 18), // stEUR
+		),
+	)
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.AngleEth,
+			common.HexToAddress("0x00253582b2a3FE112feEC532221d9708c64cEFAb"), // Transmuter (EURA)
+		),
+	)
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.AngleEth,
+			common.HexToAddress("0x222222fD79264BBE280b4986F6FEfBC3524d0137"), // Transmuter (USDA)
+		),
+	)
 }
 
 func registerVenus(ctx protocol.Context) {
@@ -1029,6 +1067,22 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xC2921134073151490193AC7369313c8e0b08e1E7"),
 			ethTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC139190F447e929f090Edeb554D95AbB8b18aC1C"), 18),
+		).AddNg(
+			common.HexToAddress("0x4628f13651eaD6793F8d838B34B8f8522Fb0cc52"),
+			ethTokens["gho"],
+			ethTokens["usr"],
+		).AddNg(
+			common.HexToAddress("0x3eE841F47947FEFbE510366E4bbb49e145484195"),
+			ethTokens["usr"],
+			ethTokens["usdc"],
+		).AddNg(
+			common.HexToAddress("0x38De22a3175708D45E7c7c64CD78479C8B56f76E"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x865377367054516e17014CcdED1e7d814EDC9ce4"), 18), // DOLA
+			ethTokens["usr"],
+		).AddNg(
+			common.HexToAddress("0x42cf3B7e98a1BBc51ED6e5C09F5A93743E600889"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1202F5C7b4B9E47a1A484E8B270be34dbbC75055"), 18), // wstUSR
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4956b52aE2fF65D74CA2d61207523288e4528f96"), 18),
 		),
 	)
 
