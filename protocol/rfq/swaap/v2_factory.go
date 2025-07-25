@@ -12,6 +12,7 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/rfq"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/pkg/errors"
@@ -38,6 +39,7 @@ func NewSwaapRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, ad
 
 	p := &swaapRfqProtocol{
 		tokens: set.NewSyncMapSet[common.Address](),
+		pauser: &rfq.RfqPauser{D: time.Hour},
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), nil, nil) // no subscription is required
 	p.EnsureBaseProtocol(f, f.Address)
