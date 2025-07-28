@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -262,6 +263,30 @@ func (f *PancakeV4CLProtocolFactory) GetProtocols(from token.Token, to token.Tok
 	}
 
 	return nil
+}
+
+func (f *PancakeV4CLProtocolFactory) Reduce(ps []protocol.Protocol) []protocol.Protocol {
+	size := 4 // TODO fixed for now
+	if len(ps) <= size {
+		return ps
+	}
+	var results, extras []protocol.Protocol
+	for _, v := range ps {
+		p := v.(*pancakeV4CLProtocol)
+		s := p.StaleState()
+		if s == nil {
+			extras = append(extras, v)
+		} else {
+			results = append(results, v)
+		}
+	}
+	slices.SortStableFunc(results, func(a, b protocol.Protocol) int {
+		return b.(*pancakeV4CLProtocol).StaleState().Liquidity.Cmp(a.(*pancakeV4CLProtocol).StaleState().Liquidity)
+	})
+	if len(results) > size {
+		results = results[:size]
+	}
+	return append(results, extras...)
 }
 
 func (f *PancakeV4CLProtocolFactory) getProtocols(pair string) ([]protocol.Protocol, error) {
