@@ -602,14 +602,14 @@ func registerBscFactories(ctx protocol.Context) {
 	)
 
 	// PancakeV4
-	// ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactory(
-	// 	ctx,
-	// 	name.PancakeV4CL,
-	// 	common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
-	// 	common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
-	// 	common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
-	// 	47214308, // deployment block number of the pool manager
-	// ))
+	ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactory(
+		ctx,
+		name.PancakeV4CL,
+		common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
+		common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+		common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
+		47214308, // deployment block number of the pool manager
+	))
 	// ctx.MustRegisterFactory(traderjoe.NewPancakeV4BinProtocolFactory(
 	// 	ctx,
 	// 	name.PancakeV4Bin,

@@ -172,7 +172,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VenusBsc, showable: true},
 		{code: name.ElkBsc, showable: true},
 		{code: name.UsdxBsc, showable: true},
-		{code: name.PancakeV4CL, showable: false},
+		{code: name.PancakeV4CL, showable: true},
 		{code: name.PancakeV4Bin, showable: false},
 		{code: name.NativeV2Bsc, showable: true},
 		{code: name.UniswapV4Bsc, showable: true},
