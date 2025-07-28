@@ -260,7 +260,7 @@ func registerSonicFactories(ctx protocol.Context) {
 			[]uint64{1, 5, 10, 50, 100, 200},
 			uniswap.SolidlyV3FactoryAbi,
 			uniswap.V3Config{
-				Variant:        variant.Shadow,
+				Variant:        variant.RamsesV3,
 				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 				Fee: &uniswap.Fee{
 					NumeratorCall: func(pool common.Address) *multicall.ContractCall {

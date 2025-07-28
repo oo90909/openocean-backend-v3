@@ -917,6 +917,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HyperChonk, showable: true},
 		{code: name.Hybra, showable: true},
 		{code: name.HybraCL, showable: true},
+		{code: name.RamsesV3Hyper, showable: true},
+		{code: name.RamsesV3CLHyper, showable: true},
+		{code: name.ProjectX, showable: true},
 	},
 }
 

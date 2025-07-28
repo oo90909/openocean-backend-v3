@@ -54,7 +54,7 @@ const (
 	Ring
 	Dragon
 	SpookyV3
-	Shadow
+	RamsesV3
 	SwapX
 	ThickV2
 	Kodiak
@@ -69,4 +69,5 @@ const (
 	Laminar
 	Gliquid
 	Hybra
+	ProjectX
 )
