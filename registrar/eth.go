@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/euler"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gsm"
 	"backend.v3/protocol/kyber"
@@ -827,6 +828,16 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0x39d1d8fcC5E6EEAf567Bce4e29B94fec956D3519"),
 			common.HexToAddress("0x7D86394139bf1122E82FDF45Bb4e3b038A4464DD"),
 			&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		),
+	)
+
+	// EulerSwap
+	ctx.MustRegisterFactory(
+		euler.NewEulerSwapProtocolFactory(
+			ctx,
+			name.EulerswapEth,
+			common.HexToAddress("0xb013be1D0D380C13B58e889f412895970A2Cf228"),
+			common.HexToAddress("0x208fF5Eb543814789321DaA1B5Eb551881D16b06"),
 		),
 	)
 

@@ -23,6 +23,7 @@ type swaapRfqProtocol struct {
 	rfq.BaseStatefulRfqProtocol[swaapRfqState]
 
 	tokens set.Set[common.Address]
+	pauser *rfq.RfqPauser
 }
 
 func (p *swaapRfqProtocol) Supports(t token.Token) bool {
@@ -34,7 +35,7 @@ func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 		return nil
 	}
 	state := p.State(blockNumber)
-	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
+	if state == nil || state.Pauser.Paused() || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
 	pair := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
@@ -66,6 +67,7 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		ReferralFees: 0, // e.g. 0.0001 for 1bps
 	})
 	if err != nil {
+		p.pauser.PauseDuration(30 * time.Minute)
 		panic(err)
 	}
 
@@ -125,13 +127,14 @@ func (p *swaapRfqProtocol) setPrices(orderbooks *prices) {
 		return p.tokens.Remove(t)
 	})
 
-	p.StatefulLogSubscriber.SetState(&swaapRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&swaapRfqState{Levels: state, Pauser: p.pauser, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
 
 func (p *swaapRfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if config.Slave() && state != nil {
 		s := state.(*swaapRfqState)
+		p.pauser.Update(s.Pauser)
 		for pair := range s.Levels {
 			parts := strings.Split(pair, constants.PairSep)
 			p.tokens.Add(common.HexToAddress(parts[0]))
