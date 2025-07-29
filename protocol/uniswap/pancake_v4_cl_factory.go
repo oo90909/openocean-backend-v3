@@ -168,6 +168,8 @@ func (f *PancakeV4CLProtocolFactory) registerProtocols() (err error) {
 		if value, err := json.Marshal(state); err == nil {
 			rdb.AddToHash(key, f.Address.Hex(), value)
 		}
+
+		time.Sleep(time.Second) // rate limit
 	}
 	return
 }
