@@ -394,7 +394,7 @@ func registerAvaxGambits(ctx protocol.Context) {
 func registerAvaxCurves(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Avalanche)
 
-	av3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"), 18)
+	// av3crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1337BedC9D22ecbe766dF105c9623922A27963EC"), 18)
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -405,20 +405,20 @@ func registerAvaxCurves(ctx protocol.Context) {
 		).Add(
 			common.HexToAddress("0xAEA2E71b631fA93683BCF256A8689dFa0e094fcD"),
 			avaxTokens["mim"], avaxTokens["usdt.e"], avaxTokens["usdc.e"],
-		).AddMetaWithConfig(
-			common.HexToAddress("0x6BF6fc7EaF84174bb7e1610Efd865f0eBD2AA96D"),
-			[]token.Token{
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xF14f4CE569cB3679E99d5059909E23B07bd2F387"), 18),
-				av3crv,
-			},
-			curve.V1Config{MetaExecutor: common.HexToAddress("0x001E3BA199B4FF4B5B6e97aCD96daFC0E2e4156e"), Gas: 900_000},
-		).AddMetaWithConfig(
-			common.HexToAddress("0xb0d2eb3c2ca3c6916fab8dcbf9d9c165649231ae"),
-			[]token.Token{
-				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5c49b268c9841AFF1Cc3B0a418ff5c3442eE3F3b"), 18),
-				av3crv,
-			},
-			curve.V1Config{MetaExecutor: common.HexToAddress("0x001E3BA199B4FF4B5B6e97aCD96daFC0E2e4156e"), Gas: 900_000},
+		// ).AddMetaWithConfig(
+		// 	common.HexToAddress("0x6BF6fc7EaF84174bb7e1610Efd865f0eBD2AA96D"),
+		// 	[]token.Token{
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xF14f4CE569cB3679E99d5059909E23B07bd2F387"), 18),
+		// 		av3crv,
+		// 	},
+		// 	curve.V1Config{MetaExecutor: common.HexToAddress("0x001E3BA199B4FF4B5B6e97aCD96daFC0E2e4156e"), Gas: 900_000},
+		// ).AddMetaWithConfig(
+		// 	common.HexToAddress("0xb0d2eb3c2ca3c6916fab8dcbf9d9c165649231ae"),
+		// 	[]token.Token{
+		// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5c49b268c9841AFF1Cc3B0a418ff5c3442eE3F3b"), 18),
+		// 		av3crv,
+		// 	},
+		// 	curve.V1Config{MetaExecutor: common.HexToAddress("0x001E3BA199B4FF4B5B6e97aCD96daFC0E2e4156e"), Gas: 900_000},
 		).Add(
 			common.HexToAddress("0x3a43A5851A3e3E0e25A3c1089670269786be1577"),
 			avaxTokens["usdc.e"], avaxTokens["usdc"],
