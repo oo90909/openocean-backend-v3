@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -94,7 +95,7 @@ func (f *PancakeV4CLProtocolFactory) registerProtocols() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(5 * time.Minute)) // auto refresh after an hour
 				f.registerProtocols()
 			}()
 		}
@@ -131,31 +132,42 @@ func (f *PancakeV4CLProtocolFactory) registerProtocols() (err error) {
 		bn = f.deployment
 	}
 
-	ctx, cancel := config.RpcContext()
-	defer cancel()
-	it, err := filter.FilterInitialize(&bind.FilterOpts{Start: bn, Context: ctx}, nil, nil, nil)
-	if err != nil {
-		return
-	}
-
-	for it.Next() {
-		event := it.Event
-		if err = f.storeProtocol(event.Id, uniswap.ClPoolKey{
-			Currency0:  event.Currency0,
-			Currency1:  event.Currency1,
-			Hooks:      event.Hooks,
-			Fee:        event.Fee,
-			Parameters: event.Parameters,
-		}); err != nil {
+	var it *uniswap.PancakeV4ClPoolManagerInitializeIterator
+	latest := f.Context().LatestBlockNumber()
+	if latest == 0 {
+		ctx, cancel := config.RpcContext()
+		defer cancel()
+		if latest, err = f.ChainId().RpcClient().BlockNumber(ctx); err != nil {
 			return
 		}
-		bn = max(bn, event.Raw.BlockNumber)
 	}
+	for bn < latest {
+		end := bn + 500 - 1
+		ctx, cancel := config.RpcContext()
+		defer cancel()
+		if it, err = filter.FilterInitialize(&bind.FilterOpts{Start: bn, End: &end, Context: ctx}, nil, nil, nil); err != nil {
+			return
+		}
 
-	state = &protocol.BlockState{BlockNumber: bn + 1}
-	f.SetState(state, f.StateBlockNumber())
-	if value, err := json.Marshal(state); err == nil {
-		rdb.AddToHash(key, f.Address.Hex(), value)
+		for it.Next() {
+			event := it.Event
+			if err = f.storeProtocol(event.Id, uniswap.ClPoolKey{
+				Currency0:  event.Currency0,
+				Currency1:  event.Currency1,
+				Hooks:      event.Hooks,
+				Fee:        event.Fee,
+				Parameters: event.Parameters,
+			}); err != nil {
+				return
+			}
+		}
+		bn = end + 1
+
+		state = &protocol.BlockState{BlockNumber: min(end, latest) + 1}
+		f.SetState(state, f.StateBlockNumber())
+		if value, err := json.Marshal(state); err == nil {
+			rdb.AddToHash(key, f.Address.Hex(), value)
+		}
 	}
 	return
 }
@@ -262,6 +274,30 @@ func (f *PancakeV4CLProtocolFactory) GetProtocols(from token.Token, to token.Tok
 	}
 
 	return nil
+}
+
+func (f *PancakeV4CLProtocolFactory) Reduce(ps []protocol.Protocol) []protocol.Protocol {
+	size := 4 // TODO fixed for now
+	if len(ps) <= size {
+		return ps
+	}
+	var results, extras []protocol.Protocol
+	for _, v := range ps {
+		p := v.(*pancakeV4CLProtocol)
+		s := p.StaleState()
+		if s == nil {
+			extras = append(extras, v)
+		} else {
+			results = append(results, v)
+		}
+	}
+	slices.SortStableFunc(results, func(a, b protocol.Protocol) int {
+		return b.(*pancakeV4CLProtocol).StaleState().Liquidity.Cmp(a.(*pancakeV4CLProtocol).StaleState().Liquidity)
+	})
+	if len(results) > size {
+		results = results[:size]
+	}
+	return append(results, extras...)
 }
 
 func (f *PancakeV4CLProtocolFactory) getProtocols(pair string) ([]protocol.Protocol, error) {

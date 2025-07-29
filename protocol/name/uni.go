@@ -8,4 +8,5 @@ var (
 	Dyor           ProtocolName = "DyorSwap"
 	VelodromeV3Uni ProtocolName = "VelodromeSlipstream"
 	UniswapV4Uni   ProtocolName = "UniswapV4"
+	EulerswapUni   ProtocolName = "Eulerswap"
 )

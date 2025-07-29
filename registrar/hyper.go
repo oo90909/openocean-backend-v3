@@ -206,8 +206,65 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
-	registerHyperCurves(ctx)
+	// Ramses
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.RamsesV3Hyper,
+			common.HexToAddress("0x83341F891f898cb5E0cacC8a70501BBa83d9CecF"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0x83341F891f898cb5E0cacC8a70501BBa83d9CecF"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("pairFee", pool)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, big.NewInt(1_000_000)
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
 
+	// RamsesCL
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.RamsesV3CLHyper,
+			common.HexToAddress("0xA87c8308722237F6442Ef4762B7287afB84fB191"),
+			[]uint64{1, 5, 10, 50, 100, 200},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.RamsesV3,
+				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// ProjectX
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ProjectX,
+			common.HexToAddress("0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.ProjectX,
+				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			},
+		),
+	)
+
+	registerHyperCurves(ctx)
 }
 
 func registerHyperCurves(ctx protocol.Context) {

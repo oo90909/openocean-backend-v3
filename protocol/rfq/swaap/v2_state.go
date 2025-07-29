@@ -120,6 +120,7 @@ type level struct {
 
 type swaapRfqState struct {
 	Levels    map[string][]level `json:"levels"`
+	Pauser    *rfq.RfqPauser     `json:"p"`
 	Timestamp time.Time          `json:"ts"`
 }
 
