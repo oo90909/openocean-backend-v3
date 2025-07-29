@@ -70,4 +70,5 @@ const (
 	BebopEth              ProtocolName = "Bebop"
 	RingExchangeEth       ProtocolName = "Ring Exchange"
 	AngleEth              ProtocolName = "Angle"
+	EulerswapEth          ProtocolName = "Eulerswap"
 )
