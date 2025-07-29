@@ -118,6 +118,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed"), 18, "DEGEN", "Degen"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xB79DD08EA68A908A97220C76d19A6aA9cBDE4376"), 6, "USD+", "USD+"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"), 6, "USDT", "Tether USD"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
@@ -196,6 +197,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x160345fC359604fC6e70E3c5fAcbdE5F7A9342d8"), 18, "WETH", "WETH"),
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x0555E30da8f98308EdB960aa94C0Db47230d2B9c"), 8, "WBTC", "Wrapped BTC"),
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x541FD749419CA806a8bc7da8ac23D346f2dF8B77"), 18, "SolvBTC", "Solv BTC"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392"), 6, "USDC", "USDC"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x059A6b0bA116c63191182a0956cF697d0d2213eC"), 18, "syUSD", "Synnax Stablecoin"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x37a4dD9CED2b19Cfe8FAC251cd727b5787E45269"), 18, "fastUSD", "fastUSD"),
 	},
 	chain.Telos: {
 		token.EtherOnChain(chain.Telos),
@@ -358,6 +362,8 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x578Ee1ca3a8E1b54554Da1Bf7C583506C4CD11c6"), 6, "aSonUSDC", "Aave Sonic USDC"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0xb098AFC30FCE67f1926e735Db6fDadFE433E61db"), 18, "SILO", "Silo Token"),
 		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x5Bff88cA1442c2496f7E475E9e7786383Bc070c0"), 18, "sfrxUSD", "Staked Frax USD"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x3333b97138D4b086720b5aE8A7844b1345a33333"), 18, "SHADOW", "Shadow"),
+		token.NewCachedToken(chain.Sonic, common.HexToAddress("0x0555E30da8f98308EdB960aa94C0Db47230d2B9c"), 8, "WBTC", "Wrapped BTC"),
 	},
 	chain.Bera: {
 		token.EtherOnChain(chain.Bera),
@@ -374,6 +380,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bera, common.HexToAddress("0x549943e04f40284185054145c6E4e9568C1D3241"), 6, "USDC.e", "Bridged USDC (Stargate)"),
 		token.NewCachedToken(chain.Bera, common.HexToAddress("0x779Ded0c9e1022225f8E0630b35a9b54bE713736"), 6, "USD₮0", "USD₮0"),
 		token.NewCachedToken(chain.Bera, common.HexToAddress("0xBaadCC2962417C01Af99fb2B7C75706B9bd6Babe"), 18, "LBGT", "Liquid BGT"),
+		token.NewCachedToken(chain.Bera, common.HexToAddress("0x6fc6545d5cDE268D5C7f1e476D444F39c995120d"), 18, "beraETH", "Berachain Staked ETH"),
 	},
 	chain.Uni: {
 		token.EtherOnChain(chain.Uni),
@@ -384,6 +391,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 	chain.Flare: {
 		token.EtherOnChain(chain.Flare),
 		token.EtherOnChain(chain.Flare).Wrapped(),
+		token.NewCachedToken(chain.Flare, common.HexToAddress("0x1502FA4be69d526124D453619276FacCab275d3D"), 18, "WETH", "WETH"),
+		token.NewCachedToken(chain.Flare, common.HexToAddress("0x12e605bc104e93B45e1aD99F9e555f659051c2BB"), 18, "sFLR", "Staked FLR"),
+		token.NewCachedToken(chain.Flare, common.HexToAddress("0x26A1faB310bd080542DC864647d05985360B16A5"), 18, "flrETH", "Flare Staked Ether"),
+		token.NewCachedToken(chain.Flare, common.HexToAddress("0xFbDa5F676cB37624f28265A144A48B0d6e87d3b6"), 6, "USDC.e", "Bridged USDC (Stargate)"),
 	},
 	chain.MonadTest: {
 		token.EtherOnChain(chain.MonadTest),
