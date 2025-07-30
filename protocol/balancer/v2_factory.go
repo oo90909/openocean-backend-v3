@@ -40,7 +40,7 @@ func (h *headerRoundTripper) RoundTrip(req *http.Request) (*http.Response, error
 	for key, value := range h.headers {
 		req.Header.Set(key, value)
 	}
-	return h.RoundTrip(req)
+	return h.RoundTripper.RoundTrip(req)
 }
 
 var v2VaultAbi = abis.Get(balancer.BalancerV2VaultABI)
