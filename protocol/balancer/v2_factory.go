@@ -22,26 +22,25 @@ import (
 	"github.com/shurcooL/graphql"
 )
 
-func NewHttpClientWithHeaders(headers map[string]string, timeout time.Duration) *http.Client {
+func NewHttpClientWithHeaders(headers map[string]string) *http.Client {
 	return &http.Client{
 		Transport: &headerRoundTripper{
-			headers: headers,
-			rt:      http.DefaultTransport,
+			RoundTripper: http.DefaultTransport,
+			headers:      headers,
 		},
-		Timeout: timeout,
 	}
 }
 
 type headerRoundTripper struct {
+	http.RoundTripper
 	headers map[string]string
-	rt      http.RoundTripper
 }
 
 func (h *headerRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 	for key, value := range h.headers {
 		req.Header.Set(key, value)
 	}
-	return h.rt.RoundTrip(req)
+	return h.RoundTrip(req)
 }
 
 var v2VaultAbi = abis.Get(balancer.BalancerV2VaultABI)
@@ -104,27 +103,16 @@ type BalancerV2ProtocolFactory struct {
 	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
-func NewBeethovenXV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string, query PoolQuery, headers map[string]string) protocol.Factory {
-	if query == nil {
-		query = defaultPoolQuery
-	}
-	f := &BalancerV2ProtocolFactory{
-		client:    graphql.NewClient(graphUrl, NewHttpClientWithHeaders(headers, 30*time.Second)),
-		query:     query,
-		poolIds:   set.NewMapSet[string](),
-		pools:     make(map[string]*V2Pool),
-		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
-	}
-	f.EnsureBaseFactory(ctx, vault, name)
-	return f
+func NewBalancerV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string, query PoolQuery) protocol.Factory {
+	return NewBalancerV2ProtocolFactoryWithHttpClient(ctx, name, vault, graphUrl, query, nil)
 }
 
-func NewBalancerV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string, query PoolQuery) protocol.Factory {
+func NewBalancerV2ProtocolFactoryWithHttpClient(ctx protocol.Context, name name.ProtocolName, vault common.Address, graphUrl string, query PoolQuery, client *http.Client) protocol.Factory {
 	if query == nil {
 		query = defaultPoolQuery
 	}
 	f := &BalancerV2ProtocolFactory{
-		client:    graphql.NewClient(graphUrl, nil),
+		client:    graphql.NewClient(graphUrl, client),
 		query:     query,
 		poolIds:   set.NewMapSet[string](),
 		pools:     make(map[string]*V2Pool),

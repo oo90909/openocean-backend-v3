@@ -200,7 +200,7 @@ func registerSonicFactories(ctx protocol.Context) {
 	))
 
 	// BeethovenX
-	ctx.MustRegisterFactory(balancer.NewBeethovenXV2ProtocolFactory(
+	ctx.MustRegisterFactory(balancer.NewBalancerV2ProtocolFactoryWithHttpClient(
 		ctx,
 		name.BeethovenXSonic,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
@@ -217,9 +217,7 @@ func registerSonicFactories(ctx protocol.Context) {
 			}
 			return q.Pools, nil
 		},
-		map[string]string{
-			"Authorization": "Bearer 5dfebdab9b66815006c4b184fc5cdd90",
-		},
+		balancer.NewHttpClientWithHeaders(map[string]string{"Authorization": "Bearer 5dfebdab9b66815006c4b184fc5cdd90"}),
 	))
 
 	// SonicMarket
