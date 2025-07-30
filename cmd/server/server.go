@@ -93,7 +93,7 @@ func workerSize() int {
 	if config.Syncer() {
 		size *= 2
 	}
-	return size * 3 / 2
+	return size
 }
 
 func getPid() int {
