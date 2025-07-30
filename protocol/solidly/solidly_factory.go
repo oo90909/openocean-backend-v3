@@ -134,7 +134,10 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 			continue
 		}
 		if p, err := f.protocols.Get(pair); err == nil {
-			if !f.disabled.Has(p.Id()) {
+			if p.Id() == "0x47ffFa06Eeeef596d46cF7d58C3856A751eA68eD" && stable == "0" {
+				// TODO dirty data
+				continue
+			} else if !f.disabled.Has(p.Id()) {
 				ps = append(ps, p)
 			}
 		} else if err != cache.ErrCanNotLoadValue {

@@ -703,7 +703,6 @@ func registerBaseFactories(ctx protocol.Context) {
 
 }
 
-
 func registerBaseAngle(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Base)
 
