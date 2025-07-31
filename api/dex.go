@@ -106,7 +106,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BebopEth, showable: false},
 		{code: name.RingExchangeEth, showable: true},
 		{code: name.AngleEth, showable: true},
-		{code: name.EulerswapEth, showable: true},
+		{code: name.EulerswapEth, showable: false},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -173,8 +173,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VenusBsc, showable: true},
 		{code: name.ElkBsc, showable: true},
 		{code: name.UsdxBsc, showable: true},
-		{code: name.PancakeV4CL, showable: true},
-		{code: name.PancakeV4Bin, showable: true},
+		{code: name.PancakeV4CL, showable: false},
+		{code: name.PancakeV4Bin, showable: false},
 		{code: name.NativeV2Bsc, showable: true},
 		{code: name.UniswapV4Bsc, showable: true},
 		{code: name.BebopBsc, showable: false},
@@ -882,7 +882,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Dyor, showable: true},
 		{code: name.VelodromeV3Uni, showable: true},
 		{code: name.UniswapV4Uni, showable: true},
-		{code: name.EulerswapUni, showable: true},
+		{code: name.EulerswapUni, showable: false},
 	},
 	chain.Flare: {
 		{code: name.Wflr, showable: false, fixed: true},
