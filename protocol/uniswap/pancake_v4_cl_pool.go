@@ -248,7 +248,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	} else {
 		call := b.BuildCallWithTarget(data, router)
 		bias := big.NewInt(4 + 32*19)
-		approve, approveBias := b.Permit2ApproveCalls(path.from, router, path.amount)
+		approve, approveBias := b.Permit2ApproveCallsWith(path.from, router, path.amount, constants.PancakePermit2)
 		if b.FirstInRoute {
 			b.Append(approve[0], approve[1], call)
 		} else {

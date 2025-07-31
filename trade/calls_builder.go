@@ -441,7 +441,13 @@ func (b *CallsBuilder) IzumiCall(factory, pool common.Address, from, to token.To
 }
 
 func (b *CallsBuilder) Permit2ApproveCalls(t token.Token, spender common.Address, amount *big.Int) (call [2]openocean.IOpenOceanCallerCallDescription, bias [2]*big.Int) {
-	permit2 := b.Request.ChainId.Permit2()
+	return b.Permit2ApproveCallsWith(t, spender, amount, constants.ZeroAddress)
+}
+
+func (b *CallsBuilder) Permit2ApproveCallsWith(t token.Token, spender common.Address, amount *big.Int, permit2 common.Address) (call [2]openocean.IOpenOceanCallerCallDescription, bias [2]*big.Int) {
+	if permit2 == constants.ZeroAddress {
+		permit2 = b.Request.ChainId.Permit2()
+	}
 	call[0], bias[0] = b.SafeApproveCall(t, permit2, amount)
 	data, _ := abis.Permit2Abi.Pack("approve", t.Address(), spender, amount, constants.BigZero)
 	call[1], bias[1] = b.BuildCallWithTarget(data, permit2), big.NewInt(4+32+32)
