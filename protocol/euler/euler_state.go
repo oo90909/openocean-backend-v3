@@ -52,6 +52,9 @@ func (s *eulerSwapState) compute(input *big.Int, asset0IsInput bool) (output *bi
 	if !s.Auth || input.Cmp(constants.MaxUint112) > 0 {
 		return constants.BigZero
 	}
+	if s.Vault0.BalanceOf.Cmp(constants.BigZero) == 0 && s.Vault1.BalanceOf.Cmp(constants.BigZero) == 0 {
+		return constants.BigZero
+	}
 
 	// exactIn: decrease effective amountIn
 	amountFee := new(big.Int).Div(new(big.Int).Mul(input, s.Fee), oneE18)
