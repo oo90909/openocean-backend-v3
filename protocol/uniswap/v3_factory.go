@@ -228,7 +228,7 @@ func (f *UniswapV3ProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 			// TODO skip dirty SolidlyV3/op pools
 			return true
 		}
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue

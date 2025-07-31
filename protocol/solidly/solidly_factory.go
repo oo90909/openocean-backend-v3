@@ -129,7 +129,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 		flags = []string{"0"}
 	}
 	for _, stable := range flags {
-		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), stable}, constants.PairSep)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
@@ -142,8 +142,8 @@ func (f *SolidlyLikeProtocolFactory) GetProtocols(from token.Token, to token.Tok
 			}
 		} else if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
-				Stringer("token0", token0.Address()).
-				Stringer("token1", token1.Address()).
+				Str("token0", token0.Hex()).
+				Str("token1", token1.Hex()).
 				Bool("stable", stable == "1").
 				Err(err).
 				Msg("failed to get protocol")
@@ -168,7 +168,7 @@ func (f *SolidlyLikeProtocolFactory) getProtocol(pair string) (protocol.Protocol
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
@@ -288,7 +288,7 @@ func (f *SolidlyLikeProtocolFactory) GetProtocolCalls(from token.Token, to token
 		flags = []string{"0"}
 	}
 	for _, stable := range flags {
-		pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), stable}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			if f.ProtocolName() == string(name.Aerodrome) || f.ProtocolName() == string(name.VelodromeV2) {
 				calls = append(calls, c.Call("getPool", from.Address(), to.Address(), stable == "1"))
@@ -315,7 +315,7 @@ func (f *SolidlyLikeProtocolFactory) AfterCalled(from token.Token, to token.Toke
 			if len(call.Args()) > 2 && call.Args()[2].(bool) {
 				stable = "1"
 			}
-			pair := strings.Join([]string{token0.Address().Hex(), token1.Address().Hex(), stable}, constants.PairSep)
+			pair := strings.Join([]string{token0.Hex(), token1.Hex(), stable}, constants.PairSep)
 			address, ok := results[i].(common.Address)
 			// if not convertible, it means the rpc error occurred so try update the state next round
 			if ok {

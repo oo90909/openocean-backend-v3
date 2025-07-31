@@ -61,7 +61,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 			quote := trade.Quote{
 				In: trade.Token{
 					Token: storage.Token{
-						Address:  request.In.Address().Hex(),
+						Address:  request.In.Hex(),
 						Decimals: request.In.Decimals(),
 						Symbol:   request.In.Symbol(),
 						Name:     request.In.Name(),
@@ -70,7 +70,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 				},
 				Out: trade.Token{
 					Token: storage.Token{
-						Address:  request.Out.Address().Hex(),
+						Address:  request.Out.Hex(),
 						Decimals: request.Out.Decimals(),
 						Symbol:   request.Out.Symbol(),
 						Name:     request.Out.Name(),

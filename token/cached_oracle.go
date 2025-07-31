@@ -53,7 +53,7 @@ func (o *cachedOracle) PricesToNative(tokens ...Token) []*big.Int {
 				price = constants.BigZero
 			}
 			if ok := o.pricesToNative.CompareAndSwap(t.Address(), constants.BigNegOne, price); ok && config.Master() {
-				rdb.AddToHash(key, t.Address().Hex(), price.String())
+				rdb.AddToHash(key, t.Hex(), price.String())
 			}
 			results[i] = price
 			idx++
@@ -74,7 +74,7 @@ func (o *cachedOracle) pricesToNativeUncachedInRedis(key string, tokens ...Token
 	if len(tokens) > 0 {
 		fields := make([]string, len(tokens))
 		for i, t := range tokens {
-			fields[i] = t.Address().Hex()
+			fields[i] = t.Hex()
 		}
 		results, _ := rdb.GetMultiFromHash(key, fields...)
 		for i, result := range results {
@@ -114,7 +114,7 @@ func (o *cachedOracle) PricesToUsd(tokens ...Token) []float64 {
 		if uncachedSet.Has(t.Address()) {
 			price := prices[idx]
 			if ok := o.pricesToUsd.CompareAndSwap(t.Address(), float64(-1), price); ok && config.Master() {
-				rdb.AddToHash(key, t.Address().Hex(), price)
+				rdb.AddToHash(key, t.Hex(), price)
 			}
 			results[i] = price
 			idx++
@@ -135,7 +135,7 @@ func (o *cachedOracle) pricesToUsdUncachedInRedis(key string, tokens ...Token) [
 	if len(tokens) > 0 {
 		fields := make([]string, len(tokens))
 		for i, t := range tokens {
-			fields[i] = t.Address().Hex()
+			fields[i] = t.Hex()
 		}
 		results, _ := rdb.GetMultiFromHash(key, fields...)
 		for i, result := range results {
@@ -168,7 +168,7 @@ func (o *cachedOracle) syncPricesToNative() {
 				price := prices[i]
 				if price != nil {
 					o.pricesToNative.Store(t.Address(), price)
-					values[t.Address().Hex()] = price.String()
+					values[t.Hex()] = price.String()
 				}
 			}
 			rdb.AddMultiToHash(key, values)
@@ -215,7 +215,7 @@ func (o *cachedOracle) syncPricesToUsd() {
 					price = o.priceToUsd(t)
 				}
 				o.pricesToUsd.Store(t.Address(), price)
-				values[t.Address().Hex()] = price
+				values[t.Hex()] = price
 			}
 			rdb.AddMultiToHash(key, values)
 		})

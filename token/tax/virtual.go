@@ -65,7 +65,7 @@ func virtualAgentTokenHook(t token.Token) token.Token {
 	}
 
 	chainId := t.ChainId()
-	address := t.Address().Hex()
+	address := t.Hex()
 	key := fmt.Sprintf("virtual:%d:agent:tokens", chainId)
 	if data, err := rdb.GetFromHash(key, address); err == nil && data != "" {
 		if data == address {

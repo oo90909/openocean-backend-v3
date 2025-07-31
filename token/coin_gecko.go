@@ -91,7 +91,7 @@ func (o *coinGeckoOracle) PricesToNative(tokens ...Token) []*big.Int {
 		addresses := make([]string, 0, len(tokens))
 		for _, t := range tokens {
 			if !t.Equals(native) && !t.Equals(wrapper) {
-				addresses = append(addresses, strings.ToLower(t.Address().Hex()))
+				addresses = append(addresses, strings.ToLower(t.Hex()))
 			}
 		}
 
@@ -129,7 +129,7 @@ func (o *coinGeckoOracle) PricesToUsd(tokens ...Token) []float64 {
 	if len(tokens) > 0 {
 		addresses := make([]string, 0, len(tokens))
 		for _, t := range tokens {
-			addresses = append(addresses, strings.ToLower(t.Address().Hex()))
+			addresses = append(addresses, strings.ToLower(t.Hex()))
 		}
 
 		conf := coinGeckoConfigs[o.chainId]

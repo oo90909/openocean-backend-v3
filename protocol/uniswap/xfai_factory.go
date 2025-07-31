@@ -82,7 +82,7 @@ func (f *XFaiProtocolFactory) getProtocol(quote string) (protocol.Protocol, erro
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(quote)
 		return nil, cache.ErrCanNotLoadValue
