@@ -925,6 +925,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RamsesV3Hyper, showable: true},
 		{code: name.RamsesV3CLHyper, showable: true},
 		{code: name.ProjectX, showable: true},
+		{code: name.HyperBrick, showable: true},
 	},
 }
 

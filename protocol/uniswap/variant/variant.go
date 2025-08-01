@@ -70,4 +70,5 @@ const (
 	Gliquid
 	Hybra
 	ProjectX
+	Atlantis
 )

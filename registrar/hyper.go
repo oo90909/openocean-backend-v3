@@ -11,6 +11,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/valantis"
@@ -263,6 +264,14 @@ func registerHyperFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.HyperBrick,
+		common.HexToAddress("0x4A1EFb00B4Ad1751FC870C6125d917C3f1586600"),
+		common.HexToAddress("0x45756f017FD85563a1761B89EAF69B2E5D06aAaA"),
+		traderjoe.DefaultBinSteps,
+	))
 
 	registerHyperCurves(ctx)
 }
