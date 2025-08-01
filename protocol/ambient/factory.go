@@ -138,7 +138,7 @@ func (f *AmbientProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 		return nil
 	}
 	token0, token1 := ambientToken(from), ambientToken(to)
-	if token1.SortsBefore(token0) {
+	if token1.Cmp(token0) < 0 {
 		token0, token1 = token1, token0
 	}
 
@@ -193,7 +193,7 @@ func (f *AmbientProtocolFactory) getProtocol(pair string) (protocol.Protocol, er
 }
 
 func (f *AmbientProtocolFactory) identifier(base token.Token, quote token.Token, index *big.Int) string {
-	return crypto.Keccak256Hash(f.Address.Bytes(), ambientToken(base).Address().Bytes(), ambientToken(quote).Address().Bytes(), index.Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), ambientToken(base).Bytes(), ambientToken(quote).Bytes(), index.Bytes()).Hex()
 }
 
 func (f *AmbientProtocolFactory) createProtocol(base, quote token.Token, index *big.Int, persist bool) protocol.Protocol {
@@ -230,7 +230,7 @@ func (f *AmbientProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 		return nil
 	}
 	token0, token1 := ambientToken(from), ambientToken(to)
-	if token1.SortsBefore(token0) {
+	if token1.Cmp(token0) < 0 {
 		token0, token1 = token1, token0
 	}
 
@@ -253,7 +253,7 @@ func (f *AmbientProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 func (f *AmbientProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
 	if len(results) == len(calls) {
 		token0, token1 := ambientToken(from), ambientToken(to)
-		if token1.SortsBefore(token0) {
+		if token1.Cmp(token0) < 0 {
 			token0, token1 = token1, token0
 			from, to = to, from
 		}
@@ -280,6 +280,6 @@ func (f *AmbientProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 	return nil
 }
 
-func ambientToken(t token.Token) token.Token {
+func ambientToken(t token.Token) common.Address {
 	return token.NativeAs(t, constants.ZeroAddress)
 }

@@ -131,7 +131,7 @@ func (p *pancakeV4BinProtocol) Compute(from token.Token, to token.Token, blockNu
 	}
 	gas := gasstation.GetOrDefault(p, 140_000)
 	token0, token1 := pancakeV4Token(from), pancakeV4Token(to)
-	swapForY := token0.SortsBefore(token1)
+	swapForY := token0.Cmp(token1) < 0
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := state.compute(swapForY, input)
@@ -150,7 +150,7 @@ func (p *pancakeV4BinProtocol) BuildCalls(from token.Token, to token.Token, b *t
 	if v, ok := args.PrevValues()["pancakeV4Path"]; ok {
 		path = v.(*pancakeV4BinPath)
 		path.path = append(path.path, PathKey{
-			IntermediateCurrency: pancakeV4Token(to).Address(),
+			IntermediateCurrency: pancakeV4Token(to),
 			Fee:                  p.fee,
 			Hooks:                p.hooks,
 			PoolManager:          f.Address,
@@ -163,7 +163,7 @@ func (p *pancakeV4BinProtocol) BuildCalls(from token.Token, to token.Token, b *t
 			amount:       amount,
 			distribution: b.Distribution(),
 			path: []PathKey{{
-				IntermediateCurrency: pancakeV4Token(to).Address(),
+				IntermediateCurrency: pancakeV4Token(to),
 				Fee:                  p.fee,
 				Hooks:                p.hooks,
 				PoolManager:          f.Address,

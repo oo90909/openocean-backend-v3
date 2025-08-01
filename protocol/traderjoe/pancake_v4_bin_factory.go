@@ -245,7 +245,7 @@ func (f *PancakeV4BinProtocolFactory) GetProtocols(from token.Token, to token.To
 		return nil
 	}
 	token0, token1 := pancakeV4Token(from), pancakeV4Token(to)
-	if token1.SortsBefore(token0) {
+	if token1.Cmp(token0) < 0 {
 		token0, token1 = token1, token0
 	}
 
@@ -340,6 +340,6 @@ func (f *PancakeV4BinProtocolFactory) dispatchLog(p *pancakeV4BinProtocol, log *
 	}
 }
 
-func pancakeV4Token(t token.Token) token.Token {
+func pancakeV4Token(t token.Token) common.Address {
 	return token.NativeAs(t, constants.ZeroAddress)
 }

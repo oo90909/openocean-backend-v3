@@ -88,26 +88,11 @@ func NativeAndWrapper(a, b Token) bool {
 	return (a.Native() && b.Equals(a.Wrapped())) || (b.Native() && a.Equals(b.Wrapped()))
 }
 
-func NativeAs(t Token, address common.Address) Token {
+func NativeAs(t Token, address common.Address) common.Address {
 	if t.Native() {
-		r := &token{
-			chainId:  t.ChainId(),
-			address:  address,
-			decimals: t.Decimals(),
-			symbol:   t.Symbol(),
-			name:     t.Name(),
-		}
-		switch address {
-		case constants.EthAddress:
-			r.hex = constants.EthAddressHex
-		case constants.ZeroAddress:
-			r.hex = constants.ZeroAddressHex
-		default:
-			r.hex = address.Hex()
-		}
-		return r
+		return address
 	}
-	return t
+	return t.Address()
 }
 
 func NativeAsHex(t Token, address common.Address) string {
