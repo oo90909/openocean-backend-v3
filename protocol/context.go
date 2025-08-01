@@ -248,7 +248,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 						}
 					}
 				}()
-				if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id())) {
+				if cf, ok := f.(CallableFactory); ok && ctx.mutex.TryLock(fmt.Sprint(token0.Hex(), token1.Hex(), cf.Id())) {
 					callables = append(callables, cf)
 				}
 				ch <- pc
@@ -267,7 +267,7 @@ func (ctx *protocolContext) FindProtocols(from token.Token, to token.Token, disa
 		}()
 	} else {
 		for _, cf := range callables {
-			ctx.mutex.Unlock(fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), cf.Id()))
+			ctx.mutex.Unlock(fmt.Sprint(token0.Hex(), token1.Hex(), cf.Id()))
 		}
 	}
 
@@ -311,7 +311,7 @@ func (ctx *protocolContext) handleCallables() {
 				token0, token1 = token1, token0
 			}
 			for _, callable := range task.callables {
-				ids = append(ids, fmt.Sprint(token0.Address().Hex(), token1.Address().Hex(), callable.Id()))
+				ids = append(ids, fmt.Sprint(token0.Hex(), token1.Hex(), callable.Id()))
 				fetches = append(fetches, &protocolFetch{from: task.from, to: task.to, callable: callable})
 			}
 		}

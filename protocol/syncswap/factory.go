@@ -94,7 +94,7 @@ func (f *SyncSwapProtocolFactory) GetProtocols(from token.Token, to token.Token)
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 		return nil
 	}
@@ -164,7 +164,7 @@ func (f *SyncSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.To
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
@@ -178,7 +178,7 @@ func (f *SyncSwapProtocolFactory) AfterCalled(from token.Token, to token.Token, 
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		address, ok := results[0].(common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round
 		if ok {

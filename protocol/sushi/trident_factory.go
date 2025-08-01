@@ -68,7 +68,7 @@ func (f *TridentProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	}
@@ -118,10 +118,7 @@ func (f *TridentProtocolFactory) getProtocols(pair string) ([]protocol.Protocol,
 }
 
 func (f *TridentProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), f.Address.Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *TridentProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, stable bool) protocol.Protocol {
@@ -148,7 +145,7 @@ func (f *TridentProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	}
@@ -180,7 +177,7 @@ func (f *TridentProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if call.Method().RawName == "poolsCount" {
 		if count, ok := results[0].(*big.Int); ok {
 			if count.Cmp(constants.BigZero) == 0 {
@@ -256,7 +253,7 @@ func (f *TridentProtocolFactory) add(t0, t1, pool common.Address) error {
 	if err != nil {
 		return err
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 		if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == pool }) {
 			current = append(current, f.createProtocol(pool, token0, token1, f.stable))

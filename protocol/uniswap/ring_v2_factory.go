@@ -1,7 +1,6 @@
 package uniswap
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"math/big"
@@ -166,7 +165,7 @@ func (f *RingV2ProtocolFactory) GetProtocols(from, to token.Token) []protocol.Pr
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 		return nil
 	}
@@ -212,11 +211,7 @@ func (f *RingV2ProtocolFactory) getProtocol(pair string) (protocol.Protocol, err
 }
 
 func (f *RingV2ProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *RingV2ProtocolFactory) createProtocol(address common.Address, token0, token1, fwToken0, fwToken1 token.Token, persist bool) *ringV2Protocol {
@@ -247,7 +242,7 @@ func (f *RingV2ProtocolFactory) GetProtocolCalls(from, to token.Token) []*multic
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.protocols.Has(pair) {
 		return nil
 	}
@@ -267,7 +262,7 @@ func (f *RingV2ProtocolFactory) AfterCalled(from, to token.Token, calls []*multi
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		address, ok := results[0].(common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round
 		if ok {

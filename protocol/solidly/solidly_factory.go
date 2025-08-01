@@ -1,13 +1,11 @@
 package solidly
 
 import (
-	"bytes"
 	"math/big"
 	"strings"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/solidly"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -182,11 +180,7 @@ func (f *SolidlyLikeProtocolFactory) identifier(token0 token.Token, token1 token
 	if stable {
 		stableByte = byte(1)
 	}
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), []byte{stableByte}).Hex()
-	}
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes(), {stableByte}}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), []byte{stableByte}).Hex()
 }
 
 func (f *SolidlyLikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, stable, persist bool) *solidlyLikeProtocol {

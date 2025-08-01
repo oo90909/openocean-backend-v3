@@ -114,7 +114,7 @@ func (f *BancorCarbonProtocolFactory) GetProtocols(from, to token.Token) []proto
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.pairs.Has(pair) || !f.protocols.Has(pair) {
 		return nil
 	}
@@ -140,7 +140,7 @@ func (f *BancorCarbonProtocolFactory) GetProtocolCalls(from token.Token, to toke
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.pairs.Has(pair) || f.protocols.Has(pair) {
 		return nil
 	}
@@ -176,7 +176,7 @@ func (f *BancorCarbonProtocolFactory) registerProtocols(token0, token1 token.Tok
 		return nil, err
 	}
 
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	ps := make([]protocol.Protocol, len(strategies))
 	for i := range strategies {
 		ps[i] = f.createProtocol(strategies[i].Id, token0, token1)
@@ -245,7 +245,7 @@ func (f *BancorCarbonProtocolFactory) processLog(s *protocol.NilState, log *type
 		// delete from maps holding all strategies
 		if v, loaded := f.protocolsByStrategyId.LoadAndDelete(strategyId); loaded {
 			p := v.(*bancorCarbonProtocol)
-			pair := fmt.Sprintf("%s%s%s", p.token0.Address(), constants.PairSep, p.token1.Address())
+			pair := strings.Join([]string{p.token0.Hex(), p.token1.Hex()}, constants.PairSep)
 			// delete from protocols cache
 			protocols, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 				if len(current) == 0 || (len(current) == 1 && current[0].Id() == p.Id()) {

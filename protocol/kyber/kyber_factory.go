@@ -8,7 +8,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/kyber"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -57,7 +56,7 @@ func (f *KyberSwapProtocolFactory) GetProtocols(from token.Token, to token.Token
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	} else if count, ok := f.countInStorage.Load(pair); ok && count.(int) == 0 {
@@ -109,10 +108,7 @@ func (f *KyberSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 }
 
 func (f *KyberSwapProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *KyberSwapProtocolFactory) createProtocols(addresses []common.Address, token0 token.Token, token1 token.Token, persist bool) []protocol.Protocol {
@@ -190,7 +186,7 @@ func (f *KyberSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	} else if _, ok := f.countInStorage.Load(pair); !ok {
@@ -207,7 +203,7 @@ func (f *KyberSwapProtocolFactory) AfterCalled(from token.Token, to token.Token,
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 
 		addresses, ok := results[0].([]common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round

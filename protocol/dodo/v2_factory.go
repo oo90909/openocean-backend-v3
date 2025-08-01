@@ -94,7 +94,7 @@ func (f *DodoV2ProtocolFactory) GetProtocols(from token.Token, to token.Token) [
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || !f.protocols.Has(pair) {
 		return nil
 	}
@@ -120,7 +120,7 @@ func (f *DodoV2ProtocolFactory) GetProtocolCalls(from token.Token, to token.Toke
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.protocols.Has(pair) {
 		return nil
 	}
@@ -149,7 +149,7 @@ func (f *DodoV2ProtocolFactory) AfterCalled(from token.Token, to token.Token, ca
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		if len(ps) == 0 {
 			f.nils.Add(pair)
 		} else {
@@ -194,7 +194,7 @@ func (f *DodoV2ProtocolFactory) add(address, baseToken, quoteToken common.Addres
 	if quote.SortsBefore(base) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	_, err = f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 		if !slices.ContainsFunc(current, func(e protocol.Protocol) bool { return e.Id() == p.Id() }) {
 			current = append(current, p)

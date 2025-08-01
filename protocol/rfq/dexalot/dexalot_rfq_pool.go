@@ -28,7 +28,7 @@ type dexalotRfqProtocol struct {
 }
 
 func (p *dexalotRfqProtocol) Supports(t token.Token) bool {
-	return p.tokens.Has(dexalotRfqToken(t))
+	return p.tokens.Has(common.HexToAddress(dexalotRfqToken(t)))
 }
 
 func (p *dexalotRfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -39,7 +39,7 @@ func (p *dexalotRfqProtocol) Compute(from token.Token, to token.Token, blockNumb
 	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
-	pair := fmt.Sprintf("%s%s%s", dexalotRfqToken(from), constants.PairSep, dexalotRfqToken(to))
+	pair := strings.Join([]string{dexalotRfqToken(from), dexalotRfqToken(to)}, constants.PairSep)
 	if o, ok := state.Orderbooks[pair]; !ok || len(o.Orderbook) == 0 {
 		return nil
 	}
@@ -56,8 +56,8 @@ func (p *dexalotRfqProtocol) BuildCalls(from token.Token, to token.Token, b *tra
 	sign, err := p.Factory().(*DexalotRfqProtocolFactory).client.sign(&signReq{
 		ChainID:     p.ChainId().String(),
 		UserAddress: p.user,
-		TakerAsset:  dexalotRfqToken(from),
-		MakerAsset:  dexalotRfqToken(to),
+		TakerAsset:  common.HexToAddress(dexalotRfqToken(from)),
+		MakerAsset:  common.HexToAddress(dexalotRfqToken(to)),
 		TakerAmount: amount.String(),
 		Executor:    b.Request.Caller,
 	})

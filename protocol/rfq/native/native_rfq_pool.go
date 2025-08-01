@@ -28,7 +28,7 @@ type nativeRfqProtocol struct {
 }
 
 func (p *nativeRfqProtocol) Supports(t token.Token) bool {
-	return p.tokens.Has(nativeRfqToken(t))
+	return p.tokens.Has(common.HexToAddress(nativeRfqToken(t)))
 }
 
 func (p *nativeRfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -39,7 +39,7 @@ func (p *nativeRfqProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
-	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
+	pair := strings.Join([]string{nativeRfqToken(from), nativeRfqToken(to)}, constants.PairSep)
 	if _, ok := state.Levels[pair]; !ok {
 		return nil
 	}
@@ -56,8 +56,8 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 
 	sign, err := p.Factory().(*NativeRfqProtocolFactory).client.sign(signRequest{
 		Chain:    p.chainName,
-		TokenIn:  nativeRfqToken(from),
-		TokenOut: nativeRfqToken(to),
+		TokenIn:  common.HexToAddress(nativeRfqToken(from)),
+		TokenOut: common.HexToAddress(nativeRfqToken(to)),
 		Amount:   amount,
 		Sender:   b.Request.Caller,
 		Receiver: receiver,

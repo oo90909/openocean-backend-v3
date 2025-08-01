@@ -188,7 +188,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocols(from token.Token, to token.Token
 	fees := f.StaleState().Fees
 	ps := make([]protocol.Protocol, 0, len(fees))
 	for _, fee := range fees {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(fee))}, constants.PairSep)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
@@ -362,7 +362,7 @@ func (f *UniswapV3ProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, fee := range fees {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(fee))}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			calls = append(calls, c.Call("getPool", token0.Address(), token1.Address(), new(big.Int).SetUint64(fee)))
 		}
@@ -380,7 +380,7 @@ func (f *UniswapV3ProtocolFactory) AfterCalled(from token.Token, to token.Token,
 		ps := make([]protocol.Protocol, 0, len(calls))
 		for i, call := range calls {
 			fee := call.Args()[2].(*big.Int)
-			pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee.Uint64())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex(), fee.String()}, constants.PairSep)
 			address, ok := results[i].(common.Address)
 			// if not convertible, it means the rpc error occurred so try update the state next round
 			if ok {

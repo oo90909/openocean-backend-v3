@@ -306,9 +306,9 @@ func (f *BancorV2ProtocolFactory) addBackend(anchor, converter common.Address, b
 		return
 	}
 
-	asset := token0.Address().Hex()
+	asset := token0.Hex()
 	if pivot.Equals(token0) {
-		asset = token1.Address().Hex()
+		asset = token1.Hex()
 	}
 	if _, ok := f.backends.Load(asset); !ok {
 		if version := raws[0].(uint16); version > 0 && raws[1].(bool) && raws[2].(uint16) == 2 {
@@ -326,22 +326,22 @@ func (f *BancorV2ProtocolFactory) GetProtocols(from, to token.Token) []protocol.
 		return nil
 	}
 	if f.pivot.Equals(from) || f.pivot.Equals(to) {
-		asset := from.Address().Hex()
+		asset := from.Hex()
 		if f.pivot.Equals(from) {
-			asset = to.Address().Hex()
+			asset = to.Hex()
 		}
 		if p, ok := f.backends.Load(asset); ok {
 			return []protocol.Protocol{p.(protocol.Protocol)}
 		}
 	} else {
-		token0, token1 := from.Address().Hex(), to.Address().Hex()
+		token0, token1 := from.Hex(), to.Hex()
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
 		_, has0 := f.backends.Load(token0)
 		_, has1 := f.backends.Load(token1)
 		if has0 && has1 {
-			pair := fmt.Sprintf("%s%s%s", token0, constants.PairSep, token1)
+			pair := strings.Join([]string{token0, token1}, constants.PairSep)
 			p, err := f.delegates.Get(pair)
 			if err != nil {
 				if err != cache.ErrCanNotLoadValue {

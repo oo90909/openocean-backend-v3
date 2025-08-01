@@ -1,14 +1,12 @@
 package uniswap
 
 import (
-	"bytes"
 	"fmt"
 	"math/big"
 	"strings"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -96,7 +94,7 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 		return nil
 	}
@@ -141,11 +139,7 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 }
 
 func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *UniswapV2LikeProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) protocol.Protocol {
@@ -205,7 +199,7 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocolCalls(from token.Token, to tok
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
@@ -219,7 +213,7 @@ func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.To
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		address, ok := results[0].(common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round
 		if ok {

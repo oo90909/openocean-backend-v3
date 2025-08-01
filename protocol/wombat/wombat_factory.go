@@ -1,7 +1,7 @@
 package wombat
 
 import (
-	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -31,7 +31,7 @@ func (f *WombatProtocolFactory) GetProtocols(from token.Token, to token.Token) [
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	return f.protocols[pair]
 }
 
@@ -62,7 +62,7 @@ func (f *WombatProtocolFactory) add(address common.Address, dynamic bool, tokens
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			ps, ok := f.protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0)

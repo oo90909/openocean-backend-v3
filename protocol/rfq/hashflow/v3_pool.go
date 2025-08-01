@@ -29,7 +29,7 @@ type hashflowV3Protocol struct {
 }
 
 func (p *hashflowV3Protocol) Supports(t token.Token) bool {
-	return p.tokens.Has(hashflowToken(t))
+	return p.tokens.Has(common.HexToAddress(hashflowToken(t)))
 }
 
 func (p *hashflowV3Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -40,7 +40,7 @@ func (p *hashflowV3Protocol) Compute(from token.Token, to token.Token, blockNumb
 	if state == nil || state.Pauser.Paused() || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
-	pair := fmt.Sprintf("%s%s%s", hashflowToken(from), constants.PairSep, hashflowToken(to))
+	pair := strings.Join([]string{hashflowToken(from), hashflowToken(to)}, constants.PairSep)
 	if len(state.Levels[pair]) == 0 {
 		return nil
 	}
@@ -60,8 +60,8 @@ func (p *hashflowV3Protocol) BuildCalls(from token.Token, to token.Token, b *tra
 	req.BaseChain.ChainId = p.ChainId()
 	req.QuoteChan.ChainType = "evm"
 	req.QuoteChan.ChainId = p.ChainId()
-	req.Rfqs[0].Base = hashflowToken(from)
-	req.Rfqs[0].Quote = hashflowToken(to)
+	req.Rfqs[0].Base = common.HexToAddress(hashflowToken(from))
+	req.Rfqs[0].Quote = common.HexToAddress(hashflowToken(to))
 	req.Rfqs[0].BaseAmount = amount.String()
 	req.Rfqs[0].Trader = b.Request.Caller
 	req.Rfqs[0].EffectiveTrader = b.DstReceiver()

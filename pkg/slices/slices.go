@@ -38,3 +38,11 @@ func Count[S ~[]E, E any](s S, predicate func(i int, e E) bool) (count int) {
 	}
 	return
 }
+
+func Map[S ~[]E, T []F, E, F any](s S, mapper func(i int, e E) F) T {
+	t := make(T, len(s))
+	for i, v := range s {
+		t[i] = mapper(i, v)
+	}
+	return t
+}

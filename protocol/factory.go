@@ -55,6 +55,7 @@ type WrappingFactory interface {
 type BaseFactory struct {
 	ctx  Context
 	name name.ProtocolName
+	id   string
 
 	Address common.Address
 	Flgs    FactoryFlags
@@ -64,6 +65,7 @@ type BaseFactory struct {
 func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name name.ProtocolName) {
 	f.ctx = ctx
 	f.name = name
+	f.id = address.Hex()
 	f.Address = address
 	f.Logger = ctx.ChainId().Logger().With().Str("factory", f.ProtocolName()).Str("id", f.Id()).Logger()
 }
@@ -77,7 +79,7 @@ func (f *BaseFactory) ChainId() chain.ChainId {
 }
 
 func (f *BaseFactory) Id() string {
-	return f.Address.Hex()
+	return f.id
 }
 
 func (f *BaseFactory) ProtocolName() string {

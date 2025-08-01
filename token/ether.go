@@ -3,6 +3,7 @@ package token
 import (
 	"sync"
 
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -85,4 +86,40 @@ func EtherOnChain(chainId chain.ChainId) Token {
 
 func NativeAndWrapper(a, b Token) bool {
 	return (a.Native() && b.Equals(a.Wrapped())) || (b.Native() && a.Equals(b.Wrapped()))
+}
+
+func NativeAs(t Token, address common.Address) Token {
+	if t.Native() {
+		r := &token{
+			chainId:  t.ChainId(),
+			address:  address,
+			decimals: t.Decimals(),
+			symbol:   t.Symbol(),
+			name:     t.Name(),
+		}
+		switch address {
+		case constants.EthAddress:
+			r.hex = constants.EthAddressHex
+		case constants.ZeroAddress:
+			r.hex = constants.ZeroAddressHex
+		default:
+			r.hex = address.Hex()
+		}
+		return r
+	}
+	return t
+}
+
+func NativeAsHex(t Token, address common.Address) string {
+	if t.Native() {
+		switch address {
+		case constants.EthAddress:
+			return constants.EthAddressHex
+		case constants.ZeroAddress:
+			return constants.ZeroAddressHex
+		default:
+			return address.Hex()
+		}
+	}
+	return t.Hex()
 }

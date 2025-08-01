@@ -18,6 +18,7 @@ var (
 	DeadAddress  = common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000")
 
 	ZeroAddressHex = ZeroAddress.Hex()
+	EthAddressHex  = EthAddress.Hex()
 
 	FeeCollector  = common.HexToAddress("0x922164BBBd36Acf9E854AcBbF32faCC949fCAEef")
 	RebateAccount = FeeCollector

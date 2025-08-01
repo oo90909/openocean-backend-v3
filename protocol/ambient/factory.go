@@ -138,7 +138,7 @@ func (f *AmbientProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 		return nil
 	}
 	token0, token1 := ambientToken(from), ambientToken(to)
-	if token0.Cmp(token1) > 0 {
+	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
 
@@ -149,7 +149,7 @@ func (f *AmbientProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 	indices := state.Indices
 	ps := make([]protocol.Protocol, 0, len(indices))
 	for _, index := range indices {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0, constants.PairSep, token1, constants.PairSep, index.Uint64())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), index.String()}, constants.PairSep)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
@@ -157,8 +157,8 @@ func (f *AmbientProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 			ps = append(ps, p)
 		} else if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
-				Stringer("token0", token0).
-				Stringer("token1", token1).
+				Str("token0", token0.Hex()).
+				Str("token1", token1.Hex()).
 				Stringer("index", index).
 				Err(err).
 				Msg("failed to get protocol")
@@ -193,7 +193,7 @@ func (f *AmbientProtocolFactory) getProtocol(pair string) (protocol.Protocol, er
 }
 
 func (f *AmbientProtocolFactory) identifier(base token.Token, quote token.Token, index *big.Int) string {
-	return crypto.Keccak256Hash(f.Address.Bytes(), ambientToken(base).Bytes(), ambientToken(quote).Bytes(), index.Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), ambientToken(base).Address().Bytes(), ambientToken(quote).Address().Bytes(), index.Bytes()).Hex()
 }
 
 func (f *AmbientProtocolFactory) createProtocol(base, quote token.Token, index *big.Int, persist bool) protocol.Protocol {
@@ -230,7 +230,7 @@ func (f *AmbientProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 		return nil
 	}
 	token0, token1 := ambientToken(from), ambientToken(to)
-	if token0.Cmp(token1) > 0 {
+	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
 
@@ -242,7 +242,7 @@ func (f *AmbientProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 	calls := make([]*multicall.ContractCall, 0, len(indices))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, index := range indices {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0, constants.PairSep, token1, constants.PairSep, index.Uint64())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), index.String()}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			calls = append(calls, c.Call("queryPoolParams", token0, token1, index))
 		}
@@ -253,7 +253,7 @@ func (f *AmbientProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 func (f *AmbientProtocolFactory) AfterCalled(from token.Token, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
 	if len(results) == len(calls) {
 		token0, token1 := ambientToken(from), ambientToken(to)
-		if token0.Cmp(token1) > 0 {
+		if token1.SortsBefore(token0) {
 			token0, token1 = token1, token0
 			from, to = to, from
 		}
@@ -261,7 +261,7 @@ func (f *AmbientProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 		ps := make([]protocol.Protocol, 0, len(calls))
 		for i, call := range calls {
 			index := call.Args()[2].(*big.Int)
-			pair := fmt.Sprintf("%s%s%s%s%d", token0, constants.PairSep, token1, constants.PairSep, index.Uint64())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex(), index.String()}, constants.PairSep)
 
 			var pool croc.PoolSpecsPool
 			abi.ConvertType(results[i], &pool)
@@ -280,9 +280,6 @@ func (f *AmbientProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 	return nil
 }
 
-func ambientToken(t token.Token) common.Address {
-	if t.Native() {
-		return constants.ZeroAddress
-	}
-	return t.Address()
+func ambientToken(t token.Token) token.Token {
+	return token.NativeAs(t, constants.ZeroAddress)
 }

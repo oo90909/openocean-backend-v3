@@ -3,7 +3,6 @@ package route
 import (
 	"crypto/sha1"
 	"encoding/hex"
-	"fmt"
 	"math/big"
 	goslices "slices"
 	"strings"
@@ -130,7 +129,7 @@ func (b *builder) findProtocols(
 		return true
 	})
 
-	pair := fmt.Sprintf("%s%s%s", from.Address(), constants.PairSep, to.Address())
+	pair := strings.Join([]string{from.Hex(), to.Hex()}, constants.PairSep)
 	protocols, ok := b.protocols[pair]
 	if !ok {
 		protocols = reg.FindProtocols(from, to, b.disabled, nil) // do not use predicate here!!
