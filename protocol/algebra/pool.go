@@ -11,6 +11,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/state"
@@ -75,7 +76,8 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
 
-	if (p.ChainId() == chain.Sei || p.ChainId() == chain.Hyper) && p.tickSpacing > 0 {
+	if (p.ChainId() == chain.Sei || p.ChainId() == chain.Hyper ||
+		p.Name() == string(name.Atlantis)) && p.tickSpacing > 0 {
 		low, high := math.BitmapRange(p.tickSpacing)
 		return []*multicall.ContractCall{
 			mc.Call(

@@ -522,6 +522,18 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Atlantis 1.2.1
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Atlantis,
+		common.HexToAddress("0x7C839669a12FAE0BFBE2F6a16516Dd2ADc2F1a1b"),
+		algebra.Config{
+			Variant:        variant.Atlantis,
+			StateMulticall: common.HexToAddress("0xf9D58c8aeAFaE0497aa2CC40fD40d3A8Ed3dD7B2"),
+			FlatTicks:      true,
+		},
+	))
+
 	registerSonicCurves(ctx)
 	registerSonicStableJack(ctx)
 }
