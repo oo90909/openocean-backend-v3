@@ -23,11 +23,11 @@ var virtualAgentTokenTaxDenorminator = big.NewInt(10000)
 type virtualAgentToken struct {
 	token.Token `json:"-"`
 
-	LiquidityPools          []common.Address `json:"lp"`
-	TotalBuyTaxBasisPoints  *big.Int         `json:"tbt"`
-	BuyTaxBasisPoints       *big.Int         `json:"bt"`
-	TotalSellTaxBasisPoints *big.Int         `json:"tst"`
-	SellTaxBasisPoints      *big.Int         `json:"st"`
+	LiquidityPools          []string `json:"lp"`
+	TotalBuyTaxBasisPoints  *big.Int `json:"tbt"`
+	BuyTaxBasisPoints       *big.Int `json:"bt"`
+	TotalSellTaxBasisPoints *big.Int `json:"tst"`
+	SellTaxBasisPoints      *big.Int `json:"st"`
 }
 
 func (t *virtualAgentToken) GraphId() int64 {
@@ -39,7 +39,7 @@ func (t *virtualAgentToken) SetGraphId(id int64) {
 }
 
 func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {
-	if slices.Some(t.LiquidityPools, func(_ int, p common.Address) bool { return p.Hex() == args.Current.Id() }) &&
+	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return p == args.Current.Id() }) &&
 		t.TotalSellTaxBasisPoints.Cmp(constants.BigZero) > 0 &&
 		t.SellTaxBasisPoints.Cmp(constants.BigZero) > 0 {
 		tax := new(big.Int).Mul(input, t.SellTaxBasisPoints)
@@ -49,7 +49,7 @@ func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {
 }
 
 func (t *virtualAgentToken) Output(output *big.Int, args TaxTokenArgs) *big.Int {
-	if slices.Some(t.LiquidityPools, func(_ int, p common.Address) bool { return p.Hex() == args.Current.Id() }) &&
+	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return p == args.Current.Id() }) &&
 		t.TotalBuyTaxBasisPoints.Cmp(constants.BigZero) > 0 &&
 		t.BuyTaxBasisPoints.Cmp(constants.BigZero) > 0 {
 		tax := new(big.Int).Mul(output, t.BuyTaxBasisPoints)
@@ -65,7 +65,7 @@ func virtualAgentTokenHook(t token.Token) token.Token {
 	}
 
 	chainId := t.ChainId()
-	address := t.Address().Hex()
+	address := t.Hex()
 	key := fmt.Sprintf("virtual:%d:agent:tokens", chainId)
 	if data, err := rdb.GetFromHash(key, address); err == nil && data != "" {
 		if data == address {
@@ -104,7 +104,7 @@ func virtualAgentTokenHook(t token.Token) token.Token {
 
 	vt := &virtualAgentToken{
 		Token:                   t,
-		LiquidityPools:          results[0].Data().([]common.Address),
+		LiquidityPools:          slices.Map(results[0].Data().([]common.Address), func(i int, e common.Address) string { return e.Hex() }),
 		TotalBuyTaxBasisPoints:  results[1].Data().(*big.Int),
 		BuyTaxBasisPoints:       new(big.Int).SetUint64(uint64(results[2].Data().(uint16))),
 		TotalSellTaxBasisPoints: results[3].Data().(*big.Int),

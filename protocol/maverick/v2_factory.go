@@ -61,7 +61,7 @@ func (f *MaverickV2ProtocolFactory) GetProtocols(from token.Token, to token.Toke
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	}
@@ -97,7 +97,7 @@ func (f *MaverickV2ProtocolFactory) getProtocols(pair string) ([]protocol.Protoc
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.counts.LoadOrStore(pair, 0)
 		return nil, cache.ErrCanNotLoadValue
@@ -133,7 +133,7 @@ func (f *MaverickV2ProtocolFactory) GetProtocolCalls(from token.Token, to token.
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	}
@@ -165,7 +165,7 @@ func (f *MaverickV2ProtocolFactory) AfterCalled(from token.Token, to token.Token
 	if token1.SortsBefore(token0) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if call.Method().RawName == "poolByTokenCount" {
 		if count, ok := results[0].(*big.Int); ok {
 			if count.Cmp(constants.BigZero) == 0 {

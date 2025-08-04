@@ -1,7 +1,6 @@
 package staking
 
 import (
-	"fmt"
 	"math/big"
 	"strings"
 	"time"
@@ -275,7 +274,7 @@ func (f *ArberaWrapperFactory) refreshIndexs() (err error) {
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			if current.Has(pair) {
 				current.Remove(pair)
 				continue
@@ -307,7 +306,7 @@ func (f *ArberaWrapperFactory) GetProtocols(from token.Token, to token.Token) []
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	p := f.protocols[pair]
 	if p != nil {
 		return []protocol.Protocol{p}

@@ -16,6 +16,7 @@ type Token interface {
 	Symbol() string
 	Name() string
 	Address() common.Address
+	Hex() string
 
 	SortsBefore(Token) bool
 	Equals(Token) bool
@@ -28,6 +29,7 @@ type Token interface {
 type token struct {
 	chainId  chain.ChainId
 	address  common.Address
+	hex      string
 	decimals uint8
 	symbol   string
 	name     string
@@ -58,6 +60,10 @@ func (t *token) Name() string {
 
 func (t *token) Address() common.Address {
 	return t.address
+}
+
+func (t *token) Hex() string {
+	return t.hex
 }
 
 func (t *token) SortsBefore(other Token) bool {
@@ -98,6 +104,7 @@ func NewToken(chainId chain.ChainId, address common.Address, decimals uint8, sym
 	return &token{
 		chainId:  chainId,
 		address:  address,
+		hex:      address.Hex(),
 		decimals: decimals,
 		symbol:   symbol,
 		name:     name,

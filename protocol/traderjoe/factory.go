@@ -8,7 +8,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/traderjoe"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -88,7 +87,7 @@ func (f *TraderJoeProtocolFactory) GetProtocols(from token.Token, to token.Token
 
 	ps := make([]protocol.Protocol, 0, len(f.binSteps))
 	for _, binStep := range f.binSteps {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, binStep)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(binStep))}, constants.PairSep)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
@@ -122,7 +121,7 @@ func (f *TraderJoeProtocolFactory) getProtocol(pair string) (protocol.Protocol, 
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
@@ -161,10 +160,7 @@ func (f *TraderJoeProtocolFactory) createProtocol(address common.Address, token0
 }
 
 func (f *TraderJoeProtocolFactory) identifier(token0 token.Token, token1 token.Token, binStep uint64) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(binStep), 32)).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(binStep), 32)).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(binStep), 32)).Hex()
 }
 
 func (f *TraderJoeProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
@@ -179,7 +175,7 @@ func (f *TraderJoeProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 	calls := make([]*multicall.ContractCall, 0, len(f.binSteps))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, binStep := range f.binSteps {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, binStep)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(binStep))}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			calls = append(calls, c.Call("getLBPairInformation", token0.Address(), token1.Address(), new(big.Int).SetUint64(binStep)))
 		}
@@ -208,7 +204,7 @@ func (f *TraderJoeProtocolFactory) AfterCalled(from token.Token, to token.Token,
 			}
 			abi.ConvertType(result, &p)
 
-			pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, p.BinStep)
+			pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(p.BinStep))}, constants.PairSep)
 			if p.LBPair == constants.ZeroAddress {
 				f.nils.Add(pair)
 			} else {

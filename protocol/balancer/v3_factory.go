@@ -1,8 +1,8 @@
 package balancer
 
 import (
-	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -180,7 +180,7 @@ func (f *BalancerV3ProtocolFactory) addProtocol(pool common.Address, addresses [
 					if token1.SortsBefore(token0) {
 						token0, token1 = token1, token0
 					}
-					pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+					pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 					f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 						if len(current) == 0 {
 							return []protocol.Protocol{p}, nil
@@ -292,7 +292,7 @@ func (f *BalancerV3ProtocolFactory) GetProtocols(from token.Token, to token.Toke
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
 	}

@@ -2,6 +2,7 @@ package mento
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -64,7 +65,7 @@ func (f *MentoProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
 	}
@@ -156,7 +157,7 @@ func (f *MentoProtocolFactory) registerPools() (err error) {
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 				return append(current, p), nil
 			})

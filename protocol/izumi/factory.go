@@ -9,7 +9,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/izumi"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -96,7 +95,7 @@ func (f *IzumiProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 	fees := f.StaleState().Fees
 	ps := make([]protocol.Protocol, 0, len(fees))
 	for _, fee := range fees {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(fee))}, constants.PairSep)
 		if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 			continue
 		}
@@ -130,7 +129,7 @@ func (f *IzumiProtocolFactory) getProtocol(pair string) (protocol.Protocol, erro
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
@@ -140,10 +139,7 @@ func (f *IzumiProtocolFactory) getProtocol(pair string) (protocol.Protocol, erro
 }
 
 func (f *IzumiProtocolFactory) identifier(token0 token.Token, token1 token.Token, fee uint64) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(new(big.Int).SetUint64(fee), 3)).Hex()
 }
 
 func (f *IzumiProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, fee uint64, persist bool) *izumiProtocol {
@@ -188,7 +184,7 @@ func (f *IzumiProtocolFactory) GetProtocolCalls(from token.Token, to token.Token
 	calls := make([]*multicall.ContractCall, 0, len(fees))
 	c := multicall.NewContract(f.Address, f.Abi)
 	for _, fee := range fees {
-		pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee)
+		pair := strings.Join([]string{token0.Hex(), token1.Hex(), strconv.Itoa(int(fee))}, constants.PairSep)
 		if !f.protocols.Has(pair) && !f.nils.Has(pair) {
 			calls = append(calls, c.Call("pool", token0.Address(), token1.Address(), new(big.Int).SetUint64(fee)))
 		}
@@ -206,7 +202,7 @@ func (f *IzumiProtocolFactory) AfterCalled(from token.Token, to token.Token, cal
 		ps := make([]protocol.Protocol, 0, len(calls))
 		for i, call := range calls {
 			fee := call.Args()[2].(*big.Int)
-			pair := fmt.Sprintf("%s%s%s%s%d", token0.Address(), constants.PairSep, token1.Address(), constants.PairSep, fee.Uint64())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex(), fee.String()}, constants.PairSep)
 			address, ok := results[i].(common.Address)
 			// if not convertible, it means the rpc error occurred so try update the state next round
 			if ok {

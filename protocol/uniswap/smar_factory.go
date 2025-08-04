@@ -1,13 +1,11 @@
 package uniswap
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -54,7 +52,7 @@ func (f *SmarProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 		return nil
 	}
@@ -86,7 +84,7 @@ func (f *SmarProtocolFactory) getProtocol(pair string) (protocol.Protocol, error
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
@@ -96,11 +94,7 @@ func (f *SmarProtocolFactory) getProtocol(pair string) (protocol.Protocol, error
 }
 
 func (f *SmarProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	data := bytes.Join([][]byte{token0.Address().Bytes(), token1.Address().Bytes()}, nil)
-	return crypto.Keccak256Hash(data).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *SmarProtocolFactory) createProtocol(address common.Address, token0 token.Token, token1 token.Token, persist bool) *smarProtocol {
@@ -170,7 +164,7 @@ func (f *SmarProtocolFactory) GetProtocolCalls(from token.Token, to token.Token)
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
@@ -184,7 +178,7 @@ func (f *SmarProtocolFactory) AfterCalled(from token.Token, to token.Token, call
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		address, ok := results[0].(common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round
 		if ok {

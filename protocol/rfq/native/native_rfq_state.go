@@ -2,11 +2,11 @@ package native
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"math/big"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"backend.v3/constants"
@@ -184,7 +184,7 @@ type nativeRfqState struct {
 }
 
 func (s *nativeRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
-	pair := fmt.Sprintf("%s%s%s", nativeRfqToken(from), constants.PairSep, nativeRfqToken(to))
+	pair := strings.Join([]string{nativeRfqToken(from), nativeRfqToken(to)}, constants.PairSep)
 	levels := s.Levels[pair]
 	size := rfq.Normalize(input, from.Decimals())
 	if size.Cmp(levels.Minimum) < 0 || len(levels.Prices) == 0 {
@@ -210,9 +210,6 @@ func (s *nativeRfqState) compute(from, to token.Token, input *big.Int) *big.Int 
 	return rfq.Denormalize(output, to.Decimals())
 }
 
-func nativeRfqToken(t token.Token) common.Address {
-	if t.Native() {
-		return constants.EthAddress
-	}
-	return t.Address()
+func nativeRfqToken(t token.Token) string {
+	return token.NativeAsHex(t, constants.EthAddress)
 }

@@ -7,6 +7,7 @@ import (
 	"math/big"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"backend.v3/constants"
@@ -165,7 +166,7 @@ type bebopRfqState struct {
 func (s *bebopRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
 	size := rfq.Normalize(input, from.Decimals())
 
-	pair := fmt.Sprintf("%s%s%s", bebopRfqToken(from), constants.PairSep, bebopRfqToken(to))
+	pair := strings.Join([]string{bebopRfqToken(from), bebopRfqToken(to)}, constants.PairSep)
 	levels := s.Levels[pair]
 	output := big.NewFloat(0)
 	for i := range levels {
@@ -194,9 +195,6 @@ func parseProtoMessage(data []byte) (*BebopPricingUpdate, error) {
 	return msg, nil
 }
 
-func bebopRfqToken(t token.Token) common.Address {
-	if t.Native() {
-		return constants.ZeroAddress
-	}
-	return t.Address()
+func bebopRfqToken(t token.Token) string {
+	return token.NativeAsHex(t, constants.ZeroAddress)
 }

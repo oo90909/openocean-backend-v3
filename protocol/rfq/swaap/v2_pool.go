@@ -27,7 +27,7 @@ type swaapRfqProtocol struct {
 }
 
 func (p *swaapRfqProtocol) Supports(t token.Token) bool {
-	return p.tokens.Has(swaapRfqToken(t))
+	return p.tokens.Has(common.HexToAddress(swaapRfqToken(t)))
 }
 
 func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -38,7 +38,7 @@ func (p *swaapRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 	if state == nil || state.Pauser.Paused() || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
-	pair := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
+	pair := strings.Join([]string{swaapRfqToken(from), swaapRfqToken(to)}, constants.PairSep)
 	if levels, ok := state.Levels[pair]; !ok || len(levels) == 0 {
 		return nil
 	}
@@ -59,8 +59,8 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		Recipient:    receiver,
 		Timestamp:    time.Now().Unix(),
 		OrderType:    1, // order type enum: 1 for SELL, 2 for BUY
-		TokenIn:      swaapRfqToken(from),
-		TokenOut:     swaapRfqToken(to),
+		TokenIn:      common.HexToAddress(swaapRfqToken(from)),
+		TokenOut:     common.HexToAddress(swaapRfqToken(to)),
 		Amount:       amount.String(),
 		Tolerance:    0.1, // price tolerance. should be > 0 or will be mapped to 0.01618034 (1.618034%)
 		NetworkID:    p.ChainId(),

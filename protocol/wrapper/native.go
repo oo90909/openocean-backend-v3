@@ -52,7 +52,7 @@ func (f *NativeWrapperFactory) ChainId() chain.ChainId {
 }
 
 func (f *NativeWrapperFactory) Id() string {
-	return f.wrapper.Address().Hex()
+	return f.wrapper.Hex()
 }
 
 func (f *NativeWrapperFactory) ProtocolName() string {

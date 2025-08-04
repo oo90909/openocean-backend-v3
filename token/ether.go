@@ -3,12 +3,14 @@ package token
 import (
 	"sync"
 
+	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"github.com/ethereum/go-ethereum/common"
 )
 
 type ether struct {
 	chainId chain.ChainId
+	hex     string
 }
 
 func (e *ether) Native() bool {
@@ -41,6 +43,10 @@ func (e *ether) Address() common.Address {
 	return e.chainId.NativeAddress()
 }
 
+func (e *ether) Hex() string {
+	return e.hex
+}
+
 func (e *ether) SortsBefore(other Token) bool {
 	return e.Address().Cmp(other.Address()) < 0
 }
@@ -71,10 +77,34 @@ func EtherOnChain(chainId chain.ChainId) Token {
 	if cached, ok := etherCache.Load(chainId); ok {
 		return cached.(*ether)
 	}
-	stored, _ := etherCache.LoadOrStore(chainId, &ether{chainId: chainId})
+	stored, _ := etherCache.LoadOrStore(chainId, &ether{
+		chainId: chainId,
+		hex:     chainId.NativeAddress().Hex(),
+	})
 	return stored.(*ether)
 }
 
 func NativeAndWrapper(a, b Token) bool {
 	return (a.Native() && b.Equals(a.Wrapped())) || (b.Native() && a.Equals(b.Wrapped()))
+}
+
+func NativeAs(t Token, address common.Address) common.Address {
+	if t.Native() {
+		return address
+	}
+	return t.Address()
+}
+
+func NativeAsHex(t Token, address common.Address) string {
+	if t.Native() {
+		switch address {
+		case constants.EthAddress:
+			return constants.EthAddressHex
+		case constants.ZeroAddress:
+			return constants.ZeroAddressHex
+		default:
+			return address.Hex()
+		}
+	}
+	return t.Hex()
 }

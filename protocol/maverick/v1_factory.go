@@ -2,7 +2,7 @@ package maverick
 
 import (
 	"context"
-	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -149,7 +149,7 @@ func (f *MaverickV1ProtocolFactory) addProtocols(q *query, protocols map[string]
 			p.Flgs.Sendable = true
 			p.Flgs.SupportExactOutput = true
 
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			ps, ok := protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0, 1)
@@ -169,7 +169,7 @@ func (f *MaverickV1ProtocolFactory) GetProtocols(from token.Token, to token.Toke
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
 	}

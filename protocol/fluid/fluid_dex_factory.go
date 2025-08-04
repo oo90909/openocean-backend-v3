@@ -1,7 +1,7 @@
 package fluid
 
 import (
-	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -47,7 +47,7 @@ func (f *FluidDexProtocolFactory) GetProtocols(from token.Token, to token.Token)
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
 	}
@@ -106,7 +106,7 @@ func (f *FluidDexProtocolFactory) registerPools() (err error) {
 
 			token0, _ := tl.MustLocate(pool.Token0)
 			token1, _ := tl.MustLocate(pool.Token1)
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			if !f.protocols.Has(pair) {
 				f.protocols.Set(pair, f.create(pool.Pool, token0, token1))
 			}

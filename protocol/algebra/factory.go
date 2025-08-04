@@ -8,7 +8,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/algebra"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -23,7 +22,6 @@ import (
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/common/math"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 )
@@ -185,7 +183,7 @@ func (f *AlgebraProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 		token0, token1 = token1, token0
 	}
 
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 		return nil
 	}
@@ -193,8 +191,8 @@ func (f *AlgebraProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 	if err != nil {
 		if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
-				Stringer("token0", token0.Address()).
-				Stringer("token1", token1.Address()).
+				Str("token0", token0.Hex()).
+				Str("token1", token1.Hex()).
 				Err(err).
 				Msg("failed to get protocol")
 		}
@@ -217,7 +215,7 @@ func (f *AlgebraProtocolFactory) getProtocol(pair string) (protocol.Protocol, er
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(pair)
 		return nil, cache.ErrCanNotLoadValue
@@ -252,10 +250,7 @@ func (f *AlgebraProtocolFactory) createProtocol(address common.Address, token0 t
 }
 
 func (f *AlgebraProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes(), math.PaddedBigBytes(constants.BigZero, 3)).Hex() // algebra pools using 0 as fee
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *AlgebraProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
@@ -294,7 +289,7 @@ func (f *AlgebraProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.protocols.Has(pair) || f.nils.Has(pair) {
 		return nil
 	}
@@ -308,7 +303,7 @@ func (f *AlgebraProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		address, ok := results[0].(common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round
 		if ok {

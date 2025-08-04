@@ -287,8 +287,8 @@ func (sr *subRoute) description(idx uint8) trade.SubRoute {
 		}
 	}
 	return trade.SubRoute{
-		From:  sr.from.Address().Hex(),
-		To:    sr.to.Address().Hex(),
+		From:  sr.from.Hex(),
+		To:    sr.to.Hex(),
 		Parts: sr.partition,
 		Dexes: dexes,
 	}

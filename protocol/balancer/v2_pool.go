@@ -1,7 +1,6 @@
 package balancer
 
 import (
-	"fmt"
 	"math/big"
 	goslices "slices"
 	"strings"
@@ -80,8 +79,8 @@ func (p *V2Pool) ensure(chainId chain.ChainId, pools map[string]*V2Pool) *V2Pool
 		}
 		// sort tokens according to p.TokensList
 		goslices.SortStableFunc(tokens, func(a, b token.Token) int {
-			i := goslices.IndexFunc(p.TokensList, func(s graphql.String) bool { return strings.ToLower(a.Address().Hex()) == string(s) })
-			j := goslices.IndexFunc(p.TokensList, func(s graphql.String) bool { return strings.ToLower(b.Address().Hex()) == string(s) })
+			i := goslices.IndexFunc(p.TokensList, func(s graphql.String) bool { return strings.ToLower(a.Hex()) == string(s) })
+			j := goslices.IndexFunc(p.TokensList, func(s graphql.String) bool { return strings.ToLower(b.Hex()) == string(s) })
 			return i - j
 		})
 		p.tokens = tokens
@@ -124,7 +123,7 @@ func (p *V2Pool) addProtocolTo(f *BalancerV2ProtocolFactory, protocols map[strin
 					if token1.SortsBefore(token0) {
 						token0, token1 = token1, token0
 					}
-					pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+					pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 					ps, ok := protocols[pair]
 					if !ok {
 						ps = make([]protocol.Protocol, 0, 1)
@@ -137,7 +136,7 @@ func (p *V2Pool) addProtocolTo(f *BalancerV2ProtocolFactory, protocols map[strin
 					if token1.SortsBefore(token0) {
 						token0, token1 = token1, token0
 					}
-					pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+					pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 					ps, ok := protocols[pair]
 					if !ok {
 						ps = make([]protocol.Protocol, 0, 1)

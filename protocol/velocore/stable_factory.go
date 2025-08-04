@@ -1,7 +1,6 @@
 package velocore
 
 import (
-	"fmt"
 	"strings"
 
 	"backend.v3/abis"
@@ -59,7 +58,7 @@ func (f *VelocoreStableProtocolFactory) GetProtocols(from token.Token, to token.
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	return f.protocols[pair]
 }
 
@@ -82,7 +81,7 @@ func (f *VelocoreStableProtocolFactory) add(address common.Address, tokens []tok
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			ps, ok := f.protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0)
