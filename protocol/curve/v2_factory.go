@@ -2,6 +2,7 @@ package curve
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 
 	"backend.v3/abis"
@@ -22,6 +23,12 @@ type V2Config struct {
 	PoolToken    common.Address // lp token address
 	MetaExecutor common.Address
 	Gas          uint64
+	Constants    *V2ConstantsConfig
+}
+
+type V2ConstantsConfig struct {
+	MaxA     *big.Int
+	MaxGamma *big.Int
 }
 
 type StaticCurveV2ProtocolFactory struct {
