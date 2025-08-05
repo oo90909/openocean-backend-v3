@@ -58,12 +58,12 @@ func mul(x, y *big.Int) *big.Int {
 
 func mulUp(x, y *big.Int) *big.Int {
 	r := new(big.Int).Mul(x, y)
-	if r.Cmp(constants.BigZero) == 0 {
+	if r.Sign() == 0 {
 		return r
 	} else if r.Cmp(math.MaxBig256) > 0 {
 		panic("mulUp: overflow")
 	}
-	if r.Cmp(constants.BigZero) > 0 {
+	if r.Sign() > 0 {
 		return r.Sub(r, constants.BigOne).Quo(r, constants.BigPows[18]).Add(r, constants.BigOne)
 	}
 	return r.Add(r, constants.BigOne).Quo(r, constants.BigPows[18]).Sub(r, constants.BigOne)
@@ -90,7 +90,7 @@ func divDown(x, y *big.Int) *big.Int {
 
 func divUp(x, y *big.Int) *big.Int {
 	r := new(big.Int)
-	if x.Cmp(constants.BigZero) != 0 {
+	if x.Sign() != 0 {
 		r = r.Sub(x, constants.BigOne).Quo(r, y).Add(constants.BigOne, r)
 	}
 	return r
@@ -109,7 +109,7 @@ func divUpFixed(x, y *big.Int) *big.Int {
 	if r.Cmp(math.MaxBig256) > 0 {
 		panic("divUp: overflow")
 	}
-	if r.Cmp(constants.BigZero) == 0 {
+	if r.Sign() == 0 {
 		return r
 	}
 	return r.Sub(r, constants.BigOne).Quo(r, y).Add(r, constants.BigOne)
@@ -122,10 +122,10 @@ func powUp(x, y *big.Int) *big.Int {
 }
 
 func pow(x, y *big.Int) *big.Int {
-	if y.Cmp(constants.BigZero) == 0 {
+	if y.Sign() == 0 {
 		return new(big.Int).Set(constants.BigPows[18])
 	}
-	if x.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
 		return new(big.Int)
 	}
 
@@ -147,7 +147,7 @@ func exp(x *big.Int) *big.Int {
 	if x.Cmp(minNaturalExponent) < 0 || x.Cmp(maxNaturalExponent) > 0 {
 		panic("exp: invalid exponent")
 	}
-	if x.Cmp(constants.BigZero) < 0 {
+	if x.Sign() < 0 {
 		return new(big.Int).Quo(constants.BigPows[36], exp(new(big.Int).Neg(x)))
 	}
 
@@ -257,7 +257,7 @@ func ln36(x *big.Int) *big.Int {
 }
 
 func ln(a *big.Int) *big.Int {
-	if a.Cmp(constants.BigZero) < 0 {
+	if a.Sign() < 0 {
 		return new(big.Int).Neg(ln(new(big.Int).Quo(constants.BigPows[36], a)))
 	}
 

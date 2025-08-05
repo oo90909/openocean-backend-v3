@@ -4,7 +4,6 @@ import (
 	"math/big"
 
 	"backend.v3/abis/generated/kyber"
-	"backend.v3/constants"
 	"backend.v3/protocol/kyber/entities"
 	ue "backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/math"
@@ -107,7 +106,7 @@ func (s *elasticState) onBurn(event *kyber.KyberElasticPoolBurn) (*elasticState,
 
 func (s *elasticState) onBurnRTokens(event *kyber.KyberElasticPoolBurnRTokens) (*elasticState, error) {
 	reinvestLiquidity := s.ReinvestLiquidity
-	if event.Qty0.Cmp(constants.BigZero) > 0 || event.Qty1.Cmp(constants.BigZero) > 0 {
+	if event.Qty0.Sign() > 0 || event.Qty1.Sign() > 0 {
 		deltaLiquidity := math.MulDivRoundingDown(event.Qty, reinvestLiquidity, s.TotalSupply)
 		reinvestLiquidity = new(big.Int).Sub(reinvestLiquidity, deltaLiquidity)
 	}

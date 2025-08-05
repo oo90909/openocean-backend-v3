@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"backend.v3/abis"
-	"backend.v3/constants"
 	"backend.v3/protocol/uniswap/math"
 	"github.com/holiman/uint256"
 )
@@ -75,7 +74,7 @@ func (ticks Ticks) Update(tick int, liquidityDelta *big.Int, lower bool) Ticks {
 		current.LiquidityNet = new(big.Int).Sub(current.LiquidityNet, liquidityDelta)
 	}
 
-	if liquidityGrossAfter.Cmp(constants.BigZero) == 0 && liquidityGrossBefore.Cmp(constants.BigZero) > 0 {
+	if liquidityGrossAfter.Sign() == 0 && liquidityGrossBefore.Sign() > 0 {
 		cloned = slices.Delete(cloned, i, i+1)
 	}
 

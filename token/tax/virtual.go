@@ -9,7 +9,6 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/config"
-	"backend.v3/constants"
 	"backend.v3/pkg/multicall"
 	"backend.v3/pkg/rdb"
 	"backend.v3/pkg/slices"
@@ -40,8 +39,8 @@ func (t *virtualAgentToken) SetGraphId(id int64) {
 
 func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {
 	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return p == args.Current.Id() }) &&
-		t.TotalSellTaxBasisPoints.Cmp(constants.BigZero) > 0 &&
-		t.SellTaxBasisPoints.Cmp(constants.BigZero) > 0 {
+		t.TotalSellTaxBasisPoints.Sign() > 0 &&
+		t.SellTaxBasisPoints.Sign() > 0 {
 		tax := new(big.Int).Mul(input, t.SellTaxBasisPoints)
 		return tax.Sub(input, tax.Div(tax, virtualAgentTokenTaxDenorminator))
 	}
@@ -50,8 +49,8 @@ func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {
 
 func (t *virtualAgentToken) Output(output *big.Int, args TaxTokenArgs) *big.Int {
 	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return p == args.Current.Id() }) &&
-		t.TotalBuyTaxBasisPoints.Cmp(constants.BigZero) > 0 &&
-		t.BuyTaxBasisPoints.Cmp(constants.BigZero) > 0 {
+		t.TotalBuyTaxBasisPoints.Sign() > 0 &&
+		t.BuyTaxBasisPoints.Sign() > 0 {
 		tax := new(big.Int).Mul(output, t.BuyTaxBasisPoints)
 		return tax.Sub(output, tax.Div(tax, virtualAgentTokenTaxDenorminator))
 	}

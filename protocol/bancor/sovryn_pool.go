@@ -50,10 +50,10 @@ func (p *sovrynProtocol) normalize(s *bancorV2State, raws []any) *bancorV2State 
 	s.Connector0.StakedBalance = raws[0].(*big.Int)
 	s.Connector1.StakedBalance = raws[1].(*big.Int)
 	weights := raws[2].([]any)
-	if w := weights[0].(*big.Int); w.Cmp(constants.BigZero) > 0 {
+	if w := weights[0].(*big.Int); w.Sign() > 0 {
 		s.Connector0.Weight = w
 	}
-	if w := weights[1].(*big.Int); w.Cmp(constants.BigZero) > 0 {
+	if w := weights[1].(*big.Int); w.Sign() > 0 {
 		s.Connector1.Weight = w
 	}
 

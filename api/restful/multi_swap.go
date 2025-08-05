@@ -7,7 +7,6 @@ import (
 
 	"backend.v3/api"
 	"backend.v3/config"
-	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
@@ -170,7 +169,7 @@ func buildCompositeSwapRequests(c *gin.Context) (request trade.CompositeSwapRequ
 		}
 
 		amount, ok := new(big.Int).SetString(req.In[i].Amount, 10)
-		if !ok || amount.Cmp(constants.BigZero) <= 0 {
+		if !ok || amount.Sign() <= 0 {
 			err = goerrors.New("invalid input amount")
 			return
 		}

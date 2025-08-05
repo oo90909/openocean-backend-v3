@@ -79,7 +79,7 @@ func (d *simpleDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 	slices.SortStableFunc(particpants, func(a, b *participant) int {
 		first := a.outputExcludeGas
 		second := b.outputExcludeGas
-		if first.Cmp(constants.BigZero) < 0 && second.Cmp(constants.BigZero) < 0 {
+		if first.Sign() < 0 && second.Sign() < 0 {
 			first = a.output
 			second = b.output
 		}
@@ -155,7 +155,7 @@ func (d *simpleDistribution[B]) participant(index int, parts uint8, priceToNativ
 	gasFactor := new(big.Int).Mul(gas, priceToNative)
 	gasFactor = gasFactor.Mul(gasFactor, gasPrice).Div(gasFactor, GasFactor)
 	outputExcludeGas := new(big.Int)
-	if output.Cmp(constants.BigZero) <= 0 {
+	if output.Sign() <= 0 {
 		outputExcludeGas = outputExcludeGas.Set(MinValue)
 	} else {
 		outputExcludeGas = outputExcludeGas.Sub(output, gasFactor)

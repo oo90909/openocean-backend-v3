@@ -71,7 +71,7 @@ func (p *solidlyLikeProtocol) Compute(from token.Token, to token.Token, blockNum
 	if state == nil {
 		return nil
 	}
-	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
+	if state.Reserve0.Sign() <= 0 || state.Reserve1.Sign() <= 0 {
 		return nil
 	}
 	gas := gasstation.GetOrDefault(p, 140_000)

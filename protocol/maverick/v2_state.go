@@ -121,10 +121,10 @@ func (s *maverickV2State) getAmountOut(amount *big.Int, tokenAIn bool, tickLimit
 	}()
 
 	delta = newDelta2(amount, tokenAIn, tickLimit)
-	for delta.Excess.Cmp(constants.BigZero) > 0 {
+	for delta.Excess.Sign() > 0 {
 		delta = delta.combine(s.swapTick(delta, swap))
 	}
-	if delta.Excess.Cmp(constants.BigZero) == 0 {
+	if delta.Excess.Sign() == 0 {
 		output = delta.DeltaOutErc
 	} else {
 		output = constants.BigZero
@@ -152,7 +152,7 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 		return d
 	}
 
-	for tick, ok := s.Ticks[int32(activeTick.Int64())]; !ok || tick.ReserveA.Cmp(constants.BigZero) == 0 && tick.ReserveB.Cmp(constants.BigZero) == 0; {
+	for tick, ok := s.Ticks[int32(activeTick.Int64())]; !ok || tick.ReserveA.Sign() == 0 && tick.ReserveB.Sign() == 0; {
 		if d.TokenAIn {
 			activeTick = new(big.Int).Add(activeTick, constants.BigOne)
 		} else {
@@ -174,7 +174,7 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 	} else {
 		delta = s.computeSwapExactIn(d, d.Excess, liquidity, reserveA, reserveB)
 	}
-	if delta.Excess.Cmp(constants.BigZero) == 0 {
+	if delta.Excess.Sign() == 0 {
 		d.computeEndPrice(delta, liquidity)
 	}
 
@@ -182,7 +182,7 @@ func (s *maverickV2State) swapTick(d *Delta, swap *maverick.MaverickV2PoolPoolSw
 		s.allocateSwapValuesToTick(delta, activeTick)
 	}
 
-	if delta.Excess.Cmp(constants.BigZero) != 0 {
+	if delta.Excess.Sign() != 0 {
 		if d.TokenAIn {
 			d.ActiveTick = new(big.Int).Add(d.ActiveTick, constants.BigOne)
 		} else {
@@ -234,7 +234,7 @@ func (s *maverickV2State) computeSwapExactIn(d *Delta, input, liquidity, reserve
 		delta.Excess = clip(input, delta.DeltaInErc)
 	}
 	delta.DeltaInBinInternal = amountToBinNetOfProtocolFee(delta.DeltaInErc, feeBasis, s.ProtocolFeeRatio)
-	if delta.Excess.Cmp(constants.BigZero) != 0 {
+	if delta.Excess.Sign() != 0 {
 		return delta
 	}
 
@@ -290,13 +290,13 @@ func (c *maverickV2State) allocateSwapValuesToTick(d *Delta, activeTick *big.Int
 
 	if d.TokenAIn {
 		reserveA = reserveA.Add(reserveA, d.DeltaInBinInternal)
-		if d.Excess.Cmp(constants.BigZero) > 0 {
+		if d.Excess.Sign() > 0 {
 			reserveB.SetUint64(0)
 		} else {
 			reserveB = clip(reserveB, d.DeltaOutErc)
 		}
 	} else {
-		if d.Excess.Cmp(constants.BigZero) > 0 {
+		if d.Excess.Sign() > 0 {
 			reserveA.SetUint64(0)
 		} else {
 			reserveA = clip(reserveA, d.DeltaOutErc)
@@ -373,10 +373,10 @@ func (s *maverickV2State) onSwap(event *maverick.MaverickV2PoolPoolSwap, _ *type
 
 // 	diff := new(big.Int).SetUint64(ts - c.LastLogPrice.Uint64())
 // 	diff = min(c.Lookback, diff)
-// 	if diff.Cmp(constants.BigZero) != 0 {
+// 	if diff.Sign() != 0 {
 // 		deviation := new(big.Int).Sub(c.LastLogPrice, c.LastTwa)
 // 		deviation = min(constants.BigPows[8], deviation.Abs(deviation))
-// 		if deviation.Cmp(constants.BigZero) != 0 {
+// 		if deviation.Sign() != 0 {
 // 			twa := mulDiv(deviation, diff, c.Lookback, false)
 // 			if c.LastTwa.Cmp(c.LastLogPrice) > 0 {
 // 				c.LastTwa = new(big.Int).Sub(c.LastTwa, twa)

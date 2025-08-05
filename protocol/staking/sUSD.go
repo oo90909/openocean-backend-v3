@@ -131,20 +131,20 @@ func (p *sUSDProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 					output = state.Capacity
 				}
 				r := new(big.Int).Set(state.MintFeeRate)
-				if r.Cmp(constants.BigZero) < 0 {
+				if r.Sign() < 0 {
 					output = output.Div(output.Mul(output, r.Neg(r)), UNIT17)
 				} else {
 					output = output.Div(output.Mul(output, r), UNIT17).Neg(output)
 				}
 				output = output.Add(output, input)
 			} else {
-				if state.TotalIssuedSynths.Cmp(constants.BigZero) <= 0 {
+				if state.TotalIssuedSynths.Sign() <= 0 {
 					output = constants.BigZero
 				} else {
 					r := new(big.Int).Set(state.BurnFeeRate)
 					targetSynthIssued := new(big.Int).Set(state.TargetSynthIssued)
 					burnAmount := new(big.Int).Set(input)
-					if r.Cmp(constants.BigZero) < 0 {
+					if r.Sign() < 0 {
 						burnFee := new(big.Int).Div(targetSynthIssued.Mul(targetSynthIssued, r.Neg(r)), UNIT17)
 						if state.TargetSynthIssued.Cmp(input) < 0 {
 							burnAmount = new(big.Int).Sub(state.TargetSynthIssued, burnFee)

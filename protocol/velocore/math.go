@@ -21,18 +21,18 @@ var (
 
 func rpow(x, n, base *big.Int) (z *big.Int) {
 	z = new(big.Int)
-	if x.Cmp(constants.BigZero) == 0 {
-		if n.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
+		if n.Sign() == 0 {
 			z.Set(base)
 		}
 	} else {
 		half, mod := new(big.Int).QuoRem(n, constants.BigTwo, new(big.Int))
-		if mod.Cmp(constants.BigZero) == 0 {
+		if mod.Sign() == 0 {
 			z.Set(base)
 		} else {
 			z.Set(x)
 		}
-		for n := new(big.Int).Quo(n, constants.BigTwo); n.Cmp(constants.BigZero) > 0; n = n.Quo(n, constants.BigTwo) {
+		for n := new(big.Int).Quo(n, constants.BigTwo); n.Sign() > 0; n = n.Quo(n, constants.BigTwo) {
 			xx := new(big.Int).Mul(x, x)
 			xx = xx.Add(xx, half)
 			if xx.Cmp(math.MaxBig256) > 0 {
@@ -59,14 +59,14 @@ func ceilDivUnsafe(a, b *big.Int) *big.Int {
 
 func ceilDiv(a, b *big.Int) *big.Int {
 	r := new(big.Int)
-	if a.Cmp(constants.BigZero) == 0 {
+	if a.Sign() == 0 {
 		return r
 	}
 	return r.Sub(a, constants.BigOne).Quo(r, b).Add(r, constants.BigOne)
 }
 
 func sqrt(x *big.Int) *big.Int {
-	if x.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
 		return new(big.Int)
 	}
 
@@ -74,7 +74,7 @@ func sqrt(x *big.Int) *big.Int {
 	result := new(big.Int)
 	t := new(big.Int)
 	for _, power := range []int64{128, 64, 32, 16, 8, 4, 2, 1} {
-		if t.Rsh(value, uint(power)).Cmp(constants.BigZero) > 0 {
+		if t.Rsh(value, uint(power)).Sign() > 0 {
 			value = value.Rsh(value, uint(power))
 			result = result.Add(result, big.NewInt(power))
 		}
@@ -92,8 +92,8 @@ func sqrt(x *big.Int) *big.Int {
 func pow(x, y *big.Int) (r *big.Int) {
 	r = new(big.Int)
 	unit := constants.BigPows[18]
-	if x.Cmp(constants.BigZero) == 0 {
-		if y.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
+		if y.Sign() == 0 {
 			r.Set(unit)
 		}
 		return
@@ -101,7 +101,7 @@ func pow(x, y *big.Int) (r *big.Int) {
 		r.Set(unit)
 		return
 	}
-	if y.Cmp(constants.BigZero) == 0 {
+	if y.Sign() == 0 {
 		r.Set(unit)
 		return
 	} else if y.Cmp(unit) == 0 {
@@ -112,7 +112,7 @@ func pow(x, y *big.Int) (r *big.Int) {
 }
 
 func log2(x *big.Int) *big.Int {
-	if x.Cmp(constants.BigZero) <= 0 {
+	if x.Sign() <= 0 {
 		panic("log2: smaller than zero")
 	}
 
@@ -133,7 +133,7 @@ func log2(x *big.Int) *big.Int {
 	}
 
 	double := new(big.Int).Mul(constants.BigTwo, unit)
-	for delta := new(big.Int).Quo(unit, constants.BigTwo); delta.Cmp(constants.BigZero) > 0; delta.Rsh(delta, 1) {
+	for delta := new(big.Int).Quo(unit, constants.BigTwo); delta.Sign() > 0; delta.Rsh(delta, 1) {
 		y = y.Mul(y, y).Quo(y, unit)
 		if y.Cmp(double) >= 0 {
 			result = result.Add(result, delta)
@@ -172,7 +172,7 @@ func mulDiv(x, y *big.Int) *big.Int {
 	}
 
 	unit := constants.BigPows[18]
-	if prod1.Cmp(constants.BigZero) == 0 {
+	if prod1.Sign() == 0 {
 		return prod0.Quo(prod0, unit)
 	}
 	if prod1.Cmp(unit) >= 0 {
@@ -198,7 +198,7 @@ func mulDiv(x, y *big.Int) *big.Int {
 }
 
 func exp2(x *big.Int) *big.Int {
-	if x.Cmp(constants.BigZero) < 0 {
+	if x.Sign() < 0 {
 		if x.Cmp(minExp2Input) < 0 {
 			return new(big.Int)
 		}
@@ -213,7 +213,7 @@ func exp2(x *big.Int) *big.Int {
 
 func powReciprocal(x, n *big.Int) (*big.Int, *big.Int) {
 	unit := new(big.Int).Set(constants.BigPows[18])
-	if n.Cmp(constants.BigZero) == 0 || x.Cmp(unit) == 0 {
+	if n.Sign() == 0 || x.Cmp(unit) == 0 {
 		return unit, unit
 	}
 	if n.Cmp(constants.BigOne) == 0 {
@@ -249,7 +249,7 @@ func convert(x *big.Int) *big.Int {
 }
 
 func u256(v *big.Int) *big.Int {
-	if v.Cmp(constants.BigZero) < 0 || v.Cmp(math.MaxBig256) > 0 {
+	if v.Sign() < 0 || v.Cmp(math.MaxBig256) > 0 {
 		// if overflow
 		return math.U256(v)
 	}

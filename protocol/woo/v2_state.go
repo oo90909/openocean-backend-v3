@@ -24,7 +24,7 @@ type wooV2Token struct {
 }
 
 func (base *wooV2Token) sellBase(amount *big.Int, quote *wooV2Token, spread *big.Int) *big.Int {
-	if !base.Feasible || base.P.Cmp(constants.BigZero) <= 0 {
+	if !base.Feasible || base.P.Sign() <= 0 {
 		return new(big.Int)
 	}
 	if spread == nil {
@@ -54,7 +54,7 @@ func (base *wooV2Token) sellBase(amount *big.Int, quote *wooV2Token, spread *big
 }
 
 func (base *wooV2Token) sellQuote(amount *big.Int, quote *wooV2Token, spread *big.Int) *big.Int {
-	if !base.Feasible || base.P.Cmp(constants.BigZero) <= 0 {
+	if !base.Feasible || base.P.Sign() <= 0 {
 		return new(big.Int)
 	}
 	if base.MaxNotionalSwap != nil && amount.Cmp(base.MaxNotionalSwap) > 0 {

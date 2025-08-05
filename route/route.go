@@ -150,7 +150,7 @@ func (r *Route) maxOutput() *big.Int {
 	gasFactor := new(big.Int).Mul(gas, priceToNative)
 	gasFactor = gasFactor.Mul(gasFactor, gasPrice)
 	gasFactor = gasFactor.Div(gasFactor, distribution.GasFactor)
-	if output.Cmp(constants.BigZero) == 0 {
+	if output.Sign() == 0 {
 		return new(big.Int).Set(distribution.MinValue)
 	}
 	return new(big.Int).Sub(output, gasFactor)

@@ -19,13 +19,13 @@ var (
 )
 
 func power(x, y *big.Int) *big.Int {
-	if y.Cmp(constants.BigZero) == 0 {
+	if y.Sign() == 0 {
 		return new(big.Int).Set(scale)
 	}
 
 	var invert bool
 	absY := new(big.Int).Abs(y)
-	if y.Cmp(constants.BigZero) < 0 {
+	if y.Sign() < 0 {
 		invert = !invert
 	}
 
@@ -39,17 +39,17 @@ func power(x, y *big.Int) *big.Int {
 		}
 
 		mask := big.NewInt(1)
-		if new(big.Int).And(absY, mask).Cmp(constants.BigZero) != 0 {
+		if new(big.Int).And(absY, mask).Sign() != 0 {
 			result = result.Mul(result, pow).Rsh(result, 128)
 		}
 		for i := 1; i < 20; i++ {
 			pow = pow.Mul(pow, pow).Rsh(pow, 128)
-			if new(big.Int).And(absY, mask.Lsh(mask, 1)).Cmp(constants.BigZero) != 0 {
+			if new(big.Int).And(absY, mask.Lsh(mask, 1)).Sign() != 0 {
 				result = result.Mul(result, pow).Rsh(result, 128)
 			}
 		}
 	}
-	if result.Cmp(constants.BigZero) == 0 {
+	if result.Sign() == 0 {
 		panic("power underflow")
 	}
 
@@ -78,14 +78,14 @@ func shiftDivRoundDown(x, denominator *big.Int, offset uint) *big.Int {
 func shiftDivRoundUp(x, denominator *big.Int, offset uint) *big.Int {
 	result := shiftDivRoundDown(x, denominator, offset)
 	rem := new(big.Int).Mul(x, new(big.Int).Lsh(constants.BigOne, offset))
-	if rem.Mod(rem, denominator).Cmp(constants.BigZero) != 0 {
+	if rem.Mod(rem, denominator).Sign() != 0 {
 		result = result.Add(result, constants.BigOne)
 	}
 	return result
 }
 
 func endOfDivRoundDown(x, y, denominator, prod0, prod1 *big.Int) (result *big.Int) {
-	if prod1.Cmp(constants.BigZero) == 0 {
+	if prod1.Sign() == 0 {
 		result = new(big.Int).Div(prod0, denominator)
 	} else {
 		if prod1.Cmp(denominator) >= 0 {
@@ -105,7 +105,7 @@ func endOfDivRoundDown(x, y, denominator, prod0, prod1 *big.Int) (result *big.In
 		prod0 = prod0.Div(prod0, lpotdod)
 
 		// Flip lpotdod such that it is 2^256 / lpotdod. If lpotdod is zero, then it becomes one
-		if lpotdod.Cmp(constants.BigZero) == 0 {
+		if lpotdod.Sign() == 0 {
 			lpotdod.SetUint64(1)
 		}
 		lpotdod = math.U256(lpotdod.Div(new(big.Int).Add(math.MaxBig256, constants.BigOne), lpotdod))
@@ -134,10 +134,10 @@ func endOfDivRoundDown(x, y, denominator, prod0, prod1 *big.Int) (result *big.In
 func mulShiftRoundDown(x, y *big.Int, offset uint) *big.Int {
 	prod0, prod1 := prods(x, y)
 	result := new(big.Int)
-	if prod0.Cmp(constants.BigZero) != 0 {
+	if prod0.Sign() != 0 {
 		result = result.Rsh(prod0, offset)
 	}
-	if prod1.Cmp(constants.BigZero) != 0 {
+	if prod1.Sign() != 0 {
 		if prod1.Cmp(new(big.Int).Lsh(constants.BigOne, offset)) >= 0 {
 			panic("mulShiftRoundDown overflow")
 		}
@@ -149,7 +149,7 @@ func mulShiftRoundDown(x, y *big.Int, offset uint) *big.Int {
 func mulShiftRoundUp(x, y *big.Int, offset uint) *big.Int {
 	result := mulShiftRoundDown(x, y, offset)
 	rem := new(big.Int).Mul(x, y)
-	if rem.Mod(rem, new(big.Int).Lsh(constants.BigOne, offset)).Cmp(constants.BigZero) != 0 {
+	if rem.Mod(rem, new(big.Int).Lsh(constants.BigOne, offset)).Sign() != 0 {
 		result = result.Add(result, constants.BigOne)
 	}
 	return result

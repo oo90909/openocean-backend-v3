@@ -44,8 +44,8 @@ func (s *stableState) compute(i, j int, input *big.Int) (c stableState, output *
 }
 
 func (s *stableState) partialInvariant(a, l *big.Int) *big.Int {
-	if a.Cmp(constants.BigZero) == 0 {
-		if l.Cmp(constants.BigZero) != 0 {
+	if a.Sign() == 0 {
+		if l.Sign() != 0 {
 			panic("partialInvariant: invalid input")
 		}
 		return new(big.Int)

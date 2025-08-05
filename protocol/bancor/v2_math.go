@@ -155,10 +155,10 @@ var maxExpArray = []*big.Int{
 }
 
 func crossReserveTargetAmount(sourceBalance, sourceWeight, targetBalance, targetWeight, amount *big.Int) *big.Int {
-	if sourceBalance.Cmp(constants.BigZero) <= 0 || targetBalance.Cmp(constants.BigZero) <= 0 {
+	if sourceBalance.Sign() <= 0 || targetBalance.Sign() <= 0 {
 		panic("crossReserveTargetAmount: invalid balance")
 	}
-	if sourceWeight.Cmp(constants.BigZero) <= 0 || sourceWeight.Cmp(maxWeight) > 0 || targetWeight.Cmp(constants.BigZero) <= 0 || targetWeight.Cmp(maxWeight) > 0 {
+	if sourceWeight.Sign() <= 0 || sourceWeight.Cmp(maxWeight) > 0 || targetWeight.Sign() <= 0 || targetWeight.Cmp(maxWeight) > 0 {
 		panic("crossReserveTargetAmount: invalid weight")
 	}
 
@@ -343,25 +343,25 @@ func optimalExp(x *big.Int) *big.Int {
 	r = r.Add(r, t.Mul(z, asBigInt("0x0000000000000001")))
 	r = r.Quo(r, asBigInt("0x21c3677c82b40000")).Add(r, y).Add(r, fixed1)
 
-	if new(big.Int).And(x, asBigInt("0x010000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x010000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x1c3d6a24ed82218787d624d3e5eba95f9")).Quo(r, asBigInt("0x18ebef9eac820ae8682b9793ac6d1e776"))
 	}
-	if new(big.Int).And(x, asBigInt("0x020000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x020000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x18ebef9eac820ae8682b9793ac6d1e778")).Quo(r, asBigInt("0x1368b2fc6f9609fe7aceb46aa619baed4"))
 	}
-	if new(big.Int).And(x, asBigInt("0x040000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x040000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x1368b2fc6f9609fe7aceb46aa619baed5")).Quo(r, asBigInt("0x0bc5ab1b16779be3575bd8f0520a9f21f"))
 	}
-	if new(big.Int).And(x, asBigInt("0x080000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x080000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x0bc5ab1b16779be3575bd8f0520a9f21e")).Quo(r, asBigInt("0x0454aaa8efe072e7f6ddbab84b40a55c9"))
 	}
-	if new(big.Int).And(x, asBigInt("0x100000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x100000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x0454aaa8efe072e7f6ddbab84b40a55c5")).Quo(r, asBigInt("0x00960aadc109e7a3bf4578099615711ea"))
 	}
-	if new(big.Int).And(x, asBigInt("0x200000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x200000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x00960aadc109e7a3bf4578099615711d7")).Quo(r, asBigInt("0x0002bf84208204f5977f9a8cf01fdce3d"))
 	}
-	if new(big.Int).And(x, asBigInt("0x400000000000000000000000000000000")).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).And(x, asBigInt("0x400000000000000000000000000000000")).Sign() != 0 {
 		r = r.Mul(r, asBigInt("0x0002bf84208204f5977f9a8cf01fdc307")).Quo(r, asBigInt("0x0000003c6ab775dd0b95b4cbee7e65d11"))
 	}
 

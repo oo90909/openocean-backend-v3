@@ -27,6 +27,6 @@ func lotsToLiquidity(lots *big.Int) *big.Int {
 
 func addDelta(x *big.Int, y *big.Int) *big.Int {
 	r := new(big.Int).Add(x, y)
-	solidity.Require(r.Cmp(constants.BigZero) >= 0 && r.Cmp(solidity.MaxUint128) <= 0)
+	solidity.Require(r.Sign() >= 0 && r.Cmp(solidity.MaxUint128) <= 0)
 	return r
 }

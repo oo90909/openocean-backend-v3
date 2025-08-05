@@ -3,7 +3,6 @@ package entities
 import (
 	"math/big"
 
-	"backend.v3/constants"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
 	"github.com/holiman/uint256"
@@ -99,7 +98,7 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 	var flippedLower bool
 	var flipperUpper bool
 
-	if liquidityDelta.Cmp(constants.BigZero) != 0 {
+	if liquidityDelta.Sign() != 0 {
 		ps.Ticks, flippedLower = ps.Ticks.update(tickLower, liquidityDelta, false)
 		ps.Ticks, flipperUpper = ps.Ticks.update(tickUpper, liquidityDelta, true)
 		tickSpacing := int(ps.TickSpacing.Int64())
@@ -111,7 +110,7 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 		}
 	}
 
-	if liquidityDelta.Cmp(constants.BigZero) < 0 {
+	if liquidityDelta.Sign() < 0 {
 		if flippedLower {
 			ps.Ticks.clear(tickLower)
 		}

@@ -65,7 +65,7 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 		mask = mask.Mul(mask, big.NewInt(2)).Sub(mask, constants.BigOne)
 		masked := mask.And(bitmap, mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
 			msb, _ := math.MostSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
@@ -83,7 +83,7 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 		mask = mask.Sub(mask, constants.BigOne).Not(mask)
 		masked := mask.And(bitmap, mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
 			lsb, _ := math.LeastSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing

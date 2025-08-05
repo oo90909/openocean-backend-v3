@@ -29,7 +29,7 @@ func subtract(x, y *big.Int) *big.Int {
 
 func multiply(x, y *big.Int) *big.Int {
 	r := new(big.Int)
-	if x.Cmp(constants.BigZero) == 0 || y.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 || y.Sign() == 0 {
 		return r
 	}
 	if y.Cmp(fixed1) == 0 {

@@ -8,10 +8,10 @@ import (
 
 func getTickSqrtPriceAndL2(reserveA, reserveB, sqrtLowerTickPrice, sqrtUpperTickPrice *big.Int) (*big.Int, *big.Int) {
 	liquidity := getTickL2(reserveA, reserveB, sqrtLowerTickPrice, sqrtUpperTickPrice)
-	if reserveA.Cmp(constants.BigZero) == 0 {
+	if reserveA.Sign() == 0 {
 		return sqrtLowerTickPrice, liquidity
 	}
-	if reserveB.Cmp(constants.BigZero) == 0 {
+	if reserveB.Sign() == 0 {
 		return sqrtUpperTickPrice, liquidity
 	}
 	lower := mulDown(liquidity, sqrtLowerTickPrice)
@@ -23,14 +23,14 @@ func getTickSqrtPriceAndL2(reserveA, reserveB, sqrtLowerTickPrice, sqrtUpperTick
 
 func getTickL2(reserveA, reserveB, sqrtLowerTickPrice, sqrtUpperTickPrice *big.Int) *big.Int {
 	var shift uint
-	if new(big.Int).Rsh(reserveA, 78).Cmp(constants.BigZero) == 0 && new(big.Int).Rsh(reserveB, 78).Cmp(constants.BigZero) == 0 {
+	if new(big.Int).Rsh(reserveA, 78).Sign() == 0 && new(big.Int).Rsh(reserveB, 78).Sign() == 0 {
 		shift = 57
 		reserveA = new(big.Int).Lsh(reserveA, shift)
 		reserveB = new(big.Int).Lsh(reserveB, shift)
 	}
 
 	b := new(big.Int).Add(divDown(reserveA, sqrtUpperTickPrice), mulDown(reserveB, sqrtLowerTickPrice))
-	if reserveA.Cmp(constants.BigZero) == 0 || reserveB.Cmp(constants.BigZero) == 0 {
+	if reserveA.Sign() == 0 || reserveB.Sign() == 0 {
 		result := new(big.Int).Sub(sqrtUpperTickPrice, sqrtLowerTickPrice)
 		result = mulDiv(b, sqrtUpperTickPrice, result, false)
 		result = result.Rsh(result, shift)
@@ -46,7 +46,7 @@ func getTickL2(reserveA, reserveB, sqrtLowerTickPrice, sqrtUpperTickPrice *big.I
 }
 
 func sqrt2(x *big.Int) *big.Int {
-	if x.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
 		return new(big.Int)
 	}
 
@@ -74,7 +74,7 @@ func sqrt2(x *big.Int) *big.Int {
 
 func remainingBinInputSpaceGivenOutput(liquidity, output, sqrtPrice *big.Int, tokenAIn bool) *big.Int {
 	out := new(big.Int)
-	if liquidity.Cmp(constants.BigZero) != 0 {
+	if liquidity.Sign() != 0 {
 		out = divUp(output, liquidity)
 	}
 	if tokenAIn {
@@ -85,7 +85,7 @@ func remainingBinInputSpaceGivenOutput(liquidity, output, sqrtPrice *big.Int, to
 
 func amountToBinNetOfProtocolFee(input, feeBasis, protocolFee *big.Int) *big.Int {
 	r := new(big.Int).Set(input)
-	if protocolFee.Cmp(constants.BigZero) != 0 {
+	if protocolFee.Sign() != 0 {
 		r = clip(input, mulDivUp(feeBasis, protocolFee, constants.BigPows[3]))
 	}
 	return r
@@ -109,7 +109,7 @@ func mulFloor(x, y *big.Int) *big.Int {
 
 func mulDivUp(x, y, d *big.Int) *big.Int {
 	r := new(big.Int).Mul(x, y)
-	if r.Cmp(constants.BigZero) != 0 {
+	if r.Sign() != 0 {
 		r = r.Sub(r, constants.BigOne).Quo(r, d).Add(r, constants.BigOne)
 	}
 	return r
@@ -122,7 +122,7 @@ func invCeil(x *big.Int) *big.Int {
 
 // func floorD8(x *big.Int) *big.Int {
 // 	r, mod := new(big.Int).QuoRem(x, constants.BigPows[8], new(big.Int))
-// 	if x.Cmp(constants.BigZero) < 0 && mod.Cmp(constants.BigZero) != 0 {
+// 	if x.Sign() < 0 && mod.Sign() != 0 {
 // 		r = r.Sub(r, constants.BigOne)
 // 	}
 // 	return r

@@ -1,9 +1,5 @@
 package ambient
 
-import (
-	"backend.v3/constants"
-)
-
 func hasSwapLeft(c *curve, swap *swapDirective) bool {
 	var inLimit bool
 	if swap.isBuy {
@@ -11,5 +7,5 @@ func hasSwapLeft(c *curve, swap *swapDirective) bool {
 	} else {
 		inLimit = c.PriceRoot.Cmp(swap.limitPrice) > 0
 	}
-	return inLimit && (swap.qty.Cmp(constants.BigZero) > 0)
+	return inLimit && (swap.qty.Sign() > 0)
 }

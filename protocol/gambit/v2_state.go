@@ -59,11 +59,11 @@ type priceImpactUsdParams struct {
 
 func (p *priceImpactUsdParams) nextPoolAmountsParams(amountA, amountB *big.Int) poolParams {
 	poolUsdForTokenA := new(big.Int).Mul(amountA, p.priceForTokenA)
-	if p.usdDeltaForTokenA.Cmp(constants.BigZero) < 0 && new(big.Int).Neg(p.usdDeltaForTokenA).Cmp(poolUsdForTokenA) > 0 {
+	if p.usdDeltaForTokenA.Sign() < 0 && new(big.Int).Neg(p.usdDeltaForTokenA).Cmp(poolUsdForTokenA) > 0 {
 		panic("usd delta exceeds pool value")
 	}
 	poolUsdForTokenB := new(big.Int).Mul(amountB, p.priceForTokenB)
-	if p.usdDeltaForTokenB.Cmp(constants.BigZero) < 0 && new(big.Int).Neg(p.usdDeltaForTokenB).Cmp(poolUsdForTokenB) > 0 {
+	if p.usdDeltaForTokenB.Sign() < 0 && new(big.Int).Neg(p.usdDeltaForTokenB).Cmp(poolUsdForTokenB) > 0 {
 		panic("usd delta exceeds pool value")
 	}
 
@@ -90,7 +90,7 @@ type tokenPrice struct {
 
 func (p *tokenPrice) swapImpactAmountWithCap(impact, maxImpact *big.Int) (impactAmount *big.Int, cappedDiff *big.Int) {
 	cappedDiff = constants.BigZero
-	if impact.Cmp(constants.BigZero) > 0 {
+	if impact.Sign() > 0 {
 		impactAmount = new(big.Int).Quo(impact, p.Max)
 		if impactAmount.Cmp(maxImpact) > 0 {
 			cappedDiff = new(big.Int).Mul(new(big.Int).Sub(impactAmount, maxImpact), p.Max)
@@ -148,12 +148,12 @@ func (s *gmxV2State) compute(i, j int, input *big.Int) (output *big.Int) {
 		usdDeltaForTokenB: new(big.Int).Neg(new(big.Int).Mul(input, in.Mid)),
 	})
 
-	fee := s.swapFee(input, impact.Cmp(constants.BigZero) > 0)
+	fee := s.swapFee(input, impact.Sign() > 0)
 	input = new(big.Int).Sub(input, fee)
 	output = new(big.Int)
-	if impact.Cmp(constants.BigZero) > 0 {
+	if impact.Sign() > 0 {
 		impactAmount, cappedDiff := out.swapImpactAmountWithCap(impact, s.SwapImpactPoolAmounts[j])
-		if cappedDiff.Cmp(constants.BigZero) != 0 {
+		if cappedDiff.Sign() != 0 {
 			priceImpactAmount, _ := in.swapImpactAmountWithCap(cappedDiff, s.SwapImpactPoolAmounts[i])
 			input = input.Add(input, priceImpactAmount)
 		}
@@ -177,7 +177,7 @@ func (s *gmxV2State) compute(i, j int, input *big.Int) (output *big.Int) {
 
 func (s *gmxV2State) priceImpactUsd(params priceImpactUsdParams) *big.Int {
 	impact := s.priceImpact(params.nextPoolAmountsParams(s.PoolAmounts[params.tokenA], s.PoolAmounts[params.tokenB]))
-	if impact.Cmp(constants.BigZero) >= 0 {
+	if impact.Sign() >= 0 {
 		return impact
 	}
 	if virtualPoolAmountForTokenA, virtualPoolAmountForTokenB, ok := s.virtualInventoryForSwaps(); ok {

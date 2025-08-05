@@ -9,7 +9,7 @@ import (
 
 func (c *curve) assimilateLiquidity(feesPaid *big.Int, inBase bool) {
 	liquidity := c.activeLiquidity()
-	if liquidity.Cmp(constants.BigZero) == 0 {
+	if liquidity.Sign() == 0 {
 		return
 	}
 	feesInBase := !inBase
@@ -26,7 +26,7 @@ func calcLiquidityInflator(liq *big.Int, price *big.Int, feesPaid *big.Int, inBa
 }
 
 func calcReserveInflator(reserve *big.Int, feesPaid *big.Int) uint64 {
-	if reserve.Cmp(constants.BigZero) == 0 || feesPaid.Cmp(reserve) > 0 {
+	if reserve.Sign() == 0 || feesPaid.Cmp(reserve) > 0 {
 		return 0
 	}
 
@@ -56,7 +56,7 @@ func (c *curve) stepToLiquidity(inflator uint64, feesInBase bool) {
 }
 
 func roundDownConcRewards(concInflator uint64, newAmbientSeeds *big.Int) uint64 {
-	if newAmbientSeeds.Cmp(constants.BigZero) == 0 {
+	if newAmbientSeeds.Sign() == 0 {
 		return 0
 	}
 	r := new(big.Int).Mul(big.NewInt(int64(concInflator)), newAmbientSeeds)

@@ -141,12 +141,12 @@ func (st *curveV1State) getD(xp []*big.Int, amp *big.Int) *big.Int {
 	nCoins := st.Constants.NCoins
 	s := new(big.Int)
 	for _, x := range xp {
-		if x.Cmp(constants.BigZero) == 0 {
+		if x.Sign() == 0 {
 			break
 		}
 		s = s.Add(s, x)
 	}
-	if s.Cmp(constants.BigZero) == 0 {
+	if s.Sign() == 0 {
 		return s
 	}
 
@@ -161,7 +161,7 @@ func (st *curveV1State) getD(xp []*big.Int, amp *big.Int) *big.Int {
 	for i := 0; i < 255; i++ {
 		dp := new(big.Int).Set(d)
 		for _, x := range xp {
-			if x.Cmp(constants.BigZero) == 0 {
+			if x.Sign() == 0 {
 				break
 			}
 			dp = dp.Mul(dp, d).Div(dp, new(big.Int).Mul(x, nCoins))
@@ -284,7 +284,7 @@ func (c *curveV1State) addLiquidity(amounts []*big.Int, fees []*big.Int, totalSu
 		balances[i] = new(big.Int).Add(c.Balances[i], b)
 	}
 
-	if c.TotalSupply == nil || c.TotalSupply.Cmp(constants.BigZero) > 0 {
+	if c.TotalSupply == nil || c.TotalSupply.Sign() > 0 {
 		adminFee := c.AdminFee
 		d := c.Constants.FeeDenominator
 		for i, b := range balances {
@@ -367,7 +367,7 @@ func (c *curveV1State) removeLiquidityImbalance(amounts []*big.Int, fees []*big.
 		balances[i] = new(big.Int).Sub(c.Balances[i], b)
 	}
 
-	if c.TotalSupply == nil || c.TotalSupply.Cmp(constants.BigZero) > 0 {
+	if c.TotalSupply == nil || c.TotalSupply.Sign() > 0 {
 		adminFee := c.AdminFee
 		d := c.Constants.FeeDenominator
 		for i, b := range balances {

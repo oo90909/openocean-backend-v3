@@ -80,7 +80,7 @@ func (p *usdxProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
 		fee := constants.BigZero
-		if state.FeeRate.Cmp(constants.BigZero) > 0 {
+		if state.FeeRate.Sign() > 0 {
 			fee = new(big.Int).Div(new(big.Int).Mul(input, state.FeeRate), FEE_RATE_FACTOR)
 		}
 		d := new(big.Int).Div(ONE, constants.BigPows[decimals])

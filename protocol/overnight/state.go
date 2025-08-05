@@ -26,7 +26,7 @@ func (s *overnightState) compute(input *big.Int, mint bool) *big.Int {
 
 func (s *overnightState) mint(input *big.Int) *big.Int {
 	rebaseAmount := s.assetToRebase(input)
-	if rebaseAmount.Cmp(constants.BigZero) <= 0 {
+	if rebaseAmount.Sign() <= 0 {
 		return constants.BigZero
 	}
 	return s.takeFee(rebaseAmount, true)

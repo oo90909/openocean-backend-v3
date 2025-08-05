@@ -84,7 +84,7 @@ func quoteFees(t *angleTransmuterToken, isMint bool, amountStable *big.Int) *big
 	}
 
 	// Handling the initialisation and constant fees
-	if normalizedStablesMem.Cmp(constants.BigZero) == 0 || n == 1 {
+	if normalizedStablesMem.Sign() == 0 || n == 1 {
 		return computeFee(isMint, amountStable, yFee[0])
 	}
 	// Increasing precision for `currentExposure` because otherwise if there is a factor 1e9 between total
@@ -215,7 +215,7 @@ func convertDecimalTo(amount *big.Int, fromDecimals, toDecimals uint8) *big.Int 
 }
 
 func (t *angleTransmuterToken) normalizedStablesMem() *big.Int {
-	if t.StablecoinsIssued.Cmp(constants.BigZero) == 0 {
+	if t.StablecoinsIssued.Sign() == 0 {
 		return constants.BigNegOne
 	}
 	return new(big.Int).Div(new(big.Int).Mul(t.TotalIssued, t.NormalizedStables), t.StablecoinsIssued)

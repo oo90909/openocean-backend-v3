@@ -175,7 +175,7 @@ func (s *swapState) rangeAt(zeroForOne bool, amount, pointLimit *big.Int) (cost,
 	cost = new(big.Int)
 	acquire = new(big.Int)
 	if s.liquidityX.Cmp(s.liquidity) < 0 {
-		if !zeroForOne || s.liquidityX.Cmp(constants.BigZero) != 0 || pointLimit.Cmp(s.point) == 0 {
+		if !zeroForOne || s.liquidityX.Sign() != 0 || pointLimit.Cmp(s.point) == 0 {
 			cost, acquire = s.priceLiquidityAt(zeroForOne, amount, s.sqrtPrice96, s.liquidity, s.liquidityX)
 			if zeroForOne {
 				if s.liquidityX.Cmp(s.liquidity) < 0 || cost.Cmp(amount) >= 0 {
@@ -185,7 +185,7 @@ func (s *swapState) rangeAt(zeroForOne bool, amount, pointLimit *big.Int) (cost,
 					amount = amount.Sub(amount, cost)
 				}
 			} else {
-				if s.liquidityX.Cmp(constants.BigZero) > 0 || cost.Cmp(amount) >= 0 {
+				if s.liquidityX.Sign() > 0 || cost.Cmp(amount) >= 0 {
 					s.finished = true
 					return
 				} else {
@@ -213,7 +213,7 @@ func (s *swapState) rangeAt(zeroForOne bool, amount, pointLimit *big.Int) (cost,
 			amount = amount.Sub(amount, costX)
 			acquire = acquire.Add(acquire, acquireY)
 			if complete {
-				s.finished = amount.Cmp(constants.BigZero) == 0
+				s.finished = amount.Sign() == 0
 				s.point = pointLimit
 				s.sqrtPrice96, _ = getSqrtPrice(int(pointLimit.Int64()))
 				s.liquidityX = s.liquidity
@@ -232,7 +232,7 @@ func (s *swapState) rangeAt(zeroForOne bool, amount, pointLimit *big.Int) (cost,
 		amount = amount.Sub(amount, costY)
 		acquire = acquire.Add(acquire, acquireX)
 		if complete {
-			s.finished = amount.Cmp(constants.BigZero) == 0
+			s.finished = amount.Sign() == 0
 			s.point = pointLimit
 			s.sqrtPrice96, _ = getSqrtPrice(int(pointLimit.Int64()))
 		} else {
@@ -397,7 +397,7 @@ func (s *izumiPoolState) swap(zeroForOne bool, amount *big.Int) (st swapState) {
 		if c.limit {
 			// clear limit order first
 			amountWithoutFee := mulDivFloor(amount, fn, fd)
-			if amountWithoutFee.Cmp(constants.BigZero) > 0 {
+			if amountWithoutFee.Sign() > 0 {
 				selling := orders.selling(zeroForOne, c.sellingIdx)
 				cost, acquire := limitPrice(zeroForOne, amountWithoutFee, st.sqrtPrice96, selling)
 				if acquire.Cmp(selling) < 0 || cost.Cmp(amountWithoutFee) >= 0 {
@@ -416,8 +416,8 @@ func (s *izumiPoolState) swap(zeroForOne bool, amount *big.Int) (st swapState) {
 		start := new(big.Int).Sub(st.point, constants.BigOne)
 		if zeroForOne && c.liquid {
 			amountWithoutFee := mulDivFloor(amount, fn, fd)
-			if amountWithoutFee.Cmp(constants.BigZero) > 0 {
-				if st.liquidity.Cmp(constants.BigZero) > 0 {
+			if amountWithoutFee.Sign() > 0 {
+				if st.liquidity.Sign() > 0 {
 					cost, acquire := st.rangeAt(zeroForOne, amountWithoutFee, st.point)
 					st.output = st.output.Add(st.output, acquire)
 					if st.finished || st.point.Cmp(pointLimit) < 0 {
@@ -442,13 +442,13 @@ func (s *izumiPoolState) swap(zeroForOne bool, amount *big.Int) (st swapState) {
 		if zeroForOne {
 			c = orders.nextAgainst(zeroForOne, start, c)
 			next := math.BigMax(pointLimit, orders.nearestOneOrBoundary(zeroForOne, start, pointDelta, c))
-			if st.liquidity.Cmp(constants.BigZero) == 0 {
+			if st.liquidity.Sign() == 0 {
 				st.point = next
 				st.sqrtPrice96, _ = getSqrtPrice(int(st.point.Int64()))
 				c = orders.nextAgainst(zeroForOne, st.point, c)
 			} else {
 				amountWithoutFee := mulDivFloor(amount, fn, fd)
-				if amountWithoutFee.Cmp(constants.BigZero) > 0 {
+				if amountWithoutFee.Sign() > 0 {
 					cost, acquire := st.rangeAt(zeroForOne, amountWithoutFee, next)
 					st.output = st.output.Add(st.output, acquire)
 					if !st.finished {
@@ -466,7 +466,7 @@ func (s *izumiPoolState) swap(zeroForOne bool, amount *big.Int) (st swapState) {
 			}
 		} else {
 			next := math.BigMin(orders.nearestOneOrBoundary(zeroForOne, st.point, pointDelta, c), pointLimit)
-			if st.liquidity.Cmp(constants.BigZero) == 0 {
+			if st.liquidity.Sign() == 0 {
 				st.point = next
 				st.sqrtPrice96, _ = getSqrtPrice(int(st.point.Int64()))
 				c = orders.nextAgainst(zeroForOne, st.point, c)
@@ -474,7 +474,7 @@ func (s *izumiPoolState) swap(zeroForOne bool, amount *big.Int) (st swapState) {
 				st.liquidityX = new(big.Int).Set(st.liquidity)
 			} else {
 				amountWithoutFee := mulDivFloor(amount, fn, fd)
-				if amountWithoutFee.Cmp(constants.BigZero) > 0 {
+				if amountWithoutFee.Sign() > 0 {
 					cost, acquire := st.rangeAt(zeroForOne, amountWithoutFee, next)
 					st.output = st.output.Add(st.output, acquire)
 					if !st.finished {

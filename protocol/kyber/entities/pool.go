@@ -93,7 +93,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		}
 	}
 
-	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
+	exactInput := amountSpecified.Sign() >= 0
 
 	// keep track of swap state
 	amountRemaining := new(big.Int).Set(amountSpecified)
@@ -105,7 +105,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 	var step StepComputations
 	// continue swapping while specified input/output isn't satisfied or price limit not reached
-	for amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtP.Cmp(sqrtPriceLimitX96) != 0 {
+	for amountRemaining.Sign() != 0 && state.sqrtP.Cmp(sqrtPriceLimitX96) != 0 {
 		// math calculations work with the assumption that the price diff is capped to 5%
 		// since tick distance is uncapped between currentTick and nextTick
 		// we use nextTick to satisfy our assumption with MAX_TICK_DISTANCE is set to be matched this condition

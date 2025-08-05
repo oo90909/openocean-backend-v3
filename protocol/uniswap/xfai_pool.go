@@ -37,7 +37,7 @@ func (p *xFaiProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 	if state == nil {
 		return nil
 	}
-	if state.Reserve.Cmp(constants.BigZero) <= 0 || state.Weight.Cmp(constants.BigZero) <= 0 {
+	if state.Reserve.Sign() <= 0 || state.Weight.Sign() <= 0 {
 		return nil
 	}
 

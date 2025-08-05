@@ -49,7 +49,7 @@ func (s *pancakeV4BinState) compute(swapForY bool, input *big.Int) (output *big.
 			output = output.Add(output, out)
 		}
 
-		if amount.Cmp(constants.BigZero) == 0 {
+		if amount.Sign() == 0 {
 			break
 		}
 		bin, ok = bins.find(binId, swapForY, false)

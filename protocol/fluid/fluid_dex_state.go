@@ -31,8 +31,8 @@ type DexReserves struct {
 }
 
 func (s *DexReserves) compute(swap0To1 bool, amountInAdjusted, syncTime *big.Int, toDecimals uint8) *big.Int {
-	if (new(big.Int).Add(s.CollateralReserves.Token0RealReserves, s.DebtReserves.Token0RealReserves).Cmp(constants.BigZero) == 0) &&
-		(new(big.Int).Add(s.CollateralReserves.Token1RealReserves, s.DebtReserves.Token1RealReserves).Cmp(constants.BigZero) == 0) {
+	if (new(big.Int).Add(s.CollateralReserves.Token0RealReserves, s.DebtReserves.Token0RealReserves).Sign() == 0) &&
+		(new(big.Int).Add(s.CollateralReserves.Token1RealReserves, s.DebtReserves.Token1RealReserves).Sign() == 0) {
 		return constants.BigZero
 	}
 	amountOut := s.swapInAdjusted(

@@ -28,7 +28,7 @@ const (
 func MulDivRoundingUp(a, b, denominator *big.Int) *big.Int {
 	product := new(big.Int).Mul(a, b)
 	result, remainder := product.QuoRem(product, denominator, new(big.Int))
-	if remainder.Cmp(constants.BigZero) != 0 {
+	if remainder.Sign() != 0 {
 		result = result.Add(result, constants.BigOne)
 	}
 	return result

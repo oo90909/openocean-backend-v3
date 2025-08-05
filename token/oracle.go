@@ -66,7 +66,7 @@ func (o *offchainOracle) PricesToNative(tokens ...Token) []*big.Int {
 				results[i] = new(big.Int).Set(constants.BigPows[18])
 			} else {
 				price, _ := prices[idx].(*big.Int) // should be safe
-				if price == nil || price.Cmp(constants.BigZero) == 0 {
+				if price == nil || price.Sign() == 0 {
 					results[i] = constants.BigZero
 				} else {
 					results[i] = price.Div(constants.BigPows[36], price)

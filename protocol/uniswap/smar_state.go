@@ -52,7 +52,7 @@ func (s *smarState) compute(input *big.Int, zeroForOne bool) (output *big.Int) {
 	if !zeroForOne {
 		in, out = out, in
 	}
-	if in.reserve.Cmp(constants.BigZero) <= 0 || in.fictiveReserve.Cmp(constants.BigZero) <= 0 || out.reserve.Cmp(constants.BigZero) <= 0 || out.fictiveReserve.Cmp(constants.BigZero) <= 0 {
+	if in.reserve.Sign() <= 0 || in.fictiveReserve.Sign() <= 0 || out.reserve.Sign() <= 0 || out.fictiveReserve.Sign() <= 0 {
 		return constants.BigZero
 	}
 	in.priceAverage, out.priceAverage = s.updatedPriceAverage(in, out)

@@ -47,7 +47,7 @@ func (f *traderJoeFee) updateReferences(activeId *big.Int, ts int64) *traderJoeF
 	}
 	delta := ts - f.TimeOfLastUpdate.Int64()
 
-	if delta >= int64(f.FilterPeriod) || f.TimeOfLastUpdate.Cmp(constants.BigZero) == 0 {
+	if delta >= int64(f.FilterPeriod) || f.TimeOfLastUpdate.Sign() == 0 {
 		f.IdReference = activeId
 		if delta < int64(f.DecayPeriod) {
 			v := new(big.Int).Mul(new(big.Int).SetUint64(uint64(f.ReductionFactor)), f.VolatilityAccumulator)
@@ -74,7 +74,7 @@ func (f *traderJoeFee) baseFee(binStep uint64) *big.Int {
 
 func (f *traderJoeFee) variableFee(binStep uint64) *big.Int {
 	fee := new(big.Int)
-	if f.VariableFeeControl.Cmp(constants.BigZero) != 0 {
+	if f.VariableFeeControl.Sign() != 0 {
 		prod := new(big.Int).Mul(f.VolatilityAccumulator, new(big.Int).SetUint64(binStep))
 		fee = fee.Mul(prod, prod).Mul(fee, f.VariableFeeControl).Add(fee, big.NewInt(99)).Div(fee, big.NewInt(100))
 	}
@@ -104,9 +104,9 @@ type traderJoeBin struct {
 
 func (bin *traderJoeBin) notEmpty(swapForY bool) bool {
 	if swapForY {
-		return bin.ReserveY.Cmp(constants.BigZero) > 0
+		return bin.ReserveY.Sign() > 0
 	}
-	return bin.ReserveX.Cmp(constants.BigZero) > 0
+	return bin.ReserveX.Sign() > 0
 }
 
 func (bin *traderJoeBin) getAmounts(totalFee *big.Int, activeId *big.Int, binStep uint64, swapForY bool, input *big.Int) (in *big.Int, out *big.Int, fee *big.Int) {
@@ -201,7 +201,7 @@ func (s *traderJoeState) compute(swapForY bool, input *big.Int) (output *big.Int
 			output = output.Add(output, out)
 		}
 
-		if amount.Cmp(constants.BigZero) == 0 {
+		if amount.Sign() == 0 {
 			break
 		}
 		bin, ok = s.Bins.find(binId, swapForY, false)

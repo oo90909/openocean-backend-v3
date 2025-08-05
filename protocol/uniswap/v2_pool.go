@@ -87,7 +87,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 	if state == nil {
 		return nil
 	}
-	if state.Reserve0.Cmp(constants.BigZero) <= 0 || state.Reserve1.Cmp(constants.BigZero) <= 0 {
+	if state.Reserve0.Sign() <= 0 || state.Reserve1.Sign() <= 0 {
 		return nil
 	}
 
@@ -97,7 +97,7 @@ func (p *uniswapV2LikeProtocol) Compute(from token.Token, to token.Token, blockN
 		inReserve, outReserve = outReserve, inReserve
 		targetBalance = state.Balance0
 	}
-	if targetBalance != nil && targetBalance.Cmp(constants.BigZero) <= 0 {
+	if targetBalance != nil && targetBalance.Sign() <= 0 {
 		return nil
 	}
 	fn := state.Fee

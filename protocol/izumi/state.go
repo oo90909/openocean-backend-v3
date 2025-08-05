@@ -41,7 +41,7 @@ func izumiOrdersFrom(orders []*izumi.IzumiOrderLensPopulatedOrder) *izumiOrders 
 			liquidity = append(liquidity, new(big.Int).Add(liquidity[i-1], order.DeltaLiquidity))
 			liquidityDeltaPoint = append(liquidityDeltaPoint, order.Point)
 		}
-		if order.SellingX.Cmp(constants.BigZero) != 0 || i == len(orders)-1 {
+		if order.SellingX.Sign() != 0 || i == len(orders)-1 {
 			sellingX = append(sellingX, order.SellingX)
 			sellingXPoint = append(sellingXPoint, order.Point)
 		}
@@ -101,7 +101,7 @@ func (p *izumiPoolState) onLiquidity(leftPoint, rightPoint, delta *big.Int) (*iz
 	if leftOk {
 		order := p.Orders.orders[left]
 		order.DeltaLiquidity = new(big.Int).Add(order.DeltaLiquidity, delta)
-		if order.DeltaLiquidity.Cmp(constants.BigZero) != 0 {
+		if order.DeltaLiquidity.Sign() != 0 {
 			orders = append(orders, order)
 		}
 		left++
@@ -118,7 +118,7 @@ func (p *izumiPoolState) onLiquidity(leftPoint, rightPoint, delta *big.Int) (*iz
 	if rightOk {
 		order := p.Orders.orders[right]
 		order.DeltaLiquidity = new(big.Int).Sub(order.DeltaLiquidity, delta)
-		if order.DeltaLiquidity.Cmp(constants.BigZero) != 0 {
+		if order.DeltaLiquidity.Sign() != 0 {
 			orders = append(orders, order)
 		}
 		right++
@@ -137,7 +137,7 @@ func (p *izumiPoolState) onLiquidity(leftPoint, rightPoint, delta *big.Int) (*iz
 	if leftPoint.Cmp(p.CurrentPoint) <= 0 && rightPoint.Cmp(p.CurrentPoint) > 0 {
 		if delta.Sign() >= 0 {
 			// mint
-			if mulDivCeil(delta, p.SqrtPrice96, constants.Q96).Cmp(constants.BigZero) > 0 {
+			if mulDivCeil(delta, p.SqrtPrice96, constants.Q96).Sign() > 0 {
 				liquidity = new(big.Int).Add(liquidity, delta)
 			}
 		} else {
@@ -146,8 +146,8 @@ func (p *izumiPoolState) onLiquidity(leftPoint, rightPoint, delta *big.Int) (*iz
 			abs := new(big.Int).Abs(delta)
 			yc := math.BigMin(liquidityY, abs)
 			xc := new(big.Int).Sub(abs, liquidityY)
-			if mulDivFloor(yc, p.SqrtPrice96, constants.Q96).Cmp(constants.BigZero) > 0 &&
-				mulDivFloor(xc, constants.Q96, p.SqrtPrice96).Cmp(constants.BigZero) > 0 {
+			if mulDivFloor(yc, p.SqrtPrice96, constants.Q96).Sign() > 0 &&
+				mulDivFloor(xc, constants.Q96, p.SqrtPrice96).Sign() > 0 {
 				liquidity = new(big.Int).Add(liquidity, delta)
 				liquidityX = new(big.Int).Sub(liquidityX, xc)
 			}

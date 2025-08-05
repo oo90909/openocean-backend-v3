@@ -111,11 +111,11 @@ func (s *mantisState) swapSlippageFactor(oldFromLR, newFromLR, oldToLR, newToLR 
 
 func (s *mantisState) checkRiskProfile(from, to int, amount *big.Int) bool {
 	risk := s.Assets[from].RiskProfile
-	if risk.Cmp(constants.BigZero) == 0 {
+	if risk.Sign() == 0 {
 		return true
 	}
 	totalAsset, totalLiability := s.totalAssetLiability(from, to, amount)
-	if totalLiability.Cmp(constants.BigZero) == 0 {
+	if totalLiability.Sign() == 0 {
 		return true
 	}
 	return mulDiv(totalAsset, constants.BigPows[18], totalLiability).Cmp(risk) >= 0

@@ -17,7 +17,7 @@ var (
 )
 
 func bdiv(a, b *big.Int) *big.Int {
-	if b.Cmp(constants.BigZero) == 0 {
+	if b.Sign() == 0 {
 		panic(errMathInternal)
 	}
 	c := new(big.Int).Mul(a, bone)
@@ -73,7 +73,7 @@ func bpow(base, exp *big.Int) *big.Int {
 	whole := bfloor(exp)
 	remain := bsub(exp, whole)
 	wholePow := bpowi(base, btoi(whole))
-	if remain.Cmp(constants.BigZero) == 0 {
+	if remain.Sign() == 0 {
 		return wholePow
 	}
 	partial := bpowApprox(base, remain, bpowPrecision)
@@ -84,12 +84,12 @@ func bpowi(a, b *big.Int) *big.Int {
 	n := new(big.Int).Set(b)
 	two := big.NewInt(2)
 	z := bone
-	if new(big.Int).Mod(n, two).Cmp(constants.BigZero) != 0 {
+	if new(big.Int).Mod(n, two).Sign() != 0 {
 		z = a
 	}
-	for n = n.Div(n, two); n.Cmp(constants.BigZero) != 0; n = n.Div(n, two) {
+	for n = n.Div(n, two); n.Sign() != 0; n = n.Div(n, two) {
 		a := bmul(a, a)
-		if new(big.Int).Mod(n, two).Cmp(constants.BigZero) != 0 {
+		if new(big.Int).Mod(n, two).Sign() != 0 {
 			z = bmul(z, a)
 		}
 	}
@@ -99,7 +99,7 @@ func bpowi(a, b *big.Int) *big.Int {
 func bpowApprox(base *big.Int, exp *big.Int, precision *big.Int) *big.Int {
 	a := new(big.Int).Set(exp)
 	x := new(big.Int).Sub(base, bone)
-	xneg := x.Cmp(constants.BigZero) < 0
+	xneg := x.Sign() < 0
 	if xneg {
 		x = x.Neg(x)
 	}
@@ -108,14 +108,14 @@ func bpowApprox(base *big.Int, exp *big.Int, precision *big.Int) *big.Int {
 	for i := int64(1); term.Cmp(precision) >= 0; i++ {
 		bigK := new(big.Int).Mul(big.NewInt(i), bone)
 		c := new(big.Int).Sub(a, bsub(bigK, bone))
-		cneg := c.Cmp(constants.BigZero) < 0
+		cneg := c.Sign() < 0
 		if cneg {
 			c = c.Neg(c)
 		}
 		term = bmul(term, bmul(c, x))
 		term = bdiv(term, bigK)
 
-		if term.Cmp(constants.BigZero) == 0 {
+		if term.Sign() == 0 {
 			break
 		}
 

@@ -129,14 +129,14 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 	}
 
 	amount, ok := new(big.Int).SetString(c.Query("amount"), 10)
-	if !ok || amount.Cmp(constants.BigZero) <= 0 {
+	if !ok || amount.Sign() <= 0 {
 		err = goerrors.New("invalid input amount")
 		return
 	}
 	request.Amount = amount
 
 	gasPrice, ok := new(big.Int).SetString(c.Query("gasPrice"), 10)
-	if !ok || gasPrice.Cmp(constants.BigZero) <= 0 {
+	if !ok || gasPrice.Sign() <= 0 {
 		err = goerrors.New("invalid gas price")
 		return
 	}

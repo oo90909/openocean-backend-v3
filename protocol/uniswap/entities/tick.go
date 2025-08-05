@@ -58,7 +58,7 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 		mask = mask.Mul(mask, big.NewInt(2)).Sub(mask, constants.BigOne)
 		masked := mask.And(bitmap.value(wordPos), mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
 			msb, _ := math.MostSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
@@ -76,7 +76,7 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 		mask = mask.Sub(mask, constants.BigOne).Not(mask)
 		masked := mask.And(bitmap.value(wordPos), mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
 			lsb, _ := math.LeastSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing
@@ -202,9 +202,9 @@ func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks,
 
 	liquidityGrossBefore := current.Value.LiquidityGross
 	liquidityGrossAfter := new(big.Int).Add(liquidityGrossBefore, liquidityDelta)
-	flipped := (liquidityGrossAfter.Cmp(constants.BigZero) == 0) != (liquidityGrossBefore.Cmp(constants.BigZero) == 0)
+	flipped := (liquidityGrossAfter.Sign() == 0) != (liquidityGrossBefore.Sign() == 0)
 
-	if liquidityGrossBefore.Cmp(constants.BigZero) == 0 {
+	if liquidityGrossBefore.Sign() == 0 {
 		current.Value.Initialized = true
 	}
 	current.Value.LiquidityGross = liquidityGrossAfter

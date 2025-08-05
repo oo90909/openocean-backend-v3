@@ -52,7 +52,7 @@ func (s *eulerSwapState) compute(input *big.Int, asset0IsInput bool) (output *bi
 	if !s.Auth || input.Cmp(constants.MaxUint112) > 0 {
 		return constants.BigZero
 	}
-	if s.Vault0.BalanceOf.Cmp(constants.BigZero) == 0 && s.Vault1.BalanceOf.Cmp(constants.BigZero) == 0 {
+	if s.Vault0.BalanceOf.Sign() == 0 && s.Vault1.BalanceOf.Sign() == 0 {
 		return constants.BigZero
 	}
 
@@ -166,7 +166,7 @@ func (s *eulerSwapState) findCurvePoint(amount *big.Int, asset0IsInput bool) *bi
 }
 
 func decodeCap(amountCap *big.Int) *big.Int {
-	if amountCap.Cmp(constants.BigZero) == 0 {
+	if amountCap.Sign() == 0 {
 		return MaxUint256
 	}
 	// 10 ** (amountCap & 63) * (amountCap >> 6) / 100;
@@ -215,7 +215,7 @@ func sqrt(x *big.Int) *big.Int {
 
 func divCeil(x, y *big.Int) *big.Int {
 	q, r := new(big.Int).QuoRem(x, y, new(big.Int))
-	if r.Cmp(constants.BigZero) > 0 {
+	if r.Sign() > 0 {
 		return q.Add(q, constants.BigOne)
 	}
 	return q
@@ -269,7 +269,7 @@ func curveLibfInverse(y, px, py, x0, y0, c *big.Int) (*big.Int, error) {
 	}
 
 	var x *big.Int
-	if B.Cmp(constants.BigZero) <= 0 {
+	if B.Sign() <= 0 {
 		// use the regular quadratic formula solution (-b + sqrt(b^2 - 4ac)) / 2a
 		x = mulDiv(new(big.Int).Add(absB, sqrtVal), oneE18, new(big.Int).Mul(big.NewInt(2), c), 1)
 	} else {

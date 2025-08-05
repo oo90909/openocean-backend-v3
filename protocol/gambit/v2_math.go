@@ -16,10 +16,10 @@ var (
 
 func pow(x, y *big.Int) *big.Int {
 	unit := new(big.Int).Set(constants.BigPows[18])
-	if y.Cmp(constants.BigZero) == 0 {
+	if y.Sign() == 0 {
 		return unit
 	}
-	if x.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
 		return new(big.Int)
 	} else if x.Cmp(unit) == 0 {
 		return unit
@@ -53,7 +53,7 @@ func log2(x *big.Int) *big.Int {
 	}
 
 	double := new(big.Int).Mul(constants.BigTwo, unit)
-	for delta := new(big.Int).Quo(unit, constants.BigTwo); delta.Cmp(constants.BigZero) > 0; delta.Rsh(delta, 1) {
+	for delta := new(big.Int).Quo(unit, constants.BigTwo); delta.Sign() > 0; delta.Rsh(delta, 1) {
 		y = y.Mul(y, y).Quo(y, unit)
 		if y.Cmp(double) >= 0 {
 			result = result.Add(result, delta)
@@ -77,7 +77,7 @@ func mul(x, y *big.Int) *big.Int {
 
 func mulQuo(x, y, z *big.Int) *big.Int {
 	hi, lo := mul512(x, y)
-	if hi.Cmp(constants.BigZero) == 0 {
+	if hi.Sign() == 0 {
 		return new(big.Int).Quo(lo, z)
 	}
 	if hi.Cmp(z) >= 0 {
@@ -86,7 +86,7 @@ func mulQuo(x, y, z *big.Int) *big.Int {
 
 	m := mulMod(x, y, z)
 	hi, lo = sub512(hi, lo, m)
-	if hi.Cmp(constants.BigZero) == 0 {
+	if hi.Sign() == 0 {
 		return new(big.Int).Quo(lo, z)
 	}
 
@@ -135,7 +135,7 @@ func mulMod(x, y, z *big.Int) *big.Int {
 }
 
 func u256(v *big.Int) *big.Int {
-	if v.Cmp(constants.BigZero) < 0 || v.Cmp(math.MaxBig256) > 0 {
+	if v.Sign() < 0 || v.Cmp(math.MaxBig256) > 0 {
 		// if overflow
 		return math.U256(v)
 	}
@@ -184,7 +184,7 @@ func toSigned(a *big.Int, positive bool) *big.Int {
 
 func roundUpMagnitudeDivision(a, b *big.Int) *big.Int {
 	r := new(big.Int)
-	if a.Cmp(constants.BigZero) < 0 {
+	if a.Sign() < 0 {
 		return r.Sub(a, b).Add(r, constants.BigOne).Quo(r, b)
 	}
 	return r.Add(a, b).Sub(r, constants.BigOne).Quo(r, b)

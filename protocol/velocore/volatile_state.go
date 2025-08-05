@@ -106,7 +106,7 @@ func (s *volatileState) logarithmicCompute(a, weights, r []*big.Int) *big.Int {
 			b := exp2(logB.Add(logB, big.NewInt(100000)))
 			aPrime := new(big.Int).Mul(convert(a[i]), k)
 			bPrime := new(big.Int).Quo(b, unit)
-			if prime := bPrime.Sub(bPrime, aPrime); prime.Cmp(constants.BigZero) > 0 {
+			if prime := bPrime.Sub(bPrime, aPrime); prime.Sign() > 0 {
 				b = b.Add(b, new(big.Int).Quo(prime, new(big.Int).Sub(unit, effectiveFee))).Sub(b, prime)
 			}
 			r[i] = b.Sub(b, convert(a[i])).Quo(b, unit) // reverse conversion

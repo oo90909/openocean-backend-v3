@@ -78,7 +78,7 @@ func (o *LazyComputationOutputs[B]) Output(i uint8) (*big.Int, *big.Int, error) 
 			defer t.Stop()
 		}
 
-		if input := o.inputs[i]; input.Cmp(constants.BigZero) > 0 {
+		if input := o.inputs[i]; input.Sign() > 0 {
 			value, gas, err := o.compute(i, new(big.Int).Set(o.inputs[i])) // prevent override
 			o.outputs[i] = &output{output: value, gas: gas, err: err}
 			return value, gas, err

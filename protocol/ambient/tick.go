@@ -130,7 +130,7 @@ func getSqrtRatioAtTick(tick Tick) (*big.Int, error) {
 	}
 
 	// back to Q64
-	if new(big.Int).Rem(ratio, q64).Cmp(constants.BigZero) > 0 {
+	if new(big.Int).Rem(ratio, q64).Sign() > 0 {
 		return ratio.Div(ratio, q64).Add(ratio, constants.BigOne), nil
 	} else {
 		return ratio.Div(ratio, q64), nil

@@ -51,7 +51,7 @@ var (
 )
 
 func amountToBin(protocolFeeRatio, deltaInErc, feeBases *big.Int) *big.Int {
-	if protocolFeeRatio.Cmp(constants.BigZero) != 0 {
+	if protocolFeeRatio.Sign() != 0 {
 		t := mul(feeBases, new(big.Int).Mul(protocolFeeRatio, constants.BigPows[15]))
 		return clip(deltaInErc, new(big.Int).Add(t, constants.BigOne))
 	}
@@ -162,7 +162,7 @@ func tickPrice(tickSpacing *big.Int, activeTick *big.Int) *big.Int {
 		ratio.Rsh(ratio, 128)
 	}
 
-	if activeTick.Cmp(constants.BigZero) > 0 {
+	if activeTick.Sign() > 0 {
 		ratio.Quo(math.MaxBig256, ratio)
 	}
 	return ratio.Mul(ratio, One).Rsh(ratio, 128)
@@ -170,13 +170,13 @@ func tickPrice(tickSpacing *big.Int, activeTick *big.Int) *big.Int {
 
 func getTickSqrtPriceAndL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickPrice *big.Int) (*big.Int, *big.Int) {
 	liquidity := getTickL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickPrice)
-	if liquidity.Cmp(constants.BigZero) < 0 {
+	if liquidity.Sign() < 0 {
 		panic("zero liquidity")
 	}
-	if reserve0.Cmp(constants.BigZero) == 0 {
+	if reserve0.Sign() == 0 {
 		return sqrtLowerTickPrice, liquidity
 	}
-	if reserve1.Cmp(constants.BigZero) == 0 {
+	if reserve1.Sign() == 0 {
 		return sqrtUpperTickPrice, liquidity
 	}
 	lower := mul(liquidity, sqrtLowerTickPrice)
@@ -187,14 +187,14 @@ func getTickSqrtPriceAndL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickP
 
 func getTickL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickPrice *big.Int) *big.Int {
 	var shift uint
-	if new(big.Int).Rsh(reserve0, 60).Cmp(constants.BigZero) == 0 && new(big.Int).Rsh(reserve1, 60).Cmp(constants.BigZero) == 0 {
+	if new(big.Int).Rsh(reserve0, 60).Sign() == 0 && new(big.Int).Rsh(reserve1, 60).Sign() == 0 {
 		shift = 40
 		reserve0 = new(big.Int).Lsh(reserve0, shift)
 		reserve1 = new(big.Int).Lsh(reserve1, shift)
 	}
 
 	b := new(big.Int).Add(div(reserve0, sqrtUpperTickPrice), mul(reserve1, sqrtLowerTickPrice))
-	if reserve0.Cmp(constants.BigZero) == 0 || reserve1.Cmp(constants.BigZero) == 0 {
+	if reserve0.Sign() == 0 || reserve1.Sign() == 0 {
 		result := new(big.Int).Sub(sqrtUpperTickPrice, sqrtLowerTickPrice)
 		result = mulDiv(b, sqrtUpperTickPrice, result, false)
 		result = result.Rsh(result, shift)
@@ -221,10 +221,10 @@ func msb(x *big.Int) *big.Int {
 
 func mulDiv(a, b, c *big.Int, ceiling bool) *big.Int {
 	product := new(big.Int).Mul(a, b)
-	if product.Cmp(constants.BigZero) != 0 {
+	if product.Sign() != 0 {
 		mod := new(big.Int)
 		product, mod = product.QuoRem(product, c, mod)
-		if ceiling && mod.Cmp(constants.BigZero) != 0 {
+		if ceiling && mod.Sign() != 0 {
 			product = product.Add(product, constants.BigOne)
 		}
 	}
@@ -247,7 +247,7 @@ func div(a, b *big.Int) *big.Int {
 }
 
 func divDownFixed(a, b *big.Int) *big.Int {
-	if a.Cmp(constants.BigZero) == 0 {
+	if a.Sign() == 0 {
 		return new(big.Int)
 	} else {
 		c := new(big.Int).Mul(a, One)
@@ -256,7 +256,7 @@ func divDownFixed(a, b *big.Int) *big.Int {
 }
 
 func sqrt(x *big.Int) *big.Int {
-	if x.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
 		return new(big.Int)
 	}
 	return abdk.Sqrt(new(big.Int).Mul(x, Unit))
@@ -289,7 +289,7 @@ func mul(a, b *big.Int) *big.Int {
 func mulUpFixed(a, b *big.Int) *big.Int {
 	product := new(big.Int).Mul(a, b)
 	neg := product.Sign() == -1
-	if product.Cmp(constants.BigZero) != 0 {
+	if product.Sign() != 0 {
 		product = product.Abs(product).Sub(product, constants.BigOne).Quo(product, One).Add(product, constants.BigOne)
 		if neg {
 			product = product.Neg(product)

@@ -96,7 +96,7 @@ func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.In
 	supply := s.TotalSupply
 
 	d0 := constants.BigZero
-	if supply.Cmp(constants.BigZero) > 0 {
+	if supply.Sign() > 0 {
 		d0 = s.getD(s.xp(s.Balances, rates), amp)
 	}
 
@@ -113,7 +113,7 @@ func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.In
 	d1 := s.getD(s.xp(balances, rates), amp)
 
 	d2 := new(big.Int).Set(d1)
-	if supply.Cmp(constants.BigZero) > 0 {
+	if supply.Sign() > 0 {
 		nCoins := s.Constants.NCoins
 		// fee * nCoins / (4n * (nCoins - 1n))
 		fee := new(big.Int).Sub(nCoins, constants.BigOne)
@@ -129,7 +129,7 @@ func (s *curveV1State) calcTokenAmount(amounts []*big.Int, deposit bool) *big.In
 		d2 = s.getD(s.xp(balances, rates), amp)
 	}
 
-	if supply.Cmp(constants.BigZero) == 0 {
+	if supply.Sign() == 0 {
 		return d1
 	} else {
 		return d2.Sub(d2, d0).Mul(d2, supply).Div(d2, d0)

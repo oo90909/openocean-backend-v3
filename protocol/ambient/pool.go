@@ -46,7 +46,7 @@ func (p *ambientProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	s.Terminus = make(map[int16]*big.Int)
 	low, high := p.terminusRange(tick)
 	for i, raw := range raws {
-		if v := raw.(*big.Int); v.Cmp(constants.BigZero) != 0 && i <= int(high)-int(low) {
+		if v := raw.(*big.Int); v.Sign() != 0 && i <= int(high)-int(low) {
 			s.Terminus[low+int16(i)] = raw.(*big.Int)
 		}
 	}
@@ -55,7 +55,7 @@ func (p *ambientProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	s.Mezzanine = make(map[int8]*big.Int)
 	low8, high8 := p.mezzanineRange(tick)
 	for i, raw := range raws {
-		if v := raw.(*big.Int); v.Cmp(constants.BigZero) != 0 && i <= int(high8)-int(low8) {
+		if v := raw.(*big.Int); v.Sign() != 0 && i <= int(high8)-int(low8) {
 			s.Mezzanine[low8+int8(i)] = raw.(*big.Int)
 		}
 	}
@@ -65,7 +65,7 @@ func (p *ambientProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	low24, high24 := p.levelRange(int(tick))
 	size := int(p.pool.TickSize)
 	for i, raw := range raws {
-		if v := raw.(*big.Int); v.Cmp(constants.BigZero) != 0 && i <= high24-low24 {
+		if v := raw.(*big.Int); v.Sign() != 0 && i <= high24-low24 {
 			s.Levels[low24+size*i] = toBookLevel(v)
 		}
 	}

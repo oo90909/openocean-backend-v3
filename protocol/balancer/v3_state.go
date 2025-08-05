@@ -39,7 +39,7 @@ func buildV3RawState(raws []any) (raw v3RawState) {
 func buildV3State(raws []any) (s v3State) {
 	raw := buildV3RawState(raws)
 	conf := raw.config
-	yieldingFee := conf.IsPoolInitialized && conf.AggregateYieldFeePercentage.Cmp(constants.BigZero) > 0 && !conf.IsPoolInRecoveryMode
+	yieldingFee := conf.IsPoolInitialized && conf.AggregateYieldFeePercentage.Sign() > 0 && !conf.IsPoolInRecoveryMode
 
 	balances := make([]*big.Int, len(raw.tokenInfo))
 	for i := range raw.tokenInfo {
@@ -53,7 +53,7 @@ func buildV3State(raws []any) (s v3State) {
 					raw.scalingFactors[i],
 					raw.rates[i],
 				)
-				if yieldFee.Cmp(constants.BigZero) > 0 {
+				if yieldFee.Sign() > 0 {
 					balance = new(big.Int).Mul(new(big.Int).Sub(raw.balancesRaw[i], yieldFee), raw.scalingFactors[i])
 				}
 			}
@@ -164,7 +164,7 @@ func (s *v3StableState) invariant(balances []*big.Int) *big.Int {
 	for _, b := range balances {
 		sum = sum.Add(sum, b)
 	}
-	if sum.Cmp(constants.BigZero) == 0 {
+	if sum.Sign() == 0 {
 		return sum
 	}
 
@@ -294,7 +294,7 @@ func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int)
 	if s.MaxSurgeFeePercentage.Cmp(s.SwapFee) >= 0 {
 		_, newBalances := s.computeWithBalances(i, j, mulDown(new(big.Int).Mul(input, s.ScalingFactors[i]), s.Rates[i]), balances)
 		imbalance := calculateImbalance(newBalances)
-		if imbalance.Cmp(constants.BigZero) != 0 && imbalance.Cmp(calculateImbalance(balances)) > 0 && imbalance.Cmp(s.SurgeThresholdPercentage) > 0 {
+		if imbalance.Sign() != 0 && imbalance.Cmp(calculateImbalance(balances)) > 0 && imbalance.Cmp(s.SurgeThresholdPercentage) > 0 {
 			state.SwapFee = new(big.Int).Add(
 				s.SwapFee,
 				mulDown(

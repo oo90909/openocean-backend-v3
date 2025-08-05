@@ -33,7 +33,7 @@ func (s *bancorCarbonState) compute(from, to token.Token, input *big.Int) (outpu
 	if from.SortsBefore(to) == s.Strategy.Inverted {
 		order = s.Strategy.Orders[0]
 	}
-	if order.Y.Cmp(constants.BigZero) == 0 {
+	if order.Y.Sign() == 0 {
 		return constants.BigZero
 	}
 	output, err := order.singleTradeActionSourceAndTargetAmounts(input)

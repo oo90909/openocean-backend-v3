@@ -60,7 +60,7 @@ func multiplyAndDivideCeil(a, b, c *big.Int) *big.Int {
 
 func saturatingMultiply(x, y *big.Int) *big.Int {
 	r := new(big.Int)
-	if x.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
 		return r
 	}
 	r = r.Mul(x, y)

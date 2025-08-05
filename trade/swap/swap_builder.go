@@ -62,7 +62,7 @@ func (b *SwapBuilder) Build(ctx protocol.Context) *SwapBuilder {
 }
 
 func (b *SwapBuilder) Settle() {
-	if b.Output = b.pf.output(); b.Request.Account != constants.ZeroAddress && b.Output.Cmp(constants.BigZero) > 0 {
+	if b.Output = b.pf.output(); b.Request.Account != constants.ZeroAddress && b.Output.Sign() > 0 {
 		amount, fee, feeShare := b.Request.AmountAndFees()
 		if b.Request.PriorityReferrerFee > 0 && b.pf.withinProtocols(func(p protocol.Protocol) bool {
 			return b.Request.PriorityProtocols.Has(name.ProtocolName(p.Name()))
@@ -78,7 +78,7 @@ func (b *SwapBuilder) Settle() {
 		}
 
 		// update flags before building process
-		if fee != nil && fee.Cmp(constants.BigZero) > 0 {
+		if fee != nil && fee.Sign() > 0 {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableDirectRoute)
 		}
 		if b.Request.Account == constants.FeeCollector {

@@ -168,7 +168,7 @@ func (f *MaverickV2ProtocolFactory) AfterCalled(from token.Token, to token.Token
 	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if call.Method().RawName == "poolByTokenCount" {
 		if count, ok := results[0].(*big.Int); ok {
-			if count.Cmp(constants.BigZero) == 0 {
+			if count.Sign() == 0 {
 				f.nils.Add(pair)
 			} else {
 				f.counts.Store(pair, int(count.Int64()))

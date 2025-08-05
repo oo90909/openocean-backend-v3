@@ -125,11 +125,11 @@ func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {
 
 	if b.GmxFee == nil {
 		if b.Request.ReferrerFee > 0 {
-			if s.Fee != nil && s.Fee.Cmp(constants.BigZero) > 0 {
+			if s.Fee != nil && s.Fee.Sign() > 0 {
 				call, _ := b.SafeTransferCall(b.Request.In, b.Request.Referrer, s.Fee)
 				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
 			}
-			if s.FeeShare != nil && s.FeeShare.Cmp(constants.BigZero) > 0 {
+			if s.FeeShare != nil && s.FeeShare.Sign() > 0 {
 				call, _ := b.SafeTransferCall(b.Request.In, constants.FeeCollector, s.FeeShare)
 				b.calls = append([]openocean.IOpenOceanCallerCallDescription{call}, b.calls...)
 			}
@@ -327,7 +327,7 @@ func (b *CallsBuilder) UniswapV3Call(
 ) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
 	zeroForOne := from.SortsBefore(to)
 	zero, one := from.Address(), to.Address()
-	if amount.Cmp(constants.BigZero) < 0 { // exact output
+	if amount.Sign() < 0 { // exact output
 		zero, one = one, zero
 	}
 
@@ -375,7 +375,7 @@ func (b *CallsBuilder) KyberElasticCall(
 ) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
 	zeroForOne := from.SortsBefore(to)
 	zero, one := from.Address(), to.Address()
-	if amount.Cmp(constants.BigZero) < 0 { // exact output
+	if amount.Sign() < 0 { // exact output
 		zero, one = one, zero
 	}
 
@@ -396,7 +396,7 @@ func (b *CallsBuilder) KyberElasticCall(
 func (b *CallsBuilder) MaverickCall(factory, pool common.Address, from, to token.Token, amount *big.Int, receiver common.Address) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
 	zeroForOne := from.SortsBefore(to)
 	zero, one := from.Address(), to.Address()
-	if amount.Cmp(constants.BigZero) < 0 { // exact output
+	if amount.Sign() < 0 { // exact output
 		zero, one = one, zero
 	}
 
@@ -424,7 +424,7 @@ func (b *CallsBuilder) SetRfqDeadline(rfqDeadline uint64) {
 func (b *CallsBuilder) IzumiCall(factory, pool common.Address, from, to token.Token, fee uint64, amount *big.Int, receiver common.Address) (openocean.IOpenOceanCallerCallDescription, *big.Int) {
 	zeroForOne := from.SortsBefore(to)
 	zero, one := from.Address(), to.Address()
-	if amount.Cmp(constants.BigZero) < 0 { // exact output
+	if amount.Sign() < 0 { // exact output
 		zero, one = one, zero
 	}
 

@@ -8,8 +8,8 @@ import (
 )
 
 func calculateTradeTargetAmount(x, y, z, a, b *big.Int) (*big.Int, error) {
-	if a.Cmp(constants.BigZero) == 0 {
-		if b.Cmp(constants.BigZero) == 0 {
+	if a.Sign() == 0 {
+		if b.Sign() == 0 {
 			return nil, errDisabled
 		}
 		return mulDivF(x, u256(new(big.Int).Mul(b, b)), new(big.Int).Mul(one, one))
@@ -39,7 +39,7 @@ func calculateTradeTargetAmount(x, y, z, a, b *big.Int) (*big.Int, error) {
 
 func mulDivF(x, y, z *big.Int) (*big.Int, error) {
 	hi, lo := mul512(x, y)
-	if hi.Cmp(constants.BigZero) == 0 {
+	if hi.Sign() == 0 {
 		return new(big.Int).Div(lo, z), nil
 	}
 	if hi.Cmp(z) >= 0 {
@@ -48,7 +48,7 @@ func mulDivF(x, y, z *big.Int) (*big.Int, error) {
 
 	m := mulMod(x, y, z)
 	hi, lo = sub512(hi, lo, m)
-	if hi.Cmp(constants.BigZero) == 0 {
+	if hi.Sign() == 0 {
 		return new(big.Int).Div(lo, z), nil
 	}
 
@@ -64,7 +64,7 @@ func mulDivC(x, y, z *big.Int) (*big.Int, error) {
 	if err != nil {
 		return nil, err
 	}
-	if mulMod(x, y, z).Cmp(constants.BigZero) > 0 {
+	if mulMod(x, y, z).Sign() > 0 {
 		if w.Cmp(math.MaxBig256) >= 0 {
 			return nil, errOverflow
 		}
@@ -119,7 +119,7 @@ func minFactor(x, y *big.Int) *big.Int {
 }
 
 func u256(v *big.Int) *big.Int {
-	if v.Cmp(constants.BigZero) < 0 || v.Cmp(math.MaxBig256) > 0 {
+	if v.Sign() < 0 || v.Cmp(math.MaxBig256) > 0 {
 		// if overflow
 		return math.U256(v)
 	}
