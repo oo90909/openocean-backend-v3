@@ -1,19 +1,31 @@
 package math
 
 import (
-	"math/big"
-
-	"backend.v3/constants"
+	"backend.v3/abis"
+	"backend.v3/pkg/solidity"
+	"github.com/holiman/uint256"
 )
 
-var MaxFee = new(big.Int).Exp(big.NewInt(10), big.NewInt(6), nil)
+var (
+	MaxFee     uint64 = 1000000
+	MaxFeeU256        = uint256.MustFromDecimal("1000000")
+)
 
-func ComputeSwapStep(sqrtRatioCurrentX96, sqrtRatioTargetX96, liquidity, amountRemaining *big.Int, feePips uint64) (sqrtRatioNextX96, amountIn, amountOut, feeAmount *big.Int, err error) {
+func ComputeSwapStep(sqrtRatioCurrentX96, sqrtRatioTargetX96, liquidity *abis.Uint256, amountRemaining *abis.Int256, feePips uint64) (sqrtRatioNextX96, amountIn, amountOut, feeAmount *abis.Uint256, err error) {
 	zeroForOne := sqrtRatioCurrentX96.Cmp(sqrtRatioTargetX96) >= 0
-	exactIn := amountRemaining.Cmp(constants.BigZero) >= 0
-
+	exactIn := amountRemaining.Sign() >= 0
+	var remaining *abis.Uint256
 	if exactIn {
-		amountRemainingLessFee := new(big.Int).Div(new(big.Int).Mul(amountRemaining, new(big.Int).Sub(MaxFee, big.NewInt(int64(feePips)))), MaxFee)
+		remaining = solidity.ToUint256(amountRemaining)
+	} else {
+		remaining = solidity.ToUint256(amountRemaining)
+		remaining.Neg(remaining)
+	}
+
+	fee := uint256.NewInt(MaxFee - feePips)
+	if exactIn {
+		amountRemainingLessFee := new(abis.Uint256)
+		amountRemainingLessFee = amountRemainingLessFee.Div(amountRemainingLessFee.Mul(remaining, fee), MaxFeeU256)
 		if zeroForOne {
 			amountIn = GetAmount0Delta(sqrtRatioTargetX96, sqrtRatioCurrentX96, liquidity, true)
 		} else {
@@ -33,10 +45,10 @@ func ComputeSwapStep(sqrtRatioCurrentX96, sqrtRatioTargetX96, liquidity, amountR
 		} else {
 			amountOut = GetAmount0Delta(sqrtRatioCurrentX96, sqrtRatioTargetX96, liquidity, false)
 		}
-		if new(big.Int).Mul(amountRemaining, constants.BigNegOne).Cmp(amountOut) >= 0 {
+		if remaining.Cmp(amountOut) >= 0 {
 			sqrtRatioNextX96 = sqrtRatioTargetX96
 		} else {
-			sqrtRatioNextX96, err = GetNextSqrtPriceFromOutput(sqrtRatioCurrentX96, liquidity, new(big.Int).Mul(amountRemaining, constants.BigNegOne), zeroForOne)
+			sqrtRatioNextX96, err = GetNextSqrtPriceFromOutput(sqrtRatioCurrentX96, liquidity, remaining, zeroForOne)
 			if err != nil {
 				return
 			}
@@ -61,15 +73,15 @@ func ComputeSwapStep(sqrtRatioCurrentX96, sqrtRatioTargetX96, liquidity, amountR
 		}
 	}
 
-	if !exactIn && amountOut.Cmp(new(big.Int).Mul(amountRemaining, constants.BigNegOne)) > 0 {
-		amountOut = new(big.Int).Mul(amountRemaining, constants.BigNegOne)
+	if !exactIn && amountOut.Cmp(remaining) > 0 {
+		amountOut = remaining
 	}
 
 	if exactIn && sqrtRatioNextX96.Cmp(sqrtRatioTargetX96) != 0 {
 		// we didn't reach the target, so take the remainder of the maximum input as fee
-		feeAmount = new(big.Int).Sub(amountRemaining, amountIn)
+		feeAmount = new(abis.Uint256).Sub(remaining, amountIn)
 	} else {
-		feeAmount = MulDivRoundingUp(amountIn, big.NewInt(int64(feePips)), new(big.Int).Sub(MaxFee, big.NewInt(int64(feePips))))
+		feeAmount = MulDivRoundingUpU256(amountIn, uint256.NewInt(feePips), fee)
 	}
 
 	return
