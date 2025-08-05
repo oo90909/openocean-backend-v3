@@ -273,6 +273,16 @@ func registerHyperFactories(ctx protocol.Context) {
 		traderjoe.DefaultBinSteps,
 	))
 
+	// BalancerV3
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableHyper,
+		common.HexToAddress("0x3f170631ed9821Ca51A59D996aB095162438DC10"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
+		common.HexToAddress("0x5DbAd78818D4c8958EfF2d5b95b28385A22113Cd"),
+	))
+
 	registerHyperCurves(ctx)
 }
 

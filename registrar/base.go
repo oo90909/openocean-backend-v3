@@ -689,6 +689,40 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// BalancerV3
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableBase,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0xC49Ca921c4CD1117162eAEEc0ee969649997950c"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableBase,
+		common.HexToAddress("0x8e3fEaAB11b7B351e3EA1E01247Ab6ccc847dD52"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
+		common.HexToAddress("0xDB8d758BCb971e482B2C45f7F8a7740283A1bd3A"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableBase,
+		common.HexToAddress("0x4fb47126Fa83A8734991E41B942Ac29A3266C968"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
+		common.HexToAddress("0xb2007B8B7E0260042517f635CFd8E6dD2Dd7f007"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3WeightedBase,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0x5cF4928a3205728bd12830E1840F7DB85c62a4B9"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
+	))
+
 	// Bebop
 	// ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
 	// 	ctx,

@@ -384,6 +384,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BebopBase, showable: false},
 		{code: name.DexalotBase, showable: true},
 		{code: name.AngleBase, showable: true},
+		{code: name.BalancerV3StableBase, showable: true},
+		{code: name.BalancerV3WeightedBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -720,6 +722,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AaveV3Gnosis, showable: true},
 		{code: name.Protocolink, showable: true},
 		{code: name.USDCTransmuter, showable: true},
+		{code: name.BalancerV3StableGnosis, showable: true},
+		{code: name.BalancerV3WeightedGnosis, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -927,6 +931,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RamsesV3CLHyper, showable: true},
 		{code: name.ProjectX, showable: true},
 		{code: name.HyperBrick, showable: true},
+		{code: name.BalancerV3StableHyper, showable: true},
 	},
 }
 
