@@ -277,7 +277,7 @@ func (p *algebraProtocol) ProtocolFee(from, to token.Token) float64 {
 		if len(s.Pool.Fees) > 1 && to.SortsBefore(from) {
 			fn.SetUint64(s.Pool.Fees[1])
 		}
-		fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
+		fee, _ = fn.Quo(fn, new(big.Float).SetUint64(math.MaxFee)).Float64()
 	}
 	return fee
 }

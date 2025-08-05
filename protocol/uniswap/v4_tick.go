@@ -5,9 +5,11 @@ import (
 	gomath "math"
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/uniswap/math"
+	"github.com/holiman/uint256"
 )
 
 type UniswapV4Ticks struct {
@@ -65,7 +67,7 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 
 		initialized = masked.Cmp(constants.BigZero) != 0
 		if initialized {
-			msb, _ := math.MostSignificantBit(masked)
+			msb, _ := math.MostSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
 		} else {
 			next = (compressed - int(bitPos)) * tickSpacing
@@ -83,7 +85,7 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 
 		initialized = masked.Cmp(constants.BigZero) != 0
 		if initialized {
-			lsb, _ := math.LeastSignificantBit(masked)
+			lsb, _ := math.LeastSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing
 		} else {
 			next = (compressed + 1 + gomath.MaxUint8 - int(bitPos)) * tickSpacing
@@ -101,14 +103,14 @@ func (ticks *UniswapV4Ticks) Empty() bool {
 	return ticks.ticks.Empty()
 }
 
-func (ticks *UniswapV4Ticks) GetTick(tick int) (*big.Int, bool) {
+func (ticks *UniswapV4Ticks) GetTick(tick int) (*abis.Uint256, bool) {
 	if i, ok := ticks.tickmap[tick]; ok {
-		return ticks.ticks[i].LiquidityNet, true
+		return uint256.MustFromBig(ticks.ticks[i].LiquidityNet), true
 	}
 	return nil, false
 }
 
-func (ticks *UniswapV4Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks *UniswapV4Ticks) SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error) {
 	return ticks.ticks.SqrtPriceX96Limit(zeroForOne)
 }
 

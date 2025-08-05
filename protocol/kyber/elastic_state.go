@@ -9,6 +9,7 @@ import (
 	ue "backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
+	"github.com/holiman/uint256"
 )
 
 type elasticState struct {
@@ -28,7 +29,18 @@ func (s *elasticState) NewPool(token0, token1 token.Token, fee uint64) *entities
 }
 
 func (s *elasticState) NewUniswapPool(token0, token1 token.Token, fee uint64) *ue.Pool {
-	return ue.NewPool(token0, token1, fee, s.SqrtP, s.BaseLiquidity, int(s.CurrentTick.Int64()), int(s.TickDistance.Int64()), s.Ticks, s.Ticks, false)
+	return ue.NewPool(
+		token0,
+		token1,
+		fee,
+		uint256.MustFromBig(s.SqrtP),
+		uint256.MustFromBig(s.BaseLiquidity),
+		int(s.CurrentTick.Int64()),
+		int(s.TickDistance.Int64()),
+		s.Ticks,
+		s.Ticks,
+		false,
+	)
 }
 
 func (s *elasticState) onMint(event *kyber.KyberElasticPoolMint) (*elasticState, error) {

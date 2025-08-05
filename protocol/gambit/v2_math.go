@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/prb"
 	umath "backend.v3/protocol/uniswap/math"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/holiman/uint256"
 )
 
 var (
@@ -44,7 +45,7 @@ func log2(x *big.Int) *big.Int {
 		panic("log2: smaller than zero")
 	}
 
-	n, _ := umath.MostSignificantBit(new(big.Int).Quo(x, unit))
+	n, _ := umath.MostSignificantBit(uint256.MustFromBig(new(big.Int).Quo(x, unit)))
 	result := new(big.Int).Mul(big.NewInt(n), unit)
 	y := new(big.Int).Rsh(x, uint(n))
 	if y.Cmp(unit) == 0 {

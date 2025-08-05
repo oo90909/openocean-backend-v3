@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/abdk"
 	umath "backend.v3/protocol/uniswap/math"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/holiman/uint256"
 )
 
 var (
@@ -209,12 +210,12 @@ func getTickL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickPrice *big.In
 }
 
 func lsb(x *big.Int) *big.Int {
-	r, _ := umath.LeastSignificantBit(x)
+	r, _ := umath.LeastSignificantBit(uint256.MustFromBig(x))
 	return big.NewInt(r)
 }
 
 func msb(x *big.Int) *big.Int {
-	r, _ := umath.MostSignificantBit(x)
+	r, _ := umath.MostSignificantBit(uint256.MustFromBig(x))
 	return big.NewInt(r)
 }
 

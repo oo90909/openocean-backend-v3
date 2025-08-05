@@ -8,6 +8,7 @@ import (
 	"backend.v3/protocol/rfq"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/token"
+	"github.com/holiman/uint256"
 	"github.com/shurcooL/graphql"
 )
 
@@ -50,7 +51,18 @@ func (s *uniswapV4State) NewPool(from, token0, token1 token.Token) *entities.Poo
 		protocolFee = s.ProtocolFees[1]
 	}
 	ticks := s.Ticks.Get()
-	return entities.NewPool(token0, token1, protocolFee.SwapFee(s.LpFee), s.SqrtPriceX96, s.Liquidity, int(s.Tick.Int64()), int(s.TickSpacing.Int64()), ticks, ticks, false)
+	return entities.NewPool(
+		token0,
+		token1,
+		protocolFee.SwapFee(s.LpFee),
+		uint256.MustFromBig(s.SqrtPriceX96),
+		uint256.MustFromBig(s.Liquidity),
+		int(s.Tick.Int64()),
+		int(s.TickSpacing.Int64()),
+		ticks,
+		ticks,
+		false,
+	)
 }
 
 func (s *uniswapV4State) ModifyLiquidity(lower, upper, delta *big.Int) (*uniswapV4State, error) {

@@ -3,6 +3,7 @@ package entities
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/protocol/kyber/math"
 	"backend.v3/protocol/uniswap/entities"
@@ -65,9 +66,11 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
 
 func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
 	if sqrtPriceLimitX96 == nil {
-		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
+		var price *abis.Uint256
+		if price, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
 			return
 		}
+		sqrtPriceLimitX96 = price.ToBig()
 	}
 
 	if zeroForOne {
@@ -172,9 +175,9 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 		if liquidityNet, ok := p.ticks.GetTick(step.nextTick); ok {
 			if zeroForOne {
-				state.baseL = state.baseL.Sub(state.baseL, liquidityNet)
+				state.baseL = state.baseL.Sub(state.baseL, liquidityNet.ToBig())
 			} else {
-				state.baseL = state.baseL.Add(state.baseL, liquidityNet)
+				state.baseL = state.baseL.Add(state.baseL, liquidityNet.ToBig())
 			}
 		}
 	}

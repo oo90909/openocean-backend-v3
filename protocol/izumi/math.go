@@ -8,6 +8,7 @@ import (
 	"backend.v3/constants"
 	umath "backend.v3/protocol/uniswap/math"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/holiman/uint256"
 )
 
 var (
@@ -325,7 +326,7 @@ var (
 
 func logSqrtPriceFloor(sqrtPrice *big.Int) *big.Int {
 	sqrtPriceX128 := new(big.Int).Lsh(sqrtPrice, 32)
-	msb, _ := mostSignificantBit(sqrtPriceX128)
+	msb, _ := mostSignificantBit(uint256.MustFromBig(sqrtPriceX128))
 	var r *big.Int
 	if msb >= 128 {
 		r = new(big.Int).Rsh(sqrtPriceX128, uint(msb)-127)

@@ -1,9 +1,15 @@
 package solidity
 
 import (
+	"errors"
 	"math/big"
 
 	"backend.v3/constants"
+	"github.com/holiman/uint256"
+)
+
+var (
+	ErrMulDivOverflow = errors.New("muldiv overflow")
 )
 
 var (
@@ -31,4 +37,24 @@ func MulDivRoundingUp(a, b, denominator *big.Int) *big.Int {
 func MulDivRoundingDown(a, b, denominator *big.Int) *big.Int {
 	product := new(big.Int).Mul(a, b)
 	return product.Quo(product, denominator)
+}
+
+func MulDivFull(x, y, d *uint256.Int) (z, r *uint256.Int, err error) {
+	z = new(uint256.Int)
+	if x.IsZero() || y.IsZero() || d.IsZero() {
+		z.Clear()
+		return
+	}
+	p := umul(x, y)
+
+	var q [8]uint64
+	rem := udivrem(q[:], p[:], d)
+	r = &rem
+
+	copy(z[:], q[:4])
+
+	if (q[4] | q[5] | q[6] | q[7]) != 0 {
+		err = ErrMulDivOverflow
+	}
+	return
 }
