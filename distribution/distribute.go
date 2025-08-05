@@ -3,7 +3,9 @@ package distribution
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"github.com/holiman/uint256"
 	"golang.org/x/exp/slices"
 )
 
@@ -13,11 +15,13 @@ var (
 )
 
 func Interpolation(value *big.Int, partition uint8) []*big.Int {
+	v := uint256.MustFromBig(value)
+	r := new(abis.Uint256)
+	numerator := new(abis.Uint256)
+	denominator := uint256.NewInt(uint64(partition))
 	results := make([]*big.Int, partition)
-	for i := 0; i < int(partition); i++ {
-		r := new(big.Int).Mul(value, big.NewInt(int64(i+1)))
-		r = r.Div(r, big.NewInt(int64(partition)))
-		results[i] = r
+	for i := range int(partition) {
+		results[i] = r.Mul(v, numerator.AddUint64(numerator, 1)).Div(r, denominator).ToBig()
 	}
 	return results
 }

@@ -3,58 +3,108 @@ package traderjoe
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"backend.v3/pkg/solidity"
+	"github.com/KyberNetwork/int256"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/holiman/uint256"
 )
 
 var (
-	basisPointMax = big.NewInt(10000)
-	scale         = new(big.Int).Lsh(constants.BigOne, 128)
-	maxUint256    = math.MaxBig256
-	maxUint128    = new(big.Int).Sub(math.BigPow(2, 128), constants.BigOne)
-	realIdShift   = big.NewInt(8388608)
-	scaleOffset   = uint(128)
-	precision     = constants.BigPows[18]
-	mask          = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 128), constants.BigOne)
+	basisPointMax  = big.NewInt(10000)
+	scale          = new(big.Int).Lsh(constants.BigOne, 128)
+	maxUint256     = math.MaxBig256
+	maxUint128     = new(big.Int).Sub(math.BigPow(2, 128), constants.BigOne)
+	maxUint128U256 = uint256.MustFromBig(maxUint128)
+	realIdShift    = big.NewInt(8388608)
+	scaleOffset    = uint(128)
+	precision      = constants.BigPows[18]
+	mask           = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 128), constants.BigOne)
+	maxY           = uint256.NewInt(0x100000)
 )
 
 func power(x, y *big.Int) *big.Int {
+	// if y.Sign() == 0 {
+	// 	return new(big.Int).Set(scale)
+	// }
+
+	// var invert bool
+	// absY := new(big.Int).Abs(y)
+	// if y.Sign() < 0 {
+	// 	invert = !invert
+	// }
+
+	// result := new(big.Int)
+	// if absY.Cmp(big.NewInt(0x100000)) < 0 {
+	// 	result.Set(scale)
+	// 	pow := new(big.Int).Set(x)
+	// 	if x.Cmp(maxUint128) > 0 {
+	// 		pow.Div(maxUint256, pow)
+	// 		invert = !invert
+	// 	}
+
+	// 	mask := big.NewInt(1)
+	// 	if new(big.Int).And(absY, mask).Sign() != 0 {
+	// 		result = result.Mul(result, pow).Rsh(result, 128)
+	// 	}
+	// 	for i := 1; i < 20; i++ {
+	// 		pow = pow.Mul(pow, pow).Rsh(pow, 128)
+	// 		if new(big.Int).And(absY, mask.Lsh(mask, 1)).Sign() != 0 {
+	// 			result = result.Mul(result, pow).Rsh(result, 128)
+	// 		}
+	// 	}
+	// }
+	// if result.Sign() == 0 {
+	// 	panic("power underflow")
+	// }
+
+	// if invert {
+	// 	return result.Div(maxUint256, result)
+	// }
+	// return result
+	return powerU256(uint256.MustFromBig(x), int256.MustFromBig(y)).ToBig()
+}
+
+func powerU256(x *abis.Uint256, y *abis.Int256) *abis.Uint256 {
 	if y.Sign() == 0 {
-		return new(big.Int).Set(scale)
+		return uint256.MustFromBig(scale)
 	}
 
 	var invert bool
-	absY := new(big.Int).Abs(y)
+	absY := solidity.ToUint256(y)
 	if y.Sign() < 0 {
+		absY.Neg(absY)
 		invert = !invert
 	}
 
-	result := new(big.Int)
-	if absY.Cmp(big.NewInt(0x100000)) < 0 {
-		result.Set(scale)
-		pow := new(big.Int).Set(x)
-		if x.Cmp(maxUint128) > 0 {
-			pow.Div(maxUint256, pow)
+	result := new(abis.Uint256)
+	if absY.Cmp(maxY) < 0 {
+		result.SetFromBig(scale)
+		pow := new(abis.Uint256).Set(x)
+		if x.Cmp(maxUint128U256) > 0 {
+			pow.Div(constants.MaxU256, pow)
 			invert = !invert
 		}
 
-		mask := big.NewInt(1)
-		if new(big.Int).And(absY, mask).Sign() != 0 {
+		t := new(abis.Uint256)
+		mask := uint256.NewInt(1)
+		if t.And(absY, mask).Sign() != 0 {
 			result = result.Mul(result, pow).Rsh(result, 128)
 		}
-		for i := 1; i < 20; i++ {
+		for range 20 {
 			pow = pow.Mul(pow, pow).Rsh(pow, 128)
-			if new(big.Int).And(absY, mask.Lsh(mask, 1)).Sign() != 0 {
+			if t.And(absY, mask.Lsh(mask, 1)).Sign() != 0 {
 				result = result.Mul(result, pow).Rsh(result, 128)
 			}
 		}
 	}
-	if result.Sign() == 0 {
+	if result.IsZero() {
 		panic("power underflow")
 	}
 
 	if invert {
-		return result.Div(maxUint256, result)
+		return result.Div(constants.MaxU256, result)
 	}
 	return result
 }
