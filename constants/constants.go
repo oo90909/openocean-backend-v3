@@ -46,6 +46,7 @@ var (
 var (
 	U256Zero = uint256.NewInt(0)
 	U256One  = uint256.NewInt(1)
+	U256Two  = uint256.NewInt(2)
 
 	MaxU256 = uint256.MustFromHex("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
 )

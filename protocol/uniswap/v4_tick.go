@@ -54,38 +54,43 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 		compressed--
 	}
 
+	var bitmap *abis.Uint256
 	if lte {
 		wordPos, bitPos := position(compressed)
-		bitmap, ok := ticks.bitmaps[wordPos]
-		if !ok {
-			bitmap = new(big.Int)
+		v, ok := ticks.bitmaps[wordPos]
+		if ok {
+			bitmap = uint256.MustFromBig(v)
+		} else {
+			bitmap = new(abis.Uint256)
 		}
 		// (1 << bitPos) - 1 + (1 << bitPos)
-		mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
-		mask = mask.Mul(mask, big.NewInt(2)).Sub(mask, constants.BigOne)
+		mask := new(abis.Uint256).Lsh(constants.U256One, uint(bitPos))
+		mask = mask.Mul(mask, constants.U256Two).SubUint64(mask, 1)
 		masked := mask.And(bitmap, mask)
 
 		initialized = masked.Sign() != 0
 		if initialized {
-			msb, _ := math.MostSignificantBit(uint256.MustFromBig(masked))
+			msb, _ := math.MostSignificantBit(masked)
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
 		} else {
 			next = (compressed - int(bitPos)) * tickSpacing
 		}
 	} else {
 		wordPos, bitPos := position(compressed + 1)
-		bitmap, ok := ticks.bitmaps[wordPos]
-		if !ok {
-			bitmap = new(big.Int)
+		v, ok := ticks.bitmaps[wordPos]
+		if ok {
+			bitmap = uint256.MustFromBig(v)
+		} else {
+			bitmap = new(abis.Uint256)
 		}
 		// ~((1 << bitPos) - 1)
-		mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
-		mask = mask.Sub(mask, constants.BigOne).Not(mask)
+		mask := new(abis.Uint256).Lsh(constants.U256One, uint(bitPos))
+		mask = mask.SubUint64(mask, 1).Not(mask)
 		masked := mask.And(bitmap, mask)
 
 		initialized = masked.Sign() != 0
 		if initialized {
-			lsb, _ := math.LeastSignificantBit(uint256.MustFromBig(masked))
+			lsb, _ := math.LeastSignificantBit(masked)
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing
 		} else {
 			next = (compressed + 1 + gomath.MaxUint8 - int(bitPos)) * tickSpacing

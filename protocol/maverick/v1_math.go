@@ -3,6 +3,7 @@ package maverick
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/pkg/abdk"
 	umath "backend.v3/protocol/uniswap/math"
@@ -20,32 +21,33 @@ var (
 	One              = constants.BigPows[18]
 	Unit             = constants.BigPows[18]
 	MaxTick          = big.NewInt(460540)
+	OneU256          = uint256.MustFromBig(One)
 )
 
 var (
-	CompareConst1, _ = new(big.Int).SetString("0xfffcb933bd6fad9d3af5f0b9f25db4d6", 0)
-	CompareConst2, _ = new(big.Int).SetString("0x100000000000000000000000000000000", 0)
+	CompareConst1 = uint256.MustFromHex("0xfffcb933bd6fad9d3af5f0b9f25db4d6")
+	CompareConst2 = uint256.MustFromHex("0x100000000000000000000000000000000")
 
-	MulConst1, _  = new(big.Int).SetString("0xfff97272373d41fd789c8cb37ffcaa1c", 0)
-	MulConst2, _  = new(big.Int).SetString("0xfff2e50f5f656ac9229c67059486f389", 0)
-	MulConst3, _  = new(big.Int).SetString("0xffe5caca7e10e81259b3cddc7a064941", 0)
-	MulConst4, _  = new(big.Int).SetString("0xffcb9843d60f67b19e8887e0bd251eb7", 0)
-	MulConst5, _  = new(big.Int).SetString("0xff973b41fa98cd2e57b660be99eb2c4a", 0)
-	MulConst6, _  = new(big.Int).SetString("0xff2ea16466c9838804e327cb417cafcb", 0)
-	MulConst7, _  = new(big.Int).SetString("0xfe5dee046a99d51e2cc356c2f617dbe0", 0)
-	MulConst8, _  = new(big.Int).SetString("0xfcbe86c7900aecf64236ab31f1f9dcb5", 0)
-	MulConst9, _  = new(big.Int).SetString("0xf987a7253ac4d9194200696907cf2e37", 0)
-	MulConst10, _ = new(big.Int).SetString("0xf3392b0822b88206f8abe8a3b44dd9be", 0)
-	MulConst11, _ = new(big.Int).SetString("0xe7159475a2c578ef4f1d17b2b235d480", 0)
-	MulConst12, _ = new(big.Int).SetString("0xd097f3bdfd254ee83bdd3f248e7e785e", 0)
-	MulConst13, _ = new(big.Int).SetString("0xa9f746462d8f7dd10e744d913d033333", 0)
-	MulConst14, _ = new(big.Int).SetString("0x70d869a156ddd32a39e257bc3f50aa9b", 0)
-	MulConst15, _ = new(big.Int).SetString("0x31be135f97da6e09a19dc367e3b6da40", 0)
-	MulConst16, _ = new(big.Int).SetString("0x9aa508b5b7e5a9780b0cc4e25d61a56", 0)
-	MulConst17, _ = new(big.Int).SetString("0x5d6af8dedbcb3a6ccb7ce618d14225", 0)
-	MulConst18, _ = new(big.Int).SetString("0x2216e584f630389b2052b8db590e", 0)
-	MulConst19, _ = new(big.Int).SetString("0x48a1703920644d4030024fe", 0)
-	MulConst20, _ = new(big.Int).SetString("0x149b34ee7b4532", 0)
+	MulConst1  = uint256.MustFromHex("0xfff97272373d41fd789c8cb37ffcaa1c")
+	MulConst2  = uint256.MustFromHex("0xfff2e50f5f656ac9229c67059486f389")
+	MulConst3  = uint256.MustFromHex("0xffe5caca7e10e81259b3cddc7a064941")
+	MulConst4  = uint256.MustFromHex("0xffcb9843d60f67b19e8887e0bd251eb7")
+	MulConst5  = uint256.MustFromHex("0xff973b41fa98cd2e57b660be99eb2c4a")
+	MulConst6  = uint256.MustFromHex("0xff2ea16466c9838804e327cb417cafcb")
+	MulConst7  = uint256.MustFromHex("0xfe5dee046a99d51e2cc356c2f617dbe0")
+	MulConst8  = uint256.MustFromHex("0xfcbe86c7900aecf64236ab31f1f9dcb5")
+	MulConst9  = uint256.MustFromHex("0xf987a7253ac4d9194200696907cf2e37")
+	MulConst10 = uint256.MustFromHex("0xf3392b0822b88206f8abe8a3b44dd9be")
+	MulConst11 = uint256.MustFromHex("0xe7159475a2c578ef4f1d17b2b235d480")
+	MulConst12 = uint256.MustFromHex("0xd097f3bdfd254ee83bdd3f248e7e785e")
+	MulConst13 = uint256.MustFromHex("0xa9f746462d8f7dd10e744d913d033333")
+	MulConst14 = uint256.MustFromHex("0x70d869a156ddd32a39e257bc3f50aa9b")
+	MulConst15 = uint256.MustFromHex("0x31be135f97da6e09a19dc367e3b6da40")
+	MulConst16 = uint256.MustFromHex("0x9aa508b5b7e5a9780b0cc4e25d61a56")
+	MulConst17 = uint256.MustFromHex("0x5d6af8dedbcb3a6ccb7ce618d14225")
+	MulConst18 = uint256.MustFromHex("0x2216e584f630389b2052b8db590e")
+	MulConst19 = uint256.MustFromHex("0x48a1703920644d4030024fe")
+	MulConst20 = uint256.MustFromHex("0x149b34ee7b4532")
 
 	MulConst, _ = new(big.Int).SetString("499999999999999999", 0)
 )
@@ -67,105 +69,110 @@ func deltaAmount(liquidity, lowerSqrtPrice, upperSqrtPrice *big.Int, isA bool) *
 }
 
 func tickPrice(tickSpacing *big.Int, activeTick *big.Int) *big.Int {
-	tick := new(big.Int).Set(activeTick)
-	tick = tick.Abs(tick).Mul(tick, tickSpacing)
+	return tickPriceU256(int(activeTick.Int64() * tickSpacing.Int64())).ToBig()
+}
 
-	if tick.Cmp(MaxTick) > 0 {
+func tickPriceU256(tick int) *abis.Uint256 {
+	absTick := tick
+	if tick < 0 {
+		absTick = -tick
+	}
+	if absTick > int(MaxTick.Int64()) {
 		panic("tick is larger than max tick")
 	}
 
-	var ratio *big.Int
-	if tick.Bit(0) != 0 {
-		ratio = new(big.Int).Set(CompareConst1)
+	var ratio *abis.Uint256
+	if absTick&0x1 != 0 {
+		ratio = new(abis.Uint256).Set(CompareConst1)
 	} else {
-		ratio = new(big.Int).Set(CompareConst2)
+		ratio = new(abis.Uint256).Set(CompareConst2)
 	}
 
-	if tick.Bit(1) != 0 {
+	if (absTick & 0x2) != 0 {
 		ratio.Mul(ratio, MulConst1)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(2) != 0 {
+	if (absTick & 0x4) != 0 {
 		ratio.Mul(ratio, MulConst2)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(3) != 0 {
+	if (absTick & 0x8) != 0 {
 		ratio.Mul(ratio, MulConst3)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(4) != 0 {
+	if (absTick & 0x10) != 0 {
 		ratio.Mul(ratio, MulConst4)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(5) != 0 {
+	if (absTick & 0x20) != 0 {
 		ratio.Mul(ratio, MulConst5)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(6) != 0 {
+	if (absTick & 0x40) != 0 {
 		ratio.Mul(ratio, MulConst6)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(7) != 0 {
+	if (absTick & 0x80) != 0 {
 		ratio.Mul(ratio, MulConst7)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(8) != 0 {
+	if (absTick & 0x100) != 0 {
 		ratio.Mul(ratio, MulConst8)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(9) != 0 {
+	if (absTick & 0x200) != 0 {
 		ratio.Mul(ratio, MulConst9)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(10) != 0 {
+	if (absTick & 0x400) != 0 {
 		ratio.Mul(ratio, MulConst10)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(11) != 0 {
+	if (absTick & 0x800) != 0 {
 		ratio.Mul(ratio, MulConst11)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(12) != 0 {
+	if (absTick & 0x1000) != 0 {
 		ratio.Mul(ratio, MulConst12)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(13) != 0 {
+	if (absTick & 0x2000) != 0 {
 		ratio.Mul(ratio, MulConst13)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(14) != 0 {
+	if (absTick & 0x4000) != 0 {
 		ratio.Mul(ratio, MulConst14)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(15) != 0 {
+	if (absTick & 0x8000) != 0 {
 		ratio.Mul(ratio, MulConst15)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(16) != 0 {
+	if (absTick & 0x10000) != 0 {
 		ratio.Mul(ratio, MulConst16)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(17) != 0 {
+	if (absTick & 0x20000) != 0 {
 		ratio.Mul(ratio, MulConst17)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(18) != 0 {
+	if (absTick & 0x40000) != 0 {
 		ratio.Mul(ratio, MulConst18)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(19) != 0 {
+	if (absTick & 0x80000) != 0 {
 		ratio.Mul(ratio, MulConst19)
 		ratio.Rsh(ratio, 128)
 	}
-	if tick.Bit(20) != 0 {
+	if (absTick & 0x100000) != 0 {
 		ratio.Mul(ratio, MulConst20)
 		ratio.Rsh(ratio, 128)
 	}
 
-	if activeTick.Sign() > 0 {
-		ratio.Quo(math.MaxBig256, ratio)
+	if tick > 0 {
+		ratio.Div(constants.MaxU256, ratio)
 	}
-	return ratio.Mul(ratio, One).Rsh(ratio, 128)
+	return ratio.Mul(ratio, OneU256).Rsh(ratio, 128)
 }
 
 func getTickSqrtPriceAndL(reserve0, reserve1, sqrtLowerTickPrice, sqrtUpperTickPrice *big.Int) (*big.Int, *big.Int) {

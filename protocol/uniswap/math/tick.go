@@ -3,6 +3,7 @@ package math
 import (
 	"errors"
 	"math/big"
+	"sync"
 
 	"backend.v3/abis"
 	"backend.v3/constants"
@@ -73,10 +74,20 @@ func GetSqrtRatioAtTick(tick int) (*big.Int, error) {
 	return r.ToBig(), nil
 }
 
+var sqrtRatiosAtTick sync.Map
+
 func GetSqrtRatioAtTickU256(tick int) (*abis.Uint256, error) {
 	if tick < MinTick || tick > MaxTick {
 		return nil, ErrInvalidTick
 	}
+	v, ok := sqrtRatiosAtTick.Load(tick)
+	if !ok {
+		v, _ = sqrtRatiosAtTick.LoadOrStore(tick, getSqrtRatioAtTick(tick))
+	}
+	return v.(*abis.Uint256), nil
+}
+
+func getSqrtRatioAtTick(tick int) *abis.Uint256 {
 	absTick := tick
 	if tick < 0 {
 		absTick = -tick
@@ -151,9 +162,9 @@ func GetSqrtRatioAtTickU256(tick int) (*abis.Uint256, error) {
 	// back to Q96
 	ratio, rem := new(abis.Uint256).DivMod(ratio, Q32U256, new(abis.Uint256))
 	if !rem.IsZero() {
-		return ratio.AddUint64(ratio, 1), nil
+		return ratio.AddUint64(ratio, 1)
 	} else {
-		return ratio, nil
+		return ratio
 	}
 }
 
