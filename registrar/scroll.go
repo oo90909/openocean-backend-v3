@@ -180,12 +180,18 @@ func registerScrollFactories(ctx protocol.Context) {
 	)
 
 	// MaverickV2
-	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
-		ctx,
-		name.MaverickV2Scroll,
-		common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
-		common.HexToAddress("0x6A9EB38DE5D349Fe751E0aDb4c0D9D391f94cc8D"),
-	))
+	ctx.MustRegisterFactory(
+		maverick.NewMaverickV2ProtocolFactory(
+			ctx,
+			name.MaverickV2Scroll,
+			common.HexToAddress("0x0A7e848Aca42d879EF06507Fca0E7b33A0a63c1e"),
+			common.HexToAddress("0x6A9EB38DE5D349Fe751E0aDb4c0D9D391f94cc8D"),
+		).Disable(
+			common.HexToAddress("0x1E2be58f57A0c73A8cD896366E274BADe8366aab"),
+			common.HexToAddress("0xd96e79799554Af8a79a7B5b2F9806F4C8b4d4C00"),
+			common.HexToAddress("0x6FcdE5589aAF3AF6f07989F7411Ddd82312D150f"),
+		),
+	)
 
 	// Tokan
 	ctx.MustRegisterFactory(
