@@ -54,7 +54,7 @@ base:
 
 arbitrum:
     websocketUrl: "wss://arbitrum-one.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    jsonRpcUrl: "https://arbitrum-one.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e
+    jsonRpcUrl: "https://arbitrum-one.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0xf851D3d46237Ec552A4C6e383a973115e781B1a5"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
@@ -274,8 +274,8 @@ manta:
     debug: true
 
 blast:
-    websocketUrl: "https://blast-rpc.publicnode.com"
-    jsonRpcUrl: "https://blast-rpc.publicnode.com"
+    websocketUrl: "wss://blastl2-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    jsonRpcUrl: "https://blastl2-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e
     callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
@@ -292,8 +292,8 @@ mode:
     debug: true
 
 rsk:
-    websocketUrl: "https://rootstock.drpc.org"
-    jsonRpcUrl: "https://rootstock.drpc.org"
+    websocketUrl: "wss://rootstock-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    jsonRpcUrl: "https://rootstock-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     callerContract: "0x804C44cec51b24E9f20447f8d21ba153403280d1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x0659189848da6C3124Df1E3E56b08817F171F8Ab"
@@ -320,8 +320,8 @@ gravity:
     debug: true
 
 ape:
-    websocketUrl: "https://rpc.apechain.com"
-    jsonRpcUrl: "https://rpc.apechain.com"
+    websocketUrl: "wss://apechain-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    jsonRpcUrl: "https://apechain-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
