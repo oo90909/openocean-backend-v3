@@ -32,13 +32,15 @@ type MaverickV2ProtocolFactory struct {
 	lens      common.Address
 	counts    sync.Map
 	nils      set.Set[string]
+	disabled  set.Set[string]
 	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
-func NewMaverickV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, lens common.Address) protocol.Factory {
+func NewMaverickV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, lens common.Address) *MaverickV2ProtocolFactory {
 	f := &MaverickV2ProtocolFactory{
-		lens: lens,
-		nils: set.NewSyncMapSet[string](),
+		lens:     lens,
+		nils:     set.NewSyncMapSet[string](),
+		disabled: set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
@@ -50,6 +52,13 @@ func NewMaverickV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 			go f.add(common.HexToAddress(parts[0]), common.HexToAddress(parts[1]), common.HexToAddress(parts[2]))
 		}
 	})
+	return f
+}
+
+func (f *MaverickV2ProtocolFactory) Disable(pools ...common.Address) *MaverickV2ProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
 	return f
 }
 
@@ -103,9 +112,11 @@ func (f *MaverickV2ProtocolFactory) getProtocols(pair string) ([]protocol.Protoc
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	ps := make([]protocol.Protocol, len(stored))
-	for i, v := range stored {
-		ps[i] = f.createProtocol(common.HexToAddress(v.Id), token0, token1)
+	ps := make([]protocol.Protocol, 0)
+	for _, v := range stored {
+		if !f.disabled.Has(v.Id) {
+			ps = append(ps, f.createProtocol(common.HexToAddress(v.Id), token0, token1))
+		}
 	}
 	return ps, nil
 }
@@ -179,10 +190,12 @@ func (f *MaverickV2ProtocolFactory) AfterCalled(from token.Token, to token.Token
 			ids := make([]string, 0, len(pools))
 			ps, _ := f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 				for _, pool := range pools {
-					if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == pool }) {
-						current = append(current, f.createProtocol(pool, token0, token1))
+					if !f.disabled.Has(pool.Hex()) {
+						if !goslices.ContainsFunc(current, func(p protocol.Protocol) bool { return p.Address() == pool }) {
+							current = append(current, f.createProtocol(pool, token0, token1))
+						}
+						ids = append(ids, pool.Hex())
 					}
-					ids = append(ids, pool.Hex())
 				}
 				return current, nil
 			})
