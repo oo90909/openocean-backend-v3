@@ -331,7 +331,7 @@ ape:
 sonic:
     websocketUrl: "https://rpc.soniclabs.com"
     jsonRpcUrl: "https://rpc.soniclabs.com"
-    callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
+    callerContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
