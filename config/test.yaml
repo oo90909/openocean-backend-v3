@@ -275,7 +275,7 @@ manta:
 
 blast:
     websocketUrl: "wss://blastl2-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    jsonRpcUrl: "https://blastl2-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e
+    jsonRpcUrl: "https://blastl2-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     callerContract: "0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
