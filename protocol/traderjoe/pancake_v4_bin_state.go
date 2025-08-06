@@ -16,7 +16,7 @@ type pancakeV4BinState struct {
 	LpFee        *big.Int                          `json:"lf"`
 	Bins         *rfq.OffchainState[traderJoeBins] `json:"bins"`
 
-	bins traderJoeBins
+	bins *traderJoeBins
 }
 
 func (s *pancakeV4BinState) compute(swapForY bool, input *big.Int) (output *big.Int) {
@@ -65,13 +65,16 @@ func (s *pancakeV4BinState) asTraderJoe() *traderJoeState {
 	return &traderJoeState{
 		BinStep:  s.BinStep,
 		ActiveId: s.ActiveId,
-		Bins:     *s.Bins.Get(),
+		Bins:     s.Bins.Get(),
 	}
 }
 
 func (s *pancakeV4BinState) onDonate(binId, amount0, amount1 *big.Int) (*pancakeV4BinState, error) {
-	current := *s.Bins.Get()
-	bins := make(traderJoeBins, len(current))
+	var current []traderJoeBin
+	if bins := s.Bins.Get(); bins != nil {
+		current = bins.bins
+	}
+	bins := make([]traderJoeBin, len(current))
 	for i := range current {
 		bins[i] = current[i]
 		if bins[i].Id.Cmp(binId) == 0 {
@@ -85,7 +88,7 @@ func (s *pancakeV4BinState) onDonate(binId, amount0, amount1 *big.Int) (*pancake
 		ProtocolFees: s.ProtocolFees,
 		LpFee:        s.LpFee,
 		Bins:         s.Bins,
-		bins:         bins,
+		bins:         asTraderJoeBins(bins),
 	}, nil
 }
 

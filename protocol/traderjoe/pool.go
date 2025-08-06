@@ -49,7 +49,7 @@ func (p *traderJoeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		}
 		var bins []traderJoeBin
 		abi.ConvertType(raws[3], &bins)
-		state.Bins = bins
+		state.Bins = asTraderJoeBins(bins)
 	} else {
 		state.ActiveId = raws[0].(*big.Int)
 		state.Reversed = raws[1].(common.Address) == p.token1.Address()
@@ -70,7 +70,7 @@ func (p *traderJoeProtocol) NormalizeState(raw any, blockNumber uint64) any {
 		}
 		var bins []traderJoeBin
 		abi.ConvertType(raws[4], &bins)
-		state.Bins = bins
+		state.Bins = asTraderJoeBins(bins)
 	}
 	return state
 }

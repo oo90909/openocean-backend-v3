@@ -232,7 +232,7 @@ func (f *PancakeV4BinProtocolFactory) createProtocol(poolId common.Hash, key tra
 	after := p.AfterStateSet
 	p.AfterStateSet = func(s *pancakeV4BinState, blockNumber uint64) {
 		if s != nil && s.bins != nil {
-			p.bins.Set(&s.bins)
+			p.bins.Set(s.bins)
 		}
 		after(s, blockNumber)
 	}
