@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/euler"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gsm"
 	"backend.v3/protocol/kyber"
@@ -831,14 +832,14 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// EulerSwap
-	// ctx.MustRegisterFactory(
-	// 	euler.NewEulerSwapProtocolFactory(
-	// 		ctx,
-	// 		name.EulerswapEth,
-	// 		common.HexToAddress("0xb013be1D0D380C13B58e889f412895970A2Cf228"),
-	// 		common.HexToAddress("0x208fF5Eb543814789321DaA1B5Eb551881D16b06"),
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		euler.NewEulerSwapProtocolFactory(
+			ctx,
+			name.EulerswapEth,
+			common.HexToAddress("0xb013be1D0D380C13B58e889f412895970A2Cf228"),
+			common.HexToAddress("0x208fF5Eb543814789321DaA1B5Eb551881D16b06"),
+		),
+	)
 
 	registerVenus(ctx)
 	registerCurves(ctx)

@@ -6,6 +6,7 @@ import (
 	"backend.v3/config"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/euler"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -85,13 +86,13 @@ func registerUniFactories(ctx protocol.Context) {
 	))
 
 	// EulerSwap
-	// ctx.MustRegisterFactory(
-	// 	euler.NewEulerSwapProtocolFactory(
-	// 		ctx,
-	// 		name.EulerswapUni,
-	// 		common.HexToAddress("0x45b146BC07c9985589B52df651310e75C6BE066A"),
-	// 		common.HexToAddress("0xdAAF468d84DD8945521Ea40297ce6c5EEfc7003a"),
-	// 	),
-	// )
+	ctx.MustRegisterFactory(
+		euler.NewEulerSwapProtocolFactory(
+			ctx,
+			name.EulerswapUni,
+			common.HexToAddress("0x45b146BC07c9985589B52df651310e75C6BE066A"),
+			common.HexToAddress("0xdAAF468d84DD8945521Ea40297ce6c5EEfc7003a"),
+		),
+	)
 
 }
