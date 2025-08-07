@@ -40,8 +40,8 @@ type Config struct {
 }
 
 type pivot struct {
-	TickBitmap entities.TickBitmap
-	Ticks      entities.Ticks
+	TickBitmap []entities.TickBitmapMapping
+	Ticks      []entities.TickMapping
 }
 
 var (
@@ -65,8 +65,8 @@ var (
 			PoolState: &entities.PoolState{
 				Liquidity:   pool.Liquidity,
 				TickSpacing: pool.TickSpacing,
-				TickBitmap:  p.TickBitmap,
-				Ticks:       p.Ticks,
+				TickBitmap:  entities.AsTickBitmap(p.TickBitmap),
+				Ticks:       entities.AsTicks(p.Ticks),
 				FlatTicks:   flatTicks,
 			},
 			Fees: []uint64{uint64(pool.GlobalState.Fee)},
@@ -97,8 +97,8 @@ var (
 			PoolState: &entities.PoolState{
 				Liquidity:   pool.Liquidity,
 				TickSpacing: pool.TickSpacing,
-				TickBitmap:  p.TickBitmap,
-				Ticks:       p.Ticks,
+				TickBitmap:  entities.AsTickBitmap(p.TickBitmap),
+				Ticks:       entities.AsTicks(p.Ticks),
 				FlatTicks:   flatTicks,
 			},
 			Fees: []uint64{uint64(pool.GlobalState.FeeZto), uint64(pool.GlobalState.FeeOtz)},

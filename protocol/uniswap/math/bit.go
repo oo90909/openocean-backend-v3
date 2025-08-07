@@ -40,8 +40,8 @@ func LeastSignificantBit(x *abis.Uint256) (int64, error) {
 	max := new(abis.Uint256)
 	var lsb int64 = 255
 	for _, power := range []int64{128, 64, 32, 16, 8, 4, 2, 1} {
-		max = max.Lsh(constants.U256One, uint(power)).Sub(max, constants.U256One)
-		if new(abis.Uint256).And(x, max).Cmp(constants.U256Zero) > 0 {
+		max = max.Lsh(constants.U256One, uint(power)).SubUint64(max, 1)
+		if max.And(x, max).Cmp(constants.U256Zero) > 0 {
 			lsb -= power
 		} else {
 			x = x.Rsh(x, uint(power))

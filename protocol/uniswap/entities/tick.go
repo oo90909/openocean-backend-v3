@@ -1,6 +1,7 @@
 package entities
 
 import (
+	"encoding/json"
 	gomath "math"
 	"math/big"
 	"slices"
@@ -39,7 +40,34 @@ type TickBitmapMapping struct {
 	Value *big.Int `json:"v"`
 }
 
-type TickBitmap []TickBitmapMapping
+type TickBitmap struct {
+	bitmaps []TickBitmapMapping
+	mapping map[int16]int
+}
+
+func AsTickBitmap(bitmaps []TickBitmapMapping) *TickBitmap {
+	bitmap := &TickBitmap{bitmaps: bitmaps}
+	bitmap.mapping = make(map[int16]int)
+	for i := range bitmaps {
+		bitmap.mapping[bitmap.bitmaps[i].Index] = i
+	}
+	return bitmap
+}
+
+func (bitmap *TickBitmap) MarshalJSON() ([]byte, error) {
+	return json.Marshal(bitmap.bitmaps)
+}
+
+func (bitmap *TickBitmap) UnmarshalJSON(data []byte) error {
+	if err := json.Unmarshal(data, &bitmap.bitmaps); err != nil {
+		return err
+	}
+	bitmap.mapping = make(map[int16]int)
+	for i := range bitmap.bitmaps {
+		bitmap.mapping[bitmap.bitmaps[i].Index] = i
+	}
+	return nil
+}
 
 func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing int, lte bool) (next int, initialized bool, err error) {
 	compressed := tick / tickSpacing
@@ -47,38 +75,39 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 		compressed--
 	}
 
+	bitmaps := bitmap.bitmaps
 	if lte {
 		wordPos, bitPos := bitmap.position(compressed)
-		if wordPos < bitmap[0].Index {
+		if wordPos < bitmaps[0].Index {
 			err = math.ErrInvalidTick
 			return
 		}
 		// (1 << bitPos) - 1 + (1 << bitPos)
-		mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
-		mask = mask.Mul(mask, big.NewInt(2)).Sub(mask, constants.BigOne)
+		mask := new(abis.Uint256).Lsh(constants.U256One, uint(bitPos))
+		mask = mask.Mul(mask, constants.U256Two).Sub(mask, constants.U256One)
 		masked := mask.And(bitmap.value(wordPos), mask)
 
 		initialized = masked.Sign() != 0
 		if initialized {
-			msb, _ := math.MostSignificantBit(uint256.MustFromBig(masked))
+			msb, _ := math.MostSignificantBit(masked)
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
 		} else {
 			next = (compressed - int(bitPos)) * tickSpacing
 		}
 	} else {
 		wordPos, bitPos := bitmap.position(compressed + 1)
-		if wordPos > bitmap[len(bitmap)-1].Index {
+		if wordPos > bitmaps[len(bitmaps)-1].Index {
 			err = math.ErrInvalidTick
 			return
 		}
 		// ~((1 << bitPos) - 1)
-		mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
-		mask = mask.Sub(mask, constants.BigOne).Not(mask)
+		mask := new(abis.Uint256).Lsh(constants.U256One, uint(bitPos))
+		mask = mask.Sub(mask, constants.U256One).Not(mask)
 		masked := mask.And(bitmap.value(wordPos), mask)
 
 		initialized = masked.Sign() != 0
 		if initialized {
-			lsb, _ := math.LeastSignificantBit(uint256.MustFromBig(masked))
+			lsb, _ := math.LeastSignificantBit(masked)
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing
 		} else {
 			next = (compressed + 1 + gomath.MaxUint8 - int(bitPos)) * tickSpacing
@@ -92,44 +121,43 @@ func (bitmap TickBitmap) position(tick int) (int16, uint8) {
 	return int16(tick >> 8), uint8(tick % 256)
 }
 
-func (bitmap TickBitmap) value(wordPos int16) *big.Int {
-	if i, ok := slices.BinarySearchFunc(bitmap, wordPos, func(m TickBitmapMapping, v int16) int {
-		return int(m.Index - v)
-	}); ok {
-		return bitmap[i].Value
+func (bitmap TickBitmap) value(wordPos int16) *abis.Uint256 {
+	if i, ok := bitmap.mapping[wordPos]; ok {
+		return uint256.MustFromBig(bitmap.bitmaps[i].Value)
 	}
-	return constants.BigZero
+	return new(abis.Uint256)
 }
 
-func (bitmap TickBitmap) flipTick(tick int, tickSpacing int, flatTicks bool) TickBitmap {
+func (bitmap TickBitmap) flipTick(tick int, tickSpacing int, flatTicks bool) *TickBitmap {
 	if !flatTicks {
 		tick = tick / tickSpacing
 	}
 	wordPos, bitPos := bitmap.position(tick)
-	i, ok := slices.BinarySearchFunc(bitmap, wordPos, func(m TickBitmapMapping, v int16) int {
+	bitmaps := bitmap.bitmaps
+	i, ok := slices.BinarySearchFunc(bitmaps, wordPos, func(m TickBitmapMapping, v int16) int {
 		return int(m.Index - v)
 	})
 
-	var cloned TickBitmap
+	var cloned []TickBitmapMapping
 	if ok {
-		cloned = append(make(TickBitmap, 0, len(bitmap)), bitmap...)
+		cloned = append(make([]TickBitmapMapping, 0, len(bitmaps)), bitmaps...)
 	} else {
-		cloned = make(TickBitmap, 0, len(bitmap)+1)
-		for j := range bitmap {
+		cloned = make([]TickBitmapMapping, 0, len(bitmaps)+1)
+		for j := range bitmaps {
 			if j == i {
-				cloned = append(cloned, TickBitmapMapping{Index: wordPos, Value: new(big.Int)}, bitmap[j])
+				cloned = append(cloned, TickBitmapMapping{Index: wordPos, Value: new(big.Int)}, bitmaps[j])
 			} else {
-				cloned = append(cloned, bitmap[j])
+				cloned = append(cloned, bitmaps[j])
 			}
 		}
-		if i == len(bitmap) {
+		if i == len(bitmaps) {
 			cloned = append(cloned, TickBitmapMapping{Index: wordPos, Value: new(big.Int)})
 		}
 	}
 
 	mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
 	cloned[i].Value = cloned[i].Value.Xor(cloned[i].Value, mask)
-	return cloned
+	return AsTickBitmap(cloned)
 }
 
 type TickMapping struct {
@@ -137,17 +165,42 @@ type TickMapping struct {
 	Value Tick     `json:"v"`
 }
 
-type Ticks []TickMapping
+type Ticks struct {
+	ticks   []TickMapping
+	mapping map[int64]int
+}
+
+func AsTicks(ticks []TickMapping) *Ticks {
+	t := &Ticks{ticks: ticks}
+	t.mapping = make(map[int64]int)
+	for i := range ticks {
+		t.mapping[t.ticks[i].Index.Int64()] = i
+	}
+	return t
+}
+
+func (ticks *Ticks) MarshalJSON() ([]byte, error) {
+	return json.Marshal(ticks.ticks)
+}
+
+func (ticks *Ticks) UnmarshalJSON(data []byte) error {
+	if err := json.Unmarshal(data, &ticks.ticks); err != nil {
+		return err
+	}
+	ticks.mapping = make(map[int64]int)
+	for i := range ticks.ticks {
+		ticks.mapping[ticks.ticks[i].Index.Int64()] = i
+	}
+	return nil
+}
 
 func (ticks Ticks) Empty() bool {
-	return len(ticks) == 0
+	return len(ticks.ticks) == 0
 }
 
 func (ticks Ticks) GetTick(tick int) (*abis.Uint256, bool) {
-	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
-		return int(tm.Index.Int64()) - index
-	}); ok {
-		return uint256.MustFromBig(ticks[i].Value.LiquidityNet), true
+	if i, ok := ticks.mapping[int64(tick)]; ok {
+		return uint256.MustFromBig(ticks.ticks[i].Value.LiquidityNet), true
 	}
 	return nil, false
 }
@@ -155,9 +208,9 @@ func (ticks Ticks) GetTick(tick int) (*abis.Uint256, bool) {
 func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error) {
 	var tick int
 	if zeroForOne {
-		tick = int(ticks[0].Index.Int64())
+		tick = int(ticks.ticks[0].Index.Int64())
 	} else {
-		tick = int(ticks[len(ticks)-1].Index.Int64())
+		tick = int(ticks.ticks[len(ticks.ticks)-1].Index.Int64())
 	}
 	ratio, err := math.GetSqrtRatioAtTickU256(tick)
 	if err != nil {
@@ -172,16 +225,17 @@ func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error) {
 	}
 }
 
-func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks, bool) {
+func (t Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (*Ticks, bool) {
+	ticks := t.ticks
 	i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
 		return int(tm.Index.Int64()) - index
 	})
 
-	var cloned Ticks
+	var cloned []TickMapping
 	if ok {
-		cloned = append(make(Ticks, 0, len(ticks)), ticks...)
+		cloned = append(make([]TickMapping, 0, len(ticks)), ticks...)
 	} else {
-		cloned = make(Ticks, 0, len(ticks)+1)
+		cloned = make([]TickMapping, 0, len(ticks)+1)
 		for j := range ticks {
 			if j == i {
 				cloned = append(cloned, TickMapping{Index: big.NewInt(int64(tick))}, ticks[j])
@@ -214,14 +268,12 @@ func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks,
 		current.Value.LiquidityNet = new(big.Int).Add(current.Value.LiquidityNet, liquidityDelta)
 	}
 
-	return cloned, flipped
+	return AsTicks(cloned), flipped
 }
 
 func (ticks Ticks) clear(tick int) {
-	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
-		return int(tm.Index.Int64()) - index
-	}); ok {
-		v := &ticks[i]
+	if i, ok := ticks.mapping[int64(tick)]; ok {
+		v := &ticks.ticks[i]
 		v.Value.LiquidityGross = constants.BigZero
 		v.Value.LiquidityNet = constants.BigZero
 		v.Value.TickCumulativeOutside = constants.BigZero
