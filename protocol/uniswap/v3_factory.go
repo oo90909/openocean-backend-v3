@@ -62,8 +62,8 @@ type V3Config struct {
 }
 
 type pivot struct {
-	TickBitmap entities.TickBitmap
-	Ticks      entities.Ticks
+	TickBitmap []entities.TickBitmapMapping
+	Ticks      []entities.TickMapping
 }
 
 var (
@@ -86,8 +86,8 @@ var (
 		state := &entities.PoolState{
 			Liquidity:   pool.Liquidity,
 			TickSpacing: pool.TickSpacing,
-			TickBitmap:  p.TickBitmap,
-			Ticks:       p.Ticks,
+			TickBitmap:  entities.AsTickBitmap(p.TickBitmap),
+			Ticks:       entities.AsTicks(p.Ticks),
 		}
 		state.Slot0.SqrtPriceX96 = pool.Slot0.SqrtPriceX96
 		state.Slot0.Tick = pool.Slot0.Tick
@@ -114,8 +114,8 @@ var (
 		state := &entities.PoolState{
 			Liquidity:   pool.Liquidity,
 			TickSpacing: pool.TickSpacing,
-			TickBitmap:  p.TickBitmap,
-			Ticks:       p.Ticks,
+			TickBitmap:  entities.AsTickBitmap(p.TickBitmap),
+			Ticks:       entities.AsTicks(p.Ticks),
 		}
 		state.Slot0.SqrtPriceX96 = pool.Slot0.SqrtPriceX96
 		state.Slot0.Tick = pool.Slot0.Tick
