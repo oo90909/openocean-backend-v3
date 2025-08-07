@@ -320,6 +320,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.FluidDexArb, showable: true},
 		{code: name.BebopArb, showable: false},
 		{code: name.DexalotArb, showable: true},
+		{code: name.MIMSwapArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -574,6 +575,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Kinetix, showable: true},
 		{code: name.KinetixV3, showable: true},
 		{code: name.KinetixPerp, showable: true},
+		{code: name.MIMSwapKava, showable: true},
 	},
 	chain.Sei: {
 		{code: name.Wsei, showable: false, fixed: true},

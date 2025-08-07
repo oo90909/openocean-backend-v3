@@ -10,6 +10,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -35,7 +36,7 @@ func (p *dodoV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 	raws := raw.([]any)
 	first := raws[0].([]any)
-	return &v2State{
+	s := &v2State{
 		I:          first[0].(*big.Int),
 		K:          first[1].(*big.Int),
 		B:          first[2].(*big.Int),
@@ -45,18 +46,32 @@ func (p *dodoV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		R:          uint8(first[6].(*big.Int).Uint64()),
 		LpFeeRate:  raws[1].(*big.Int),
 		Maintainer: raws[2].(common.Address),
-		MtFeeRate:  raws[3].(*big.Int),
 	}
+	if p.Name() == string(name.MIMSwapArb) {
+		s.MtFeeRate = new(big.Int).Div(s.LpFeeRate, big.NewInt(2))
+	} else {
+		s.MtFeeRate = raws[3].(*big.Int)
+	}
+	return s
 }
 
 func (p *dodoV2Protocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	fee := multicall.NewContract(p.Factory().(*DodoV2ProtocolFactory).feeRateModel, &feeRateModelAbi)
-	return []*multicall.ContractCall{
-		mc.Call("getPMMStateForCall"),
-		mc.Call("_LP_FEE_RATE_"),
-		mc.Call("_MAINTAINER_"),
-		fee.Call("getFeeRate", p.Address(), constants.ZeroAddress),
+	if p.Name() == string(name.MIMSwapArb) {
+		fee := multicall.NewContract(p.Factory().(*AbracadabraMIMProtocolFactory).feeRateModel, &feeRateModelAbi)
+		return []*multicall.ContractCall{
+			mc.Call("getPMMStateForCall"),
+			mc.Call("_LP_FEE_RATE_"),
+			fee.Call("maintainer"),
+		}
+	} else {
+		fee := multicall.NewContract(p.Factory().(*DodoV2ProtocolFactory).feeRateModel, &feeRateModelAbi)
+		return []*multicall.ContractCall{
+			mc.Call("getPMMStateForCall"),
+			mc.Call("_LP_FEE_RATE_"),
+			mc.Call("_MAINTAINER_"),
+			fee.Call("getFeeRate", p.Address(), constants.ZeroAddress),
+		}
 	}
 }
 
@@ -151,6 +166,30 @@ func (p *dodoV2Protocol) processLog(s *v2State, log *types.Log, header *types.He
 	case p.Abi.Events["DODOSwap"].ID:
 		event := new(dodo.DodoV2PoolDODOSwap)
 		if err := state.Unpack(event, "DODOSwap", p.Abi, log); err != nil {
+			return nil, err
+		}
+		c := s.clone()
+		if event.FromToken == p.base.Address() {
+			lastTransfer := p.lastQuoteTransfer
+			if lastTransfer == nil || lastTransfer.To != c.Maintainer {
+				return nil, state.ErrInvalidLogReceived
+			}
+			c.B = new(big.Int).Add(c.B, event.FromAmount)
+			c.Q = new(big.Int).Sub(c.Q, new(big.Int).Add(event.ToAmount, lastTransfer.Value)) // add mtFee
+		} else {
+			lastTransfer := p.lastBaseTransfer
+			if lastTransfer == nil || lastTransfer.To != c.Maintainer {
+				return nil, state.ErrInvalidLogReceived
+			}
+			c.B = new(big.Int).Sub(c.B, new(big.Int).Add(event.ToAmount, lastTransfer.Value)) // add mtFee
+			c.Q = new(big.Int).Add(c.Q, event.FromAmount)
+		}
+		p.lastBaseTransfer = nil
+		p.lastQuoteTransfer = nil
+		return c.adjustedTarget(), nil
+	case p.Abi.Events["Swap"].ID:
+		event := new(dodo.AbracadabraMIMSwapPoolSwap)
+		if err := state.Unpack(event, "Swap", p.Abi, log); err != nil {
 			return nil, err
 		}
 		c := s.clone()

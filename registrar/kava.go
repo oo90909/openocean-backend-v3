@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
@@ -131,6 +132,16 @@ func registerKavaFactories(ctx protocol.Context) {
 			common.HexToAddress("0x591199e16e006dec3edcf79ae0fcea1dd0f5b69d"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x471ee749ba270eb4c1165b5ad95e614947f6fceb"), 18), // MIM
 			kavaTokens["usdt"],
+		),
+	)
+
+	// Abracadabra MIMSwap
+	ctx.MustRegisterFactory(
+		dodo.NewAbracadabraMIMProtocolFactory(
+			ctx,
+			name.MIMSwapKava,
+			common.HexToAddress("0x7Ad0e580d8458BbeF71EC6A1755c59651E1EAaa7"), // MIM Factory
+			common.HexToAddress("0x0d62F99AC1Fd8B9aA51762a207e9E92Fe353C4F7"),
 		),
 	)
 }

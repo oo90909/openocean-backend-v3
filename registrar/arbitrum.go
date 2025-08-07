@@ -875,6 +875,16 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Abracadabra MIMSwap
+	ctx.MustRegisterFactory(
+		dodo.NewAbracadabraMIMProtocolFactory(
+			ctx,
+			name.MIMSwapArb,
+			common.HexToAddress("0x8D0Cd3eEf1794F59F2B3a664Ef07fCAD401FEc73"), // MIM Factory
+			common.HexToAddress("0x648360914629694165780F38AE3629b336768155"),
+		),
+	)
+
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
 }

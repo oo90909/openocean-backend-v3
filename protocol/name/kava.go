@@ -10,4 +10,5 @@ var (
 	KinetixV3        ProtocolName = "KinetixV3"
 	KinetixPerp      ProtocolName = "KinetixPerp"
 	CurveKava        ProtocolName = "Curve"
+	MIMSwapKava      ProtocolName = "MIMSwap"
 )
