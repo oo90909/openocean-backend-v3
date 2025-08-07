@@ -4,7 +4,6 @@ import (
 	"math/big"
 
 	"backend.v3/abis/generated/uniswap"
-	"backend.v3/constants"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/state"
 )
@@ -84,7 +83,7 @@ func (s *uniswapV3State) onCollectProtocol(event *uniswap.UniswapV3PoolCollectPr
 func (s *uniswapV3State) onSwap(event *uniswap.UniswapV3PoolSwap) (*uniswapV3State, error) {
 	amount0 := event.Amount0
 	amount1 := event.Amount1
-	if amount0.Cmp(constants.BigZero) < 0 && amount1.Cmp(constants.BigZero) < 0 { // could be possible?
+	if amount0.Sign() < 0 && amount1.Sign() < 0 { // could be possible?
 		return nil, state.ErrInvalidLogReceived
 	}
 	pool, err := s.Pool.Swap(event.SqrtPriceX96, event.Tick, event.Liquidity)
@@ -103,7 +102,7 @@ func (s *uniswapV3State) onSwap(event *uniswap.UniswapV3PoolSwap) (*uniswapV3Sta
 func (s *uniswapV3State) onSwap0(event *uniswap.UniswapV3PoolSwap0) (*uniswapV3State, error) {
 	amount0 := event.Amount0
 	amount1 := event.Amount1
-	if amount0.Cmp(constants.BigZero) < 0 && amount1.Cmp(constants.BigZero) < 0 { // could be possible?
+	if amount0.Sign() < 0 && amount1.Sign() < 0 { // could be possible?
 		return nil, state.ErrInvalidLogReceived
 	}
 	pool, err := s.Pool.Swap(event.SqrtPriceX96, event.Tick, event.Liquidity)

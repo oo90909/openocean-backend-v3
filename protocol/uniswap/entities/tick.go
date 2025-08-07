@@ -5,8 +5,10 @@ import (
 	"math/big"
 	"slices"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/protocol/uniswap/math"
+	"github.com/holiman/uint256"
 )
 
 type UniswapTickBitmap interface {
@@ -16,9 +18,9 @@ type UniswapTickBitmap interface {
 type UniswapTicks interface {
 	Empty() bool
 
-	GetTick(tick int) (*big.Int, bool)
+	GetTick(tick int) (*abis.Uint256, bool)
 
-	SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error)
+	SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error)
 }
 
 type Tick struct {
@@ -56,9 +58,9 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 		mask = mask.Mul(mask, big.NewInt(2)).Sub(mask, constants.BigOne)
 		masked := mask.And(bitmap.value(wordPos), mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
-			msb, _ := math.MostSignificantBit(masked)
+			msb, _ := math.MostSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
 		} else {
 			next = (compressed - int(bitPos)) * tickSpacing
@@ -74,9 +76,9 @@ func (bitmap TickBitmap) NextInitializedTickWithinOneWord(tick int, tickSpacing 
 		mask = mask.Sub(mask, constants.BigOne).Not(mask)
 		masked := mask.And(bitmap.value(wordPos), mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
-			lsb, _ := math.LeastSignificantBit(masked)
+			lsb, _ := math.LeastSignificantBit(uint256.MustFromBig(masked))
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing
 		} else {
 			next = (compressed + 1 + gomath.MaxUint8 - int(bitPos)) * tickSpacing
@@ -141,30 +143,30 @@ func (ticks Ticks) Empty() bool {
 	return len(ticks) == 0
 }
 
-func (ticks Ticks) GetTick(tick int) (*big.Int, bool) {
+func (ticks Ticks) GetTick(tick int) (*abis.Uint256, bool) {
 	if i, ok := slices.BinarySearchFunc(ticks, tick, func(tm TickMapping, index int) int {
 		return int(tm.Index.Int64()) - index
 	}); ok {
-		return ticks[i].Value.LiquidityNet, true
+		return uint256.MustFromBig(ticks[i].Value.LiquidityNet), true
 	}
 	return nil, false
 }
 
-func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error) {
 	var tick int
 	if zeroForOne {
 		tick = int(ticks[0].Index.Int64())
 	} else {
 		tick = int(ticks[len(ticks)-1].Index.Int64())
 	}
-	ratio, err := math.GetSqrtRatioAtTick(tick)
+	ratio, err := math.GetSqrtRatioAtTickU256(tick)
 	if err != nil {
 		return nil, err
 	}
-	if ratio.Cmp(math.MinSqrtRatio) == 0 {
-		return new(big.Int).Add(math.MinSqrtRatio, constants.BigOne), nil
-	} else if ratio.Cmp(math.MaxSqrtRatio) == 0 {
-		return new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne), nil
+	if ratio.Cmp(math.MinSqrtRatioU256) == 0 {
+		return new(abis.Uint256).AddUint64(math.MinSqrtRatioU256, 1), nil
+	} else if ratio.Cmp(math.MaxSqrtRatioU256) == 0 {
+		return new(abis.Uint256).SubUint64(math.MaxSqrtRatioU256, 1), nil
 	} else {
 		return ratio, nil
 	}
@@ -200,9 +202,9 @@ func (ticks Ticks) update(tick int, liquidityDelta *big.Int, upper bool) (Ticks,
 
 	liquidityGrossBefore := current.Value.LiquidityGross
 	liquidityGrossAfter := new(big.Int).Add(liquidityGrossBefore, liquidityDelta)
-	flipped := (liquidityGrossAfter.Cmp(constants.BigZero) == 0) != (liquidityGrossBefore.Cmp(constants.BigZero) == 0)
+	flipped := (liquidityGrossAfter.Sign() == 0) != (liquidityGrossBefore.Sign() == 0)
 
-	if liquidityGrossBefore.Cmp(constants.BigZero) == 0 {
+	if liquidityGrossBefore.Sign() == 0 {
 		current.Value.Initialized = true
 	}
 	current.Value.LiquidityGross = liquidityGrossAfter

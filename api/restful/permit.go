@@ -60,14 +60,14 @@ func buildPermit2Request(c *gin.Context) (request api.Permit2Request, err error)
 	}
 
 	amount, ok := new(big.Int).SetString(c.Query("amount"), 10)
-	if !ok || amount.Cmp(constants.BigZero) <= 0 {
+	if !ok || amount.Sign() <= 0 {
 		err = errors.New("invalid amount")
 		return
 	}
 	request.Amount = amount
 
 	nonce, ok := new(big.Int).SetString(c.Query("nonce"), 10)
-	if !ok || nonce.Cmp(constants.BigZero) < 0 {
+	if !ok || nonce.Sign() < 0 {
 		err = errors.New("invalid nonce")
 		return
 	}

@@ -2,8 +2,8 @@ package clober
 
 import (
 	"context"
-	"fmt"
 	"math/big"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -107,7 +107,7 @@ func (f *CloberV2ProtocolFactory) addProtocols(q *query, protocols map[string][]
 			quote := token.NewPartialToken(f.ChainId(), common.HexToAddress(string(book.Quote.Id)), StrToUint8(string(book.Quote.Decimals)))
 
 			p := f.createProtocol(toBig(string(book.Id)), toBig(string(book.UnitSize)), base, quote)
-			pair := fmt.Sprintf("%s%s%s", base.Address(), constants.PairSep, quote.Address())
+			pair := strings.Join([]string{base.Hex(), quote.Hex()}, constants.PairSep)
 			ps, ok := protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0, 1)
@@ -138,7 +138,7 @@ func (f *CloberV2ProtocolFactory) GetProtocols(from token.Token, to token.Token)
 		return nil
 	}
 	token0, token1 := from, to
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
 	}

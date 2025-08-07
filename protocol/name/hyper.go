@@ -20,4 +20,5 @@ var (
 	RamsesV3Hyper   ProtocolName = "RamsesV3"
 	RamsesV3CLHyper ProtocolName = "RamsesV3CL"
 	ProjectX        ProtocolName = "ProjectX"
+	HyperBrick      ProtocolName = "hyperBrick"
 )

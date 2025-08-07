@@ -65,7 +65,7 @@ func (bm binMap) nextActive(tick *big.Int, isRight bool, minBinMapIndex, maxBinM
 			}
 		}
 		nextWord.And(nextWord, BitMask)
-		if nextWord.Cmp(constants.BigZero) != 0 {
+		if nextWord.Sign() != 0 {
 			break
 		}
 		if i == 0 {
@@ -83,7 +83,7 @@ func (bm binMap) nextActive(tick *big.Int, isRight bool, minBinMapIndex, maxBinM
 		}
 	}
 
-	if nextWord.Cmp(constants.BigZero) != 0 {
+	if nextWord.Sign() != 0 {
 		var subIndex *big.Int
 		if isRight {
 			subIndex = new(big.Int).Add(lsb(nextWord), shift)
@@ -92,11 +92,11 @@ func (bm binMap) nextActive(tick *big.Int, isRight bool, minBinMapIndex, maxBinM
 		}
 		subIndex = subIndex.Add(new(big.Int).Mul(index, WordSize), subIndex)
 		pos := new(big.Int).Set(subIndex)
-		if subIndex.Cmp(constants.BigZero) < 0 {
+		if subIndex.Sign() < 0 {
 			pos = pos.Add(pos, constants.BigOne)
 		}
 		nextTick = pos.Quo(pos, Kinds) // use truncated div here instead of Euclidean div (-1427/4 = -356 instead of -357)
-		if subIndex.Cmp(constants.BigZero) < 0 {
+		if subIndex.Sign() < 0 {
 			nextTick = nextTick.Sub(nextTick, constants.BigOne)
 		}
 	}
@@ -137,7 +137,7 @@ func (bm binMap) removeKindAtTick(tick *big.Int, kind *big.Int) binMap {
 		// value & ~(1 << offset) & BitMask
 		value = value.And(value, offset.Lsh(constants.BigOne, uint(offset.Uint64())).Not(offset)).And(value, BitMask)
 	}
-	if value.Cmp(constants.BigZero) == 0 {
+	if value.Sign() == 0 {
 		delete(bm, key)
 	}
 	return bm
@@ -197,9 +197,9 @@ func (d *Delta) combine(other *Delta) *Delta {
 
 func (d *Delta) pastMaxPrice() *Delta {
 	if d.TokenAIn {
-		d.SwappedToMaxPrice = d.SqrtPriceLimit.Cmp(constants.BigZero) != 0 && d.SqrtPriceLimit.Cmp(d.SqrtPrice) <= 0
+		d.SwappedToMaxPrice = d.SqrtPriceLimit.Sign() != 0 && d.SqrtPriceLimit.Cmp(d.SqrtPrice) <= 0
 	} else {
-		d.SwappedToMaxPrice = d.SqrtPriceLimit.Cmp(constants.BigZero) != 0 && d.SqrtPriceLimit.Cmp(d.SqrtPrice) >= 0
+		d.SwappedToMaxPrice = d.SqrtPriceLimit.Sign() != 0 && d.SqrtPriceLimit.Cmp(d.SqrtPrice) >= 0
 	}
 	return d
 }
@@ -232,19 +232,19 @@ func (d *Delta) limitInBin() bool {
 func (d *Delta) adjustBin(bin *bin, binAmount, totalAmount *big.Int) *bin {
 	deltaIn := mulDiv(d.DeltaInBinInternal, binAmount, totalAmount, false)
 	deltaOut := constants.BigZero
-	if d.Excess.Cmp(constants.BigZero) == 0 {
+	if d.Excess.Sign() == 0 {
 		deltaOut = mulDiv(d.DeltaOutErc, binAmount, totalAmount, true)
 	}
 	if d.TokenAIn {
 		bin.ReserveA = new(big.Int).Add(bin.ReserveA, deltaIn)
-		if d.Excess.Cmp(constants.BigZero) > 0 {
+		if d.Excess.Sign() > 0 {
 			bin.ReserveB = constants.BigZero
 		} else {
 			bin.ReserveB = clip(bin.ReserveB, deltaOut)
 		}
 	} else {
 		bin.ReserveB = new(big.Int).Add(bin.ReserveB, deltaIn)
-		if d.Excess.Cmp(constants.BigZero) > 0 {
+		if d.Excess.Sign() > 0 {
 			bin.ReserveA = constants.BigZero
 		} else {
 			bin.ReserveA = clip(bin.ReserveA, deltaOut)
@@ -283,7 +283,7 @@ func (s *maverickV1State) setBins(raws []maverick.IPoolInformationBinInfo) *mave
 		}
 		bins[raws[i].Id.String()] = b
 
-		if raws[i].MergeId.Cmp(constants.BigZero) == 0 {
+		if raws[i].MergeId.Sign() == 0 {
 			// update binMap
 			index := binMap.putKindAtTick(b.LowerTick, b.Kind)
 			if minBinMapIndex == nil || minBinMapIndex.Cmp(index) > 0 {
@@ -332,10 +332,10 @@ func (s *maverickV1State) getAmountOut(amount *big.Int, tokenAIn bool, swap *mav
 	}()
 
 	delta := newDelta(amount, tokenAIn)
-	for i := 0; delta.Excess.Cmp(constants.BigZero) > 0 && (swap != nil || i <= MaxSwapIteration); i++ {
+	for i := 0; delta.Excess.Sign() > 0 && (swap != nil || i <= MaxSwapIteration); i++ {
 		delta = delta.combine(s.swapTick(delta, swap))
 	}
-	if delta.Excess.Cmp(constants.BigZero) == 0 {
+	if delta.Excess.Sign() == 0 {
 		output = delta.DeltaOutErc
 	} else {
 		output = constants.BigZero
@@ -353,7 +353,7 @@ func (s *maverickV1State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (d
 	}
 
 	kind := s.BinMap.getKindAtTick(activeTick)
-	if kind.Cmp(constants.BigZero) == 0 {
+	if kind.Sign() == 0 {
 		activeTick = s.BinMap.nextActive(activeTick, d.TokenAIn, s.MinBinMapIndex, s.MaxBinMapIndex)
 	}
 
@@ -376,7 +376,7 @@ func (s *maverickV1State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (d
 	if swap != nil {
 		for id, bin := range bins {
 			var binAmount, totalAmount *big.Int
-			if reserveB.Cmp(constants.BigZero) > 0 {
+			if reserveB.Sign() > 0 {
 				binAmount = bin.ReserveB
 				totalAmount = reserveB
 			} else {
@@ -389,7 +389,7 @@ func (s *maverickV1State) swapTick(d *Delta, swap *maverick.MaverickPoolSwap) (d
 	}
 
 	delta.ActiveTick = activeTick
-	if delta.Excess.Cmp(constants.BigZero) != 0 {
+	if delta.Excess.Sign() != 0 {
 		if d.TokenAIn {
 			delta.ActiveTick = new(big.Int).Add(delta.ActiveTick, constants.BigOne)
 		}
@@ -431,7 +431,7 @@ func (s *maverickV1State) computeSwapExactIn(d *Delta, liquidity, reserveA, rese
 		feeBasis = new(big.Int).Sub(delta.DeltaInErc, binAmountIn)
 	}
 	delta.DeltaInBinInternal = amountToBin(new(big.Int).SetUint64(s.ProtocolFeeRatio), delta.DeltaInErc, feeBasis)
-	if delta.Excess.Cmp(constants.BigZero) != 0 || liquidity.Cmp(constants.BigZero) == 0 {
+	if delta.Excess.Sign() != 0 || liquidity.Sign() == 0 {
 		return delta
 	}
 
@@ -498,12 +498,12 @@ func (s *maverickV1State) currentTickLiquidity(activeTick *big.Int) (reserveA, r
 	four := big.NewInt(4)
 
 	for i := new(big.Int); i.Cmp(four) < 0; i.Add(i, constants.BigOne) {
-		if new(big.Int).And(kind, new(big.Int).Lsh(constants.BigOne, uint(i.Int64()))).Cmp(constants.BigZero) > 0 {
+		if new(big.Int).And(kind, new(big.Int).Lsh(constants.BigOne, uint(i.Int64()))).Sign() > 0 {
 			var bid *big.Int
 			if position, ok := s.BinPositions[activeTick.String()]; ok {
 				bid = position[i.String()]
 			}
-			if bid != nil && bid.Cmp(constants.BigZero) > 0 {
+			if bid != nil && bid.Sign() > 0 {
 				var bin = s.Bins[bid.String()]
 				reserveA = new(big.Int).Add(reserveA, bin.ReserveA)
 				reserveB = new(big.Int).Add(reserveB, bin.ReserveB)
@@ -588,12 +588,12 @@ func (s *maverickV1State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLi
 			return nil, state.ErrInvalidLogReceived
 		}
 
-		if b.MergeId.Cmp(constants.BigZero) == 0 {
+		if b.MergeId.Sign() == 0 {
 			deltaA, deltaB := constants.BigZero, constants.BigZero
-			if d.DeltaA.Cmp(constants.BigZero) > 0 {
+			if d.DeltaA.Sign() > 0 {
 				deltaA = new(big.Int).Add(d.DeltaA, constants.BigOne)
 			}
-			if d.DeltaB.Cmp(constants.BigZero) > 0 {
+			if d.DeltaB.Sign() > 0 {
 				deltaB = new(big.Int).Add(d.DeltaB, constants.BigOne)
 			}
 			b.ReserveA = new(big.Int).Sub(b.ReserveA, deltaA)
@@ -602,7 +602,7 @@ func (s *maverickV1State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLi
 		} else {
 			mergeId := c.Bins[bid].MergeId
 			current := constants.BigZero.String()
-			for mergeId.Cmp(constants.BigZero) != 0 {
+			for mergeId.Sign() != 0 {
 				current = mergeId.String()
 				mergeId = c.Bins[current].MergeId
 			}
@@ -612,10 +612,10 @@ func (s *maverickV1State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLi
 				return nil, state.ErrInvalidLogReceived
 			}
 			deltaA, deltaB := d.DeltaA, d.DeltaB
-			if d.DeltaA.Cmp(constants.BigZero) > 0 {
+			if d.DeltaA.Sign() > 0 {
 				deltaA = new(big.Int).Add(d.DeltaA, constants.BigOne)
 			}
-			if d.DeltaB.Cmp(constants.BigZero) > 0 {
+			if d.DeltaB.Sign() > 0 {
 				deltaB = new(big.Int).Add(d.DeltaB, constants.BigOne)
 			}
 			b.ReserveA = bigMax(new(big.Int).Sub(b.ReserveA, deltaA), constants.BigZero)
@@ -624,7 +624,7 @@ func (s *maverickV1State) onRemoveLiquidity(event *maverick.MaverickPoolRemoveLi
 		}
 
 		// remove bin
-		if !d.IsActive && b.MergeId.Cmp(constants.BigZero) == 0 {
+		if !d.IsActive && b.MergeId.Sign() == 0 {
 			delete(c.Bins, bid)
 			delete(c.BinPositions[b.LowerTick.String()], b.Kind.String())
 			if len(c.BinPositions[b.LowerTick.String()]) == 0 {

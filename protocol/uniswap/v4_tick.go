@@ -5,9 +5,11 @@ import (
 	gomath "math"
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/uniswap/math"
+	"github.com/holiman/uint256"
 )
 
 type UniswapV4Ticks struct {
@@ -52,18 +54,21 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 		compressed--
 	}
 
+	var bitmap *abis.Uint256
 	if lte {
 		wordPos, bitPos := position(compressed)
-		bitmap, ok := ticks.bitmaps[wordPos]
-		if !ok {
-			bitmap = new(big.Int)
+		v, ok := ticks.bitmaps[wordPos]
+		if ok {
+			bitmap = uint256.MustFromBig(v)
+		} else {
+			bitmap = new(abis.Uint256)
 		}
 		// (1 << bitPos) - 1 + (1 << bitPos)
-		mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
-		mask = mask.Mul(mask, big.NewInt(2)).Sub(mask, constants.BigOne)
+		mask := new(abis.Uint256).Lsh(constants.U256One, uint(bitPos))
+		mask = mask.Mul(mask, constants.U256Two).SubUint64(mask, 1)
 		masked := mask.And(bitmap, mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
 			msb, _ := math.MostSignificantBit(masked)
 			next = (compressed - (int(bitPos) - int(msb))) * tickSpacing
@@ -72,16 +77,18 @@ func (ticks *UniswapV4Ticks) NextInitializedTickWithinOneWord(tick int, tickSpac
 		}
 	} else {
 		wordPos, bitPos := position(compressed + 1)
-		bitmap, ok := ticks.bitmaps[wordPos]
-		if !ok {
-			bitmap = new(big.Int)
+		v, ok := ticks.bitmaps[wordPos]
+		if ok {
+			bitmap = uint256.MustFromBig(v)
+		} else {
+			bitmap = new(abis.Uint256)
 		}
 		// ~((1 << bitPos) - 1)
-		mask := new(big.Int).Lsh(constants.BigOne, uint(bitPos))
-		mask = mask.Sub(mask, constants.BigOne).Not(mask)
+		mask := new(abis.Uint256).Lsh(constants.U256One, uint(bitPos))
+		mask = mask.SubUint64(mask, 1).Not(mask)
 		masked := mask.And(bitmap, mask)
 
-		initialized = masked.Cmp(constants.BigZero) != 0
+		initialized = masked.Sign() != 0
 		if initialized {
 			lsb, _ := math.LeastSignificantBit(masked)
 			next = (compressed + 1 + int(lsb) - int(bitPos)) * tickSpacing
@@ -101,14 +108,14 @@ func (ticks *UniswapV4Ticks) Empty() bool {
 	return ticks.ticks.Empty()
 }
 
-func (ticks *UniswapV4Ticks) GetTick(tick int) (*big.Int, bool) {
+func (ticks *UniswapV4Ticks) GetTick(tick int) (*abis.Uint256, bool) {
 	if i, ok := ticks.tickmap[tick]; ok {
-		return ticks.ticks[i].LiquidityNet, true
+		return uint256.MustFromBig(ticks.ticks[i].LiquidityNet), true
 	}
 	return nil, false
 }
 
-func (ticks *UniswapV4Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks *UniswapV4Ticks) SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error) {
 	return ticks.ticks.SqrtPriceX96Limit(zeroForOne)
 }
 

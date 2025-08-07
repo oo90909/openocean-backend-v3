@@ -69,7 +69,7 @@ type gambitV1Price struct {
 func (p *gambitV1Price) getPrice(i int, maximize bool) *big.Int {
 	token := p.Tokens[i]
 	price := p.getPriceV1(token, maximize)
-	if token.AdjustmentBasisPoints.Cmp(constants.BigZero) > 0 {
+	if token.AdjustmentBasisPoints.Sign() > 0 {
 		if token.AdjustmentAdditive {
 			return price.Mul(price, new(big.Int).Add(basisPointsDivisor, token.AdjustmentBasisPoints)).Div(price, basisPointsDivisor)
 		} else {
@@ -128,7 +128,7 @@ func (p *gambitV1Price) getSecondaryPrice(token *gambitV1PriceToken, price *big.
 	}
 
 	fastPrice := new(big.Int).Set(token.FastPrice)
-	if fastPrice.Cmp(constants.BigZero) == 0 {
+	if fastPrice.Sign() == 0 {
 		return price
 	}
 	diff := new(big.Int).Sub(price, fastPrice)
@@ -149,7 +149,7 @@ func (p *gambitV1Price) getVariantSecondaryPrice(token *gambitV1PriceToken, pric
 	}
 
 	fastPrice := new(big.Int).Set(token.FastPrice)
-	if fastPrice.Cmp(constants.BigZero) == 0 {
+	if fastPrice.Sign() == 0 {
 		return price
 	}
 
@@ -258,7 +258,7 @@ func (s *gambitV1State) compute(i, j int, from, to token.Token, input *big.Int) 
 	gambit = adjustForDecimals(gambit, from.Decimals(), 18) // gambit token decimals is 18
 
 	// check amount conditions
-	if in.MaxAmounts.Cmp(constants.BigZero) != 0 && new(big.Int).Add(in.Amounts, gambit).Cmp(in.MaxAmounts) > 0 {
+	if in.MaxAmounts.Sign() != 0 && new(big.Int).Add(in.Amounts, gambit).Cmp(in.MaxAmounts) > 0 {
 		return constants.BigZero
 	}
 	poolOutput := new(big.Int).Sub(out.PoolAmounts, output)
@@ -298,7 +298,7 @@ func (s *gambitV1State) getFeeBasisPoints(token *gambitV1Token, gambit, basis, t
 	}
 
 	target := s.getTargetAmount(token)
-	if target.Cmp(constants.BigZero) == 0 {
+	if target.Sign() == 0 {
 		return basis
 	}
 	initialDiff := initial.Sub(initial, target).Abs(initial)
@@ -317,7 +317,7 @@ func (s *gambitV1State) getFeeBasisPoints(token *gambitV1Token, gambit, basis, t
 
 func (s *gambitV1State) getTargetAmount(token *gambitV1Token) *big.Int {
 	supply := s.GambitSupply
-	if supply.Cmp(constants.BigZero) == 0 {
+	if supply.Sign() == 0 {
 		return new(big.Int)
 	}
 	weight := new(big.Int).Set(token.Weights)

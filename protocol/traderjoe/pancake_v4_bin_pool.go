@@ -65,8 +65,8 @@ func (p *pancakeV4BinProtocol) Calls() []*multicall.ContractCall {
 	return []*multicall.ContractCall{mc.Call("getSlot0", p.poolId)}
 }
 
-func (p *pancakeV4BinProtocol) setBins(bins traderJoeBins) {
-	p.bins.Set(&bins)
+func (p *pancakeV4BinProtocol) setBins(bins *traderJoeBins) {
+	p.bins.Set(bins)
 	if state := p.StaleState(); state != nil {
 		p.UpdateStateInRedis(state)
 	}
@@ -103,12 +103,16 @@ func (p *pancakeV4BinProtocol) loadBins() (err error) {
 		callCounts[i] = 1
 		consumers[i] = new(traderjoe.PopulatedBin)
 	}
-	state.Fetch(m, consumers, callCounts, calls, 0, func(ticks *traderjoe.PopulatedBin, raw any, _ uint64) {
-		abi.ConvertType(raw.([]any)[0], ticks) // will panic if raw is nil
+	state.Fetch(m, consumers, callCounts, calls, 0, func(bin *traderjoe.PopulatedBin, raw any, _ uint64) {
+		abi.ConvertType(raw.([]any)[0], bin) // will panic if raw is nil
 	}, bn)
 
-	bins := make(traderJoeBins, 0)
+	bins := make([]traderJoeBin, 0)
 	for _, v := range consumers {
+		if v.BinId == nil {
+			err = errors.New("rpc failed")
+			return
+		}
 		bins = append(bins, traderJoeBin{
 			Id:       v.BinId,
 			ReserveX: v.ReserveX,
@@ -116,7 +120,7 @@ func (p *pancakeV4BinProtocol) loadBins() (err error) {
 		})
 	}
 
-	p.setBins(bins)
+	p.setBins(asTraderJoeBins(bins))
 	return
 }
 

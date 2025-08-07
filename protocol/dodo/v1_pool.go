@@ -136,7 +136,7 @@ func (p *dodoV1Protocol) processBlockLogs(state *v1State, logs []*types.Log, hea
 		}
 	}
 	// var move int
-	// if state.MtFeeRate.Cmp(constants.BigZero) > 0 {
+	// if state.MtFeeRate.Sign() > 0 {
 	// 	move = 5
 	// } else {
 	// 	move = 3

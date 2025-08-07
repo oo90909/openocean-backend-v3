@@ -231,7 +231,7 @@ func (p *baseBalanceV3Protocol) compute(compute distribution.Compute, states []*
 		g := new(big.Int).Set(gas)
 		var err error
 		output, gas, err = compute(i, output)
-		if err != nil || output.Cmp(constants.BigZero) == 0 {
+		if err != nil || output.Sign() == 0 {
 			return constants.BigZero, constants.BigZero, nil
 		}
 		g.Add(g, gas)

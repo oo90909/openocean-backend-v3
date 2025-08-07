@@ -281,12 +281,12 @@ func (p *beroProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 }
 
 func divUp(a, b *big.Int) *big.Int {
-	if b.Cmp(constants.BigZero) == 0 {
+	if b.Sign() == 0 {
 		panic("division by zero")
 	}
 	quotient := new(big.Int).Div(a, b)
 	remainder := new(big.Int).Mod(a, b)
-	if remainder.Cmp(constants.BigZero) > 0 {
+	if remainder.Sign() > 0 {
 		quotient.Add(quotient, big.NewInt(1))
 	}
 	return quotient

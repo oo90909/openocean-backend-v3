@@ -4,9 +4,13 @@ import (
 	"errors"
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"backend.v3/pkg/solidity"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
+	"github.com/KyberNetwork/int256"
+	"github.com/holiman/uint256"
 )
 
 var (
@@ -16,21 +20,29 @@ var (
 )
 
 type StepComputations struct {
-	sqrtPriceStartX96 *big.Int
+	sqrtPriceStartX96 *abis.Uint256
 	tickNext          int
 	initialized       bool
-	sqrtPriceNextX96  *big.Int
-	amountIn          *big.Int
-	amountOut         *big.Int
-	feeAmount         *big.Int
+	sqrtPriceNextX96  *abis.Uint256
+	amountIn          *abis.Uint256
+	amountOut         *abis.Uint256
+	feeAmount         *abis.Uint256
+}
+
+func (step *StepComputations) amountInAndFeeInt256() (*abis.Int256, error) {
+	return solidity.ToInt256(new(abis.Uint256).Add(step.amountIn, step.feeAmount))
+}
+
+func (step *StepComputations) amountOutInt256() (*abis.Int256, error) {
+	return solidity.ToInt256(step.amountOut)
 }
 
 type SwapState struct {
-	amountRemaining  *big.Int
-	amountCalculated *big.Int
-	sqrtPriceX96     *big.Int
+	amountRemaining  *abis.Int256
+	amountCalculated *abis.Int256
+	sqrtPriceX96     *abis.Uint256
 	tick             int
-	liquidity        *big.Int
+	liquidity        *abis.Uint256
 }
 
 // Represents a V3 pool
@@ -38,8 +50,8 @@ type Pool struct {
 	token0       token.Token
 	token1       token.Token
 	fee          uint64
-	sqrtRatioX96 *big.Int
-	liquidity    *big.Int
+	sqrtRatioX96 *abis.Uint256
+	liquidity    *abis.Uint256
 	tickCurrent  int
 	tickSpacing  int
 	ticks        UniswapTicks
@@ -57,7 +69,7 @@ type Pool struct {
  * @param tickCurrent The current tick of the pool
  * @param ticks The current state of the pool ticks or a data provider that can return tick data
  */
-func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *big.Int, tickCurrent, tickSpacing int, ticks UniswapTicks, tickBitmap UniswapTickBitmap, flatTicks bool) *Pool {
+func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *abis.Uint256, tickCurrent, tickSpacing int, ticks UniswapTicks, tickBitmap UniswapTickBitmap, flatTicks bool) *Pool {
 	return &Pool{
 		token0:       token0,
 		token1:       token1,
@@ -83,8 +95,8 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
 		return constants.BigZero, nil
 	}
 	zeroForOne := from.Equals(p.token0)
-	state, err := p.swap(zeroForOne, amount, sqrtPriceLimitX96)
-	return state.amountCalculated.Neg(state.amountCalculated), err
+	state, err := p.swap(zeroForOne, int256.MustFromBig(amount), uint256.MustFromBig(sqrtPriceLimitX96))
+	return state.amountCalculated.Neg(state.amountCalculated).ToBig(), err
 }
 
 /**
@@ -97,9 +109,9 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
  * @returns liquidity
  * @returns tickCurrent
  */
-func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
-	state.amountRemaining = new(big.Int).Set(amountSpecified)
-	state.amountCalculated = new(big.Int)
+func (p *Pool) swap(zeroForOne bool, amountSpecified *abis.Int256, sqrtPriceLimitX96 *abis.Uint256) (state SwapState, err error) {
+	state.amountRemaining = new(abis.Int256).Set(amountSpecified)
+	state.amountCalculated = new(abis.Int256)
 
 	if sqrtPriceLimitX96 == nil {
 		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
@@ -108,7 +120,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 	}
 
 	if zeroForOne {
-		if sqrtPriceLimitX96.Cmp(math.MinSqrtRatio) <= 0 {
+		if sqrtPriceLimitX96.Cmp(math.MinSqrtRatioU256) <= 0 {
 			err = ErrSqrtPriceLimitX96TooLow
 			return
 		}
@@ -117,7 +129,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			return
 		}
 	} else {
-		if sqrtPriceLimitX96.Cmp(math.MaxSqrtRatio) >= 0 {
+		if sqrtPriceLimitX96.Cmp(math.MaxSqrtRatioU256) >= 0 {
 			err = ErrSqrtPriceLimitX96TooHigh
 			return
 		}
@@ -128,10 +140,10 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 	}
 
 	// keep track of swap state
-	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
-	state.sqrtPriceX96 = new(big.Int).Set(p.sqrtRatioX96)
+	exactInput := amountSpecified.Sign() >= 0
+	state.sqrtPriceX96 = new(abis.Uint256).Set(p.sqrtRatioX96)
 	state.tick = p.tickCurrent
-	state.liquidity = new(big.Int).Set(p.liquidity)
+	state.liquidity = new(abis.Uint256).Set(p.liquidity)
 
 	tickSpacing := p.tickSpacing
 	if p.flatTicks {
@@ -141,7 +153,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 	var step StepComputations
 	// start swap while loop
-	for state.amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
+	for !state.amountRemaining.IsZero() && state.sqrtPriceX96.Cmp(sqrtPriceLimitX96) != 0 {
 		step.sqrtPriceStartX96 = state.sqrtPriceX96
 
 		// because each iteration of the while loop rounds, we can't optimize this code (relative to the smart contract)
@@ -158,11 +170,11 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			step.tickNext = math.MaxTick
 		}
 
-		step.sqrtPriceNextX96, err = math.GetSqrtRatioAtTick(step.tickNext)
+		step.sqrtPriceNextX96, err = math.GetSqrtRatioAtTickU256(step.tickNext)
 		if err != nil {
 			return
 		}
-		var targetValue *big.Int
+		var targetValue *abis.Uint256
 		if zeroForOne {
 			if step.sqrtPriceNextX96.Cmp(sqrtPriceLimitX96) < 0 {
 				targetValue = sqrtPriceLimitX96
@@ -182,12 +194,22 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			return
 		}
 
+		var amountIn, amountOut *abis.Int256
+		amountIn, err = step.amountInAndFeeInt256()
+		if err != nil {
+			return
+		}
+		amountOut, err = step.amountOutInt256()
+		if err != nil {
+			return
+		}
+
 		if exactInput {
-			state.amountRemaining = state.amountRemaining.Sub(state.amountRemaining, new(big.Int).Add(step.amountIn, step.feeAmount))
-			state.amountCalculated = state.amountCalculated.Sub(state.amountCalculated, step.amountOut)
+			state.amountRemaining = state.amountRemaining.Sub(state.amountRemaining, amountIn)
+			state.amountCalculated = state.amountCalculated.Sub(state.amountCalculated, amountOut)
 		} else {
-			state.amountRemaining = state.amountRemaining.Add(state.amountRemaining, step.amountOut)
-			state.amountCalculated = state.amountCalculated.Add(state.amountCalculated, new(big.Int).Add(step.amountIn, step.feeAmount))
+			state.amountRemaining = state.amountRemaining.Add(state.amountRemaining, amountOut)
+			state.amountCalculated = state.amountCalculated.Add(state.amountCalculated, amountIn)
 		}
 
 		if state.sqrtPriceX96.Cmp(step.sqrtPriceNextX96) == 0 {
@@ -213,7 +235,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 			}
 		} else if state.sqrtPriceX96.Cmp(step.sqrtPriceStartX96) != 0 {
 			// recompute unless we're on a lower tick boundary (i.e. already transitioned ticks), and haven't moved
-			state.tick, err = math.GetTickAtSqrtRatio(state.sqrtPriceX96)
+			state.tick, err = math.GetTickAtSqrtRatioU256(state.sqrtPriceX96)
 			if err != nil {
 				return
 			}

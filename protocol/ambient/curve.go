@@ -86,7 +86,7 @@ func (c curve) calcLimitCounter(swapQty *big.Int, inBaseQty bool, limitPrice *bi
 }
 
 func invertFlow(liquidity *big.Int, price *big.Int, denowFlow *big.Int, isBuy bool, inBase bool) *big.Int {
-	if liquidity.Cmp(constants.BigZero) == 0 {
+	if liquidity.Sign() == 0 {
 		return new(big.Int)
 	}
 	invertReserve := reserveAtPrice(liquidity, price, !inBase)
@@ -98,7 +98,7 @@ func invertFlow(liquidity *big.Int, price *big.Int, denowFlow *big.Int, isBuy bo
 	} else {
 		endReserve.Sub(initReserve, denowFlow)
 	}
-	if endReserve.Cmp(constants.BigZero) == 0 {
+	if endReserve.Sign() == 0 {
 		return new(big.Int).Set(solidity.MaxUint128)
 	}
 
@@ -171,7 +171,7 @@ func (c *curve) swapOverCurve(inBase, isBuy bool, amount, limitPrice *big.Int) (
 	hitsLimit := realFlows.Cmp(amount) < 0
 	if hitsLimit {
 		paidBase, paidQuote, left = c.rollPrice(limitPrice, inBase, isBuy, amount)
-		solidity.Require(c.PriceRoot.Cmp(limitPrice) == 0 && left.Cmp(constants.BigZero) > 0)
+		solidity.Require(c.PriceRoot.Cmp(limitPrice) == 0 && left.Sign() > 0)
 	} else {
 		startPrice := new(big.Int).Set(c.PriceRoot)
 		paidBase, paidQuote, left = c.rollFlow(realFlows, inBase, isBuy, amount)
@@ -183,9 +183,9 @@ func (c *curve) swapOverCurve(inBase, isBuy bool, amount, limitPrice *big.Int) (
 
 func (c *curve) assertFlowEndStable(left *big.Int, isBuy bool, limitPrice *big.Int) {
 	if isBuy {
-		solidity.Require(c.PriceRoot.Cmp(limitPrice) < 0 && left.Cmp(constants.BigZero) == 0)
+		solidity.Require(c.PriceRoot.Cmp(limitPrice) < 0 && left.Sign() == 0)
 	} else {
-		solidity.Require(c.PriceRoot.Cmp(limitPrice) > 0 && left.Cmp(constants.BigZero) == 0)
+		solidity.Require(c.PriceRoot.Cmp(limitPrice) > 0 && left.Sign() == 0)
 	}
 }
 

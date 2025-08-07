@@ -4,7 +4,6 @@ import (
 	"math/big"
 
 	"backend.v3/config"
-	"backend.v3/constants"
 	"backend.v3/protocol"
 	"backend.v3/route"
 	"backend.v3/trade"
@@ -62,7 +61,7 @@ func (b *QuoteBuilder) Build(ctx protocol.Context) *QuoteBuilder {
 		for _, po := range pos {
 			name := po.Backend().Name()
 			output, _, err := po.Output(po.Partition() - 1)
-			if err != nil || output.Cmp(constants.BigZero) == 0 {
+			if err != nil || output.Sign() == 0 {
 				continue
 			}
 			if max, ok := b.po[name]; !ok || max.Cmp(output) < 0 {

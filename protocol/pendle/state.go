@@ -134,7 +134,7 @@ func (s *readState) ptToToken(exactPtIn, index *big.Int, comp *MarketPreCompute)
 		return constants.BigZero
 	}
 	netSyToAccount := s.calcSyIn(comp, index, netPtToAccount)
-	if netSyToAccount.Cmp(constants.BigZero) > 0 {
+	if netSyToAccount.Sign() > 0 {
 		return netSyToAccount
 	}
 	return constants.BigZero
@@ -200,7 +200,7 @@ func (s *readState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.
 	}
 	preFeeAssetToAccount := new(big.Int).Neg(divDown(netPtToAccount, preFeeExchangeRate))
 	fee := comp.feeRate
-	if netPtToAccount.Cmp(constants.BigZero) > 0 {
+	if netPtToAccount.Sign() > 0 {
 		postFeeExchangeRate := divDown(preFeeExchangeRate, fee)
 		if postFeeExchangeRate.Cmp(ONE) < 0 {
 			return constants.BigZero
@@ -212,7 +212,7 @@ func (s *readState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.
 	}
 	netAssetToAccount := preFeeAssetToAccount.Sub(preFeeAssetToAccount, fee)
 	netSyToAccount := assetToSyUp(index, netAssetToAccount) //netSyToAccount
-	if netAssetToAccount.Cmp(constants.BigZero) < 0 {
+	if netAssetToAccount.Sign() < 0 {
 		netSyToAccount = assetToSy(index, netAssetToAccount)
 	}
 	return netSyToAccount.Abs(netSyToAccount)
@@ -245,7 +245,7 @@ func (s *readState) getMarketPreCompute(blockTime, index *big.Int) *MarketPreCom
 	res.rateScalar = getRateScalar(s.ScalarRoot, timeToExpiry)
 	res.totalAsset = syToAsset(index, s.TotalSy)
 
-	if res.rateScalar == nil || s.TotalPt.Cmp(constants.BigZero) == 0 || res.totalAsset.Cmp(constants.BigZero) == 0 {
+	if res.rateScalar == nil || s.TotalPt.Sign() == 0 || res.totalAsset.Sign() == 0 {
 		return nil
 	}
 	res.rateAnchor = getRateAnchor(
@@ -271,7 +271,7 @@ func syToAsset(index, syAmount *big.Int) *big.Int {
 
 func getRateScalar(scalarRoot, timeToExpiry *big.Int) *big.Int {
 	rateScalar := new(big.Int).Div(new(big.Int).Mul(scalarRoot, IMPLIED_RATE_TIME), timeToExpiry)
-	if rateScalar.Cmp(constants.BigZero) <= 0 {
+	if rateScalar.Sign() <= 0 {
 		return nil
 	}
 	return rateScalar
@@ -295,7 +295,7 @@ func getExchangeRateFromImpliedRate(lnImpliedRate, timeToExpiry *big.Int) *big.I
 }
 
 func nextGuess(approx *ApproxParams, iter uint64) *big.Int {
-	if iter == 0 && approx.guessOffchain.Cmp(constants.BigZero) != 0 {
+	if iter == 0 && approx.guessOffchain.Sign() != 0 {
 		return approx.guessOffchain
 	}
 	if approx.guessMin.Cmp(approx.guessMax) <= 0 {

@@ -145,7 +145,7 @@ func (s *curveV2State) getDy(i int, j int, dx *big.Int) (output *big.Int) {
 
 	a, gamma := s.aGamma(nil)
 	d := s.D
-	if s.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+	if s.FuturaAGammaTime.Sign() > 0 {
 		d = s.newtonD(a, gamma, s.xp(s.Balances))
 	}
 
@@ -188,7 +188,7 @@ func (st *curveV2State) fee(xp []*big.Int) *big.Int {
 	for _, x := range xp {
 		k = k.Mul(k, st.Constants.NCoins).Mul(k, x).Div(k, s)
 	}
-	if st.FeeGamma.Cmp(constants.BigZero) > 0 {
+	if st.FeeGamma.Sign() > 0 {
 		fee := new(big.Int).Mul(st.FeeGamma, pow)
 		k = k.Div(fee, k.Sub(pow, k).Add(k, st.FeeGamma))
 	}
@@ -255,7 +255,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 
 // event handlers
 // func (c *curveV2State) addLiquidity(amounts []*big.Int, tokenSupply, blockTime *big.Int) (err error) {
-// 	if tokenSupply.Cmp(constants.BigZero) == 0 {
+// 	if tokenSupply.Sign() == 0 {
 // 		return state.ErrInvalidLogReceived
 // 	}
 
@@ -267,7 +267,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 
 // 	xp := c.xp(balances)
 // 	a, gamma := c.aGamma(blockTime)
-// 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+// 	if c.FuturaAGammaTime.Sign() > 0 {
 // 		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
 // 			c.FuturaAGammaTime = constants.BigOne
 // 		}
@@ -276,7 +276,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 
 // 	p := new(big.Int)
 // 	delta := new(big.Int).Sub(tokenSupply, c.TokenSupply)                                         // minted token amount
-// 	i := slices.IndexFunc(amounts, func(a *big.Int) bool { return a.Cmp(constants.BigZero) > 0 }) // should be only one amount satisfied
+// 	i := slices.IndexFunc(amounts, func(a *big.Int) bool { return a.Sign() > 0 }) // should be only one amount satisfied
 // 	if delta.Cmp(constants.BigPows[5]) >= 0 {
 // 		s := new(big.Int)
 // 		for k := range balances {
@@ -306,7 +306,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 
 // func (c *curveV2State) tweakPrice(a, gamma *big.Int, xp []*big.Int, i int, p, d, blockTime *big.Int) {
 // 	pow := constants.BigPows[18]
-// 	if d.Cmp(constants.BigZero) == 0 {
+// 	if d.Sign() == 0 {
 // 		d = c.newtonD(a, gamma, xp)
 // 	}
 // 	x := make([]*big.Int, len(xp))
@@ -323,7 +323,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 // 	}
 
 // 	// update last_prices
-// 	if p.Cmp(constants.BigZero) > 0 {
+// 	if p.Sign() > 0 {
 // 		if i > 0 {
 // 			c.Prices[i-1].Last = p
 // 		} else {
@@ -349,11 +349,11 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 // 	}
 // 	xcpProfit := new(big.Int).Set(pow)
 // 	virtualPrice := new(big.Int).Set(pow)
-// 	if c.VirtualPrice.Cmp(constants.BigZero) > 0 {
+// 	if c.VirtualPrice.Sign() > 0 {
 // 		xcp := c.geometricMean(x, true)
 // 		virtualPrice = virtualPrice.Mul(pow, xcp).Div(virtualPrice, c.TokenSupply)
 // 		xcpProfit = xcpProfit.Mul(c.XcpProfit, virtualPrice).Div(xcpProfit, c.VirtualPrice)
-// 		if virtualPrice.Cmp(c.VirtualPrice) < 0 && c.FuturaAGammaTime.Cmp(constants.BigZero) == 0 {
+// 		if virtualPrice.Cmp(c.VirtualPrice) < 0 && c.FuturaAGammaTime.Sign() == 0 {
 // 			panic("tweakPrice: loss")
 // 		}
 // 		if c.FuturaAGammaTime.Cmp(constants.BigOne) == 0 {
@@ -374,7 +374,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 // 			norm = norm.Add(norm, ratio.Exp(ratio, constants.BigTwo, nil))
 // 		}
 
-// 		if norm.Cmp(new(big.Int).Exp(step, constants.BigTwo, nil)) > 0 && c.VirtualPrice.Cmp(constants.BigZero) > 0 {
+// 		if norm.Cmp(new(big.Int).Exp(step, constants.BigTwo, nil)) > 0 && c.VirtualPrice.Sign() > 0 {
 // 			norm = sqrt(norm.Div(norm, pow))
 
 // 			priceScales := make([]*big.Int, len(c.Prices))
@@ -419,7 +419,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 // 		return new(big.Int)
 // 	}
 // 	result := intpow.Exp(big.NewInt(2), intpow, nil).Div(pow, intpow)
-// 	if otherpow.Cmp(constants.BigZero) == 0 {
+// 	if otherpow.Sign() == 0 {
 // 		return result
 // 	}
 
@@ -451,7 +451,7 @@ func (st *curveV2State) newtonY(a, gamma *big.Int, xp []*big.Int, d *big.Int, i 
 // }
 
 // func sqrt(x *big.Int) *big.Int {
-// 	if x.Cmp(constants.BigZero) == 0 {
+// 	if x.Sign() == 0 {
 // 		return new(big.Int)
 // 	}
 // 	z := new(big.Int).Add(x, constants.BigPows[18])
@@ -482,7 +482,7 @@ func (c *curveV2State) removeLiquidity(amounts []*big.Int, tokenSupply *big.Int)
 // 	xp = c.xp(balances)
 
 // 	var d0 *big.Int
-// 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+// 	if c.FuturaAGammaTime.Sign() > 0 {
 // 		d0 = c.newtonD(a, gamma, xp)
 // 	} else {
 // 		d0 = c.D
@@ -542,7 +542,7 @@ func (c *curveV2State) removeLiquidity(amounts []*big.Int, tokenSupply *big.Int)
 // func (c *curveV2State) exchange(i, j int, dx, dy, blockTime *big.Int) {
 // 	a, gamma := c.aGamma(blockTime)
 // 	xp := c.xp(c.Balances)
-// 	if c.FuturaAGammaTime.Cmp(constants.BigZero) > 0 {
+// 	if c.FuturaAGammaTime.Sign() > 0 {
 // 		c.D = c.newtonD(a, gamma, xp)
 // 		if blockTime.Cmp(c.FuturaAGammaTime) >= 0 {
 // 			c.FuturaAGammaTime = constants.BigOne

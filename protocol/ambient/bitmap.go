@@ -4,10 +4,10 @@ import (
 	gomath "math"
 	"math/big"
 
-	"backend.v3/constants"
 	"backend.v3/pkg/solidity"
 	umath "backend.v3/protocol/uniswap/math"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/holiman/uint256"
 )
 
 func weldLobbyMezzanineTerminus(lobby int8, mezzanine uint8, terminus uint8) Tick {
@@ -34,14 +34,14 @@ func uncastBitmapIndex(x uint8) int8 {
 
 func bitAfterTruncate(bitmap *big.Int, shift uint16, right bool) (uint8, bool) {
 	bitmap = truncateBitmap(bitmap, shift, right)
-	spills := bitmap.Cmp(constants.BigZero) == 0
+	spills := bitmap.Sign() == 0
 	var bit int64
 	var err error
 	if !spills {
 		if right {
-			bit, err = umath.LeastSignificantBit(bitmap)
+			bit, err = umath.LeastSignificantBit(uint256.MustFromBig(bitmap))
 		} else {
-			bit, err = umath.MostSignificantBit(bitmap)
+			bit, err = umath.MostSignificantBit(uint256.MustFromBig(bitmap))
 		}
 		if err != nil {
 			panic(err)

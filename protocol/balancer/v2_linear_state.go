@@ -69,7 +69,7 @@ package balancer
 // 		return after.Sub(after, prev)
 // 	}
 // 	// main -> bpt
-// 	if supply.Cmp(constants.BigZero) == 0 {
+// 	if supply.Sign() == 0 {
 // 		return s.toNominal(input)
 // 	}
 // 	prev := s.toNominal(balances[s.MainIndex])
@@ -88,7 +88,7 @@ package balancer
 // 		return delta.Sub(balances[s.MainIndex], delta)
 // 	}
 // 	// wrapper -> bpt
-// 	if supply.Cmp(constants.BigZero) == 0 {
+// 	if supply.Sign() == 0 {
 // 		return s.toNominal(input)
 // 	}
 // 	nominal := s.toNominal(balances[s.MainIndex])

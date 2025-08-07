@@ -165,7 +165,7 @@ func (s *gyroEState) maxBalances() []*big.Int {
 	term1 := divXp(new(big.Int).Sub(d.TauBeta.X, d.TauAlpha.X), d.DSq)
 	term2 := divXp(new(big.Int).Sub(d.TauBeta.Y, d.TauAlpha.Y), d.DSq)
 	max := mulDownXpToNp(mulDown(mulDown(r.Y, p.Lambda), p.C), term1)
-	if term2.Cmp(constants.BigZero) > 0 {
+	if term2.Sign() > 0 {
 		term1 = mulDown(r.Y, p.S)
 	} else {
 		term1 = mulUp(r.X, p.S)
@@ -175,7 +175,7 @@ func (s *gyroEState) maxBalances() []*big.Int {
 	term1 = divXp(new(big.Int).Sub(d.TauBeta.X, d.TauAlpha.X), d.DSq)
 	term2 = divXp(new(big.Int).Sub(d.TauAlpha.Y, d.TauBeta.Y), d.DSq)
 	max = mulDownXpToNp(mulDown(mulDown(r.Y, p.Lambda), p.S), term1)
-	if term2.Cmp(constants.BigZero) > 0 {
+	if term2.Sign() > 0 {
 		term1 = mulDown(r.Y, p.C)
 	} else {
 		term1 = mulUp(r.X, p.C)
@@ -193,7 +193,7 @@ func (s *gyroEState) virtualOffsets() []*big.Int {
 
 	term := divXp(d.TauBeta.X, d.DSq)
 	var offset *big.Int
-	if d.TauBeta.X.Cmp(constants.BigZero) > 0 {
+	if d.TauBeta.X.Sign() > 0 {
 		offset = mulUpXpToNp(mulUp(mulUp(r.X, p.Lambda), p.C), term)
 	} else {
 		offset = mulUpXpToNp(mulDown(mulDown(r.Y, p.Lambda), p.C), term)
@@ -201,7 +201,7 @@ func (s *gyroEState) virtualOffsets() []*big.Int {
 	offsets[0] = offset.Add(offset, mulUpXpToNp(mulUp(r.X, p.S), divXp(d.TauBeta.Y, d.DSq)))
 
 	term = divXp(d.TauAlpha.X, d.DSq)
-	if d.TauAlpha.X.Cmp(constants.BigZero) < 0 {
+	if d.TauAlpha.X.Sign() < 0 {
 		offset = mulUpXpToNp(mulUp(mulUp(r.X, p.Lambda), p.S), term.Neg(term))
 	} else {
 		offset = mulUpXpToNp(mulDown(mulDown(new(big.Int).Neg(r.Y), p.Lambda), p.S), term)
@@ -275,7 +275,7 @@ func solveQuadraticSwap(x, lambda, s, c, dSq *big.Int, r, ab, tau vector) *big.I
 
 	var q struct{ a, b, c *big.Int }
 	xp := new(big.Int).Sub(x, ab.X)
-	if xp.Cmp(constants.BigZero) > 0 {
+	if xp.Sign() > 0 {
 		q.b = mulUpXpToNp(mulDown(mulDown(xp.Neg(xp), s), c), divXp(bar.Y, dSq))
 	} else {
 		q.b = mulUpXpToNp(mulUp(mulUp(xp.Neg(xp), s), c), new(big.Int).Add(divXp(bar.X, dSq), constants.BigOne))
@@ -289,13 +289,13 @@ func solveQuadraticSwap(x, lambda, s, c, dSq *big.Int, r, ab, tau vector) *big.I
 
 	q.c = new(big.Int).Neg(calcXpXpDivLambdaLambda(x, lambda, s, c, dSq, r, tau))
 	q.c = q.c.Add(q.c, mulDownXpToNp(mulDown(r.Y, r.Y), term.Y))
-	if q.c.Cmp(constants.BigZero) > 0 {
+	if q.c.Sign() > 0 {
 		q.c = sqrt(q.c, big.NewInt(5))
 	} else {
 		q.c.SetUint64(0)
 	}
 
-	if v := q.b.Sub(q.b, q.c); v.Cmp(constants.BigZero) > 0 {
+	if v := q.b.Sub(q.b, q.c); v.Sign() > 0 {
 		q.a = mulUpXpToNp(v, new(big.Int).Add(divXp(oneXp, term.Y), constants.BigOne))
 	} else {
 		q.a = mulUpXpToNp(v, divXp(oneXp, term.X))
@@ -308,13 +308,13 @@ func calcXpXpDivLambdaLambda(x, lambda, s, c, dSq *big.Int, r, tau vector) *big.
 
 	var q struct{ a, b, c *big.Int }
 	term := divXp(mulXp(tau.X, tau.Y), vars.X)
-	if term.Cmp(constants.BigZero) > 0 {
+	if term.Sign() > 0 {
 		q.a = mulUpXpToNp(mulUp(mulUp(vars.Y, new(big.Int).Mul(s, constants.BigTwo)), c), term.Add(term, big.NewInt(7)))
 	} else {
 		q.a = mulUpXpToNp(mulDown(mulDown(mulDown(r.Y, r.Y), new(big.Int).Mul(s, constants.BigTwo)), c), term)
 	}
 
-	if tau.X.Cmp(constants.BigZero) < 0 {
+	if tau.X.Sign() < 0 {
 		q.b = mulUpXpToNp(mulUp(mulUp(r.X, x), new(big.Int).Mul(c, constants.BigTwo)), new(big.Int).Add(divXp(new(big.Int).Neg(tau.X), dSq), big.NewInt(3)))
 	} else {
 		q.b = mulUpXpToNp(mulDown(mulDown(new(big.Int).Neg(r.Y), x), new(big.Int).Mul(c, constants.BigTwo)), divXp(tau.X, dSq))
@@ -327,13 +327,13 @@ func calcXpXpDivLambdaLambda(x, lambda, s, c, dSq *big.Int, r, tau vector) *big.
 	q.c = mulUpXpToNp(mulDown(mulDown(new(big.Int).Neg(r.Y), x), new(big.Int).Mul(s, constants.BigTwo)), divXp(tau.Y, dSq))
 
 	q.b = q.b.Add(q.b, q.c).Add(q.b, mulUp(x, x))
-	if q.b.Cmp(constants.BigZero) > 0 {
+	if q.b.Sign() > 0 {
 		q.b = divUpFixed(q.b, lambda)
 	} else {
 		q.b = divDownFixed(q.b, lambda)
 	}
 	q.a = q.a.Add(q.a, q.b)
-	if q.a.Cmp(constants.BigZero) > 0 {
+	if q.a.Sign() > 0 {
 		q.a = divUpFixed(q.a, lambda)
 	} else {
 		q.a = divDownFixed(q.a, lambda)
@@ -352,10 +352,10 @@ func (s *gyroEState) calculateInvariant(balances []*big.Int) (*big.Int, *big.Int
 
 	chi := s.calcAtAChi(x, y)
 	invariant, e := s.calcInvariantSqrt(x, y)
-	if invariant.Cmp(constants.BigZero) > 0 {
+	if invariant.Sign() > 0 {
 		e = divUpMag(e.Add(e, constants.BigOne), new(big.Int).Mul(invariant, constants.BigTwo))
 	} else {
-		if e.Cmp(constants.BigZero) > 0 {
+		if e.Sign() > 0 {
 			e = sqrt(e, big.NewInt(5))
 		} else {
 			e.Set(constants.BigPows[9])
@@ -396,7 +396,7 @@ func (s *gyroEState) calcInvariantSqrt(x, y *big.Int) (r, e *big.Int) {
 	r = r.Add(r, s.calcMinAtyAChixSqPlusAtySq(x, y))
 	e = new(big.Int).Add(mulUp(x, x), mulUp(y, y))
 	e = e.Quo(e, oneXp)
-	if r.Cmp(constants.BigZero) > 0 {
+	if r.Sign() > 0 {
 		r = sqrt(r, big.NewInt(5))
 	} else {
 		r.SetUint64(0)

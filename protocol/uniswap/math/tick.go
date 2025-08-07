@@ -3,9 +3,12 @@ package math
 import (
 	"errors"
 	"math/big"
+	"sync"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
-	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/KyberNetwork/int256"
+	"github.com/holiman/uint256"
 )
 
 const (
@@ -20,6 +23,10 @@ var (
 	Q32             = big.NewInt(1 << 32)
 	MinSqrtRatio    = big.NewInt(4295128739)                                                          // The sqrt ratio corresponding to the minimum tick that could be used on any pool.
 	MaxSqrtRatio, _ = new(big.Int).SetString("1461446703485210103287273052203988822378723970342", 10) // The sqrt ratio corresponding to the maximum tick that could be used on any pool.
+
+	Q32U256          = uint256.NewInt(1 << 32)
+	MinSqrtRatioU256 = uint256.MustFromBig(MinSqrtRatio)
+	MaxSqrtRatioU256 = uint256.MustFromBig(MaxSqrtRatio)
 )
 
 var (
@@ -27,32 +34,32 @@ var (
 	ErrInvalidSqrtRatio = errors.New("invalid sqrt ratio")
 )
 
-func mulShift(val *big.Int, mulBy *big.Int) *big.Int {
+func mulShift(val *abis.Uint256, mulBy *abis.Uint256) *abis.Uint256 {
 	return val.Mul(val, mulBy).Rsh(val, 128)
 }
 
 var (
-	sqrtConst1, _  = new(big.Int).SetString("fffcb933bd6fad37aa2d162d1a594001", 16)
-	sqrtConst2, _  = new(big.Int).SetString("100000000000000000000000000000000", 16)
-	sqrtConst3, _  = new(big.Int).SetString("fff97272373d413259a46990580e213a", 16)
-	sqrtConst4, _  = new(big.Int).SetString("fff2e50f5f656932ef12357cf3c7fdcc", 16)
-	sqrtConst5, _  = new(big.Int).SetString("ffe5caca7e10e4e61c3624eaa0941cd0", 16)
-	sqrtConst6, _  = new(big.Int).SetString("ffcb9843d60f6159c9db58835c926644", 16)
-	sqrtConst7, _  = new(big.Int).SetString("ff973b41fa98c081472e6896dfb254c0", 16)
-	sqrtConst8, _  = new(big.Int).SetString("ff2ea16466c96a3843ec78b326b52861", 16)
-	sqrtConst9, _  = new(big.Int).SetString("fe5dee046a99a2a811c461f1969c3053", 16)
-	sqrtConst10, _ = new(big.Int).SetString("fcbe86c7900a88aedcffc83b479aa3a4", 16)
-	sqrtConst11, _ = new(big.Int).SetString("f987a7253ac413176f2b074cf7815e54", 16)
-	sqrtConst12, _ = new(big.Int).SetString("f3392b0822b70005940c7a398e4b70f3", 16)
-	sqrtConst13, _ = new(big.Int).SetString("e7159475a2c29b7443b29c7fa6e889d9", 16)
-	sqrtConst14, _ = new(big.Int).SetString("d097f3bdfd2022b8845ad8f792aa5825", 16)
-	sqrtConst15, _ = new(big.Int).SetString("a9f746462d870fdf8a65dc1f90e061e5", 16)
-	sqrtConst16, _ = new(big.Int).SetString("70d869a156d2a1b890bb3df62baf32f7", 16)
-	sqrtConst17, _ = new(big.Int).SetString("31be135f97d08fd981231505542fcfa6", 16)
-	sqrtConst18, _ = new(big.Int).SetString("9aa508b5b7a84e1c677de54f3e99bc9", 16)
-	sqrtConst19, _ = new(big.Int).SetString("5d6af8dedb81196699c329225ee604", 16)
-	sqrtConst20, _ = new(big.Int).SetString("2216e584f5fa1ea926041bedfe98", 16)
-	sqrtConst21, _ = new(big.Int).SetString("48a170391f7dc42444e8fa2", 16)
+	sqrtConst1  = uint256.MustFromHex("0xfffcb933bd6fad37aa2d162d1a594001")
+	sqrtConst2  = uint256.MustFromHex("0x100000000000000000000000000000000")
+	sqrtConst3  = uint256.MustFromHex("0xfff97272373d413259a46990580e213a")
+	sqrtConst4  = uint256.MustFromHex("0xfff2e50f5f656932ef12357cf3c7fdcc")
+	sqrtConst5  = uint256.MustFromHex("0xffe5caca7e10e4e61c3624eaa0941cd0")
+	sqrtConst6  = uint256.MustFromHex("0xffcb9843d60f6159c9db58835c926644")
+	sqrtConst7  = uint256.MustFromHex("0xff973b41fa98c081472e6896dfb254c0")
+	sqrtConst8  = uint256.MustFromHex("0xff2ea16466c96a3843ec78b326b52861")
+	sqrtConst9  = uint256.MustFromHex("0xfe5dee046a99a2a811c461f1969c3053")
+	sqrtConst10 = uint256.MustFromHex("0xfcbe86c7900a88aedcffc83b479aa3a4")
+	sqrtConst11 = uint256.MustFromHex("0xf987a7253ac413176f2b074cf7815e54")
+	sqrtConst12 = uint256.MustFromHex("0xf3392b0822b70005940c7a398e4b70f3")
+	sqrtConst13 = uint256.MustFromHex("0xe7159475a2c29b7443b29c7fa6e889d9")
+	sqrtConst14 = uint256.MustFromHex("0xd097f3bdfd2022b8845ad8f792aa5825")
+	sqrtConst15 = uint256.MustFromHex("0xa9f746462d870fdf8a65dc1f90e061e5")
+	sqrtConst16 = uint256.MustFromHex("0x70d869a156d2a1b890bb3df62baf32f7")
+	sqrtConst17 = uint256.MustFromHex("0x31be135f97d08fd981231505542fcfa6")
+	sqrtConst18 = uint256.MustFromHex("0x9aa508b5b7a84e1c677de54f3e99bc9")
+	sqrtConst19 = uint256.MustFromHex("0x5d6af8dedb81196699c329225ee604")
+	sqrtConst20 = uint256.MustFromHex("0x2216e584f5fa1ea926041bedfe98")
+	sqrtConst21 = uint256.MustFromHex("0x48a170391f7dc42444e8fa2")
 )
 
 /**
@@ -60,18 +67,36 @@ var (
  * @param tick the tick for which to compute the sqrt ratio
  */
 func GetSqrtRatioAtTick(tick int) (*big.Int, error) {
+	r, err := GetSqrtRatioAtTickU256(tick)
+	if err != nil {
+		return nil, err
+	}
+	return r.ToBig(), nil
+}
+
+var sqrtRatiosAtTick sync.Map
+
+func GetSqrtRatioAtTickU256(tick int) (*abis.Uint256, error) {
 	if tick < MinTick || tick > MaxTick {
 		return nil, ErrInvalidTick
 	}
+	v, ok := sqrtRatiosAtTick.Load(tick)
+	if !ok {
+		v, _ = sqrtRatiosAtTick.LoadOrStore(tick, getSqrtRatioAtTick(tick))
+	}
+	return v.(*abis.Uint256), nil
+}
+
+func getSqrtRatioAtTick(tick int) *abis.Uint256 {
 	absTick := tick
 	if tick < 0 {
 		absTick = -tick
 	}
-	var ratio *big.Int
+	ratio := new(abis.Uint256)
 	if absTick&0x1 != 0 {
-		ratio = new(big.Int).Set(sqrtConst1)
+		ratio = ratio.Set(sqrtConst1)
 	} else {
-		ratio = new(big.Int).Set(sqrtConst2)
+		ratio = ratio.Set(sqrtConst2)
 	}
 	if (absTick & 0x2) != 0 {
 		ratio = mulShift(ratio, sqrtConst3)
@@ -131,21 +156,22 @@ func GetSqrtRatioAtTick(tick int) (*big.Int, error) {
 		ratio = mulShift(ratio, sqrtConst21)
 	}
 	if tick > 0 {
-		ratio = ratio.Div(abi.MaxUint256, ratio)
+		ratio = ratio.Div(constants.MaxU256, ratio)
 	}
 
 	// back to Q96
-	if new(big.Int).Rem(ratio, Q32).Cmp(constants.BigZero) > 0 {
-		return ratio.Div(ratio, Q32).Add(ratio, constants.BigOne), nil
+	ratio, rem := new(abis.Uint256).DivMod(ratio, Q32U256, new(abis.Uint256))
+	if !rem.IsZero() {
+		return ratio.AddUint64(ratio, 1)
 	} else {
-		return ratio.Div(ratio, Q32), nil
+		return ratio
 	}
 }
 
 var (
-	magicSqrt10001, _ = new(big.Int).SetString("255738958999603826347141", 10)
-	magicTickLow, _   = new(big.Int).SetString("3402992956809132418596140100660247210", 10)
-	magicTickHigh, _  = new(big.Int).SetString("291339464771989622907027621153398088495", 10)
+	magicSqrt10001 = int256.MustFromDec("255738958999603826347141")
+	magicTickLow   = int256.MustFromDec("3402992956809132418596140100660247210")
+	magicTickHigh  = int256.MustFromDec("291339464771989622907027621153398088495")
 )
 
 /**
@@ -154,40 +180,49 @@ var (
  * @param sqrtRatioX96 the sqrt ratio as a Q64.96 for which to compute the tick
  */
 func GetTickAtSqrtRatio(sqrtRatioX96 *big.Int) (int, error) {
-	if sqrtRatioX96.Cmp(MinSqrtRatio) < 0 || sqrtRatioX96.Cmp(MaxSqrtRatio) >= 0 {
+	return GetTickAtSqrtRatioU256(uint256.MustFromBig(sqrtRatioX96))
+}
+
+func GetTickAtSqrtRatioU256(sqrtRatioX96 *abis.Uint256) (int, error) {
+	if sqrtRatioX96.Cmp(MinSqrtRatioU256) < 0 || sqrtRatioX96.Cmp(MaxSqrtRatioU256) >= 0 {
 		return 0, ErrInvalidSqrtRatio
 	}
-	sqrtRatioX128 := new(big.Int).Lsh(sqrtRatioX96, 32)
+	sqrtRatioX128 := new(abis.Uint256).Lsh(sqrtRatioX96, 32)
 	msb, err := MostSignificantBit(sqrtRatioX128)
 	if err != nil {
 		return 0, err
 	}
-	var r *big.Int
+	var r *abis.Uint256
 	if msb >= 128 {
 		r = sqrtRatioX128.Rsh(sqrtRatioX128, uint(msb-127))
 	} else {
 		r = sqrtRatioX128.Lsh(sqrtRatioX128, uint(127-msb))
 	}
 
-	log2 := new(big.Int).Lsh(big.NewInt(msb-128), 64)
+	log2 := new(abis.Int256).Lsh(int256.NewInt(msb-128), 64)
 
-	for i := 0; i < 14; i++ {
-		r = r.Mul(r, r).Rsh(r, 127)
-		f := new(big.Int).Rsh(r, 128)
-		log2 = log2.Or(log2, new(big.Int).Lsh(f, uint(63-i)))
-		r = r.Rsh(r, uint(f.Int64()))
+	var t, f abis.Uint256
+	for range 14 {
+		t.Mul(r, r)
+		r.Rsh(&t, 127)
+		f.Rsh(r, 128)
+		t.Lsh(&f, uint(63-1))
+		// this is for Or, so we can cast the underlying words directly without copying
+		log2 = log2.Or(log2, (*abis.Int256)(&t))
+		r = r.Rsh(r, uint(f.Uint64()))
 	}
 
-	logSqrt10001 := new(big.Int).Mul(log2, magicSqrt10001)
+	logSqrt10001 := new(abis.Int256).Mul(log2, magicSqrt10001)
+	var low, high abis.Int256
 
-	tickLow := new(big.Int).Rsh(new(big.Int).Sub(logSqrt10001, magicTickLow), 128).Int64()
-	tickHigh := new(big.Int).Rsh(new(big.Int).Add(logSqrt10001, magicTickHigh), 128).Int64()
+	tickLow := low.Rsh(low.Sub(logSqrt10001, magicTickLow), 128).Uint64()
+	tickHigh := high.Rsh(high.Add(logSqrt10001, magicTickHigh), 128).Uint64()
 
 	if tickLow == tickHigh {
 		return int(tickLow), nil
 	}
 
-	sqrtRatio, err := GetSqrtRatioAtTick(int(tickHigh))
+	sqrtRatio, err := GetSqrtRatioAtTickU256(int(tickHigh))
 	if err != nil {
 		return 0, err
 	}

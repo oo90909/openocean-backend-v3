@@ -8,7 +8,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/euler"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -54,7 +53,7 @@ func (f *EulerSwapProtocolFactory) GetProtocols(from token.Token, to token.Token
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	} else if count, ok := f.countInStorage.Load(pair); ok && count.(int) == 0 {
@@ -97,7 +96,7 @@ func (f *EulerSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.countInStorage.Store(pair, 0)
 		return nil, cache.ErrCanNotLoadValue
@@ -115,10 +114,7 @@ func (f *EulerSwapProtocolFactory) getProtocol(pair string) ([]protocol.Protocol
 }
 
 func (f *EulerSwapProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
-	}
-	return crypto.Keccak256Hash(token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *EulerSwapProtocolFactory) createProtocols(addresses []common.Address, token0 token.Token, token1 token.Token, persist bool) []protocol.Protocol {
@@ -198,7 +194,7 @@ func (f *EulerSwapProtocolFactory) GetProtocolCalls(from token.Token, to token.T
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	} else if _, ok := f.countInStorage.Load(pair); !ok {
@@ -215,7 +211,7 @@ func (f *EulerSwapProtocolFactory) AfterCalled(from token.Token, to token.Token,
 		if to.SortsBefore(from) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 
 		addresses, ok := results[0].([]common.Address)
 		// if not convertible, it means the rpc error occurred so try update the state next round

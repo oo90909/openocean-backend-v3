@@ -287,8 +287,8 @@ func (sr *subRoute) description(idx uint8) trade.SubRoute {
 		}
 	}
 	return trade.SubRoute{
-		From:  sr.from.Address().Hex(),
-		To:    sr.to.Address().Hex(),
+		From:  sr.from.Hex(),
+		To:    sr.to.Hex(),
 		Parts: sr.partition,
 		Dexes: dexes,
 	}
@@ -305,7 +305,7 @@ func (sr *subRoute) computeEndureImpact(compute distribution.Compute, impact flo
 		if p, ok := sr.parent.pricesToNative[sr.to.Address()]; ok {
 			po.Set(p)
 		}
-		if pi.Cmp(constants.BigZero) != 0 && po.Cmp(constants.BigZero) != 0 {
+		if pi.Sign() != 0 && po.Sign() != 0 {
 			r := new(big.Rat).Quo(
 				new(big.Rat).SetFrac(new(big.Int).Mul(output, constants.BigPows[18]), po),
 				new(big.Rat).SetFrac(new(big.Int).Mul(input, constants.BigPows[18]), pi),

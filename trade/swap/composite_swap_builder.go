@@ -67,7 +67,7 @@ func (b *CompositeSwapBuilder) Settle() *CompositeSwapBuilder {
 func (b *CompositeSwapBuilder) In(prices []float64) []trade.Token {
 	in := make([]trade.Token, len(b.Request.In))
 	for i := range b.Request.In {
-		in[i].Address = b.Request.In[i].Address().Hex()
+		in[i].Address = b.Request.In[i].Hex()
 		in[i].Decimals = b.Request.In[i].Decimals()
 		in[i].Symbol = b.Request.In[i].Symbol()
 		in[i].Name = b.Request.In[i].Name()

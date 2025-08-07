@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"backend.v3/constants"
@@ -127,7 +128,7 @@ type swaapRfqState struct {
 func (s *swaapRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
 	size := rfq.Normalize(input, from.Decimals())
 
-	pair := fmt.Sprintf("%s%s%s", swaapRfqToken(from), constants.PairSep, swaapRfqToken(to))
+	pair := strings.Join([]string{swaapRfqToken(from), swaapRfqToken(to)}, constants.PairSep)
 	levels := s.Levels[pair]
 	output := big.NewFloat(0)
 	delta := big.NewFloat(0)
@@ -149,9 +150,6 @@ func (s *swaapRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
 	return rfq.Denormalize(output, to.Decimals())
 }
 
-func swaapRfqToken(t token.Token) common.Address {
-	if t.Native() {
-		return constants.ZeroAddress
-	}
-	return t.Address()
+func swaapRfqToken(t token.Token) string {
+	return token.NativeAsHex(t, constants.ZeroAddress)
 }

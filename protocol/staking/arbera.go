@@ -1,7 +1,6 @@
 package staking
 
 import (
-	"fmt"
 	"math/big"
 	"strings"
 	"time"
@@ -275,7 +274,7 @@ func (f *ArberaWrapperFactory) refreshIndexs() (err error) {
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			if current.Has(pair) {
 				current.Remove(pair)
 				continue
@@ -307,7 +306,7 @@ func (f *ArberaWrapperFactory) GetProtocols(from token.Token, to token.Token) []
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	p := f.protocols[pair]
 	if p != nil {
 		return []protocol.Protocol{p}
@@ -326,7 +325,7 @@ type arberaState struct {
 }
 
 func (s *arberaState) bond(amount *big.Int) *big.Int {
-	if s.TotalSupply.Cmp(constants.BigZero) == 0 || s.TokenCurSupply.Cmp(constants.BigZero) == 0 {
+	if s.TotalSupply.Sign() == 0 || s.TokenCurSupply.Sign() == 0 {
 		return constants.BigZero
 	}
 	tokenAmtSupplyRatioX96 := new(big.Int).Div(new(big.Int).Mul(amount, constants.Q96), s.TokenCurSupply)
@@ -344,7 +343,7 @@ func (s *arberaState) debond(amount *big.Int) *big.Int {
 	}
 	percAfterFeeX96 := new(big.Int).Div(new(big.Int).Mul(amountAfterFee, constants.Q96), s.TotalSupply)
 	debondAmount := new(big.Int).Div(new(big.Int).Mul(s.TokenCurSupply, percAfterFeeX96), constants.Q96)
-	if debondAmount.Cmp(constants.BigZero) > 0 {
+	if debondAmount.Sign() > 0 {
 		return debondAmount
 	}
 	return constants.BigZero

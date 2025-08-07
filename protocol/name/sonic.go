@@ -38,4 +38,5 @@ var (
 	BalancerV3GyroESonic    ProtocolName = "BalancerV3 GyroECLP"
 	Silo                    ProtocolName = "Silo"
 	TreveeStkscUSD          ProtocolName = "Trevee stkscUSD"
+	Atlantis                ProtocolName = "Atlantis"
 )

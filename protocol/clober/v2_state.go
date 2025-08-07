@@ -25,7 +25,7 @@ func (s *cloberV2State) compute(from, to token.Token, input *big.Int, feePolicy 
 	output := big.NewInt(0)
 	for _, d := range s.Depths {
 		maxAmount := feePolicy.getAmount(size, false)
-		if maxAmount.Cmp(constants.BigZero) <= 0 || d.Tick.Cmp(MIN_TICK) < 0 {
+		if maxAmount.Sign() <= 0 || d.Tick.Cmp(MIN_TICK) < 0 {
 			break
 		}
 		maxAmount = new(big.Int).Div(baseToQuote(d.Tick, maxAmount, false), s.UnitSize)

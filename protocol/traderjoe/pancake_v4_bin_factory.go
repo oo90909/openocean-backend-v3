@@ -62,7 +62,7 @@ func NewPancakeV4BinProtocolFactory(ctx protocol.Context, name name.ProtocolName
 	f.Scale().OnNotification(f, func(value string) {
 		if v, loaded := f.createOrLoadProtocol(value); v != nil && !loaded {
 			p := v.(*pancakeV4BinProtocol)
-			pair := fmt.Sprintf("%s%s%s", pancakeV4Token(p.token0), constants.PairSep, pancakeV4Token(p.token1))
+			pair := strings.Join([]string{pancakeV4Token(p.token0).Hex(), pancakeV4Token(p.token1).Hex()}, constants.PairSep)
 			f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 				if len(current) == 0 {
 					return nil, cache.ErrCanNotLoadValue // do not cache pair hasn't be accessed
@@ -185,8 +185,7 @@ func (f *PancakeV4BinProtocolFactory) storeProtocol(poolId common.Hash, key trad
 			} else if err != nil {
 				f.Logger.Error().Stringer("id", poolId).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
 			}
-		} else {
-			pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1)
+		} else if pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1); f.protocols.Has(pair) {
 			if p, loaded := f.createOrLoadProtocol(id); p != nil && !loaded {
 				f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 					if len(current) == 0 {
@@ -232,7 +231,7 @@ func (f *PancakeV4BinProtocolFactory) createProtocol(poolId common.Hash, key tra
 	after := p.AfterStateSet
 	p.AfterStateSet = func(s *pancakeV4BinState, blockNumber uint64) {
 		if s != nil && s.bins != nil {
-			p.bins.Set(&s.bins)
+			p.bins.Set(s.bins)
 		}
 		after(s, blockNumber)
 	}
@@ -249,7 +248,7 @@ func (f *PancakeV4BinProtocolFactory) GetProtocols(from token.Token, to token.To
 		token0, token1 = token1, token0
 	}
 
-	pair := fmt.Sprintf("%s%s%s", token0, constants.PairSep, token1)
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if f.nils.Has(pair) {
 		return nil
 	}
@@ -257,8 +256,8 @@ func (f *PancakeV4BinProtocolFactory) GetProtocols(from token.Token, to token.To
 		return ps
 	} else if err != cache.ErrCanNotLoadValue {
 		f.Logger.Error().
-			Stringer("token0", token0).
-			Stringer("token1", token1).
+			Str("token0", token0.Hex()).
+			Str("token1", token1.Hex()).
 			Err(err).
 			Msg("failed to get protocol")
 	}
@@ -341,8 +340,5 @@ func (f *PancakeV4BinProtocolFactory) dispatchLog(p *pancakeV4BinProtocol, log *
 }
 
 func pancakeV4Token(t token.Token) common.Address {
-	if t.Native() {
-		return constants.ZeroAddress
-	}
-	return t.Address()
+	return token.NativeAs(t, constants.ZeroAddress)
 }

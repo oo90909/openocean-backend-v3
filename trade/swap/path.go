@@ -243,8 +243,8 @@ func (pf *pathFinder) description() trade.Path {
 		}
 	}
 	return trade.Path{
-		From:   pf.from.Address().Hex(),
-		To:     pf.to.Address().Hex(),
+		From:   pf.from.Hex(),
+		To:     pf.to.Hex(),
 		Parts:  pf.partition,
 		Routes: routes,
 	}

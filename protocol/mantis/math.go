@@ -53,7 +53,7 @@ func exp(x *big.Int) *big.Int {
 		shift int64
 		z     *big.Int
 	)
-	if x.Cmp(constants.BigZero) >= 0 {
+	if x.Sign() >= 0 {
 		shift = new(big.Int).Quo(x, one).Int64()
 		z = new(big.Int).Mod(x, one)
 	} else {
@@ -70,7 +70,7 @@ func exp(x *big.Int) *big.Int {
 	}
 
 	if shift >= 0 {
-		if new(big.Int).Rsh(result, 256-uint(shift)).Cmp(constants.BigZero) > 0 {
+		if new(big.Int).Rsh(result, 256-uint(shift)).Sign() > 0 {
 			return new(big.Int).Set(math.MaxBig256)
 		}
 		return result.Lsh(result, uint(shift))

@@ -26,8 +26,8 @@ func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 
 	sign, err := p.Factory().(*NativeV2RfqProtocolFactory).client.sign(signRequestV2{
 		Chain:    p.chainName,
-		TokenIn:  nativeRfqToken(from),
-		TokenOut: nativeRfqToken(to),
+		TokenIn:  common.HexToAddress(nativeRfqToken(from)),
+		TokenOut: common.HexToAddress(nativeRfqToken(to)),
 		Amount:   amount,
 		Sender:   b.Request.Caller,
 		Receiver: receiver,

@@ -74,7 +74,7 @@ func (s *wombatState) compute(i, j int, input *big.Int) (output *big.Int) {
 	toCash := to.Cash
 	toLiability := to.Liability
 
-	if fromLiability.Cmp(constants.BigZero) == 0 || toLiability.Cmp(constants.BigZero) == 0 {
+	if fromLiability.Sign() == 0 || toLiability.Sign() == 0 {
 		return constants.BigZero
 	}
 	output = quote(fromCash, toCash, fromLiability, toLiability, fromAmount, s.Amp)
@@ -191,7 +191,7 @@ func solveQuad(b, c *big.Int) *big.Int {
 
 func exactDepositLiquidityInEquilImpl(delta, cash, liability, amp *big.Int) *big.Int {
 	r := new(big.Int)
-	if liability.Cmp(constants.BigZero) == 0 {
+	if liability.Sign() == 0 {
 		return r.Set(delta)
 	}
 

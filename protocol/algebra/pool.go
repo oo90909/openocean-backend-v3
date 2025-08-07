@@ -11,6 +11,7 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/state"
@@ -75,7 +76,8 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
 
-	if (p.ChainId() == chain.Sei || p.ChainId() == chain.Hyper) && p.tickSpacing > 0 {
+	if (p.ChainId() == chain.Sei || p.ChainId() == chain.Hyper ||
+		p.Name() == string(name.Atlantis)) && p.tickSpacing > 0 {
 		low, high := math.BitmapRange(p.tickSpacing)
 		return []*multicall.ContractCall{
 			mc.Call(
@@ -277,7 +279,7 @@ func (p *algebraProtocol) ProtocolFee(from, to token.Token) float64 {
 		if len(s.Pool.Fees) > 1 && to.SortsBefore(from) {
 			fn.SetUint64(s.Pool.Fees[1])
 		}
-		fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
+		fee, _ = fn.Quo(fn, new(big.Float).SetUint64(math.MaxFee)).Float64()
 	}
 	return fee
 }

@@ -58,7 +58,7 @@ func (s *v2StableState) invariant(balances []*big.Int, roundUp bool) *big.Int {
 	for _, b := range balances {
 		sum = sum.Add(sum, b)
 	}
-	if sum.Cmp(constants.BigZero) == 0 {
+	if sum.Sign() == 0 {
 		return sum
 	}
 

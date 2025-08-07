@@ -52,7 +52,7 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 				if a.deltaParts() == b.deltaParts() {
 					first := a.deltaExcludeGas
 					second := b.deltaExcludeGas
-					// if first.Cmp(constants.BigZero) <= 0 || second.Cmp(constants.BigZero) <= 0 {
+					// if first.Sign() <= 0 || second.Sign() <= 0 {
 					// 	first = a.delta
 					// 	second = b.delta
 					// }
@@ -91,7 +91,7 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 		slices.SortStableFunc(exclusives, func(a, b *greedyParticipant) int {
 			first := a.outputExcludeGas
 			second := b.outputExcludeGas
-			if first.Cmp(constants.BigZero) < 0 && second.Cmp(constants.BigZero) < 0 {
+			if first.Sign() < 0 && second.Sign() < 0 {
 				first = a.output
 				second = b.output
 			}
@@ -141,7 +141,7 @@ func (p *greedyParticipant) deltaParts() uint8 {
 }
 
 func (p *greedyParticipant) deltaStep() deltaStep {
-	if p.delta.Cmp(constants.BigZero) == 0 && p.deltaExcludeGas.Cmp(MinValue) == 0 {
+	if p.delta.Sign() == 0 && p.deltaExcludeGas.Cmp(MinValue) == 0 {
 		return blankStep
 	}
 	return deltaStep{
@@ -298,7 +298,7 @@ func (d *greedyDistribution[B]) participant(index int, priceToNative *big.Int, g
 func ceilOutput[B any](out ComputationOutputs[B], highParts uint8) (*big.Int, *big.Int, uint8) {
 	for parts := highParts; parts > 0; parts-- {
 		output, gas, err := out.Output(parts - 1)
-		if err == nil && output.Cmp(constants.BigZero) > 0 {
+		if err == nil && output.Sign() > 0 {
 			return output, gas, parts
 		}
 	}
@@ -307,12 +307,12 @@ func ceilOutput[B any](out ComputationOutputs[B], highParts uint8) (*big.Int, *b
 
 func floorOutput[B any](out ComputationOutputs[B], lowParts, highParts uint8) (*big.Int, *big.Int, uint8) {
 	output, gas, err := out.Output(lowParts - 1)
-	if err == nil && output.Cmp(constants.BigZero) > 0 {
+	if err == nil && output.Sign() > 0 {
 		return output, gas, lowParts
 	}
 	if highParts-lowParts <= 1 {
 		output, gas, err = out.Output(highParts - 1)
-		if err == nil && output.Cmp(constants.BigZero) > 0 {
+		if err == nil && output.Sign() > 0 {
 			return output, gas, highParts
 		}
 		return constants.BigZero, constants.BigZero, 0
@@ -320,7 +320,7 @@ func floorOutput[B any](out ComputationOutputs[B], lowParts, highParts uint8) (*
 
 	pivot := (lowParts + highParts) / 2
 	output, _, err = out.Output(pivot - 1)
-	if err == nil && output.Cmp(constants.BigZero) > 0 {
+	if err == nil && output.Sign() > 0 {
 		return floorOutput(out, lowParts, pivot)
 	}
 	return floorOutput(out, pivot, highParts)

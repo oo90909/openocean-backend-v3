@@ -1,7 +1,6 @@
 package dodo
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
@@ -90,7 +89,7 @@ func (f *DodoV1ProtocolFactory) GetProtocols(from token.Token, to token.Token) [
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
 	}
@@ -113,7 +112,7 @@ func (f *DodoV1ProtocolFactory) Add(address common.Address, base, quote token.To
 	if quote.SortsBefore(base) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	f.protocols.GetOrLoad(pair, func(s string) (protocol.Protocol, error) {
 		return f.create(address, base, quote, oracle), nil
 	})
@@ -201,7 +200,7 @@ func (f *DodoV1ProtocolFactory) registerProtocols() (err error) {
 		if quote.SortsBefore(base) {
 			token0, token1 = token1, token0
 		}
-		pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+		pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 		f.protocols.GetOrLoad(pair, func(s string) (protocol.Protocol, error) {
 			return f.create(pool, base, quote, oracles[i]), nil
 		})

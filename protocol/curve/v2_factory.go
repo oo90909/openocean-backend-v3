@@ -2,6 +2,7 @@ package curve
 
 import (
 	"fmt"
+	"strings"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/curve"
@@ -45,7 +46,7 @@ func (f *StaticCurveV2ProtocolFactory) GetProtocols(from token.Token, to token.T
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	return f.protocols[pair]
 }
 
@@ -78,7 +79,7 @@ func (f *StaticCurveV2ProtocolFactory) add(p *curveV2Protocol, tokens []token.To
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			ps, ok := f.protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0)
@@ -131,7 +132,7 @@ func (f *StaticCurveV2ProtocolFactory) addMeta(p *curveV2MetaProtocol, tokens []
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			ps, ok := f.protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0)

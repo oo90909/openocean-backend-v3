@@ -4,8 +4,9 @@ import (
 	"math/big"
 	"slices"
 
-	"backend.v3/constants"
+	"backend.v3/abis"
 	"backend.v3/protocol/uniswap/math"
+	"github.com/holiman/uint256"
 )
 
 const (
@@ -73,7 +74,7 @@ func (ticks Ticks) Update(tick int, liquidityDelta *big.Int, lower bool) Ticks {
 		current.LiquidityNet = new(big.Int).Sub(current.LiquidityNet, liquidityDelta)
 	}
 
-	if liquidityGrossAfter.Cmp(constants.BigZero) == 0 && liquidityGrossBefore.Cmp(constants.BigZero) > 0 {
+	if liquidityGrossAfter.Sign() == 0 && liquidityGrossBefore.Sign() > 0 {
 		cloned = slices.Delete(cloned, i, i+1)
 	}
 
@@ -84,21 +85,21 @@ func (ticks Ticks) Empty() bool {
 	return len(ticks) == 0
 }
 
-func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*big.Int, error) {
+func (ticks Ticks) SqrtPriceX96Limit(zeroForOne bool) (*abis.Uint256, error) {
 	var tick int
 	if zeroForOne {
 		tick = int(ticks[0].Index.Int64())
 	} else {
 		tick = int(ticks[len(ticks)-1].Index.Int64())
 	}
-	ratio, err := math.GetSqrtRatioAtTick(tick)
+	ratio, err := math.GetSqrtRatioAtTickU256(tick)
 	if err != nil {
 		return nil, err
 	}
-	if ratio.Cmp(math.MinSqrtRatio) == 0 {
-		return new(big.Int).Add(math.MinSqrtRatio, constants.BigOne), nil
-	} else if ratio.Cmp(math.MaxSqrtRatio) == 0 {
-		return new(big.Int).Sub(math.MaxSqrtRatio, constants.BigOne), nil
+	if ratio.Cmp(math.MinSqrtRatioU256) == 0 {
+		return new(abis.Uint256).AddUint64(math.MinSqrtRatioU256, 1), nil
+	} else if ratio.Cmp(math.MaxSqrtRatioU256) == 0 {
+		return new(abis.Uint256).SubUint64(math.MaxSqrtRatioU256, 1), nil
 	} else {
 		return ratio, nil
 	}
@@ -137,9 +138,9 @@ func (ticks Ticks) NextInitializedTickWithinOneWord(tick int, tickSpacing int, l
 	}
 }
 
-func (ticks Ticks) GetTick(tick int) (*big.Int, bool) {
+func (ticks Ticks) GetTick(tick int) (*abis.Uint256, bool) {
 	if i, ok := slices.BinarySearchFunc(ticks, tick, func(t Tick, v int) int { return int(t.Index.Int64()) - v }); ok {
-		return ticks[i].LiquidityNet, true
+		return uint256.MustFromBig(ticks[i].LiquidityNet), true
 	}
 	return nil, false
 }

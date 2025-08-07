@@ -24,7 +24,7 @@ func divFloor(x, y *big.Int) *big.Int {
 
 func divCeil(x, y *big.Int) *big.Int {
 	q, r := new(big.Int).QuoRem(x, y, new(big.Int))
-	if r.Cmp(constants.BigZero) > 0 {
+	if r.Sign() > 0 {
 		return q.Add(q, constants.BigOne)
 	}
 	return q
@@ -100,14 +100,14 @@ func solveQuadraticFunctionForTarget(v1, k, fairAmount *big.Int) *big.Int {
 }
 
 func solveQuadraticFunctionForTradeV2(v0, v1, delta, i, k *big.Int) *big.Int {
-	if v0.Cmp(constants.BigZero) <= 0 {
+	if v0.Sign() <= 0 {
 		panic("target is zero")
 	}
-	if delta.Cmp(constants.BigZero) == 0 {
+	if delta.Sign() == 0 {
 		return constants.BigZero
 	}
 
-	if k.Cmp(constants.BigZero) == 0 {
+	if k.Sign() == 0 {
 		v := mulFloor(i, delta)
 		if v.Cmp(v1) > 0 {
 			return v1
@@ -119,7 +119,7 @@ func solveQuadraticFunctionForTradeV2(v0, v1, delta, i, k *big.Int) *big.Int {
 	if k.Cmp(one) == 0 {
 		idelta := new(big.Int).Mul(i, delta)
 		v := new(big.Int)
-		if idelta.Cmp(constants.BigZero) == 0 {
+		if idelta.Sign() == 0 {
 		} else if new(big.Int).Mul(idelta, v1).Cmp(math.MaxBig256) <= 0 {
 			v = v.Mul(idelta, v1).Div(v, new(big.Int).Mul(v0, v0))
 		} else {
@@ -163,12 +163,12 @@ func solveQuadraticFunctionForTradeV2(v0, v1, delta, i, k *big.Int) *big.Int {
 }
 
 func generalIntegrateV2(v0, v1, v2, i, k *big.Int) *big.Int {
-	if v0.Cmp(constants.BigZero) <= 0 {
+	if v0.Sign() <= 0 {
 		panic("target is zero")
 	}
 	fairAmount := new(big.Int).Sub(v1, v2)
 	fairAmount = fairAmount.Mul(i, fairAmount)
-	if k.Cmp(constants.BigZero) == 0 {
+	if k.Sign() == 0 {
 		return fairAmount.Div(fairAmount, one)
 	}
 	v := new(big.Int).Mul(v0, v0)
@@ -182,16 +182,16 @@ func reciprocalFloor(x *big.Int) *big.Int {
 }
 
 func solveQuadraticFunctionForTargetV2(v1, delta, i, k *big.Int) *big.Int {
-	if v1.Cmp(constants.BigZero) == 0 {
+	if v1.Sign() == 0 {
 		return constants.BigZero
 	}
-	if k.Cmp(constants.BigZero) == 0 {
+	if k.Sign() == 0 {
 		return new(big.Int).Add(v1, mulFloor(i, delta))
 	}
 	ki := big.NewInt(4)
 	ki = ki.Mul(ki, k).Mul(ki, i)
 	square := new(big.Int)
-	if ki.Cmp(constants.BigZero) == 0 {
+	if ki.Sign() == 0 {
 		square.Set(one)
 	} else if new(big.Int).Mul(ki, delta).Cmp(math.MaxBig256) <= 0 {
 		square = sqrt(square.Mul(ki, delta).Div(square, v1).Add(square, one2))

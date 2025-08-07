@@ -3,12 +3,12 @@ package hashflow
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"math/big"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"backend.v3/constants"
@@ -192,7 +192,7 @@ type hashflowV3State struct {
 }
 
 func (s *hashflowV3State) compute(from, to token.Token, input *big.Int) *big.Int {
-	pair := fmt.Sprintf("%s%s%s", hashflowToken(from), constants.PairSep, hashflowToken(to))
+	pair := strings.Join([]string{hashflowToken(from), hashflowToken(to)}, constants.PairSep)
 	prices := s.Levels[pair]
 	size := rfq.Normalize(input, from.Decimals())
 	if size.Cmp(prices[0].Q) < 0 {
@@ -218,9 +218,6 @@ func (s *hashflowV3State) compute(from, to token.Token, input *big.Int) *big.Int
 	return rfq.Denormalize(output, to.Decimals())
 }
 
-func hashflowToken(t token.Token) common.Address {
-	if t.Native() {
-		return constants.ZeroAddress
-	}
-	return t.Address()
+func hashflowToken(t token.Token) string {
+	return token.NativeAsHex(t, constants.ZeroAddress)
 }

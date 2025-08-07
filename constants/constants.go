@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/holiman/uint256"
 )
 
 const (
@@ -16,6 +17,9 @@ var (
 	ZeroAddress  = common.HexToAddress("0x0000000000000000000000000000000000000000")
 	MaticAddress = common.HexToAddress("0x0000000000000000000000000000000000001010")
 	DeadAddress  = common.HexToAddress("0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000")
+
+	ZeroAddressHex = ZeroAddress.Hex()
+	EthAddressHex  = EthAddress.Hex()
 
 	FeeCollector  = common.HexToAddress("0x922164BBBd36Acf9E854AcBbF32faCC949fCAEef")
 	RebateAccount = FeeCollector
@@ -40,6 +44,14 @@ var (
 )
 
 var (
+	U256Zero = uint256.NewInt(0)
+	U256One  = uint256.NewInt(1)
+	U256Two  = uint256.NewInt(2)
+
+	MaxU256 = uint256.MustFromHex("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+)
+
+var (
 	Deadline     = big.NewInt(4294967295)
 	DeadlineTime = time.Unix(Deadline.Int64(), 0)
 )
@@ -48,6 +60,12 @@ var (
 	Q96        = new(big.Int).Exp(big.NewInt(2), big.NewInt(96), nil)
 	Q192       = new(big.Int).Exp(Q96, big.NewInt(2), nil)
 	MaxUint112 = new(big.Int).Sub(new(big.Int).Lsh(BigOne, 112), BigOne)
+	MaxUint160 = new(big.Int).Sub(new(big.Int).Exp(big.NewInt(2), big.NewInt(160), nil), BigOne)
+)
+
+var (
+	Q96U256        = uint256.MustFromBig(Q96)
+	MaxUint160U256 = uint256.MustFromBig(MaxUint160)
 )
 
 func init() {

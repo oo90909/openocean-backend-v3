@@ -109,18 +109,18 @@ func (s *susdsState) drip() *big.Int {
 
 func rpow(x, n, base *big.Int) (z *big.Int) {
 	z = new(big.Int)
-	if x.Cmp(constants.BigZero) == 0 {
-		if n.Cmp(constants.BigZero) == 0 {
+	if x.Sign() == 0 {
+		if n.Sign() == 0 {
 			z.Set(base)
 		}
 	} else {
 		half, mod := new(big.Int).QuoRem(n, constants.BigTwo, new(big.Int))
-		if mod.Cmp(constants.BigZero) == 0 {
+		if mod.Sign() == 0 {
 			z.Set(base)
 		} else {
 			z.Set(x)
 		}
-		for n := new(big.Int).Quo(n, constants.BigTwo); n.Cmp(constants.BigZero) > 0; n = n.Quo(n, constants.BigTwo) {
+		for n := new(big.Int).Quo(n, constants.BigTwo); n.Sign() > 0; n = n.Quo(n, constants.BigTwo) {
 			xx := new(big.Int).Mul(x, x)
 			xx = xx.Add(xx, half)
 			if xx.Cmp(math.MaxBig256) > 0 {
@@ -142,7 +142,7 @@ func rpow(x, n, base *big.Int) (z *big.Int) {
 
 func _divup(x, y *big.Int) (z *big.Int) {
 	z = constants.BigZero
-	if x.Cmp(constants.BigZero) != 0 {
+	if x.Sign() != 0 {
 		z = x.Sub(x, constants.BigOne).Quo(x, y).Add(x, constants.BigOne)
 	}
 	return z

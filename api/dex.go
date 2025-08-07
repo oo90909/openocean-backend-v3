@@ -859,6 +859,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3GyroESonic, showable: true},
 		{code: name.Silo, showable: true},
 		{code: name.TreveeStkscUSD, showable: true},
+		{code: name.Atlantis, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
@@ -925,6 +926,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RamsesV3Hyper, showable: true},
 		{code: name.RamsesV3CLHyper, showable: true},
 		{code: name.ProjectX, showable: true},
+		{code: name.HyperBrick, showable: true},
 	},
 }
 

@@ -37,7 +37,7 @@ func GraphIdHook(t token.Token) token.Token {
 		value, err := rdb.ExecuteScript(scriptHash, []string{
 			TokenIdsHashKey(chainId),
 			TokenIdGeneratorKey(chainId),
-		}, t.Address().Hex())
+		}, t.Hex())
 		if err != nil {
 			l := chainId.Logger().With().Str("scope", "GraphIdHook").Logger()
 			l.Error().Stringer("address", t.Address()).Err(err).Msg("failed to generate token graph id")

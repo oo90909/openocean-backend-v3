@@ -101,7 +101,7 @@ func (p *usd0Protocol) Compute(from token.Token, to token.Token, blockNumber uin
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
 		if p.usd0.Equals(to) {
-			if output.Cmp(state.Usd0Balance) > 0 || state.FloorPrice.Cmp(constants.BigZero) == 0 {
+			if output.Cmp(state.Usd0Balance) > 0 || state.FloorPrice.Sign() == 0 {
 				output = constants.BigZero
 			} else {
 				output = output.Quo(output.Mul(output, state.FloorPrice), constants.BigPows[18])

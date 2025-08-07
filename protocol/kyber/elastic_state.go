@@ -4,11 +4,11 @@ import (
 	"math/big"
 
 	"backend.v3/abis/generated/kyber"
-	"backend.v3/constants"
 	"backend.v3/protocol/kyber/entities"
 	ue "backend.v3/protocol/uniswap/entities"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
+	"github.com/holiman/uint256"
 )
 
 type elasticState struct {
@@ -28,7 +28,18 @@ func (s *elasticState) NewPool(token0, token1 token.Token, fee uint64) *entities
 }
 
 func (s *elasticState) NewUniswapPool(token0, token1 token.Token, fee uint64) *ue.Pool {
-	return ue.NewPool(token0, token1, fee, s.SqrtP, s.BaseLiquidity, int(s.CurrentTick.Int64()), int(s.TickDistance.Int64()), s.Ticks, s.Ticks, false)
+	return ue.NewPool(
+		token0,
+		token1,
+		fee,
+		uint256.MustFromBig(s.SqrtP),
+		uint256.MustFromBig(s.BaseLiquidity),
+		int(s.CurrentTick.Int64()),
+		int(s.TickDistance.Int64()),
+		s.Ticks,
+		s.Ticks,
+		false,
+	)
 }
 
 func (s *elasticState) onMint(event *kyber.KyberElasticPoolMint) (*elasticState, error) {
@@ -95,7 +106,7 @@ func (s *elasticState) onBurn(event *kyber.KyberElasticPoolBurn) (*elasticState,
 
 func (s *elasticState) onBurnRTokens(event *kyber.KyberElasticPoolBurnRTokens) (*elasticState, error) {
 	reinvestLiquidity := s.ReinvestLiquidity
-	if event.Qty0.Cmp(constants.BigZero) > 0 || event.Qty1.Cmp(constants.BigZero) > 0 {
+	if event.Qty0.Sign() > 0 || event.Qty1.Sign() > 0 {
 		deltaLiquidity := math.MulDivRoundingDown(event.Qty, reinvestLiquidity, s.TotalSupply)
 		reinvestLiquidity = new(big.Int).Sub(reinvestLiquidity, deltaLiquidity)
 	}

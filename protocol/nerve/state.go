@@ -153,7 +153,7 @@ func (st *nerveState) getD(xp []*big.Int, a *big.Int) *big.Int {
 	for _, x := range xp {
 		s = s.Add(s, x)
 	}
-	if s.Cmp(constants.BigZero) == 0 {
+	if s.Sign() == 0 {
 		return s
 	}
 
@@ -257,7 +257,7 @@ func (c *nerveState) addLiquidity(amounts []*big.Int, fees []*big.Int, totalSupp
 		balances[i] = new(big.Int).Add(c.Balances[i], b)
 	}
 
-	if c.TotalSupply == nil || c.TotalSupply.Cmp(constants.BigZero) > 0 {
+	if c.TotalSupply == nil || c.TotalSupply.Sign() > 0 {
 		adminFee := c.AdminFee
 		d := c.Constants.FeeDenominator
 		for i, b := range balances {
@@ -284,7 +284,7 @@ func (c *nerveState) removeLiquidityImbalance(amounts []*big.Int, fees []*big.In
 		balances[i] = new(big.Int).Sub(c.Balances[i], b)
 	}
 
-	if c.TotalSupply == nil || c.TotalSupply.Cmp(constants.BigZero) > 0 {
+	if c.TotalSupply == nil || c.TotalSupply.Sign() > 0 {
 		adminFee := c.AdminFee
 		d := c.Constants.FeeDenominator
 		for i, b := range balances {

@@ -58,7 +58,7 @@ func (p *balancerV2StableProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV2StableProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
+	if state == nil || state.Invariant == nil || state.Invariant.Sign() == 0 {
 		return nil
 	}
 

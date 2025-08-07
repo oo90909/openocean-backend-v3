@@ -4,7 +4,6 @@ import (
 	"math/big"
 
 	"backend.v3/abis/generated/algebra"
-	"backend.v3/constants"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/state"
 )
@@ -129,7 +128,7 @@ func (s *algebraState) onFees(fees []uint64) (*algebraState, error) {
 func (s *algebraState) onSwap(event *algebra.AlgebraPoolSwap) (*algebraState, error) {
 	amount0 := event.Amount0
 	amount1 := event.Amount1
-	if amount0.Cmp(constants.BigZero) < 0 && amount1.Cmp(constants.BigZero) < 0 { // could be possible?
+	if amount0.Sign() < 0 && amount1.Sign() < 0 { // could be possible?
 		return nil, state.ErrInvalidLogReceived
 	}
 	pool, err := s.Pool.Swap(event.Price, event.Tick, event.Liquidity)

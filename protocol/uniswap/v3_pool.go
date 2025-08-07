@@ -157,7 +157,7 @@ func (p *uniswapV3Protocol) Supports(t token.Token) bool {
 
 func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Pool.Liquidity.Cmp(constants.BigZero) == 0 {
+	if state == nil || state.Pool.Liquidity.Sign() == 0 {
 		return nil
 	}
 	gas := gasstation.GetOrDefault(p, 120_000)
@@ -344,7 +344,7 @@ func (p *uniswapV3Protocol) ProtocolFee(from, to token.Token) float64 {
 	if s := p.StaleState(); s != nil && s.Fee > 0 {
 		fn.SetUint64(s.Fee)
 	}
-	fee, _ = fn.Quo(fn, new(big.Float).SetInt(math.MaxFee)).Float64()
+	fee, _ = fn.Quo(fn, new(big.Float).SetUint64(math.MaxFee)).Float64()
 	return fee
 }
 

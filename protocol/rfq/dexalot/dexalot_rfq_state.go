@@ -3,11 +3,11 @@ package dexalot
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"math/big"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"backend.v3/constants"
@@ -163,7 +163,7 @@ type dexalotRfqState struct {
 }
 
 func (s *dexalotRfqState) compute(from, to token.Token, input *big.Int) *big.Int {
-	pair := fmt.Sprintf("%s%s%s", dexalotRfqToken(from), constants.PairSep, dexalotRfqToken(to))
+	pair := strings.Join([]string{dexalotRfqToken(from), dexalotRfqToken(to)}, constants.PairSep)
 	side := s.Orderbooks[pair].Side
 	orderbook := s.Orderbooks[pair].Orderbook
 
@@ -258,9 +258,6 @@ func calculateOrderPrice(base, quote token.Token, amounts []*big.Int, orderbook 
 	return result[1]
 }
 
-func dexalotRfqToken(t token.Token) common.Address {
-	if t.Native() {
-		return constants.ZeroAddress
-	}
-	return t.Address()
+func dexalotRfqToken(t token.Token) string {
+	return token.NativeAsHex(t, constants.ZeroAddress)
 }

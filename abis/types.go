@@ -7,7 +7,14 @@ import (
 	"backend.v3/abis/generated/erc20"
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
+	"github.com/KyberNetwork/int256"
 	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/holiman/uint256"
+)
+
+type (
+	Uint256 = uint256.Int
+	Int256  = int256.Int
 )
 
 var (

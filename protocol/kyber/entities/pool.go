@@ -3,6 +3,7 @@ package entities
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"backend.v3/protocol/kyber/math"
 	"backend.v3/protocol/uniswap/entities"
@@ -65,9 +66,11 @@ func (p *Pool) GetOutputAmount(from token.Token, amount *big.Int, sqrtPriceLimit
 
 func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int) (state SwapState, err error) {
 	if sqrtPriceLimitX96 == nil {
-		if sqrtPriceLimitX96, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
+		var price *abis.Uint256
+		if price, err = p.ticks.SqrtPriceX96Limit(zeroForOne); err != nil {
 			return
 		}
+		sqrtPriceLimitX96 = price.ToBig()
 	}
 
 	if zeroForOne {
@@ -90,7 +93,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 		}
 	}
 
-	exactInput := amountSpecified.Cmp(constants.BigZero) >= 0
+	exactInput := amountSpecified.Sign() >= 0
 
 	// keep track of swap state
 	amountRemaining := new(big.Int).Set(amountSpecified)
@@ -102,7 +105,7 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 	var step StepComputations
 	// continue swapping while specified input/output isn't satisfied or price limit not reached
-	for amountRemaining.Cmp(constants.BigZero) != 0 && state.sqrtP.Cmp(sqrtPriceLimitX96) != 0 {
+	for amountRemaining.Sign() != 0 && state.sqrtP.Cmp(sqrtPriceLimitX96) != 0 {
 		// math calculations work with the assumption that the price diff is capped to 5%
 		// since tick distance is uncapped between currentTick and nextTick
 		// we use nextTick to satisfy our assumption with MAX_TICK_DISTANCE is set to be matched this condition
@@ -172,9 +175,9 @@ func (p *Pool) swap(zeroForOne bool, amountSpecified, sqrtPriceLimitX96 *big.Int
 
 		if liquidityNet, ok := p.ticks.GetTick(step.nextTick); ok {
 			if zeroForOne {
-				state.baseL = state.baseL.Sub(state.baseL, liquidityNet)
+				state.baseL = state.baseL.Sub(state.baseL, liquidityNet.ToBig())
 			} else {
-				state.baseL = state.baseL.Add(state.baseL, liquidityNet)
+				state.baseL = state.baseL.Add(state.baseL, liquidityNet.ToBig())
 			}
 		}
 	}

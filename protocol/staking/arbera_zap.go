@@ -198,7 +198,7 @@ func v2Swap(input, inReserve, outReserve *big.Int) *big.Int {
 
 func tax(tax *big.Int, amount *big.Int) *big.Int {
 	_fee := new(big.Int).Div(new(big.Int).Mul(amount, tax), DEN)
-	if tax.Cmp(TransferFee) == 0 && _fee.Cmp(constants.BigZero) == 0 && amount.Cmp(constants.BigZero) > 0 {
+	if tax.Cmp(TransferFee) == 0 && _fee.Sign() == 0 && amount.Sign() > 0 {
 		_fee = constants.BigOne
 	}
 	return new(big.Int).Sub(amount, _fee)

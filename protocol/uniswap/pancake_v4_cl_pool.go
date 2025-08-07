@@ -155,7 +155,7 @@ func (p *pancakeV4CLProtocol) Supports(t token.Token) bool {
 
 func (p *pancakeV4CLProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Liquidity.Cmp(constants.BigZero) == 0 {
+	if state == nil || state.Liquidity.Sign() == 0 {
 		return nil
 	}
 	ticks := state.Ticks.Get()

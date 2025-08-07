@@ -3,9 +3,9 @@ package entities
 import (
 	"math/big"
 
-	"backend.v3/constants"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/token"
+	"github.com/holiman/uint256"
 )
 
 type Slot0 struct {
@@ -42,7 +42,18 @@ func (ps *PoolState) Ensure(bitmapQueryRange int16) *PoolState {
 }
 
 func (ps *PoolState) NewPool(token0, token1 token.Token, fee uint64) *Pool {
-	return NewPool(token0, token1, fee, ps.Slot0.SqrtPriceX96, ps.Liquidity, int(ps.Slot0.Tick.Int64()), int(ps.TickSpacing.Int64()), ps.Ticks, ps.TickBitmap, ps.FlatTicks)
+	return NewPool(
+		token0,
+		token1,
+		fee,
+		uint256.MustFromBig(ps.Slot0.SqrtPriceX96),
+		uint256.MustFromBig(ps.Liquidity),
+		int(ps.Slot0.Tick.Int64()),
+		int(ps.TickSpacing.Int64()),
+		ps.Ticks,
+		ps.TickBitmap,
+		ps.FlatTicks,
+	)
 }
 
 func (ps *PoolState) ModifyPosition(tickLower, tickUpper int, liquidityDelta *big.Int) (*PoolState, error) {
@@ -87,7 +98,7 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 	var flippedLower bool
 	var flipperUpper bool
 
-	if liquidityDelta.Cmp(constants.BigZero) != 0 {
+	if liquidityDelta.Sign() != 0 {
 		ps.Ticks, flippedLower = ps.Ticks.update(tickLower, liquidityDelta, false)
 		ps.Ticks, flipperUpper = ps.Ticks.update(tickUpper, liquidityDelta, true)
 		tickSpacing := int(ps.TickSpacing.Int64())
@@ -99,7 +110,7 @@ func (ps *PoolState) updatePosition(tickLower, tickUpper int, liquidityDelta *bi
 		}
 	}
 
-	if liquidityDelta.Cmp(constants.BigZero) < 0 {
+	if liquidityDelta.Sign() < 0 {
 		if flippedLower {
 			ps.Ticks.clear(tickLower)
 		}

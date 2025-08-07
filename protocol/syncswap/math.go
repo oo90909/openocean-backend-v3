@@ -58,7 +58,7 @@ func (s *syncSwapState) computeStable(from, to token.Token, input *big.Int) *big
 
 func getD(amp, xp0, xp1 *big.Int) *big.Int {
 	s := new(big.Int).Add(xp0, xp1)
-	if s.Cmp(constants.BigZero) == 0 {
+	if s.Sign() == 0 {
 		return new(big.Int)
 	}
 	if amp == nil {

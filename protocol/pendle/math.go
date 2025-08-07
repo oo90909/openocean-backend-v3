@@ -46,7 +46,7 @@ func exp(x *big.Int) *big.Int {
 	if x.Cmp(minNaturalExponent) < 0 || x.Cmp(maxNaturalExponent) > 0 || x == nil {
 		return nil
 	}
-	if x.Cmp(constants.BigZero) < 0 {
+	if x.Sign() < 0 {
 		r := exp(new(big.Int).Neg(x))
 		if r == nil {
 			return nil
@@ -245,7 +245,7 @@ func _ln_36(x *big.Int) *big.Int {
 }
 
 func ln(a *big.Int) *big.Int {
-	if a.Cmp(constants.BigZero) <= 0 {
+	if a.Sign() <= 0 {
 		return nil
 	}
 	if ln36LowerBound.Cmp(a) < 0 && a.Cmp(ln36UpperBound) < 0 {

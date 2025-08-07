@@ -1,6 +1,7 @@
 package traderjoe
 
 import (
+	"encoding/json"
 	"math/big"
 	"slices"
 	"time"
@@ -47,7 +48,7 @@ func (f *traderJoeFee) updateReferences(activeId *big.Int, ts int64) *traderJoeF
 	}
 	delta := ts - f.TimeOfLastUpdate.Int64()
 
-	if delta >= int64(f.FilterPeriod) || f.TimeOfLastUpdate.Cmp(constants.BigZero) == 0 {
+	if delta >= int64(f.FilterPeriod) || f.TimeOfLastUpdate.Sign() == 0 {
 		f.IdReference = activeId
 		if delta < int64(f.DecayPeriod) {
 			v := new(big.Int).Mul(new(big.Int).SetUint64(uint64(f.ReductionFactor)), f.VolatilityAccumulator)
@@ -74,7 +75,7 @@ func (f *traderJoeFee) baseFee(binStep uint64) *big.Int {
 
 func (f *traderJoeFee) variableFee(binStep uint64) *big.Int {
 	fee := new(big.Int)
-	if f.VariableFeeControl.Cmp(constants.BigZero) != 0 {
+	if f.VariableFeeControl.Sign() != 0 {
 		prod := new(big.Int).Mul(f.VolatilityAccumulator, new(big.Int).SetUint64(binStep))
 		fee = fee.Mul(prod, prod).Mul(fee, f.VariableFeeControl).Add(fee, big.NewInt(99)).Div(fee, big.NewInt(100))
 	}
@@ -104,9 +105,9 @@ type traderJoeBin struct {
 
 func (bin *traderJoeBin) notEmpty(swapForY bool) bool {
 	if swapForY {
-		return bin.ReserveY.Cmp(constants.BigZero) > 0
+		return bin.ReserveY.Sign() > 0
 	}
-	return bin.ReserveX.Cmp(constants.BigZero) > 0
+	return bin.ReserveX.Sign() > 0
 }
 
 func (bin *traderJoeBin) getAmounts(totalFee *big.Int, activeId *big.Int, binStep uint64, swapForY bool, input *big.Int) (in *big.Int, out *big.Int, fee *big.Int) {
@@ -144,36 +145,63 @@ func (bin *traderJoeBin) getAmounts(totalFee *big.Int, activeId *big.Int, binSte
 	return
 }
 
-type traderJoeBins []traderJoeBin
+type traderJoeBins struct {
+	bins    []traderJoeBin
+	binmaps map[int64]int
+}
 
-func (bins traderJoeBins) find(id *big.Int, swapForY, active bool) (bin traderJoeBin, ok bool) {
-	current := slices.IndexFunc(bins, func(b traderJoeBin) bool { return b.Id.Cmp(id) == 0 })
-	if current < 0 {
+func asTraderJoeBins(bins []traderJoeBin) *traderJoeBins {
+	value := &traderJoeBins{bins: bins}
+	value.binmaps = make(map[int64]int)
+	for i := range value.bins {
+		value.binmaps[value.bins[i].Id.Int64()] = i
+	}
+	return value
+}
+
+func (bins *traderJoeBins) find(id *big.Int, swapForY, active bool) (bin traderJoeBin, ok bool) {
+	current, ok := bins.binmaps[id.Int64()]
+	if !ok {
 		return
 	}
 	if active {
-		return bins[current], true
+		return bins.bins[current], true
 	}
 	if swapForY {
 		current--
 		if current >= 0 {
-			return bins[current], true
+			return bins.bins[current], true
 		}
 	} else {
 		current++
-		if current < len(bins) {
-			return bins[current], true
+		if current < len(bins.bins) {
+			return bins.bins[current], true
 		}
 	}
 	return
 }
 
+func (bins *traderJoeBins) MarshalJSON() ([]byte, error) {
+	return json.Marshal(bins.bins)
+}
+
+func (bins *traderJoeBins) UnmarshalJSON(data []byte) error {
+	if err := json.Unmarshal(data, &bins.bins); err != nil {
+		return err
+	}
+	bins.binmaps = make(map[int64]int)
+	for i := range bins.bins {
+		bins.binmaps[bins.bins[i].Id.Int64()] = i
+	}
+	return nil
+}
+
 type traderJoeState struct {
-	BinStep  uint64        `json:"step"`
-	ActiveId *big.Int      `json:"id"`
-	Reversed bool          `json:"rv"`
-	Fee      *traderJoeFee `json:"f"`
-	Bins     traderJoeBins `json:"bins"`
+	BinStep  uint64         `json:"step"`
+	ActiveId *big.Int       `json:"id"`
+	Reversed bool           `json:"rv"`
+	Fee      *traderJoeFee  `json:"f"`
+	Bins     *traderJoeBins `json:"bins"`
 }
 
 func (s *traderJoeState) compute(swapForY bool, input *big.Int) (output *big.Int) {
@@ -201,7 +229,7 @@ func (s *traderJoeState) compute(swapForY bool, input *big.Int) (output *big.Int
 			output = output.Add(output, out)
 		}
 
-		if amount.Cmp(constants.BigZero) == 0 {
+		if amount.Sign() == 0 {
 			break
 		}
 		bin, ok = s.Bins.find(binId, swapForY, false)
@@ -217,6 +245,8 @@ func (s *traderJoeState) onDepositedToBins(ids []*big.Int, amounts []*big.Int, h
 	if len(ids) != len(amounts) {
 		return nil, state.ErrInvalidLogReceived
 	}
+
+	current := s.Bins.bins
 	deltas := make([]*traderJoeBin, len(ids))
 	for i, id := range ids {
 		deltas[i] = &traderJoeBin{
@@ -226,15 +256,15 @@ func (s *traderJoeState) onDepositedToBins(ids []*big.Int, amounts []*big.Int, h
 		}
 	}
 	slices.SortStableFunc(deltas, func(a, b *traderJoeBin) int { return a.Id.Cmp(b.Id) }) // TODO maybe already sorted in logs?
-	if deltas[0].Id.Cmp(s.Bins[0].Id) < 0 || deltas[len(deltas)-1].Id.Cmp(s.Bins[len(s.Bins)-1].Id) > 0 {
+	if deltas[0].Id.Cmp(current[0].Id) < 0 || deltas[len(deltas)-1].Id.Cmp(current[len(current)-1].Id) > 0 {
 		// bin delta out of bounds
 		return nil, state.ErrInvalidLogReceived
 	}
 
-	bins := make(traderJoeBins, 0, len(s.Bins)+len(ids))
+	bins := make([]traderJoeBin, 0, len(current)+len(ids))
 	f := s.Fee
-	for i := range s.Bins {
-		id := s.Bins[i].Id
+	for i := range current {
+		id := current[i].Id
 		j, ok := slices.BinarySearchFunc(deltas, id, func(bin *traderJoeBin, id *big.Int) int { return bin.Id.Cmp(id) })
 		if ok || j > 0 {
 			if ok {
@@ -245,8 +275,8 @@ func (s *traderJoeState) onDepositedToBins(ids []*big.Int, amounts []*big.Int, h
 					// update the bin, if `ok` this branch will always meet
 					bins = append(bins, traderJoeBin{
 						Id:       id,
-						ReserveX: new(big.Int).Add(s.Bins[i].ReserveX, delta.ReserveX),
-						ReserveY: new(big.Int).Add(s.Bins[i].ReserveY, delta.ReserveY),
+						ReserveX: new(big.Int).Add(current[i].ReserveX, delta.ReserveX),
+						ReserveY: new(big.Int).Add(current[i].ReserveY, delta.ReserveY),
 					})
 					if id.Cmp(s.ActiveId) == 0 && f != nil {
 						f = f.clone().updateReferences(s.ActiveId, int64(header.Time)).updateVolatilityAccumulator(s.ActiveId)
@@ -257,11 +287,11 @@ func (s *traderJoeState) onDepositedToBins(ids []*big.Int, amounts []*big.Int, h
 				}
 			}
 			if !ok {
-				bins = append(bins, s.Bins[i])
+				bins = append(bins, current[i])
 			}
 			deltas = deltas[j:]
 		} else {
-			bins = append(bins, s.Bins[i])
+			bins = append(bins, current[i])
 		}
 	}
 
@@ -270,7 +300,7 @@ func (s *traderJoeState) onDepositedToBins(ids []*big.Int, amounts []*big.Int, h
 		ActiveId: s.ActiveId,
 		Reversed: s.Reversed,
 		Fee:      f,
-		Bins:     bins,
+		Bins:     asTraderJoeBins(bins),
 	}, nil
 }
 
@@ -283,19 +313,20 @@ func (s *traderJoeState) onWithdrawnFromBins(ids []*big.Int, amounts []*big.Int)
 		m[id.Uint64()] = amounts[i]
 	}
 
-	bins := make(traderJoeBins, len(s.Bins))
-	for i := range s.Bins {
-		id := s.Bins[i].Id
+	current := s.Bins.bins
+	bins := make([]traderJoeBin, len(current))
+	for i := range current {
+		id := current[i].Id
 		if amount, ok := m[id.Uint64()]; ok {
 			reserveX := new(big.Int).And(amount, mask)
 			reserveY := new(big.Int).Rsh(amount, 128)
 			bins[i].Id = id
-			bins[i].ReserveX = reserveX.Sub(s.Bins[i].ReserveX, reserveX)
-			bins[i].ReserveY = reserveY.Sub(s.Bins[i].ReserveY, reserveY)
+			bins[i].ReserveX = reserveX.Sub(current[i].ReserveX, reserveX)
+			bins[i].ReserveY = reserveY.Sub(current[i].ReserveY, reserveY)
 		} else {
 			bins[i].Id = id
-			bins[i].ReserveX = s.Bins[i].ReserveX
-			bins[i].ReserveY = s.Bins[i].ReserveY
+			bins[i].ReserveX = current[i].ReserveX
+			bins[i].ReserveY = current[i].ReserveY
 		}
 	}
 
@@ -304,7 +335,7 @@ func (s *traderJoeState) onWithdrawnFromBins(ids []*big.Int, amounts []*big.Int)
 		ActiveId: s.ActiveId,
 		Reversed: s.Reversed,
 		Fee:      s.Fee,
-		Bins:     bins,
+		Bins:     asTraderJoeBins(bins),
 	}, nil
 }
 
@@ -315,16 +346,17 @@ func (s *traderJoeState) onV21FlashLoan(activeId, totalFees, protocolFees *big.I
 	feeX := new(big.Int).Sub(new(big.Int).And(totalFees, mask), new(big.Int).And(protocolFees, mask))
 	feeY := new(big.Int).Sub(new(big.Int).Rsh(totalFees, 128), new(big.Int).Rsh(protocolFees, 128))
 
-	bins := make(traderJoeBins, len(s.Bins))
-	for i := range s.Bins {
-		if s.Bins[i].Id.Cmp(activeId) == 0 {
-			bins[i].Id = s.Bins[i].Id
-			bins[i].ReserveX = new(big.Int).Add(s.Bins[i].ReserveX, feeX)
-			bins[i].ReserveY = new(big.Int).Add(s.Bins[i].ReserveY, feeY)
+	current := s.Bins.bins
+	bins := make([]traderJoeBin, len(current))
+	for i := range current {
+		if current[i].Id.Cmp(activeId) == 0 {
+			bins[i].Id = current[i].Id
+			bins[i].ReserveX = new(big.Int).Add(current[i].ReserveX, feeX)
+			bins[i].ReserveY = new(big.Int).Add(current[i].ReserveY, feeY)
 		} else {
-			bins[i].Id = s.Bins[i].Id
-			bins[i].ReserveX = s.Bins[i].ReserveX
-			bins[i].ReserveY = s.Bins[i].ReserveY
+			bins[i].Id = current[i].Id
+			bins[i].ReserveX = current[i].ReserveX
+			bins[i].ReserveY = current[i].ReserveY
 		}
 	}
 
@@ -333,7 +365,7 @@ func (s *traderJoeState) onV21FlashLoan(activeId, totalFees, protocolFees *big.I
 		ActiveId: s.ActiveId,
 		Reversed: s.Reversed,
 		Fee:      s.Fee,
-		Bins:     bins,
+		Bins:     asTraderJoeBins(bins),
 	}, nil
 }
 
@@ -341,7 +373,9 @@ func (s *traderJoeState) onSwaps(ids, amountsIn, amountsOut []*big.Int, activeId
 	if len(ids) != len(amountsIn) {
 		return nil, state.ErrInvalidLogReceived
 	}
-	if activeId.Cmp(s.Bins[0].Id) < 0 || activeId.Cmp(s.Bins[len(s.Bins)-1].Id) > 0 {
+
+	current := s.Bins.bins
+	if activeId.Cmp(current[0].Id) < 0 || activeId.Cmp(current[len(current)-1].Id) > 0 {
 		// bin delta out of bounds
 		return nil, state.ErrInvalidLogReceived
 	}
@@ -356,18 +390,18 @@ func (s *traderJoeState) onSwaps(ids, amountsIn, amountsOut []*big.Int, activeId
 	}
 	slices.SortStableFunc(deltas, func(a, b *traderJoeBin) int { return a.Id.Cmp(b.Id) })
 
-	bins := make(traderJoeBins, 0, len(s.Bins))
-	for i := range s.Bins {
-		id := s.Bins[i].Id
+	bins := make([]traderJoeBin, 0, len(current))
+	for i := range current {
+		id := current[i].Id
 		j, ok := slices.BinarySearchFunc(deltas, id, func(bin *traderJoeBin, id *big.Int) int { return bin.Id.Cmp(id) })
 		if ok {
 			bins = append(bins, traderJoeBin{
 				Id:       id,
-				ReserveX: new(big.Int).Add(s.Bins[i].ReserveX, deltas[j].ReserveX),
-				ReserveY: new(big.Int).Add(s.Bins[i].ReserveY, deltas[j].ReserveY),
+				ReserveX: new(big.Int).Add(current[i].ReserveX, deltas[j].ReserveX),
+				ReserveY: new(big.Int).Add(current[i].ReserveY, deltas[j].ReserveY),
 			})
 		} else {
-			bins = append(bins, s.Bins[i])
+			bins = append(bins, current[i])
 		}
 	}
 	f := s.Fee.clone().updateReferences(s.ActiveId, int64(header.Time))
@@ -378,6 +412,6 @@ func (s *traderJoeState) onSwaps(ids, amountsIn, amountsOut []*big.Int, activeId
 		ActiveId: activeId,
 		Reversed: s.Reversed,
 		Fee:      f,
-		Bins:     bins,
+		Bins:     asTraderJoeBins(bins),
 	}, nil
 }

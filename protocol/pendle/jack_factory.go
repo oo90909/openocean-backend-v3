@@ -1,7 +1,7 @@
 package pendle
 
 import (
-	"fmt"
+	"strings"
 	"time"
 
 	"backend.v3/abis"
@@ -43,7 +43,7 @@ func (f *JackProtocolFactory) add(p protocol.Protocol, tokens []token.Token) {
 			if token1.SortsBefore(token0) {
 				token0, token1 = token1, token0
 			}
-			pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 			ps, ok := f.protocols[pair]
 			if !ok {
 				ps = make([]protocol.Protocol, 0)
@@ -62,6 +62,6 @@ func (f *JackProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 	if to.SortsBefore(from) {
 		token0, token1 = token1, token0
 	}
-	pair := fmt.Sprintf("%s%s%s", token0.Address(), constants.PairSep, token1.Address())
+	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	return f.protocols[pair]
 }

@@ -3,58 +3,108 @@ package traderjoe
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"backend.v3/pkg/solidity"
+	"github.com/KyberNetwork/int256"
 	"github.com/ethereum/go-ethereum/common/math"
+	"github.com/holiman/uint256"
 )
 
 var (
-	basisPointMax = big.NewInt(10000)
-	scale         = new(big.Int).Lsh(constants.BigOne, 128)
-	maxUint256    = math.MaxBig256
-	maxUint128    = new(big.Int).Sub(math.BigPow(2, 128), constants.BigOne)
-	realIdShift   = big.NewInt(8388608)
-	scaleOffset   = uint(128)
-	precision     = constants.BigPows[18]
-	mask          = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 128), constants.BigOne)
+	basisPointMax  = big.NewInt(10000)
+	scale          = new(big.Int).Lsh(constants.BigOne, 128)
+	maxUint256     = math.MaxBig256
+	maxUint128     = new(big.Int).Sub(math.BigPow(2, 128), constants.BigOne)
+	maxUint128U256 = uint256.MustFromBig(maxUint128)
+	realIdShift    = big.NewInt(8388608)
+	scaleOffset    = uint(128)
+	precision      = constants.BigPows[18]
+	mask           = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 128), constants.BigOne)
+	maxY           = uint256.NewInt(0x100000)
 )
 
 func power(x, y *big.Int) *big.Int {
-	if y.Cmp(constants.BigZero) == 0 {
-		return new(big.Int).Set(scale)
+	// if y.Sign() == 0 {
+	// 	return new(big.Int).Set(scale)
+	// }
+
+	// var invert bool
+	// absY := new(big.Int).Abs(y)
+	// if y.Sign() < 0 {
+	// 	invert = !invert
+	// }
+
+	// result := new(big.Int)
+	// if absY.Cmp(big.NewInt(0x100000)) < 0 {
+	// 	result.Set(scale)
+	// 	pow := new(big.Int).Set(x)
+	// 	if x.Cmp(maxUint128) > 0 {
+	// 		pow.Div(maxUint256, pow)
+	// 		invert = !invert
+	// 	}
+
+	// 	mask := big.NewInt(1)
+	// 	if new(big.Int).And(absY, mask).Sign() != 0 {
+	// 		result = result.Mul(result, pow).Rsh(result, 128)
+	// 	}
+	// 	for i := 1; i < 20; i++ {
+	// 		pow = pow.Mul(pow, pow).Rsh(pow, 128)
+	// 		if new(big.Int).And(absY, mask.Lsh(mask, 1)).Sign() != 0 {
+	// 			result = result.Mul(result, pow).Rsh(result, 128)
+	// 		}
+	// 	}
+	// }
+	// if result.Sign() == 0 {
+	// 	panic("power underflow")
+	// }
+
+	// if invert {
+	// 	return result.Div(maxUint256, result)
+	// }
+	// return result
+	return powerU256(uint256.MustFromBig(x), int256.MustFromBig(y)).ToBig()
+}
+
+func powerU256(x *abis.Uint256, y *abis.Int256) *abis.Uint256 {
+	if y.Sign() == 0 {
+		return uint256.MustFromBig(scale)
 	}
 
 	var invert bool
-	absY := new(big.Int).Abs(y)
-	if y.Cmp(constants.BigZero) < 0 {
+	absY := solidity.ToUint256(y)
+	if y.Sign() < 0 {
+		absY.Neg(absY)
 		invert = !invert
 	}
 
-	result := new(big.Int)
-	if absY.Cmp(big.NewInt(0x100000)) < 0 {
-		result.Set(scale)
-		pow := new(big.Int).Set(x)
-		if x.Cmp(maxUint128) > 0 {
-			pow.Div(maxUint256, pow)
+	result := new(abis.Uint256)
+	if absY.Cmp(maxY) < 0 {
+		result.SetFromBig(scale)
+		pow := new(abis.Uint256).Set(x)
+		if x.Cmp(maxUint128U256) > 0 {
+			pow.Div(constants.MaxU256, pow)
 			invert = !invert
 		}
 
-		mask := big.NewInt(1)
-		if new(big.Int).And(absY, mask).Cmp(constants.BigZero) != 0 {
+		t := new(abis.Uint256)
+		mask := uint256.NewInt(1)
+		if t.And(absY, mask).Sign() != 0 {
 			result = result.Mul(result, pow).Rsh(result, 128)
 		}
-		for i := 1; i < 20; i++ {
+		for range 20 {
 			pow = pow.Mul(pow, pow).Rsh(pow, 128)
-			if new(big.Int).And(absY, mask.Lsh(mask, 1)).Cmp(constants.BigZero) != 0 {
+			if t.And(absY, mask.Lsh(mask, 1)).Sign() != 0 {
 				result = result.Mul(result, pow).Rsh(result, 128)
 			}
 		}
 	}
-	if result.Cmp(constants.BigZero) == 0 {
+	if result.IsZero() {
 		panic("power underflow")
 	}
 
 	if invert {
-		return result.Div(maxUint256, result)
+		return result.Div(constants.MaxU256, result)
 	}
 	return result
 }
@@ -78,14 +128,14 @@ func shiftDivRoundDown(x, denominator *big.Int, offset uint) *big.Int {
 func shiftDivRoundUp(x, denominator *big.Int, offset uint) *big.Int {
 	result := shiftDivRoundDown(x, denominator, offset)
 	rem := new(big.Int).Mul(x, new(big.Int).Lsh(constants.BigOne, offset))
-	if rem.Mod(rem, denominator).Cmp(constants.BigZero) != 0 {
+	if rem.Mod(rem, denominator).Sign() != 0 {
 		result = result.Add(result, constants.BigOne)
 	}
 	return result
 }
 
 func endOfDivRoundDown(x, y, denominator, prod0, prod1 *big.Int) (result *big.Int) {
-	if prod1.Cmp(constants.BigZero) == 0 {
+	if prod1.Sign() == 0 {
 		result = new(big.Int).Div(prod0, denominator)
 	} else {
 		if prod1.Cmp(denominator) >= 0 {
@@ -105,7 +155,7 @@ func endOfDivRoundDown(x, y, denominator, prod0, prod1 *big.Int) (result *big.In
 		prod0 = prod0.Div(prod0, lpotdod)
 
 		// Flip lpotdod such that it is 2^256 / lpotdod. If lpotdod is zero, then it becomes one
-		if lpotdod.Cmp(constants.BigZero) == 0 {
+		if lpotdod.Sign() == 0 {
 			lpotdod.SetUint64(1)
 		}
 		lpotdod = math.U256(lpotdod.Div(new(big.Int).Add(math.MaxBig256, constants.BigOne), lpotdod))
@@ -134,10 +184,10 @@ func endOfDivRoundDown(x, y, denominator, prod0, prod1 *big.Int) (result *big.In
 func mulShiftRoundDown(x, y *big.Int, offset uint) *big.Int {
 	prod0, prod1 := prods(x, y)
 	result := new(big.Int)
-	if prod0.Cmp(constants.BigZero) != 0 {
+	if prod0.Sign() != 0 {
 		result = result.Rsh(prod0, offset)
 	}
-	if prod1.Cmp(constants.BigZero) != 0 {
+	if prod1.Sign() != 0 {
 		if prod1.Cmp(new(big.Int).Lsh(constants.BigOne, offset)) >= 0 {
 			panic("mulShiftRoundDown overflow")
 		}
@@ -149,7 +199,7 @@ func mulShiftRoundDown(x, y *big.Int, offset uint) *big.Int {
 func mulShiftRoundUp(x, y *big.Int, offset uint) *big.Int {
 	result := mulShiftRoundDown(x, y, offset)
 	rem := new(big.Int).Mul(x, y)
-	if rem.Mod(rem, new(big.Int).Lsh(constants.BigOne, offset)).Cmp(constants.BigZero) != 0 {
+	if rem.Mod(rem, new(big.Int).Lsh(constants.BigOne, offset)).Sign() != 0 {
 		result = result.Add(result, constants.BigOne)
 	}
 	return result

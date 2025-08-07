@@ -65,7 +65,7 @@ func flowToSpent(paidFlow *big.Int, inBase, isBuy bool) *big.Int {
 	if inBase != isBuy {
 		spent.Neg(spent)
 	}
-	if spent.Cmp(constants.BigZero) < 0 {
+	if spent.Sign() < 0 {
 		return spent.SetUint64(0)
 	}
 	return solidity.U128(spent)
@@ -132,7 +132,7 @@ func deriveFlowPrice(price, liq, flow *big.Int, inBase, isBuy bool) (curvePrice 
 }
 
 func calcBaseFlowPirce(price, liq, flow *big.Int, isBuy bool) *big.Int {
-	if liq.Cmp(constants.BigZero) == 0 {
+	if liq.Sign() == 0 {
 		return new(big.Int).Set(solidity.MaxUint128)
 	}
 
@@ -154,7 +154,7 @@ func calcBaseFlowPirce(price, liq, flow *big.Int, isBuy bool) *big.Int {
 func calcQuoteFlowPrice(price, liq, flow *big.Int, isBuy bool) *big.Int {
 	invPrice := recipQ64(price)
 	invNext := calcBaseFlowPirce(invPrice, liq, flow, !isBuy)
-	if invNext.Cmp(constants.BigZero) == 0 {
+	if invNext.Sign() == 0 {
 		return new(big.Int).Set(maxSqrtRatio)
 	}
 	return invNext.Add(recipQ64(invNext), constants.BigOne)

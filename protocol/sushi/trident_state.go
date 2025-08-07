@@ -18,7 +18,7 @@ type totals struct {
 }
 
 func (t *totals) toElastic(base *big.Int) *big.Int {
-	if t.Base.Cmp(constants.BigZero) == 0 {
+	if t.Base.Sign() == 0 {
 		return base
 	}
 	elastic := new(big.Int).Mul(base, t.Elastic)
@@ -26,7 +26,7 @@ func (t *totals) toElastic(base *big.Int) *big.Int {
 }
 
 func (t *totals) toBase(elastic *big.Int) *big.Int {
-	if t.Elastic.Cmp(constants.BigZero) == 0 {
+	if t.Elastic.Sign() == 0 {
 		return elastic
 	}
 	base := new(big.Int).Mul(elastic, t.Base)

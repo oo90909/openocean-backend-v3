@@ -33,8 +33,8 @@ func (s *sovereignState) getSwapFeeInBips(token0 bool, amountIn *big.Int) *big.I
 		minThresholdToken1Cache := s.MinThresholdToken1
 		maxThresholdToken1Cache := s.MaxThresholdToken1
 		numStepsToken0FeeCurveCache := s.NumStepsToken0FeeCurve
-		if s.MinThresholdToken1.Cmp(constants.BigZero) == 0 ||
-			s.MaxThresholdToken1.Cmp(constants.BigZero) == 0 ||
+		if s.MinThresholdToken1.Sign() == 0 ||
+			s.MaxThresholdToken1.Sign() == 0 ||
 			s.MaxThresholdToken1.Cmp(s.MinThresholdToken1) <= 0 {
 			return constants.BigZero
 		}

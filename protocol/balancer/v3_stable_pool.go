@@ -5,7 +5,6 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
-	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -48,7 +47,7 @@ func (p *balancerV3StableProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV3StableProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Paused || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
+	if state == nil || state.Paused || state.Invariant == nil || state.Invariant.Sign() == 0 {
 		return nil
 	}
 
@@ -103,7 +102,7 @@ func (p *balancerV3StableSurgeProtocol) Calls() []*multicall.ContractCall {
 
 func (p *balancerV3StableSurgeProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Paused || state.Invariant == nil || state.Invariant.Cmp(constants.BigZero) == 0 {
+	if state == nil || state.Paused || state.Invariant == nil || state.Invariant.Sign() == 0 {
 		return nil
 	}
 

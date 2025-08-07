@@ -4,8 +4,10 @@ import (
 	"errors"
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
-	"github.com/ethereum/go-ethereum/accounts/abi"
+	"backend.v3/pkg/solidity"
+	"github.com/holiman/uint256"
 )
 
 var (
@@ -15,47 +17,41 @@ var (
 )
 var MaxUint160 = new(big.Int).Sub(new(big.Int).Exp(big.NewInt(2), big.NewInt(160), nil), constants.BigOne)
 
-func multiplyIn256(x, y *big.Int) *big.Int {
-	product := new(big.Int).Mul(x, y)
-	return product.And(product, abi.MaxUint256)
-}
-
-func addIn256(x, y *big.Int) *big.Int {
-	sum := new(big.Int).Add(x, y)
-	return sum.And(sum, abi.MaxUint256)
-}
-
-func GetAmount0Delta(sqrtRatioAX96, sqrtRatioBX96, liquidity *big.Int, roundUp bool) *big.Int {
+func GetAmount0Delta(sqrtRatioAX96, sqrtRatioBX96, liquidity *abis.Uint256, roundUp bool) *abis.Uint256 {
 	if sqrtRatioAX96.Cmp(sqrtRatioBX96) >= 0 {
 		sqrtRatioAX96, sqrtRatioBX96 = sqrtRatioBX96, sqrtRatioAX96
 	}
 
-	numerator1 := new(big.Int).Lsh(liquidity, 96)
-	numerator2 := new(big.Int).Sub(sqrtRatioBX96, sqrtRatioAX96)
+	numerator1 := new(abis.Uint256).Lsh(liquidity, 96)
+	numerator2 := new(abis.Uint256).Sub(sqrtRatioBX96, sqrtRatioAX96)
 
 	if roundUp {
-		return MulDivRoundingUp(MulDivRoundingUp(numerator1, numerator2, sqrtRatioBX96), constants.BigOne, sqrtRatioAX96)
+		return DivRoundingUp(MulDivRoundingUpU256(numerator1, numerator2, sqrtRatioBX96), sqrtRatioAX96)
 	}
-	return numerator1.Mul(numerator1, numerator2).Div(numerator1, sqrtRatioBX96).Div(numerator1, sqrtRatioAX96)
+	// TODO check overflow
+	result, _, _ := solidity.MulDivFull(numerator1, numerator2, sqrtRatioBX96)
+	return result.Div(result, sqrtRatioAX96)
 }
 
-func GetAmount1Delta(sqrtRatioAX96, sqrtRatioBX96, liquidity *big.Int, roundUp bool) *big.Int {
+func GetAmount1Delta(sqrtRatioAX96, sqrtRatioBX96, liquidity *abis.Uint256, roundUp bool) *abis.Uint256 {
 	if sqrtRatioAX96.Cmp(sqrtRatioBX96) >= 0 {
 		sqrtRatioAX96, sqrtRatioBX96 = sqrtRatioBX96, sqrtRatioAX96
 	}
 
+	delta := new(abis.Uint256).Sub(sqrtRatioBX96, sqrtRatioAX96)
 	if roundUp {
-		return MulDivRoundingUp(liquidity, new(big.Int).Sub(sqrtRatioBX96, sqrtRatioAX96), constants.Q96)
+		return MulDivRoundingUpU256(liquidity, delta, constants.Q96U256)
 	}
-	delta := new(big.Int).Sub(sqrtRatioBX96, sqrtRatioAX96)
-	return delta.Mul(liquidity, delta).Div(delta, constants.Q96)
+	// TODO check overflow
+	result, _, _ := solidity.MulDivFull(liquidity, delta, constants.Q96U256)
+	return result
 }
 
-func GetNextSqrtPriceFromInput(sqrtPX96, liquidity, amountIn *big.Int, zeroForOne bool) (*big.Int, error) {
-	if sqrtPX96.Cmp(constants.BigZero) <= 0 {
+func GetNextSqrtPriceFromInput(sqrtPX96, liquidity, amountIn *abis.Uint256, zeroForOne bool) (*abis.Uint256, error) {
+	if sqrtPX96.Sign() <= 0 {
 		return nil, ErrSqrtPriceLessThanZero
 	}
-	if liquidity.Cmp(constants.BigZero) <= 0 {
+	if liquidity.Sign() <= 0 {
 		return nil, ErrLiquidityLessThanZero
 	}
 	if zeroForOne {
@@ -64,11 +60,11 @@ func GetNextSqrtPriceFromInput(sqrtPX96, liquidity, amountIn *big.Int, zeroForOn
 	return getNextSqrtPriceFromAmount1RoundingDown(sqrtPX96, liquidity, amountIn, true)
 }
 
-func GetNextSqrtPriceFromOutput(sqrtPX96, liquidity, amountOut *big.Int, zeroForOne bool) (*big.Int, error) {
-	if sqrtPX96.Cmp(constants.BigZero) <= 0 {
+func GetNextSqrtPriceFromOutput(sqrtPX96, liquidity, amountOut *abis.Uint256, zeroForOne bool) (*abis.Uint256, error) {
+	if sqrtPX96.Sign() <= 0 {
 		return nil, ErrSqrtPriceLessThanZero
 	}
-	if liquidity.Cmp(constants.BigZero) <= 0 {
+	if liquidity.Sign() <= 0 {
 		return nil, ErrLiquidityLessThanZero
 	}
 	if zeroForOne {
@@ -77,46 +73,46 @@ func GetNextSqrtPriceFromOutput(sqrtPX96, liquidity, amountOut *big.Int, zeroFor
 	return getNextSqrtPriceFromAmount0RoundingUp(sqrtPX96, liquidity, amountOut, false)
 }
 
-func getNextSqrtPriceFromAmount0RoundingUp(sqrtPX96, liquidity, amount *big.Int, add bool) (*big.Int, error) {
-	if amount.Cmp(constants.BigZero) == 0 {
+func getNextSqrtPriceFromAmount0RoundingUp(sqrtPX96, liquidity, amount *abis.Uint256, add bool) (*abis.Uint256, error) {
+	if amount.IsZero() {
 		return sqrtPX96, nil
 	}
 
-	numerator1 := new(big.Int).Lsh(liquidity, 96)
+	numerator1 := new(abis.Uint256).Lsh(liquidity, 96)
+	t := new(abis.Uint256)
+	product := new(abis.Uint256).Mul(amount, sqrtPX96)
 	if add {
-		product := multiplyIn256(amount, sqrtPX96)
-		if new(big.Int).Div(product, amount).Cmp(sqrtPX96) == 0 {
-			denominator := addIn256(numerator1, product)
+		if t.Div(product, amount).Cmp(sqrtPX96) == 0 {
+			denominator := new(abis.Uint256).Add(numerator1, product)
 			if denominator.Cmp(numerator1) >= 0 {
-				return MulDivRoundingUp(numerator1, sqrtPX96, denominator), nil
+				return MulDivRoundingUpU256(numerator1, sqrtPX96, denominator), nil
 			}
 		}
-		return MulDivRoundingUp(numerator1, constants.BigOne, new(big.Int).Add(new(big.Int).Div(numerator1, sqrtPX96), amount)), nil
+		return DivRoundingUp(numerator1, t.Add(t.Div(numerator1, sqrtPX96), amount)), nil
 	}
 
-	product := multiplyIn256(amount, sqrtPX96)
-	if new(big.Int).Div(product, amount).Cmp(sqrtPX96) != 0 {
+	if t.Div(product, amount).Cmp(sqrtPX96) != 0 {
 		return nil, ErrInvariant
 	}
 	if numerator1.Cmp(product) <= 0 {
 		return nil, ErrInvariant
 	}
-	denominator := new(big.Int).Sub(numerator1, product)
-	return MulDivRoundingUp(numerator1, sqrtPX96, denominator), nil
+	denominator := new(abis.Uint256).Sub(numerator1, product)
+	return MulDivRoundingUpU256(numerator1, sqrtPX96, denominator), nil
 }
 
-func getNextSqrtPriceFromAmount1RoundingDown(sqrtPX96, liquidity, amount *big.Int, add bool) (*big.Int, error) {
+func getNextSqrtPriceFromAmount1RoundingDown(sqrtPX96, liquidity, amount *abis.Uint256, add bool) (*abis.Uint256, error) {
 	if add {
-		quotient := new(big.Int)
-		if amount.Cmp(MaxUint160) <= 0 {
+		quotient := new(abis.Uint256)
+		if amount.Cmp(constants.MaxUint160U256) <= 0 {
 			quotient = quotient.Lsh(amount, 96).Div(quotient, liquidity)
 		} else {
-			quotient = quotient.Mul(amount, constants.Q96).Div(quotient, liquidity)
+			quotient = quotient.Mul(amount, constants.Q96U256).Div(quotient, liquidity)
 		}
 		return quotient.Add(sqrtPX96, quotient), nil
 	}
 
-	quotient := MulDivRoundingUp(amount, constants.Q96, liquidity)
+	quotient := MulDivRoundingUpU256(amount, constants.Q96U256, liquidity)
 	if sqrtPX96.Cmp(quotient) <= 0 {
 		return nil, ErrInvariant
 	}
@@ -124,10 +120,22 @@ func getNextSqrtPriceFromAmount1RoundingDown(sqrtPX96, liquidity, amount *big.In
 }
 
 func MulDivRoundingUp(a, b, denominator *big.Int) *big.Int {
-	product := new(big.Int).Mul(a, b)
-	result, remainder := product.QuoRem(product, denominator, new(big.Int))
-	if remainder.Cmp(constants.BigZero) != 0 {
-		result = result.Add(result, constants.BigOne)
+	return MulDivRoundingUpU256(uint256.MustFromBig(a), uint256.MustFromBig(b), uint256.MustFromBig(denominator)).ToBig()
+}
+
+func MulDivRoundingUpU256(a, b, denominator *abis.Uint256) *abis.Uint256 {
+	// TODO check overflow
+	result, remainder, _ := solidity.MulDivFull(a, b, denominator)
+	if remainder != nil && !remainder.IsZero() {
+		result.AddUint64(result, 1)
+	}
+	return result
+}
+
+func DivRoundingUp(a, denominator *abis.Uint256) *abis.Uint256 {
+	result, remainder := new(abis.Uint256).DivMod(a, denominator, new(abis.Uint256))
+	if !remainder.IsZero() {
+		result.AddUint64(result, 1)
 	}
 	return result
 }

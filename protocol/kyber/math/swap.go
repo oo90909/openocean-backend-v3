@@ -29,7 +29,7 @@ func ComputeSwapStep(liquidity, currentSqrtP, targetSqrtP, specifiedAmount *big.
 		nextSqrtP = targetSqrtP
 	}
 	absDelta := new(big.Int).Abs(amountIn)
-	if nextSqrtP.Cmp(constants.BigZero) == 0 {
+	if nextSqrtP.Sign() == 0 {
 		deltaL = estimateIncrementalLiquidity(absDelta, liquidity, currentSqrtP, feeInFeeUnits, exactInput, zeroForOne)
 		nextSqrtP = getFinalPrice(absDelta, liquidity, deltaL, currentSqrtP, exactInput, zeroForOne)
 	} else {

@@ -3,7 +3,6 @@ package uniswap
 import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/uniswap"
-	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -82,7 +81,7 @@ func (f *XFaiProtocolFactory) getProtocol(quote string) (protocol.Protocol, erro
 	if err != nil {
 		return nil, err
 	} else if len(stored) == 0 || slices.Every(stored, func(_ int, e *storage.StoredProtocol) bool {
-		return e.Id == constants.ZeroAddress.Hex()
+		return e.Id == constants.ZeroAddressHex
 	}) {
 		f.nilsInStorage.Add(quote)
 		return nil, cache.ErrCanNotLoadValue
@@ -92,10 +91,7 @@ func (f *XFaiProtocolFactory) getProtocol(quote string) (protocol.Protocol, erro
 }
 
 func (f *XFaiProtocolFactory) identifier(quote token.Token) string {
-	if config.GrpcStorage() {
-		return crypto.Keccak256Hash(f.Address.Bytes(), quote.Address().Bytes()).Hex()
-	}
-	return crypto.Keccak256Hash(quote.Address().Bytes()).Hex()
+	return crypto.Keccak256Hash(f.Address.Bytes(), quote.Address().Bytes()).Hex()
 }
 
 func (f *XFaiProtocolFactory) createProtocol(address common.Address, quote token.Token, persist bool) protocol.Protocol {

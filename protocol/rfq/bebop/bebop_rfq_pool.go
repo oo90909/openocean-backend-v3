@@ -27,7 +27,7 @@ type bebopRfqProtocol struct {
 }
 
 func (p *bebopRfqProtocol) Supports(t token.Token) bool {
-	return p.tokens.Has(bebopRfqToken(t))
+	return p.tokens.Has(common.HexToAddress(bebopRfqToken(t)))
 }
 
 func (p *bebopRfqProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
@@ -38,7 +38,7 @@ func (p *bebopRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
-	pair := fmt.Sprintf("%s%s%s", bebopRfqToken(from), constants.PairSep, bebopRfqToken(to))
+	pair := strings.Join([]string{bebopRfqToken(from), bebopRfqToken(to)}, constants.PairSep)
 	if levels, ok := state.Levels[pair]; !ok || len(levels) == 0 {
 		return nil
 	}
@@ -54,8 +54,8 @@ func (p *bebopRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 	receiver := p.Receiver(b, args)
 
 	quote, err := p.Factory().(*BebopRfqProtocolFactory).client.quote(p.chainName, &quoteRequest{
-		SellTokens:      bebopRfqToken(from),
-		BuyTokens:       bebopRfqToken(to),
+		SellTokens:      common.HexToAddress(bebopRfqToken(from)),
+		BuyTokens:       common.HexToAddress(bebopRfqToken(to)),
 		SellAmounts:     amount.String(),
 		TakerAddress:    b.Request.Caller,
 		ReceiverAddress: receiver,

@@ -69,7 +69,7 @@ func calculateQuadratic(a, mb, square, mc *big.Int) *big.Int {
 
 func sqrt(input, tolerance *big.Int) *big.Int {
 	r := new(big.Int)
-	if input.Cmp(constants.BigZero) == 0 {
+	if input.Sign() == 0 {
 		return r.Set(input)
 	}
 
@@ -231,7 +231,7 @@ func mulUpXpToNp(a, b *big.Int) *big.Int {
 	b1, b2 := new(big.Int).QuoRem(b, base, new(big.Int))
 	prod1 := new(big.Int).Mul(a, b1)
 	prod2 := new(big.Int).Mul(a, b2)
-	if prod1.Cmp(constants.BigZero) <= 0 && prod2.Cmp(constants.BigZero) <= 0 {
+	if prod1.Sign() <= 0 && prod2.Sign() <= 0 {
 		return prod2.Quo(prod2, base).Add(prod1, prod2).Quo(prod2, base)
 	}
 	return prod2.Quo(prod2, base).Add(prod1, prod2).Sub(prod2, constants.BigOne).Quo(prod2, base).Add(prod2, constants.BigOne)
@@ -242,7 +242,7 @@ func mulDownXpToNp(a, b *big.Int) *big.Int {
 	b1, b2 := new(big.Int).QuoRem(b, base, new(big.Int))
 	prod1 := new(big.Int).Mul(a, b1)
 	prod2 := new(big.Int).Mul(a, b2)
-	if prod1.Cmp(constants.BigZero) >= 0 && prod2.Cmp(constants.BigZero) >= 0 {
+	if prod1.Sign() >= 0 && prod2.Sign() >= 0 {
 		return prod2.Quo(prod2, base).Add(prod1, prod2).Quo(prod2, base)
 	}
 	return prod2.Quo(prod2, base).Add(prod1, prod2).Add(prod2, constants.BigOne).Quo(prod2, base).Sub(prod2, constants.BigOne)
@@ -250,15 +250,15 @@ func mulDownXpToNp(a, b *big.Int) *big.Int {
 
 func divUpMag(a, b *big.Int) *big.Int {
 	r := new(big.Int)
-	if a.Cmp(constants.BigZero) == 0 {
+	if a.Sign() == 0 {
 		return r
 	}
-	if b.Cmp(constants.BigZero) < 0 {
+	if b.Sign() < 0 {
 		b = new(big.Int).Neg(b)
 		a = new(big.Int).Neg(a)
 	}
 	one := constants.BigPows[18]
-	if a.Cmp(constants.BigZero) > 0 {
+	if a.Sign() > 0 {
 		return r.Mul(a, one).Sub(r, constants.BigOne).Quo(r, b).Add(r, constants.BigOne)
 	}
 	return r.Mul(a, one).Add(r, constants.BigOne).Quo(r, b).Sub(r, constants.BigOne)

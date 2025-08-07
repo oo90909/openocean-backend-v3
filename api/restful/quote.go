@@ -61,7 +61,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 			quote := trade.Quote{
 				In: trade.Token{
 					Token: storage.Token{
-						Address:  request.In.Address().Hex(),
+						Address:  request.In.Hex(),
 						Decimals: request.In.Decimals(),
 						Symbol:   request.In.Symbol(),
 						Name:     request.In.Name(),
@@ -70,7 +70,7 @@ func handleQuote(c *gin.Context, wp *workerpool.WorkerPool) {
 				},
 				Out: trade.Token{
 					Token: storage.Token{
-						Address:  request.Out.Address().Hex(),
+						Address:  request.Out.Hex(),
 						Decimals: request.Out.Decimals(),
 						Symbol:   request.Out.Symbol(),
 						Name:     request.Out.Name(),
@@ -129,14 +129,14 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 	}
 
 	amount, ok := new(big.Int).SetString(c.Query("amount"), 10)
-	if !ok || amount.Cmp(constants.BigZero) <= 0 {
+	if !ok || amount.Sign() <= 0 {
 		err = goerrors.New("invalid input amount")
 		return
 	}
 	request.Amount = amount
 
 	gasPrice, ok := new(big.Int).SetString(c.Query("gasPrice"), 10)
-	if !ok || gasPrice.Cmp(constants.BigZero) <= 0 {
+	if !ok || gasPrice.Sign() <= 0 {
 		err = goerrors.New("invalid gas price")
 		return
 	}
