@@ -170,7 +170,7 @@ func (p *dusxProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(1_110_000)
+	gas := big.NewInt(2_100_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
 		if p.dusx.Equals(to) {

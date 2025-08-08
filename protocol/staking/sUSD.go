@@ -120,7 +120,7 @@ func (p *sUSDProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(90_000)
+	gas := big.NewInt(180_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		if state.SystemActive || state.IssuanceActive || state.RateIsInvalid {
 			return constants.BigZero, gas, nil

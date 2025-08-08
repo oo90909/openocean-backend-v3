@@ -11,6 +11,7 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/config"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
@@ -99,8 +100,14 @@ func (p *angleTransmuterProtocol) Compute(from token.Token, to token.Token, bloc
 	if state == nil || len(state.Tokens) != len(collaterals) {
 		return nil
 	}
+	var gasUsed uint64
+	if p.ChainId() == chain.Base {
+		gasUsed = 190_000
+	} else {
+		gasUsed = 400_000
+	}
 
-	gas := gasstation.GetOrDefault(p, 180_000)
+	gas := gasstation.GetOrDefault(p, gasUsed)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		if p.agToken.Equals(from) {
 			i := slices.IndexFunc(collaterals, func(v token.Token) bool { return v.Equals(to) })
