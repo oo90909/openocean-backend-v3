@@ -96,6 +96,8 @@ func registerSeiFactories(ctx protocol.Context) {
 				Variant:        variant.Dragon,
 				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
 			},
+		).Disable(
+			common.HexToAddress("0xd0a359AA99937e2e94E0077B09D9BE35A8558B57"),
 		),
 	)
 
