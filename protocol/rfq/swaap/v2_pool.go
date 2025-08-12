@@ -67,7 +67,7 @@ func (p *swaapRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		ReferralFees: 0, // e.g. 0.0001 for 1bps
 	})
 	if err != nil {
-		p.pauser.PauseDuration(30 * time.Minute)
+		p.pauser.PauseDuration(5 * time.Minute)
 		panic(err)
 	}
 
