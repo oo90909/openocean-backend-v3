@@ -1117,6 +1117,17 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x21E27a5E5513D6e65C4f830167390997aA84843a"),
 			token.EtherOnChain(ctx.ChainId()),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // stETH
+		).AddNg(
+			common.HexToAddress("0x00836Fe54625BE242BcFA286207795405ca4fD10"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"), 18), // SUSDS
+			ethTokens["usdt"],
+		).AddWithPoolToken(
+			common.HexToAddress("0xDC24316b9AE028F1497c275EB9192a3Ea0f67022"),
+			[]token.Token{
+				token.EtherOnChain(ctx.ChainId()),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // stETH
+			},
+			common.HexToAddress("0x06325440D014e39736583c165C2963BA99fAf14E"),
 		),
 	)
 
