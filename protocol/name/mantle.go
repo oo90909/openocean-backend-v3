@@ -19,4 +19,5 @@ var (
 	NativeMantle      ProtocolName = "Native"
 	FusionXV2         ProtocolName = "FusionXV2"
 	UniswapV3Mantle   ProtocolName = "UniswapV3"
+	PendleMantle      ProtocolName = "Pendle"
 )

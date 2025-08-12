@@ -61,4 +61,5 @@ const (
 	NativeV2Bsc       ProtocolName = "NativeV2"
 	UniswapV4Bsc      ProtocolName = "UniswapV4"
 	BebopBsc          ProtocolName = "Bebop"
+	PendleBsc         ProtocolName = "Pendle"
 )

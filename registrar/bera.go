@@ -5,6 +5,7 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -144,6 +145,16 @@ func registerBeraFactories(ctx protocol.Context) {
 			name.SwBera,
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),                                                                 // wBera
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x118D2cEeE9785eaf70C15Cd74CD84c9f8c3EeC9a"), 18), // sWBERA
+		),
+	)
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleBera,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
 		),
 	)
 

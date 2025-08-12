@@ -20,6 +20,7 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/dexalot"
@@ -733,6 +734,17 @@ func registerBaseFactories(ctx protocol.Context) {
 	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
 	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	// ))
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleBase,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
+		),
+	)
+
 	registerBaseAngle(ctx)
 
 }

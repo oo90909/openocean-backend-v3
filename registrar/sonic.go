@@ -534,6 +534,16 @@ func registerSonicFactories(ctx protocol.Context) {
 		},
 	))
 
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleSonic,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
+		),
+	)
+
 	registerSonicCurves(ctx)
 	registerSonicStableJack(ctx)
 }

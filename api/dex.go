@@ -178,6 +178,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NativeV2Bsc, showable: true},
 		{code: name.UniswapV4Bsc, showable: true},
 		{code: name.BebopBsc, showable: false},
+		{code: name.PendleBsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -321,6 +322,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BebopArb, showable: false},
 		{code: name.DexalotArb, showable: true},
 		{code: name.MIMSwapArb, showable: true},
+		{code: name.PendleArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -387,6 +389,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AngleBase, showable: true},
 		{code: name.BalancerV3StableBase, showable: true},
 		{code: name.BalancerV3WeightedBase, showable: true},
+		{code: name.PendleBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -468,6 +471,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedOp, showable: true},
 		{code: name.BalancerV3GyroEOp, showable: true},
 		{code: name.BebopOp, showable: false},
+		{code: name.PendleOp, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
@@ -754,6 +758,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NativeMantle, showable: false},
 		{code: name.FusionXV2, showable: true},
 		{code: name.UniswapV3Mantle, showable: true},
+		{code: name.PendleMantle, showable: true},
 	},
 	chain.Manta: {
 		{code: name.WethManta, showable: false, fixed: true},
@@ -866,6 +871,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Silo, showable: true},
 		{code: name.TreveeStkscUSD, showable: true},
 		{code: name.Atlantis, showable: true},
+		{code: name.PendleSonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
@@ -881,6 +887,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Beradrome, showable: true},
 		{code: name.Arbera, showable: true},
 		{code: name.SwBera, showable: true},
+		{code: name.PendleBera, showable: true},
 	},
 	chain.Uni: {
 		{code: name.WethUni, showable: false, fixed: true},
@@ -934,6 +941,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ProjectX, showable: true},
 		{code: name.HyperBrick, showable: true},
 		{code: name.BalancerV3StableHyper, showable: true},
+		{code: name.PendleHyper, showable: true},
 	},
 }
 

@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -282,6 +283,16 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
 		common.HexToAddress("0x5DbAd78818D4c8958EfF2d5b95b28385A22113Cd"),
 	))
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleHyper,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
+		),
+	)
 
 	registerHyperCurves(ctx)
 }
