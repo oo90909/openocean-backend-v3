@@ -26,4 +26,6 @@ var (
 	OkuLinea             ProtocolName = "Oku"
 	ElkLinea             ProtocolName = "Elk"
 	OvernightLinea       ProtocolName = "Overnight"
+	EtherexV2            ProtocolName = "EtherexV2"
+	Etherex              ProtocolName = "Etherex"
 )

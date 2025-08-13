@@ -428,6 +428,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OkuLinea, showable: true},
 		{code: name.ElkLinea, showable: true},
 		{code: name.OvernightLinea, showable: true},
+		{code: name.EtherexV2, showable: true},
+		{code: name.Etherex, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
