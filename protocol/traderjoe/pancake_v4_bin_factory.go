@@ -185,8 +185,7 @@ func (f *PancakeV4BinProtocolFactory) storeProtocol(poolId common.Hash, key trad
 			} else if err != nil {
 				f.Logger.Error().Stringer("id", poolId).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
 			}
-		} else {
-			pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1)
+		} else if pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1); f.protocols.Has(pair) {
 			if p, loaded := f.createOrLoadProtocol(id); p != nil && !loaded {
 				f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 					if len(current) == 0 {
