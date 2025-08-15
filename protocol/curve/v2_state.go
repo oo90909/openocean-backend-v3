@@ -33,7 +33,7 @@ type curveV2Constants struct {
 	BaseIndex int // for meta pools
 }
 
-func newV2Constants(tokens []token.Token) *curveV2Constants {
+func newV2Constants(tokens []token.Token, v2Constants *V2ConstantsConfig) *curveV2Constants {
 	c := new(curveV2Constants)
 	c.NCoins = big.NewInt(int64(len(tokens)))
 	c.Precision = constants.BigPows[18]
@@ -72,6 +72,14 @@ func newV2Constants(tokens []token.Token) *curveV2Constants {
 		c.MinXj = new(big.Int).Sub(constants.BigPows[14], constants.BigOne)
 	}
 
+	if v2Constants != nil {
+		if v2Constants.MaxA != nil {
+			c.MaxA = v2Constants.MaxA
+		}
+		if v2Constants.MaxGamma != nil {
+			c.MaxGamma = v2Constants.MaxGamma
+		}
+	}
 	return c
 }
 

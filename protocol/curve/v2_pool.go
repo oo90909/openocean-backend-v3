@@ -40,7 +40,7 @@ func (p *curveV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		OutFee:            raws[6].(*big.Int),
 		D:                 raws[7].(*big.Int),
 		TokenSupply:       raws[8].(*big.Int),
-		Constants:         newV2Constants(p.tokens),
+		Constants:         newV2Constants(p.tokens, p.config.Constants),
 		//LastPricesTimestamp: raws[9].(*big.Int),
 		XcpProfit:          raws[9].(*big.Int),
 		VirtualPrice:       raws[10].(*big.Int),
@@ -196,7 +196,7 @@ func (p *curveV2Protocol) UnmarshalStateInRedis(value string) (any, uint64, erro
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
 		s := state.(*curveV2State)
-		s.Constants = newV2Constants(p.tokens)
+		s.Constants = newV2Constants(p.tokens, p.config.Constants)
 		p.config.PoolToken = s.Token
 	}
 	return state, blockNumber, err

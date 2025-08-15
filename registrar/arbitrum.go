@@ -19,6 +19,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/dexalot"
@@ -872,6 +873,26 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			common.HexToAddress("0x010224949cCa211Fb5dDfEDD28Dc8Bf9D2990368"),
 			"https://api.dexalot.com",
 			"c269538f-1451-4e7e-baf6-2c5857063984",
+		),
+	)
+
+	// Abracadabra MIMSwap
+	ctx.MustRegisterFactory(
+		dodo.NewAbracadabraMIMProtocolFactory(
+			ctx,
+			name.MIMSwapArb,
+			common.HexToAddress("0x8D0Cd3eEf1794F59F2B3a664Ef07fCAD401FEc73"), // MIM Factory
+			common.HexToAddress("0x648360914629694165780F38AE3629b336768155"),
+		),
+	)
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleArb,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
 		),
 	)
 

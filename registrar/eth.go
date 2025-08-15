@@ -1094,6 +1094,40 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x42cf3B7e98a1BBc51ED6e5C09F5A93743E600889"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1202F5C7b4B9E47a1A484E8B270be34dbbC75055"), 18), // wstUSR
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4956b52aE2fF65D74CA2d61207523288e4528f96"), 18),
+		).AddNg(
+			common.HexToAddress("0x90455bd11Ce8a67C57d467e634Dc142b8e4105Aa"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xaD55aebc9b8c03FC43cd9f62260391c13c23e7c0"), 18), // cUSDO
+			ethTokens["usdc"],
+		).AddMetaWithConfig(
+			common.HexToAddress("0xc3b19502F8c02be75F3f77fd673503520DEB51dD"),
+			[]token.Token{token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xab5eB14c09D416F0aC63661E57EDB7AEcDb9BEfA"), 18), crvFrax},
+			curve.V1Config{Gas: 230_000},
+		).AddNg(
+			common.HexToAddress("0x4f493B7dE8aAC7d55F71853688b1F7C8F0243C85"),
+			ethTokens["usdc"], ethTokens["usdt"],
+		).AddNg(
+			common.HexToAddress("0xc522A6606BBA746d7960404F22a3DB936B6F4F50"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x57aB1E0003F623289CD798B1824Be09a793e4Bec"), 18), // reUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0655977FEb2f289A4aB78af67BAB0d17aAb84367"), 18), // ScrvUSD
+		).AddNg(
+			common.HexToAddress("0xD001aE433f254283FeCE51d4ACcE8c53263aa186"),
+			ethTokens["usdc"],
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8292Bb45bf1Ee4d140127049757C2E0fF06317eD"), 18), // RLUSD
+		).Add(
+			common.HexToAddress("0x21E27a5E5513D6e65C4f830167390997aA84843a"),
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // stETH
+		).AddNg(
+			common.HexToAddress("0x00836Fe54625BE242BcFA286207795405ca4fD10"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"), 18), // SUSDS
+			ethTokens["usdt"],
+		).AddWithPoolToken(
+			common.HexToAddress("0xDC24316b9AE028F1497c275EB9192a3Ea0f67022"),
+			[]token.Token{
+				token.EtherOnChain(ctx.ChainId()),
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // stETH
+			},
+			common.HexToAddress("0x06325440D014e39736583c165C2963BA99fAf14E"),
 		),
 	)
 
@@ -1123,6 +1157,20 @@ func registerCurves(ctx protocol.Context) {
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD533a949740bb3306d119CC777fa900bA034cd52"), 18), //crv
 			},
 			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14")},
+		).AddWithConfig(
+			common.HexToAddress("0xC907ba505C2E1cbc4658c395d4a2c7E6d2c32656"),
+			[]token.Token{
+				ethTokens["usr"],
+				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4956b52aE2fF65D74CA2d61207523288e4528f96"), 18), // RLP
+			},
+			curve.V2Config{
+				Gas:       270_000,
+				PoolToken: common.HexToAddress("0xC907ba505C2E1cbc4658c395d4a2c7E6d2c32656"),
+				Constants: &curve.V2ConstantsConfig{
+					MaxA:     new(big.Int).Mul(big.NewInt(4), constants.BigPows[9]),
+					MaxGamma: new(big.Int).Mul(big.NewInt(199), constants.BigPows[15]),
+				},
+			},
 		),
 	)
 }
