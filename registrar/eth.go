@@ -841,6 +841,21 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SushiSwapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SushiSwapV3Eth,
+			common.HexToAddress("0xbACEB8eC6b9355Dfc0269C18bac9d6E2Bdc29C4F"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SushiSwapV3,
+				StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
+			},
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)

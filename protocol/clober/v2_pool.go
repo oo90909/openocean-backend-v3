@@ -79,7 +79,7 @@ func (p *cloberV2Protocol) Compute(from token.Token, to token.Token, blockNumber
 	if state == nil || !state.IsOpened {
 		return nil
 	}
-	gas := gasstation.GetOrDefault(p, 400_000)
+	gas := gasstation.GetOrDefault(p, 180_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(from, to, input, p.Factory().(*CloberV2ProtocolFactory).feePolicy), gas, nil

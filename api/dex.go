@@ -107,6 +107,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RingExchangeEth, showable: true},
 		{code: name.AngleEth, showable: true},
 		{code: name.EulerswapEth, showable: true},
+		{code: name.SushiSwapV3Eth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -434,6 +435,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OkuLinea, showable: true},
 		{code: name.ElkLinea, showable: true},
 		{code: name.OvernightLinea, showable: true},
+		{code: name.EtherexV2, showable: true},
+		{code: name.Etherex, showable: true},
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -521,6 +524,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableAvax, showable: true},
 		{code: name.BalancerV3WeightedAvax, showable: true},
 		{code: name.BalancerV3GyroEAvax, showable: true},
+		{code: name.PangolinV3, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},

@@ -347,6 +347,21 @@ func registerAvaxFactories(ctx protocol.Context) {
 		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
 	))
 
+	// PangolinV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PangolinV3,
+			common.HexToAddress("0x1128F23D0bc0A8396E9FBC3c0c68f5EA228B8256"),
+			append(uniswap.DefaultV3Fees, 2500, 8000),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Pangolin,
+				StateMulticall: common.HexToAddress("0xa9C0cdEd336699547aaC4f9De5A11Ada979BC59a"),
+			},
+		),
+	)
+
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)
