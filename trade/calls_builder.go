@@ -60,8 +60,8 @@ type CallsBuilder struct {
 func (b *CallsBuilder) SetRouteDistribution(cd CallDistribution) {
 	b.routeDistribution = cd
 	amount := cd.Amount(b.Amount)
-	b.RouteAmount = amount
-	b.Amount = new(big.Int).Sub(b.Amount, amount)
+	b.RouteAmount = amount // TODO maybe useless
+	// b.Amount = new(big.Int).Sub(b.Amount, amount)
 }
 
 func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
@@ -77,8 +77,13 @@ func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
 	} else {
 		b.distribution = cd
 	}
-	b.effectiveInput = cd.Amount(b.RouteAmount)
-	b.RouteAmount = new(big.Int).Sub(b.RouteAmount, b.effectiveInput)
+	if b.Direct {
+		b.effectiveInput = b.distribution.Amount(b.Amount)
+		b.Amount = new(big.Int).Sub(b.Amount, b.effectiveInput)
+	} else {
+		b.effectiveInput = cd.Amount(b.RouteAmount)
+		b.RouteAmount = new(big.Int).Sub(b.RouteAmount, b.effectiveInput)
+	}
 }
 
 func (b *CallsBuilder) Distribution() CallDistribution {
