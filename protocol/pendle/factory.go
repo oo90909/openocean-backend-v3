@@ -94,7 +94,9 @@ func (f *PendleProtocolFactory) refreshProtocols(ch <-chan []markets) {
 					pt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Pt, "-")[1]))
 					yt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Yt, "-")[1]))
 					sy, _ := tl.Locate(common.HexToAddress(strings.Split(m.Sy, "-")[1]))
-
+					if base == nil || pt == nil || yt == nil || sy == nil {
+						continue
+					}
 					p = &pendleProtocol{base: base, pt: pt, yt: yt, sy: sy}
 					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil)
 					p.EnsureBaseProtocol(f, market)
