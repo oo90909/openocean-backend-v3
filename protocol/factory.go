@@ -63,9 +63,13 @@ type BaseFactory struct {
 }
 
 func (f *BaseFactory) EnsureBaseFactory(ctx Context, address common.Address, name name.ProtocolName) {
+	f.EnsureBaseFactoryWithId(ctx, address, name, address.Hex())
+}
+
+func (f *BaseFactory) EnsureBaseFactoryWithId(ctx Context, address common.Address, name name.ProtocolName, id string) {
 	f.ctx = ctx
 	f.name = name
-	f.id = address.Hex()
+	f.id = id
 	f.Address = address
 	f.Logger = ctx.ChainId().Logger().With().Str("factory", f.ProtocolName()).Str("id", f.Id()).Logger()
 }

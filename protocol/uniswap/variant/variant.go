@@ -72,4 +72,5 @@ const (
 	ProjectX
 	Atlantis
 	Pangolin
+	Blackhole
 )
