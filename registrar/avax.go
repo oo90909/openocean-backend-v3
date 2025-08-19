@@ -8,6 +8,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
@@ -361,6 +362,79 @@ func registerAvaxFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Blackhole
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Blackhole,
+			common.HexToAddress("0xfE926062Fb99CA5653080d6C14fE945Ad68c265C"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xfE926062Fb99CA5653080d6C14fE945Ad68c265C"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Blackhole,
+		common.HexToAddress("0x512eb749541B7cf294be882D636218c84a5e9E5F"),
+		algebra.Config{
+			Variant:        variant.Blackhole,
+			StateMulticall: common.HexToAddress("0x018fEADD83a8f2ad4d2508469a3a3215483C4377"),
+			FlatTicks:      true,
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Blackhole,
+		common.HexToAddress("0x512eb749541B7cf294be882D636218c84a5e9E5F"),
+		algebra.Config{
+			Variant:        variant.Blackhole,
+			StateMulticall: common.HexToAddress("0x201263Cea08e8F1D6E2fdd1FD2cA44bf6145e2AF"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0xDcFccf2e8c4EfBba9127B80eAc76c5A122125d29"), // tickSpacing=1
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Blackhole,
+		common.HexToAddress("0x512eb749541B7cf294be882D636218c84a5e9E5F"),
+		algebra.Config{
+			Variant:        variant.Blackhole,
+			StateMulticall: common.HexToAddress("0x582eb6C2491ad934b672595613D914166A2EEe9b"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0x58b05074D52D1a84D8FfDAddA3c1b652e8C56994"), // tickSpacing=50
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Blackhole,
+		common.HexToAddress("0x512eb749541B7cf294be882D636218c84a5e9E5F"),
+		algebra.Config{
+			Variant:        variant.Blackhole,
+			StateMulticall: common.HexToAddress("0x18bE885cB78ceC6D3F8F1A5770c671bc80C40411"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0xf9221dE143A0E57c324bF2a0f281e605e845D767"), // tickSpacing=100
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Blackhole,
+		common.HexToAddress("0x512eb749541B7cf294be882D636218c84a5e9E5F"),
+		algebra.Config{
+			Variant:        variant.Blackhole,
+			StateMulticall: common.HexToAddress("0x43412489Fe93404f9A60F1BF654A26256aa74565"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0x5D433A94A4a2aA8f9AA34D8D15692Dc2E9960584"), // tickSpacing=200
+		},
+	))
 
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
