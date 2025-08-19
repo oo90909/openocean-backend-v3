@@ -20,7 +20,7 @@ eth:
     websocketUrl: "wss://eth-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "https://eth-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"
+    callerContract: "0x8d8F598c1739e518b871815Dd1f20eA3C169c360"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
@@ -67,7 +67,7 @@ arbitrum:
 linea:
     websocketUrl: "https://linea-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "wss://linea-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    callerContract: "0xdeC876911cBE9428265af0D12132c52ee8642a99"
+    callerContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     pollingInterval: 30
@@ -90,7 +90,7 @@ avax:
     websocketUrl: "wss://ava-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e/ext/bc/C/ws"
     jsonRpcUrl: "https://ava-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e/ext/bc/C/avax"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x23eBCD701fd92867235aEB0174B7c444b9B2b3Ad"
+    callerContract: "0x9BA0B9c177846e6E447a5293C0f687E18df9dA08"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     useOffchainOracle: true
