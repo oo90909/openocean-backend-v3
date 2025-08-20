@@ -652,6 +652,18 @@ func registerBscFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Ring Exchange
+	ctx.MustRegisterFactory(
+		uniswap.NewRingV2ProtocolFactory(
+			ctx,
+			name.RingExchangeBsc,
+			common.HexToAddress("0x4De602A30Ad7fEf8223dcf67A9fB704324C4dd9B"),
+			common.HexToAddress("0x20504f37A95eF80e3FC7476c4801fb39AaE6bAd0"),
+			common.HexToAddress("0xEeE400Eabfba8F60f4e6B351D8577394BeB972CD"),
+			&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		),
+	)
+
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)
