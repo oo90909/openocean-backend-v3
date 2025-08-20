@@ -44,6 +44,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.MonadTest: NewCachedToken(chain.MonadTest, common.HexToAddress("0x760afe86e5de5fa0ee542fc7b7b713e1c5425701"), 18, "WMON", "Wrapped Monad"),
 	chain.Swell:     NewCachedToken(chain.Swell, common.HexToAddress("0x4200000000000000000000000000000000000006"), 18, "WETH", "Wrapped Ether"),
 	chain.Hyper:     NewCachedToken(chain.Hyper, common.HexToAddress("0x5555555555555555555555555555555555555555"), 18, "WHYPER", "Wrapped Hyper"),
+	chain.Plume:     NewCachedToken(chain.Plume, common.HexToAddress("0xEa237441c92CAe6FC17Caaf9a7acB3f953be4bd1"), 18, "WPLUME", "Wrapped Plume"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -96,6 +97,7 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Flare:     {"FLR", "Flare Token"},
 	chain.MonadTest: {"MON", "Monad Token"},
 	chain.Hyper:     {"HYPER", "Hyper Token"},
+	chain.Plume:     {"PLUME", "PLUME Token"},
 }
 
 // tokens with incompatible interface

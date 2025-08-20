@@ -398,3 +398,12 @@ hyper:
     pollingInterval: 15
     pollingHeaders: true
     debug: true
+
+plume:
+    websocketUrl: "wss://rpc.plume.org"
+    jsonRpcUrl: "https://rpc.plume.org"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
