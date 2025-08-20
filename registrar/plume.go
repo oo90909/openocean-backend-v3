@@ -32,7 +32,6 @@ func registerPlumeFactories(ctx protocol.Context) {
 	))
 
 	registerPlumeCurves(ctx)
-
 }
 
 func registerPlumeCurves(ctx protocol.Context) {
