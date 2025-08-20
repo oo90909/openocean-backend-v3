@@ -949,7 +949,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PendleHyper, showable: true},
 	},
 	chain.Plume: {
-		{code: name.Pendle, showable: false, fixed: true},
+		{code: name.Wplume, showable: false, fixed: true},
 		{code: name.Rooster, showable: true},
 		{code: name.AmbientPlume, showable: true},
 		{code: name.CurvePlume, showable: true},
