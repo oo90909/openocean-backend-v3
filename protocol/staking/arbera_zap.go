@@ -277,8 +277,12 @@ func (p *arberaZapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(500_000)
-
+	var gas *big.Int
+	if p.LBGT.Equals(from) || p.stLBGT.Equals(from) || p.brLBGT.Equals(from) {
+		big.NewInt(810_000)
+	} else {
+		big.NewInt(390_000)
+	}
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var amt *big.Int
 		var output *big.Int

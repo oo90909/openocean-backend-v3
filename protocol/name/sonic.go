@@ -39,4 +39,5 @@ var (
 	Silo                    ProtocolName = "Silo"
 	TreveeStkscUSD          ProtocolName = "Trevee stkscUSD"
 	Atlantis                ProtocolName = "Atlantis"
+	PendleSonic             ProtocolName = "Pendle"
 )

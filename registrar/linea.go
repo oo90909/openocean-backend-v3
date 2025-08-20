@@ -346,4 +346,46 @@ func registerLineaFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1E1F509963A6D33e169D9497b11c7DbFe73B7F13"), 6),
 		),
 	)
+
+	// EtherexV2
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.EtherexV2,
+			common.HexToAddress("0xC0b920f6f1d6122B8187c031554dc8194F644592"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("fee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, big.NewInt(1_000_000)
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+	// Etherex
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Etherex,
+			common.HexToAddress("0xAe334f70A7FC44FCC2df9e6A37BC032497Cf80f1"),
+			[]uint64{1, 5, 10, 50, 100, 200},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.RamsesV3,
+				StateMulticall: common.HexToAddress("0xbdC0adF2107DeB61Bfacd5F4e00303F36B837d86"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
 }
