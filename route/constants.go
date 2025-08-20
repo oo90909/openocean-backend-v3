@@ -69,6 +69,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xfdc66a08b0d0dc44c17bbd471b88f49f50cdd20f"), 18, "SDEX", "SmarDex Token"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d"), 18, "USD1", "World Liberty Financial USD"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0xF4C8E32EaDEC4BFe97E0F595AdD0f4450a863a11"), 18, "THE", "THENA"),
+		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x4aae823a6a0b376De6A78e74eCC5b079d38cBCf7"), 18, "SolvBTC", "Solv BTC"),
+		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
+		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18, "sUSDX", "Staked USDX"),
 	},
 	chain.Polygon: {
 		token.EtherOnChain(chain.Polygon),
@@ -98,6 +101,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x59d9356e565ab3a36dd77763fc0d87feaf85508c"), 18, "USDM", "Mountain Protocol USD"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x5979D7b546E38E414F7E9822514be443A4800529"), 18, "wstETH", "Wrapped liquid staked Ether 2.0"),
 		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0x6491c05A82219b8D1479057361ff1654749b876b"), 18, "USDS", "USDS Stablecoin"),
+		token.NewCachedToken(chain.Arbitrum, common.HexToAddress("0xB688BA096b7Bb75d7841e47163Cd12D18B36A5bF"), 18, "mPendle", "mPendle"),
 	},
 	chain.Base: {
 		token.EtherOnChain(chain.Base),
@@ -417,6 +421,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"), 6, "USD₮0", "USD₮0"),
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xBe6727B535545C67d5cAa73dEa54865B92CF7907"), 18, "UETH", "Unit Ethereum"),
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x02c6a2fA58cC01A18B8D9E00eA48d65E4dF26c70"), 18, "feUSD", "feUSD"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xfD739d4e423301CE9385c1fb8850539D657C296D"), 18, "kHYPE", "Kinetiq Staked HYPE"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x441794D6a8F9A3739F5D4E98a728937b33489D29"), 18, "liquidHYPE", "Liquid HYPE Yield"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x5e105266db42f78FA814322Bce7f388B4C2e61eb"), 18, "hbUSDT", "Hyperbeat USDT"),
 	},
 	chain.Plume: {
 		token.EtherOnChain(chain.Plume),
