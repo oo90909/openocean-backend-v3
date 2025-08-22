@@ -174,7 +174,7 @@ func (p *honeyProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 	if state.Paused || state.Vaults == constants.ZeroAddress || state.BadCollateralAsset || !state.Pegged {
 		return nil
 	}
-	gas := big.NewInt(220_000)
+	gas := big.NewInt(500_000)
 	fromDecimals := from.Decimals()
 	toDecimals := to.Decimals()
 

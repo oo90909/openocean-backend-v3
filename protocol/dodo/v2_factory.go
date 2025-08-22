@@ -47,7 +47,20 @@ var (
             ],
             "stateMutability": "view",
             "type": "function"
-        }
+        },
+		{
+			"inputs": [],
+			"name": "maintainer",
+			"outputs": [
+				{
+					"internalType": "address",
+					"name": "",
+					"type": "address"
+				}
+			],
+			"stateMutability": "view",
+			"type": "function"
+		}
     ]`))
 )
 

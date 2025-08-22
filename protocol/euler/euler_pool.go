@@ -320,7 +320,7 @@ func (p *eulerSwapProtocol) Compute(from token.Token, to token.Token, blockNumbe
 	if state == nil {
 		return nil
 	}
-	gas := gasstation.GetOrDefault(p, 400_000)
+	gas := gasstation.GetOrDefault(p, 480_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(input, from.SortsBefore(to)), gas, nil

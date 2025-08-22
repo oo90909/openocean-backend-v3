@@ -74,4 +74,6 @@ const (
 	FluidDexArb           ProtocolName = "FluidDex"
 	BebopArb              ProtocolName = "Bebop"
 	DexalotArb            ProtocolName = "Dexalot"
+	MIMSwapArb            ProtocolName = "MIMSwap"
+	PendleArb             ProtocolName = "Pendle"
 )

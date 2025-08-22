@@ -186,12 +186,17 @@ func (bins *traderJoeBins) MarshalJSON() ([]byte, error) {
 }
 
 func (bins *traderJoeBins) UnmarshalJSON(data []byte) error {
-	if err := json.Unmarshal(data, &bins.bins); err != nil {
+	var v []traderJoeBin
+	if err := json.Unmarshal(data, &v); err != nil {
 		return err
 	}
+	bins.bins = make([]traderJoeBin, 0)
 	bins.binmaps = make(map[int64]int)
-	for i := range bins.bins {
-		bins.binmaps[bins.bins[i].Id.Int64()] = i
+	for i := range v {
+		if v[i].Id != nil {
+			bins.bins = append(bins.bins, v[i])
+			bins.binmaps[v[i].Id.Int64()] = i
+		}
 	}
 	return nil
 }

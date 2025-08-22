@@ -18,6 +18,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/overnight"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
 	"backend.v3/protocol/solidly"
@@ -602,22 +603,22 @@ func registerBscFactories(ctx protocol.Context) {
 	)
 
 	// PancakeV4
-	// ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactory(
-	// 	ctx,
-	// 	name.PancakeV4CL,
-	// 	common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
-	// 	common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
-	// 	common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
-	// 	47214308, // deployment block number of the pool manager
-	// ))
-	// ctx.MustRegisterFactory(traderjoe.NewPancakeV4BinProtocolFactory(
-	// 	ctx,
-	// 	name.PancakeV4Bin,
-	// 	common.HexToAddress("0xC697d2898e0D09264376196696c51D7aBbbAA4a9"),
-	// 	common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
-	// 	common.HexToAddress("0x7461Bd2FA6BaAb2E5d87cf9e8DEdcc9ceF0971d4"),
-	// 	47214336,
-	// ))
+	ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactory(
+		ctx,
+		name.PancakeV4CL,
+		common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
+		common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+		common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
+		47214308, // deployment block number of the pool manager
+	))
+	ctx.MustRegisterFactory(traderjoe.NewPancakeV4BinProtocolFactory(
+		ctx,
+		name.PancakeV4Bin,
+		common.HexToAddress("0xC697d2898e0D09264376196696c51D7aBbbAA4a9"),
+		common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+		common.HexToAddress("0x7461Bd2FA6BaAb2E5d87cf9e8DEdcc9ceF0971d4"),
+		47214336,
+	))
 
 	// UniswapV4
 	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
@@ -640,6 +641,16 @@ func registerBscFactories(ctx protocol.Context) {
 	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
 	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
 	// ))
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleBsc,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
+		),
+	)
 
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)

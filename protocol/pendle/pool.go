@@ -85,8 +85,16 @@ func (p *pendleProtocol) Compute(from token.Token, to token.Token, blockNumber u
 	if state == nil {
 		return nil
 	}
-	gas := gasstation.GetOrDefault(p, 220_000)
 	baseIn := from.Equals(p.base)
+	var gasUsed uint64
+	if baseIn {
+		gasUsed = 500_000
+	} else {
+		gasUsed = 220_000
+	}
+
+	gas := gasstation.GetOrDefault(p, gasUsed)
+
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		return state.compute(baseIn, input), gas, nil
 	}

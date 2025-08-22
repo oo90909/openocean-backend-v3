@@ -8,6 +8,7 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -208,6 +209,16 @@ func registerMantleFactories(ctx protocol.Context) {
 				Variant:        variant.UniswapV3,
 				StateMulticall: common.HexToAddress("0xdeC876911cBE9428265af0D12132c52ee8642a99"),
 			},
+		),
+	)
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendleMantle,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
 		),
 	)
 }

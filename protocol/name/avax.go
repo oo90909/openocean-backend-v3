@@ -40,4 +40,6 @@ var (
 	BalancerV3StableAvax   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedAvax ProtocolName = "BalancerV3 Weighted"
 	BalancerV3GyroEAvax    ProtocolName = "BalancerV3 GyroECLP"
+	PangolinV3             ProtocolName = "PangolinV3"
+	Blackhole              ProtocolName = "Blackhole"
 )

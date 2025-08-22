@@ -128,8 +128,7 @@ func (p *syncSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 	call, _ := p.Abi.Pack("swap", calldata, b.Request.Caller, constants.ZeroAddress, []byte{})
 	swap := b.BuildCallWithTarget(call, p.Address())
 
-	singleRoute, _ := b.SingleAndDirectRoute()
-	if singleRoute && len(args.Prev) > 0 && slices.Every(args.Prev, func(_ int, p protocol.Protocol) bool {
+	if len(args.Prev) > 0 && slices.Every(args.Prev, func(_ int, p protocol.Protocol) bool {
 		_, ok := p.(*syncSwapProtocol)
 		return ok
 	}) {

@@ -349,6 +349,10 @@ func (f *BalancerV3ProtocolFactory) validAsset(asset common.Address, tokens []to
 			// USDe's staked 0x9D39A5DE30e57443BfF2A8307A4256c8797A3497 cannot perform redeem or withdraw by vault
 			return false
 		}
+	} else if f.ChainId() == chain.Base {
+		if slices.ContainsFunc(tokens, func(v token.Token) bool { return strings.Contains(v.Name(), "yoVault") }) {
+			return false
+		}
 	}
 	if slices.ContainsFunc(tokens, func(v token.Token) bool { return v.Address() == asset }) {
 		return false

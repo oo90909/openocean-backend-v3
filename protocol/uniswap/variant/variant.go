@@ -71,4 +71,6 @@ const (
 	Hybra
 	ProjectX
 	Atlantis
+	Pangolin
+	Blackhole
 )

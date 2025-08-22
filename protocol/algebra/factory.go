@@ -37,6 +37,7 @@ type Config struct {
 	StateMulticallAbi   *abi.ABI
 	StatePoolNormalizer func(result any, flatTicks bool) *poolState
 	FlatTicks           bool
+	Deployer            common.Address // custome deployer of Blackhole
 }
 
 type pivot struct {
@@ -167,7 +168,11 @@ func NewAlgebraProtocolFactory(ctx protocol.Context, name name.ProtocolName, fac
 		config:        config,
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
-	f.EnsureBaseFactory(ctx, factory, name)
+	if config.Deployer == constants.ZeroAddress {
+		f.EnsureBaseFactory(ctx, factory, name)
+	} else {
+		f.EnsureBaseFactoryWithId(ctx, factory, name, config.Deployer.Hex())
+	}
 	f.Abi = abis.Get(algebra.AlgebraFactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.nils = f.Scale().NilSet(f, f.nils)
@@ -250,35 +255,50 @@ func (f *AlgebraProtocolFactory) createProtocol(address common.Address, token0 t
 }
 
 func (f *AlgebraProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	if deployer := f.config.Deployer; deployer != constants.ZeroAddress {
+		return crypto.Keccak256Hash(deployer.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
+	}
 	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
 func (f *AlgebraProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
-	if log.Topics[0] == f.Abi.Events["Pool"].ID {
+	if log.Topics[0] == f.Abi.Events["Pool"].ID && f.config.Deployer == constants.ZeroAddress {
 		event := new(algebra.AlgebraFactoryPool)
 		if err := state.Unpack(event, "Pool", f.Abi, log); err != nil {
 			return nil, err
 		}
-		pair := fmt.Sprintf("%s%s%s", event.Token0, constants.PairSep, event.Token1)
-		go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-			defer f.nils.Remove(pair)
-
-			tl := token.TokenLocatorOfChain(f.ChainId())
-			token0, err := tl.MustLocate(event.Token0)
-			if err != nil {
-				return nil, err
-			}
-			token1, err := tl.MustLocate(event.Token1)
-			if err != nil {
-				return nil, err
-			}
-			p := f.createProtocol(event.Pool, token0, token1, true)
-			return p, nil
-		})
+		f.addProtocol(event.Token0, event.Token1, event.Pool)
+		return nil, nil
+	}
+	if log.Topics[0] == f.Abi.Events["CustomPool"].ID && f.config.Deployer.Hash() == log.Topics[1] {
+		event := new(algebra.AlgebraFactoryCustomPool)
+		if err := state.Unpack(event, "CustomPool", f.Abi, log); err != nil {
+			return nil, err
+		}
+		f.addProtocol(event.Token0, event.Token1, event.Pool)
 		return nil, nil
 	}
 
 	return nil, nil
+}
+
+func (f *AlgebraProtocolFactory) addProtocol(token0, token1, pool common.Address) {
+	pair := fmt.Sprintf("%s%s%s", token0, constants.PairSep, token1)
+	go f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+		defer f.nils.Remove(pair)
+
+		tl := token.TokenLocatorOfChain(f.ChainId())
+		token0, err := tl.MustLocate(token0)
+		if err != nil {
+			return nil, err
+		}
+		token1, err := tl.MustLocate(token1)
+		if err != nil {
+			return nil, err
+		}
+		p := f.createProtocol(pool, token0, token1, true)
+		return p, nil
+	})
 }
 
 func (f *AlgebraProtocolFactory) GetProtocolCalls(from token.Token, to token.Token) []*multicall.ContractCall {
@@ -294,6 +314,9 @@ func (f *AlgebraProtocolFactory) GetProtocolCalls(from token.Token, to token.Tok
 		return nil
 	}
 	c := multicall.NewContract(f.Address, f.Abi)
+	if deployer := f.config.Deployer; deployer != constants.ZeroAddress {
+		return []*multicall.ContractCall{c.Call("customPoolByPair", deployer, token0.Address(), token1.Address())}
+	}
 	return []*multicall.ContractCall{c.Call("poolByPair", token0.Address(), token1.Address())}
 }
 

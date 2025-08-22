@@ -126,7 +126,7 @@ func (p *xsiloProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(170_000)
+	gas := big.NewInt(120_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int

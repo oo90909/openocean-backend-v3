@@ -385,7 +385,7 @@ func (p *arberaProtocol) Compute(from token.Token, to token.Token, blockNumber u
 	if state == nil {
 		return nil
 	}
-	gas := big.NewInt(140_000)
+	gas := big.NewInt(110_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
