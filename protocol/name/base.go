@@ -65,4 +65,5 @@ const (
 	BalancerV3StableBase   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedBase ProtocolName = "BalancerV3 Weighted"
 	PendleBase             ProtocolName = "Pendle"
+	Hydrex                 ProtocolName = "Hydrex"
 )

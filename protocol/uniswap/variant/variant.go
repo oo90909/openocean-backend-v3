@@ -73,4 +73,5 @@ const (
 	Atlantis
 	Pangolin
 	Blackhole
+	Hydrex
 )

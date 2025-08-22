@@ -391,6 +391,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableBase, showable: true},
 		{code: name.BalancerV3WeightedBase, showable: true},
 		{code: name.PendleBase, showable: true},
+		{code: name.Hydrex, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -953,7 +954,6 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Rooster, showable: true},
 		{code: name.AmbientPlume, showable: true},
 		{code: name.CurvePlume, showable: true},
-		{code: name.CurveV2Plume, showable: true},
 	},
 }
 

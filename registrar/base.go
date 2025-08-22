@@ -745,6 +745,17 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Hydrex,
+		common.HexToAddress("0x36077D39cdC65E1e3FB65810430E5b2c4D5fA29E"),
+		algebra.Config{
+			Variant:        variant.Hydrex,
+			StateMulticall: common.HexToAddress("0x8f0E888eCC46011b74F721E9b4Baad41a0603417"),
+			FlatTicks:      true,
+		},
+	))
+
 	registerBaseAngle(ctx)
 
 }
