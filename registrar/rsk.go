@@ -50,6 +50,8 @@ func registerRootstockFactories(ctx protocol.Context) {
 				Variant:        variant.Oku,
 				StateMulticall: common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
 			},
+		).Disable(
+			common.HexToAddress("0xB2F82FE9B7499D7502C0fe20dbEbB4b53EfE07c0"),
 		),
 	)
 
