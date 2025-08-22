@@ -953,6 +953,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Rooster, showable: true},
 		{code: name.AmbientPlume, showable: true},
 		{code: name.CurvePlume, showable: true},
+		{code: name.CurveV2Plume, showable: true},
 	},
 }
 
