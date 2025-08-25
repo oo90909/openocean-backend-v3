@@ -205,6 +205,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392"), 6, "USDC", "USDC"),
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x059A6b0bA116c63191182a0956cF697d0d2213eC"), 18, "syUSD", "Synnax Stablecoin"),
 		token.NewCachedToken(chain.Sei, common.HexToAddress("0x37a4dD9CED2b19Cfe8FAC251cd727b5787E45269"), 18, "fastUSD", "fastUSD"),
+		token.NewCachedToken(chain.Sei, common.HexToAddress("0x888d81e3ea5E8362B5f69188CBCF34Fa8da4b888"), 18, "LARRY", "LARRY TALBOT"),
 	},
 	chain.Telos: {
 		token.EtherOnChain(chain.Telos),
