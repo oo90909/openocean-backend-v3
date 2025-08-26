@@ -164,21 +164,21 @@ func (s *gyroEState) maxBalances() []*big.Int {
 
 	term1 := divXp(new(big.Int).Sub(d.TauBeta.X, d.TauAlpha.X), d.DSq)
 	term2 := divXp(new(big.Int).Sub(d.TauBeta.Y, d.TauAlpha.Y), d.DSq)
-	max := mulDownXpToNp(mulDown(mulDown(r.Y, p.Lambda), p.C), term1)
+	max := mulDownXpToNp(mulDownMag(mulDownMag(r.Y, p.Lambda), p.C), term1)
 	if term2.Sign() > 0 {
-		term1 = mulDown(r.Y, p.S)
+		term1 = mulDownMag(r.Y, p.S)
 	} else {
-		term1 = mulUp(r.X, p.S)
+		term1 = mulUpMag(r.X, p.S)
 	}
 	balances[0] = max.Add(max, mulDownXpToNp(term1, term2))
 
 	term1 = divXp(new(big.Int).Sub(d.TauBeta.X, d.TauAlpha.X), d.DSq)
 	term2 = divXp(new(big.Int).Sub(d.TauAlpha.Y, d.TauBeta.Y), d.DSq)
-	max = mulDownXpToNp(mulDown(mulDown(r.Y, p.Lambda), p.S), term1)
+	max = mulDownXpToNp(mulDownMag(mulDownMag(r.Y, p.Lambda), p.S), term1)
 	if term2.Sign() > 0 {
-		term1 = mulDown(r.Y, p.C)
+		term1 = mulDownMag(r.Y, p.C)
 	} else {
-		term1 = mulUp(r.X, p.C)
+		term1 = mulUpMag(r.X, p.C)
 	}
 	balances[1] = max.Add(max, mulDownXpToNp(term1, term2))
 
@@ -194,19 +194,19 @@ func (s *gyroEState) virtualOffsets() []*big.Int {
 	term := divXp(d.TauBeta.X, d.DSq)
 	var offset *big.Int
 	if d.TauBeta.X.Sign() > 0 {
-		offset = mulUpXpToNp(mulUp(mulUp(r.X, p.Lambda), p.C), term)
+		offset = mulUpXpToNp(mulUpMag(mulUpMag(r.X, p.Lambda), p.C), term)
 	} else {
-		offset = mulUpXpToNp(mulDown(mulDown(r.Y, p.Lambda), p.C), term)
+		offset = mulUpXpToNp(mulDownMag(mulDownMag(r.Y, p.Lambda), p.C), term)
 	}
-	offsets[0] = offset.Add(offset, mulUpXpToNp(mulUp(r.X, p.S), divXp(d.TauBeta.Y, d.DSq)))
+	offsets[0] = offset.Add(offset, mulUpXpToNp(mulUpMag(r.X, p.S), divXp(d.TauBeta.Y, d.DSq)))
 
 	term = divXp(d.TauAlpha.X, d.DSq)
 	if d.TauAlpha.X.Sign() < 0 {
-		offset = mulUpXpToNp(mulUp(mulUp(r.X, p.Lambda), p.S), term.Neg(term))
+		offset = mulUpXpToNp(mulUpMag(mulUpMag(r.X, p.Lambda), p.S), term.Neg(term))
 	} else {
-		offset = mulUpXpToNp(mulDown(mulDown(new(big.Int).Neg(r.Y), p.Lambda), p.S), term)
+		offset = mulUpXpToNp(mulDownMag(mulDownMag(new(big.Int).Neg(r.Y), p.Lambda), p.S), term)
 	}
-	offsets[1] = offset.Add(offset, mulUpXpToNp(mulUp(r.X, p.C), divXp(d.TauAlpha.Y, d.DSq)))
+	offsets[1] = offset.Add(offset, mulUpXpToNp(mulUpMag(r.X, p.C), divXp(d.TauAlpha.Y, d.DSq)))
 
 	return offsets
 }
@@ -221,12 +221,12 @@ func (s *gyroEState) compute(i, j int, input *big.Int, scaling []*big.Int) (outp
 	if len(scaling) > 0 {
 		input = new(big.Int).Mul(input, scaling[i])
 	}
-	fee := mulUp(input, s.SwapFee)
+	fee := mulUpMag(input, s.SwapFee)
 	input = new(big.Int).Sub(input, fee)
-	input = mulDown(input, s.Rates[i])
+	input = mulDownMag(input, s.Rates[i])
 
-	in := mulDown(s.Balances[i], s.Rates[i])
-	out := mulDown(s.Balances[j], s.Rates[j])
+	in := mulDownMag(s.Balances[i], s.Rates[i])
+	out := mulDownMag(s.Balances[j], s.Rates[j])
 
 	in = in.Add(in, input)
 	if in.Cmp(math.BigMin(maxBalance, s.MaxBalances[i])) > 0 {
@@ -264,31 +264,31 @@ func (s *gyroEState) compute(i, j int, input *big.Int, scaling []*big.Int) (outp
 	if len(scaling) > 0 {
 		rate = new(big.Int).Mul(scaling[j], rate)
 	}
-	output = divDownFixed(output, rate)
+	output = divDownMag(output, rate)
 	return
 }
 
 func solveQuadraticSwap(x, lambda, s, c, dSq *big.Int, r, ab, tau vector) *big.Int {
 	var bar vector
-	bar.X = new(big.Int).Sub(oneXp, divDownFixed(divDownFixed(oneXp, lambda), lambda))
-	bar.Y = new(big.Int).Sub(oneXp, divUpFixed(divUpFixed(oneXp, lambda), lambda))
+	bar.X = new(big.Int).Sub(oneXp, divDownMag(divDownMag(oneXp, lambda), lambda))
+	bar.Y = new(big.Int).Sub(oneXp, divUpMag(divUpMag(oneXp, lambda), lambda))
 
 	var q struct{ a, b, c *big.Int }
 	xp := new(big.Int).Sub(x, ab.X)
 	if xp.Sign() > 0 {
-		q.b = mulUpXpToNp(mulDown(mulDown(xp.Neg(xp), s), c), divXp(bar.Y, dSq))
+		q.b = mulUpXpToNp(mulDownMag(mulDownMag(xp.Neg(xp), s), c), divXp(bar.Y, dSq))
 	} else {
-		q.b = mulUpXpToNp(mulUp(mulUp(xp.Neg(xp), s), c), new(big.Int).Add(divXp(bar.X, dSq), constants.BigOne))
+		q.b = mulUpXpToNp(mulUpMag(mulUpMag(xp.Neg(xp), s), c), new(big.Int).Add(divXp(bar.X, dSq), constants.BigOne))
 	}
 
 	var term vector
-	term.X = divXp(mulDown(mulDown(bar.Y, s), s), dSq)
-	term.Y = new(big.Int).Add(divXp(mulUp(mulUp(bar.X, s), s), new(big.Int).Add(dSq, constants.BigOne)), constants.BigOne)
+	term.X = divXp(mulDownMag(mulDownMag(bar.Y, s), s), dSq)
+	term.Y = new(big.Int).Add(divXp(mulUpMag(mulUpMag(bar.X, s), s), new(big.Int).Add(dSq, constants.BigOne)), constants.BigOne)
 	term.X = term.X.Sub(oneXp, term.X)
 	term.Y = term.Y.Sub(oneXp, term.Y)
 
 	q.c = new(big.Int).Neg(calcXpXpDivLambdaLambda(x, lambda, s, c, dSq, r, tau))
-	q.c = q.c.Add(q.c, mulDownXpToNp(mulDown(r.Y, r.Y), term.Y))
+	q.c = q.c.Add(q.c, mulDownXpToNp(mulDownMag(r.Y, r.Y), term.Y))
 	if q.c.Sign() > 0 {
 		q.c = sqrt(q.c, big.NewInt(5))
 	} else {
@@ -304,43 +304,43 @@ func solveQuadraticSwap(x, lambda, s, c, dSq *big.Int, r, ab, tau vector) *big.I
 }
 
 func calcXpXpDivLambdaLambda(x, lambda, s, c, dSq *big.Int, r, tau vector) *big.Int {
-	vars := vector{X: mulXp(dSq, dSq), Y: mulUp(r.X, r.X)}
+	vars := vector{X: mulXp(dSq, dSq), Y: mulUpMag(r.X, r.X)}
 
 	var q struct{ a, b, c *big.Int }
 	term := divXp(mulXp(tau.X, tau.Y), vars.X)
 	if term.Sign() > 0 {
-		q.a = mulUpXpToNp(mulUp(mulUp(vars.Y, new(big.Int).Mul(s, constants.BigTwo)), c), term.Add(term, big.NewInt(7)))
+		q.a = mulUpXpToNp(mulUpMag(mulUpMag(vars.Y, new(big.Int).Mul(s, constants.BigTwo)), c), term.Add(term, big.NewInt(7)))
 	} else {
-		q.a = mulUpXpToNp(mulDown(mulDown(mulDown(r.Y, r.Y), new(big.Int).Mul(s, constants.BigTwo)), c), term)
+		q.a = mulUpXpToNp(mulDownMag(mulDownMag(mulDownMag(r.Y, r.Y), new(big.Int).Mul(s, constants.BigTwo)), c), term)
 	}
 
 	if tau.X.Sign() < 0 {
-		q.b = mulUpXpToNp(mulUp(mulUp(r.X, x), new(big.Int).Mul(c, constants.BigTwo)), new(big.Int).Add(divXp(new(big.Int).Neg(tau.X), dSq), big.NewInt(3)))
+		q.b = mulUpXpToNp(mulUpMag(mulUpMag(r.X, x), new(big.Int).Mul(c, constants.BigTwo)), new(big.Int).Add(divXp(new(big.Int).Neg(tau.X), dSq), big.NewInt(3)))
 	} else {
-		q.b = mulUpXpToNp(mulDown(mulDown(new(big.Int).Neg(r.Y), x), new(big.Int).Mul(c, constants.BigTwo)), divXp(tau.X, dSq))
+		q.b = mulUpXpToNp(mulDownMag(mulDownMag(new(big.Int).Neg(r.Y), x), new(big.Int).Mul(c, constants.BigTwo)), divXp(tau.X, dSq))
 	}
 	q.a = q.a.Add(q.a, q.b)
 
 	term = new(big.Int).Add(divXp(mulXp(tau.Y, tau.Y), vars.X), big.NewInt(7))
-	q.b = mulUpXpToNp(mulUp(mulUp(vars.Y, s), s), term)
+	q.b = mulUpXpToNp(mulUpMag(mulUpMag(vars.Y, s), s), term)
 
-	q.c = mulUpXpToNp(mulDown(mulDown(new(big.Int).Neg(r.Y), x), new(big.Int).Mul(s, constants.BigTwo)), divXp(tau.Y, dSq))
+	q.c = mulUpXpToNp(mulDownMag(mulDownMag(new(big.Int).Neg(r.Y), x), new(big.Int).Mul(s, constants.BigTwo)), divXp(tau.Y, dSq))
 
-	q.b = q.b.Add(q.b, q.c).Add(q.b, mulUp(x, x))
+	q.b = q.b.Add(q.b, q.c).Add(q.b, mulUpMag(x, x))
 	if q.b.Sign() > 0 {
-		q.b = divUpFixed(q.b, lambda)
+		q.b = divUpMag(q.b, lambda)
 	} else {
-		q.b = divDownFixed(q.b, lambda)
+		q.b = divDownMag(q.b, lambda)
 	}
 	q.a = q.a.Add(q.a, q.b)
 	if q.a.Sign() > 0 {
-		q.a = divUpFixed(q.a, lambda)
+		q.a = divUpMag(q.a, lambda)
 	} else {
-		q.a = divDownFixed(q.a, lambda)
+		q.a = divDownMag(q.a, lambda)
 	}
 
 	term = new(big.Int).Add(divXp(mulXp(tau.X, tau.X), vars.X), big.NewInt(7))
-	return new(big.Int).Add(mulUpXpToNp(mulUp(mulUp(vars.Y, c), c), term), q.a)
+	return new(big.Int).Add(mulUpXpToNp(mulUpMag(mulUpMag(vars.Y, c), c), term), q.a)
 }
 
 func (s *gyroEState) calculateInvariant(balances []*big.Int) (*big.Int, *big.Int) {
@@ -361,7 +361,7 @@ func (s *gyroEState) calculateInvariant(balances []*big.Int) (*big.Int, *big.Int
 			e.Set(constants.BigPows[9])
 		}
 	}
-	e = e.Add(e, constants.BigOne).Add(new(big.Int).Quo(mulUp(s.Params.Lambda, sum), oneXp), e).Mul(e, big.NewInt(20))
+	e = e.Add(e, constants.BigOne).Add(new(big.Int).Quo(mulUpMag(s.Params.Lambda, sum), oneXp), e).Mul(e, big.NewInt(20))
 
 	denominator := s.calcAChiAChiInXp()
 	denominator = divXp(oneXp, denominator.Sub(denominator, oneXp))
@@ -381,11 +381,11 @@ func (s *gyroEState) calcAtAChi(x, y *big.Int) *big.Int {
 	d := &s.DerivedParams
 
 	dSq := mulXp(d.DSq, d.DSq)
-	term := divXp(divDownFixed(new(big.Int).Add(divDownFixed(d.W, p.Lambda), d.Z), p.Lambda), dSq)
-	r := mulDownXpToNp(new(big.Int).Sub(mulDown(x, p.C), mulDown(y, p.S)), term)
-	term = new(big.Int).Add(mulDown(mulDown(x, p.Lambda), p.S), mulDown(mulDown(y, p.Lambda), p.C))
+	term := divXp(divDownMag(new(big.Int).Add(divDownMag(d.W, p.Lambda), d.Z), p.Lambda), dSq)
+	r := mulDownXpToNp(new(big.Int).Sub(mulDownMag(x, p.C), mulDownMag(y, p.S)), term)
+	term = new(big.Int).Add(mulDownMag(mulDownMag(x, p.Lambda), p.S), mulDownMag(mulDownMag(y, p.Lambda), p.C))
 	r = r.Add(r, mulDownXpToNp(term, divXp(d.U, dSq)))
-	term = new(big.Int).Add(mulDown(x, p.S), mulDown(y, p.C))
+	term = new(big.Int).Add(mulDownMag(x, p.S), mulDownMag(y, p.C))
 	r = r.Add(r, mulDownXpToNp(term, divXp(d.V, dSq)))
 
 	return r
@@ -394,7 +394,7 @@ func (s *gyroEState) calcAtAChi(x, y *big.Int) *big.Int {
 func (s *gyroEState) calcInvariantSqrt(x, y *big.Int) (r, e *big.Int) {
 	r = new(big.Int).Add(s.calcMinAtxAChiySqPlusAtxSq(x, y), s.calc2AtxAtyAChixAChiy(x, y))
 	r = r.Add(r, s.calcMinAtyAChixSqPlusAtySq(x, y))
-	e = new(big.Int).Add(mulUp(x, x), mulUp(y, y))
+	e = new(big.Int).Add(mulUpMag(x, x), mulUpMag(y, y))
 	e = e.Quo(e, oneXp)
 	if r.Sign() > 0 {
 		r = sqrt(r, big.NewInt(5))
@@ -408,16 +408,16 @@ func (s *gyroEState) calcMinAtxAChiySqPlusAtxSq(x, y *big.Int) *big.Int {
 	p := &s.Params
 	d := &s.DerivedParams
 
-	termNp := new(big.Int).Add(mulUp(mulUp(mulUp(x, x), p.C), p.C), mulUp(mulUp(mulUp(y, y), p.S), p.S))
-	termNp = termNp.Sub(termNp, mulDown(mulDown(mulDown(x, y), new(big.Int).Mul(p.C, constants.BigTwo)), p.S))
+	termNp := new(big.Int).Add(mulUpMag(mulUpMag(mulUpMag(x, x), p.C), p.C), mulUpMag(mulUpMag(mulUpMag(y, y), p.S), p.S))
+	termNp = termNp.Sub(termNp, mulDownMag(mulDownMag(mulDownMag(x, y), new(big.Int).Mul(p.C, constants.BigTwo)), p.S))
 
 	termXp := mulXp(d.U, d.U)
-	termXp = termXp.Add(termXp, divDownFixed(mulXp(new(big.Int).Mul(d.U, constants.BigTwo), d.V), p.Lambda))
-	termXp = termXp.Add(termXp, divDownFixed(divDownFixed(mulXp(d.V, d.V), p.Lambda), p.Lambda))
+	termXp = termXp.Add(termXp, divDownMag(mulXp(new(big.Int).Mul(d.U, constants.BigTwo), d.V), p.Lambda))
+	termXp = termXp.Add(termXp, divDownMag(divDownMag(mulXp(d.V, d.V), p.Lambda), p.Lambda))
 	termXp = divXp(termXp, mulXp(mulXp(mulXp(d.DSq, d.DSq), d.DSq), d.DSq))
 	r := mulDownXpToNp(new(big.Int).Neg(termNp), termXp)
 
-	r = r.Add(r, mulDownXpToNp(divDownFixed(divDownFixed(termNp.Sub(termNp, big.NewInt(9)), p.Lambda), p.Lambda), divXp(oneXp, d.DSq)))
+	r = r.Add(r, mulDownXpToNp(divDownMag(divDownMag(termNp.Sub(termNp, big.NewInt(9)), p.Lambda), p.Lambda), divXp(oneXp, d.DSq)))
 	return r
 }
 
@@ -425,13 +425,13 @@ func (s *gyroEState) calc2AtxAtyAChixAChiy(x, y *big.Int) *big.Int {
 	p := &s.Params
 	d := &s.DerivedParams
 
-	termNp := mulDown(mulDown(new(big.Int).Sub(mulDown(x, x), mulUp(y, y)), new(big.Int).Mul(p.C, constants.BigTwo)), p.S)
-	xy := mulDown(y, new(big.Int).Mul(constants.BigTwo, x))
-	termNp = termNp.Add(termNp, mulDown(mulDown(xy, p.C), p.C)).Sub(termNp, mulDown(mulDown(xy, p.S), p.S))
+	termNp := mulDownMag(mulDownMag(new(big.Int).Sub(mulDownMag(x, x), mulUpMag(y, y)), new(big.Int).Mul(p.C, constants.BigTwo)), p.S)
+	xy := mulDownMag(y, new(big.Int).Mul(constants.BigTwo, x))
+	termNp = termNp.Add(termNp, mulDownMag(mulDownMag(xy, p.C), p.C)).Sub(termNp, mulDownMag(mulDownMag(xy, p.S), p.S))
 
 	termXp := mulXp(d.Z, d.U)
-	termXp = termXp.Add(termXp, divDownFixed(divDownFixed(mulXp(d.W, d.V), p.Lambda), p.Lambda))
-	termXp = termXp.Add(termXp, divDownFixed(new(big.Int).Add(mulXp(d.W, d.U), mulXp(d.Z, d.V)), p.Lambda))
+	termXp = termXp.Add(termXp, divDownMag(divDownMag(mulXp(d.W, d.V), p.Lambda), p.Lambda))
+	termXp = termXp.Add(termXp, divDownMag(new(big.Int).Add(mulXp(d.W, d.U), mulXp(d.Z, d.V)), p.Lambda))
 	termXp = divXp(termXp, mulXp(mulXp(mulXp(d.DSq, d.DSq), d.DSq), d.DSq))
 
 	return mulDownXpToNp(termNp, termXp)
@@ -441,12 +441,12 @@ func (s *gyroEState) calcMinAtyAChixSqPlusAtySq(x, y *big.Int) *big.Int {
 	p := &s.Params
 	d := &s.DerivedParams
 
-	termNp := new(big.Int).Add(mulUp(mulUp(mulUp(x, x), p.S), p.S), mulUp(mulUp(mulUp(y, y), p.C), p.C))
-	termNp = termNp.Add(termNp, mulUp(mulUp(mulUp(x, y), new(big.Int).Mul(p.S, constants.BigTwo)), p.C))
+	termNp := new(big.Int).Add(mulUpMag(mulUpMag(mulUpMag(x, x), p.S), p.S), mulUpMag(mulUpMag(mulUpMag(y, y), p.C), p.C))
+	termNp = termNp.Add(termNp, mulUpMag(mulUpMag(mulUpMag(x, y), new(big.Int).Mul(p.S, constants.BigTwo)), p.C))
 
 	termXp := mulXp(d.Z, d.Z)
-	termXp = termXp.Add(termXp, divDownFixed(divDownFixed(mulXp(d.W, d.W), p.Lambda), p.Lambda))
-	termXp = termXp.Add(termXp, divDownFixed(mulXp(new(big.Int).Mul(constants.BigTwo, d.Z), d.W), p.Lambda))
+	termXp = termXp.Add(termXp, divDownMag(divDownMag(mulXp(d.W, d.W), p.Lambda), p.Lambda))
+	termXp = termXp.Add(termXp, divDownMag(mulXp(new(big.Int).Mul(constants.BigTwo, d.Z), d.W), p.Lambda))
 	termXp = divXp(termXp, mulXp(mulXp(mulXp(d.DSq, d.DSq), d.DSq), d.DSq))
 	r := mulDownXpToNp(new(big.Int).Neg(termNp), termXp)
 
@@ -459,9 +459,9 @@ func (s *gyroEState) calcAChiAChiInXp() *big.Int {
 	d := &s.DerivedParams
 
 	dsq := mulXp(mulXp(d.DSq, d.DSq), d.DSq)
-	r := divXp(mulXp(mulUp(p.Lambda, new(big.Int).Mul(constants.BigTwo, d.U)), d.V), dsq)
+	r := divXp(mulXp(mulUpMag(p.Lambda, new(big.Int).Mul(constants.BigTwo, d.U)), d.V), dsq)
 	u := new(big.Int).Add(d.U, constants.BigOne)
-	r = r.Add(r, mulUp(mulUp(divXp(mulXp(u, u), dsq), p.Lambda), p.Lambda))
+	r = r.Add(r, mulUpMag(mulUpMag(divXp(mulXp(u, u), dsq), p.Lambda), p.Lambda))
 	r = r.Add(r, divXp(mulXp(d.V, d.V), dsq))
 
 	term := new(big.Int).Add(divUpMag(d.W, p.Lambda), d.Z)

@@ -2,9 +2,12 @@ package balancer
 
 import (
 	"math/big"
-	"slices"
+	goslices "slices"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"backend.v3/pkg/slices"
+	"github.com/holiman/uint256"
 )
 
 type v2ComposableStableState struct {
@@ -24,8 +27,10 @@ func (s *v2ComposableStableState) ensureInvariant() {
 	for k, b := range s.Balances {
 		balances[k] = mulDown(b, s.Rates[k])
 	}
-	balances = slices.Delete(balances, s.BptIndex, s.BptIndex+1)
-	s.Invariant = s.invariant(balances, false)
+	balances = goslices.Delete(balances, s.BptIndex, s.BptIndex+1)
+	s.Invariant = s.invariant(slices.Map(balances, func(i int, b *big.Int) *abis.Uint256 {
+		return uint256.MustFromBig(b)
+	}), false)
 }
 
 func (s *v2ComposableStableState) compute(i, j int, input *big.Int) (output *big.Int) {
@@ -37,10 +42,10 @@ func (s *v2ComposableStableState) compute(i, j int, input *big.Int) (output *big
 
 	balances := make([]*big.Int, len(s.Balances))
 	copy(balances, s.Balances)
-	balances = slices.Delete(balances, s.BptIndex, s.BptIndex+1)
+	balances = goslices.Delete(balances, s.BptIndex, s.BptIndex+1)
 	rates := make([]*big.Int, len(s.Rates))
 	copy(rates, s.Rates)
-	rates = slices.Delete(rates, s.BptIndex, s.BptIndex+1)
+	rates = goslices.Delete(rates, s.BptIndex, s.BptIndex+1)
 
 	if i != s.BptIndex && j != s.BptIndex {
 		if i > s.BptIndex {
@@ -69,7 +74,7 @@ func (s *v2ComposableStableState) compute(i, j int, input *big.Int) (output *big
 	if j == s.BptIndex {
 		amounts := make([]*big.Int, len(s.Balances))
 		amounts[i] = input
-		output = s.joinSwap(balances, slices.Delete(amounts, s.BptIndex, s.BptIndex+1))
+		output = s.joinSwap(balances, goslices.Delete(amounts, s.BptIndex, s.BptIndex+1))
 	} else {
 		idx := j
 		if idx > s.BptIndex {
@@ -111,7 +116,9 @@ func (s *v2ComposableStableState) joinSwap(balances []*big.Int, amounts []*big.I
 		newBalances[i] = new(big.Int).Add(b, amount)
 	}
 
-	invariantRatio = divDownFixed(s.invariant(newBalances, false), s.Invariant)
+	invariantRatio = divDownFixed(s.invariant(slices.Map(newBalances, func(i int, b *big.Int) *abis.Uint256 {
+		return uint256.MustFromBig(b)
+	}), false), s.Invariant)
 	if invariantRatio.Cmp(one) > 0 {
 		return mulDown(s.Supply, new(big.Int).Sub(invariantRatio, one))
 	}
@@ -121,7 +128,9 @@ func (s *v2ComposableStableState) joinSwap(balances []*big.Int, amounts []*big.I
 func (s *v2ComposableStableState) exitSwap(balances []*big.Int, idx int, input *big.Int) *big.Int {
 	invariant := new(big.Int).Set(s.Invariant)
 	newInvariant := mulUp(divUpFixed(new(big.Int).Sub(s.Supply, input), s.Supply), invariant)
-	balance := s.balanceGivenInvariant(balances, newInvariant, idx)
+	balance := s.balanceGivenInvariant(slices.Map(balances, func(i int, b *big.Int) *abis.Uint256 {
+		return uint256.MustFromBig(b)
+	}), uint256.MustFromBig(newInvariant), idx)
 	amount := new(big.Int).Sub(balances[idx], balance)
 
 	sum := new(big.Int)

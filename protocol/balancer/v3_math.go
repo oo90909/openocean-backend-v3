@@ -4,7 +4,9 @@ import (
 	"math/big"
 	"slices"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"github.com/holiman/uint256"
 )
 
 var (
@@ -22,9 +24,9 @@ func powUpFixed(x, y *big.Int) *big.Int {
 		square := mulUp(x, x)
 		return mulUp(square, square)
 	}
-	raw := pow(x, y)
-	maxError := new(big.Int).Add(mulUp(raw, maxPowRelativeError), constants.BigOne)
-	return maxError.Add(raw, maxError)
+	raw := pow(uint256.MustFromBig(x), uint256.MustFromBig(y))
+	maxError := new(abis.Uint256).AddUint64(mulUpU256(raw, maxPowRelativeError), 1)
+	return maxError.Add(raw, maxError).ToBig()
 }
 
 func calculateImbalance(balances []*big.Int) *big.Int {
