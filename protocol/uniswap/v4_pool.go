@@ -229,7 +229,7 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 	if path.from.Native() {
 		call := b.BuildCallWithTargetAndValue(data, router, path.amount)
 		bias := big.NewInt(4 + 32*19)
-		if b.FirstInRoute {
+		if path.firstInRoute {
 			b.Append(call)
 		} else {
 			b.SingleDistributionCallWith(path.from, call, bias, path.distribution)
@@ -238,7 +238,7 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 		call := b.BuildCallWithTarget(data, router)
 		bias := big.NewInt(4 + 32*19)
 		approve, approveBias := b.Permit2ApproveCalls(path.from, router, path.amount)
-		if b.FirstInRoute {
+		if path.firstInRoute {
 			b.Append(approve[0], approve[1], call)
 		} else {
 			b.MultiDistributionCallWith(path.from, []openocean.IOpenOceanCallerCallDescription{approve[0], approve[1], call}, []*big.Int{approveBias[0], approveBias[1], bias}, path.distribution)
