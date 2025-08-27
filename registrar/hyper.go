@@ -138,15 +138,15 @@ func registerHyperFactories(ctx protocol.Context) {
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
 		),
 	)
-	ctx.MustRegisterFactory(
-		valantis.NewSovereignProtocolFactory(
-			ctx,
-			name.Valantis,
-			common.HexToAddress("0x88B214eC94276B825E641820D5C97a9042F9Dd60"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfD739d4e423301CE9385c1fb8850539D657C296D"), 18), //kHYPE
-			token.EtherOnChain(ctx.ChainId()).Wrapped(),
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	valantis.NewSovereignProtocolFactory(
+	// 		ctx,
+	// 		name.Valantis,
+	// 		common.HexToAddress("0x88B214eC94276B825E641820D5C97a9042F9Dd60"),
+	// 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfD739d4e423301CE9385c1fb8850539D657C296D"), 18), //kHYPE
+	// 		token.EtherOnChain(ctx.ChainId()).Wrapped(),
+	// 	),
+	// )
 
 	// Gliquid
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
