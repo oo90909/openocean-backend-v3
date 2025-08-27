@@ -37,6 +37,8 @@ const (
 	PoolTypeGyroE PoolType = "GyroE"
 )
 
+var maxLimit = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 255), constants.BigOne)
+
 type V2GraphPool struct {
 	Id       graphql.String
 	Address  graphql.String

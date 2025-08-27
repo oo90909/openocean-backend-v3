@@ -4,6 +4,8 @@ import (
 	"math/big"
 	"time"
 
+	"backend.v3/abis"
+	"github.com/KyberNetwork/int256"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/holiman/uint256"
 )
@@ -47,8 +49,15 @@ var (
 	U256Zero = uint256.NewInt(0)
 	U256One  = uint256.NewInt(1)
 	U256Two  = uint256.NewInt(2)
+	U256Pows = make(map[uint8]*abis.Uint256) // 10 ** (0 ~ 36)
 
 	MaxU256 = uint256.MustFromHex("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+)
+
+var (
+	I256Hundred = int256.NewInt(100)
+	I256Pows    = make(map[uint8]*abis.Int256) // 10 ** (0 ~ 36)
+	I256Counts  = make(map[uint8]*abis.Int256) // 0 ~ 36
 )
 
 var (
@@ -71,5 +80,8 @@ var (
 func init() {
 	for i := uint8(0); i <= 36; i++ {
 		BigPows[i] = new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(i)), nil)
+		U256Pows[i] = uint256.MustFromBig(BigPows[i])
+		I256Pows[i] = int256.MustFromBig(BigPows[i])
+		I256Counts[i] = int256.NewInt(int64(i))
 	}
 }

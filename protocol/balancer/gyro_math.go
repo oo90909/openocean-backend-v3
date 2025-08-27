@@ -3,7 +3,9 @@ package balancer
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
+	"github.com/KyberNetwork/int256"
 )
 
 var (
@@ -74,7 +76,7 @@ func sqrt(input, tolerance *big.Int) *big.Int {
 	}
 
 	guess := makeInitialGuess(input)
-	for i := 0; i < 7; i++ {
+	for range 7 {
 		r = r.Mul(input, constants.BigPows[18]).Div(r, guess).Add(guess, r).Div(r, constants.BigTwo)
 		guess.Set(r)
 	}
@@ -91,7 +93,7 @@ func makeInitialGuess(input *big.Int) *big.Int {
 	if input.Cmp(one) >= 0 {
 		return r.Lsh(constants.BigOne, log2Halved(new(big.Int).Div(input, one))).Mul(r, one)
 	}
-	for i := 0; i < 17; i++ {
+	for i := range 17 {
 		if input.Cmp(constants.BigPows[uint8(i+1)]) <= 0 {
 			return r.Set(sqrtGuesses[i])
 		}
@@ -148,7 +150,7 @@ func calculateCubicStartingPoint(a, mb, mc, _ *big.Int) (lower, root *big.Int) {
 func runNewtonIteration(mb, mc, md, alpha, lower, root *big.Int) *big.Int {
 	prevDelta := new(big.Int)
 	root = new(big.Int).Set(root)
-	for i := 0; i < 255; i++ {
+	for i := range 255 {
 		delta, positive := calcNewtonDelta(mb, mc, md, alpha, lower, root)
 
 		if delta.Cmp(constants.BigOne) <= 0 {
@@ -262,4 +264,45 @@ func divUpMag(a, b *big.Int) *big.Int {
 		return r.Mul(a, one).Sub(r, constants.BigOne).Quo(r, b).Add(r, constants.BigOne)
 	}
 	return r.Mul(a, one).Add(r, constants.BigOne).Quo(r, b).Sub(r, constants.BigOne)
+}
+
+func mulUpMag(x, y *big.Int) *big.Int {
+	return mulUpMagI256(int256.MustFromBig(x), int256.MustFromBig(y)).ToBig()
+}
+
+func mulUpMagI256(x, y *abis.Int256) *abis.Int256 {
+	r, overflow := new(abis.Int256).MulOverflow(x, y)
+	if r.Sign() == 0 {
+		return r
+	} else if overflow {
+		panic("mulUpMag: overflow")
+	}
+	if r.Sign() > 0 {
+		return r.Sub(r, constants.I256Counts[1]).Quo(r, constants.I256Pows[18]).Add(r, constants.I256Counts[1])
+	}
+	return r.Add(r, constants.I256Counts[1]).Quo(r, constants.I256Pows[18]).Sub(r, constants.I256Counts[1])
+}
+
+func mulDownMag(x, y *big.Int) *big.Int {
+	return mulDownMagI256(int256.MustFromBig(x), int256.MustFromBig(y)).ToBig()
+}
+
+func mulDownMagI256(x, y *abis.Int256) *abis.Int256 {
+	r, overflow := new(abis.Int256).MulOverflow(x, y)
+	if overflow {
+		panic("mulUp: overflow")
+	}
+	return r.Quo(r, constants.I256Pows[18])
+}
+
+func divDownMag(x, y *big.Int) *big.Int {
+	return divDownMagI256(int256.MustFromBig(x), int256.MustFromBig(y)).ToBig()
+}
+
+func divDownMagI256(x, y *abis.Int256) *abis.Int256 {
+	r, overflow := new(abis.Int256).MulOverflow(x, constants.I256Pows[18])
+	if overflow {
+		panic("divDown: overflow")
+	}
+	return r.Quo(r, y)
 }
