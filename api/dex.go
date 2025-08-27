@@ -948,6 +948,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.HyperBrick, showable: true},
 		{code: name.BalancerV3StableHyper, showable: true},
 		{code: name.PendleHyper, showable: true},
+		{code: name.HX, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},

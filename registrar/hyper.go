@@ -294,6 +294,18 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
+	// HX
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.HX,
+		common.HexToAddress("0x41ba59415eC75AC4242dd157F2a7A282F1e75652"),
+		algebra.Config{
+			Variant:        variant.Hx,
+			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
+			FlatTicks:      true,
+		},
+	))
+
 	registerHyperCurves(ctx)
 }
 

@@ -23,4 +23,5 @@ var (
 	HyperBrick            ProtocolName = "HyperBrick"
 	BalancerV3StableHyper ProtocolName = "BalancerV3 Stable"
 	PendleHyper           ProtocolName = "Pendle"
+	HX                    ProtocolName = "HX Finance"
 )
