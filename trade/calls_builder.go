@@ -120,7 +120,7 @@ func (b *CallsBuilder) Settled() {
 	if b.settled {
 		panic("already settled")
 	}
-	b.settled = b.Flags.IsSet(DisableSlippageCollection) && !b.Request.Out.Native()
+	b.settled = b.Flags.IsSet(DisableSlippageCollection)
 }
 
 func (b *CallsBuilder) Settle(s Settlement) *CallsBuilder {

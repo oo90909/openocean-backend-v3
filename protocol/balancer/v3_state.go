@@ -3,10 +3,13 @@ package balancer
 import (
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
 	"backend.v3/constants"
+	"backend.v3/pkg/slices"
 	"backend.v3/protocol"
 	"github.com/ethereum/go-ethereum/accounts/abi"
+	"github.com/holiman/uint256"
 )
 
 type v3RawState struct {
@@ -116,9 +119,9 @@ func (s *v3StableState) ensureInvariant() {
 		}
 	}()
 
-	balances := make([]*big.Int, len(s.Balances))
+	balances := make([]*abis.Uint256, len(s.Balances))
 	for k, b := range s.Balances {
-		balances[k] = mulDown(b, s.Rates[k])
+		balances[k] = mulDownU256(uint256.MustFromBig(b), uint256.MustFromBig(s.Rates[k]))
 	}
 	s.Invariant = s.invariant(balances)
 }
@@ -149,76 +152,93 @@ func (s *v3StableState) computeWithBalances(i, j int, input *big.Int, balances [
 	newBalances := make([]*big.Int, len(balances))
 	copy(newBalances, balances)
 
-	invariant := new(big.Int).Set(s.Invariant)
 	newBalances[i] = new(big.Int).Add(newBalances[i], input)
-	balance := s.balanceGivenInvariant(newBalances, invariant, j)
+	balance := s.balanceGivenInvariant(slices.Map(newBalances, func(i int, b *big.Int) *abis.Uint256 {
+		return uint256.MustFromBig(b)
+	}), uint256.MustFromBig(s.Invariant), j)
 
 	output := new(big.Int).Sub(newBalances[j], balance)
 	output = output.Sub(output, constants.BigOne)
-	newBalances[j] = new(big.Int).Sub(newBalances[j], output)
+	newBalances[j] = newBalances[j].Sub(newBalances[j], output)
 	return output, newBalances
 }
 
-func (s *v3StableState) invariant(balances []*big.Int) *big.Int {
-	sum := new(big.Int)
+func (s *v3StableState) invariant(balances []*abis.Uint256) *big.Int {
+	sum := new(abis.Uint256)
 	for _, b := range balances {
 		sum = sum.Add(sum, b)
 	}
 	if sum.Sign() == 0 {
-		return sum
+		return sum.ToBig()
 	}
 
-	n := big.NewInt(int64(len(balances)))
-	n1 := new(big.Int).Add(n, constants.BigOne)
-	prev := new(big.Int)
-	invariant := new(big.Int).Set(sum)
-	amp := new(big.Int).Mul(s.Amp, n)
-	for i := 0; i < 255; i++ {
-		dp := new(big.Int).Set(invariant)
+	n := uint256.NewInt(uint64(len(balances)))
+	n1 := new(abis.Uint256).AddUint64(n, 1)
+	prev := new(abis.Uint256)
+	invariant := sum.Clone()
+	amp := new(abis.Uint256).Mul(uint256.MustFromBig(s.Amp), n)
+	dp := new(abis.Uint256)
+	t := new(abis.Uint256)
+	tn := new(abis.Uint256)
+	td := new(abis.Uint256)
+	for range 255 {
+		dp.Set(invariant)
 		for _, b := range balances {
-			dp = dp.Mul(dp, invariant).Quo(dp, new(big.Int).Mul(b, n))
+			dp = dp.Mul(dp, invariant).Div(dp, t.Mul(b, n))
 		}
 		prev.Set(invariant)
-		invariant = divDown(
-			mul(new(big.Int).Add(divDown(mul(amp, sum), ampPrecision), mul(dp, n)), invariant),
-			new(big.Int).Add(
-				divDown(mul(new(big.Int).Sub(amp, ampPrecision), invariant), ampPrecision),
-				mul(n1, dp),
+		invariant = invariant.Div(
+			mulU256(t.Add(t.Div(mulU256(amp, sum, tn), ampPrecision), mulU256(dp, n, tn)), invariant, tn),
+			t.Add(
+				t.Div(mulU256(t.Sub(amp, ampPrecision), invariant, td), ampPrecision),
+				mulU256(n1, dp, td),
 			),
 		)
-		if prev.Sub(prev, invariant).Abs(prev).Cmp(constants.BigOne) <= 0 {
-			return invariant
+		if invariant.Gt(prev) {
+			if t.Sub(invariant, prev).Cmp(constants.U256One) <= 0 {
+				return invariant.ToBig()
+			}
+		} else if t.Sub(prev, invariant).Cmp(constants.U256One) <= 0 {
+			return invariant.ToBig()
 		}
 	}
 	panic("invariant: not converge")
 }
 
-func (s *v3StableState) balanceGivenInvariant(balances []*big.Int, invariant *big.Int, idx int) *big.Int {
-	n := big.NewInt(int64(len(balances)))
-	amp := new(big.Int).Mul(s.Amp, n)
-	sum := new(big.Int).Set(balances[0])
-	pd := new(big.Int).Mul(balances[0], n)
+func (s *v3StableState) balanceGivenInvariant(balances []*abis.Uint256, invariant *abis.Uint256, idx int) *big.Int {
+	n := uint256.NewInt(uint64(len(balances)))
+	amp := new(abis.Uint256).Mul(uint256.MustFromBig(s.Amp), n)
+	sum := new(abis.Uint256).Set(balances[0])
+	pd := new(abis.Uint256).Mul(balances[0], n)
+	t := new(abis.Uint256)
 	for i := 1; i < len(balances); i++ {
-		pd = divDown(mul(mul(pd, balances[i]), n), invariant)
+		pd = pd.Div(mulU256(mulU256(pd, balances[i], t), n, t), invariant)
 		sum = sum.Add(sum, balances[i])
 	}
 	sum = sum.Sub(sum, balances[idx])
 
-	inv2 := mul(invariant, invariant)
-	c := mul(divUp(mul(inv2, ampPrecision), mul(amp, pd)), balances[idx])
-	b := sum.Add(sum, divDown(mul(invariant, ampPrecision), amp))
+	inv2 := mulU256(invariant, invariant, nil)
+	c := mulU256(divUpU256(mulU256(inv2, ampPrecision, nil), mulU256(amp, pd, nil), t), balances[idx], nil)
+	b := sum.Add(sum, t.Div(mulU256(invariant, ampPrecision, t), amp))
 
-	prev := new(big.Int)
-	balance := divUp(inv2.Add(inv2, c), new(big.Int).Add(invariant, b))
-	for i := 0; i < 255; i++ {
+	prev := new(abis.Uint256)
+	balance := divUpU256(inv2.Add(inv2, c), t.Add(invariant, b), nil)
+	tn := new(abis.Uint256)
+	td := new(abis.Uint256)
+	for range 255 {
 		prev.Set(balance)
-		balance = divUp(
-			new(big.Int).Add(mul(balance, balance), c),
-			new(big.Int).Add(mul(balance, constants.BigTwo), new(big.Int).Sub(b, invariant)),
+		balance = divUpU256(
+			tn.Add(mulU256(balance, balance, tn), c),
+			td.Add(mulU256(balance, constants.U256Two, td), t.Sub(b, invariant)),
+			balance,
 		)
 
-		if prev.Sub(prev, balance).Abs(prev).Cmp(constants.BigOne) <= 0 {
-			return balance
+		if balance.Gt(prev) {
+			if t.Sub(balance, prev).Cmp(constants.U256One) <= 0 {
+				return balance.ToBig()
+			}
+		} else if t.Sub(prev, balance).Cmp(constants.U256One) <= 0 {
+			return balance.ToBig()
 		}
 	}
 	panic("balanceGivenInvariant: not converge")
