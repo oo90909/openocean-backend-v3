@@ -136,7 +136,11 @@ func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
 
 	request.Account = common.HexToAddress(c.Query("account"))
 	request.Slippage, _ = strconv.Atoi(c.Query("slippage"))
-	if request.Slippage < 1 || request.Slippage > 5000 {
+	threshold := 5000
+	if request.Flags.IsSet(trade.DisableSlippageThreshold) {
+		threshold = 10000
+	}
+	if request.Slippage < 1 || request.Slippage > threshold {
 		err = goerrors.New("invalid slippage")
 		return
 	}
