@@ -113,7 +113,7 @@ func (s *v2StableState) balanceGivenInvariant(balances []*abis.Uint256, invarian
 	sum = sum.Sub(sum, balances[idx])
 
 	inv2 := mulU256(invariant, invariant, nil)
-	c := mulU256(mulU256(divUpU256(inv2, mulU256(amp, pd, t), t), ampPrecision, t), balances[idx], nil)
+	c := mulU256(mulU256(divUpU256(inv2, mulU256(amp, pd, t), nil), ampPrecision, t), balances[idx], nil)
 	b := sum.Add(sum, mulU256(t.Div(invariant, amp), ampPrecision, t))
 	b = b.Sub(b, invariant)
 
