@@ -102,6 +102,7 @@ const (
 	DisableSlippageCollection SwapFlags = 1 << iota // slippage collection is enabled by default
 	DisableGasOptimization
 	DisableTradingFee
+	DisableSlippageThreshold
 )
 
 const (

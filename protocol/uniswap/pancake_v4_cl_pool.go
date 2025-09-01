@@ -179,7 +179,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 
 	f := p.Factory().(*PancakeV4CLProtocolFactory)
 	var path *pancakeV4CLPath
-	if v, ok := args.PrevValues()["pancakeV4Path"]; ok {
+	if v, ok := args.PrevValues()["pancakeV4CLPath"]; ok {
 		path = v.(*pancakeV4CLPath)
 		path.path = append(path.path, CLPathKey{
 			IntermediateCurrency: uniswapV4Token(to),
@@ -207,7 +207,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 	}
 	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*pancakeV4CLProtocol); ok && next.Factory() == p.Factory() {
-			args.Values()["pancakeV4Path"] = path
+			args.Values()["pancakeV4CLPath"] = path
 			return
 		}
 	}

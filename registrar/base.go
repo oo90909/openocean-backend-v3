@@ -745,6 +745,24 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// PancakeV4
+	ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactory(
+		ctx,
+		name.PancakeV4CLBase,
+		common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
+		common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+		common.HexToAddress("0x9915d29439f736C941594e0c35cF88F96Ab1d3be"),
+		30544106, // deployment block number of the pool manager
+	))
+	ctx.MustRegisterFactory(traderjoe.NewPancakeV4BinProtocolFactory(
+		ctx,
+		name.PancakeV4BinBase,
+		common.HexToAddress("0xC697d2898e0D09264376196696c51D7aBbbAA4a9"),
+		common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+		common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
+		30544163,
+	))
+
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
 		ctx,
 		name.Hydrex,

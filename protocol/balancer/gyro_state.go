@@ -221,12 +221,12 @@ func (s *gyroEState) compute(i, j int, input *big.Int, scaling []*big.Int) (outp
 	if len(scaling) > 0 {
 		input = new(big.Int).Mul(input, scaling[i])
 	}
-	fee := mulUpMag(input, s.SwapFee)
+	fee := mulUp(input, s.SwapFee)
 	input = new(big.Int).Sub(input, fee)
-	input = mulDownMag(input, s.Rates[i])
+	input = mulDown(input, s.Rates[i])
 
-	in := mulDownMag(s.Balances[i], s.Rates[i])
-	out := mulDownMag(s.Balances[j], s.Rates[j])
+	in := mulDown(s.Balances[i], s.Rates[i])
+	out := mulDown(s.Balances[j], s.Rates[j])
 
 	in = in.Add(in, input)
 	if in.Cmp(math.BigMin(maxBalance, s.MaxBalances[i])) > 0 {
@@ -264,7 +264,7 @@ func (s *gyroEState) compute(i, j int, input *big.Int, scaling []*big.Int) (outp
 	if len(scaling) > 0 {
 		rate = new(big.Int).Mul(scaling[j], rate)
 	}
-	output = divDownMag(output, rate)
+	output = divDownFixed(output, rate)
 	return
 }
 

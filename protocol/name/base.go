@@ -65,5 +65,7 @@ const (
 	BalancerV3StableBase   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedBase ProtocolName = "BalancerV3 Weighted"
 	PendleBase             ProtocolName = "Pendle"
+	PancakeV4CLBase        ProtocolName = "PancakeV4 CLPool"
+	PancakeV4BinBase       ProtocolName = "PancakeV4 BinPool"
 	Hydrex                 ProtocolName = "Hydrex"
 )
