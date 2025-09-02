@@ -63,13 +63,21 @@ func registerOptimismFactories(ctx protocol.Context) {
 		uniswap.UniswapV2FactoryAbi,
 	))
 
-	// ClipperRfq
+	// // ClipperRfq
+	// ctx.MustRegisterFactory(
+	// 	clipper.NewClipperRfqProtocolFactory(
+	// 		ctx,
+	// 		name.ClipperRfqOp,
+	// 		common.HexToAddress("0x5130f6cE257B8F9bF7fac0A0b519Bd588120ed40"),
+	// 		"https://api.clipper.exchange",
+	// 	),
+	// )
 	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
+		clipper.NewClipperRfqV2ProtocolFactory(
 			ctx,
 			name.ClipperRfqOp,
-			common.HexToAddress("0x5130f6cE257B8F9bF7fac0A0b519Bd588120ed40"),
-			"https://api.clipper.exchange",
+			common.HexToAddress("0x5a6A62EC6478e4Ee7397Ecd0710B876307Be6a12"),
+			"https://blade-api.sushi.com",
 		),
 	)
 

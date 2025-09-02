@@ -164,13 +164,21 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		solidly.CamelotFactoryAbi,
 	))
 
-	// ClipperRfq
+	// // ClipperRfq
+	// ctx.MustRegisterFactory(
+	// 	clipper.NewClipperRfqProtocolFactory(
+	// 		ctx,
+	// 		name.ClipperRfqArb,
+	// 		common.HexToAddress("0x769728b5298445BA2828c0f3F5384227fbF590C5"),
+	// 		"https://api.clipper.exchange",
+	// 	),
+	// )
 	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
+		clipper.NewClipperRfqV2ProtocolFactory(
 			ctx,
 			name.ClipperRfqArb,
-			common.HexToAddress("0x769728b5298445BA2828c0f3F5384227fbF590C5"),
-			"https://api.clipper.exchange",
+			common.HexToAddress("0x5a6A62EC6478e4Ee7397Ecd0710B876307Be6a12"),
+			"https://blade-api.sushi.com",
 		),
 	)
 

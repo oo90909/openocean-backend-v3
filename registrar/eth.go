@@ -349,12 +349,20 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// ClipperRfq
+	// ctx.MustRegisterFactory(
+	// 	clipper.NewClipperRfqProtocolFactory(
+	// 		ctx,
+	// 		name.ClipperRfq,
+	// 		common.HexToAddress("0x655eDCE464CC797526600a462A8154650EEe4B77"),
+	// 		"https://blade-api.sushi.com",
+	// 	),
+	// )
 	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
+		clipper.NewClipperRfqV2ProtocolFactory(
 			ctx,
 			name.ClipperRfq,
-			common.HexToAddress("0x655eDCE464CC797526600a462A8154650EEe4B77"),
-			"https://api.clipper.exchange",
+			common.HexToAddress("0x5a6A62EC6478e4Ee7397Ecd0710B876307Be6a12"),
+			"https://blade-api.sushi.com",
 		),
 	)
 
