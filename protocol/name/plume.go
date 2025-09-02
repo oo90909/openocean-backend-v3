@@ -6,4 +6,5 @@ var (
 	Rooster      ProtocolName = "RoosterProtocol"
 	AmbientPlume ProtocolName = "Ambient"
 	CurvePlume   ProtocolName = "Curve"
+	CurveV2Plume   ProtocolName = "CurveV2"
 )
