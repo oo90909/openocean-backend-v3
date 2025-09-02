@@ -120,6 +120,7 @@ func (cc *nativeV2Client) sign(request signRequestV2) (*signV2, error) {
 	q.Set("to_address", request.Receiver.Hex())
 	q.Set("expiry_time", "60")
 	q.Set("source", "openocean")
+	q.Set("version", "3")
 	u.RawQuery = q.Encode()
 	req, _ := http.NewRequest(http.MethodGet, u.String(), nil)
 	req.Header.Set("apiKey", cc.apiKey)

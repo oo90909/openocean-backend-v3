@@ -383,7 +383,7 @@ func registerEthFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(native.NewNativeV2RfqProtocolFactory(
 		ctx,
 		name.NativeV2,
-		common.HexToAddress("0xa42C9F74AC8CB3d957ec1bD1C96B9CCEcC1950Aa"),
+		common.HexToAddress("0xa540ec8C73322200d68E1B86c471A5C850854f22"),
 		"https://v2.api.native.org/swap-api-v2",
 		"81e543a6372bd31f1d26f2babe19ca34f3f5b77f",
 	))

@@ -489,7 +489,7 @@ func registerBscFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(native.NewNativeV2RfqProtocolFactory(
 		ctx,
 		name.NativeV2Bsc,
-		common.HexToAddress("0xb2d1F342D2049684Fb2f8c4eF320633415598333"),
+		common.HexToAddress("0x0f9f2366C6157F2aCD3C2bFA45Cd9031c152D2Cf"),
 		"https://v2.api.native.org/swap-api-v2",
 		"81e543a6372bd31f1d26f2babe19ca34f3f5b77f",
 	))
