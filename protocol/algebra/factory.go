@@ -38,6 +38,7 @@ type Config struct {
 	StatePoolNormalizer func(result any, flatTicks bool) *poolState
 	FlatTicks           bool
 	Deployer            common.Address // custome deployer of Blackhole
+	FullState           bool
 }
 
 type pivot struct {

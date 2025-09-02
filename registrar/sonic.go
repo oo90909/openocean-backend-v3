@@ -531,6 +531,7 @@ func registerSonicFactories(ctx protocol.Context) {
 			Variant:        variant.Atlantis,
 			StateMulticall: common.HexToAddress("0xf9D58c8aeAFaE0497aa2CC40fD40d3A8Ed3dD7B2"),
 			FlatTicks:      true,
+			FullState:      true,
 		},
 	))
 

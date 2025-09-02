@@ -771,6 +771,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			Variant:        variant.Hydrex,
 			StateMulticall: common.HexToAddress("0x8f0E888eCC46011b74F721E9b4Baad41a0603417"),
 			FlatTicks:      true,
+			FullState:      true,
 		},
 	))
 
