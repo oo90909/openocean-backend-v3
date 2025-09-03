@@ -48,6 +48,8 @@ var arbTokens = map[string]token.Token{
 	"link":   token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xf97f4df75117a78c1A5a0DBb814Af92458539FB4"), 18),
 	"uni":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFa7F8980b0f1E64A2062791cc3b0871572f1F7f0"), 18),
 	"arb":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x912CE59144191C1204E64559FE8253a0e49E6548"), 18),
+	"mim":    token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0xFEa7a6a0B346362BF88A9e4A88416B77a57D6c2A"), 18),
+	"wsteth": token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x5979D7b546E38E414F7E9822514be443A4800529"), 18),
 }
 
 func registerArbitrumFactories(ctx protocol.Context) {
@@ -953,6 +955,8 @@ func registerArbGambits(ctx protocol.Context) {
 func registerArbCurves(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Arbitrum)
 
+	crv2 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"), 18)
+
 	// Curve
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
@@ -981,6 +985,25 @@ func registerArbCurves(ctx protocol.Context) {
 			common.HexToAddress("0x096A8865367686290639bc50bF8D85C0110d9Fea"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb2F30A7C980f052f02563fb518dcc39e6bf38175"), 18),
+		).AddNg(
+			common.HexToAddress("0x52a5B1A832A16C9275571E4bCdBe9B886853a90e"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF"), 18), // USDai
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xaf88d065e77c8cC2239327C5EDb3A432268e5831"), 6),  // USDC
+		).AddNg(
+			common.HexToAddress("0xa7CF5543a27BaDC3a74d51EA0A02E84799140E4E"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0B2b2B2076d95dda7817e785989fE353fe955ef9"), 18), // sUSDai
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xaf88d065e77c8cC2239327C5EDb3A432268e5831"), 6),  // USDC
+		).Add(
+			common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"),
+			arbTokens["usdc.e"], arbTokens["usdt"],
+		).AddMetaWithConfig(
+			common.HexToAddress("0x30dF229cefa463e991e29D42DB0bae2e122B2AC7"),
+			[]token.Token{arbTokens["mim"], crv2},
+			curve.V1Config{Gas: 300_000},
+		).AddWithPoolToken(
+			common.HexToAddress("0x6eB2dc694eB516B16Dc9FBc678C60052BbdD7d80"),
+			[]token.Token{token.EtherOnChain(ctx.ChainId()), arbTokens["wsteth"]},
+			common.HexToAddress("0xDbcD16e622c95AcB2650b38eC799f76BFC557a0b"),
 		),
 	)
 
@@ -1019,6 +1042,10 @@ func registerArbCurves(ctx protocol.Context) {
 				token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x11cDb42B0EB46D95f990BeDD4695A6e3fA034978"), 18), // CRV
 			},
 			curve.V2Config{Gas: 270_000, PoolToken: common.HexToAddress("0x845C8bc94610807fCbaB5dd2bc7aC9DAbaFf3c55")},
+		).AddWithConfig(
+			common.HexToAddress("0x960ea3e3C7FB317332d990873d354E18d7645590"),
+			[]token.Token{arbTokens["usdt"], arbTokens["wbtc"], token.EtherOnChain(ctx.ChainId()).Wrapped()},
+			curve.V2Config{Gas: 350_000, PoolToken: common.HexToAddress("0x8e0B8c8BB9db49a46697F3a5Bb8A308e744821D2")},
 		),
 	)
 }

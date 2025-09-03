@@ -180,6 +180,7 @@ type levels struct {
 
 type nativeRfqState struct {
 	Levels    map[string]*levels `json:"levels"`
+	Pauser    *rfq.RfqPauser     `json:"p"`
 	Timestamp time.Time          `json:"ts"`
 }
 

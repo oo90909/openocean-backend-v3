@@ -62,4 +62,5 @@ const (
 	UniswapV4Bsc      ProtocolName = "UniswapV4"
 	BebopBsc          ProtocolName = "Bebop"
 	PendleBsc         ProtocolName = "Pendle"
+	RingExchangeBsc   ProtocolName = "Ring Exchange"
 )

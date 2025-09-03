@@ -180,6 +180,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UniswapV4Bsc, showable: true},
 		{code: name.BebopBsc, showable: false},
 		{code: name.PendleBsc, showable: true},
+		{code: name.RingExchangeBsc, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},

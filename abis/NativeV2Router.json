@@ -845,6 +845,138 @@
     {
         "inputs": [
             {
+                "components": [
+                    {
+                        "internalType": "address",
+                        "name": "pool",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "address",
+                        "name": "signer",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "address",
+                        "name": "recipient",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "address",
+                        "name": "sellerToken",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "address",
+                        "name": "buyerToken",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "sellerTokenAmount",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "buyerTokenAmount",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "amountOutMinimum",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "deadlineTimestamp",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "nonce",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "confidenceExtractedValueT",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "confidenceExtractedValueN",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "confidenceExtractedValueE",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "confidenceExtractedValueM",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "bytes16",
+                        "name": "quoteId",
+                        "type": "bytes16"
+                    },
+                    {
+                        "internalType": "bool",
+                        "name": "multiHop",
+                        "type": "bool"
+                    },
+                    {
+                        "internalType": "bytes",
+                        "name": "signature",
+                        "type": "bytes"
+                    },
+                    {
+                        "components": [
+                            {
+                                "internalType": "address",
+                                "name": "feeRecipient",
+                                "type": "address"
+                            },
+                            {
+                                "internalType": "uint256",
+                                "name": "feeRate",
+                                "type": "uint256"
+                            }
+                        ],
+                        "internalType": "struct IQuote.WidgetFee",
+                        "name": "widgetFee",
+                        "type": "tuple"
+                    },
+                    {
+                        "internalType": "bytes",
+                        "name": "widgetFeeSignature",
+                        "type": "bytes"
+                    }
+                ],
+                "internalType": "struct IQuote.RFQTQuoteV2",
+                "name": "quote",
+                "type": "tuple"
+            },
+            {
+                "internalType": "uint256",
+                "name": "actualSellerAmount",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "actualMinOutputAmount",
+                "type": "uint256"
+            }
+        ],
+        "name": "tradeRFQT",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "address",
                 "name": "newOwner",
                 "type": "address"
