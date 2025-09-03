@@ -283,6 +283,30 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
 		common.HexToAddress("0x5DbAd78818D4c8958EfF2d5b95b28385A22113Cd"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableHyper,
+		balancer.PoolTypeGyroE,
+		common.HexToAddress("0x6817149cb753BF529565B4D023d7507eD2ff4Bc0"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableHyper,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0x96484f2aBF5e58b15176dbF1A799627B53F13B6d"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableHyper,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0xE3881627B8DeeBCCF9c23B291430a549Fc0bE5F7"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
+	))
 
 	// Pendle
 	ctx.MustRegisterFactory(

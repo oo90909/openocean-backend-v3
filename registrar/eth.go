@@ -353,12 +353,20 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// ClipperRfq
+	// ctx.MustRegisterFactory(
+	// 	clipper.NewClipperRfqProtocolFactory(
+	// 		ctx,
+	// 		name.ClipperRfq,
+	// 		common.HexToAddress("0x655eDCE464CC797526600a462A8154650EEe4B77"),
+	// 		"https://blade-api.sushi.com",
+	// 	),
+	// )
 	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
+		clipper.NewClipperRfqV2ProtocolFactory(
 			ctx,
 			name.ClipperRfq,
-			common.HexToAddress("0x655eDCE464CC797526600a462A8154650EEe4B77"),
-			"https://api.clipper.exchange",
+			common.HexToAddress("0x5a6A62EC6478e4Ee7397Ecd0710B876307Be6a12"),
+			"https://blade-api.sushi.com",
 		),
 	)
 
@@ -808,6 +816,14 @@ func registerEthFactories(ctx protocol.Context) {
 		name.BalancerV3GyroEEth,
 		balancer.PoolTypeGyroE,
 		common.HexToAddress("0xE9B0a3bc48178D7FE2F5453C8bc1415d73F966d0"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableEth,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0xe42C2E153BB0A8899b59C73F5Ff941f9742F1197"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
 	))
