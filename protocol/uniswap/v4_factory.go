@@ -22,6 +22,7 @@ import (
 	"backend.v3/protocol"
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/hooks"
 	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -64,20 +65,54 @@ var defaultV4TickQuery V4TickQuery = func(c *graphql.Client, skip int, poolIds .
 	return q.Ticks, nil
 }
 
+func DefaultV4PoolQueryWithHooks(hooks common.Address) V4PoolQuery {
+	return func(c *graphql.Client, bn uint64, skip int) ([]V4GraphPool, error) {
+		var q struct {
+			Pools []V4GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: createdAtBlockNumber, orderDirection: asc, where: {createdAtBlockNumber_gt: $bn, hooks: $hooks})"`
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip), "bn": strconv.Itoa(int(bn)), "hooks": strings.ToLower(hooks.Hex())})
+		if err != nil {
+			return nil, err
+		}
+		return q.Pools, nil
+	}
+}
+
 type UniswapV4ProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.BlockState]
 
-	state         common.Address
-	router        common.Address
-	client        *graphql.Client
-	query         V4PoolQuery
+	state        common.Address
+	router       common.Address
+	client       *graphql.Client
+	query        V4PoolQuery
+	hooksBuilder hooks.UniswapV4HookBuilder
+
 	nils          set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
 	protocolsById sync.Map
 	protocolsChan chan *uniswapV4Protocol
 }
 
-func NewUniswapV4ProtocolFactory(ctx protocol.Context, name name.ProtocolName, manager, state, router common.Address, graphUrl string, query V4PoolQuery) protocol.Factory {
+func NewUniswapV4ProtocolFactory(
+	ctx protocol.Context,
+	name name.ProtocolName,
+	manager, state, router common.Address,
+	graphUrl string,
+	query V4PoolQuery,
+) protocol.Factory {
+	return NewUniswapV4ProtocolFactoryWithHooksBuilder(ctx, name, manager, state, router, graphUrl, query, nil)
+}
+
+func NewUniswapV4ProtocolFactoryWithHooksBuilder(
+	ctx protocol.Context,
+	name name.ProtocolName,
+	manager, state, router common.Address,
+	graphUrl string,
+	query V4PoolQuery,
+	hooksBuilder hooks.UniswapV4HookBuilder,
+) protocol.Factory {
 	if query == nil {
 		query = defaultV4PoolQuery
 	}
@@ -86,11 +121,16 @@ func NewUniswapV4ProtocolFactory(ctx protocol.Context, name name.ProtocolName, m
 		router:        router,
 		client:        graphql.NewClient(graphUrl, nil),
 		query:         query,
+		hooksBuilder:  hooksBuilder,
 		nils:          set.NewSyncMapSet[string](),
 		protocolsChan: make(chan *uniswapV4Protocol),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
-	f.EnsureBaseFactory(ctx, manager, name)
+	if hooksBuilder != nil {
+		f.EnsureBaseFactoryWithId(ctx, manager, name, fmt.Sprintf("%s-%s", manager, hooksBuilder.Hooks()))
+	} else {
+		f.EnsureBaseFactory(ctx, manager, name)
+	}
 	f.Abi = abis.Get(uniswap.UniswapV4PoolManagerABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
 	f.nils = f.Scale().NilSet(f, f.nils)
@@ -118,9 +158,14 @@ func NewUniswapV4ProtocolFactory(ctx protocol.Context, name name.ProtocolName, m
 
 func (f *UniswapV4ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
+	if pf, ok := f.hooksBuilder.(protocol.Factory); ok {
+		reg.RegisterFactory(pf)
+	}
 	if config.Master() {
 		go f.loadTicks()
-		go f.registerProtocols()
+		if f.hooksBuilder == nil {
+			go f.registerProtocols()
+		}
 	}
 }
 
@@ -202,7 +247,7 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
+				time.Sleep(protocol.AdaptiveInterval(10 * time.Minute)) // auto refresh after an hour
 				f.registerProtocols()
 			}()
 		}
@@ -271,8 +316,7 @@ func (f *UniswapV4ProtocolFactory) storeProtocol(poolId common.Hash, key uniswap
 			} else if err != nil {
 				f.Logger.Error().Stringer("id", poolId).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
 			}
-		} else {
-			pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1)
+		} else if pair := fmt.Sprintf("%s%s%s", key.Currency0, constants.PairSep, key.Currency1); f.protocols.Has(pair) {
 			if p, loaded := f.createOrLoadProtocol(id); p != nil && !loaded {
 				f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 					if len(current) == 0 {
@@ -294,7 +338,7 @@ func (f *UniswapV4ProtocolFactory) storeProtocol(poolId common.Hash, key uniswap
 	return
 }
 
-func (f *UniswapV4ProtocolFactory) createProtocol(poolId common.Hash, key uniswap.PoolKey) protocol.Protocol {
+func (f *UniswapV4ProtocolFactory) createProtocol(poolId common.Hash, key uniswap.PoolKey, hook hooks.UniswapV4Hook) protocol.Protocol {
 	tl := token.TokenLocatorOfChain(f.ChainId())
 	token0, _ := tl.MustLocate(key.Currency0)
 	token1, _ := tl.MustLocate(key.Currency1)
@@ -306,6 +350,7 @@ func (f *UniswapV4ProtocolFactory) createProtocol(poolId common.Hash, key uniswa
 		fee:         key.Fee,
 		tickSpacing: key.TickSpacing,
 		hooks:       key.Hooks,
+		hook:        hook,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
 	p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.ProtocolName(), poolId))
@@ -408,8 +453,16 @@ func (f *UniswapV4ProtocolFactory) createOrLoadProtocol(id string) (protocol.Pro
 	key.TickSpacing, _ = new(big.Int).SetString(parts[4], 0)
 	key.Hooks = common.HexToAddress(parts[5])
 
-	if !HasSwapPermission(key.Hooks[:]) {
-		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key))
+	if f.hooksBuilder != nil {
+		if f.hooksBuilder.Hooks() == key.Hooks {
+			hook := f.hooksBuilder.Build(f, poolId, key)
+			if hook != nil {
+				p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key, hook))
+				return p.(protocol.Protocol), loaded
+			}
+		}
+	} else if !HasSwapPermission(key.Hooks[:]) {
+		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key, nil))
 		return p.(protocol.Protocol), loaded
 	}
 	f.Logger.Debug().Stringer("poolId", poolId).Stringer("hook", key.Hooks).Msg("unsupported hook")

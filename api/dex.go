@@ -905,6 +905,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.VelodromeV3Uni, showable: true},
 		{code: name.UniswapV4Uni, showable: true},
 		{code: name.EulerswapUni, showable: true},
+		{code: name.UniswapV4AegisUni, showable: true},
 	},
 	chain.Flare: {
 		{code: name.Wflr, showable: false, fixed: true},
