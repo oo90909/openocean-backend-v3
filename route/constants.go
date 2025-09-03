@@ -54,6 +54,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8"), 18, "EURA", "EURA (previously agEUR)"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0x66a1E37c9b0eAddca17d3662D6c05F4DECf3e110"), 18, "USR", "Resolv USD"),
 		token.NewCachedToken(chain.Eth, common.HexToAddress("0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD"), 18, "sUSDS", "Savings USDS"),
+		token.NewCachedToken(chain.Eth, common.HexToAddress("0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d"), 18, "USD1", "World Liberty Financial USD"),
 	},
 	chain.Bsc: {
 		token.EtherOnChain(chain.Bsc),           // BNB
