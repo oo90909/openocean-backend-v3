@@ -14,6 +14,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/ekubo"
 	"backend.v3/protocol/euler"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gsm"
@@ -873,6 +874,22 @@ func registerEthFactories(ctx protocol.Context) {
 				Variant:        variant.SushiSwapV3,
 				StateMulticall: common.HexToAddress("0x026d6305c4dD2A076b83743E7ebb4944d2EC1f6F"),
 			},
+		),
+	)
+
+	// Ekubo
+	ctx.MustRegisterFactory(
+		ekubo.NewEkuboProtocolFactory(
+			ctx,
+			name.EkuboEth,
+			common.HexToAddress("0x9995855C00494d039aB6792f18e368e530DFf931"),
+			common.HexToAddress("0x0c95eA31e4501B3b879Cae2232087E478D44aEAB"),
+			common.HexToAddress("0x51d02A5948496a67827242EaBc5725531342527C"),
+			common.HexToAddress("0xd4279c050da1f5c5b2830558c7a08e57e12b54ec"),
+			common.HexToAddress("0x553a2EFc570c9e104942cEC6aC1c18118e54C091"),
+			common.HexToAddress("0x91cB8a896cAF5e60b1F7C4818730543f849B408c"),
+			common.HexToAddress("0x8C4C1F26A9F26372b88f418A939044773eE5dC01"),
+			"https://eth-mainnet-api.ekubo.org",
 		),
 	)
 
