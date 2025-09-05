@@ -40,4 +40,6 @@ var (
 	TreveeStkscUSD          ProtocolName = "Trevee stkscUSD"
 	Atlantis                ProtocolName = "Atlantis"
 	PendleSonic             ProtocolName = "Pendle"
+	OmniSonic               ProtocolName = "Omni"
+	OmniV3Sonic             ProtocolName = "OmniV3"
 )

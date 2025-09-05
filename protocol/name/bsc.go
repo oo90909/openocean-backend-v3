@@ -63,4 +63,7 @@ const (
 	BebopBsc          ProtocolName = "Bebop"
 	PendleBsc         ProtocolName = "Pendle"
 	RingExchangeBsc   ProtocolName = "Ring Exchange"
+	ThenaV3           ProtocolName = "ThenaV3"
+	Omni              ProtocolName = "Omni"
+	OmniV3            ProtocolName = "OmniV3"
 )

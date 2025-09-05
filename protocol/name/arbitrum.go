@@ -76,4 +76,6 @@ const (
 	DexalotArb            ProtocolName = "Dexalot"
 	MIMSwapArb            ProtocolName = "MIMSwap"
 	PendleArb             ProtocolName = "Pendle"
+	OmniArb               ProtocolName = "Omni"
+	OmniV3Arb             ProtocolName = "OmniV3"
 )

@@ -422,6 +422,31 @@ func registerOptimismFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Omni
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.OmniOp,
+		common.HexToAddress("0x7d9D51267f7e9e6b46a48E0A75c0086F46777087"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	// OmniV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OmniV3Op,
+			common.HexToAddress("0xd6Ab0566e7E60B67c50AC73ddFf4e3DdcB829EC2"),
+			append(uniswap.DefaultV3Fees, 50, 80),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.Omni,
+				StateMulticall:      common.HexToAddress("0x353A61498f1Cf09c0950968260A724d619e1039a"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
 	registerOpCurves(ctx)
 	registerOpGambits(ctx)
 }

@@ -181,6 +181,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BebopBsc, showable: false},
 		{code: name.PendleBsc, showable: true},
 		{code: name.RingExchangeBsc, showable: true},
+		{code: name.ThenaV3, showable: true},
+		{code: name.Omni, showable: true},
+		{code: name.OmniV3, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -325,6 +328,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DexalotArb, showable: true},
 		{code: name.MIMSwapArb, showable: true},
 		{code: name.PendleArb, showable: true},
+		{code: name.OmniArb, showable: true},
+		{code: name.OmniV3Arb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -395,6 +400,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV4CLBase, showable: true},
 		{code: name.PancakeV4BinBase, showable: true},
 		{code: name.Hydrex, showable: true},
+		{code: name.OmniBase, showable: true},
+		{code: name.OmniV3Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -479,6 +486,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3GyroEOp, showable: true},
 		{code: name.BebopOp, showable: false},
 		{code: name.PendleOp, showable: true},
+		{code: name.OmniOp, showable: true},
+		{code: name.OmniV3Op, showable: true},
 	},
 	chain.Avalanche: {
 		{code: name.Wavax, showable: false, fixed: true},
@@ -530,6 +539,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3GyroEAvax, showable: true},
 		{code: name.PangolinV3, showable: true},
 		{code: name.Blackhole, showable: true},
+		{code: name.OmniAvax, showable: true},
+		{code: name.OmniV3Avax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
@@ -881,6 +892,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.TreveeStkscUSD, showable: true},
 		{code: name.Atlantis, showable: true},
 		{code: name.PendleSonic, showable: true},
+		{code: name.OmniSonic, showable: true},
+		{code: name.OmniV3Sonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},

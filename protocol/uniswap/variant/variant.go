@@ -75,4 +75,6 @@ const (
 	Blackhole
 	Hydrex
 	Hx
+	ThenaV3
+	Omni
 )
