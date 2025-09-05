@@ -90,7 +90,7 @@ func (p *ekuboProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 		if b.FirstInRoute {
 			b.Append(call)
 		} else {
-			b.SingleDistributionCall(from, call, constants.BigZero)
+			b.SingleDistributionCall(from, call, bias)
 		}
 	} else {
 		call := b.BuildCallWithTarget(data, p.Address())
