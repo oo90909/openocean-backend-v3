@@ -1008,10 +1008,10 @@ func registerArbCurves(ctx protocol.Context) {
 			common.HexToAddress("0x30dF229cefa463e991e29D42DB0bae2e122B2AC7"),
 			[]token.Token{arbTokens["mim"], crv2},
 			curve.V1Config{Gas: 300_000},
-		).AddWithPoolToken(
-			common.HexToAddress("0x6eB2dc694eB516B16Dc9FBc678C60052BbdD7d80"),
-			[]token.Token{token.EtherOnChain(ctx.ChainId()), arbTokens["wsteth"]},
-			common.HexToAddress("0xDbcD16e622c95AcB2650b38eC799f76BFC557a0b"),
+		// ).AddWithPoolToken(
+		// 	common.HexToAddress("0x6eB2dc694eB516B16Dc9FBc678C60052BbdD7d80"),
+		// 	[]token.Token{token.EtherOnChain(ctx.ChainId()), arbTokens["wsteth"]},
+		// 	common.HexToAddress("0xDbcD16e622c95AcB2650b38eC799f76BFC557a0b"),
 		),
 	)
 
