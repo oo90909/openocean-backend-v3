@@ -161,6 +161,7 @@ type level struct {
 type bebopRfqState struct {
 	Levels    map[string][]level `json:"levels"`
 	Timestamp time.Time          `json:"ts"`
+	Pauser    *rfq.RfqPauser     `json:"p"`
 }
 
 func (s *bebopRfqState) compute(from, to token.Token, input *big.Int) *big.Int {

@@ -24,6 +24,7 @@ type bebopRfqProtocol struct {
 
 	chainName string
 	tokens    set.Set[common.Address]
+	pauser    *rfq.RfqPauser
 }
 
 func (p *bebopRfqProtocol) Supports(t token.Token) bool {
@@ -35,7 +36,7 @@ func (p *bebopRfqProtocol) Compute(from token.Token, to token.Token, blockNumber
 		return nil
 	}
 	state := p.State(blockNumber)
-	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
+	if state == nil || state.Pauser.Paused() || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
 	pair := strings.Join([]string{bebopRfqToken(from), bebopRfqToken(to)}, constants.PairSep)
@@ -61,6 +62,7 @@ func (p *bebopRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		ReceiverAddress: receiver,
 	})
 	if err != nil || quote.Error.ErrorCode != 0 {
+		p.pauser.PauseDuration(5 * time.Minute)
 		panic(err)
 	}
 
@@ -119,13 +121,14 @@ func (p *bebopRfqProtocol) setPricing(priceUpdate *BebopPricingUpdate) {
 		return p.tokens.Remove(t)
 	})
 
-	p.StatefulLogSubscriber.SetState(&bebopRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&bebopRfqState{Levels: state, Pauser: p.pauser, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
 
 func (p *bebopRfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if config.Slave() && state != nil {
 		s := state.(*bebopRfqState)
+		p.pauser.Update(s.Pauser)
 		for pair := range s.Levels {
 			parts := strings.Split(pair, constants.PairSep)
 			p.tokens.Add(common.HexToAddress(parts[0]))

@@ -72,4 +72,5 @@ const (
 	AngleEth              ProtocolName = "Angle"
 	EulerswapEth          ProtocolName = "Eulerswap"
 	SushiSwapV3Eth        ProtocolName = "SushiSwapV3"
+	EkuboEth              ProtocolName = "Ekubo"
 )

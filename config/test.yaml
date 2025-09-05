@@ -15,6 +15,7 @@ gin:
     errorLog: /data/log/openocean/gin.error.log
 pidFile: /root/server.pid
 theGraphKey: 57c3462e669845673be91b19f1952f01
+bebopAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 
 eth:
     websocketUrl: "wss://eth-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
