@@ -3,6 +3,7 @@ package bebop
 import (
 	"net/http"
 	"net/url"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -27,7 +28,7 @@ type BebopRfqProtocolFactory struct {
 	protocol atomic.Pointer[bebopRfqProtocol]
 }
 
-func NewBebopRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, wsUrl, apiKey, testApiKey string) protocol.Factory {
+func NewBebopRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, wsUrl, auth string) protocol.Factory {
 	f := &BebopRfqProtocolFactory{}
 	u, _ := url.Parse(apiUrl)
 	wu, _ := url.Parse(wsUrl)
@@ -36,13 +37,9 @@ func NewBebopRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, ad
 		apiUrl: u,
 		wsUrl:  wu,
 	}
-	if config.Production() {
-		f.client.apiKey = apiKey
-		f.client.source = "openocean"
-	} else {
-		f.client.apiKey = testApiKey
-		f.client.source = "openocean-test"
-	}
+	parts := strings.Split(auth, ":")
+	f.client.source = parts[0]
+	f.client.apiKey = parts[1]
 
 	f.EnsureBaseFactory(ctx, address, name)
 	f.Flgs.Rfq = true
