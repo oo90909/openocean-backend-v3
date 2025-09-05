@@ -664,6 +664,44 @@ func registerBscFactories(ctx protocol.Context) {
 		),
 	)
 
+	// TheNa
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.ThenaV3,
+		common.HexToAddress("0x30055F87716d3DFD0E5198C27024481099fB4A98"),
+		algebra.Config{
+			Variant:        variant.ThenaV3,
+			StateMulticall: common.HexToAddress("0x319bb0dF80Fe19405AC78BF591Ef1e4F17a2F8AE"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
+	))
+
+	// Omni
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Omni,
+		common.HexToAddress("0x7d9D51267f7e9e6b46a48E0A75c0086F46777087"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	// OmniV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OmniV3,
+			common.HexToAddress("0xd6Ab0566e7E60B67c50AC73ddFf4e3DdcB829EC2"),
+			append(uniswap.DefaultV3Fees, 50, 80),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.Omni,
+				StateMulticall:      common.HexToAddress("0x817B08b9a8b091088ccDf286117Bf23084207D73"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)

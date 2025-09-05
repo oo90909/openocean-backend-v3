@@ -33,4 +33,6 @@ var (
 	BalancerV3GyroEOp    ProtocolName = "BalancerV3 GyroECLP"
 	BebopOp              ProtocolName = "Bebop"
 	PendleOp             ProtocolName = "Pendle"
+	OmniOp               ProtocolName = "Omni"
+	OmniV3Op             ProtocolName = "OmniV3"
 )

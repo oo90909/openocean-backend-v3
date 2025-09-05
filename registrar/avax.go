@@ -436,6 +436,31 @@ func registerAvaxFactories(ctx protocol.Context) {
 		},
 	))
 
+	// Omni
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.OmniAvax,
+		common.HexToAddress("0x7d9D51267f7e9e6b46a48E0A75c0086F46777087"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	// OmniV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OmniV3Avax,
+			common.HexToAddress("0xd6Ab0566e7E60B67c50AC73ddFf4e3DdcB829EC2"),
+			append(uniswap.DefaultV3Fees, 50, 80),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.Omni,
+				StateMulticall:      common.HexToAddress("0x8b8a05D65a9d69d463eAA3197ce1FB96f51b36f6"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)

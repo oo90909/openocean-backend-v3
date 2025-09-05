@@ -545,6 +545,31 @@ func registerSonicFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Omni
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.OmniSonic,
+		common.HexToAddress("0x7d9D51267f7e9e6b46a48E0A75c0086F46777087"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	// OmniV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OmniV3Sonic,
+			common.HexToAddress("0xd6Ab0566e7E60B67c50AC73ddFf4e3DdcB829EC2"),
+			append(uniswap.DefaultV3Fees, 50, 80),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.Omni,
+				StateMulticall:      common.HexToAddress("0xd6A54F6AbbeC409a2eFD81F01A3b22b6ef74950e"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
 	registerSonicCurves(ctx)
 	registerSonicStableJack(ctx)
 }

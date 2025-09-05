@@ -68,4 +68,6 @@ const (
 	PancakeV4CLBase        ProtocolName = "PancakeV4 CLPool"
 	PancakeV4BinBase       ProtocolName = "PancakeV4 BinPool"
 	Hydrex                 ProtocolName = "Hydrex"
+	OmniBase               ProtocolName = "Omni"
+	OmniV3Base             ProtocolName = "OmniV3"
 )
