@@ -219,20 +219,20 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 			for j := i + 1; j < len(routes); j++ {
 				second := routes[j]
 				if !removed.Has(second) {
-					if ok, ps := overlap(reg, first, second); ok {
+					if ok, _ := overlap(reg, first, second); ok {
 						if outputs[i].Cmp(outputs[j]) >= 0 {
 							removed.Add(second)
 						} else {
 							removed.Add(first)
 							break
 						}
-					} else if ps.Size() > 0 {
-						if outputs[i].Cmp(outputs[j]) >= 0 {
-							second.reduce(ps)
-						} else {
-							first.reduce(ps)
-							break
-						}
+						// } else if ps.Size() > 0 {
+						// 	if outputs[i].Cmp(outputs[j]) >= 0 {
+						// 		second.reduce(ps)
+						// 	} else {
+						// 		first.reduce(ps)
+						// 		break
+						// 	} // TODO further tuning
 					}
 				}
 			}
