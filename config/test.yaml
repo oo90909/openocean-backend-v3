@@ -45,7 +45,7 @@ base:
     websocketUrl: "wss://base-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "https://base-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x23eBCD701fd92867235aEB0174B7c444b9B2b3Ad"
+    callerContract: "0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true
@@ -57,7 +57,7 @@ arbitrum:
     websocketUrl: "wss://arbitrum-one.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "https://arbitrum-one.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0xf851D3d46237Ec552A4C6e383a973115e781B1a5"
+    callerContract: "0xB100a5B2591Dd099040a5ab76EFe682A6D8a48a2"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"
     useOffchainOracle: true
@@ -79,7 +79,7 @@ bsc:
     websocketUrl: "wss://bsc-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "https://bsc-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"
+    callerContract: "0x1cEeED79D9B27B2C19af0c1F148A44aC9F95E3bc"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x394767C060fC000f7AE5fbe907C442fbC5f6d1B9"
     useOffchainOracle: true
@@ -91,7 +91,7 @@ avax:
     websocketUrl: "wss://ava-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e/ext/bc/C/ws"
     jsonRpcUrl: "https://ava-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e/ext/bc/C/avax"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x9BA0B9c177846e6E447a5293C0f687E18df9dA08"
+    callerContract: "0xE07f9293ADe766Bffdf5e8548aD50425D49D5b25"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     useOffchainOracle: true
@@ -134,7 +134,7 @@ optimism:
     websocketUrl: "wss://optimism-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "https://optimism-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x2691f337ABEB0146F16441ca4f82F363275851d5"
+    callerContract: "0xE21328bd90De1433F99512608558ff9481D94Be2"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
     useOffchainOracle: true
@@ -332,7 +332,7 @@ ape:
 sonic:
     websocketUrl: "wss://sonic-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
     jsonRpcUrl: "https://sonic-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    callerContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
+    callerContract: "0x04954F93D189c9aFB6E09c47a55d9A124537aB08"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
