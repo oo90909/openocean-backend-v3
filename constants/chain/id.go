@@ -55,6 +55,7 @@ const (
 	Swell     ChainId = 1923
 	Hyper     ChainId = 999
 	Plume     ChainId = 98866
+	Tac       ChainId = 239
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -97,6 +98,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Swell,
 	Hyper,
 	Plume,
+	Tac,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -150,6 +152,7 @@ var (
 		Swell:     "swell",
 		Hyper:     "hyper",
 		Plume:     "plume",
+		Tac:       "tac",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -202,6 +205,7 @@ var (
 		Swell:     2 * time.Second,
 		Hyper:     time.Second,
 		Plume:     500 * time.Millisecond,
+		Tac:       3 * time.Second,
 	}
 )
 
