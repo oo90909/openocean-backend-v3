@@ -489,7 +489,7 @@ func registerBscFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(native.NewNativeV2RfqProtocolFactory(
 		ctx,
 		name.NativeV2Bsc,
-		common.HexToAddress("0xb2d1F342D2049684Fb2f8c4eF320633415598333"),
+		common.HexToAddress("0x0f9f2366C6157F2aCD3C2bFA45Cd9031c152D2Cf"),
 		"https://v2.api.native.org/swap-api-v2",
 		"81e543a6372bd31f1d26f2babe19ca34f3f5b77f",
 	))
@@ -649,6 +649,18 @@ func registerBscFactories(ctx protocol.Context) {
 			name.PendleBsc,
 			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
 			"https://api-v2.pendle.finance",
+		),
+	)
+
+	// Ring Exchange
+	ctx.MustRegisterFactory(
+		uniswap.NewRingV2ProtocolFactory(
+			ctx,
+			name.RingExchangeBsc,
+			common.HexToAddress("0x4De602A30Ad7fEf8223dcf67A9fB704324C4dd9B"),
+			common.HexToAddress("0x20504f37A95eF80e3FC7476c4801fb39AaE6bAd0"),
+			common.HexToAddress("0xEeE400Eabfba8F60f4e6B351D8577394BeB972CD"),
+			&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		),
 	)
 

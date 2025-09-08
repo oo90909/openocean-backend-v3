@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol"
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/rfq"
+	"backend.v3/protocol/uniswap/hooks"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -102,6 +103,7 @@ type uniswapV4Protocol struct {
 	fee         *big.Int
 	tickSpacing *big.Int
 	hooks       common.Address
+	hook        hooks.UniswapV4Hook
 
 	ticks rfq.OffchainState[UniswapV4Ticks]
 }
@@ -147,7 +149,7 @@ func (p *uniswapV4Protocol) Supports(t token.Token) bool {
 
 func (p *uniswapV4Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Liquidity.Cmp(constants.BigZero) == 0 {
+	if state == nil || state.Liquidity.Sign() == 0 {
 		return nil
 	}
 	ticks := state.Ticks.Get()
@@ -158,6 +160,26 @@ func (p *uniswapV4Protocol) Compute(from token.Token, to token.Token, blockNumbe
 	pool := state.NewPool(from, p.token0, p.token1)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		delta := new(big.Int)
+		var overrideFee *big.Int
+		if p.hook != nil {
+			delta, overrideFee = p.hook.BeforeSwap(uniswap.IPoolManagerSwapParams{
+				ZeroForOne:      from.Equals(p.token0),
+				AmountSpecified: input,
+			})
+		}
+		if delta.Sign() > 0 && HasBeforeSwapReturnsDeltaPermission(p.hooks[:]) {
+			if delta.Cmp(input) >= 0 {
+				return constants.BigZero, constants.BigZero, nil
+			}
+			input = new(big.Int).Sub(input, delta)
+		}
+		if p.fee.Cmp(dynamicFeeFlag) == 0 {
+			if fee, ok := state.overrideFee(from.Equals(p.token0), overrideFee.Uint64()); ok {
+				pool.SetFee(fee)
+			}
+		}
+
 		output, err := pool.GetOutputAmount(from, input, nil)
 		return output, gas, err
 	}
@@ -296,6 +318,9 @@ func (p *uniswapV4Protocol) processLog(s *uniswapV4State, log *types.Log, header
 		}, nil
 
 	case abi.Events["ModifyLiquidity"].ID:
+		if HasModifyLiquidityPermission(p.hooks[:]) {
+			return nil, state.ErrInvalidLogReceived
+		}
 		event := new(uniswap.UniswapV4PoolManagerModifyLiquidity)
 		if err := state.Unpack(event, "ModifyLiquidity", abi, log); err != nil {
 			return nil, err
@@ -311,4 +336,11 @@ type uniswapV4Path struct {
 	distribution trade.CallDistribution
 	path         []PathKey
 	firstInRoute bool
+}
+
+func (p *uniswapV4Protocol) Backends() []protocol.Protocol {
+	if b, ok := p.hook.(protocol.Protocol); ok {
+		return []protocol.Protocol{b}
+	}
+	return nil
 }

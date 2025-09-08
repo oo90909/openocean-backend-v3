@@ -25,6 +25,7 @@ type nativeRfqProtocol struct {
 
 	chainName string
 	tokens    set.Set[common.Address]
+	pauser    *rfq.RfqPauser
 }
 
 func (p *nativeRfqProtocol) Supports(t token.Token) bool {
@@ -36,7 +37,7 @@ func (p *nativeRfqProtocol) Compute(from token.Token, to token.Token, blockNumbe
 		return nil
 	}
 	state := p.State(blockNumber)
-	if state == nil || time.Since(state.Timestamp) > rfq.StateDuration {
+	if state == nil || state.Pauser.Paused() || time.Since(state.Timestamp) > rfq.StateDuration {
 		return nil
 	}
 	pair := strings.Join([]string{nativeRfqToken(from), nativeRfqToken(to)}, constants.PairSep)
@@ -63,6 +64,7 @@ func (p *nativeRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 		Receiver: receiver,
 	})
 	if err != nil || !sign.Success {
+		p.pauser.PauseDuration(5 * time.Minute)
 		panic(err)
 	}
 
@@ -198,13 +200,14 @@ func (p *nativeRfqProtocol) setOrderBooks(orders []orderBook) {
 		return p.tokens.Remove(t)
 	})
 
-	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Pauser: p.pauser, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
 
 func (p *nativeRfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if config.Slave() && state != nil {
 		s := state.(*nativeRfqState)
+		p.pauser.Update(s.Pauser)
 		for pair := range s.Levels {
 			parts := strings.Split(pair, constants.PairSep)
 			p.tokens.Add(common.HexToAddress(parts[0]))

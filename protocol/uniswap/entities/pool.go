@@ -84,6 +84,10 @@ func NewPool(token0, token1 token.Token, fee uint64, sqrtRatioX96, liquidity *ab
 	}
 }
 
+func (p *Pool) SetFee(fee uint64) {
+	p.fee = fee
+}
+
 /**
  * Given an input amount of a token, return the computed output amount, and a pool with state updated after the trade
  * @param inputAmount The input amount for which to quote the output amount

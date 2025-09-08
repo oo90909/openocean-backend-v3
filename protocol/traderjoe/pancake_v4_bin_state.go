@@ -33,7 +33,7 @@ func (s *pancakeV4BinState) compute(swapForY bool, input *big.Int) (output *big.
 	} else {
 		protocolFee = s.ProtocolFees[1]
 	}
-	totalFee := new(big.Int).Mul(new(big.Int).SetUint64(protocolFee.SwapFee(s.LpFee)), constants.BigPows[12])
+	totalFee := new(big.Int).Mul(new(big.Int).SetUint64(protocolFee.SwapFee(s.LpFee.Uint64())), constants.BigPows[12])
 	binId := new(big.Int).Set(s.ActiveId)
 
 	amount := new(big.Int).Set(input)
