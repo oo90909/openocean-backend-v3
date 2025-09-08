@@ -33,13 +33,14 @@ func (p *nativeV2RfqProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 		Receiver: receiver,
 	})
 	if err != nil || !sign.Success {
+		p.pauser.PauseDuration(5 * time.Minute)
 		panic(err)
 	}
 
 	// replace calldata actualSellerAmount with amount
 	data, _ := hex.DecodeString(sign.TxRequest.Calldata[2:])
-	values, _ := p.Abi.Methods["tradeRFQT"].Inputs.Unpack(data[4:])
-	data, _ = p.Abi.Pack("tradeRFQT", values[0], amount, values[2])
+	values, _ := p.Abi.Methods["tradeRFQT0"].Inputs.Unpack(data[4:])
+	data, _ = p.Abi.Pack("tradeRFQT0", values[0], amount, values[2])
 
 	value := constants.BigZero
 	if from.Native() {
@@ -95,13 +96,14 @@ func (p *nativeV2RfqProtocol) setOrderBooks(orders []orderBookV2) {
 		return p.tokens.Remove(t)
 	})
 
-	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
+	p.StatefulLogSubscriber.SetState(&nativeRfqState{Levels: state, Pauser: p.pauser, Timestamp: time.Now()}, p.Factory().Context().LatestBlockNumber())
 }
 
 func (p *nativeV2RfqProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if config.Slave() && state != nil {
 		s := state.(*nativeRfqState)
+		p.pauser.Update(s.Pauser)
 		for pair := range s.Levels {
 			parts := strings.Split(pair, constants.PairSep)
 			p.tokens.Add(common.HexToAddress(parts[0]))

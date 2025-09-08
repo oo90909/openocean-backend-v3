@@ -90,6 +90,7 @@ type sign struct {
 		S string `json:"s"`
 	} `json:"signature"`
 	Exchange common.Address `json:"clipper_exchange_address"`
+	CallData string         `json:"calldata"` //v2
 }
 
 type signRequest struct {

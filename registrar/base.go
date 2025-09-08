@@ -354,12 +354,20 @@ func registerBaseFactories(ctx protocol.Context) {
 	))
 
 	// ClipperRfq
+	// ctx.MustRegisterFactory(
+	// 	clipper.NewClipperRfqProtocolFactory(
+	// 		ctx,
+	// 		name.ClipperRfqBase,
+	// 		common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
+	// 		"https://api.clipper.exchange",
+	// 	),
+	// )
 	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
+		clipper.NewClipperRfqV2ProtocolFactory(
 			ctx,
 			name.ClipperRfqBase,
-			common.HexToAddress("0xb32D856cAd3D2EF07C94867A800035E37241247C"),
-			"https://api.clipper.exchange",
+			common.HexToAddress("0x5a6A62EC6478e4Ee7397Ecd0710B876307Be6a12"),
+			"https://blade-api.sushi.com",
 		),
 	)
 
@@ -869,6 +877,7 @@ func registerBaseCurves(ctx protocol.Context) {
 
 	crvUsd := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x417Ac0e078398C154EdFadD9Ef675d30Be60Af93"), 18)
 	crv := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8Ee73c484A26e0A5df2Ee2a4960B789967dd0415"), 18)
+	tbtc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b"), 18)
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -903,6 +912,10 @@ func registerBaseCurves(ctx protocol.Context) {
 			common.HexToAddress("0xde37e221442fa15c35dc19fbae11ed106ba52fb2"),
 			[]token.Token{crv, crvUsd},
 			curve.V2Config{Gas: 200_000},
+		).AddWithConfig(
+			common.HexToAddress("0x6e53131F68a034873b6bFA15502aF094Ef0c5854"),
+			[]token.Token{crvUsd, tbtc, token.EtherOnChain(ctx.ChainId()).Wrapped()},
+			curve.V2Config{Gas: 200_000, PoolToken: common.HexToAddress("0x6e53131F68a034873b6bFA15502aF094Ef0c5854")},
 		),
 	)
 }

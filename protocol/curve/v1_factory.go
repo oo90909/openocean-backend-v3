@@ -25,6 +25,7 @@ type V1Config struct {
 	Gas               uint64
 	PollingBlocks     uint64
 	LegacyMetaPool    bool
+	Balances0         bool
 	Abi               *abi.ABI
 }
 

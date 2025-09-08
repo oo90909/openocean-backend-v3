@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/euler"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/aegis"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"github.com/ethereum/go-ethereum/common"
@@ -83,6 +84,21 @@ func registerUniFactories(ctx protocol.Context) {
 		common.HexToAddress("0xef740bf23acae26f6492b10de645d6b98dc8eaf3"),
 		config.TheGraphUrl("EoCvJ5tyMLMJcTnLQwWpjAtPdn74PcrZgzfcT5bYxNBH"),
 		nil,
+	))
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithHooksBuilder(
+		ctx,
+		name.UniswapV4AegisUni,
+		common.HexToAddress("0x1f98400000000000000000000000000000000004"),
+		common.HexToAddress("0x86e8631a016f9068c3f085faf484ee3f5fdee8f2"),
+		common.HexToAddress("0xef740bf23acae26f6492b10de645d6b98dc8eaf3"),
+		config.TheGraphUrl("EoCvJ5tyMLMJcTnLQwWpjAtPdn74PcrZgzfcT5bYxNBH"),
+		nil,
+		aegis.NewAegisSpotBuilder(
+			ctx,
+			common.HexToAddress("0xA0b0D2d00fD544D8E0887F1a3cEDd6e24Baf10cc"),
+			common.HexToAddress("0xaaf29f2C9516062dc43c4465EF6d43cE8397CDDa"),
+			common.HexToAddress("0xe6768629156d4B713e266b87502fbeccc218a028"),
+		),
 	))
 
 	// EulerSwap

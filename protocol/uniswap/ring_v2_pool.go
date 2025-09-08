@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -86,7 +87,13 @@ func (p *ringV2Protocol) Compute(from token.Token, to token.Token, blockNumber u
 
 	fn := new(big.Int).SetUint64(p.fee.Numerator)
 	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	gas := gasstation.GetOrDefault(p, 140_000)
+	var gasUsed uint64
+	if p.ChainId() == chain.Eth {
+		gasUsed = 180_000
+	} else {
+		gasUsed = 200_000
+	}
+	gas := gasstation.GetOrDefault(p, gasUsed)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		if new(big.Int).Add(inReserve, input).Cmp(constants.MaxUint112) > 0 {

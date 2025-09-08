@@ -164,12 +164,20 @@ func registerPolygonFactories(ctx protocol.Context) {
 	)
 
 	// ClipperRfq
+	// ctx.MustRegisterFactory(
+	// 	clipper.NewClipperRfqProtocolFactory(
+	// 		ctx,
+	// 		name.ClipperRfqPolygon,
+	// 		common.HexToAddress("0x6Bfce69d1Df30FD2B2C8e478EDEC9dAa643Ae3B8"),
+	// 		"https://api.clipper.exchange",
+	// 	),
+	// )
 	ctx.MustRegisterFactory(
-		clipper.NewClipperRfqProtocolFactory(
+		clipper.NewClipperRfqV2ProtocolFactory(
 			ctx,
-			name.ClipperRfqPolygon,
-			common.HexToAddress("0x6Bfce69d1Df30FD2B2C8e478EDEC9dAa643Ae3B8"),
-			"https://api.clipper.exchange",
+			name.ClipperRfqArb,
+			common.HexToAddress("0x5a6A62EC6478e4Ee7397Ecd0710B876307Be6a12"),
+			"https://blade-api.sushi.com",
 		),
 	)
 

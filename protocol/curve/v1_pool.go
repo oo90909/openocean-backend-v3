@@ -76,7 +76,11 @@ func (p *curveV1Protocol) Calls() []*multicall.ContractCall {
 	}
 
 	for i := range p.tokens {
-		calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))
+		if p.config.Balances0 {
+			calls = append(calls, mc.Call("balances0", big.NewInt(int64(i))))
+		} else {
+			calls = append(calls, mc.Call("balances", big.NewInt(int64(i))))
+		}
 	}
 
 	if p.config.DynamicFee {
