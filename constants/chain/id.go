@@ -205,7 +205,7 @@ var (
 		Swell:     2 * time.Second,
 		Hyper:     time.Second,
 		Plume:     500 * time.Millisecond,
-		Tac:       3 * time.Second,
+		Tac:       1500 * time.Millisecond, // approximate
 	}
 )
 
