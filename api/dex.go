@@ -974,6 +974,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AmbientPlume, showable: true},
 		{code: name.CurvePlume, showable: true},
 	},
+	chain.Tac: {
+		{code: name.Wtac, showable: false, fixed: true},
+		{code: name.BancorCarbonTac, showable: true},
+		{code: name.CurveTac, showable: true},
+		{code: name.CurveV2Tac, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
