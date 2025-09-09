@@ -204,10 +204,14 @@ func (srv *gracefulServer) shutdown() {
 	srv.setState(stateShuttingDown)
 	srv.SetKeepAlivesEnabled(false) // disable keep-alives on existing connections
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
 		srv.logger.Error().Str("in", "shutdown").Err(err).Send()
+		// graceful shutdown failed, try force closing
+		if err = srv.Close(); err != nil {
+			srv.logger.Error().Str("in", "close").Err(err).Send()
+		}
 	}
 }
 
