@@ -74,6 +74,7 @@ type SwapRequest struct {
 	PriorityReferrerFee int
 	PriorityProtocols   set.Set[name.ProtocolName]
 	Permit              Permit
+	MinAmount           *big.Int
 }
 
 func (r *SwapRequest) AmountAndPriorityFees() (amount, fee, feeShare *big.Int) {
@@ -221,6 +222,8 @@ type Swap struct {
 	RfqDeadline uint64        `json:"rfqDeadline"`
 	GmxFee      uint64        `json:"gmxFee"`
 	BlockNumber uint64        `json:"blockNumber"`
+
+	MinOutputTooLarge bool `json:"-"`
 }
 
 type MultiSwapRequest struct {
