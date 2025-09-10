@@ -21,6 +21,7 @@ type wooV2Token struct {
 	K               *big.Int `json:"k"`
 	Feasible        bool     `json:"feas"`
 	Decimals        uint8    `json:"dec"`
+	CapBal          *big.Int `json:"capb"`
 }
 
 func (base *wooV2Token) sellBase(amount *big.Int, quote *wooV2Token, spread *big.Int) *big.Int {
