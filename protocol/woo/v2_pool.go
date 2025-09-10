@@ -57,6 +57,7 @@ func (p *wooV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 		state.Tokens[i].FeeRate = new(big.Int).SetUint64(uint64(info[1].(uint16)))
 		state.Tokens[i].MaxGamma = info[2].(*big.Int)
 		state.Tokens[i].MaxNotionalSwap = info[3].(*big.Int)
+		state.Tokens[i].CapBal = info[4].(*big.Int)
 		state.Tokens[i].P = s.Price
 		state.Tokens[i].S = new(big.Int).SetUint64(s.Spread)
 		state.Tokens[i].K = new(big.Int).SetUint64(s.Coeff)
@@ -96,7 +97,11 @@ func (p *wooV2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 	gas := gasstation.GetOrDefault(p, 180_000)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(i, j, input), gas, nil
+		if input.Cmp(new(big.Int).Sub(state.Tokens[i].CapBal, state.Tokens[i].Reserve)) > 0 {
+			return constants.BigZero, gas, nil
+		}
+		out := state.compute(i, j, input)
+		return out, gas, nil
 	}
 }
 
