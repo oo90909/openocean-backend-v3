@@ -100,8 +100,7 @@ func (p *wooV2Protocol) Compute(from token.Token, to token.Token, blockNumber ui
 		if input.Cmp(new(big.Int).Sub(state.Tokens[i].CapBal, state.Tokens[i].Reserve)) > 0 {
 			return constants.BigZero, gas, nil
 		}
-		out := state.compute(i, j, input)
-		return out, gas, nil
+		return state.compute(i, j, input), gas, nil
 	}
 }
 
