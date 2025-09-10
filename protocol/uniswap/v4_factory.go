@@ -184,7 +184,7 @@ func (f *UniswapV4ProtocolFactory) loadTicks() {
 			}
 		case <-t.C:
 			if len(poolIds) > 0 {
-				size := 30
+				size := 15
 
 				for i := 0; i < len(poolIds); i += size {
 					go func(poolIds []string) (err error) {

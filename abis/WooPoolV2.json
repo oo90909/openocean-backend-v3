@@ -898,6 +898,11 @@
                 "internalType": "uint128",
                 "name": "maxNotionalSwap",
                 "type": "uint128"
+            },
+            {
+                "internalType": "uint192",
+                "name": "capBal",
+                "type": "uint192"
             }
         ],
         "stateMutability": "view",
