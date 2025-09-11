@@ -15,7 +15,6 @@ import (
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
-	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -182,12 +181,12 @@ func registerZksyncFactories(ctx protocol.Context) {
 	)
 
 	// WooV2
-	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-		ctx,
-		name.WooV2Zk,
-		common.HexToAddress("0xE656d70bc3550e3EEE9dE7dC79367A44Fd13d975"),
-		common.HexToAddress("0x636DfeB023463F176f87D61E3B604231986bd935"),
-	))
+	// ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+	// 	ctx,
+	// 	name.WooV2Zk,
+	// 	common.HexToAddress("0xE656d70bc3550e3EEE9dE7dC79367A44Fd13d975"),
+	// 	common.HexToAddress("0x636DfeB023463F176f87D61E3B604231986bd935"),
+	// ))
 
 	// EZKalibur
 	ctx.MustRegisterFactory(solidly.NewCamelotLikeProtocolFactory(
