@@ -212,13 +212,13 @@ func (f *EkuboProtocolFactory) refreshProtocols(ch <-chan []poolData) {
 				}
 
 				p := &ekuboProtocol{token0: token0, token1: token1, poolKey: *poolKey, fee: uint64(fee), tickSpacing: pd.TickSpacing, extensionType: extensionType}
-				p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.router}, nil)
+				p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{poolId}, nil)
 				if extensionType == ExtensionTypeMevResist {
 					p.EnsureBaseProtocolWithId(f, f.mevResistRouter, pd.PoolId)
 				} else {
 					p.EnsureBaseProtocolWithId(f, f.router, pd.PoolId)
 				}
-				p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(3 * time.Second)
+				p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
 				p.Abi = &routerAbi
 				p.Flgs.Sendable = true
 				f.protocols.Store(poolId, p)
