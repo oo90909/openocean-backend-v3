@@ -104,6 +104,7 @@ const (
 	DisableGasOptimization
 	DisableTradingFee
 	DisableSlippageThreshold
+	EnableArbitrage
 )
 
 const (
