@@ -103,7 +103,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableEth, showable: true},
 		{code: name.BalancerV3WeightedEth, showable: true},
 		{code: name.BalancerV3GyroEEth, showable: true},
-		{code: name.BebopEth, showable: false},
+		{code: name.BebopEth, showable: true},
 		{code: name.RingExchangeEth, showable: true},
 		{code: name.AngleEth, showable: true},
 		{code: name.EulerswapEth, showable: true},
