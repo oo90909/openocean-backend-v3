@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"backend.v3/api"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
@@ -16,6 +17,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gammazero/workerpool"
 	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog"
 )
 
 func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
@@ -55,11 +57,14 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 		}
 	})
 	{
+		l := config.GlobalLogger().With().Str("scope", "restful").Logger().Sample(zerolog.Sometimes)
 		version.GET("/dex", dexHandler)
 		version.GET("/quote", func(c *gin.Context) {
+			l.Debug().Str("api", "quote").Int("pending", wp.WaitingQueueSize()).Send()
 			handleQuote(c, wp)
 		})
 		version.GET("/swap", func(c *gin.Context) {
+			l.Debug().Str("api", "swap").Int("pending", wp.WaitingQueueSize()).Send()
 			handleSwap(c, wp)
 		})
 		version.POST("/multi_swap", func(c *gin.Context) {
