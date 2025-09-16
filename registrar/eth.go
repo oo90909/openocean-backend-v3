@@ -24,6 +24,7 @@ import (
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
+	"backend.v3/protocol/rfq/bebop"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -830,15 +831,14 @@ func registerEthFactories(ctx protocol.Context) {
 	))
 
 	// Bebop
-	// ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
-	// 	ctx,
-	// 	name.BebopEth,
-	// 	common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
-	// 	"https://api.bebop.xyz",
-	// 	"wss://api.bebop.xyz",
-	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
-	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
-	// ))
+	ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
+		ctx,
+		name.BebopEth,
+		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
+		"https://api.bebop.xyz",
+		"wss://api.bebop.xyz",
+		config.Global().BebopAuth,
+	))
 
 	// Ring Exchange
 	ctx.MustRegisterFactory(
