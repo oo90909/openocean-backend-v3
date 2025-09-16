@@ -280,6 +280,9 @@ type gracefulConn struct {
 }
 
 func (c gracefulConn) Close() (err error) {
+	defer func() {
+		recover() // ignore the waitgroup panic
+	}()
 	err = c.Conn.Close()
 	c.server.wg.Done()
 	return
