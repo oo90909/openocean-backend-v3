@@ -39,8 +39,6 @@ type BalancerV3ProtocolFactory struct {
 	poolType  PoolType
 	pools     set.Set[common.Address]
 	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
-
-	disabled set.Set[string]
 }
 
 func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, poolType PoolType, factory, vault, router common.Address) protocol.Factory {
@@ -50,16 +48,10 @@ func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 		poolType:  poolType,
 		pools:     set.NewSyncMapSet[common.Address](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
-		disabled:  set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = v3FactoryAbi
-
-	if f.ChainId() == chain.Gnosis {
-		f.disabled.Add("0xECC5aEBd9569C82A0944007B22D03801a8FdFE99")
-		f.disabled.Add("0x30f94009b65778B36122a5bbdf5dFcae4D0AFF25")
-	}
 	return f
 }
 
@@ -116,7 +108,7 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 
 	updated := make([]common.Address, 0)
 	for _, pool := range pools {
-		if !f.pools.Has(pool) && !f.disabled.Has(pool.Hex()) {
+		if !f.pools.Has(pool) {
 			updated = append(updated, pool)
 		}
 	}
