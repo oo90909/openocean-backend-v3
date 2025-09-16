@@ -26,6 +26,7 @@ const (
 	_ = iota
 	variantCamelot
 	VariantEqualizer
+	VariantHyperpie
 )
 
 var (
