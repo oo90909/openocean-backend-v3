@@ -73,4 +73,5 @@ const (
 	EulerswapEth          ProtocolName = "Eulerswap"
 	SushiSwapV3Eth        ProtocolName = "SushiSwapV3"
 	EkuboEth              ProtocolName = "Ekubo"
+	MapleEth              ProtocolName = "MapleFinance"
 )

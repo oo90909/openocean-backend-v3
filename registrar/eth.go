@@ -893,6 +893,32 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Maple
+	ctx.MustRegisterFactory(
+		staking.NewMapleProtocolFactory(
+			ctx,
+			name.MapleEth,
+			common.HexToAddress("0x134cCaaA4F1e4552eC8aEcb9E4A2360dDcF8df76"),
+			common.HexToAddress("0x7aD5fFa5fdF509E30186F4609c2f6269f4B6158F"),
+			common.HexToAddress("0xBe10aDcE8B6E3E02Db384E7FaDA5395DD113D8b3"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"), 6), // USDC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"), 6), // syrupUSDC
+			"https://api.maple.finance/v2/graphql",
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewMapleProtocolFactory(
+			ctx,
+			name.MapleEth,
+			common.HexToAddress("0xF007476Bb27430795138C511F18F821e8D1e5Ee2"),
+			common.HexToAddress("0x0cdA32E08B48bFDDbc7eE96B44b09cf286F9E21a"),
+			common.HexToAddress("0xBe10aDcE8B6E3E02Db384E7FaDA5395DD113D8b3"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdAC17F958D2ee523a2206206994597C13D831ec7"), 6), // USDT
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x356B8d89c1e1239Cbbb9dE4815c39A1474d5BA7D"), 6), // syrupUSDT
+			"https://api.maple.finance/v2/graphql",
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)
