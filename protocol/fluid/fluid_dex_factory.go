@@ -9,6 +9,7 @@ import (
 	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/pkg/cache"
+	"backend.v3/pkg/set"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -24,7 +25,8 @@ type FluidDexProtocolFactory struct {
 	ctx       protocol.Context
 	name      name.ProtocolName
 	resolver  common.Address
-	protocols *cache.LoadableSimpleCache[string, protocol.Protocol]
+	poolIds   set.Set[string]
+	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
 func NewFluidDexProtocolFactory(ctx protocol.Context, name name.ProtocolName, resolver common.Address) protocol.Factory {
@@ -32,7 +34,8 @@ func NewFluidDexProtocolFactory(ctx protocol.Context, name name.ProtocolName, re
 		ctx:       ctx,
 		name:      name,
 		resolver:  resolver,
-		protocols: cache.NewLoadableSimpleCache[string, protocol.Protocol](nil),
+		poolIds:   set.NewMapSet[string](),
+		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.Abi = abis.Get(fluid.FluidResolverABI)
 	f.EnsureBaseFactory(ctx, resolver, name)
@@ -51,18 +54,8 @@ func (f *FluidDexProtocolFactory) GetProtocols(from token.Token, to token.Token)
 	if !f.protocols.Has(pair) {
 		return nil
 	}
-	p, err := f.protocols.Get(pair)
-	if err != nil {
-		if err != cache.ErrCanNotLoadValue {
-			f.Logger.Error().
-				Stringer("token0", token0.Address()).
-				Stringer("token1", token1.Address()).
-				Err(err).
-				Msg("failed to get protocol")
-		}
-		return nil
-	}
-	return []protocol.Protocol{p}
+	ps, _ := f.protocols.Get(pair)
+	return ps
 }
 
 func (f *FluidDexProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
@@ -100,6 +93,7 @@ func (f *FluidDexProtocolFactory) registerPools() (err error) {
 	if err != nil {
 		return
 	}
+	protocols := make(map[string][]protocol.Protocol)
 	if len(allPools) > 0 {
 		tl := token.TokenLocatorOfChain(f.ChainId())
 		for _, pool := range allPools {
@@ -107,12 +101,27 @@ func (f *FluidDexProtocolFactory) registerPools() (err error) {
 			token0, _ := tl.MustLocate(pool.Token0)
 			token1, _ := tl.MustLocate(pool.Token1)
 			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
-			if !f.protocols.Has(pair) {
-				f.protocols.Set(pair, f.create(pool.Pool, token0, token1))
+			poolId := pool.Pool.Hex()
+			if !f.poolIds.Has(poolId) {
+				p := f.create(pool.Pool, token0, token1)
+				ps, ok := protocols[pair]
+				if !ok {
+					ps = make([]protocol.Protocol, 0, 1)
+				}
+				protocols[pair] = append(ps, p)
+				f.poolIds.Add(poolId)
 			}
 		}
 	}
 
+	for pair, ps := range protocols {
+		f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+			if len(current) == 0 {
+				current = make([]protocol.Protocol, 0, len(ps))
+			}
+			return append(current, ps...), nil
+		})
+	}
 	return
 }
 
