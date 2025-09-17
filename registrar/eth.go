@@ -919,6 +919,23 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelEth,
+			common.HexToAddress("0x6efeDDF9269c3683Ba516cb0e2124FE335F262a2"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9B3a8f7CEC208e247d97dEE13313690977e24459"), 18), // USDp
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0d45b129dc868963025Db79A9074EA9c9e32Cae4"), 18), // sUSDp
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)

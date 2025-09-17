@@ -27,4 +27,5 @@ var (
 	UpheavalV3            ProtocolName = "UpheavalV3"
 	KittenSwapV4          ProtocolName = "KittenSwapV4"
 	Hyperpie              ProtocolName = "Hyperpie"
+	ParallelHyper         ProtocolName = "Parallel"
 )

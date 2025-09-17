@@ -70,4 +70,5 @@ const (
 	Hydrex                 ProtocolName = "Hydrex"
 	OmniBase               ProtocolName = "Omni"
 	OmniV3Base             ProtocolName = "OmniV3"
+	ParallelBase           ProtocolName = "Parallel"
 )

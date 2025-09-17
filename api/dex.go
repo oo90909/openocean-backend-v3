@@ -110,6 +110,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SushiSwapV3Eth, showable: true},
 		{code: name.EkuboEth, showable: true},
 		{code: name.MapleEth, showable: true},
+		{code: name.ParallelEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -404,6 +405,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Hydrex, showable: true},
 		{code: name.OmniBase, showable: true},
 		{code: name.OmniV3Base, showable: true},
+		{code: name.ParallelBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -543,6 +545,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Blackhole, showable: true},
 		{code: name.OmniAvax, showable: true},
 		{code: name.OmniV3Avax, showable: true},
+		{code: name.ParallelAvax, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
@@ -897,6 +900,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PendleSonic, showable: true},
 		{code: name.OmniSonic, showable: true},
 		{code: name.OmniV3Sonic, showable: true},
+		{code: name.ParallelSonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},
@@ -972,6 +976,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UpheavalV3, showable: true},
 		{code: name.KittenSwapV4, showable: true},
 		{code: name.Hyperpie, showable: true},
+		{code: name.ParallelHyper, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},

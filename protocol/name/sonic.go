@@ -42,4 +42,5 @@ var (
 	PendleSonic             ProtocolName = "Pendle"
 	OmniSonic               ProtocolName = "Omni"
 	OmniV3Sonic             ProtocolName = "OmniV3"
+	ParallelSonic           ProtocolName = "Parallel"
 )

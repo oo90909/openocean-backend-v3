@@ -808,6 +808,23 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelBase,
+			common.HexToAddress("0xC3BEF21Ea7dEB5C34CF33E918c8e28972C8048eD"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelBase,
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x76A9A0062ec6712b99B4f63bD2b4270185759dd5"), 18), // USDp
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x472eD57b376fE400259FB28e5C46eB53f0E3e7E7"), 18), // sUSDp
+		),
+	)
+
 	registerBaseAngle(ctx)
 
 }

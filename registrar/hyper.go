@@ -7,11 +7,13 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -376,6 +378,23 @@ func registerHyperFactories(ctx protocol.Context) {
 			},
 			solidly.SolidlyFactoryAbi,
 			solidly.VariantHyperpie,
+		),
+	)
+
+	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelHyper,
+			common.HexToAddress("0x1250304F66404cd153fA39388DDCDAec7E0f1707"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelHyper,
+			token.NewPartialToken(chain.Hyper, common.HexToAddress("0xBE65F0F410A72BeC163dC65d46c83699e957D588"), 18), // USDp
+			token.NewPartialToken(chain.Hyper, common.HexToAddress("0x9B3a8f7CEC208e247d97dEE13313690977e24459"), 18), // sUSDp
 		),
 	)
 
