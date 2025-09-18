@@ -11,6 +11,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/gambit"
@@ -567,6 +568,23 @@ func registerSonicFactories(ctx protocol.Context) {
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
+		),
+	)
+
+	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelSonic,
+			common.HexToAddress("0xBEFBAe2330186F031b469e26283aCc66bb5F8826"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelSonic,
+			token.NewPartialToken(chain.Sonic, common.HexToAddress("0x08417cdb7F52a5021bB4eb6E0deAf3f295c3f182"), 18), // USDp
+			token.NewPartialToken(chain.Sonic, common.HexToAddress("0xe8a3DA6f5ed1cf04c58ac7f6A7383641e877517b"), 18), // sUSDp
 		),
 	)
 

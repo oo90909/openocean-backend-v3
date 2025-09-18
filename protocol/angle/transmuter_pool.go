@@ -16,12 +16,14 @@ import (
 	"backend.v3/pkg/cache"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
@@ -106,6 +108,13 @@ func (p *angleTransmuterProtocol) Compute(from token.Token, to token.Token, bloc
 	} else {
 		gasUsed = 400_000
 	}
+	if p.Name() == string(name.ParallelEth) {
+		if p.agToken.Equals(from) {
+			gasUsed = 600_000
+		} else {
+			gasUsed = 250_000
+		}
+	}
 
 	gas := gasstation.GetOrDefault(p, gasUsed)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
@@ -168,7 +177,13 @@ func (p *angleTransmuterProtocol) initialize() (err error) {
 
 	tl := token.TokenLocatorOfChain(p.ChainId())
 	if !p.initialized.Load() {
-		agToken, err := caller.AgToken(&bind.CallOpts{Context: ctx})
+		var agToken common.Address
+		var err error
+		if p.Name() == string(name.ParallelEth) {
+			agToken, err = caller.TokenP(&bind.CallOpts{Context: ctx})
+		} else {
+			agToken, err = caller.AgToken(&bind.CallOpts{Context: ctx})
+		}
 		if err != nil {
 			return err
 		}
