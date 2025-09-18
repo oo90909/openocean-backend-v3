@@ -38,15 +38,17 @@ type BalancerV3ProtocolFactory struct {
 	hook      common.Address
 	poolType  PoolType
 	pools     set.Set[common.Address]
+	disabled  set.Set[common.Address]
 	protocols *cache.LoadableSimpleCache[string, []protocol.Protocol]
 }
 
-func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, poolType PoolType, factory, vault, router common.Address) protocol.Factory {
+func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, poolType PoolType, factory, vault, router common.Address) *BalancerV3ProtocolFactory {
 	f := &BalancerV3ProtocolFactory{
 		vault:     vault,
 		router:    router,
 		poolType:  poolType,
 		pools:     set.NewSyncMapSet[common.Address](),
+		disabled:  set.NewSyncMapSet[common.Address](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
@@ -55,18 +57,26 @@ func NewBalancerV3ProtocolFactory(ctx protocol.Context, name name.ProtocolName, 
 	return f
 }
 
-func NewBalancerV3StableSurgeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault, router, hook common.Address) protocol.Factory {
+func NewBalancerV3StableSurgeProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, vault, router, hook common.Address) *BalancerV3ProtocolFactory {
 	f := &BalancerV3ProtocolFactory{
 		vault:     vault,
 		router:    router,
 		hook:      hook,
 		poolType:  PoolTypeStableSurge,
 		pools:     set.NewSyncMapSet[common.Address](),
+		disabled:  set.NewSyncMapSet[common.Address](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	f.EnsureBaseFactory(ctx, factory, name)
 	f.Abi = v3FactoryAbi
+	return f
+}
+
+func (f *BalancerV3ProtocolFactory) Disable(pools ...common.Address) *BalancerV3ProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool)
+	}
 	return f
 }
 
@@ -108,7 +118,7 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 
 	updated := make([]common.Address, 0)
 	for _, pool := range pools {
-		if !f.pools.Has(pool) {
+		if !f.pools.Has(pool) && !f.disabled.Has(pool) {
 			updated = append(updated, pool)
 		}
 	}

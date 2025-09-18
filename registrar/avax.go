@@ -331,6 +331,8 @@ func registerAvaxFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
 		common.HexToAddress("0x86705Ee19c0509Ff68F1118C55ee2ebdE383D122"),
+	).Disable(
+		common.HexToAddress("0x22715161201922Af61F4ca22e979eF0c6c20be13"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
