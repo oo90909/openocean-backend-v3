@@ -124,8 +124,8 @@ kava:
     debug: true
 
 sei:
-    websocketUrl: "wss://sei-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    jsonRpcUrl: "https://sei-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    websocketUrl: "wss://sei.drpc.org"
+    jsonRpcUrl: "https://sei.drpc.org"
     callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
@@ -249,8 +249,8 @@ gnosis:
     debug: true
 
 opbnb:
-    websocketUrl: "wss://opbnb-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    jsonRpcUrl: "wss://opbnb-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    websocketUrl: "wss://opbnb.drpc.org"
+    jsonRpcUrl: "https://opbnb.drpc.org"
     callerContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
@@ -323,8 +323,8 @@ gravity:
     debug: true
 
 ape:
-    websocketUrl: "wss://apechain-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    jsonRpcUrl: "https://apechain-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    websocketUrl: "wss://apechain.drpc.org"
+    jsonRpcUrl: "https://apechain.drpc.org"
     callerContract: "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
@@ -350,8 +350,8 @@ bera:
     debug: true
 
 uni:
-    websocketUrl: "wss://unichain-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
-    jsonRpcUrl: "https://unichain-mainnet.blastapi.io/f376730b-1ec1-4bf6-8633-bc7d9d63dc0e"
+    websocketUrl: "wss://unichain-rpc.publicnode.com"
+    jsonRpcUrl: "https://unichain-rpc.publicnode.com"
     callerContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
