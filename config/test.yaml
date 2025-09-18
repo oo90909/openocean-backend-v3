@@ -71,6 +71,8 @@ linea:
     callerContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
+    offchainOracleContract: "0x00000000000D6FFc74A8feb35aF5827bf57f6786"
+    useOffchainOracle: true
     pollingInterval: 30
     pollingHeaders: true
     debug: true
@@ -394,7 +396,7 @@ swell:
 hyper:
     websocketUrl: "https://rpc.hyperliquid.xyz/evm"
     jsonRpcUrl: "https://rpc.hyperliquid.xyz/evm"
-    callerContract: "0x07749429d3D9047a966B28a489500325bac9F1b6"
+    callerContract: "0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
