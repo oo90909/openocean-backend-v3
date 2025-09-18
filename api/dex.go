@@ -111,6 +111,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.EkuboEth, showable: true},
 		{code: name.MapleEth, showable: true},
 		{code: name.ParallelEth, showable: true},
+		{code: name.CAPEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},

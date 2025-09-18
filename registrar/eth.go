@@ -936,6 +936,16 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// CAP
+	ctx.MustRegisterFactory(
+		staking.NewCapTokenProtocolFactory(
+			ctx,
+			name.CAPEth,
+			common.HexToAddress("0xcCcc62962d17b8914c62D74FfB843d73B2a3cccC"),
+			common.HexToAddress("0xcd7f45566bc0e7303fb92a93969bb4d3f6e662bb"),
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)
