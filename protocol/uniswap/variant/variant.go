@@ -77,4 +77,6 @@ const (
 	Hx
 	ThenaV3
 	Omni
+	Upheaval
+	KittenSwap
 )
