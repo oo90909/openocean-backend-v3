@@ -219,15 +219,15 @@ func (p *mapleProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 			return constants.BigZero, gas, nil
 		}
 
-		asset_ := uint256.MustFromBig(input)
-		totalSupply_ := uint256.MustFromBig(state.TotalSupply)
-		totalAssets_ := uint256.MustFromBig(state.TotalAssets)
+		asset := uint256.MustFromBig(input)
+		totalSupply := uint256.MustFromBig(state.TotalSupply)
+		totalAssets := uint256.MustFromBig(state.TotalAssets)
 
 		shares := new(uint256.Int)
-		if totalSupply_.IsZero() {
-			shares.Set(asset_)
+		if totalSupply.IsZero() {
+			shares.Set(asset)
 		} else {
-			shares = shares.Mul(asset_, totalSupply_).Div(shares, totalAssets_)
+			shares = shares.Mul(asset, totalSupply).Div(shares, totalAssets)
 		}
 		return shares.ToBig(), gas, nil
 	}
