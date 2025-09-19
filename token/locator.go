@@ -40,7 +40,6 @@ func (tl *onchainTokenLocator) Locate(address common.Address) (t Token, err erro
 				t = hook(t)
 			}
 		}
-		return
 	}()
 
 	if tl.chainId != chain.Celo && address == constants.EthAddress || address == constants.ZeroAddress || address == constants.MaticAddress {

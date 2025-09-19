@@ -44,4 +44,5 @@ var (
 	Blackhole              ProtocolName = "Blackhole"
 	OmniAvax               ProtocolName = "Omni"
 	OmniV3Avax             ProtocolName = "OmniV3"
+	ParallelAvax           ProtocolName = "Parallel"
 )

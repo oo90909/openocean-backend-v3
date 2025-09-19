@@ -7,11 +7,13 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -329,6 +331,72 @@ func registerHyperFactories(ctx protocol.Context) {
 			FlatTicks:      true,
 		},
 	))
+
+	// Upheaval
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UpheavalV3,
+			common.HexToAddress("0x2566163ea012C9E67c1C7080e0a073f20B548030"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.Upheaval,
+				StateMulticall:      common.HexToAddress("0x8b8a05D65a9d69d463eAA3197ce1FB96f51b36f6"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
+	// KittenSwapV4
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.KittenSwapV4,
+		common.HexToAddress("0x5f95E92c338e6453111Fc55ee66D4AafccE661A7"),
+		algebra.Config{
+			Variant:        variant.KittenSwap,
+			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
+			FlatTicks:      true,
+		},
+	))
+
+	// Hyperpie
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactoryWithVariant(
+			ctx,
+			name.Hyperpie,
+			common.HexToAddress("0xeaf40318453a81993569b14b898aac31df6133fa"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0xeaf40318453a81993569b14b898aac31df6133fa"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+			solidly.VariantHyperpie,
+		),
+	)
+
+	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelHyper,
+			common.HexToAddress("0x1250304F66404cd153fA39388DDCDAec7E0f1707"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelHyper,
+			token.NewPartialToken(chain.Hyper, common.HexToAddress("0xBE65F0F410A72BeC163dC65d46c83699e957D588"), 18), // USDp
+			token.NewPartialToken(chain.Hyper, common.HexToAddress("0x9B3a8f7CEC208e247d97dEE13313690977e24459"), 18), // sUSDp
+		),
+	)
 
 	registerHyperCurves(ctx)
 }

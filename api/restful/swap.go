@@ -2,6 +2,7 @@ package restful
 
 import (
 	goerrors "errors"
+	"math/big"
 	"net/http"
 	"strconv"
 
@@ -95,15 +96,16 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 						Output:       b.Output.String(),
 						EstimatedGas: b.EstimatedGas().String(),
 					},
-					MinOutput:   b.MinOutput().String(),
-					From:        request.Account.Hex(),
-					To:          conf.ExchangeContract,
-					Value:       b.Value().String(),
-					GasPrice:    request.GasPrice.String(),
-					Data:        hexutil.Encode(b.Data()),
-					ChainId:     request.ChainId,
-					RfqDeadline: b.RfqDeadline,
-					BlockNumber: ctx.LatestBlockNumber(),
+					MinOutput:         b.MinOutput().String(),
+					From:              request.Account.Hex(),
+					To:                conf.ExchangeContract,
+					Value:             b.Value().String(),
+					GasPrice:          request.GasPrice.String(),
+					Data:              hexutil.Encode(b.Data()),
+					ChainId:           request.ChainId,
+					RfqDeadline:       b.RfqDeadline,
+					BlockNumber:       ctx.LatestBlockNumber(),
+					MinOutputTooLarge: b.MinOutput().Cmp(b.Output) > 0,
 				}
 				if b.GmxFee != nil {
 					swap.GmxFee = b.GmxFee.Uint64()
@@ -120,6 +122,8 @@ func handleSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 		} else {
 			c.AbortWithStatus(http.StatusInternalServerError)
 		}
+	} else if res.MinOutputTooLarge {
+		c.AbortWithStatus(http.StatusBadRequest)
 	} else {
 		c.JSON(http.StatusOK, res)
 	}
@@ -156,6 +160,12 @@ func buildSwapRequest(c *gin.Context) (request trade.SwapRequest, err error) {
 	request.Permit, err = hexutil.Decode(permit)
 	if !request.Permit.Valid() {
 		err = goerrors.New("invalid permit")
+		return
+	}
+
+	request.MinAmount, _ = new(big.Int).SetString(c.Query("minOutput"), 10)
+	if request.MinAmount != nil && request.MinAmount.Sign() <= 0 {
+		err = goerrors.New("invalid min output")
 		return
 	}
 

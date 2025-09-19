@@ -93,8 +93,12 @@ func (b *SwapBuilder) Settle() {
 		cb = b.pf.buildCalls(cb)
 
 		// settlement
-		output := new(big.Int).Set(b.Output)      // cache the output without fee
-		b.minOutput = b.Request.MinOutput(output) // compute the minimum output with slippage
+		output := new(big.Int).Set(b.Output) // cache the output without fee
+		if b.Request.MinAmount != nil {
+			b.minOutput = b.Request.MinAmount // use the user specified min output amount
+		} else {
+			b.minOutput = b.Request.MinOutput(output) // compute the minimum output with slippage
+		}
 		s := trade.Settlement{
 			Output:    output, // use output without trading fee for settlement
 			Collector: constants.FeeCollector,
@@ -104,7 +108,9 @@ func (b *SwapBuilder) Settle() {
 		if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
 			fee = new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
 			b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
-			b.minOutput = b.minOutput.Sub(b.minOutput, fee) // substract fee from minimum output
+			if b.Request.MinAmount == nil {
+				b.minOutput = b.minOutput.Sub(b.minOutput, fee) // substract fee from minimum output
+			}
 			s.CollectRatio = b.Request.Fee
 		}
 		cb.Settle(s)

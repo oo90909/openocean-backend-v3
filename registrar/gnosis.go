@@ -129,6 +129,17 @@ func registerGnosisFactories(ctx protocol.Context) {
 		common.HexToAddress("0xe2fa4e1d17725e72dcdAfe943Ecf45dF4B9E285b"),
 	))
 
+	// ZCHF
+	ctx.MustRegisterFactory(
+		staking.NewSavingsFactory(
+			ctx,
+			name.ZCHF,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD4dD9e2F021BB459D5A5f6c24C12fE09c5D45553"), 18), // ZCHF
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6165946250DD04740aB1409217E95a4f38374fE9"), 18), // svZCHF
+			common.HexToAddress("0xbF594D0feD79AE56d910Cb01b5dD4f4c57B04402"),
+		),
+	)
+
 	registerGnosisCurves(ctx)
 }
 

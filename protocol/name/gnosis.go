@@ -15,4 +15,5 @@ var (
 	USDCTransmuter           ProtocolName = "USDCTransmuter"
 	BalancerV3StableGnosis   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedGnosis ProtocolName = "BalancerV3 Weighted"
+	ZCHF                     ProtocolName = "ZCHF"
 )

@@ -1,6 +1,19 @@
 [
     {
         "inputs": [],
+        "name": "tokenP",
+        "outputs": [
+            {
+                "internalType": "contract ITokenP",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
         "name": "accessControlManager",
         "outputs": [
             {

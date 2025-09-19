@@ -26,4 +26,5 @@ var (
 	SyncSwapAquaV2     ProtocolName = "SyncSwapAquaV2"
 	SyncSwapAquaV21    ProtocolName = "SyncSwapAquaV2.1"
 	UniswapV3ZK        ProtocolName = "UniswapV3"
+	MaverickV2Zk       ProtocolName = "MaverickV2"
 )

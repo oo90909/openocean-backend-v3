@@ -5,6 +5,7 @@ import (
 	goslices "slices"
 	"strings"
 	"sync"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/euler"
@@ -126,6 +127,7 @@ func (f *EulerSwapProtocolFactory) createProtocols(addresses []common.Address, t
 		p.EnsureBaseProtocol(f, address)
 		p.Flgs.Sendable = true
 		p.Abi = abis.Get(euler.EulerSwapPoolABI)
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
 		go p.initialize()
 		protocols = append(protocols, p)
 		ids = append(ids, address.Hex())

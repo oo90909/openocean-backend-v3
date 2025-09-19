@@ -24,4 +24,8 @@ var (
 	BalancerV3StableHyper ProtocolName = "BalancerV3 Stable"
 	PendleHyper           ProtocolName = "Pendle"
 	HX                    ProtocolName = "HX Finance"
+	UpheavalV3            ProtocolName = "UpheavalV3"
+	KittenSwapV4          ProtocolName = "KittenSwapV4"
+	Hyperpie              ProtocolName = "Hyperpie"
+	ParallelHyper         ProtocolName = "Parallel"
 )

@@ -24,6 +24,7 @@ import (
 	"backend.v3/protocol/nerve"
 	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/psm"
+	"backend.v3/protocol/rfq/bebop"
 	"backend.v3/protocol/rfq/clipper"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/native"
@@ -830,15 +831,14 @@ func registerEthFactories(ctx protocol.Context) {
 	))
 
 	// Bebop
-	// ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
-	// 	ctx,
-	// 	name.BebopEth,
-	// 	common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
-	// 	"https://api.bebop.xyz",
-	// 	"wss://api.bebop.xyz",
-	// 	"5cb73c60-9285-4550-bdd2-e4edde746df9",
-	// 	"b2379a5f-107e-46f5-bcc2-6483d80a1000",
-	// ))
+	ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
+		ctx,
+		name.BebopEth,
+		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
+		"https://api.bebop.xyz",
+		"wss://api.bebop.xyz",
+		config.Global().BebopAuth,
+	))
 
 	// Ring Exchange
 	ctx.MustRegisterFactory(
@@ -890,6 +890,49 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0x91cB8a896cAF5e60b1F7C4818730543f849B408c"),
 			common.HexToAddress("0x8C4C1F26A9F26372b88f418A939044773eE5dC01"),
 			"https://eth-mainnet-api.ekubo.org",
+		),
+	)
+
+	// Maple
+	ctx.MustRegisterFactory(
+		staking.NewMapleProtocolFactory(
+			ctx,
+			name.MapleEth,
+			common.HexToAddress("0x134cCaaA4F1e4552eC8aEcb9E4A2360dDcF8df76"),
+			common.HexToAddress("0x7aD5fFa5fdF509E30186F4609c2f6269f4B6158F"),
+			common.HexToAddress("0xBe10aDcE8B6E3E02Db384E7FaDA5395DD113D8b3"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"), 6), // USDC
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"), 6), // syrupUSDC
+			"https://api.maple.finance/v2/graphql",
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewMapleProtocolFactory(
+			ctx,
+			name.MapleEth,
+			common.HexToAddress("0xF007476Bb27430795138C511F18F821e8D1e5Ee2"),
+			common.HexToAddress("0x0cdA32E08B48bFDDbc7eE96B44b09cf286F9E21a"),
+			common.HexToAddress("0xBe10aDcE8B6E3E02Db384E7FaDA5395DD113D8b3"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xdAC17F958D2ee523a2206206994597C13D831ec7"), 6), // USDT
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x356B8d89c1e1239Cbbb9dE4815c39A1474d5BA7D"), 6), // syrupUSDT
+			"https://api.maple.finance/v2/graphql",
+		),
+	)
+
+	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelEth,
+			common.HexToAddress("0x6efeDDF9269c3683Ba516cb0e2124FE335F262a2"),
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelEth,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9B3a8f7CEC208e247d97dEE13313690977e24459"), 18), // USDp
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0d45b129dc868963025Db79A9074EA9c9e32Cae4"), 18), // sUSDp
 		),
 	)
 

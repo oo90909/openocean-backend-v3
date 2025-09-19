@@ -20,6 +20,7 @@ import (
 	"backend.v3/protocol/rfq/dexalot"
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -330,6 +331,8 @@ func registerAvaxFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0xc9b36096f5201ea332Db35d6D195774ea0D5988f"),
 		common.HexToAddress("0x86705Ee19c0509Ff68F1118C55ee2ebdE383D122"),
+	).Disable(
+		common.HexToAddress("0x22715161201922Af61F4ca22e979eF0c6c20be13"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
@@ -458,6 +461,16 @@ func registerAvaxFactories(ctx protocol.Context) {
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
+		),
+	)
+
+	// Parallel
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.ParallelAvax,
+			token.NewPartialToken(chain.Avalanche, common.HexToAddress("0x9eE1963f05553eF838604Dd39403be21ceF26AA4"), 18), // USDp
+			token.NewPartialToken(chain.Avalanche, common.HexToAddress("0x9d92c21205383651610f90722131655a5b8ed3e0"), 18), // sUSDp
 		),
 	)
 

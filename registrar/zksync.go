@@ -337,4 +337,12 @@ func registerZksyncFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// MaverickV2
+	ctx.MustRegisterFactory(maverick.NewMaverickV2ProtocolFactory(
+		ctx,
+		name.MaverickV2Zk,
+		common.HexToAddress("0x7A6902af768a06bdfAb4F076552036bf68D1dc56"),
+		common.HexToAddress("0x9439280a7d04FCa28d12a4eB74c92173241d5b2F"),
+	))
 }

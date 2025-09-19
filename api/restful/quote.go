@@ -191,6 +191,17 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 	}
 	request.EnsureGmxV2()
 
+	if request.Flags.IsSet(trade.EnableArbitrage) {
+		request.Flags = request.Flags.Set(
+			trade.DisableSlippageCollection,
+			trade.DisableGasOptimization,
+			trade.DisableTradingFee,
+			trade.DisableSlippageThreshold,
+			trade.DisableDirectRoute,
+			trade.DisableEffectiveInput,
+		)
+	}
+
 	if !request.Flags.IsSet(trade.DisableTradingFee) {
 		request.Fee, _ = strconv.Atoi(c.Query("fee"))
 		if request.Fee > 10000 {
