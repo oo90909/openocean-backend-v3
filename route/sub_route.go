@@ -214,8 +214,8 @@ func (sr *subRoute) preBuild(
 		})) // the mutation order is important, must set before `Direct`
 	}
 	b.Direct = len(prev) == 0 || b.Flags.IsSet(trade.ForceNextDirect)
-	b.Flags = b.Flags.UnSet(trade.ForceNextDirect) // unset the flag immediately
 	b.SetDistribution(cd)
+	b.Flags = b.Flags.UnSet(trade.ForceNextDirect) // must unset the flag after b.SetDistribution() because it's used in the method
 
 	singleRoute, _ := b.SingleAndDirectRoute()
 	if singleRoute && !b.Flags.IsSet(trade.DisableGasOptimization) {
