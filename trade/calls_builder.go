@@ -78,8 +78,11 @@ func (b *CallsBuilder) SetDistribution(cd CallDistribution) {
 		b.distribution = cd
 	}
 	if b.Direct {
-		b.effectiveInput = b.distribution.Amount(b.Amount)
-		b.Amount = new(big.Int).Sub(b.Amount, b.effectiveInput)
+		if !b.Flags.IsSet(ForceNextDirect) {
+			// fixed for Metis' silent native wrapper
+			b.effectiveInput = b.distribution.Amount(b.Amount)
+			b.Amount = new(big.Int).Sub(b.Amount, b.effectiveInput)
+		}
 	} else {
 		b.effectiveInput = cd.Amount(b.RouteAmount)
 		b.RouteAmount = new(big.Int).Sub(b.RouteAmount, b.effectiveInput)
