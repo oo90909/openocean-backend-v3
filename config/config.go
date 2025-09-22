@@ -72,11 +72,12 @@ type config struct {
 		ErrorLog string `yaml:"errorLog"`
 		Disabled bool   `yaml:"disabled"`
 	} `yaml:"gin"`
-	PidFile     string                 `yaml:"pidFile"`
-	TheGraphKey string                 `yaml:"theGraphKey"`
-	BebopAuth   string                 `yaml:"bebopAuth"`
-	Profiling   bool                   `yaml:"profiling"`
-	Chains      map[string]ChainConfig `yaml:",inline"`
+	PidFile      string                 `yaml:"pidFile"`
+	TheGraphKey  string                 `yaml:"theGraphKey"`
+	BebopWsAuth  string                 `yaml:"bebopWsAuth"`
+	BebopApiAuth string                 `yaml:"bebopApiAuth"`
+	Profiling    bool                   `yaml:"profiling"`
+	Chains       map[string]ChainConfig `yaml:",inline"`
 }
 
 const (

@@ -28,18 +28,21 @@ type BebopRfqProtocolFactory struct {
 	protocol atomic.Pointer[bebopRfqProtocol]
 }
 
-func NewBebopRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, wsUrl, auth string) protocol.Factory {
+func NewBebopRfqProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl, wsUrl, apiAuth, wsAuth string) protocol.Factory {
 	f := &BebopRfqProtocolFactory{}
 	u, _ := url.Parse(apiUrl)
 	wu, _ := url.Parse(wsUrl)
+	apiParts := strings.Split(apiAuth, ":")
+	wsParts := strings.Split(wsAuth, ":")
 	f.client = &bebopClient{
-		c:      &http.Client{Timeout: 3 * time.Second},
-		apiUrl: u,
-		wsUrl:  wu,
+		c:         &http.Client{Timeout: 3 * time.Second},
+		apiUrl:    u,
+		apiSource: apiParts[0],
+		apiKey:    apiParts[1],
+		wsUrl:     wu,
+		wsSource:  wsParts[0],
+		wsKey:     wsParts[1],
 	}
-	parts := strings.Split(auth, ":")
-	f.client.source = parts[0]
-	f.client.apiKey = parts[1]
 
 	f.EnsureBaseFactory(ctx, address, name)
 	f.Flgs.Rfq = true
@@ -100,7 +103,7 @@ func (f *BebopRfqProtocolFactory) startPricingStream() {
 				continue
 			}
 
-			prices, err := parseProtoMessage(msg)
+			prices, _ := parseProtoMessage(msg)
 			if p := f.protocol.Load(); p != nil {
 				p.setPricing(prices)
 				lastReceived = time.Now()
