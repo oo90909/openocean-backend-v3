@@ -20,10 +20,12 @@ import (
 )
 
 type ringV2State struct {
-	Reserve0 *big.Int `json:"rsv0"`
-	Reserve1 *big.Int `json:"rsv1"`
-	Balance0 *big.Int `json:"b0"`
-	Balance1 *big.Int `json:"b1"`
+	Reserve0      *big.Int `json:"rsv0"`
+	Reserve1      *big.Int `json:"rsv1"`
+	Balance0      *big.Int `json:"b0"`
+	Balance1      *big.Int `json:"b1"`
+	Token0Balance *big.Int `json:"t0b"`
+	Token1Balance *big.Int `json:"t1b"`
 }
 
 type ringV2Protocol struct {
@@ -45,10 +47,12 @@ func (p *ringV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	reserves := raws[0].([]any)
 	state := &ringV2State{
-		Reserve0: reserves[0].(*big.Int),
-		Reserve1: reserves[1].(*big.Int),
-		Balance0: raws[1].(*big.Int),
-		Balance1: raws[2].(*big.Int),
+		Reserve0:      reserves[0].(*big.Int),
+		Reserve1:      reserves[1].(*big.Int),
+		Balance0:      raws[1].(*big.Int),
+		Balance1:      raws[2].(*big.Int),
+		Token0Balance: raws[3].(*big.Int),
+		Token1Balance: raws[4].(*big.Int),
 	}
 	if p.fwToken1.SortsBefore(p.fwToken0) {
 		state.Reserve0 = reserves[1].(*big.Int)
@@ -62,6 +66,8 @@ func (p *ringV2Protocol) Calls() []*multicall.ContractCall {
 		multicall.NewContract(p.Address(), p.Abi).Call("getReserves"),
 		multicall.NewContract(p.fwToken0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 		multicall.NewContract(p.fwToken1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.fwToken0.Address()),
+		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.fwToken1.Address()),
 	}
 	return calls
 }
@@ -76,10 +82,10 @@ func (p *ringV2Protocol) Compute(from token.Token, to token.Token, blockNumber u
 	}
 
 	inReserve, outReserve := state.Reserve0, state.Reserve1
-	targetBalance := state.Balance1
+	targetBalance := BigIntMin(state.Balance1, state.Token1Balance)
 	if from.Equals(p.token1) {
 		inReserve, outReserve = outReserve, inReserve
-		targetBalance = state.Balance0
+		targetBalance = BigIntMin(state.Balance0, state.Token0Balance)
 	}
 	if targetBalance != nil && targetBalance.Sign() <= 0 {
 		return nil
@@ -182,4 +188,11 @@ func (p *ringV2Protocol) processLog(s *ringV2State, log *types.Log, header *type
 	}
 	return nil, nil
 
+}
+
+func BigIntMin(a *big.Int, b *big.Int) *big.Int {
+	if b == nil || a.Cmp(b) <= 0 {
+		return a
+	}
+	return b
 }
