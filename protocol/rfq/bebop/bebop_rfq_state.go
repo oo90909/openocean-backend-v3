@@ -98,14 +98,15 @@ type quoteResponse struct {
 }
 
 type bebopClient struct {
-	c      *http.Client
-	apiUrl *url.URL
+	c         *http.Client
+	apiUrl    *url.URL
+	apiKey    string
+	apiSource string
 
-	w     *websocket.Conn
-	wsUrl *url.URL
-
-	apiKey string
-	source string
+	w        *websocket.Conn
+	wsUrl    *url.URL
+	wsKey    string
+	wsSource string
 }
 
 func (cc *bebopClient) quote(chain string, request *quoteRequest) (*quoteResponse, error) {
@@ -116,7 +117,7 @@ func (cc *bebopClient) quote(chain string, request *quoteRequest) (*quoteRespons
 	q.Set("buy_tokens", request.BuyTokens.Hex())
 	q.Set("sell_tokens", request.SellTokens.Hex())
 	q.Set("sell_amounts", request.SellAmounts)
-	q.Set("source", cc.source)
+	q.Set("source", cc.apiSource)
 	q.Set("gasless", "false")
 	q.Set("skip_validation", "true")
 	u.RawQuery = q.Encode()
@@ -135,7 +136,10 @@ func (cc *bebopClient) quote(chain string, request *quoteRequest) (*quoteRespons
 	var qr quoteResponse
 	err = json.Unmarshal(data, &qr)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to unmarshal quote response: %v, request: %v, error: %w", string(data), u.String(), err)
+	}
+	if qr.Error.ErrorCode != 0 {
+		return nil, fmt.Errorf("failed to call quote api response: %v, request: %v", string(data), u.String())
 	}
 	return &qr, nil
 }
@@ -146,8 +150,8 @@ func (cc *bebopClient) initWebSocket(chain string) error {
 	q.Set("format", "protobuf")
 	u.RawQuery = q.Encode()
 	headers := make(http.Header)
-	headers.Set("authorization", cc.apiKey)
-	headers.Set("name", cc.source)
+	headers.Set("authorization", cc.wsKey)
+	headers.Set("name", cc.wsSource)
 	conn, _, err := websocket.DefaultDialer.Dial(u.String(), headers)
 	cc.w = conn
 	return err
