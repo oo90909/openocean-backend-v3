@@ -9,7 +9,8 @@ gin:
     log: /tmp/gin.log
     errorLog: /tmp/gin.error.log
 pidFile: /tmp/server.pid
-bebopAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
+bebopWsAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
+bebopApiAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 
 eth:
     # websocketUrl: "wss://eth-mainnet.blastapi.io/748c33eb-b9a7-4156-bd6b-95c06e01e0aa"
