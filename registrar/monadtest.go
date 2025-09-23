@@ -64,4 +64,13 @@ func registerMonadTestFactories(ctx protocol.Context) {
 		traderjoe.DefaultBinSteps,
 	))
 
+	// PurpsExchange
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PurpsExchangeMonadTest,
+		common.HexToAddress("0xC921877BEcB785fDFbb96B6D8354Bb443C015995"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 }
