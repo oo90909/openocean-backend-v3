@@ -11,10 +11,12 @@ import (
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -262,6 +264,17 @@ func registerScrollFactories(ctx protocol.Context) {
 				Variant:        variant.Honeypop,
 				StateMulticall: common.HexToAddress("0x2DF12f743052B0446F5a59d420675b8eBAbb8a2f"),
 			},
+		),
+	)
+
+	// weETH
+	ctx.MustRegisterFactory(
+		staking.NewEtherfiL2ProtocolFactory(
+			ctx,
+			name.WeETHScroll,
+			common.HexToAddress("0x750cf0fd3bc891D8D864B732BC4AD340096e5e68"),
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x01f0a31698C4d065659b9bdC21B3610292a1c506"), 18), // weETH
 		),
 	)
 

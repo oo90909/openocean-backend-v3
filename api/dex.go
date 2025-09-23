@@ -667,6 +667,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AmbientScroll, showable: true},
 		{code: name.MetavaultV3Scroll, showable: true},
 		{code: name.Honeypop, showable: true},
+		{code: name.WeETHScroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
