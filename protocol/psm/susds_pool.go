@@ -67,12 +67,12 @@ func (p *susdsProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 		var output *big.Int
 		if from.Equals(p.usds) {
 			output = input.Mul(input, RAY).Quo(input, state.drip())
-			if output.Cmp(state.TotalSupply) > 0 {
+			if state.TotalSupply != nil && output.Cmp(state.TotalSupply) > 0 {
 				output = constants.BigZero
 			}
 		} else {
 			output = _divup(input.Mul(input, RAY), state.drip())
-			if output.Cmp(state.TotalAssets) > 0 {
+			if state.TotalAssets != nil && output.Cmp(state.TotalAssets) > 0 {
 				output = constants.BigZero
 			}
 		}
