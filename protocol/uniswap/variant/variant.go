@@ -80,4 +80,5 @@ const (
 	Upheaval
 	KittenSwap
 	KuraSwap
+	UltraSolid
 )
