@@ -16,12 +16,24 @@ import (
 
 type coinGeckoConfig struct {
 	platform string
-	against  string
+	against  string // if the native token is supported by coin gecko's /simple/supported_vs_currencies, use that, otherwise use usd
 }
 
 var coinGeckoConfigs = map[chain.ChainId]coinGeckoConfig{
 	chain.Rootstock: {platform: "rootstock", against: "btc"},
 	chain.Zksync:    {platform: "zksync", against: "eth"},
+	chain.Bera:      {platform: "berachain", against: "usd"},
+}
+
+type coinGeckoPrices map[string]map[string]float64
+
+func (p coinGeckoPrices) get(address, against string) (price float64, ok bool) {
+	v, ok := p[address]
+	if !ok {
+		return
+	}
+	price, ok = v[against]
+	return
 }
 
 type coinGeckoClient struct {
@@ -29,7 +41,7 @@ type coinGeckoClient struct {
 	apiUrl *url.URL
 }
 
-func (cc *coinGeckoClient) tokenPrice(config coinGeckoConfig, tokens ...string) (map[string]map[string]float64, error) {
+func (cc *coinGeckoClient) tokenPrice(config coinGeckoConfig, tokens ...string) (coinGeckoPrices, error) {
 	u := cc.apiUrl.JoinPath("simple", "token_price", config.platform)
 	q := u.Query()
 	q.Set("contract_addresses", strings.Join(tokens, ","))
@@ -50,7 +62,7 @@ func (cc *coinGeckoClient) tokenPrice(config coinGeckoConfig, tokens ...string) 
 	if err != nil {
 		return nil, err
 	}
-	var prices map[string]map[string]float64
+	var prices coinGeckoPrices
 	err = json.Unmarshal(data, &prices)
 	if err != nil {
 		return nil, err
@@ -69,10 +81,10 @@ func newCoinGeckoOracle(chainId chain.ChainId) *coinGeckoOracle {
 	return &coinGeckoOracle{
 		chainId: chainId,
 		client: &coinGeckoClient{
-			// c: &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: func(r *http.Request) (*url.URL, error) {
-			// 	return url.Parse("http://localhost:8118")
-			// }}},
-			c:      &http.Client{Timeout: 15 * time.Second},
+			c: &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: func(r *http.Request) (*url.URL, error) {
+				return url.Parse("http://localhost:1087")
+			}}},
+			// c:      &http.Client{Timeout: 15 * time.Second},
 			apiUrl: apiUrl,
 		},
 		logger: chainId.Logger().With().Str("scope", "coinGecko").Logger(),
@@ -96,23 +108,41 @@ func (o *coinGeckoOracle) PricesToNative(tokens ...Token) []*big.Int {
 		}
 
 		conf := coinGeckoConfigs[o.chainId]
+		if conf.against == "usd" {
+			// use usd as pivot to calculate the price against the native token
+			addresses = append([]string{strings.ToLower(wrapper.Hex())}, addresses...)
+		}
 		if prices, err := o.client.tokenPrice(conf, addresses...); err == nil {
 			idx := 0
+
+			var pivot *big.Float
+			if conf.against == "usd" {
+				p, ok := prices.get(addresses[0], conf.against)
+				if !ok || p == 0 {
+					return results
+				}
+				pivot = big.NewFloat(p)
+				idx++
+			}
+
 			for i, t := range tokens {
 				if t.Equals(native) || t.Equals(wrapper) {
 					results[i] = new(big.Int).Set(constants.BigPows[18])
 				} else {
-					if v, ok := prices[addresses[idx]]; ok {
-						if p := v[conf.against]; p == 0 {
-							results[i] = constants.BigZero
-						} else {
-							price := big.NewFloat(p)
-							price = price.Quo(constants.FloatOne, price)
-							price = price.Mul(price, new(big.Float).SetInt(constants.BigPows[t.Decimals()]))
-							results[i], _ = price.Int(nil)
-						}
-					} else {
+					if p, ok := prices.get(addresses[idx], conf.against); !ok || p == 0 {
 						results[i] = constants.BigZero
+					} else {
+						price := big.NewFloat(p)
+						if pivot != nil {
+							price = price.Quo(pivot, price)
+						} else {
+							price = price.Quo(constants.FloatOne, price)
+						}
+						price = price.Mul(price, new(big.Float).SetInt(constants.BigPows[t.Decimals()]))
+						if price.Cmp(constants.FloatOne) < 0 {
+							price.Set(constants.FloatOne)
+						}
+						results[i], _ = price.Int(nil)
 					}
 					idx++
 				}
