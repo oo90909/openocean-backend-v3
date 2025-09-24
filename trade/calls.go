@@ -61,9 +61,10 @@ func gcd(x, y uint64) uint64 {
 }
 
 type DistributedValue[V any] struct {
-	Index int
-	Part  uint8
-	Value V
+	Index     int
+	Partition uint8
+	Part      uint8
+	Value     V
 }
 
 type Distributed[V any] []DistributedValue[V]
@@ -86,19 +87,15 @@ func (d Distributed[V]) Values() []V {
 
 func (d Distributed[V]) Range(cb func(index int, part uint8, value V, cd CallDistribution)) {
 	for i := range d {
-		cd := CallDistributionAll
-		if len(d) > 1 {
-			cd = d.callDistribution(i)
-		}
+		cd := d.callDistribution(i)
 		cb(d[i].Index, d[i].Part, d[i].Value, cd)
 	}
 }
 
 func (d Distributed[V]) callDistribution(index int) CallDistribution {
-	numerator := d[index].Part
-	var denominator uint8
-	for i := index; i < len(d); i++ {
-		denominator += d[i].Part
+	v := d[index]
+	if v.Part == v.Partition {
+		return CallDistributionAll
 	}
-	return CallDistribution{Numerator: uint64(numerator), Denominator: uint64(denominator)}
+	return CallDistribution{Numerator: uint64(v.Part), Denominator: uint64(v.Partition)}
 }

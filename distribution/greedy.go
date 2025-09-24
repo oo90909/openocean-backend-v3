@@ -47,6 +47,7 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 	candidates := make(map[int]*greedyParticipant)
 	if len(participants) > 0 {
 		steps := list.New()
+	Challenging:
 		for steps.Len() < int(d.partition) {
 			slices.SortStableFunc(participants, func(a, b *greedyParticipant) int {
 				if a.deltaParts() == b.deltaParts() {
@@ -63,7 +64,9 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 
 			var leader *greedyParticipant
 			for _, p := range participants {
-				if p.deltaParts() <= floorParts {
+				if parts := p.deltaParts(); uint8(steps.Len())+parts > d.partition {
+					break Challenging
+				} else if parts <= floorParts {
 					leader = p
 				} else if ok := d.challenge(p, steps, candidates); ok {
 					leader = p
