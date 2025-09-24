@@ -17,9 +17,11 @@ import (
 var RAY = constants.BigPows[27]
 
 type susdsState struct {
-	Chi *big.Int `json:"chi"`
-	Rho int      `json:"rho"`
-	Ssr *big.Int `json:"ssr"`
+	Chi         *big.Int `json:"chi"`
+	Rho         int      `json:"rho"`
+	Ssr         *big.Int `json:"ssr"`
+	TotalSupply *big.Int `json:"ts"`
+	TotalAssets *big.Int `json:"ta"`
 }
 
 type susdsProtocol struct {
@@ -32,9 +34,11 @@ type susdsProtocol struct {
 func (p *susdsProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &susdsState{
-		Chi: raws[0].(*big.Int),
-		Rho: int(raws[1].(uint64)),
-		Ssr: raws[2].(*big.Int),
+		Chi:         raws[0].(*big.Int),
+		Rho:         int(raws[1].(uint64)),
+		Ssr:         raws[2].(*big.Int),
+		TotalSupply: raws[3].(*big.Int),
+		TotalAssets: raws[4].(*big.Int),
 	}
 }
 
@@ -44,6 +48,8 @@ func (p *susdsProtocol) Calls() []*multicall.ContractCall {
 		mc.Call("chi"),
 		mc.Call("rho"),
 		mc.Call("ssr"),
+		mc.Call("totalSupply"),
+		mc.Call("totalAssets"),
 	}
 }
 
@@ -61,8 +67,14 @@ func (p *susdsProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 		var output *big.Int
 		if from.Equals(p.usds) {
 			output = input.Mul(input, RAY).Quo(input, state.drip())
+			if state.TotalSupply != nil && output.Cmp(state.TotalSupply) > 0 {
+				output = constants.BigZero
+			}
 		} else {
 			output = _divup(input.Mul(input, RAY), state.drip())
+			if state.TotalAssets != nil && output.Cmp(state.TotalAssets) > 0 {
+				output = constants.BigZero
+			}
 		}
 		return output, gas, nil
 	}

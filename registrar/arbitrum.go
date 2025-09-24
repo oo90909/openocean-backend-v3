@@ -724,8 +724,8 @@ func registerArbitrumFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(gambit.NewGmxV2ProtocolFactory(
 		ctx,
 		name.GmxV2Arb,
-		common.HexToAddress("0x900173A66dbD345006C51fA35fA3aB760FcD843b"),
-		common.HexToAddress("0x5ca84c34a381434786738735265b9f3fd814b824"),
+		common.HexToAddress("0x87d66368cD08a7Ca42252f5ab44B2fb6d1Fb8d15"),
+		common.HexToAddress("0x65A6CC451BAfF7e7B4FDAb4157763aB4b6b44D0E"),
 		common.HexToAddress("0xFD70de6b91282D8017aA4E741e9Ae325CAb992d8"),
 		common.HexToAddress("0x31ef83a530fde1b38ee9a18093a333d8bbbc40d5"),
 		common.HexToAddress("0x7452c558d45f8afC8c83dAe62C3f8A5BE19c71f6"),
@@ -871,7 +871,8 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
 		"https://api.bebop.xyz",
 		"wss://api.bebop.xyz",
-		config.Global().BebopAuth,
+		config.Global().BebopApiAuth,
+		config.Global().BebopWsAuth,
 	))
 
 	// Dexalot

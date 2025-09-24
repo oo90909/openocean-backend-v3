@@ -669,6 +669,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AmbientScroll, showable: true},
 		{code: name.MetavaultV3Scroll, showable: true},
 		{code: name.Honeypop, showable: true},
+		{code: name.WeETHScroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},
@@ -947,6 +948,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV2MonadTest, showable: true},
 		{code: name.BeanV2MonadTest, showable: true},
 		{code: name.LfjV22MonadTest, showable: true},
+		{code: name.PurpsExchangeMonadTest, showable: true},
+
 	},
 	chain.Swell: {
 		{code: name.WethSwell, showable: false, fixed: true},

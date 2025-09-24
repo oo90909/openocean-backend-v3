@@ -211,9 +211,11 @@ func (pf *pathFinder) withinProtocols(predicate protocol.Predicate) bool {
 
 func (pf *pathFinder) buildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 	d := make(trade.Distributed[*route.Route], 0, 1)
+	partition := pf.partition
 	for i, part := range pf.distribution.Distribution() {
 		if part > 0 {
-			d = append(d, trade.DistributedValue[*route.Route]{Index: i, Part: part, Value: pf.routes[i]})
+			d = append(d, trade.DistributedValue[*route.Route]{Index: i, Partition: partition, Part: part, Value: pf.routes[i]})
+			partition -= part
 		}
 	}
 

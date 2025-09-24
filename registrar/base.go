@@ -740,7 +740,8 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
 		"https://api.bebop.xyz",
 		"wss://api.bebop.xyz",
-		config.Global().BebopAuth,
+		config.Global().BebopApiAuth,
+		config.Global().BebopWsAuth,
 	))
 
 	// Pendle
