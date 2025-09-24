@@ -79,4 +79,5 @@ const (
 	Omni
 	Upheaval
 	KittenSwap
+	KuraSwap
 )
