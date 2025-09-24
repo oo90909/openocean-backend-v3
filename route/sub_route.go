@@ -246,9 +246,11 @@ func (sr *subRoute) preBuild(
 
 func (sr *subRoute) distributed(idx uint8) trade.Distributed[protocol.Protocol] {
 	d := make(trade.Distributed[protocol.Protocol], 0, 1)
+	partition := sr.partition
 	for i, part := range sr.distribution(idx) {
 		if part > 0 {
-			d = append(d, trade.DistributedValue[protocol.Protocol]{Index: i, Part: part, Value: sr.protocols[i]})
+			d = append(d, trade.DistributedValue[protocol.Protocol]{Index: i, Partition: partition, Part: part, Value: sr.protocols[i]})
+			partition -= part
 		}
 	}
 	// make sure protocols which require exact input reside at front positions
