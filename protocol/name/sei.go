@@ -11,4 +11,6 @@ var (
 	DragonSwapV2    ProtocolName = "DragonSwapV2"
 	Sailor          ProtocolName = "Sailor"
 	YakaV3          ProtocolName = "YakaFinanceV3"
+	KuraSwapV2      ProtocolName = "KuraSwapV2"
+	KuraSwapV3      ProtocolName = "KuraSwapV3"
 )

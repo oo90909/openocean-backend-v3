@@ -79,4 +79,6 @@ const (
 	Omni
 	Upheaval
 	KittenSwap
+	KuraSwap
+	UltraSolid
 )

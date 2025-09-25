@@ -618,6 +618,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.DragonSwapV2, showable: true},
 		{code: name.Sailor, showable: true},
 		{code: name.YakaV3, showable: true},
+		{code: name.KuraSwapV2, showable: true},
+		{code: name.KuraSwapV3, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -981,6 +983,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KittenSwapV4, showable: true},
 		{code: name.Hyperpie, showable: true},
 		{code: name.ParallelHyper, showable: true},
+		{code: name.UltraSolidV3, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},
