@@ -2,6 +2,7 @@ package registrar
 
 import (
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/traderjoe"
@@ -78,7 +79,7 @@ func registerMonadTestFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(
 		clober.NewCloberV2ProtocolFactory(
 			ctx,
-			name.CloberV2Base,
+			name.CloberV2MonadTest,
 			common.HexToAddress("0x08feDaACe14EB141E51282441b05182519D853D1"),
 			common.HexToAddress("0xAA9575d63dFC224b9583fC303dB3188C08d5C85A"),
 			common.HexToAddress("0x3e22d091F90ae759733B7CB06a6f7b440d84a425"),
@@ -87,5 +88,30 @@ func registerMonadTestFactories(ctx protocol.Context) {
 			100,
 		),
 	)
+
+	// Atlantis
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.AtlantisMonadTest,
+		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
+		algebra.Config{
+			Variant:        variant.Atlantis,
+			StateMulticall: common.HexToAddress("0xb5486f71C902fe0844Bb07221Fa8f47834d90B1b"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
+	))
+	// Morpheus
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Morpheus,
+		common.HexToAddress("0x7D465CBCDdA70120e120c2dE32F7e3Dcfb829752"),
+		algebra.Config{
+			Variant:        variant.Morpheus,
+			StateMulticall: common.HexToAddress("0xb5486f71C902fe0844Bb07221Fa8f47834d90B1b"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
+	))
 
 }
