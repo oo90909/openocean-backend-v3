@@ -398,6 +398,21 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
+	// UltraSolidV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UltraSolidV3,
+			common.HexToAddress("0xD883a0B7889475d362CEA8fDf588266a3da554A1"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UltraSolid,
+				StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			},
+		),
+	)
+
 	registerHyperCurves(ctx)
 }
 

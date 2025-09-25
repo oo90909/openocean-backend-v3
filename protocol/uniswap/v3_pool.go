@@ -95,7 +95,7 @@ func (p *uniswapV3Protocol) Calls() []*multicall.ContractCall {
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
 
-	if p.ChainId() == chain.Sei && p.tickSpacing >= 10 {
+	if p.ChainId() == chain.Sei && p.tickSpacing >= 10 && p.Name() != string(name.KuraSwapV3) {
 		low, high := math.BitmapRange(p.tickSpacing)
 		return []*multicall.ContractCall{
 			mc.Call(
