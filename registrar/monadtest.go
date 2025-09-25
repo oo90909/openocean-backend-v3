@@ -65,7 +65,7 @@ func registerMonadTestFactories(ctx protocol.Context) {
 		traderjoe.DefaultBinSteps,
 	))
 
-	PurpsExchange
+	//PurpsExchange
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.PurpsExchangeMonadTest,
