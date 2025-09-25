@@ -87,15 +87,12 @@ func (d Distributed[V]) Values() []V {
 
 func (d Distributed[V]) Range(cb func(index int, part uint8, value V, cd CallDistribution)) {
 	for i := range d {
-		cd := d.callDistribution(i)
+		var cd CallDistribution
+		if len(d) > 1 {
+			cd = CallDistribution{Numerator: uint64(d[i].Part), Denominator: uint64(d[i].Partition)}
+		} else {
+			cd = CallDistributionAll
+		}
 		cb(d[i].Index, d[i].Part, d[i].Value, cd)
 	}
-}
-
-func (d Distributed[V]) callDistribution(index int) CallDistribution {
-	v := d[index]
-	if v.Part == v.Partition {
-		return CallDistributionAll
-	}
-	return CallDistribution{Numerator: uint64(v.Part), Denominator: uint64(v.Partition)}
 }
