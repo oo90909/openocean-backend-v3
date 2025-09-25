@@ -837,7 +837,8 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbbbbbBB520d69a9775E85b458C58c648259FAD5F"),
 		"https://api.bebop.xyz",
 		"wss://api.bebop.xyz",
-		config.Global().BebopAuth,
+		config.Global().BebopApiAuth,
+		config.Global().BebopWsAuth,
 	))
 
 	// Ring Exchange
@@ -933,6 +934,27 @@ func registerEthFactories(ctx protocol.Context) {
 			name.ParallelEth,
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9B3a8f7CEC208e247d97dEE13313690977e24459"), 18), // USDp
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x0d45b129dc868963025Db79A9074EA9c9e32Cae4"), 18), // sUSDp
+		),
+	)
+
+	// CAP
+	ctx.MustRegisterFactory(
+		staking.NewCapTokenProtocolFactory(
+			ctx,
+			name.CAPEth,
+			common.HexToAddress("0xcCcc62962d17b8914c62D74FfB843d73B2a3cccC"),
+			common.HexToAddress("0xcd7f45566bc0e7303fb92a93969bb4d3f6e662bb"),
+		),
+	)
+
+	// Yala PSM
+	ctx.MustRegisterFactory(
+		psm.NewYalaPsmProtocolFactory(
+			ctx,
+			name.YalaPSM,
+			common.HexToAddress("0x0b4e03ECb66be6774c216EA9ecA3663A85eE41fd"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xE868084cf08F3c3db11f4B73a95473762d9463f7"), 18), // YU
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"), 6),  // USDC
 		),
 	)
 

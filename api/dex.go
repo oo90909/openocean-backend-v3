@@ -111,6 +111,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.EkuboEth, showable: true},
 		{code: name.MapleEth, showable: true},
 		{code: name.ParallelEth, showable: true},
+		{code: name.CAPEth, showable: true},
+		{code: name.YalaPSM, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -666,6 +668,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AmbientScroll, showable: true},
 		{code: name.MetavaultV3Scroll, showable: true},
 		{code: name.Honeypop, showable: true},
+		{code: name.WeETHScroll, showable: true},
 	},
 	chain.Celo: {
 		{code: name.Ubeswap, showable: true},

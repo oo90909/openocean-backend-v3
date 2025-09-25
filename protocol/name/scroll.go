@@ -20,4 +20,5 @@ var (
 	AmbientScroll         ProtocolName = "Ambient"
 	MetavaultV3Scroll     ProtocolName = "MetavaultV3"
 	Honeypop              ProtocolName = "Honeypop"
+	WeETHScroll           ProtocolName = "weETH"
 )

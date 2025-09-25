@@ -75,4 +75,6 @@ const (
 	EkuboEth              ProtocolName = "Ekubo"
 	MapleEth              ProtocolName = "MapleFinance"
 	ParallelEth           ProtocolName = "Parallel"
+	CAPEth                ProtocolName = "CAP"
+	YalaPSM               ProtocolName = "Yala PSM"
 )
