@@ -945,7 +945,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BeanV2MonadTest, showable: true},
 		{code: name.LfjV22MonadTest, showable: true},
 		{code: name.PurpsExchangeMonadTest, showable: true},
-
+		{code: name.CloberV2MonadTest, showable: true},
 	},
 	chain.Swell: {
 		{code: name.WethSwell, showable: false, fixed: true},

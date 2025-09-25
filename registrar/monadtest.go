@@ -2,6 +2,7 @@ package registrar
 
 import (
 	"backend.v3/protocol"
+	"backend.v3/protocol/clober"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -64,7 +65,7 @@ func registerMonadTestFactories(ctx protocol.Context) {
 		traderjoe.DefaultBinSteps,
 	))
 
-	// PurpsExchange
+	PurpsExchange
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
 		name.PurpsExchangeMonadTest,
@@ -72,5 +73,19 @@ func registerMonadTestFactories(ctx protocol.Context) {
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// CloberV2
+	ctx.MustRegisterFactory(
+		clober.NewCloberV2ProtocolFactory(
+			ctx,
+			name.CloberV2Base,
+			common.HexToAddress("0x08feDaACe14EB141E51282441b05182519D853D1"),
+			common.HexToAddress("0xAA9575d63dFC224b9583fC303dB3188C08d5C85A"),
+			common.HexToAddress("0x3e22d091F90ae759733B7CB06a6f7b440d84a425"),
+			"https://api.goldsky.com/api/public/project_clsljw95chutg01w45cio46j0/subgraphs/v2-subgraph-monad-testnet/latest/gn",
+			true,
+			100,
+		),
+	)
 
 }
