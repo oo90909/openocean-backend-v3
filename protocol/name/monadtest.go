@@ -9,4 +9,5 @@ var (
 	BeanV2MonadTest    ProtocolName = "BeanExchange"
 	LfjV22MonadTest    ProtocolName = "LFJV2.2"
 	PurpsExchangeMonadTest ProtocolName = "PurpsExchange"
+	CloberV2MonadTest ProtocolName = "CloberV2"
 )
