@@ -127,7 +127,7 @@ kava:
 sei:
     websocketUrl: "wss://sei.drpc.org"
     jsonRpcUrl: "https://sei.drpc.org"
-    callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
+    callerContract: "0x04954F93D189c9aFB6E09c47a55d9A124537aB08"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 30
     pollingHeaders: true
@@ -397,7 +397,7 @@ swell:
 hyper:
     websocketUrl: "wss://api-hyperliquid-mainnet-evm.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-hyperliquid-mainnet-evm.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
-    callerContract: "0x1aA298Ae7c53D8DAFA200ED49608649BFA76a446"
+    callerContract: "0x573d43b31F7E937117b319a4A9f098c0bf72AE05"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
