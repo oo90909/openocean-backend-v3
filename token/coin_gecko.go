@@ -23,6 +23,7 @@ var coinGeckoConfigs = map[chain.ChainId]coinGeckoConfig{
 	chain.Rootstock: {platform: "rootstock", against: "btc"},
 	chain.Zksync:    {platform: "zksync", against: "eth"},
 	chain.Bera:      {platform: "berachain", against: "usd"},
+	chain.Gnosis:    {platform: "xdai", against: "usd"},
 }
 
 type coinGeckoPrices map[string]map[string]float64
