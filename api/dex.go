@@ -1001,6 +1001,16 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveTac, showable: true},
 		{code: name.CurveV2Tac, showable: true},
 	},
+	chain.Plasma: {
+		{code: name.Wxpl, showable: false, fixed: true},
+		{code: name.UniswapV3Plasma, showable: true},
+		{code: name.FluidDexPlasma, showable: true},
+		{code: name.AaveV3Plasma, showable: true},
+		{code: name.BalancerV3StablePlasma, showable: true},
+		{code: name.BalancerV3WeightedPlasma, showable: true},
+		{code: name.CurvePlasma, showable: true},
+		{code: name.CurveV2Plasma, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
