@@ -82,10 +82,10 @@ func newCoinGeckoOracle(chainId chain.ChainId) *coinGeckoOracle {
 	return &coinGeckoOracle{
 		chainId: chainId,
 		client: &coinGeckoClient{
-			c: &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: func(r *http.Request) (*url.URL, error) {
-				return url.Parse("http://localhost:1087")
-			}}},
-			// c:      &http.Client{Timeout: 15 * time.Second},
+			// c: &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: func(r *http.Request) (*url.URL, error) {
+			// 	return url.Parse("http://localhost:1087")
+			// }}},
+			c:      &http.Client{Timeout: 15 * time.Second},
 			apiUrl: apiUrl,
 		},
 		logger: chainId.Logger().With().Str("scope", "coinGecko").Logger(),
