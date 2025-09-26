@@ -165,7 +165,7 @@ func (f *BalancerV3ProtocolFactory) addProtocol(pool common.Address, addresses [
 		assets := make([]token.Token, len(raws))
 		for i, raw := range raws {
 			asset := raw.(common.Address)
-			if f.validAsset(asset, tokens) {
+			if f.validAsset(asset, tokens, i) {
 				if assets[i], err = tl.MustLocate(asset); err != nil {
 					return
 				}
@@ -353,7 +353,7 @@ func (f *BalancerV3ProtocolFactory) add(pool common.Address) (err error) {
 	return
 }
 
-func (f *BalancerV3ProtocolFactory) validAsset(asset common.Address, tokens []token.Token) bool {
+func (f *BalancerV3ProtocolFactory) validAsset(asset common.Address, tokens []token.Token, i int) bool {
 	if f.ChainId() == chain.Eth {
 		if asset.Hex() == "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3" {
 			// USDe's staked 0x9D39A5DE30e57443BfF2A8307A4256c8797A3497 cannot perform redeem or withdraw by vault
@@ -361,6 +361,10 @@ func (f *BalancerV3ProtocolFactory) validAsset(asset common.Address, tokens []to
 		}
 	} else if f.ChainId() == chain.Base {
 		if slices.ContainsFunc(tokens, func(v token.Token) bool { return strings.Contains(v.Name(), "yoVault") }) {
+			return false
+		}
+	} else if f.ChainId() == chain.Avalanche {
+		if tokens[i].Hex() == "0xA25EaF2906FA1a3a13EdAc9B9657108Af7B703e3" {
 			return false
 		}
 	}
