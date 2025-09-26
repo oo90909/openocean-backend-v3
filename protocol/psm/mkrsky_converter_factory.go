@@ -36,7 +36,7 @@ func NewMkrSkyConverterProtocolFactory(ctx protocol.Context, name name.ProtocolN
 }
 
 func (f *MkrSkyConverterProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
-	if (f.mkr.Equals(from) && f.sky.Equals(to)) || (f.mkr.Equals(to) && f.sky.Equals(from)) {
+	if f.mkr.Equals(from) && f.sky.Equals(to) {
 		return []protocol.Protocol{f.p}
 	}
 	return nil
