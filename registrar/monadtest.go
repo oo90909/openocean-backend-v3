@@ -2,6 +2,8 @@ package registrar
 
 import (
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/clober"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -62,6 +64,55 @@ func registerMonadTestFactories(ctx protocol.Context) {
 		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
 		common.HexToAddress("0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"),
 		traderjoe.DefaultBinSteps,
+	))
+
+	// PurpsExchange
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PurpsExchangeMonadTest,
+		common.HexToAddress("0xC921877BEcB785fDFbb96B6D8354Bb443C015995"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// CloberV2
+	ctx.MustRegisterFactory(
+		clober.NewCloberV2ProtocolFactory(
+			ctx,
+			name.CloberV2MonadTest,
+			common.HexToAddress("0x08feDaACe14EB141E51282441b05182519D853D1"),
+			common.HexToAddress("0xAA9575d63dFC224b9583fC303dB3188C08d5C85A"),
+			common.HexToAddress("0x3e22d091F90ae759733B7CB06a6f7b440d84a425"),
+			"https://api.goldsky.com/api/public/project_clsljw95chutg01w45cio46j0/subgraphs/v2-subgraph-monad-testnet/latest/gn",
+			true,
+			100,
+		),
+	)
+
+	// Atlantis
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.AtlantisMonadTest,
+		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
+		algebra.Config{
+			Variant:        variant.Atlantis,
+			StateMulticall: common.HexToAddress("0xb5486f71C902fe0844Bb07221Fa8f47834d90B1b"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
+	))
+
+	// Morpheus
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Morpheus,
+		common.HexToAddress("0x7D465CBCDdA70120e120c2dE32F7e3Dcfb829752"),
+		algebra.Config{
+			Variant:        variant.Morpheus,
+			StateMulticall: common.HexToAddress("0xb5486f71C902fe0844Bb07221Fa8f47834d90B1b"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
 	))
 
 }
