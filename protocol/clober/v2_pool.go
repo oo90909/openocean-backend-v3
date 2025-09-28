@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"math/big"
 	"sort"
-	"time"
 
 	"backend.v3/abis/generated/clober"
 	"backend.v3/abis/generated/openocean"
@@ -12,12 +11,10 @@ import (
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
-	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/core/types"
 )
 
 type Liquidity struct {
@@ -91,7 +88,7 @@ func (p *cloberV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-	deadline := uint64(time.Now().Add(2 * 60 * time.Second).Unix())
+
 	tokensToSettle := []common.Address{}
 	for _, addr := range []token.Token{from, to} {
 		if token := cloberV2Token(addr); token != constants.ZeroAddress {
@@ -109,7 +106,7 @@ func (p *cloberV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade
 	}},
 		tokensToSettle,
 		[]clober.IControllerERC20PermitParams{},
-		deadline,
+		constants.Deadline.Uint64(),
 	)
 
 	value := constants.BigZero
@@ -131,43 +128,5 @@ func (p *cloberV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade
 		} else {
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 		}
-	}
-	b.SetRfqDeadline(deadline)
-}
-
-func (p *cloberV2Protocol) processLog(s *cloberV2State, log *types.Log, header *types.Header) (*cloberV2State, error) {
-	switch log.Topics[0] {
-	case v2BookManagerAbi.Events["Make"].ID:
-		event := new(clober.CloberV2BookManagerMake)
-		if err := state.Unpack(event, "Make", v2BookManagerAbi, log); err != nil {
-			return nil, err
-		}
-		if p.bookId.Cmp(event.BookId) == 0 {
-			p.Invalidate()
-			return nil, nil
-		}
-		return s, nil
-	case v2BookManagerAbi.Events["Open"].ID:
-		event := new(clober.CloberV2BookManagerOpen)
-		if err := state.Unpack(event, "Open", v2BookManagerAbi, log); err != nil {
-			return nil, err
-		}
-		if p.bookId.Cmp(event.Id) == 0 {
-			p.Invalidate()
-			return nil, nil
-		}
-		return s, nil
-	case v2BookManagerAbi.Events["Take"].ID:
-		event := new(clober.CloberV2BookManagerTake)
-		if err := state.Unpack(event, "Take", v2BookManagerAbi, log); err != nil {
-			return nil, err
-		}
-		if p.bookId.Cmp(event.BookId) == 0 {
-			p.Invalidate()
-			return nil, nil
-		}
-		return s, nil
-	default:
-		return nil, nil
 	}
 }
