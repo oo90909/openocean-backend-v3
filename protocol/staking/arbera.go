@@ -295,6 +295,7 @@ func (f *ArberaWrapperFactory) refreshIndexs() (err error) {
 func (f *ArberaWrapperFactory) createProtocol(token, wrapper token.Token) *arberaProtocol {
 	p := &arberaProtocol{asset: token, wrapper: wrapper}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{wrapper.Address()}, nil) //log
+	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(5 * time.Minute)
 	p.EnsureBaseProtocol(f, wrapper.Address())
 	p.Abi = &arberaWeightedAbi
 	p.Flgs.Sendable = true

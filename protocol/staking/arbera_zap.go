@@ -3,6 +3,7 @@ package staking
 import (
 	"math/big"
 	"strings"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
@@ -126,6 +127,7 @@ func (f *ArberaZapFactory) createZapProtocol(zap, brPool common.Address, LBGT, s
 	p := &arberaZapProtocol{zap: zap, brPool: brPool, LBGT: LBGT, stLBGT: stLBGT,
 		brLBGT: brLBGT, arBERO: arBERO, brarBERO: brarBERO, starBERO: starBERO}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{zap}, nil)
+	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(2 * time.Minute)
 	p.EnsureBaseProtocol(f, zap)
 	p.Abi = &zapUtilsAbi
 	p.Flgs.Sendable = true
@@ -135,6 +137,7 @@ func (f *ArberaZapFactory) createZapProtocol(zap, brPool common.Address, LBGT, s
 func (f *ArberaZapFactory) createStakingProtocol(asset, staking token.Token) *arberaLBGTStakingpProtocol {
 	p := &arberaLBGTStakingpProtocol{asset: asset, staking: staking}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{staking.Address()}, nil)
+	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(30 * time.Second)
 	p.EnsureBaseProtocol(f, staking.Address())
 	p.Abi = Erc4626Abi
 	p.Flgs.Sendable = true
