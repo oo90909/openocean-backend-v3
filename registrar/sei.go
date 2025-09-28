@@ -10,9 +10,11 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -175,5 +177,14 @@ func registerSeiFactories(ctx protocol.Context) {
 			common.HexToAddress("0x5bCc74E20b275D626BBCCB6ceAAc8e4EC52bc732"),
 		),
 	)
+
+	// Splashing
+	ctx.MustRegisterFactory(staking.NewSpSeiWrapperFactory(
+		ctx,
+		name.Splashing,
+		common.HexToAddress("0x151669B501b561a52ad95574603AD52546F46Bf4"),
+		token.EtherOnChain(ctx.ChainId()),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC257361320F4514D91c05F461006CE6a0300E2d2"), 18), // spSEI
+	))
 
 }
