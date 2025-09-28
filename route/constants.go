@@ -447,4 +447,11 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Tac, common.HexToAddress("0x7048c9e4aBD0cf0219E95a17A8C6908dfC4f0Ee4"), 8, "cbBTC", "cbBTC"),
 		token.NewCachedToken(chain.Tac, common.HexToAddress("0xF9775085d726E782E83585033B58606f7731AB18"), 8, "uniBTC", "uniBTC"),
 	},
+	chain.Plasma: {
+		token.EtherOnChain(chain.Plasma),
+		token.EtherOnChain(chain.Plasma).Wrapped(),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"), 6, "USDT", "USDT"),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF"), 18, "USDDai", "USDDai"),
+	},
 }
