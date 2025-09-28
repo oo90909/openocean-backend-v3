@@ -10,4 +10,5 @@ var (
 	BalancerV3WeightedPlasma ProtocolName = "BalancerV3 Weighted"
 	CurvePlasma              ProtocolName = "Curve"
 	CurveV2Plasma            ProtocolName = "CurveV2"
+	DyorPlasma               ProtocolName = "DyorSwap"
 )

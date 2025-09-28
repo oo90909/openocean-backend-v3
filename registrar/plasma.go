@@ -80,6 +80,15 @@ func registerPlasmaFactories(ctx protocol.Context) {
 		common.HexToAddress("0x6817149cb753BF529565B4D023d7507eD2ff4Bc0"),
 	))
 
+	// DyorSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.DyorPlasma,
+		common.HexToAddress("0xA9F2c3E18E22F19E6c2ceF49A88c79bcE5b482Ac"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
 	registerPlasmaCurves(ctx)
 }
 
