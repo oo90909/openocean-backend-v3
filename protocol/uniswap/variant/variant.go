@@ -82,4 +82,5 @@ const (
 	KuraSwap
 	UltraSolid
 	Morpheus
+	ZkSwap
 )
