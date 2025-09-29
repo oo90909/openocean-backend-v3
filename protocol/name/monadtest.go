@@ -12,4 +12,6 @@ var (
 	CloberV2MonadTest      ProtocolName = "CloberV2"
 	AtlantisMonadTest      ProtocolName = "Atlantis"
 	Morpheus               ProtocolName = "Morpheus"
+	ZkSwapMonadTest        ProtocolName = "zkSwap"
+	ZkSwapV3MonadTest      ProtocolName = "zkSwapV3"
 )
