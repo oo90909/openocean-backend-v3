@@ -1010,6 +1010,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedPlasma, showable: true},
 		{code: name.CurvePlasma, showable: true},
 		{code: name.CurveV2Plasma, showable: true},
+		{code: name.DyorPlasma, showable: true},
 	},
 }
 
