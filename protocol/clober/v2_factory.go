@@ -125,8 +125,9 @@ func (f *CloberV2ProtocolFactory) createProtocol(bookId *big.Int, unitSize *big.
 		base:     base,
 		quote:    quote,
 	}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.bookManager}, p.processLog)
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{common.HexToAddress(bookId.String())}, nil)
 	p.EnsureBaseProtocolWithId(f, f.Address, cloberV2Id(f.ProtocolName(), bookId))
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(30 * time.Second)
 	p.Abi = v2ControllerAbi
 	p.Flgs.Sendable = false
 
