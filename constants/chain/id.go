@@ -170,7 +170,7 @@ var (
 	}
 	blockSpeed = map[ChainId]time.Duration{
 		Eth:       12 * time.Second,
-		Bsc:       3 * time.Second,
+		Bsc:       750 * time.Millisecond,
 		Polygon:   2 * time.Second,
 		Arbitrum:  250 * time.Millisecond,
 		Base:      2 * time.Second,

@@ -609,7 +609,7 @@ func registerEthFactories(ctx protocol.Context) {
 		psm.NewMkrSkyConverterProtocolFactory(
 			ctx,
 			name.LitePsm,
-			common.HexToAddress("0xBDcFCA946b6CDd965f99a839e4435Bcdc1bc470B"),
+			common.HexToAddress("0xA1Ea1bA18E88C381C724a75F23a130420C403f9a"),
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2"), 18), // MKR
 			token.NewPartialToken(chain.Eth, common.HexToAddress("0x56072C95FAA701256059aa122697B133aDEd9279"), 18), // SKY
 		),
