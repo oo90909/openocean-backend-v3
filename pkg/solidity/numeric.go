@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math/big"
 
+	"backend.v3/abis"
 	"backend.v3/constants"
 	"github.com/holiman/uint256"
 )
@@ -57,4 +58,18 @@ func MulDivFull(x, y, d *uint256.Int) (z, r *uint256.Int, err error) {
 		err = ErrMulDivOverflow
 	}
 	return
+}
+
+func MinUint256(x, y *abis.Uint256) *abis.Uint256 {
+	if x.Lt(y) {
+		return x
+	}
+	return y
+}
+
+func MaxUint256(x, y *abis.Uint256) *abis.Uint256 {
+	if x.Gt(y) {
+		return x
+	}
+	return y
 }

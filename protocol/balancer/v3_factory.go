@@ -290,6 +290,23 @@ func (f *BalancerV3ProtocolFactory) createProtocol(address common.Address, token
 		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
 		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
 		return p
+
+	case PoolTypeReClamm:
+		p := &balancerV3ReClammProtocol{
+			baseBalanceV3Protocol: baseBalanceV3Protocol{
+				vault:    f.vault,
+				router:   f.router,
+				poolType: f.poolType,
+				tokens:   tokens,
+				assets:   assets,
+			},
+		}
+		p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
+		p.EnsureBaseProtocol(f, address)
+		p.Abi = abis.Get(balancer.BalancerV3ReClammPoolABI)
+		p.LogSubscriberConfig.Collaterals = []common.Address{f.vault}
+		p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(10 * time.Second)
+		return p
 	}
 	return nil
 }
