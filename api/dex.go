@@ -949,6 +949,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV2MonadTest, showable: true},
 		{code: name.BeanV2MonadTest, showable: true},
 		{code: name.LfjV22MonadTest, showable: true},
+		{code: name.PurpsExchangeMonadTest, showable: true},
+		{code: name.CloberV2MonadTest, showable: true},
+		{code: name.AtlantisMonadTest, showable: true},
+		{code: name.Morpheus, showable: true},
+		{code: name.ZkSwapMonadTest, showable: true},
+		{code: name.ZkSwapV3MonadTest, showable: true},
 	},
 	chain.Swell: {
 		{code: name.WethSwell, showable: false, fixed: true},
@@ -1006,6 +1012,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedPlasma, showable: true},
 		{code: name.CurvePlasma, showable: true},
 		{code: name.CurveV2Plasma, showable: true},
+		{code: name.DyorPlasma, showable: true},
+		{code: name.BalancerV3ReClammPlasma, showable: true},
 	},
 }
 

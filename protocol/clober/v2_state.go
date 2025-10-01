@@ -5,6 +5,7 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -52,6 +53,9 @@ func (s *cloberV2State) compute(from, to token.Token, input *big.Int, feePolicy 
 
 func cloberV2Token(t token.Token) common.Address {
 	if t.Native() {
+		if t.ChainId() == chain.MonadTest {
+			return constants.ZeroAddress
+		}
 		return constants.EthAddress
 	}
 	return t.Address()

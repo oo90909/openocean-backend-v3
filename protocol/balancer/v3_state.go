@@ -2,6 +2,7 @@ package balancer
 
 import (
 	"math/big"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/balancer"
@@ -328,4 +329,93 @@ func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int)
 		}
 	}
 	return state.compute(i, j, input)
+}
+
+type v3ReClammState struct {
+	Balances        []*big.Int               `json:"bals"`
+	VirtualBalances []*big.Int               `json:"vbals"` // computed instead of using last values
+	SwapFee         *big.Int                 `json:"fee"`
+	Rates           []*big.Int               `json:"rates"`
+	Paused          bool                     `json:"ps"`
+	ScalingFactors  []*big.Int               `json:"sl"`
+	Erc4626States   []*protocol.Erc4626State `json:"erc4626"`
+}
+
+func (s *v3ReClammState) ensure(dynamic balancer.ReClammPoolDynamicData) *v3ReClammState {
+	for i := range s.Balances {
+		s.Balances[i] = mulDown(s.Balances[i], s.Rates[i])
+	}
+	// compute the virutal balances
+	s.VirtualBalances = make([]*big.Int, len(dynamic.LastVirtualBalances))
+	copy(s.VirtualBalances, dynamic.LastVirtualBalances)
+	currentTime := uint32(time.Now().Unix())
+	lastTime := uint32(dynamic.LastTimestamp.Uint64())
+	if lastTime == currentTime {
+		// not quite possible
+		return s
+	}
+
+	currentFourthRootPriceRatio := computeFourthRootPriceRatio(
+		currentTime,
+		dynamic.PriceRatioUpdateStartTime,
+		dynamic.PriceRatioUpdateEndTime,
+		uint256.MustFromBig(dynamic.StartFourthRootPriceRatio),
+		uint256.MustFromBig(dynamic.EndFourthRootPriceRatio),
+	)
+	balances := slices.Map(s.Balances, func(i int, b *big.Int) *abis.Uint256 {
+		return uint256.MustFromBig(b)
+	})
+	currentVirtualBalanceA := uint256.MustFromBig(dynamic.LastVirtualBalances[0])
+	currentVirtualBalanceB := uint256.MustFromBig(dynamic.LastVirtualBalances[1])
+	if currentTime > dynamic.PriceRatioUpdateStartTime && lastTime < dynamic.PriceRatioUpdateEndTime {
+		s.VirtualBalances = computeVirtualBalancesUpdatingPriceRatio(
+			balances,
+			currentFourthRootPriceRatio,
+			currentVirtualBalanceA,
+			currentVirtualBalanceB,
+		)
+		return s
+	}
+
+	centeredness, above := computeCenteredness(balances, currentVirtualBalanceA, currentVirtualBalanceB)
+	if centeredness.ToBig().Cmp(dynamic.CenterednessMargin) < 0 {
+		s.VirtualBalances = computeVirtualBalancesUpdatingPriceRange(
+			balances,
+			currentVirtualBalanceA,
+			currentVirtualBalanceB,
+			uint256.MustFromBig(dynamic.DailyPriceShiftBase),
+			above,
+			currentTime,
+			lastTime,
+		)
+	}
+	return s
+}
+
+func (s *v3ReClammState) compute(i, j int, input *big.Int) (output *big.Int) {
+	defer func() {
+		if r := recover(); r != nil {
+			output = constants.BigZero
+		}
+	}()
+
+	input = new(big.Int).Mul(input, s.ScalingFactors[i])
+	fee := mulUp(input, s.SwapFee)
+	input = new(big.Int).Sub(input, fee)
+	input = mulDown(input, s.Rates[i])
+
+	var virtualBalanceIn, virtualBalanceOut *big.Int
+	if i == 0 {
+		virtualBalanceIn, virtualBalanceOut = s.VirtualBalances[0], s.VirtualBalances[1]
+	} else {
+		virtualBalanceIn, virtualBalanceOut = s.VirtualBalances[1], s.VirtualBalances[0]
+	}
+
+	output = new(big.Int).Add(s.Balances[j], virtualBalanceOut)
+	output = output.Mul(output, input).Div(output, fee.Add(s.Balances[i], virtualBalanceIn).Add(fee, input))
+	if output.Cmp(s.Balances[j]) > 0 {
+		return constants.BigZero
+	}
+	output = divDownFixed(output, new(big.Int).Mul(s.ScalingFactors[j], s.Rates[j]))
+	return
 }

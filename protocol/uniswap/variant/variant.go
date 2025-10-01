@@ -81,4 +81,6 @@ const (
 	KittenSwap
 	KuraSwap
 	UltraSolid
+	Morpheus
+	ZkSwap
 )

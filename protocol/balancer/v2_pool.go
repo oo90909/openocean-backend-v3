@@ -35,6 +35,8 @@ const (
 	PoolTypeGyro2 PoolType = "Gyro2"
 	PoolTypeGyro3 PoolType = "Gyro3"
 	PoolTypeGyroE PoolType = "GyroE"
+
+	PoolTypeReClamm PoolType = "ReClamm"
 )
 
 var maxLimit = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 255), constants.BigOne)
