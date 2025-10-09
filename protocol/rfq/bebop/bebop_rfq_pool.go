@@ -60,6 +60,7 @@ func (p *bebopRfqProtocol) BuildCalls(from token.Token, to token.Token, b *trade
 		SellAmounts:     amount.String(),
 		TakerAddress:    b.Request.Caller,
 		ReceiverAddress: receiver,
+		OriginAddress:   b.Request.Account,
 	})
 	if err != nil || quote.Error.ErrorCode != 0 {
 		p.pauser.PauseDuration(5 * time.Minute)

@@ -24,6 +24,7 @@ type quoteRequest struct {
 	SellAmounts     string         `json:"sell_amounts"`
 	TakerAddress    common.Address `json:"taker_address"`
 	ReceiverAddress common.Address `json:"receiver_address"`
+	OriginAddress   common.Address `json:"origin_address"`
 }
 
 type tx struct {
@@ -114,6 +115,7 @@ func (cc *bebopClient) quote(chain string, request *quoteRequest) (*quoteRespons
 	q := u.Query()
 	q.Set("taker_address", request.TakerAddress.Hex())
 	q.Set("receiver_address", request.ReceiverAddress.Hex())
+	q.Set("origin_address", request.OriginAddress.Hex())
 	q.Set("buy_tokens", request.BuyTokens.Hex())
 	q.Set("sell_tokens", request.SellTokens.Hex())
 	q.Set("sell_amounts", request.SellAmounts)
