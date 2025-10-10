@@ -117,6 +117,10 @@ func registerPlasmaCurves(ctx protocol.Context) {
 			common.HexToAddress("0x1e8d78e9b3f0152d54d32904b7933f1cfe439df1"),
 			plasmaTokens["usdt0"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2"), 18), //sUSDe
+		).AddNg(
+			common.HexToAddress("0x3badc60c52C2A11208d8731eCcF93bf59A7997De"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4ac60586C3e245fF5593cf99241395bf42509274"), 18), //deUSD
+			plasmaTokens["usdt0"],
 		),
 	)
 
