@@ -1014,6 +1014,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Plasma, showable: true},
 		{code: name.DyorPlasma, showable: true},
 		{code: name.BalancerV3ReClammPlasma, showable: true},
+		{code: name.BalancerV3GyroEPlasma, showable: true},
 	},
 }
 
