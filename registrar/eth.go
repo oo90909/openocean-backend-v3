@@ -812,6 +812,8 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x201efd508c8dfe9de1a13c2452863a78cb2a86cc"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	).Disable(
+		common.HexToAddress("0x33832529ca354536728A2f2515E4E2106A8D8afA"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
