@@ -12,4 +12,5 @@ var (
 	CurveV2Plasma            ProtocolName = "CurveV2"
 	DyorPlasma               ProtocolName = "DyorSwap"
 	BalancerV3ReClammPlasma  ProtocolName = "BalancerV3 ReClamm"
+	BalancerV3GyroEPlasma    ProtocolName = "BalancerV3 GyroECLP"
 )
