@@ -703,6 +703,47 @@ func registerBscFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SquadSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.SquadSwapV2,
+		common.HexToAddress("0x918Adf1f2C03b244823Cd712E010B6e3CD653DbA"),
+		&uniswap.Fee{
+			Numerator:   2000,
+			Denominator: 1000000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("getFee")
+			},
+			Normalizer: func(fee any) *big.Int { return fee.(*big.Int) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SquadSwapV3,
+			common.HexToAddress("0x10d8612D9D8269e322AB551C18a307cB4D6BC07B"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.SquadSwap,
+				StateMulticall:      common.HexToAddress("0x817B08b9a8b091088ccDf286117Bf23084207D73"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)

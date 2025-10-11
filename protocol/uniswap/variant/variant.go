@@ -83,4 +83,5 @@ const (
 	UltraSolid
 	Morpheus
 	ZkSwap
+	SquadSwap
 )
