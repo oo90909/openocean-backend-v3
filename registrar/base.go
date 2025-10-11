@@ -733,6 +733,8 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
 	).Disable(
 		common.HexToAddress("0x789d7e5ce3df676e615c18d72e3870db7c4d6d5b"),
+		common.HexToAddress("0x7013d8a495033d2339d52088ccb3af6d07dfd2d3"),
+		common.HexToAddress("0x2f12e0f8658a165de219524c7070e756ee1f8a00"),
 	))
 
 	// Bebop
