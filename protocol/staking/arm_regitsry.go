@@ -110,7 +110,33 @@ var armAbi, _ = abi.JSON(strings.NewReader(`[
 		],
 		"stateMutability": "view",
 		"type": "function"
-	}
+	},
+	{
+        "inputs": [],
+        "name": "withdrawsClaimed",
+        "outputs": [
+            {
+                "internalType": "uint128",
+                "name": "",
+                "type": "uint128"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "withdrawsQueued",
+        "outputs": [
+            {
+                "internalType": "uint128",
+                "name": "",
+                "type": "uint128"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
 ]`))
 
 type ArmRegistryFactory struct {
@@ -153,10 +179,12 @@ func (f *ArmRegistryFactory) UnderlyingOf(wrapper token.Token) token.Token {
 }
 
 type armRegistryState struct {
-	Balance0   *big.Int `json:"b0"`
-	Balance1   *big.Int `json:"b1"`
-	Traderate0 *big.Int `json:"t0"`
-	Traderate1 *big.Int `json:"t1"`
+	Balance0         *big.Int `json:"b0"`
+	Balance1         *big.Int `json:"b1"`
+	Traderate0       *big.Int `json:"t0"`
+	Traderate1       *big.Int `json:"t1"`
+	WithdrawsQueued  *big.Int `json:"wq"`
+	WithdrawsClaimed *big.Int `json:"wc"`
 }
 
 type armRegistry struct {
@@ -175,6 +203,8 @@ func (p *armRegistry) NormalizeState(raw any, blockNumber uint64) any {
 	if p.Factory().(*ArmRegistryFactory).version == 1 {
 		s.Traderate0 = raws[2].(*big.Int)
 		s.Traderate1 = raws[3].(*big.Int)
+		s.WithdrawsQueued = raws[4].(*big.Int)
+		s.WithdrawsClaimed = raws[5].(*big.Int)
 	}
 	return s
 }
@@ -188,6 +218,8 @@ func (p *armRegistry) Calls() []*multicall.ContractCall {
 		mc := multicall.NewContract(p.Address(), p.Abi)
 		call = append(call, mc.Call("traderate0"))
 		call = append(call, mc.Call("traderate1"))
+		call = append(call, mc.Call("withdrawsQueued"))
+		call = append(call, mc.Call("withdrawsClaimed"))
 	}
 	return call
 }
@@ -212,12 +244,16 @@ func (p *armRegistry) Compute(from token.Token, to token.Token, blockNumber uint
 		} else {
 			price := state.Traderate0
 			bal := state.Balance1
+			var outstandingWithdrawals = constants.BigZero
 			if p.token0.Equals(to) {
 				price = state.Traderate1
 				bal = state.Balance0
+				if state.WithdrawsQueued != nil && state.WithdrawsClaimed != nil {
+					outstandingWithdrawals = new(big.Int).Sub(state.WithdrawsQueued, state.WithdrawsClaimed)
+				}
 			}
 			output = new(big.Int).Div(new(big.Int).Mul(input, price), constants.BigPows[36])
-			if output.Cmp(bal) > 0 {
+			if output.Cmp(bal) > 0 || (outstandingWithdrawals.Cmp(constants.BigZero) != 0 && (new(big.Int).Add(output, outstandingWithdrawals).Cmp(bal) > 0)) {
 				output = constants.BigZero
 			}
 		}
