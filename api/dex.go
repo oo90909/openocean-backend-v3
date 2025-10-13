@@ -620,6 +620,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.YakaV3, showable: true},
 		{code: name.KuraSwapV2, showable: true},
 		{code: name.KuraSwapV3, showable: true},
+		{code: name.Splashing, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
@@ -955,6 +956,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Morpheus, showable: true},
 		{code: name.ZkSwapMonadTest, showable: true},
 		{code: name.ZkSwapV3MonadTest, showable: true},
+		{code: name.KuruMonadTest, showable: true},
 	},
 	chain.Swell: {
 		{code: name.WethSwell, showable: false, fixed: true},

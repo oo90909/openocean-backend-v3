@@ -3,6 +3,7 @@ package staking
 import (
 	"math/big"
 	"strings"
+	"time"
 
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
@@ -167,7 +168,8 @@ func NewBeroProtocolFactory(ctx protocol.Context, name name.ProtocolName, base, 
 	f.EnsureBaseFactory(ctx, address, name)
 
 	p := &beroProtocol{base: base, token: token}
-	p.EnsureStatefulLogSubscriber(ctx, nil, nil) // no subscription is required
+	p.EnsureStatefulLogSubscriber(ctx, []common.Address{address}, nil) // no subscription is required
+	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(time.Minute)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = &beroAbi
 	p.Flgs.Sendable = true
