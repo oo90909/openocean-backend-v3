@@ -7,6 +7,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/clober"
+	"backend.v3/protocol/kuru"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -151,5 +152,13 @@ func registerMonadTestFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// Kuru
+	ctx.MustRegisterFactory(kuru.NewKuruProtocolFactory(
+		ctx,
+		name.KuruMonadTest,
+		common.HexToAddress("0xc816865f172d640d93712C68a7E1F83F3fA63235"),
+		"https://api.testnet.kuru.io",
+	))
 
 }

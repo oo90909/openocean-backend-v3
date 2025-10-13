@@ -14,4 +14,5 @@ var (
 	Morpheus               ProtocolName = "Morpheus"
 	ZkSwapMonadTest        ProtocolName = "zkSwap"
 	ZkSwapV3MonadTest      ProtocolName = "zkSwapV3"
+	KuruMonadTest          ProtocolName = "Kuru"
 )
