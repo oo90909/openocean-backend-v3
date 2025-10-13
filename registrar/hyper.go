@@ -39,6 +39,8 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0x724412C00059bf7d6ee7d4a1d0D5cd4de3ea1C48"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	).Disable(
+		common.HexToAddress("0xe107Ed81e16dd31099839C98A8575c41907d9a68"),
 	))
 
 	// HyperSwapV3
