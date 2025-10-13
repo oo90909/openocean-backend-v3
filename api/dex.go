@@ -189,6 +189,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ThenaV3, showable: true},
 		{code: name.Omni, showable: true},
 		{code: name.OmniV3, showable: true},
+		{code: name.SquadSwapV2, showable: true},
+		{code: name.SquadSwapV3, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -1016,6 +1018,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveV2Plasma, showable: true},
 		{code: name.DyorPlasma, showable: true},
 		{code: name.BalancerV3ReClammPlasma, showable: true},
+		{code: name.BalancerV3GyroEPlasma, showable: true},
+		{code: name.Lithos, showable: true},
 	},
 }
 
