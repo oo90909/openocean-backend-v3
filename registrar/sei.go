@@ -115,6 +115,8 @@ func registerSeiFactories(ctx protocol.Context) {
 				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
 				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
 			},
+		).Disable(
+			common.HexToAddress("0x038aaC60E1D17CE2229812ECA8eE7800214BaFFc"),
 		),
 	)
 
@@ -169,6 +171,8 @@ func registerSeiFactories(ctx protocol.Context) {
 					},
 				},
 			},
+		).Disable(
+			common.HexToAddress("0x5bCc74E20b275D626BBCCB6ceAAc8e4EC52bc732"),
 		),
 	)
 
