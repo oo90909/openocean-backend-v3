@@ -76,7 +76,7 @@ func registerUniFactories(ctx protocol.Context) {
 	)
 
 	// UniswapV4
-	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithLens(
 		ctx,
 		name.UniswapV4Uni,
 		common.HexToAddress("0x1f98400000000000000000000000000000000004"),
@@ -84,6 +84,7 @@ func registerUniFactories(ctx protocol.Context) {
 		common.HexToAddress("0xef740bf23acae26f6492b10de645d6b98dc8eaf3"),
 		config.TheGraphUrl("EoCvJ5tyMLMJcTnLQwWpjAtPdn74PcrZgzfcT5bYxNBH"),
 		nil,
+		common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
 	))
 	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithHooksBuilder(
 		ctx,
@@ -93,6 +94,7 @@ func registerUniFactories(ctx protocol.Context) {
 		common.HexToAddress("0xef740bf23acae26f6492b10de645d6b98dc8eaf3"),
 		config.TheGraphUrl("EoCvJ5tyMLMJcTnLQwWpjAtPdn74PcrZgzfcT5bYxNBH"),
 		nil,
+		common.HexToAddress("0x703855C7BE44426f4c1C70976979f1EF3a6E58e6"),
 		aegis.NewAegisSpotBuilder(
 			ctx,
 			common.HexToAddress("0xA0b0D2d00fD544D8E0887F1a3cEDd6e24Baf10cc"),

@@ -87,6 +87,7 @@ type UniswapV4ProtocolFactory struct {
 	router       common.Address
 	client       *graphql.Client
 	query        V4PoolQuery
+	lens         common.Address
 	hooksBuilder hooks.UniswapV4HookBuilder
 
 	nils          set.Set[string]
@@ -102,7 +103,18 @@ func NewUniswapV4ProtocolFactory(
 	graphUrl string,
 	query V4PoolQuery,
 ) protocol.Factory {
-	return NewUniswapV4ProtocolFactoryWithHooksBuilder(ctx, name, manager, state, router, graphUrl, query, nil)
+	return NewUniswapV4ProtocolFactoryWithHooksBuilder(ctx, name, manager, state, router, graphUrl, query, constants.ZeroAddress, nil)
+}
+
+func NewUniswapV4ProtocolFactoryWithLens(
+	ctx protocol.Context,
+	name name.ProtocolName,
+	manager, state, router common.Address,
+	graphUrl string,
+	query V4PoolQuery,
+	lens common.Address,
+) protocol.Factory {
+	return NewUniswapV4ProtocolFactoryWithHooksBuilder(ctx, name, manager, state, router, graphUrl, query, lens, nil)
 }
 
 func NewUniswapV4ProtocolFactoryWithHooksBuilder(
@@ -111,6 +123,7 @@ func NewUniswapV4ProtocolFactoryWithHooksBuilder(
 	manager, state, router common.Address,
 	graphUrl string,
 	query V4PoolQuery,
+	lens common.Address,
 	hooksBuilder hooks.UniswapV4HookBuilder,
 ) protocol.Factory {
 	if query == nil {
@@ -121,6 +134,7 @@ func NewUniswapV4ProtocolFactoryWithHooksBuilder(
 		router:        router,
 		client:        graphql.NewClient(graphUrl, nil),
 		query:         query,
+		lens:          lens,
 		hooksBuilder:  hooksBuilder,
 		nils:          set.NewSyncMapSet[string](),
 		protocolsChan: make(chan *uniswapV4Protocol),
@@ -162,7 +176,9 @@ func (f *UniswapV4ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry)
 		reg.RegisterFactory(pf)
 	}
 	if config.Master() {
-		go f.loadTicks()
+		if f.lens == constants.ZeroAddress {
+			go f.loadTicks()
+		}
 		if f.hooksBuilder == nil {
 			go f.registerProtocols()
 		}
