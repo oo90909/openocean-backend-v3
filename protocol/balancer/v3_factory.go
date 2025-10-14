@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -124,12 +125,28 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 	}
 
 	vault := multicall.NewContract(f.vault, v3VaultAbi)
-	calls := make([]*multicall.ContractCall, len(updated))
-	for i, pool := range updated {
-		calls[i] = vault.Call("getPoolTokens", pool)
+	calls := make([]*multicall.ContractCall, 0, len(updated))
+	for _, pool := range updated {
+		calls = append(calls, vault.Call("getPoolTokens", pool))
+	}
+	if f.poolType == PoolTypeWeighted {
+		for _, pool := range updated {
+			calls = append(calls, vault.Call("getHooksConfig", pool))
+		}
 	}
 	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 	for i, raw := range raws {
+		if f.poolType == PoolTypeWeighted {
+			if i >= len(updated) {
+				break
+			}
+			rawHooks := raws[len(updated)+i]
+			var hooksConfig balancer.HooksConfig
+			abi.ConvertType(rawHooks, &hooksConfig)
+			if hooksConfig.HooksContract != constants.ZeroAddress {
+				return
+			}
+		}
 		tokens := raw.([]common.Address)
 		if err = f.addProtocol(updated[i], tokens); err != nil {
 			return
