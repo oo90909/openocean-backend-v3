@@ -150,10 +150,15 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 				f.disabled.Add(pool)
 				continue
 			}
-		}
-		tokens := raws[i*2].([]common.Address)
-		if err = f.addProtocol(pool, tokens); err != nil {
-			return
+			tokens := raws[i*2].([]common.Address)
+			if err = f.addProtocol(pool, tokens); err != nil {
+				return
+			}
+		} else {
+			tokens := raws[i].([]common.Address)
+			if err = f.addProtocol(pool, tokens); err != nil {
+				return
+			}
 		}
 	}
 
