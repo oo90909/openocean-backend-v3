@@ -3,10 +3,12 @@ package uniswap
 import (
 	"bytes"
 	"math/big"
+	"slices"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/abis/generated/uniswap"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
@@ -14,6 +16,7 @@ import (
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/rfq"
 	"backend.v3/protocol/uniswap/hooks"
+	"backend.v3/protocol/uniswap/math"
 	"backend.v3/state"
 	"backend.v3/token"
 	"backend.v3/trade"
@@ -21,6 +24,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
+	"github.com/rs/zerolog"
 	"github.com/shurcooL/graphql"
 )
 
@@ -139,8 +144,64 @@ func (p *uniswapV4Protocol) setTicks(ticks ke.Ticks) {
 	}
 }
 
-func (p *uniswapV4Protocol) loadTicks() {
-	p.Factory().(*UniswapV4ProtocolFactory).protocolsChan <- p
+func (p *uniswapV4Protocol) loadTicks() (err error) {
+	if r := recover(); r != nil || err != nil {
+		if r != nil {
+			p.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
+		} else if err != nil {
+			p.Logger.Error().Stringer("id", p.poolId).Err(err).Msg("failed to load ticks")
+			p.Invalidate() // TODO retry
+		}
+	}
+
+	f := p.Factory().(*UniswapV4ProtocolFactory)
+	if f.lens == constants.ZeroAddress {
+		f.protocolsChan <- p
+		return
+	}
+
+	m := multicall.MulticallOfChain(p.ChainId())
+	lens := multicall.NewContract(f.lens, abis.Get(uniswap.IPoolIdTickLensABI))
+	low, high := math.BitmapRange(int(p.tickSpacing.Int64()))
+	calls := []*multicall.ContractCall{lens.Call("getNonEmptyTickBitmaps", p.poolId, low, high)}
+
+	ctx, cancel := config.RpcContext()
+	defer cancel()
+	bn, raws, err := m.Aggregate(ctx, calls...)
+	if err != nil {
+		return
+	}
+	var bitmaps []uniswap.PopulatedBitmap
+	abi.ConvertType(raws[0], &bitmaps)
+	slices.SortStableFunc(bitmaps, func(a, b uniswap.PopulatedBitmap) int { return int(a.Index - b.Index) })
+
+	calls = make([]*multicall.ContractCall, len(bitmaps))
+	callCounts := make([]int, len(bitmaps))
+	consumers := make([]*[]uniswap.PopulatedTick, len(bitmaps))
+	for i := range bitmaps {
+		calls[i] = lens.Call("getPopulatedTicksInWord", p.poolId, bitmaps[i].Index)
+		callCounts[i] = 1
+		consumers[i] = new([]uniswap.PopulatedTick)
+	}
+	state.Fetch(m, consumers, callCounts, calls, 0, func(ticks *[]uniswap.PopulatedTick, raw any, _ uint64) {
+		abi.ConvertType(raw.([]any)[0], ticks) // will panic if raw is nil
+	}, bn)
+
+	ticks := make(ke.Ticks, 0)
+	for i := range consumers {
+		ts := *consumers[i]
+		slices.SortStableFunc(ts, func(a, b uniswap.PopulatedTick) int { return a.Tick.Cmp(b.Tick) })
+		for i := range ts {
+			ticks = append(ticks, ke.Tick{
+				Index:          ts[i].Tick,
+				LiquidityNet:   ts[i].LiquidityNet,
+				LiquidityGross: ts[i].LiquidityGross,
+			})
+		}
+	}
+
+	p.setTicks(ticks)
+	return
 }
 
 func (p *uniswapV4Protocol) Supports(t token.Token) bool {
