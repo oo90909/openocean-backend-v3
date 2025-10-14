@@ -125,30 +125,34 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 	}
 
 	vault := multicall.NewContract(f.vault, v3VaultAbi)
-	calls := make([]*multicall.ContractCall, 0, len(updated))
-	for _, pool := range updated {
-		calls = append(calls, vault.Call("getPoolTokens", pool))
-	}
-	if f.poolType == PoolTypeWeighted {
+	var calls []*multicall.ContractCall
+
+	if f.poolType != PoolTypeStableSurge {
+		calls = make([]*multicall.ContractCall, 0, len(updated)*2)
 		for _, pool := range updated {
-			calls = append(calls, vault.Call("getHooksConfig", pool))
+			calls = append(calls, vault.Call("getPoolTokens", pool), vault.Call("getHooksConfig", pool))
+		}
+	} else {
+		calls = make([]*multicall.ContractCall, 0, len(updated))
+		for _, pool := range updated {
+			calls = append(calls, vault.Call("getPoolTokens", pool))
 		}
 	}
+
 	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
-	for i, raw := range raws {
-		if f.poolType == PoolTypeWeighted {
-			if i >= len(updated) {
-				break
-			}
-			rawHooks := raws[len(updated)+i]
+	for i, pool := range updated {
+		if f.poolType != PoolTypeStableSurge {
+			raw := raws[i*2+1]
 			var hooksConfig balancer.HooksConfig
-			abi.ConvertType(rawHooks, &hooksConfig)
+			abi.ConvertType(raw, &hooksConfig)
 			if hooksConfig.HooksContract != constants.ZeroAddress {
-				return
+				f.Logger.Warn().Str("poolType", string(f.poolType)).Stringer("pool", pool).Stringer("hook", hooksConfig.HooksContract).Msg("unsupported hooked pool")
+				f.disabled.Add(pool)
+				continue
 			}
 		}
-		tokens := raw.([]common.Address)
-		if err = f.addProtocol(updated[i], tokens); err != nil {
+		tokens := raws[i*2].([]common.Address)
+		if err = f.addProtocol(pool, tokens); err != nil {
 			return
 		}
 	}
