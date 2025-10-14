@@ -127,7 +127,7 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 	vault := multicall.NewContract(f.vault, v3VaultAbi)
 	var calls []*multicall.ContractCall
 
-	if f.poolType != PoolTypeStableSurge {
+	if f.poolType == PoolTypeWeighted {
 		calls = make([]*multicall.ContractCall, 0, len(updated)*2)
 		for _, pool := range updated {
 			calls = append(calls, vault.Call("getPoolTokens", pool), vault.Call("getHooksConfig", pool))
@@ -141,11 +141,11 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 
 	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 	for i, pool := range updated {
-		if f.poolType != PoolTypeStableSurge {
+		if f.poolType == PoolTypeWeighted {
 			raw := raws[i*2+1]
 			var hooksConfig balancer.HooksConfig
 			abi.ConvertType(raw, &hooksConfig)
-			if hooksConfig.HooksContract != constants.ZeroAddress {
+			if hooksConfig.ShouldCallComputeDynamicSwapFee {
 				f.Logger.Warn().Str("poolType", string(f.poolType)).Stringer("pool", pool).Stringer("hook", hooksConfig.HooksContract).Msg("unsupported hooked pool")
 				f.disabled.Add(pool)
 				continue
