@@ -48,7 +48,7 @@ func (f *WiBGTProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 
 func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset, share token.Token) protocol.Factory {
 	f := &WiBGTProtocolFactory{asset: asset, share: share}
-	f.EnsureBaseFactory(ctx, share.Address(), name)//必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, share.Address(), name) //必须加，第二个参数是factory地址
 
 	p := &WiBGTProtocol{asset: asset, share: share}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{share.Address()}, nil)
@@ -111,9 +111,9 @@ func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	receiver := p.Receiver(b, args)
 	var data []byte
 	if p.asset.Equals(from) {
-		data, _ = shareAbi.Pack("redeem", amount, receiver, owner)
-	} else {
 		data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
+	} else {
+		data, _ = shareAbi.Pack("redeem", amount, receiver, owner)
 	}
 	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4)
