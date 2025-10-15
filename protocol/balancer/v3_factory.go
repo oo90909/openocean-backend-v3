@@ -141,7 +141,7 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 
 	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 	for i, pool := range updated {
-		if f.poolType == PoolTypeWeighted || f.poolType == PoolTypeGyroE {
+		if f.poolType != PoolTypeStableSurge {
 			raw := raws[i*2+1]
 			var hooksConfig balancer.HooksConfig
 			abi.ConvertType(raw, &hooksConfig)
