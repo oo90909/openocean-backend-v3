@@ -126,8 +126,7 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 
 	vault := multicall.NewContract(f.vault, v3VaultAbi)
 	var calls []*multicall.ContractCall
-
-	if f.poolType == PoolTypeWeighted || f.poolType == PoolTypeGyroE {
+	if f.poolType != PoolTypeStableSurge {
 		calls = make([]*multicall.ContractCall, 0, len(updated)*2)
 		for _, pool := range updated {
 			calls = append(calls, vault.Call("getPoolTokens", pool), vault.Call("getHooksConfig", pool))
