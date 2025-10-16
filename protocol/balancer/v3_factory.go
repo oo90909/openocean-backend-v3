@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/state"
 	"backend.v3/token"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -124,15 +125,40 @@ func (f *BalancerV3ProtocolFactory) registerProtocols() (err error) {
 	}
 
 	vault := multicall.NewContract(f.vault, v3VaultAbi)
-	calls := make([]*multicall.ContractCall, len(updated))
-	for i, pool := range updated {
-		calls[i] = vault.Call("getPoolTokens", pool)
+	var calls []*multicall.ContractCall
+
+	if f.poolType != PoolTypeStableSurge {
+		calls = make([]*multicall.ContractCall, 0, len(updated)*2)
+		for _, pool := range updated {
+			calls = append(calls, vault.Call("getPoolTokens", pool), vault.Call("getHooksConfig", pool))
+		}
+	} else {
+		calls = make([]*multicall.ContractCall, 0, len(updated))
+		for _, pool := range updated {
+			calls = append(calls, vault.Call("getPoolTokens", pool))
+		}
 	}
+
 	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
-	for i, raw := range raws {
-		tokens := raw.([]common.Address)
-		if err = f.addProtocol(updated[i], tokens); err != nil {
-			return
+	for i, pool := range updated {
+		if f.poolType != PoolTypeStableSurge {
+			raw := raws[i*2+1]
+			var hooksConfig balancer.HooksConfig
+			abi.ConvertType(raw, &hooksConfig)
+			if hooksConfig.ShouldCallComputeDynamicSwapFee {
+				f.Logger.Warn().Str("poolType", string(f.poolType)).Stringer("pool", pool).Stringer("hook", hooksConfig.HooksContract).Msg("unsupported hooked pool")
+				f.disabled.Add(pool)
+				continue
+			}
+			tokens := raws[i*2].([]common.Address)
+			if err = f.addProtocol(pool, tokens); err != nil {
+				return
+			}
+		} else {
+			tokens := raws[i].([]common.Address)
+			if err = f.addProtocol(pool, tokens); err != nil {
+				return
+			}
 		}
 	}
 

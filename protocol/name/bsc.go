@@ -66,4 +66,6 @@ const (
 	ThenaV3           ProtocolName = "ThenaV3"
 	Omni              ProtocolName = "Omni"
 	OmniV3            ProtocolName = "OmniV3"
+	SquadSwapV2       ProtocolName = "SquadSwapV2"
+	SquadSwapV3       ProtocolName = "SquadSwapV3"
 )
