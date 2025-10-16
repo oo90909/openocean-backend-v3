@@ -48,7 +48,7 @@ func (f *WiBGTProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 
 func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset, share token.Token) protocol.Factory {
 	f := &WiBGTProtocolFactory{asset: asset, share: share}
-	f.EnsureBaseFactory(ctx, share.Address(), name)//必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, share.Address(), name) //必须加，第二个参数是factory地址
 
 	p := &WiBGTProtocol{asset: asset, share: share}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{share.Address()}, nil)
@@ -79,13 +79,25 @@ func (p *WiBGTProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 		return nil
 	}
 
-	gas := big.NewInt(70000)
+	gas := big.NewInt(100000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
 		if p.asset.Equals(to) {
-			output = new(big.Int).Div(input, state.scaling)
+			Withdraw := new(big.Int).Mul(input, state.scaling)
+			redeem := new(big.Int).Div(input, state.scaling)
+			if Withdraw.Cmp(redeem) >= 1 {
+				output = Withdraw
+			} else {
+				output = redeem
+			}
 		} else {
-			output = new(big.Int).Mul(input, state.scaling)
+			mint := new(big.Int).Div((new(big.Int).Add(input, new(big.Int).Sub(state.scaling, big.NewInt(1)))), state.scaling)
+			deposit := new(big.Int).Mul(input, state.scaling)
+			if mint.Cmp(deposit) >= 1 {
+				output = mint
+			} else {
+				output = deposit
+			}
 		}
 		return output, gas, nil
 	}
@@ -105,15 +117,31 @@ func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
-
 	owner := b.Request.Caller
 
 	receiver := p.Receiver(b, args)
 	var data []byte
 	if p.asset.Equals(from) {
-		data, _ = shareAbi.Pack("redeem", amount, receiver, owner)
+
+		mint := new(big.Int).Div((new(big.Int).Add(amount, new(big.Int).Sub(big.NewInt(1), big.NewInt(1)))), big.NewInt(1))
+		deposit := new(big.Int).Mul(amount, big.NewInt(1))
+		if mint.Cmp(deposit) >= 1 {
+			data, _ = shareAbi.Pack("mint", amount, receiver)
+		} else {
+			data, _ = shareAbi.Pack("deposit", amount, receiver)
+		}
+
 	} else {
-		data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
+
+
+		Withdraw := new(big.Int).Mul(amount, big.NewInt(1))
+		redeem := new(big.Int).Div(amount, big.NewInt(1))
+		if Withdraw.Cmp(redeem) >= 1 {
+			data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
+		} else {
+			data, _ = shareAbi.Pack("redeem", amount, receiver, owner)
+		}
+
 	}
 	call := b.BuildCallWithTarget(data, p.Address())
 	bias := big.NewInt(4)
