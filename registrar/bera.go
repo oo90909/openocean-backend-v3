@@ -138,7 +138,7 @@ func registerBeraFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x3fd02eaDDb07080b8E2640aFb6D52F10D6396926"), 18), // starBERO
 	))
 
-	// sWBERA
+	//sWBERA
 	ctx.MustRegisterFactory(
 		staking.NewOethWrapperFactory(
 			ctx,
@@ -155,6 +155,16 @@ func registerBeraFactories(ctx protocol.Context) {
 			name.PendleBera,
 			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
 			"https://api-v2.pendle.finance",
+		),
+	)
+
+	// WiBGT
+	ctx.MustRegisterFactory(
+		staking.NewWiBGTProtocolFactory(
+			ctx,
+			name.WiBGTBera,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xac03CABA51e17c86c921E1f6CBFBdC91F8BB2E6b"), 18), //
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4f3C10D2bC480638048Fa67a7D00237a33670C1B"), 18), //
 		),
 	)
 
