@@ -3,6 +3,7 @@ package staking
 import (
 	"math/big"
 	"strings"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
@@ -140,6 +141,7 @@ func NewEliteRingsFactory(ctx protocol.Context, name name.ProtocolName, address,
 
 	p := &eliteRingsProtocol{mgr: mgr, ve: ve, tokenId: constants.BigZero, token: token, elToken: elToken}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, nil)
+	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(5 * time.Minute)
 	p.EnsureBaseProtocol(f, address)
 	p.Abi = &elTokenAbi
 	p.Flgs.Sendable = true
