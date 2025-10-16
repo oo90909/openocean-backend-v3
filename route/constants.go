@@ -430,6 +430,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xfD739d4e423301CE9385c1fb8850539D657C296D"), 18, "kHYPE", "Kinetiq Staked HYPE"),
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x441794D6a8F9A3739F5D4E98a728937b33489D29"), 18, "liquidHYPE", "Liquid HYPE Yield"),
 		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x5e105266db42f78FA814322Bce7f388B4C2e61eb"), 18, "hbUSDT", "Hyperbeat USDT"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xb50a96253abdf803d85efcdce07ad8becbc52bd5"), 6, "USDHL", "Hyper USD"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x9fdbda0a5e284c32744d2f17ee5c74b284993463"), 8, "UBTC", "Unit Bitcoin"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0xb88339CB7199b77E23DB6E890353E22632Ba630f"), 6, "USDC", "USDC"),
+		token.NewCachedToken(chain.Hyper, common.HexToAddress("0x8fF0dd9f9C40a0d76eF1BcFAF5f98c1610c74Bd8"), 18, "USH", "Hyperstable"),
 	},
 	chain.Plume: {
 		token.EtherOnChain(chain.Plume),
@@ -453,5 +457,6 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Plasma, common.HexToAddress("0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"), 6, "USDT", "USDT"),
 		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
 		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF"), 18, "USDDai", "USDDai"),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x9895d81bb462a195b4922ed7de0e3acd007c32cb"), 18, "WETH", "WETH"),
 	},
 }
