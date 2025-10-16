@@ -21,7 +21,6 @@ var shareAbi, _ = abi.JSON(strings.NewReader(`[{"inputs":[{"internalType":"contr
 `))
 
 type WiBGTState struct {
-	scaling *big.Int `json:"scaling"`
 }
 
 type WiBGTProtocol struct {
@@ -46,10 +45,13 @@ func (f *WiBGTProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 	return nil
 }
 
+func (p *WiBGTProtocol) Calls() []*multicall.ContractCall {
+	return []*multicall.ContractCall{}
+}
+
 func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset, share token.Token) protocol.Factory {
 	f := &WiBGTProtocolFactory{asset: asset, share: share}
-	f.EnsureBaseFactory(ctx, share.Address(), name) //必须加，第二个参数是factory地址
-
+	f.EnsureBaseFactory(ctx, share.Address(), name)
 	p := &WiBGTProtocol{asset: asset, share: share}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{share.Address()}, nil)
 
@@ -58,6 +60,7 @@ func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset
 	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
 	p.Flgs.Sendable = true
 	f.protocol = p
+
 	return f
 }
 
@@ -65,53 +68,15 @@ func (p *WiBGTProtocol) Supports(t token.Token) bool {
 	return p.asset.Equals(t) || p.share.Equals(t)
 }
 
-func (p *WiBGTProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	raws := raw.([]any)
-	return &WiBGTState{
-		scaling: raws[0].(*big.Int),
-	}
-}
-
-// compute的标准格式
 func (p *WiBGTProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	state := p.State(blockNumber)
-	if state == nil {
-		return nil
-	}
 
 	gas := big.NewInt(100000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
-		if p.asset.Equals(to) {
-			Withdraw := new(big.Int).Mul(input, state.scaling)
-			redeem := new(big.Int).Div(input, state.scaling)
-			if Withdraw.Cmp(redeem) >= 1 {
-				output = Withdraw
-			} else {
-				output = redeem
-			}
-		} else {
-			mint := new(big.Int).Div((new(big.Int).Add(input, new(big.Int).Sub(state.scaling, big.NewInt(1)))), state.scaling)
-			deposit := new(big.Int).Mul(input, state.scaling)
-			if mint.Cmp(deposit) >= 1 {
-				output = mint
-			} else {
-				output = deposit
-			}
-		}
 		return output, gas, nil
 	}
 }
 
-// 从合约中获取值，将值传递给any[],然后
-func (p *WiBGTProtocol) Calls() []*multicall.ContractCall {
-	mc := multicall.NewContract(p.Address(), &shareAbi)
-	return []*multicall.ContractCall{
-		mc.Call("scaling"),
-	}
-}
-
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	if b.FirstInRoute {
@@ -122,25 +87,10 @@ func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	receiver := p.Receiver(b, args)
 	var data []byte
 	if p.asset.Equals(from) {
-
-		mint := new(big.Int).Div((new(big.Int).Add(amount, new(big.Int).Sub(big.NewInt(1), big.NewInt(1)))), big.NewInt(1))
-		deposit := new(big.Int).Mul(amount, big.NewInt(1))
-		if mint.Cmp(deposit) >= 1 {
-			data, _ = shareAbi.Pack("mint", amount, receiver)
-		} else {
-			data, _ = shareAbi.Pack("deposit", amount, receiver)
-		}
+		data, _ = shareAbi.Pack("mint", amount, receiver)
 
 	} else {
-
-
-		Withdraw := new(big.Int).Mul(amount, big.NewInt(1))
-		redeem := new(big.Int).Div(amount, big.NewInt(1))
-		if Withdraw.Cmp(redeem) >= 1 {
-			data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
-		} else {
-			data, _ = shareAbi.Pack("redeem", amount, receiver, owner)
-		}
+		data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
 
 	}
 	call := b.BuildCallWithTarget(data, p.Address())
