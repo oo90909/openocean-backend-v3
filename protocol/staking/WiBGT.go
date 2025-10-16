@@ -45,16 +45,12 @@ func (f *WiBGTProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 	return nil
 }
 
-// Calls 方法属于 oethWrapper 结构体
-// 该方法返回一个空的 ContractCall 切片
-// ContractCall 类型来自 multicall 包，用于封装合约调用
 func (p *WiBGTProtocol) Calls() []*multicall.ContractCall {
 	// 返回一个空的 ContractCall 指针切片
 	return []*multicall.ContractCall{}
 }
 
 func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset, share token.Token) protocol.Factory {
-	print("WiBGTProtocolFactory")
 	f := &WiBGTProtocolFactory{asset: asset, share: share}
 	f.EnsureBaseFactory(ctx, share.Address(), name) //必须加，第二个参数是factory地址
 
@@ -66,7 +62,6 @@ func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset
 	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
 	p.Flgs.Sendable = true
 	f.protocol = p
-	print("WiBGTProtocolFactory end")
 
 	return f
 }
@@ -78,11 +73,9 @@ func (p *WiBGTProtocol) Supports(t token.Token) bool {
 // compute的标准格式
 func (p *WiBGTProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 
-	print("compute")
 	gas := big.NewInt(100000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
-		print("output is: ", output)
 		// num1 := big.NewInt(1)
 		// if p.asset.Equals(to) {
 		// 	Withdraw := new(big.Int).Mul(input, num1)
@@ -117,7 +110,6 @@ func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	receiver := p.Receiver(b, args)
 	var data []byte
 	if p.asset.Equals(from) {
-		print("mint")
 		data, _ = shareAbi.Pack("mint", amount, receiver)
 
 		// mint := new(big.Int).Div((new(big.Int).Add(amount, new(big.Int).Sub(num1, num1))), num1)
@@ -129,7 +121,6 @@ func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 		// }
 
 	} else {
-		print("withdraw")
 		data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
 
 		// Withdraw := new(big.Int).Mul(amount, num1)
