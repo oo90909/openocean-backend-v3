@@ -140,7 +140,7 @@ func (p *oethWrapper) BuildCalls(from token.Token, to token.Token, b *trade.Call
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 		}
 	} else {
-		data, _ := p.Abi.Pack("redeem", amount, receiver, receiver)
+		data, _ := p.Abi.Pack("redeem", amount, receiver, b.Request.Caller)
 		call := b.BuildCallWithTarget(data, p.Address())
 		bias := big.NewInt(4)
 		if b.FirstInRoute {
