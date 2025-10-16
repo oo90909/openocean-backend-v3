@@ -46,14 +46,12 @@ func (f *WiBGTProtocolFactory) GetProtocols(from token.Token, to token.Token) []
 }
 
 func (p *WiBGTProtocol) Calls() []*multicall.ContractCall {
-	// 返回一个空的 ContractCall 指针切片
 	return []*multicall.ContractCall{}
 }
 
 func NewWiBGTProtocolFactory(ctx protocol.Context, name name.ProtocolName, asset, share token.Token) protocol.Factory {
 	f := &WiBGTProtocolFactory{asset: asset, share: share}
-	f.EnsureBaseFactory(ctx, share.Address(), name) //必须加，第二个参数是factory地址
-
+	f.EnsureBaseFactory(ctx, share.Address(), name)
 	p := &WiBGTProtocol{asset: asset, share: share}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{share.Address()}, nil)
 
@@ -70,38 +68,17 @@ func (p *WiBGTProtocol) Supports(t token.Token) bool {
 	return p.asset.Equals(t) || p.share.Equals(t)
 }
 
-// compute的标准格式
 func (p *WiBGTProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 
 	gas := big.NewInt(100000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output := new(big.Int).Set(input)
-		// num1 := big.NewInt(1)
-		// if p.asset.Equals(to) {
-		// 	Withdraw := new(big.Int).Mul(input, num1)
-		// 	redeem := new(big.Int).Div(input, num1)
-		// 	if Withdraw.Cmp(redeem) >= 1 {
-		// 		output = Withdraw
-		// 	} else {
-		// 		output = redeem
-		// 	}
-		// } else {
-		// 	mint := new(big.Int).Div((new(big.Int).Add(input, new(big.Int).Sub(num1, big.NewInt(1)))), num1)
-		// 	deposit := new(big.Int).Mul(input, num1)
-		// 	if mint.Cmp(deposit) >= 1 {
-		// 		output = mint
-		// 	} else {
-		// 		output = deposit
-		// 	}
-		// }
 		return output, gas, nil
 	}
 }
 
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
-	// num1 := big.NewInt(1)
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
 	}
@@ -112,24 +89,8 @@ func (p *WiBGTProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	if p.asset.Equals(from) {
 		data, _ = shareAbi.Pack("mint", amount, receiver)
 
-		// mint := new(big.Int).Div((new(big.Int).Add(amount, new(big.Int).Sub(num1, num1))), num1)
-		// deposit := new(big.Int).Mul(amount, num1)
-		// if mint.Cmp(deposit) >= 1 {
-		// 	data, _ = shareAbi.Pack("mint", amount, receiver)
-		// } else {
-		// 	data, _ = shareAbi.Pack("deposit", amount, receiver)
-		// }
-
 	} else {
 		data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
-
-		// Withdraw := new(big.Int).Mul(amount, num1)
-		// redeem := new(big.Int).Div(amount, num1)
-		// if Withdraw.Cmp(redeem) >= 1 {
-		// 	data, _ = shareAbi.Pack("withdraw", amount, receiver, owner)
-		// } else {
-		// 	data, _ = shareAbi.Pack("redeem", amount, receiver, owner)
-		// }
 
 	}
 	call := b.BuildCallWithTarget(data, p.Address())
