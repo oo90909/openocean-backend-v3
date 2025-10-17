@@ -619,7 +619,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			ctx,
 			name.DexalotBase,
 			common.HexToAddress("0x000000000000000000000000000000000000dEaD"), // Burn address
-			common.HexToAddress("0x1FD108cf42A59c635bD4703b8DbC8a741ff834Be"),
+			common.HexToAddress("0xaE91a58f28E7770FEc53Ad648f927C6D0260c9fb"),
 			"https://api.dexalot.com",
 			"c269538f-1451-4e7e-baf6-2c5857063984",
 		),
