@@ -217,7 +217,7 @@ func (f *RingV2ProtocolFactory) identifier(token0 token.Token, token1 token.Toke
 func (f *RingV2ProtocolFactory) createProtocol(address common.Address, token0, token1, fwToken0, fwToken1 token.Token, persist bool) *ringV2Protocol {
 	p := &ringV2Protocol{router: f.router, fee: f.fee, token0: token0, token1: token1, fwToken0: fwToken0, fwToken1: fwToken1}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(time.Minute)
+	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(5 * time.Second)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
