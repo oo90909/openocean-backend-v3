@@ -16,4 +16,5 @@ var (
 	Arbera     ProtocolName = "Arbera"
 	SwBera     ProtocolName = "swBERA"
 	PendleBera ProtocolName = "Pendle"
+	WiBGTBera  ProtocolName = "WiBGT"
 )
