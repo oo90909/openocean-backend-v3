@@ -29,4 +29,5 @@ var (
 	Hyperpie              ProtocolName = "Hyperpie"
 	ParallelHyper         ProtocolName = "Parallel"
 	UltraSolidV3          ProtocolName = "UltraSolidV3"
+	HybraCLV4             ProtocolName = "HybraCLV4"
 )
