@@ -134,7 +134,7 @@ func (f *GmxV2ProtocolFactory) refreshTickers(ch <-chan []gambit.MarketProps, ma
 					p = &gmxV2Protocol{tokens: []token.Token{long, short}}
 					p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{market}, nil) // TODO handling gmxV2 events
 					p.EnsureBaseProtocol(f, market)
-					p.Abi = abis.Get(gambit.ExchangeRouterABI)
+					p.Abi = abis.Get(gambit.ExchangeRouterV2ABI)
 					p.Flgs.Exclusive = true
 					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(3 * time.Second)
 					f.protocols.Store(market, p)

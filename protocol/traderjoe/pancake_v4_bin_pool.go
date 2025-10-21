@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"math/big"
 	"slices"
+	"strconv"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
@@ -24,7 +25,35 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
+	"github.com/shurcooL/graphql"
 )
+
+type BinGraphPool struct {
+	Id         graphql.String
+	Hooks      graphql.String
+	BaseFeePct graphql.String
+	TokenX     struct {
+		Id graphql.String
+	}
+	TokenY struct {
+		Id graphql.String
+	}
+	Parameters graphql.String // used by pancakeV4Cl pools
+	Block      graphql.String
+}
+
+func (p *BinGraphPool) PoolKey() (key traderjoe.PoolKey) {
+	key.Currency0 = common.HexToAddress(string(p.TokenX.Id))
+	key.Currency1 = common.HexToAddress(string(p.TokenY.Id))
+	key.Hooks = common.HexToAddress(string(p.Hooks))
+
+	// the fee is in float format
+	fee, _ := strconv.ParseFloat(string(p.BaseFeePct), 64)
+	key.Fee = big.NewInt(int64(fee * 10000))
+
+	key.Parameters = common.HexToHash(string(p.Parameters))
+	return
+}
 
 type PathKey = uniswap.CLPathKey
 

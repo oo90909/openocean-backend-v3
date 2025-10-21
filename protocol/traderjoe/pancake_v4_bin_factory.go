@@ -1,9 +1,11 @@
 package traderjoe
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -27,7 +29,23 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
+	"github.com/shurcooL/graphql"
 )
+
+type BinPoolQuery func(c *graphql.Client, bn uint64, skip int) ([]BinGraphPool, error)
+
+var defaultBinPoolQuery BinPoolQuery = func(c *graphql.Client, bn uint64, skip int) ([]BinGraphPool, error) {
+	var q struct {
+		Lbpairs []BinGraphPool `graphql:"lbpairs(first: 1000, skip: $skip, orderBy: block, orderDirection: asc, where: {block_gt: $bn})"`
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip), "bn": strconv.Itoa(int(bn))})
+	if err != nil {
+		return nil, err
+	}
+	return q.Lbpairs, nil
+}
 
 type PancakeV4BinProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.BlockState]
@@ -35,6 +53,8 @@ type PancakeV4BinProtocolFactory struct {
 	router        common.Address
 	lens          common.Address
 	deployment    uint64
+	client        *graphql.Client
+	query         BinPoolQuery
 	nils          set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
 	protocolsById sync.Map
@@ -46,6 +66,44 @@ func NewPancakeV4BinProtocolFactory(ctx protocol.Context, name name.ProtocolName
 		lens:       lens,
 		deployment: deployment,
 		nils:       set.NewSyncMapSet[string](),
+	}
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
+	f.EnsureBaseFactory(ctx, manager, name)
+	f.Abi = abis.Get(traderjoe.PancakeV4BinPoolManagerABI)
+	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
+	f.nils = f.Scale().NilSet(f, f.nils)
+	f.BeforeInvalidate = func() bool {
+		f.protocolsById.Range(func(_, value any) bool {
+			value.(*pancakeV4BinProtocol).Invalidate()
+			return true
+		})
+		return false
+	}
+	f.Scale().OnNotification(f, func(value string) {
+		if v, loaded := f.createOrLoadProtocol(value); v != nil && !loaded {
+			p := v.(*pancakeV4BinProtocol)
+			pair := strings.Join([]string{pancakeV4Token(p.token0).Hex(), pancakeV4Token(p.token1).Hex()}, constants.PairSep)
+			f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
+				if len(current) == 0 {
+					return nil, cache.ErrCanNotLoadValue // do not cache pair hasn't be accessed
+				}
+				return append(current, p), nil
+			})
+		}
+	})
+	return f
+}
+
+func NewPancakeV4BinProtocolFactoryWithQuery(ctx protocol.Context, name name.ProtocolName, manager, router, lens common.Address, graphUrl string, query BinPoolQuery) protocol.Factory {
+	if query == nil {
+		query = defaultBinPoolQuery
+	}
+	f := &PancakeV4BinProtocolFactory{
+		router: router,
+		lens:   lens,
+		client: graphql.NewClient(graphUrl, nil),
+		query:  query,
+		nils:   set.NewSyncMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
 	f.EnsureBaseFactory(ctx, manager, name)
@@ -122,6 +180,36 @@ func (f *PancakeV4BinProtocolFactory) registerProtocols() (err error) {
 		}
 	}
 	bn := state.BlockNumber
+
+	if f.deployment == 0 {
+		for skip := 0; ; skip += 1000 {
+			var ps []BinGraphPool
+			ps, err = f.query(f.client, bn, skip)
+			if err != nil || len(ps) == 0 {
+				return
+			}
+			for i := range ps {
+				if err = f.storeProtocol(common.HexToHash(string(ps[i].Id)), ps[i].PoolKey()); err != nil {
+					return
+				}
+			}
+
+			last, _ := strconv.Atoi(string(ps[len(ps)-1].Block))
+			bn = max(bn, uint64(last))
+			if len(ps) < 1000 {
+				break
+			}
+			time.Sleep(100 * time.Millisecond) // reduce rate limit errors
+		}
+
+		state = &protocol.BlockState{BlockNumber: bn}
+		f.SetState(state, f.StateBlockNumber())
+		if value, err := json.Marshal(state); err == nil {
+			rdb.AddToHash(key, f.Address.Hex(), value)
+		}
+		return
+	}
+
 	filter, err := traderjoe.NewPancakeV4BinPoolManagerFilterer(f.Address, f.ChainId().RpcClient())
 	if err != nil {
 		return

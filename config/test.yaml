@@ -79,8 +79,8 @@ linea:
     debug: true
 
 bsc:
-    websocketUrl: "wss://api-bsc-testnet-full.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
-    jsonRpcUrl: "https://api-bsc-testnet-full.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
+    websocketUrl: "wss://api-bsc-mainnet-full.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
+    jsonRpcUrl: "https://api-bsc-mainnet-full.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
     callerContract: "0x73e23CDF319DEC72eEb361DCC42B1085363b18Cf"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
