@@ -33,9 +33,6 @@ type V4GraphPool struct {
 	Id          graphql.String
 	Hooks       graphql.String
 	TickSpacing graphql.String
-	Tick        graphql.String
-	SqrtPrice   graphql.String
-	Liquidity   graphql.String
 	FeeTier     graphql.String
 	Token0      struct {
 		Id graphql.String
@@ -43,6 +40,7 @@ type V4GraphPool struct {
 	Token1 struct {
 		Id graphql.String
 	}
+	Parameters           graphql.String // used by pancakeV4Cl pools
 	CreatedAtBlockNumber graphql.String
 }
 
