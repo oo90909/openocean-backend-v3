@@ -27,6 +27,8 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+const failuresThreshold uint32 = 30
+
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
 
@@ -37,6 +39,7 @@ type uniswapV3Protocol struct {
 	bitmapRange atomic.Int32
 	tickSpacing int
 	purged      atomic.Bool
+	failures    atomic.Uint32
 }
 
 func (p *uniswapV3Protocol) amplifyBitmapQueryRange(current int32) bool {
@@ -59,6 +62,9 @@ func (p *uniswapV3Protocol) NillableOnError(err error) bool {
 	// TODO check error type
 	br := entities.ShrinkBitmapQueryRange(p.bitmapRange.Load())
 	p.bitmapRange.Store(br) // reset the query range to avoid `out of gas`
+	if p.failures.Add(1) == failuresThreshold {
+		p.Logger.Warn().Msg("state fetch failed too many times, suspend quote")
+	}
 	return false
 }
 
@@ -78,6 +84,7 @@ func (p *uniswapV3Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	if p.config.Fee != nil {
 		fee = p.config.Fee.Normalizer(raws[3])
 	}
+	p.failures.Store(0)
 
 	return &uniswapV3State{
 		Pool:        pool,
@@ -157,7 +164,7 @@ func (p *uniswapV3Protocol) Supports(t token.Token) bool {
 
 func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil || state.Pool.Liquidity.Sign() == 0 {
+	if state == nil || state.Pool.Liquidity.Sign() == 0 || p.failures.Load() >= failuresThreshold {
 		return nil
 	}
 	gas := gasstation.GetOrDefault(p, 120_000)
