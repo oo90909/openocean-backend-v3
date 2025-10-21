@@ -1,6 +1,7 @@
 package uniswap
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math/big"
@@ -31,13 +32,19 @@ import (
 	"github.com/shurcooL/graphql"
 )
 
-func (p *V4GraphPool) ClPoolKey() (key uniswap.ClPoolKey) {
-	key.Currency0 = common.HexToAddress(string(p.Token0.Id))
-	key.Currency1 = common.HexToAddress(string(p.Token1.Id))
-	key.Hooks = common.HexToAddress(string(p.Hooks))
-	key.Fee, _ = new(big.Int).SetString(string(p.FeeTier), 0)
-	key.Parameters = common.HexToHash(string(p.Parameters))
-	return
+type V4ClPoolQuery func(c *graphql.Client, bn uint64, skip int) ([]V4ClGraphPool, error)
+
+var defaultV4ClPoolQuery V4ClPoolQuery = func(c *graphql.Client, bn uint64, skip int) ([]V4ClGraphPool, error) {
+	var q struct {
+		Pools []V4ClGraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: createdAtBlockNumber, orderDirection: asc, where: {createdAtBlockNumber_gt: $bn})"`
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip), "bn": strconv.Itoa(int(bn))})
+	if err != nil {
+		return nil, err
+	}
+	return q.Pools, nil
 }
 
 type PancakeV4CLProtocolFactory struct {
@@ -47,7 +54,7 @@ type PancakeV4CLProtocolFactory struct {
 	lens          common.Address
 	deployment    uint64
 	client        *graphql.Client
-	query         V4PoolQuery
+	query         V4ClPoolQuery
 	nils          set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
 	protocolsById sync.Map
@@ -87,9 +94,9 @@ func NewPancakeV4CLProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 	return f
 }
 
-func NewPancakeV4CLProtocolFactoryWithQuery(ctx protocol.Context, name name.ProtocolName, manager, router, lens common.Address, graphUrl string, query V4PoolQuery) protocol.Factory {
+func NewPancakeV4CLProtocolFactoryWithQuery(ctx protocol.Context, name name.ProtocolName, manager, router, lens common.Address, graphUrl string, query V4ClPoolQuery) protocol.Factory {
 	if query == nil {
-		query = defaultV4PoolQuery
+		query = defaultV4ClPoolQuery
 	}
 	f := &PancakeV4CLProtocolFactory{
 		router: router,
@@ -167,19 +174,21 @@ func (f *PancakeV4CLProtocolFactory) registerProtocols() (err error) {
 
 	if f.deployment == 0 {
 		for skip := 0; ; skip += 1000 {
-			var ps []V4GraphPool
+			var ps []V4ClGraphPool
 			ps, err = f.query(f.client, bn, skip)
-			if err != nil || len(ps) == 0 {
+			if err != nil {
 				return
 			}
 			for i := range ps {
-				if err = f.storeProtocol(common.HexToHash(string(ps[i].Id)), ps[i].ClPoolKey()); err != nil {
+				if err = f.storeProtocol(common.HexToHash(string(ps[i].Id)), ps[i].PoolKey()); err != nil {
 					return
 				}
 			}
 
-			last, _ := strconv.Atoi(string(ps[len(ps)-1].CreatedAtBlockNumber))
-			bn = max(bn, uint64(last))
+			if len(ps) > 0 {
+				last, _ := strconv.Atoi(string(ps[len(ps)-1].CreatedAtBlockNumber))
+				bn = max(bn, uint64(last))
+			}
 			if len(ps) < 1000 {
 				break
 			}

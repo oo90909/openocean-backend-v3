@@ -284,7 +284,7 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 	for skip := 0; ; skip += 1000 {
 		var ps []V4GraphPool
 		ps, err = f.query(f.client, state.BlockNumber, skip)
-		if err != nil || len(ps) == 0 {
+		if err != nil {
 			return
 		}
 		for i := range ps {
@@ -293,8 +293,10 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 			}
 		}
 
-		last, _ := strconv.Atoi(string(ps[len(ps)-1].CreatedAtBlockNumber))
-		bn = max(bn, uint64(last))
+		if len(ps) > 0 {
+			last, _ := strconv.Atoi(string(ps[len(ps)-1].CreatedAtBlockNumber))
+			bn = max(bn, uint64(last))
+		}
 		if len(ps) < 1000 {
 			break
 		}

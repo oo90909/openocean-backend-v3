@@ -25,7 +25,22 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
+	"github.com/shurcooL/graphql"
 )
+
+type V4ClGraphPool struct {
+	V4GraphPool
+	Parameters graphql.String
+}
+
+func (p *V4ClGraphPool) PoolKey() (key uniswap.ClPoolKey) {
+	key.Currency0 = common.HexToAddress(string(p.Token0.Id))
+	key.Currency1 = common.HexToAddress(string(p.Token1.Id))
+	key.Hooks = common.HexToAddress(string(p.Hooks))
+	key.Fee, _ = new(big.Int).SetString(string(p.FeeTier), 0)
+	key.Parameters = common.HexToHash(string(p.Parameters))
+	return
+}
 
 type CLPathKey struct {
 	IntermediateCurrency common.Address

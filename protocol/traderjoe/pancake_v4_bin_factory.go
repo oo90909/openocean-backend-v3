@@ -185,7 +185,7 @@ func (f *PancakeV4BinProtocolFactory) registerProtocols() (err error) {
 		for skip := 0; ; skip += 1000 {
 			var ps []BinGraphPool
 			ps, err = f.query(f.client, bn, skip)
-			if err != nil || len(ps) == 0 {
+			if err != nil {
 				return
 			}
 			for i := range ps {
@@ -194,8 +194,10 @@ func (f *PancakeV4BinProtocolFactory) registerProtocols() (err error) {
 				}
 			}
 
-			last, _ := strconv.Atoi(string(ps[len(ps)-1].Block))
-			bn = max(bn, uint64(last))
+			if len(ps) > 0 {
+				last, _ := strconv.Atoi(string(ps[len(ps)-1].Block))
+				bn = max(bn, uint64(last))
+			}
 			if len(ps) < 1000 {
 				break
 			}
