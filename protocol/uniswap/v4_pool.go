@@ -40,7 +40,6 @@ type V4GraphPool struct {
 	Token1 struct {
 		Id graphql.String
 	}
-	Parameters           graphql.String // used by pancakeV4Cl pools
 	CreatedAtBlockNumber graphql.String
 }
 
