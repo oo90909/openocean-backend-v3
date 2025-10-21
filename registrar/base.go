@@ -830,6 +830,28 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Quickswap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.QuickSwapBase,
+		common.HexToAddress("0xEC6540261aaaE13F236A032d454dc9287E52e56A"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// QuickSwapV4Base
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.QuickSwapV4Base,
+		common.HexToAddress("0xC5396866754799B9720125B104AE01d935Ab9C7b"),
+		algebra.Config{
+			Variant:        variant.QuickswapV3,
+			StateMulticall: common.HexToAddress("0x8f0E888eCC46011b74F721E9b4Baad41a0603417"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
+	))
+
 	registerBaseAngle(ctx)
 
 }

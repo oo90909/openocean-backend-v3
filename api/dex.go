@@ -411,6 +411,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniBase, showable: true},
 		{code: name.OmniV3Base, showable: true},
 		{code: name.ParallelBase, showable: true},
+		{code: name.QuickSwapBase, showable: true},
+		{code: name.QuickSwapV4Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

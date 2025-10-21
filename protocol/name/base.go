@@ -71,4 +71,6 @@ const (
 	OmniBase               ProtocolName = "Omni"
 	OmniV3Base             ProtocolName = "OmniV3"
 	ParallelBase           ProtocolName = "Parallel"
+	QuickSwapBase          ProtocolName = "QuickSwap"
+	QuickSwapV4Base        ProtocolName = "QuickSwapV4"
 )
