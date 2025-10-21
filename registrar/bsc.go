@@ -744,6 +744,21 @@ func registerBscFactories(ctx protocol.Context) {
 		),
 	)
 
+	// UnchainX
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UnchainX,
+			common.HexToAddress("0x82fA7b2Ce2A76C7888A9D3B0a81E0b2ecfd8d40c"),
+			append(uniswap.DefaultV3Fees, 2500, 5000),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UnchainX,
+				StateMulticall: common.HexToAddress("0xa8F8296f4053fd65e89b245d6c7F983a70234C8b"),
+			},
+		),
+	)
+
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)
 	registerBscCurves(ctx)

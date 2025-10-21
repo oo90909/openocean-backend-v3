@@ -85,4 +85,5 @@ const (
 	ZkSwap
 	SquadSwap
 	HybraCL
+	UnchainX
 )
