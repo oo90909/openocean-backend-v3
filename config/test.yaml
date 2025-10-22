@@ -14,7 +14,7 @@ gin:
     log: /data/log/openocean/gin.log
     errorLog: /data/log/openocean/gin.error.log
 pidFile: /root/server.pid
-theGraphKey: 1135369659b365ec7ec49a556fcf5629
+theGraphKey: f0c0aae7f2bdc83d591edb1aefabf2af
 bebopWsAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 bebopApiAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 
