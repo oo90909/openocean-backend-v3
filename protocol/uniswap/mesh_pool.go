@@ -105,7 +105,7 @@ func (p *meshProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if mesh, ok := args.Next[0].(*meshProtocol); ok && mesh.router == p.router {
 			args.Values()["meshPath"] = path
 			return

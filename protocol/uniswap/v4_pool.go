@@ -274,7 +274,7 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*uniswapV4Protocol); ok && next.Factory() == p.Factory() {
 			args.Values()["uniswapV4Path"] = path
 			return

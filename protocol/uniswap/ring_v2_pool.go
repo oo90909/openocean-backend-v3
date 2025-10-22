@@ -140,7 +140,7 @@ func (p *ringV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if ringExchange, ok := args.Next[0].(*ringV2Protocol); ok && ringExchange.router == p.router {
 			args.Values()["ringPath"] = path
 			return

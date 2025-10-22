@@ -140,7 +140,7 @@ func (p *gmxV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if _, ok := args.Next[0].(*gmxV2Protocol); ok {
 			args.Values()["gmxV2Path"] = path
 			return
