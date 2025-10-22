@@ -84,4 +84,6 @@ const (
 	Morpheus
 	ZkSwap
 	SquadSwap
+	HybraCL
+	UnchainX
 )

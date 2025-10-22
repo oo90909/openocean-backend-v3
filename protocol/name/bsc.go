@@ -68,4 +68,5 @@ const (
 	OmniV3            ProtocolName = "OmniV3"
 	SquadSwapV2       ProtocolName = "SquadSwapV2"
 	SquadSwapV3       ProtocolName = "SquadSwapV3"
+	UnchainX          ProtocolName = "UnchainX"
 )

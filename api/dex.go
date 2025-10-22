@@ -191,6 +191,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniV3, showable: true},
 		{code: name.SquadSwapV2, showable: true},
 		{code: name.SquadSwapV3, showable: true},
+		{code: name.UnchainX, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -410,6 +411,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniBase, showable: true},
 		{code: name.OmniV3Base, showable: true},
 		{code: name.ParallelBase, showable: true},
+		{code: name.QuickSwapBase, showable: true},
+		{code: name.QuickSwapV4Base, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -995,6 +998,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Hyperpie, showable: true},
 		{code: name.ParallelHyper, showable: true},
 		{code: name.UltraSolidV3, showable: true},
+		{code: name.HybraCLV4, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},

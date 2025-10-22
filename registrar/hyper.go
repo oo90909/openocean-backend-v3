@@ -415,6 +415,30 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
+	// HybraCLV4
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.HybraCLV4,
+			common.HexToAddress("0x32b9dA73215255d50D84FeB51540B75acC1324c2"),
+			[]uint64{1, 4, 10, 50, 100, 150, 200},
+			uniswap.CanonicalFactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.HybraCL,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
 	registerHyperCurves(ctx)
 }
 
