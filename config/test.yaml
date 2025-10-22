@@ -46,7 +46,7 @@ base:
     websocketUrl: "wss://api-base-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-base-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0xe9a9B6CE6ae2141Ed7393a61E6CaaDC481780f77"
+    callerContract: "0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true
@@ -82,7 +82,7 @@ bsc:
     websocketUrl: "wss://api-bsc-mainnet-full.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-bsc-mainnet-full.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x73e23CDF319DEC72eEb361DCC42B1085363b18Cf"
+    callerContract: "0x1911c4fD8CcCc5931ab39E66779EA4B5A851827A"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x394767C060fC000f7AE5fbe907C442fbC5f6d1B9"
     useOffchainOracle: true
@@ -397,7 +397,7 @@ swell:
 hyper:
     websocketUrl: "wss://api-hyperliquid-mainnet-evm.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-hyperliquid-mainnet-evm.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
-    callerContract: "0x573d43b31F7E937117b319a4A9f098c0bf72AE05"
+    callerContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
