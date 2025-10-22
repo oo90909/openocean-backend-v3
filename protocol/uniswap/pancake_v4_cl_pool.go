@@ -220,7 +220,7 @@ func (p *pancakeV4CLProtocol) BuildCalls(from token.Token, to token.Token, b *tr
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*pancakeV4CLProtocol); ok && next.Factory() == p.Factory() {
 			args.Values()["pancakeV4CLPath"] = path
 			return

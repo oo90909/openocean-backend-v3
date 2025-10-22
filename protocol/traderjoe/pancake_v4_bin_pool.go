@@ -206,7 +206,7 @@ func (p *pancakeV4BinProtocol) BuildCalls(from token.Token, to token.Token, b *t
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*pancakeV4BinProtocol); ok && next.Factory() == p.Factory() {
 			args.Values()["pancakeV4BinPath"] = path
 			return

@@ -130,7 +130,7 @@ func (p *smarProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Next) == 1 {
+	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if smar, ok := args.Next[0].(*smarProtocol); ok && smar.router == p.router {
 			args.Values()["smarPath"] = path
 			return
