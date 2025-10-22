@@ -16,4 +16,5 @@ var (
 	BalancerV3StableGnosis   ProtocolName = "BalancerV3 Stable"
 	BalancerV3WeightedGnosis ProtocolName = "BalancerV3 Weighted"
 	ZCHF                     ProtocolName = "ZCHF"
+	BalancerV3ReClammGnosis  ProtocolName = "BalancerV3 ReClamm"
 )

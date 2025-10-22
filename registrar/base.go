@@ -736,6 +736,14 @@ func registerBaseFactories(ctx protocol.Context) {
 	// 	common.HexToAddress("0x7013d8a495033d2339d52088ccb3af6d07dfd2d3"),
 	// 	common.HexToAddress("0x2f12e0f8658a165de219524c7070e756ee1f8a00"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3ReClammBase,
+		balancer.PoolTypeReClamm,
+		common.HexToAddress("0x201efd508c8DfE9DE1a13c2452863A78CB2a86Cc"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
+	))
 
 	// Bebop
 	ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(
