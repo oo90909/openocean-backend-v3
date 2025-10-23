@@ -413,6 +413,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ParallelBase, showable: true},
 		{code: name.QuickSwapBase, showable: true},
 		{code: name.QuickSwapV4Base, showable: true},
+		{code: name.BalancerV3ReClammBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -768,6 +769,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3StableGnosis, showable: true},
 		{code: name.BalancerV3WeightedGnosis, showable: true},
 		{code: name.ZCHF, showable: true},
+		{code: name.BalancerV3ReClammGnosis, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -913,6 +915,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniSonic, showable: true},
 		{code: name.OmniV3Sonic, showable: true},
 		{code: name.ParallelSonic, showable: true},
+		{code: name.BalancerV3ReClammSonic, showable: true},
 	},
 	chain.Bera: {
 		{code: name.Wbera, showable: false, fixed: true},

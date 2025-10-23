@@ -130,6 +130,14 @@ func registerGnosisFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0xe2fa4e1d17725e72dcdAfe943Ecf45dF4B9E285b"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3ReClammGnosis,
+		balancer.PoolTypeReClamm,
+		common.HexToAddress("0xc86eF81E57492BE65BFCa9b0Ed53dCBAfDBe6100"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xe2fa4e1d17725e72dcdAfe943Ecf45dF4B9E285b"),
+	))
 
 	// ZCHF
 	ctx.MustRegisterFactory(

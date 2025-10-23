@@ -619,7 +619,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			ctx,
 			name.DexalotBase,
 			common.HexToAddress("0x000000000000000000000000000000000000dEaD"), // Burn address
-			common.HexToAddress("0x1FD108cf42A59c635bD4703b8DbC8a741ff834Be"),
+			common.HexToAddress("0xaE91a58f28E7770FEc53Ad648f927C6D0260c9fb"),
 			"https://api.dexalot.com",
 			"c269538f-1451-4e7e-baf6-2c5857063984",
 		),
@@ -735,6 +735,14 @@ func registerBaseFactories(ctx protocol.Context) {
 	// 	common.HexToAddress("0x789d7e5ce3df676e615c18d72e3870db7c4d6d5b"),
 	// 	common.HexToAddress("0x7013d8a495033d2339d52088ccb3af6d07dfd2d3"),
 	// 	common.HexToAddress("0x2f12e0f8658a165de219524c7070e756ee1f8a00"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3ReClammBase,
+		balancer.PoolTypeReClamm,
+		common.HexToAddress("0x201efd508c8DfE9DE1a13c2452863A78CB2a86Cc"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
 	))
 
 	// Bebop

@@ -881,7 +881,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			ctx,
 			name.DexalotArb,
 			common.HexToAddress("0x000000000000000000000000000000000000dEaD"), // Burn Address
-			common.HexToAddress("0x010224949cCa211Fb5dDfEDD28Dc8Bf9D2990368"),
+			common.HexToAddress("0xaE91a58f28E7770FEc53Ad648f927C6D0260c9fb"),
 			"https://api.dexalot.com",
 			"c269538f-1451-4e7e-baf6-2c5857063984",
 		),

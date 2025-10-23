@@ -43,4 +43,5 @@ var (
 	OmniSonic               ProtocolName = "Omni"
 	OmniV3Sonic             ProtocolName = "OmniV3"
 	ParallelSonic           ProtocolName = "Parallel"
+	BalancerV3ReClammSonic  ProtocolName = "BalancerV3 ReClamm"
 )
