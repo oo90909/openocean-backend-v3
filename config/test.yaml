@@ -422,8 +422,8 @@ tac:
     debug: true
 
 plasma:
-    websocketUrl: "https://lb.drpc.org/plasma/AqeTeBFVGU5MtWj47enX4AL0Awzs78UR7oQo8qIilXTF"
-    jsonRpcUrl: "https://lb.drpc.org/plasma/AqeTeBFVGU5MtWj47enX4AL0Awzs78UR7oQo8qIilXTF"
+    websocketUrl: "https://lb.drpc.live/plasma/AhQpS_LnkEtQqh-pPf90mNSExXXDr78R8LqSQrxF2MGT"
+    jsonRpcUrl: "wss://lb.drpc.live/plasma/AhQpS_LnkEtQqh-pPf90mNSExXXDr78R8LqSQrxF2MGT"
     callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
