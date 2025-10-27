@@ -64,7 +64,8 @@ func (d *greedyDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 
 			var leader *greedyParticipant
 			for _, p := range participants {
-				if parts := p.deltaParts(); uint8(steps.Len())+parts > d.partition {
+				if parts := p.deltaParts(); candidates[p.index] != nil && uint8(steps.Len())+parts > d.partition {
+					// bug fix: only quit the challenging process if the participant is already a candidate
 					break Challenging
 				} else if parts <= floorParts {
 					leader = p
