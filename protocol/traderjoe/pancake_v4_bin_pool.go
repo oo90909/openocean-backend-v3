@@ -159,7 +159,7 @@ func (p *pancakeV4BinProtocol) Supports(t token.Token) bool {
 
 func (p *pancakeV4BinProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
-	if state == nil {
+	if state == nil || state.ActiveId.Sign() == 0 {
 		return nil
 	}
 	gas := gasstation.GetOrDefault(p, 140_000)
@@ -206,7 +206,7 @@ func (p *pancakeV4BinProtocol) BuildCalls(from token.Token, to token.Token, b *t
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
+	if len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*pancakeV4BinProtocol); ok && next.Factory() == p.Factory() {
 			args.Values()["pancakeV4BinPath"] = path
 			return
