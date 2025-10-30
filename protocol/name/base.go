@@ -73,4 +73,5 @@ const (
 	ParallelBase           ProtocolName = "Parallel"
 	QuickSwapBase          ProtocolName = "QuickSwap"
 	QuickSwapV4Base        ProtocolName = "QuickSwapV4"
+	AerodromeCL            ProtocolName = "AerodromeCL"
 )

@@ -852,7 +852,31 @@ func registerBaseFactories(ctx protocol.Context) {
 		},
 	))
 
-	registerBaseAngle(ctx)
+	// AerodromeCL
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.AerodromeCL,
+			common.HexToAddress("0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a"),
+			[]uint64{1, 10, 50, 100, 200, 2000}, // AerodromeCL identifies pool with tickSpacing instead of fee
+			uniswap.CanonicalFactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.AerodromeCL, // AerodromeCL is a VelodromeV3 clone on base chain
+				StateMulticall: common.HexToAddress("0x01Ec93c289cB003e741f621cDD4FE837243f8905"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(common.HexToAddress("0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a"), uniswap.CanonicalFactoryAbi)
+						return mc.Call("getSwapFee", pool)
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
+	// registerBaseAngle(ctx)
 
 }
 
