@@ -332,13 +332,14 @@ func (s *v3StableSurgeState) compute(i, j int, input *big.Int) (output *big.Int)
 }
 
 type v3ReClammState struct {
-	Balances        []*big.Int               `json:"bals"`
-	VirtualBalances []*big.Int               `json:"vbals"` // computed instead of using last values
-	SwapFee         *big.Int                 `json:"fee"`
-	Rates           []*big.Int               `json:"rates"`
-	Paused          bool                     `json:"ps"`
-	ScalingFactors  []*big.Int               `json:"sl"`
-	Erc4626States   []*protocol.Erc4626State `json:"erc4626"`
+	Balances        []*big.Int               `json:"bals,omitempty"`
+	VirtualBalances []*big.Int               `json:"vbals,omitempty"` // computed instead of using last values
+	SwapFee         *big.Int                 `json:"fee,omitempty"`
+	Rates           []*big.Int               `json:"rates,omitempty"`
+	Paused          bool                     `json:"ps,omitempty"`
+	ScalingFactors  []*big.Int               `json:"sl,omitempty"`
+	Erc4626States   []*protocol.Erc4626State `json:"erc4626,omitempty"`
+	Invalid         bool                     `json:"inv,omitempty"`
 }
 
 func (s *v3ReClammState) ensure(dynamic balancer.ReClammPoolDynamicData) *v3ReClammState {

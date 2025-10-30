@@ -504,6 +504,14 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3ReClammSonic,
+		balancer.PoolTypeReClamm,
+		common.HexToAddress("0x99c13B259138a8ad8badbBfB87A4074591310De0"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
+	))
 
 	// Silo
 	ctx.MustRegisterFactory(staking.NewXSiloProtocolFactory(
