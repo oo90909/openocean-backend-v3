@@ -232,7 +232,7 @@ func (p *uniswapV4Protocol) Compute(from token.Token, to token.Token, blockNumbe
 			}
 			input = new(big.Int).Sub(input, delta)
 		}
-		if p.fee.Cmp(dynamicFeeFlag) == 0 {
+		if p.hook != nil && p.fee.Cmp(dynamicFeeFlag) == 0 {
 			if fee, ok := state.overrideFee(from.Equals(p.token0), overrideFee.Uint64()); ok {
 				pool.SetFee(fee)
 			}
@@ -274,7 +274,7 @@ func (p *uniswapV4Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
+	if len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if next, ok := args.Next[0].(*uniswapV4Protocol); ok && next.Factory() == p.Factory() {
 			args.Values()["uniswapV4Path"] = path
 			return
