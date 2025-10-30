@@ -86,4 +86,5 @@ const (
 	SquadSwap
 	HybraCL
 	UnchainX
+	AerodromeCL
 )
