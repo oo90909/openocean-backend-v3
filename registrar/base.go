@@ -884,7 +884,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
-	// registerBaseAngle(ctx)
+	registerBaseAngle(ctx)
 
 }
 
