@@ -129,6 +129,8 @@ func registerGnosisFactories(ctx protocol.Context) {
 		common.HexToAddress("0xEB1eeaBF0126d813589C3D2CfeFFE410D9aE3863"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0xe2fa4e1d17725e72dcdAfe943Ecf45dF4B9E285b"),
+	).Disable(
+		common.HexToAddress("0xD1D7Fa8871d84d0E77020fc28B7Cd5718C446522"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
