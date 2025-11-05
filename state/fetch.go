@@ -90,7 +90,10 @@ func Fetch[S ~[]C, C any](m *multicall.Multicall, consumers S, callCounts []int,
 						}
 						m.Logger.Error().Str("scope", "multicall").Stringers("calls", stringers).Err(err).Send()
 						if stateful, ok := any(consumers[0]).(NillableStateful); ok && stateful.NillableOnError(err) {
-							consume(consumers[0], nil, 0)
+							ctx, cancel = config.RpcContext()
+							defer cancel()
+							blockNumber, _ = m.BlockNumber(ctx)
+							consume(consumers[0], nil, blockNumber)
 						}
 						return
 					}
