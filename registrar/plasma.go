@@ -82,6 +82,8 @@ func registerPlasmaFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x85a80afee867aDf27B50BdB7b76DA70f1E853062"),
 		common.HexToAddress("0x6817149cb753BF529565B4D023d7507eD2ff4Bc0"),
+	).Disable(
+		common.HexToAddress("0xD5d4ea71F9511b55498884537A9d1acEA9a8ed65"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
