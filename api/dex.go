@@ -1030,6 +1030,13 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3GyroEPlasma, showable: true},
 		{code: name.Lithos, showable: true},
 	},
+	chain.Monad: {
+		{code: name.Wmonad, showable: false, fixed: true},
+		{code: name.PancakeV2Monad, showable: true},
+		{code: name.PancakeV3Monad, showable: true},
+		{code: name.PurpsExchangeMonad, showable: true},
+		{code: name.CloberV2Monad, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{
