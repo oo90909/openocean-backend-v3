@@ -405,3 +405,12 @@ plasma:
     pollingInterval: 15
     pollingHeaders: true
     debug: true
+
+monad:
+    websocketUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
+    jsonRpcUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
