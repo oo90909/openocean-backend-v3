@@ -3,6 +3,7 @@ package uniswap
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math/big"
 	"strings"
 	"time"
@@ -20,37 +21,47 @@ import (
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/state"
 	"backend.v3/token"
-	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/pkg/errors"
 	"github.com/rs/zerolog"
 )
 
-var (
-	fewFactoryAbi = abis.Get(ring.FewFactoryABI)
-)
-var fewWrappedTokenAbi, _ = abi.JSON(strings.NewReader(`[
-    {
-        "inputs": [],
-        "name": "token",
-        "outputs": [
-            {
-                "internalType": "address",
-                "name": "",
-                "type": "address"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    }
-]`))
+type fewWrappedToken struct {
+	token.Token
+
+	wrapped token.Token
+}
+
+func (t *fewWrappedToken) Wrapped() token.Token {
+	return t.wrapped
+}
 
 type fewWrappedTokens struct {
-	WrappedTokens map[common.Address]common.Address `json:"wts"`
+	Wrappers map[common.Address]common.Address `json:"w"`
+	Count    int                               `json:"c"`
 }
+
+func (s *fewWrappedTokens) wrap(t token.Token, tl token.TokenLocator) token.Token {
+	wrapper, ok := s.Wrappers[t.Address()]
+	if !ok {
+		return nil
+	}
+	fewWrapper, err := tl.MustLocate(wrapper)
+	if err != nil {
+		return nil
+	}
+	return &fewWrappedToken{Token: fewWrapper, wrapped: t}
+}
+
+var (
+	fewFactoryAbi = abis.Get(ring.FewFactoryABI)
+	fewWrappedAbi = abis.Get(ring.FewWrapperABI)
+)
 
 type RingV2ProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[fewWrappedTokens]
@@ -61,6 +72,7 @@ type RingV2ProtocolFactory struct {
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	refreshCh     chan struct{}
 }
 
 func NewRingV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory, router, fewFactory common.Address, fee *Fee) protocol.Factory {
@@ -70,23 +82,31 @@ func NewRingV2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, fact
 		fewFactory:    fewFactory,
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
+		refreshCh:     make(chan struct{}),
 	}
 	f.EnsureBaseFactory(ctx, factory, name)
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{f.Address}, nil)
+	f.EnsureStatefulLogSubscriber(ctx, []common.Address{f.Address}, f.processLog)
 	f.Abi = abis.Get(uniswap.UniswapV2FactoryABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocol)
 	f.nils = f.Scale().NilSet(f, f.nils)
+	f.LogSubscriberConfig.Collaterals = []common.Address{fewFactory}
 	return f
 }
 
 func (f *RingV2ProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
-	go f.refreshFewWrappedTokens()
+	f.AfterStateSet = func(state *fewWrappedTokens, blockNumber uint64) {
+		if value, err := json.Marshal(state); err == nil {
+			key := fmt.Sprintf("ring:%d:%s", f.ChainId(), f.ProtocolName())
+			rdb.Set(key, value)
+		}
+	}
+	go f.refreshFewWrappedTokens(f.refreshCh)
 }
 
-func (f *RingV2ProtocolFactory) refreshFewWrappedTokens() (err error) {
+func (f *RingV2ProtocolFactory) refreshFewWrappedTokens(refreshCh <-chan struct{}) (err error) {
 	defer func() {
-		if r := recover(); r != nil || err != nil {
+		if r := recover(); r != nil || err != nil || !config.Master() {
 			if r != nil {
 				f.Logger.WithLevel(zerolog.PanicLevel).Stack().Err(errors.Errorf("%v (recovered)", r)).Send()
 			} else if err != nil {
@@ -94,22 +114,20 @@ func (f *RingV2ProtocolFactory) refreshFewWrappedTokens() (err error) {
 			}
 			go func() {
 				time.Sleep(10 * time.Second)
-				f.refreshFewWrappedTokens()
+				f.refreshFewWrappedTokens(refreshCh)
 			}()
 		} else {
-			go func() {
-				time.Sleep(protocol.AdaptiveInterval(time.Hour)) // auto refresh after an hour
-				f.refreshFewWrappedTokens()
-			}()
+			go f.refreshFewWrappedTokens(refreshCh)
 		}
 	}()
 
-	key := fmt.Sprintf("croc:%d:%s", f.ChainId(), f.ProtocolName())
+	f.Logger.Info().Msg("refersh few wrapper tokens")
+	key := fmt.Sprintf("ring:%d:%s", f.ChainId(), f.ProtocolName())
 	state := f.StaleState()
-	if len(state.WrappedTokens) == 0 || !config.Master() {
+	if len(state.Wrappers) == 0 || !config.Master() {
 		state = new(fewWrappedTokens)
 		if value, _ := rdb.Get(key); value != "" {
-			if err = json.Unmarshal([]byte(value), state); err == nil && len(state.WrappedTokens) > 0 {
+			if err = json.Unmarshal([]byte(value), state); err == nil && len(state.Wrappers) > 0 {
 				f.SetState(state, f.StateBlockNumber()) // set the cached wrapped tokens
 			}
 		}
@@ -124,36 +142,44 @@ func (f *RingV2ProtocolFactory) refreshFewWrappedTokens() (err error) {
 	}
 	ctx, cancel := config.RpcContext()
 	defer cancel()
-	length, err := fewFactoryCaller.AllWrappedTokensLength(&bind.CallOpts{Context: ctx})
+	v, err := fewFactoryCaller.AllWrappedTokensLength(&bind.CallOpts{Context: ctx})
 	if err != nil {
 		return
 	}
+	count := int(v.Int64())
 
-	fewFactory := multicall.NewContract(f.fewFactory, fewFactoryAbi)
-	calls := make([]*multicall.ContractCall, length.Int64())
-	for i := 0; i < int(length.Int64()); i++ {
-		calls[i] = fewFactory.Call("allWrappedTokens", big.NewInt(int64(i)))
-	}
-	raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
-	tokens := make([]common.Address, length.Int64())
-	for i, raw := range raws {
-		tokens[i] = raw.(common.Address)
+	if current := len(state.Wrappers); count > current {
+		fewFactory := multicall.NewContract(f.fewFactory, fewFactoryAbi)
+		calls := make([]*multicall.ContractCall, count-current)
+		for i := current; i < count; i++ {
+			calls[i] = fewFactory.Call("allWrappedTokens", big.NewInt(int64(i)))
+		}
+		raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
+		tokens := make([]common.Address, count-current)
+		for i, raw := range raws {
+			tokens[i] = raw.(common.Address)
+		}
+
+		for i, token := range tokens {
+			calls[i] = multicall.NewContract(token, fewWrappedAbi).Call("token")
+		}
+		raws = multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
+		wrappers := maps.Clone(state.Wrappers)
+		if wrappers == nil {
+			wrappers = map[common.Address]common.Address{}
+		}
+		for i, raw := range raws {
+			wrappers[raw.(common.Address)] = tokens[i]
+		}
+
+		state = &fewWrappedTokens{Wrappers: wrappers, Count: len(wrappers)}
+		f.SetState(state, f.StateBlockNumber())
+		if value, err := json.Marshal(state); err == nil {
+			rdb.Set(key, value)
+		}
 	}
 
-	for i := 0; i < int(length.Int64()); i++ {
-		calls[i] = multicall.NewContract(tokens[i], &fewWrappedTokenAbi).Call("token")
-	}
-	raws = multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
-	wrappedTokens := make(map[common.Address]common.Address)
-	for i, raw := range raws {
-		wrappedTokens[raw.(common.Address)] = tokens[i]
-	}
-
-	state = &fewWrappedTokens{WrappedTokens: wrappedTokens}
-	f.SetState(state, f.StateBlockNumber())
-	if value, err := json.Marshal(state); err == nil {
-		rdb.Set(key, value)
-	}
+	<-refreshCh // waiting for signal to refresh manually, otherwise the state will be update by processLog()
 	return
 }
 
@@ -202,30 +228,45 @@ func (f *RingV2ProtocolFactory) getProtocol(pair string) (protocol.Protocol, err
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	fwToken0 := f.toFwToken(token0)
-	fwToken1 := f.toFwToken(token1)
-	if fwToken0 == nil || fwToken1 == nil {
+	state := f.StaleState()
+	token0, token1 = state.wrap(token0, tl), state.wrap(token1, tl)
+	if token0 == nil || token1 == nil {
 		return nil, cache.ErrCanNotLoadValue
 	}
-	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, fwToken0, fwToken1, false), nil
+	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, false), nil
 }
 
 func (f *RingV2ProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
+	// resinsure the token order
+	if token1.SortsBefore(token0) {
+		token0, token1 = token1, token0
+	}
 	return crypto.Keccak256Hash(f.Address.Bytes(), token0.Address().Bytes(), token1.Address().Bytes()).Hex()
 }
 
-func (f *RingV2ProtocolFactory) createProtocol(address common.Address, token0, token1, fwToken0, fwToken1 token.Token, persist bool) *ringV2Protocol {
-	p := &ringV2Protocol{router: f.router, fee: f.fee, token0: token0, token1: token1, fwToken0: fwToken0, fwToken1: fwToken1}
+func (f *RingV2ProtocolFactory) createProtocol(address common.Address, token0, token1 token.Token, persist bool) *ringV2Protocol {
+	// resinsure the token order
+	if token1.SortsBefore(token0) {
+		token0, token1 = token1, token0
+	}
+	p := &ringV2Protocol{
+		uniswapV2LikeProtocol: uniswapV2LikeProtocol{
+			token0: token0,
+			token1: token1,
+			fee:    f.fee,
+		},
+		router: f.router,
+	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, p.processLog)
-	p.LogSubscriberConfig.PollingBlocks = f.Context().ChainId().BlocksInDuration(5 * time.Second)
 	p.EnsureBaseProtocol(f, address)
 	p.Flgs.Sendable = true
 	p.Abi = abis.Get(uniswap.UniswapV2PoolABI)
+	p.LogSubscriberConfig.Collaterals = []common.Address{token0.Address(), token1.Address()}
 
 	if persist {
 		go func() {
 			s := storage.StorageOfChain(f.ChainId())
-			identifier := f.identifier(token0, token1)
+			identifier := f.identifier(token0.Wrapped(), token1.Wrapped())
 			if err := s.PersistProtocols(f.ProtocolName(), identifier, &storage.LoadedProtocols{Ids: []string{p.Id()}}); err != nil {
 				f.Logger.Error().Stringer("addr", address).Str("identifier", identifier).Err(err).Msg("failed to persist protocol")
 			}
@@ -248,13 +289,14 @@ func (f *RingV2ProtocolFactory) GetProtocolCalls(from, to token.Token) []*multic
 		return nil
 	}
 
-	fwToken0 := f.toFwToken(token0)
-	fwToken1 := f.toFwToken(token1)
-	if fwToken0 == nil || fwToken1 == nil {
+	state := f.StaleState()
+	tl := token.TokenLocatorOfChain(f.ChainId())
+	token0, token1 = state.wrap(token0, tl), state.wrap(token1, tl)
+	if token0 == nil || token1 == nil {
 		return nil
 	}
 	mc := multicall.NewContract(f.Address, f.Abi)
-	return []*multicall.ContractCall{mc.Call("getPair", fwToken0.Address(), fwToken1.Address())}
+	return []*multicall.ContractCall{mc.Call("getPair", token0.Address(), token1.Address())}
 }
 
 func (f *RingV2ProtocolFactory) AfterCalled(from, to token.Token, calls []*multicall.ContractCall, results []any) []protocol.Protocol {
@@ -271,34 +313,96 @@ func (f *RingV2ProtocolFactory) AfterCalled(from, to token.Token, calls []*multi
 			if address == constants.ZeroAddress {
 				f.nils.Add(pair)
 				return nil
-			} else {
-				fwToken0 := f.toFwToken(token0)
-				fwToken1 := f.toFwToken(token1)
-				if fwToken0 == nil || fwToken1 == nil {
-					return nil
-				}
-				p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-					return f.createProtocol(address, token0, token1, fwToken0, fwToken1, true), nil
-				})
-				return []protocol.Protocol{p}
 			}
+			state := f.StaleState()
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			token0, token1 = state.wrap(token0, tl), state.wrap(token1, tl)
+			if token0 == nil || token1 == nil {
+				return nil
+			}
+			p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
+				return f.createProtocol(address, token0, token1, true), nil
+			})
+			return []protocol.Protocol{p}
 		}
 	}
 	return nil
 }
 
-func (f *RingV2ProtocolFactory) toFwToken(t token.Token) token.Token {
-	tl := token.TokenLocatorOfChain(f.ChainId())
-	state := f.StaleState()
+func (f *RingV2ProtocolFactory) processLog(s *fewWrappedTokens, log *types.Log, header *types.Header) (*fewWrappedTokens, error) {
+	if log.Address == f.fewFactory {
+		if log.Topics[0] == fewFactoryAbi.Events["WrappedTokenCreated"].ID {
+			event := new(ring.FewFactoryWrappedTokenCreated)
+			if err := state.Unpack(event, "WrappedTokenCreated", fewFactoryAbi, log); err != nil {
+				return nil, err
+			}
+			count := int(event.Arg2.Int64())
+			if diff := count - len(s.Wrappers); diff == 1 {
+				wrappers := maps.Clone(s.Wrappers)
+				if wrappers == nil {
+					wrappers = map[common.Address]common.Address{}
+				}
+				wrappers[event.OriginalToken] = event.WrappedToken
+				return &fewWrappedTokens{Wrappers: wrappers, Count: len(wrappers)}, nil
+			} else if diff > 1 {
+				f.Logger.Debug().Int("current", len(s.Wrappers)).Int("count", count).Msg("missing wrappers")
+				go func() {
+					f.refreshCh <- struct{}{}
+				}()
+			}
+		}
+	} else if log.Topics[0] == f.Abi.Events["PairCreated"].ID {
+		event := new(uniswap.UniswapV2FactoryPairCreated)
+		if err := state.Unpack(event, "PairCreated", f.Abi, log); err != nil {
+			return nil, err
+		}
 
-	fwAddress, exists := state.WrappedTokens[t.Address()]
-	if !exists {
-		return nil
+		go func() {
+			raws := multicall.Aggregate(
+				multicall.MulticallOfChain(f.ChainId()),
+				multicall.NewContract(event.Token0, fewWrappedAbi).Call("token"),
+				multicall.NewContract(event.Token1, fewWrappedAbi).Call("token"),
+			)
+
+			var err error
+			defer func() {
+				if err != nil {
+					f.Logger.Error().Stringer("tx", log.TxHash).Stringer("pair", event.Pair).Err(err).Msg("failed to create pair")
+				}
+			}()
+
+			tl := token.TokenLocatorOfChain(f.ChainId())
+			var token0, token1 fewWrappedToken
+			if token0.Token, err = tl.MustLocate(event.Token0); err != nil {
+				return
+			}
+			if token0.wrapped, err = tl.MustLocate(raws[0].(common.Address)); err != nil {
+				return
+			}
+			if token1.Token, err = tl.MustLocate(event.Token1); err != nil {
+				return
+			}
+			if token1.wrapped, err = tl.MustLocate(raws[1].(common.Address)); err != nil {
+				return
+			}
+
+			var pair string
+			if token0.wrapped.SortsBefore(token1.wrapped) {
+				pair = fmt.Sprintf("%s%s%s", token0.wrapped.Address(), constants.PairSep, token1.wrapped.Address())
+			} else {
+				pair = fmt.Sprintf("%s%s%s", token1.wrapped.Address(), constants.PairSep, token0.wrapped.Address())
+			}
+			defer f.nils.Remove(pair)
+
+			f.protocols.Reload(pair, func(key string, current protocol.Protocol) (protocol.Protocol, error) {
+				if current == nil {
+					current = f.createProtocol(event.Pair, &token0, &token1, true)
+					f.Logger.Debug().Stringer("tx", log.TxHash).Stringer("pair", event.Pair).Msg("pair created")
+				}
+				return current, nil
+			})
+		}()
 	}
 
-	fwToken, err := tl.MustLocate(fwAddress)
-	if err != nil {
-		return nil
-	}
-	return fwToken
+	return nil, nil
 }
