@@ -69,4 +69,5 @@ const (
 	SquadSwapV2       ProtocolName = "SquadSwapV2"
 	SquadSwapV3       ProtocolName = "SquadSwapV3"
 	UnchainX          ProtocolName = "UnchainX"
+	CoinHain          ProtocolName = "CoinHain"
 )
