@@ -5,9 +5,9 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
+	"backend.v3/abis/generated/ring"
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/constants"
-	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -19,107 +19,55 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
-type ringV2State struct {
-	Reserve0      *big.Int `json:"rsv0"`
-	Reserve1      *big.Int `json:"rsv1"`
-	Balance0      *big.Int `json:"b0"`
-	Balance1      *big.Int `json:"b1"`
-	Token0Balance *big.Int `json:"t0b"`
-	Token1Balance *big.Int `json:"t1b"`
-}
-
 type ringV2Protocol struct {
-	protocol.BaseStatefulProtocol[ringV2State]
+	uniswapV2LikeProtocol
 
-	router   common.Address
-	token0   token.Token
-	token1   token.Token
-	fwToken0 token.Token
-	fwToken1 token.Token
-	fee      *Fee
+	router common.Address
 }
 
 func (p *ringV2Protocol) Supports(t token.Token) bool {
-	return p.token0.Equals(t) || p.token1.Equals(t)
+	return p.token0.Wrapped().Equals(t) || p.token1.Wrapped().Equals(t)
 }
 
 func (p *ringV2Protocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	reserves := raws[0].([]any)
-	state := &ringV2State{
-		Reserve0:      reserves[0].(*big.Int),
-		Reserve1:      reserves[1].(*big.Int),
-		Balance0:      raws[1].(*big.Int),
-		Balance1:      raws[2].(*big.Int),
-		Token0Balance: raws[3].(*big.Int),
-		Token1Balance: raws[4].(*big.Int),
+	return &uniswapV2State{
+		Reserve0: reserves[0].(*big.Int),
+		Reserve1: reserves[1].(*big.Int),
+		Balance0: raws[1].(*big.Int),
+		Balance1: raws[2].(*big.Int),
 	}
-	if p.fwToken1.SortsBefore(p.fwToken0) {
-		state.Reserve0 = reserves[1].(*big.Int)
-		state.Reserve1 = reserves[0].(*big.Int)
-	}
-	return state
 }
 
 func (p *ringV2Protocol) Calls() []*multicall.ContractCall {
-	var calls = []*multicall.ContractCall{
-		multicall.NewContract(p.Address(), p.Abi).Call("getReserves"),
-		multicall.NewContract(p.fwToken0.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
-		multicall.NewContract(p.fwToken1.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
-		multicall.NewContract(p.token0.Address(), abis.Erc20Abi).Call("balanceOf", p.fwToken0.Address()),
-		multicall.NewContract(p.token1.Address(), abis.Erc20Abi).Call("balanceOf", p.fwToken1.Address()),
+	mc := multicall.NewContract(p.Address(), p.Abi)
+	return []*multicall.ContractCall{
+		mc.Call("getReserves"),
+		multicall.NewContract(p.token0.Wrapped().Address(), abis.Erc20Abi).Call("balanceOf", p.token0.Address()),
+		multicall.NewContract(p.token1.Wrapped().Address(), abis.Erc20Abi).Call("balanceOf", p.token1.Address()),
 	}
-	return calls
 }
 
 func (p *ringV2Protocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	state := p.State(blockNumber)
-	if state == nil {
-		return nil
-	}
-	if state.Reserve0.Sign() <= 0 || state.Reserve1.Sign() <= 0 {
-		return nil
-	}
-
-	inReserve, outReserve := state.Reserve0, state.Reserve1
-	targetBalance := BigIntMin(state.Balance1, state.Token1Balance)
-	if from.Equals(p.token1) {
-		inReserve, outReserve = outReserve, inReserve
-		targetBalance = BigIntMin(state.Balance0, state.Token0Balance)
-	}
-	if targetBalance != nil && targetBalance.Sign() <= 0 {
-		return nil
-	}
-
-	fn := new(big.Int).SetUint64(p.fee.Numerator)
-	fd := new(big.Int).SetUint64(p.fee.Denominator)
-	var gasUsed uint64
-	if p.ChainId() == chain.Eth {
-		gasUsed = 180_000
+	if from.Equals(p.token0.Wrapped()) {
+		from, to = p.token0, p.token1
 	} else {
-		gasUsed = 200_000
+		from, to = p.token1, p.token0
 	}
-	gas := gasstation.GetOrDefault(p, gasUsed)
 
-	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		if new(big.Int).Add(inReserve, input).Cmp(constants.MaxUint112) > 0 {
-			return constants.BigZero, gas, nil
-		}
-		inAmountWithFee := new(big.Int).Mul(input, new(big.Int).Sub(fd, fn))              // input * (fd - fn)
-		numerator := new(big.Int).Mul(inAmountWithFee, outReserve)                        // inAmountWithFee * out
-		denominator := new(big.Int).Add(inAmountWithFee, new(big.Int).Mul(inReserve, fd)) // inAmountWithFee + in * fd
-		output := new(big.Int).Div(numerator, denominator)
-		if targetBalance != nil && output.Cmp(targetBalance) > 0 {
-			output = constants.BigZero
-		}
-		return output, gas, nil
+	gas := gasstation.GetOrDefault(p, 200_000)
+	c := p.uniswapV2LikeProtocol.Compute(from, to, blockNumber, args)
+	return func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		output, _, err := c(i, input)
+		return output, gas, err
 	}
 }
 
 func (p *ringV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	fwFrom, fwTo := p.fwToken0, p.fwToken1
+	realFrom, realTo := p.token0, p.token1
 	if from.Equals(p.token1) {
-		fwFrom, fwTo = p.fwToken1, p.fwToken0
+		realFrom, realTo = p.token1, p.token0
 	}
 
 	amount := constants.BigOne
@@ -130,23 +78,23 @@ func (p *ringV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 	var path *routerPath
 	if v, ok := args.PrevValues()["ringPath"]; ok {
 		path = v.(*routerPath)
-		path.path = append(path.path, fwFrom.Address())
+		path.path = append(path.path, realFrom.Address())
 	} else {
 		path = &routerPath{
 			from:         from,
 			amount:       amount,
 			distribution: b.Distribution(),
-			path:         []common.Address{fwFrom.Address()},
+			path:         []common.Address{realFrom.Address()},
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
-		if ringExchange, ok := args.Next[0].(*ringV2Protocol); ok && ringExchange.router == p.router {
+	if len(args.Siblings) == 0 && len(args.Next) == 1 {
+		if ring, ok := args.Next[0].(*ringV2Protocol); ok && ring.router == p.router {
 			args.Values()["ringPath"] = path
 			return
 		}
 	}
-	path.path = append(path.path, fwTo.Address())
+	path.path = append(path.path, realTo.Address())
 
 	receiver := p.Receiver(b, args)
 	data, _ := routerAbi.Pack("swapExactTokensForTokens", path.amount, constants.BigZero, path.path, receiver, constants.Deadline)
@@ -161,38 +109,59 @@ func (p *ringV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 }
 
 func (p *ringV2Protocol) Identifier() string {
-	return p.Factory().(*RingV2ProtocolFactory).identifier(p.token0, p.token1)
+	return p.Factory().(*RingV2ProtocolFactory).identifier(p.token0.Wrapped(), p.token1.Wrapped())
 }
 
-func (p *ringV2Protocol) processLog(s *ringV2State, log *types.Log, header *types.Header) (*ringV2State, error) {
+func (p *ringV2Protocol) processLog(s *uniswapV2State, log *types.Log, header *types.Header) (*uniswapV2State, error) {
+	if log.Address == p.token0.Address() || log.Address == p.token1.Address() {
+		var delta *big.Int
+		switch log.Topics[0] {
+		case fewWrappedAbi.Events["Wrap"].ID:
+			event := new(ring.FewWrapperWrap)
+			if err := state.Unpack(event, "Wrap", fewWrappedAbi, log); err != nil {
+				return nil, err
+			}
+			delta = new(big.Int).Set(event.Amount)
+		case fewWrappedAbi.Events["Unwrap"].ID:
+			event := new(ring.FewWrapperUnwrap)
+			if err := state.Unpack(event, "Unwrap", fewWrappedAbi, log); err != nil {
+				return nil, err
+			}
+			delta = new(big.Int).Neg(event.Amount)
+		default:
+			return nil, nil
+		}
+
+		if log.Address == p.token0.Address() {
+			return &uniswapV2State{
+				Reserve0: s.Reserve0,
+				Reserve1: s.Reserve1,
+				Balance0: delta.Add(s.Balance0, delta),
+				Balance1: s.Balance1,
+				Fee:      s.Fee,
+			}, nil
+		}
+		return &uniswapV2State{
+			Reserve0: s.Reserve0,
+			Reserve1: s.Reserve1,
+			Balance0: s.Balance0,
+			Balance1: delta.Add(s.Balance1, delta),
+			Fee:      s.Fee,
+		}, nil
+	}
+
 	if log.Topics[0] == p.Abi.Events["Sync"].ID {
 		sync := new(uniswap.UniswapV2PoolSync)
 		if err := state.Unpack(sync, "Sync", p.Abi, log); err != nil {
 			return nil, err
 		}
-		if p.fwToken0.SortsBefore(p.fwToken1) {
-			return &ringV2State{
-				Reserve0: sync.Reserve0,
-				Reserve1: sync.Reserve1,
-				Balance0: sync.Reserve0,
-				Balance1: sync.Reserve1,
-			}, nil
-		} else {
-			return &ringV2State{
-				Reserve0: sync.Reserve1,
-				Reserve1: sync.Reserve0,
-				Balance0: sync.Reserve1,
-				Balance1: sync.Reserve0,
-			}, nil
-		}
+		return &uniswapV2State{
+			Reserve0: sync.Reserve0,
+			Reserve1: sync.Reserve1,
+			Balance0: s.Balance0,
+			Balance1: s.Balance1,
+			Fee:      s.Fee,
+		}, nil
 	}
 	return nil, nil
-
-}
-
-func BigIntMin(a *big.Int, b *big.Int) *big.Int {
-	if b == nil || a.Cmp(b) <= 0 {
-		return a
-	}
-	return b
 }
