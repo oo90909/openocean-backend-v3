@@ -66,7 +66,7 @@ func (p *ringV2Protocol) Compute(from token.Token, to token.Token, blockNumber u
 
 func (p *ringV2Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	realFrom, realTo := p.token0, p.token1
-	if from.Equals(p.token1) {
+	if from.Equals(p.token1.Wrapped()) {
 		realFrom, realTo = p.token1, p.token0
 	}
 
