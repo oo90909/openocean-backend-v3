@@ -17,11 +17,12 @@ import (
 var (
 	IMPLIED_RATE_TIME     = big.NewInt(31536000) // 365 * 86400
 	PERCENTAGE_DECIMALS   = big.NewInt(100)
-	MAX_MARKET_PROPORTION = new(big.Int).Mul(constants.BigPows[18], big.NewInt(96)) //(1e18 * 96) / 100
+	MAX_MARKET_PROPORTION = new(big.Int).Div(new(big.Int).Mul(constants.BigPows[18], big.NewInt(96)), PERCENTAGE_DECIMALS) //(1e18 * 96) / 100
 	NINE                  = big.NewInt(999)
 	THOUSAND              = big.NewInt(1000)
 	ONE                   = new(big.Int).Exp(big.NewInt(10), big.NewInt(18), nil) //constants.BigPows[18]
-	FOURPOW               = new(big.Int).Exp(big.NewInt(10), big.NewInt(14), nil) //constants.BigPows[18]
+	GUESS_RANGE_TWEAK     = new(big.Int).Div(new(big.Int).Mul(big.NewInt(5), ONE), PERCENTAGE_DECIMALS)
+	THREEPOW              = new(big.Int).Exp(big.NewInt(10), big.NewInt(13), nil) //constants.BigPows[18]
 )
 
 type marketMakers struct {
@@ -75,6 +76,16 @@ type ApproxParams struct {
 	eps           *big.Int
 }
 
+type ApproxState struct {
+	stage         *big.Int
+	ranges        []*big.Int
+	hardBounds    []*big.Int
+	curGuess      *big.Int
+	startingGuess *big.Int
+	maxIteration  uint64
+	eps           *big.Int
+}
+
 func (hc *pendleClient) marketMakers(chainId chain.ChainId) (*marketMakers, error) {
 	u := hc.apiUrl.JoinPath("core", "v1", chainId.String(), "markets", "active")
 	q := u.Query()
@@ -100,7 +111,7 @@ func (hc *pendleClient) marketMakers(chainId chain.ChainId) (*marketMakers, erro
 	return &mm, nil
 }
 
-func (s *pendleState) compute(baseIn bool, input *big.Int) *big.Int {
+func (s *pendleState) compute(baseIn bool, pt bool, input *big.Int) *big.Int {
 	if s.IsExpired {
 		return constants.BigZero
 	}
@@ -116,14 +127,17 @@ func (s *pendleState) compute(baseIn bool, input *big.Int) *big.Int {
 	}
 
 	if baseIn {
-		approx := new(ApproxParams)
-		approx.eps = FOURPOW
-		approx.guessMin = constants.BigZero
-		approx.guessOffchain = constants.BigZero
-		approx.maxIteration = 256
-		output = readState.tokenToPt(input, index, approx, comp)
+		if pt {
+			output = readState.tokenToPt(input, index, comp)
+		} else {
+			output = readState.tokenToYt(input, index, blockTime, comp)
+		}
 	} else {
-		output = readState.ptToToken(input, index, comp)
+		if pt {
+			output = readState.ptToToken(input, index, comp)
+		} else {
+			output = readState.ytToToken(input, index, comp)
+		}
 	}
 	return output
 }
@@ -140,16 +154,21 @@ func (s *readState) ptToToken(exactPtIn, index *big.Int, comp *MarketPreCompute)
 	return constants.BigZero
 }
 
-func (s *readState) tokenToPt(exactSyIn, index *big.Int, approx *ApproxParams, comp *MarketPreCompute) *big.Int {
+func (s *readState) tokenToPt(exactSyIn, index *big.Int, comp *MarketPreCompute) *big.Int {
+	approx := new(ApproxParams)
+	approx.eps = THREEPOW
+	approx.guessMin = constants.BigZero
+	approx.guessOffchain = constants.BigZero
+	approx.maxIteration = 256
 	approx.guessMax = guessMaxMin(comp, s.TotalPt)
 	if approx.guessMax == nil {
 		return constants.BigZero
 	}
-
+	guess := nextGuess(approx, 0)
 	for iter := uint64(0); iter < approx.maxIteration; iter++ {
-		guess := nextGuess(approx, iter)
 
-		netSyIn := s.calcSyIn(comp, index, unt256ToInt256(guess))
+		netSyIn := s.calcSyIn(comp, index, guess)
+		netSyIn = netSyIn.Neg(netSyIn)
 		if netSyIn == nil || guess == nil {
 			return constants.BigZero
 		}
@@ -157,12 +176,67 @@ func (s *readState) tokenToPt(exactSyIn, index *big.Int, approx *ApproxParams, c
 			if isASmallerApproxB(netSyIn, exactSyIn, approx.eps) {
 				return guess
 			}
+			if guess.Cmp(approx.guessMin) == 0 {
+				break
+			}
 			approx.guessMin = guess
 		} else {
 			approx.guessMax = new(big.Int).Sub(guess, constants.BigOne)
 		}
+		if iter <= 2 {
+			guess = scaleClamp(guess, exactSyIn, netSyIn, approx)
+		} else {
+			guess = calcMidpoint(approx)
+		}
 	}
 	return constants.BigZero
+}
+
+func (s *readState) tokenToYt(exactSyIn, index, blockTime *big.Int, comp *MarketPreCompute) *big.Int {
+	estimateAmount := s.estimateAmount(blockTime, exactSyIn, index)
+	hardBound1 := calcSoftMaxPtIn(s.TotalPt, comp.totalAsset)
+	approx := initNoOffChain(estimateAmount, []*big.Int{syToAsset(index, exactSyIn), hardBound1})
+
+	if approx == nil {
+		return constants.BigZero
+	}
+	for iter := uint64(0); iter < approx.maxIteration; iter++ {
+		guess := approx.curGuess
+
+		netSyOut := s.calcSyIn(comp, index, new(big.Int).Neg(guess)) //out
+		if netSyOut == nil || guess == nil {
+			return constants.BigZero
+		}
+		netSyToTokenizePt := assetToSyUp(index, guess)
+		netSyToPull := new(big.Int).Sub(netSyToTokenizePt, netSyOut)
+		if netSyToPull.Cmp(exactSyIn) <= 0 {
+			if isASmallerApproxB(netSyToPull, exactSyIn, approx.eps) {
+				return guess
+			}
+			approx = transitionUp(approx, false)
+		} else {
+			approx = transitionDown(approx, true)
+		}
+		if approx == nil {
+			return constants.BigZero
+		}
+	}
+	return constants.BigZero
+}
+
+func (s *readState) ytToToken(exactPtIn, index *big.Int, comp *MarketPreCompute) *big.Int {
+	if s.TotalPt.Cmp(exactPtIn) <= 0 {
+		return constants.BigZero
+	}
+	netSyToAccount := s.calcSyIn(comp, index, exactPtIn)
+	netSyToAccount = netSyToAccount.Neg(netSyToAccount)
+	if netSyToAccount.Sign() <= 0 {
+		return constants.BigZero
+	}
+	amountPYToRedeems0 := syToAssetUp(index, netSyToAccount)
+	amountPYToRedeems0 = amountPYToRedeems0.Sub(exactPtIn, amountPYToRedeems0)
+	//syToUser = SYUtils.assetToSy(indexCurrent, amountPY)
+	return assetToSy(index, amountPYToRedeems0)
 }
 
 func guessMaxMin(comp *MarketPreCompute, totalPt *big.Int) *big.Int {
@@ -211,11 +285,13 @@ func (s *readState) calcSyIn(comp *MarketPreCompute, index, netPtToAccount *big.
 		fee = pa.Neg(pa.Div(pa, fee))
 	}
 	netAssetToAccount := preFeeAssetToAccount.Sub(preFeeAssetToAccount, fee)
-	netSyToAccount := assetToSyUp(index, netAssetToAccount) //netSyToAccount
+	var netSyToAccount *big.Int
 	if netAssetToAccount.Sign() < 0 {
+		netSyToAccount = assetToSyUp(index, netAssetToAccount)
+	} else {
 		netSyToAccount = assetToSy(index, netAssetToAccount)
 	}
-	return netSyToAccount.Abs(netSyToAccount)
+	return netSyToAccount
 }
 
 func getExchangeRate(totalPt, totalAsset, rateScalar, rateAnchor, netPtToAccount *big.Int) *big.Int {
@@ -299,9 +375,145 @@ func nextGuess(approx *ApproxParams, iter uint64) *big.Int {
 		return approx.guessOffchain
 	}
 	if approx.guessMin.Cmp(approx.guessMax) <= 0 {
-		return new(big.Int).Div(new(big.Int).Add(approx.guessMin, approx.guessMax), constants.BigTwo)
+		return calcMidpoint(approx)
 	}
 	return nil
+}
+
+func calcSoftMaxPtIn(totalPt, totalAsset *big.Int) *big.Int {
+	p := new(big.Int).Add(totalPt, totalAsset)
+	p = mulDown(MAX_MARKET_PROPORTION, p)
+	return p.Sub(p, totalPt)
+}
+
+func transitionDown(state *ApproxState, excludeGuessFromRange bool) *ApproxState {
+	state.ranges[1] = state.curGuess
+	if excludeGuessFromRange {
+		state.ranges[1] = new(big.Int).Sub(state.ranges[1], constants.BigOne)
+	}
+
+	if state.stage.Sign() == 0 {
+		state.stage = constants.BigOne
+		state.curGuess = state.ranges[0]
+	} else if state.stage == constants.BigOne {
+		if state.curGuess == state.hardBounds[0] {
+			return nil
+		}
+		var shouldExtend bool
+		if state.curGuess == state.ranges[0] {
+			shouldExtend = true
+		}
+		if !shouldExtend {
+			state.stage = constants.BigTwo
+			state = moveGuessToMiddle(state)
+			return state
+		}
+		distToStartingGuess := new(big.Int).Sub(state.startingGuess, state.ranges[0])
+		extendedLower := subWithLowerBound(state.ranges[0], distToStartingGuess, state.hardBounds[0])
+		state.ranges[0] = extendedLower
+		state.curGuess = extendedLower
+	} else if state.stage == constants.BigTwo {
+		state = moveGuessToMiddle(state)
+	} else {
+		return nil
+	}
+	return state
+}
+
+func moveGuessToMiddle(state *ApproxState) *ApproxState {
+	if state.ranges[0].Cmp(state.ranges[1]) > 0 {
+		return nil
+	}
+	state.curGuess = new(big.Int).Div(new(big.Int).Add(state.ranges[0], state.ranges[1]), constants.BigTwo)
+	return state
+}
+
+//	enum ApproxStage {
+//	    INITIAL,
+//	    RANGE_SEARCHING,
+//	    RESULT_FINDING
+//	}
+func transitionUp(state *ApproxState, excludeGuessFromRange bool) *ApproxState {
+	state.ranges[0] = state.curGuess
+	if excludeGuessFromRange {
+		state.ranges[0] = new(big.Int).Add(state.ranges[0], constants.BigOne)
+	}
+	if state.stage.Sign() == 0 {
+		state.stage = constants.BigOne
+		state.curGuess = state.ranges[1]
+	} else if state.stage == constants.BigOne {
+		if state.curGuess == state.hardBounds[1] {
+			return nil
+		}
+		var shouldExtend bool
+		if state.curGuess == state.ranges[1] {
+			shouldExtend = true
+		}
+		if !shouldExtend {
+			state.stage = constants.BigTwo
+			state = moveGuessToMiddle(state)
+			return state
+		}
+		distFromStartingGuess := new(big.Int).Sub(state.ranges[1], state.startingGuess)
+		extendedUpper := addWithUpperBound(state.ranges[1], distFromStartingGuess, state.hardBounds[1])
+		state.ranges[1] = extendedUpper
+		state.curGuess = extendedUpper
+	} else if state.stage == constants.BigTwo {
+		state = moveGuessToMiddle(state)
+	} else {
+		return nil
+	}
+	return state
+}
+
+func scaleClamp(original, target, current *big.Int, approx *ApproxParams) *big.Int {
+	o := new(big.Int).Mul(original, target)
+	scaled := o.Div(o, current)
+	if scaled.Cmp(approx.guessMax) >= 0 || scaled.Cmp(approx.guessMin) <= 0 {
+		return calcMidpoint(approx)
+	}
+	return scaled
+}
+
+func calcMidpoint(approx *ApproxParams) *big.Int {
+	a := new(big.Int).Add(approx.guessMin, approx.guessMax)
+	return a.Div(a.Add(a, constants.BigOne), constants.BigTwo)
+}
+
+func (s *readState) estimateAmount(blockTime, amountIn, index *big.Int) *big.Int {
+	timeToExpiry := new(big.Int).Sub(s.Expiry, blockTime)
+	assetToPtRate := getExchangeRateFromImpliedRate(s.LastLnImpliedRate, timeToExpiry)
+	ptToAssetRate := divDown(ONE, assetToPtRate)
+	ytToAssetRate := new(big.Int).Sub(ONE, ptToAssetRate)
+	//forYT SY
+	exactAssetIn := syToAsset(index, amountIn)
+	//forYT
+	estimatedAmountOut := divDown(exactAssetIn, ytToAssetRate)
+	return estimatedAmountOut
+}
+
+func initNoOffChain(estimation *big.Int, hardBounds []*big.Int) *ApproxState {
+	if hardBounds[0].Cmp(hardBounds[1]) > 0 {
+		return nil
+	}
+	startingGuess := clamp(estimation, hardBounds[0], hardBounds[1])
+	rangesLower := mulDown(startingGuess, new(big.Int).Sub(ONE, GUESS_RANGE_TWEAK))
+	if rangesLower.Cmp(hardBounds[0]) < 0 {
+		rangesLower = hardBounds[0]
+	}
+	rangesUpper := mulDown(startingGuess, new(big.Int).Add(ONE, GUESS_RANGE_TWEAK))
+	if rangesUpper.Cmp(hardBounds[1]) > 0 {
+		rangesUpper = hardBounds[1]
+	}
+	return &ApproxState{
+		stage:         constants.BigZero, //INITIAL
+		ranges:        []*big.Int{rangesLower, rangesUpper},
+		hardBounds:    hardBounds,
+		curGuess:      startingGuess,
+		startingGuess: startingGuess,
+		maxIteration:  uint64(30),
+		eps:           THREEPOW,
+	}
 }
 
 func fromPendleState(ms *pendle.MarketState) *readState {
