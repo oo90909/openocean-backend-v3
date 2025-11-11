@@ -9,6 +9,7 @@ import (
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/pendle"
+	"backend.v3/constants/chain"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -20,8 +21,10 @@ import (
 var routerAbi = abis.Get(pendle.PendleABI)
 
 type PendleProtocolFactory struct {
-	protocol.BaseFactory
+	protocol.BaseWrappingFactory
 
+	ctx       protocol.Context
+	name      name.ProtocolName
 	router    common.Address
 	client    *pendleClient
 	protocols sync.Map
@@ -29,6 +32,8 @@ type PendleProtocolFactory struct {
 
 func NewPendleProtocolFactory(ctx protocol.Context, name name.ProtocolName, address common.Address, apiUrl string) protocol.Factory {
 	f := &PendleProtocolFactory{
+		ctx:    ctx,
+		name:   name,
 		router: address,
 	}
 	u, _ := url.Parse(apiUrl)
@@ -36,8 +41,24 @@ func NewPendleProtocolFactory(ctx protocol.Context, name name.ProtocolName, addr
 		c:      &http.Client{Timeout: 3000 * time.Millisecond},
 		apiUrl: u,
 	}
-	f.EnsureBaseFactory(ctx, address, name)
+	f.Flgs.Wrapping = true
 	return f
+}
+
+func (f *PendleProtocolFactory) Context() protocol.Context {
+	return f.ctx
+}
+
+func (f *PendleProtocolFactory) ChainId() chain.ChainId {
+	return f.ctx.ChainId()
+}
+
+func (f *PendleProtocolFactory) Id() string {
+	return f.router.Hex()
+}
+
+func (f *PendleProtocolFactory) ProtocolName() string {
+	return string(f.name)
 }
 
 func (f *PendleProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
@@ -88,9 +109,10 @@ func (f *PendleProtocolFactory) refreshProtocols(ch <-chan []markets) {
 		if len(markets) > 0 {
 			for _, m := range markets {
 				var p *pendleProtocol
-				market := common.HexToAddress(m.Address)
-				if _, ok := f.protocols.Load(market); !ok {
-					base, _ := tl.Locate(common.HexToAddress(strings.Split(m.UnderlyingAsset, "-")[1]))
+
+				base, _ := tl.Locate(common.HexToAddress(strings.Split(m.UnderlyingAsset, "-")[1]))
+				if _, ok := f.protocols.Load(base.Address()); !ok {
+					market := common.HexToAddress(m.Address)
 					pt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Pt, "-")[1]))
 					yt, _ := tl.Locate(common.HexToAddress(strings.Split(m.Yt, "-")[1]))
 					sy, _ := tl.Locate(common.HexToAddress(strings.Split(m.Sy, "-")[1]))
@@ -102,7 +124,10 @@ func (f *PendleProtocolFactory) refreshProtocols(ch <-chan []markets) {
 					p.EnsureBaseProtocol(f, market)
 					p.Abi = abis.Get(pendle.PendleMarketABI)
 					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(3 * time.Second)
-					f.protocols.Store(market, p)
+					f.protocols.Store(base.Address(), p)
+
+					f.Wrappings.Store(pt.Address(), base)
+					f.Wrappings.Store(yt.Address(), base)
 				}
 			}
 		}
@@ -113,14 +138,30 @@ func (f *PendleProtocolFactory) GetProtocols(from, to token.Token) []protocol.Pr
 	if from.Equals(to) {
 		return nil
 	}
-	ps := []protocol.Protocol{}
-	f.protocols.Range(func(_, value any) bool {
-		p := value.(*pendleProtocol)
-		if p.Supports(from) && p.Supports(to) {
-			ps = append(ps, p)
+	if p := f.loadSupported(from, to); p != nil {
+		return []protocol.Protocol{p}
+	}
+	if p := f.loadSupported(to, from); p != nil {
+		return []protocol.Protocol{p}
+	}
+	uf := f.UnderlyingOf(from)
+	if to.Equals(uf) {
+		if p := f.loadByToken(uf); p != nil {
+			return []protocol.Protocol{p}
 		}
-		return true
-	})
+	}
+	return nil
+}
 
-	return ps
+func (f *PendleProtocolFactory) loadSupported(a, b token.Token) protocol.Protocol {
+	if p := f.loadByToken(a); p != nil && p.Supports(b) {
+		return p
+	}
+	return nil
+}
+func (f *PendleProtocolFactory) loadByToken(t token.Token) protocol.Protocol {
+	if v, ok := f.protocols.Load(t.Address()); ok {
+		return v.(*pendleProtocol)
+	}
+	return nil
 }

@@ -4,6 +4,7 @@ import (
 	"math/big"
 
 	"backend.v3/constants"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 )
 
 var (
@@ -298,6 +299,13 @@ func assetToSy(exchangeRate, assetAmount *big.Int) *big.Int {
 	return a.Quo(a, exchangeRate)
 }
 
+func syToAssetUp(exchangeRate, syAmount *big.Int) *big.Int {
+	a := new(big.Int).Mul(syAmount, exchangeRate)
+	b := new(big.Int).Sub(ONE, constants.BigOne)
+	a = a.Add(a, b)
+	return a.Quo(a, ONE)
+}
+
 func int256ToUint256(maxPtOut *big.Int) *big.Int {
 	two256 := new(big.Int).Lsh(big.NewInt(1), 256) // 2^256
 	// 将 int256 的值转换为 *big.Int
@@ -322,4 +330,44 @@ func unt256ToInt256(u *big.Int) *big.Int {
 
 	// 如果 uint256 值大于等于 2^255，减去 2^256，表示为负数
 	return new(big.Int).Sub(u, two256)
+}
+
+func clamp(x, lower, upper *big.Int) *big.Int {
+	res := x
+	if x.Cmp(lower) < 0 {
+		res = lower
+	} else if x.Cmp(upper) > 0 {
+		res = upper
+	}
+	return res
+}
+
+func addWithUpperBound(a, b, bound *big.Int) *big.Int {
+	var res *big.Int
+	if new(big.Int).Sub(abi.MaxUint256, b).Cmp(a) < 0 {
+		res = bound
+	} else {
+		c := new(big.Int).Add(a, b)
+		if c.Cmp(bound) > 0 {
+			res = c
+		} else {
+			res = bound
+		}
+	}
+	return res
+}
+
+func subWithLowerBound(a, b, bound *big.Int) *big.Int {
+	var res *big.Int
+	if b.Cmp(a) > 0 {
+		res = bound
+	} else {
+		c := new(big.Int).Sub(a, b)
+		if c.Cmp(bound) > 0 {
+			res = c
+		} else {
+			res = bound
+		}
+	}
+	return res
 }

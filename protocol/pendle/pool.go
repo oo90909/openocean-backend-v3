@@ -69,7 +69,7 @@ func (p *pendleProtocol) Calls() []*multicall.ContractCall {
 	yt := multicall.NewContract(p.yt.Address(), &ptAbi)
 	sy := multicall.NewContract(p.sy.Address(), &syAbi)
 	return []*multicall.ContractCall{
-		mc.Call("readState", p.Address()),
+		mc.Call("readState", p.Factory().(*PendleProtocolFactory).router),
 		yt.Call("pyIndexStored"),
 		sy.Call("exchangeRate"),
 		mc.Call("isExpired"),
@@ -77,8 +77,16 @@ func (p *pendleProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *pendleProtocol) Supports(t token.Token) bool {
-	return p.base.Equals(t) || p.pt.Equals(t)
+	return p.base.Equals(t) || p.pt.Equals(t) || p.yt.Equals(t)
 }
+
+func (w *pendleProtocol) Underlying() token.Token {
+	return w.base
+}
+
+// func (w *pendleProtocol) Wrapper() token.Token {
+// 	return w.pt
+// }
 
 func (p *pendleProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
@@ -86,17 +94,20 @@ func (p *pendleProtocol) Compute(from token.Token, to token.Token, blockNumber u
 		return nil
 	}
 	baseIn := from.Equals(p.base)
+	var pt bool
 	var gasUsed uint64
 	if baseIn {
 		gasUsed = 500_000
+		pt = to.Equals(p.pt)
 	} else {
 		gasUsed = 220_000
+		pt = from.Equals(p.pt)
 	}
 
 	gas := gasstation.GetOrDefault(p, gasUsed)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		return state.compute(baseIn, input), gas, nil
+		return state.compute(baseIn, pt, input), gas, nil
 	}
 }
 
@@ -108,7 +119,13 @@ func (p *pendleProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 	bias := big.NewInt(4 + 32*2)
 	if from.Equals(p.base) {
 		bias = big.NewInt(4 + 32*11)
-		data, _ = routerAbi.Pack("swapExactTokenForPt",
+		var method string
+		if to.Equals(p.pt) {
+			method = "swapExactTokenForPt"
+		} else {
+			method = "swapExactTokenForYt"
+		}
+		data, _ = routerAbi.Pack(method,
 			receiver,
 			p.Address(),
 			constants.BigZero,
@@ -117,7 +134,7 @@ func (p *pendleProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 				GuessMax:      abi.MaxUint256,
 				GuessOffchain: constants.BigZero,
 				MaxIteration:  big.NewInt(256),
-				Eps:           FOURPOW,
+				Eps:           THREEPOW,
 			},
 			pendle.TokenInput{
 				TokenIn:     from.Address(),
@@ -137,7 +154,13 @@ func (p *pendleProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 			},
 		)
 	} else {
-		data, _ = routerAbi.Pack("swapExactPtForToken",
+		var method string
+		if from.Equals(p.pt) {
+			method = "swapExactPtForToken"
+		} else {
+			method = "swapExactYtForToken"
+		}
+		data, _ = routerAbi.Pack(method,
 			receiver,
 			p.Address(),
 			amount,
