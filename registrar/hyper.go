@@ -439,6 +439,30 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
+	// RamsesCL
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.RamsesV3CLNewHyper,
+			common.HexToAddress("0x07E60782535752be279929e2DFfDd136Db2e6b45"),
+			[]uint64{1, 5, 10, 50, 100, 200},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.RamsesV3New,
+				StateMulticall: common.HexToAddress("0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
 	registerHyperCurves(ctx)
 }
 

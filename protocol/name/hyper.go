@@ -30,4 +30,5 @@ var (
 	ParallelHyper         ProtocolName = "Parallel"
 	UltraSolidV3          ProtocolName = "UltraSolidV3"
 	HybraCLV4             ProtocolName = "HybraCLV4"
+	RamsesV3CLNewHyper    ProtocolName = "RamsesV3_new"
 )
