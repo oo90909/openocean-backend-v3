@@ -680,4 +680,18 @@ func registerAvaxStableJack(ctx protocol.Context) {
 			2,
 		),
 	)
+
+	ctx.MustRegisterFactory(
+		staking.NewSAvaxProtocolFactory(
+			ctx,
+			name.StableJackAvax,
+			common.HexToAddress("0x49208F5b551333aEdc1c68656c536C19894A0E85"),
+			common.HexToAddress("0xbB640E3Ae4fdd0f9B6d71B3d9F992E12f741b697"),
+			common.HexToAddress("0xDC325ad34C762C19FaAB37d439fbf219715f9D58"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xaBe7a9dFDA35230ff60D1590a929aE0644c47DC1"), 18), // aUSD
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x698C34Bad17193AF7E1B4eb07d1309ff6C5e715e"), 18), // xAVAX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2b2C81e08f1Af8835a78Bb2A90AE924ACE0eA4bE"), 18), // sAVAX
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7aa5c727270C7e1642af898E0EA5b85a094C17a1"), 18), // wsAVAX
+		),
+	)
 }
