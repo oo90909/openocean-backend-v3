@@ -38,7 +38,7 @@ func (t *virtualAgentToken) SetGraphId(id int64) {
 }
 
 func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {
-	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return p == args.Current.Id() }) &&
+	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return strings.EqualFold(p, args.Current.Id()) }) &&
 		t.TotalSellTaxBasisPoints.Sign() > 0 &&
 		t.SellTaxBasisPoints.Sign() > 0 {
 		tax := new(big.Int).Mul(input, t.SellTaxBasisPoints)
@@ -48,7 +48,7 @@ func (t *virtualAgentToken) Input(input *big.Int, args TaxTokenArgs) *big.Int {
 }
 
 func (t *virtualAgentToken) Output(output *big.Int, args TaxTokenArgs) *big.Int {
-	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return p == args.Current.Id() }) &&
+	if slices.Some(t.LiquidityPools, func(_ int, p string) bool { return strings.EqualFold(p, args.Current.Id()) }) &&
 		t.TotalBuyTaxBasisPoints.Sign() > 0 &&
 		t.BuyTaxBasisPoints.Sign() > 0 {
 		tax := new(big.Int).Mul(output, t.BuyTaxBasisPoints)
@@ -58,7 +58,7 @@ func (t *virtualAgentToken) Output(output *big.Int, args TaxTokenArgs) *big.Int 
 }
 
 func virtualAgentTokenHook(t token.Token) token.Token {
-	if strings.Index(t.Name(), "by Virtuals") < 0 {
+	if !strings.Contains(t.Name(), "by Virtuals") {
 		// naive check by token name
 		return t
 	}
