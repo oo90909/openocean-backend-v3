@@ -96,6 +96,10 @@ func (f *BebopRfqProtocolFactory) startPricingStream() {
 				f.reconnectWebSocket()
 			}
 		default:
+			if f.client.w == nil {
+				f.reconnectWebSocket()
+				continue
+			}
 			_, msg, err := f.client.w.ReadMessage()
 			if err != nil {
 				f.Logger.Warn().Str("refresh", "Pricing").Err(err).Send()

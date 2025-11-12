@@ -192,6 +192,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SquadSwapV2, showable: true},
 		{code: name.SquadSwapV3, showable: true},
 		{code: name.UnchainX, showable: true},
+		{code: name.CoinHain, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
