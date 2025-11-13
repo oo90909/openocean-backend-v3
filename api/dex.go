@@ -1031,6 +1031,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3ReClammPlasma, showable: true},
 		{code: name.BalancerV3GyroEPlasma, showable: true},
 		{code: name.Lithos, showable: true},
+		{code: name.PendlePlasma, showable: true},
 	},
 	chain.Monad: {
 		{code: name.Wmonad, showable: false, fixed: true},

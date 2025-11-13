@@ -68,14 +68,6 @@ type MarketPreCompute struct {
 	feeRate    *big.Int
 }
 
-type ApproxParams struct {
-	guessMin      *big.Int
-	guessMax      *big.Int
-	guessOffchain *big.Int
-	maxIteration  uint64
-	eps           *big.Int
-}
-
 type ApproxState struct {
 	stage         *big.Int
 	ranges        []*big.Int
@@ -125,10 +117,9 @@ func (s *pendleState) compute(baseIn bool, pt bool, input *big.Int) *big.Int {
 	if comp == nil {
 		return output
 	}
-
 	if baseIn {
 		if pt {
-			output = readState.tokenToPt(input, index, comp)
+			output = readState.tokenToPt(input, index, blockTime, comp)
 		} else {
 			output = readState.tokenToYt(input, index, blockTime, comp)
 		}
@@ -154,18 +145,16 @@ func (s *readState) ptToToken(exactPtIn, index *big.Int, comp *MarketPreCompute)
 	return constants.BigZero
 }
 
-func (s *readState) tokenToPt(exactSyIn, index *big.Int, comp *MarketPreCompute) *big.Int {
-	approx := new(ApproxParams)
-	approx.eps = THREEPOW
-	approx.guessMin = constants.BigZero
-	approx.guessOffchain = constants.BigZero
-	approx.maxIteration = 256
-	approx.guessMax = guessMaxMin(comp, s.TotalPt)
-	if approx.guessMax == nil {
+func (s *readState) tokenToPt(exactSyIn, index, blockTime *big.Int, comp *MarketPreCompute) *big.Int {
+	estimateAmount := s.estimateAmount(blockTime, exactSyIn, index, false)
+	hardBound1 := guessMaxMin(comp, s.TotalPt)
+	approx := initNoOffChain(estimateAmount, []*big.Int{constants.BigZero, hardBound1})
+
+	if approx == nil {
 		return constants.BigZero
 	}
-	guess := nextGuess(approx, 0)
-	for iter := uint64(0); iter < approx.maxIteration; iter++ {
+	for iter := uint64(0); iter < approx.maxIteration; iter++ { //
+		guess := approx.curGuess
 
 		netSyIn := s.calcSyIn(comp, index, guess)
 		netSyIn = netSyIn.Neg(netSyIn)
@@ -176,24 +165,19 @@ func (s *readState) tokenToPt(exactSyIn, index *big.Int, comp *MarketPreCompute)
 			if isASmallerApproxB(netSyIn, exactSyIn, approx.eps) {
 				return guess
 			}
-			if guess.Cmp(approx.guessMin) == 0 {
-				break
-			}
-			approx.guessMin = guess
+			approx = transitionUp(approx, false)
 		} else {
-			approx.guessMax = new(big.Int).Sub(guess, constants.BigOne)
+			approx = transitionDown(approx, true)
 		}
-		if iter <= 2 {
-			guess = scaleClamp(guess, exactSyIn, netSyIn, approx)
-		} else {
-			guess = calcMidpoint(approx)
+		if approx == nil {
+			return constants.BigZero
 		}
 	}
 	return constants.BigZero
 }
 
 func (s *readState) tokenToYt(exactSyIn, index, blockTime *big.Int, comp *MarketPreCompute) *big.Int {
-	estimateAmount := s.estimateAmount(blockTime, exactSyIn, index)
+	estimateAmount := s.estimateAmount(blockTime, exactSyIn, index, true)
 	hardBound1 := calcSoftMaxPtIn(s.TotalPt, comp.totalAsset)
 	approx := initNoOffChain(estimateAmount, []*big.Int{syToAsset(index, exactSyIn), hardBound1})
 
@@ -370,15 +354,15 @@ func getExchangeRateFromImpliedRate(lnImpliedRate, timeToExpiry *big.Int) *big.I
 	return exp(rt)
 }
 
-func nextGuess(approx *ApproxParams, iter uint64) *big.Int {
-	if iter == 0 && approx.guessOffchain.Sign() != 0 {
-		return approx.guessOffchain
-	}
-	if approx.guessMin.Cmp(approx.guessMax) <= 0 {
-		return calcMidpoint(approx)
-	}
-	return nil
-}
+// func nextGuess(approx *ApproxParams, iter uint64) *big.Int {
+// 	if iter == 0 && approx.guessOffchain.Sign() != 0 {
+// 		return approx.guessOffchain
+// 	}
+// 	if approx.guessMin.Cmp(approx.guessMax) <= 0 {
+// 		return calcMidpoint(approx)
+// 	}
+// 	return nil
+// }
 
 func calcSoftMaxPtIn(totalPt, totalAsset *big.Int) *big.Int {
 	p := new(big.Int).Add(totalPt, totalAsset)
@@ -466,29 +450,36 @@ func transitionUp(state *ApproxState, excludeGuessFromRange bool) *ApproxState {
 	return state
 }
 
-func scaleClamp(original, target, current *big.Int, approx *ApproxParams) *big.Int {
-	o := new(big.Int).Mul(original, target)
-	scaled := o.Div(o, current)
-	if scaled.Cmp(approx.guessMax) >= 0 || scaled.Cmp(approx.guessMin) <= 0 {
-		return calcMidpoint(approx)
-	}
-	return scaled
-}
+// func scaleClamp(original, target, current *big.Int, approx *ApproxParams) *big.Int {
+// 	o := new(big.Int).Mul(original, target)
+// 	scaled := o.Div(o, current)
+// 	if scaled.Cmp(approx.guessMax) >= 0 || scaled.Cmp(approx.guessMin) <= 0 {
+// 		return calcMidpoint(approx)
+// 	}
+// 	return scaled
+// }
 
-func calcMidpoint(approx *ApproxParams) *big.Int {
-	a := new(big.Int).Add(approx.guessMin, approx.guessMax)
-	return a.Div(a.Add(a, constants.BigOne), constants.BigTwo)
-}
+// func calcMidpoint(approx *ApproxParams) *big.Int {
+// 	a := new(big.Int).Add(approx.guessMin, approx.guessMax)
+// 	return a.Div(a.Add(a, constants.BigOne), constants.BigTwo)
+// }
 
-func (s *readState) estimateAmount(blockTime, amountIn, index *big.Int) *big.Int {
+func (s *readState) estimateAmount(blockTime, amountIn, index *big.Int, yt bool) *big.Int {
 	timeToExpiry := new(big.Int).Sub(s.Expiry, blockTime)
 	assetToPtRate := getExchangeRateFromImpliedRate(s.LastLnImpliedRate, timeToExpiry)
 	ptToAssetRate := divDown(ONE, assetToPtRate)
 	ytToAssetRate := new(big.Int).Sub(ONE, ptToAssetRate)
 	//forYT SY
 	exactAssetIn := syToAsset(index, amountIn)
-	//forYT
-	estimatedAmountOut := divDown(exactAssetIn, ytToAssetRate)
+	var estimatedAmountOut *big.Int
+	if yt {
+		//forYT
+		estimatedAmountOut = divDown(exactAssetIn, ytToAssetRate)
+	} else {
+		//forPT
+		estimatedAmountOut = divDown(exactAssetIn, ptToAssetRate)
+	}
+
 	return estimatedAmountOut
 }
 
