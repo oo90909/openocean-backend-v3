@@ -53,7 +53,7 @@ func (s *cloberV2State) compute(from, to token.Token, input *big.Int, feePolicy 
 
 func cloberV2Token(t token.Token) common.Address {
 	if t.Native() {
-		if t.ChainId() == chain.MonadTest {
+		if t.ChainId() == chain.MonadTest || t.ChainId() == chain.Monad {
 			return constants.ZeroAddress
 		}
 		return constants.EthAddress

@@ -3,9 +3,11 @@ package registrar
 import (
 	"backend.v3/constants/chain"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -30,6 +32,18 @@ func registerTacFactories(ctx protocol.Context) {
 			common.HexToAddress("0xA4682A2A5Fe02feFF8Bd200240A41AD0E6EaF8d5"),
 		),
 	)
+
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Snap,
+		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
+		algebra.Config{
+			Variant:        variant.Snap,
+			StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			FlatTicks:      true,
+			FullState:      true,
+		},
+	))
 
 	registerTacCurves(ctx)
 }

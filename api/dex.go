@@ -1004,6 +1004,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ParallelHyper, showable: true},
 		{code: name.UltraSolidV3, showable: true},
 		{code: name.HybraCLV4, showable: true},
+		{code: name.RamsesV3CLNewHyper, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},
@@ -1016,6 +1017,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BancorCarbonTac, showable: true},
 		{code: name.CurveTac, showable: true},
 		{code: name.CurveV2Tac, showable: true},
+		{code: name.Snap, showable: true},
 	},
 	chain.Plasma: {
 		{code: name.Wxpl, showable: false, fixed: true},
@@ -1030,6 +1032,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3ReClammPlasma, showable: true},
 		{code: name.BalancerV3GyroEPlasma, showable: true},
 		{code: name.Lithos, showable: true},
+		{code: name.PendlePlasma, showable: true},
 	},
 	chain.Monad: {
 		{code: name.Wmonad, showable: false, fixed: true},
