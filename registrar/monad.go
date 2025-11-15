@@ -4,6 +4,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
@@ -59,6 +60,37 @@ func registerMonadFactories(ctx protocol.Context) {
 			"https://subgraph.clober.io/subgraphs/name/v2-subgraph-monad-mainnet",
 			true,
 			100,
+		),
+	)
+
+	// BeanV2
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.BeanV2Monad,
+		common.HexToAddress("0x8Bb9727Ca742C146563DccBAFb9308A234e1d242"),
+		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+		traderjoe.DefaultBinSteps,
+	))
+
+	// OctoSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Octo,
+		common.HexToAddress("0xCe104732685B9D7b2F07A09d828F6b19786cdA32"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OctoV2,
+			common.HexToAddress("0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Octo,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
 		),
 	)
 

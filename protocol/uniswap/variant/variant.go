@@ -89,4 +89,5 @@ const (
 	AerodromeCL
 	RamsesV3New
 	Snap
+	Octo
 )
