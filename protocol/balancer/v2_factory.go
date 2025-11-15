@@ -62,7 +62,7 @@ var (
 
 	GnosisPoolQuery PoolQuery = func(c *graphql.Client, skip int) ([]V2GraphPool, error) {
 		var q struct {
-			Pools []V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true, totalLiquidity_gt: 1000})"`
+			Pools []V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true, totalLiquidity_gt: 1000, poolType: $poolType})"`
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
