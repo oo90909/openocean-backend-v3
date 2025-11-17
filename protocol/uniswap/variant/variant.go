@@ -87,4 +87,6 @@ const (
 	HybraCL
 	UnchainX
 	AerodromeCL
+	RamsesV3New
+	Snap
 )

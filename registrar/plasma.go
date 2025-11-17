@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/pendle"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -131,6 +132,16 @@ func registerPlasmaFactories(ctx protocol.Context) {
 				},
 			},
 			solidly.SolidlyFactoryAbi,
+		),
+	)
+
+	// Pendle
+	ctx.MustRegisterFactory(
+		pendle.NewPendleProtocolFactory(
+			ctx,
+			name.PendlePlasma,
+			common.HexToAddress("0x888888888889758F76e7103c6CbF23ABbF58F946"),
+			"https://api-v2.pendle.finance",
 		),
 	)
 

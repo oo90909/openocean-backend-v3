@@ -192,6 +192,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SquadSwapV2, showable: true},
 		{code: name.SquadSwapV3, showable: true},
 		{code: name.UnchainX, showable: true},
+		{code: name.CoinHain, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -1003,6 +1004,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ParallelHyper, showable: true},
 		{code: name.UltraSolidV3, showable: true},
 		{code: name.HybraCLV4, showable: true},
+		{code: name.RamsesV3CLNewHyper, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},
@@ -1015,6 +1017,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BancorCarbonTac, showable: true},
 		{code: name.CurveTac, showable: true},
 		{code: name.CurveV2Tac, showable: true},
+		{code: name.Snap, showable: true},
 	},
 	chain.Plasma: {
 		{code: name.Wxpl, showable: false, fixed: true},
@@ -1029,6 +1032,14 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3ReClammPlasma, showable: true},
 		{code: name.BalancerV3GyroEPlasma, showable: true},
 		{code: name.Lithos, showable: true},
+		{code: name.PendlePlasma, showable: true},
+	},
+	chain.Monad: {
+		{code: name.Wmonad, showable: false, fixed: true},
+		{code: name.PancakeV2Monad, showable: true},
+		{code: name.PancakeV3Monad, showable: true},
+		{code: name.PurpsExchangeMonad, showable: true},
+		{code: name.CloberV2Monad, showable: true},
 	},
 }
 

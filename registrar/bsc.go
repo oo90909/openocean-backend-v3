@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ankr"
+	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -761,6 +762,24 @@ func registerBscFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// CoinHain
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.CoinHain,
+		common.HexToAddress("0xdA3F3BF29d8e43E88cb60ED549C24E44EFDb9b40"),
+		common.HexToAddress("0xb61cb1E8EF4BB1b74bB858B8B60d82d79488F13D"),
+		common.HexToAddress("0xBdf45255f34B9DD3d2F9aDacc7AeB482059f1C54"),
+		common.HexToAddress("0xbb1e149Cb91867303d6224B4e735415c115D1fe2"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.CoinHain,
+		balancer.PoolTypeReClamm,
+		common.HexToAddress("0x4AB15e142D80D9D61736CaD67D2cf82b2583AA7d"),
+		common.HexToAddress("0xb61cb1E8EF4BB1b74bB858B8B60d82d79488F13D"),
+		common.HexToAddress("0xBdf45255f34B9DD3d2F9aDacc7AeB482059f1C54"),
+	))
 
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)

@@ -14,7 +14,7 @@ gin:
     log: /data/log/openocean/gin.log
     errorLog: /data/log/openocean/gin.error.log
 pidFile: /root/server.pid
-theGraphKey: f0c0aae7f2bdc83d591edb1aefabf2af
+theGraphKey: 57c3462e669845673be91b19f1952f01
 bebopWsAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 bebopApiAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 
@@ -397,7 +397,7 @@ swell:
 hyper:
     websocketUrl: "wss://api-hyperliquid-mainnet-evm.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-hyperliquid-mainnet-evm.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
-    callerContract: "0xb5D99A61a5d34E3EDfEea052483f49F7a922e248"
+    callerContract: "0x1E82AD8A12068A85fCb96368463B434e77b21201"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
@@ -415,7 +415,7 @@ plume:
 tac:
     websocketUrl: "https://rpc.ankr.com/tac"
     jsonRpcUrl: "https://rpc.ankr.com/tac"
-    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    callerContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
@@ -425,6 +425,15 @@ plasma:
     websocketUrl: "https://lb.drpc.live/plasma/AhQpS_LnkEtQqh-pPf90mNSExXXDr78R8LqSQrxF2MGT"
     jsonRpcUrl: "wss://lb.drpc.live/plasma/AhQpS_LnkEtQqh-pPf90mNSExXXDr78R8LqSQrxF2MGT"
     callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
+
+monad:
+    websocketUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
+    jsonRpcUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
+    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
