@@ -458,6 +458,9 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
 		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF"), 18, "USDDai", "USDDai"),
 		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x9895d81bb462a195b4922ed7de0e3acd007c32cb"), 18, "WETH", "WETH"),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0xb31BeA5c2a43f942a3800558B1aa25978da75F8a"), 18, "mHYPER", "Midas Hyperithm"),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0xC4374775489CB9C56003BF2C9b12495fC64F0771"), 6, "syrupUSDT", "Syrup USDT"),
+		token.NewCachedToken(chain.Plasma, common.HexToAddress("0x0B2b2B2076d95dda7817e785989fE353fe955ef9"), 18, "sUSDai", "Staked USDai"),
 	},
 	chain.Monad: {
 		token.EtherOnChain(chain.Monad),

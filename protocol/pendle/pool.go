@@ -155,32 +155,53 @@ func (p *pendleProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 		)
 	} else {
 		var method string
-		if from.Equals(p.pt) {
-			method = "swapExactPtForToken"
-		} else {
-			method = "swapExactYtForToken"
-		}
-		data, _ = routerAbi.Pack(method,
-			receiver,
-			p.Address(),
-			amount,
-			pendle.TokenOutput{
-				TokenOut:      to.Address(),
-				MinTokenOut:   constants.BigZero,
-				TokenRedeemSy: to.Address(),
-				PendleSwap:    constants.ZeroAddress,
-				SwapData: pendle.SwapData{
-					SwapType:    0,
-					ExtRouter:   constants.ZeroAddress,
-					ExtCalldata: []byte{},
-					NeedScale:   false,
+		state := p.StaleState()
+		if from.Equals(p.pt) && state.IsExpired {
+			data, _ = routerAbi.Pack("redeemPyToToken",
+				receiver,
+				p.yt.Address(),
+				amount,
+				pendle.TokenOutput{
+					TokenOut:      to.Address(),
+					MinTokenOut:   constants.BigZero,
+					TokenRedeemSy: to.Address(),
+					PendleSwap:    constants.ZeroAddress,
+					SwapData: pendle.SwapData{
+						SwapType:    0,
+						ExtRouter:   constants.ZeroAddress,
+						ExtCalldata: []byte{},
+						NeedScale:   false,
+					},
 				},
-			},
-			pendle.LimitOrderData{
-				LimitRouter:   constants.ZeroAddress,
-				EpsSkipMarket: constants.BigZero,
-			},
-		)
+			)
+		} else {
+			if from.Equals(p.pt) {
+				method = "swapExactPtForToken"
+			} else {
+				method = "swapExactYtForToken"
+			}
+			data, _ = routerAbi.Pack(method,
+				receiver,
+				p.Address(),
+				amount,
+				pendle.TokenOutput{
+					TokenOut:      to.Address(),
+					MinTokenOut:   constants.BigZero,
+					TokenRedeemSy: to.Address(),
+					PendleSwap:    constants.ZeroAddress,
+					SwapData: pendle.SwapData{
+						SwapType:    0,
+						ExtRouter:   constants.ZeroAddress,
+						ExtCalldata: []byte{},
+						NeedScale:   false,
+					},
+				},
+				pendle.LimitOrderData{
+					LimitRouter:   constants.ZeroAddress,
+					EpsSkipMarket: constants.BigZero,
+				},
+			)
+		}
 	}
 
 	call := b.BuildCallWithTarget(data, p.Factory().(*PendleProtocolFactory).router)
