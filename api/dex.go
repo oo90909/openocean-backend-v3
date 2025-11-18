@@ -113,6 +113,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ParallelEth, showable: true},
 		{code: name.CAPEth, showable: true},
 		{code: name.YalaPSM, showable: true},
+		{code: name.RenzoEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -339,6 +340,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PendleArb, showable: true},
 		{code: name.OmniArb, showable: true},
 		{code: name.OmniV3Arb, showable: true},
+		{code: name.RenzoArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -416,6 +418,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.QuickSwapV4Base, showable: true},
 		{code: name.BalancerV3ReClammBase, showable: true},
 		{code: name.AerodromeCL, showable: true},
+		{code: name.RenzoBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -462,6 +465,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OvernightLinea, showable: true},
 		{code: name.EtherexV2, showable: true},
 		{code: name.Etherex, showable: true},
+		{code: name.RenzoLinea, showable: true},
+
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},

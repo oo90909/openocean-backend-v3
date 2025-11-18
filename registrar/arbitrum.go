@@ -932,6 +932,21 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		),
 	)
 
+		//renzo
+	ctx.MustRegisterFactory(
+		staking.NewrenzoArbProtocolFactory(
+			ctx,
+			name.RenzoArb,
+			token.EtherOnChain(ctx.ChainId()),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x5979D7b546E38E414F7E9822514be443A4800529"), 18), //wsteth
+			token.NewPartialToken(chain.Arbitrum, common.HexToAddress("0x2416092f143378750bb29b79eD961ab195CcEea5"), 18), //ezeth
+			common.HexToAddress("0x4807E102fE87D8D8d16691d38e41e3AeC5cdED62"),                                            //oracleWeth
+			common.HexToAddress("0xB1552C5e96B312d0Bf8b554186F846C40614a540"),                                            //oracleWstETH
+			common.HexToAddress("0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33"),                                            //proxy
+		),
+	)
+
 	registerArbGambits(ctx)
 	registerArbCurves(ctx)
 }

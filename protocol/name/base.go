@@ -75,4 +75,5 @@ const (
 	QuickSwapV4Base        ProtocolName = "QuickSwapV4"
 	BalancerV3ReClammBase  ProtocolName = "BalancerV3 ReClamm"
 	AerodromeCL            ProtocolName = "AerodromeCL"
+	RenzoBase              ProtocolName = "Renzo"
 )

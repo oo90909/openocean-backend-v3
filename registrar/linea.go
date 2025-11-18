@@ -12,6 +12,7 @@ import (
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/staking"
 	"backend.v3/protocol/syncswap"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -386,6 +387,17 @@ func registerLineaFactories(ctx protocol.Context) {
 					},
 				},
 			},
+		),
+	)
+
+	//renzo
+	ctx.MustRegisterFactory(
+		staking.NewrenzoLineaProtocolFactory(
+			ctx,
+			name.RenzoLinea,
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(chain.Linea, common.HexToAddress("0x2416092f143378750bb29b79eD961ab195CcEea5"), 18), //ezeth
+			common.HexToAddress("0x657eaC5Dc9e0DAe2E949391377708ACb896b2999"),                                         //proxy
 		),
 	)
 }
