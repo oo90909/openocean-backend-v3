@@ -193,6 +193,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SquadSwapV3, showable: true},
 		{code: name.UnchainX, showable: true},
 		{code: name.CoinHain, showable: true},
+		{code: name.DNA, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -416,6 +417,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.QuickSwapV4Base, showable: true},
 		{code: name.BalancerV3ReClammBase, showable: true},
 		{code: name.AerodromeCL, showable: true},
+		{code: name.HydrexClassic, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

@@ -10,6 +10,7 @@ import (
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ankr"
 	"backend.v3/protocol/balancer"
+	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/gambit"
@@ -780,6 +781,15 @@ func registerBscFactories(ctx protocol.Context) {
 		common.HexToAddress("0xb61cb1E8EF4BB1b74bB858B8B60d82d79488F13D"),
 		common.HexToAddress("0xBdf45255f34B9DD3d2F9aDacc7AeB482059f1C54"),
 	))
+
+	// DNA
+	ctx.MustRegisterFactory(
+		bancor.NewBancorCarbonProtocolFactory(
+			ctx,
+			name.DNA,
+			common.HexToAddress("0xafc43faE32302D725fC4d448525c44c522a9a1B9"),
+		),
+	)
 
 	registerBscVenus(ctx)
 	registerBscNerves(ctx)
