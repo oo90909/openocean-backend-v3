@@ -885,6 +885,24 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.HydrexClassic,
+			common.HexToAddress("0xC47F17c4fd96F50eFD2A2448ceDe5C185c084bf0"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("getFee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[5]
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
 	registerBaseAngle(ctx)
 
 }
