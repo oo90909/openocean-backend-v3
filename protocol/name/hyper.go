@@ -31,4 +31,6 @@ var (
 	UltraSolidV3          ProtocolName = "UltraSolidV3"
 	HybraCLV4             ProtocolName = "HybraCLV4"
 	RamsesV3CLNewHyper    ProtocolName = "RamsesV3_new"
+	NestV2                ProtocolName = "NestV2"
+	NestV3                ProtocolName = "NestV3"
 )

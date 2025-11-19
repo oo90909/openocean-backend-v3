@@ -1007,6 +1007,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UltraSolidV3, showable: true},
 		{code: name.HybraCLV4, showable: true},
 		{code: name.RamsesV3CLNewHyper, showable: true},
+		{code: name.NestV2, showable: true},
+		{code: name.NestV3, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},
