@@ -132,7 +132,7 @@ func (o *coinGeckoOracle) PricesToNative(tokens ...Token) []*big.Int {
 		}
 
 		conf := coinGeckoConfigs[o.chainId]
-		if conf.against == "usd" {
+		if conf.against == "usd" && wrapper != nil { // celo has no wrapper
 			// use usd as pivot to calculate the price against the native token
 			addresses = append([]string{strings.ToLower(wrapper.Hex())}, addresses...)
 		}
