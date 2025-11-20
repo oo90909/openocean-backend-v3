@@ -45,7 +45,6 @@ var coinGeckoConfigs = map[chain.ChainId]coinGeckoConfig{
 	chain.Plume:     {platform: "plume-network", against: "usd"},
 	chain.Tac:       {platform: "tac", against: "usd"},
 	chain.Plasma:    {platform: "plasma", against: "usd"},
-	chain.Celo:      {platform: "celo", against: "usd"},
 	chain.OpBnb:     {platform: "opbnb", against: "usd"},
 }
 
