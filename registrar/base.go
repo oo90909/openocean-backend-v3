@@ -885,6 +885,15 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// HypDuel
+	ctx.MustRegisterFactory(staking.NewHypDuelProtocolFactory(
+		ctx,
+		name.HypDuelBase,
+		common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"),
+		token.NewPartialToken(chain.Base, common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"), 18),
+		token.NewPartialToken(chain.Base, common.HexToAddress("0xb3b32f9f8827d4634fe7d973fa1034ec9fddb3b3"), 18),
+	))
+
 	registerBaseAngle(ctx)
 
 }

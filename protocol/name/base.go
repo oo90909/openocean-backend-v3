@@ -76,4 +76,5 @@ const (
 	BalancerV3ReClammBase  ProtocolName = "BalancerV3 ReClamm"
 	AerodromeCL            ProtocolName = "AerodromeCL"
 	RenzoBase              ProtocolName = "Renzo"
+	HypDuelBase            ProtocolName = "HypDuel"
 )

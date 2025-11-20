@@ -419,6 +419,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3ReClammBase, showable: true},
 		{code: name.AerodromeCL, showable: true},
 		{code: name.RenzoBase, showable: true},
+		{code: name.HypDuelBase, showable: true},
+
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
