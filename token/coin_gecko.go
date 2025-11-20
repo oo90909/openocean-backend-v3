@@ -45,7 +45,6 @@ var coinGeckoConfigs = map[chain.ChainId]coinGeckoConfig{
 	chain.Plume:     {platform: "plume-network", against: "usd"},
 	chain.Tac:       {platform: "tac", against: "usd"},
 	chain.Plasma:    {platform: "plasma", against: "usd"},
-	chain.Celo:      {platform: "celo", against: "usd"},
 	chain.OpBnb:     {platform: "opbnb", against: "usd"},
 }
 
@@ -132,7 +131,7 @@ func (o *coinGeckoOracle) PricesToNative(tokens ...Token) []*big.Int {
 		}
 
 		conf := coinGeckoConfigs[o.chainId]
-		if conf.against == "usd" && wrapper != nil { // celo has no wrapper
+		if conf.against == "usd" {
 			// use usd as pivot to calculate the price against the native token
 			addresses = append([]string{strings.ToLower(wrapper.Hex())}, addresses...)
 		}
