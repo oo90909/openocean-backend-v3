@@ -127,6 +127,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"), 6, "USDT", "Tether USD"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0xa1832f7F4e534aE557f9B5AB76dE54B1873e498B"), 18, "BID", "CreatorBid"),
 		token.NewCachedToken(chain.Base, common.HexToAddress("0x1B4617734C43F6159F3a70b7E06d883647512778"), 18, "AWE", "AWE Network"),
+		token.NewCachedToken(chain.Base, common.HexToAddress("0x1111111111166b7FE7bd91427724B487980aFc69"), 18, "ZORA", "Zora"),
 	},
 	chain.Linea: {
 		token.EtherOnChain(chain.Linea),
