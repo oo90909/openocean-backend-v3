@@ -12,4 +12,12 @@ var (
 	BeanV2Monad        ProtocolName = "BeanExchange"
 	Octo               ProtocolName = "OctoSwap"
 	OctoV2             ProtocolName = "OctoSwapV2"
+	Capricorn          ProtocolName = "Capricorn"
+	UniswapV2Monad     ProtocolName = "UniswapV2"
+	UniswapV3Monad     ProtocolName = "UniswapV3"
+	UniswapV4Monad     ProtocolName = "UniswapV4"
+	LfjV22Monad        ProtocolName = "LFJV2.2"
+	LfjV1Monad         ProtocolName = "LFJV1"
+	IzumiMonad         ProtocolName = "iZUMi"
+	MondayTrade        ProtocolName = "MondayTrade"
 )

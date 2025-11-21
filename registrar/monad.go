@@ -1,8 +1,10 @@
 package registrar
 
 import (
+	"backend.v3/config"
 	"backend.v3/protocol"
 	"backend.v3/protocol/clober"
+	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -89,6 +91,97 @@ func registerMonadFactories(ctx protocol.Context) {
 			uniswap.UniswapV3FactoryAbi,
 			uniswap.V3Config{
 				Variant:        variant.Octo,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+
+	// Capricorn
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Capricorn,
+			common.HexToAddress("0x6B5F564339DbAD6b780249827f2198a841FEB7F3"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Capricorn,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2Monad,
+		common.HexToAddress("0x182a927119D56008d921126764bF884221b10f59"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Monad,
+			common.HexToAddress("0x204FAca1764B154221e35c0d20aBb3c525710498"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithLens(
+		ctx,
+		name.UniswapV4Monad,
+		common.HexToAddress("0x188d586Ddcf52439676Ca21A244753fA19F9Ea8e"),
+		common.HexToAddress("0x77395F3b2E73aE90843717371294fa97cC419D64"),
+		common.HexToAddress("0x0D97Dc33264bfC1c226207428A79b26757fb9dc3"),
+		config.TheGraphUrl("3kaAG19ytkGfu8xD7YAAZ3qAQ3UDJRkmKH2kHUuyGHah"),
+		nil,
+		common.HexToAddress("0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"),
+	))
+
+	// LFJ V2.2
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.LfjV22Monad,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0x7E19B0d2d2D3A9C8dD05c72acE0EA5398c09d381"),
+		traderjoe.DefaultBinSteps,
+	))
+
+	// LFJ
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.LfjV22Monad,
+		common.HexToAddress("0xe32D45C2B1c17a0fE0De76f1ebFA7c44B7810034"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiMonad,
+		common.HexToAddress("0x8c7d3063579BdB0b90997e18A770eaE32E1eBb08"),
+		common.HexToAddress("0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"),
+		izumi.ExtendedFees,
+	))
+
+	// MondayTrade
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.MondayTrade,
+			common.HexToAddress("0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21"),
+			append(uniswap.DefaultV3Fees, 300),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.MondayTrade,
 				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
 			},
 		),

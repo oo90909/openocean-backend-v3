@@ -79,37 +79,41 @@ type ApproxState struct {
 }
 
 func (hc *pendleClient) marketMakers(chainId chain.ChainId) (*marketMakers, error) {
-	u := hc.apiUrl.JoinPath("core", "v1", chainId.String(), "markets", "active")
-	q := u.Query()
-	u.RawQuery = q.Encode()
-	req, _ := http.NewRequest(http.MethodGet, u.String(), nil)
-	res, err := hc.c.Do(req)
-	if err != nil {
-		return nil, err
-	}
+	allMarkets := &marketMakers{}
+	for _, ep := range []string{"active", "inactive"} {
+		url := hc.apiUrl.JoinPath("core", "v1", chainId.String(), "markets", ep)
+		req, _ := http.NewRequest(http.MethodGet, url.String(), nil)
+		res, err := hc.c.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		defer res.Body.Close()
 
-	defer res.Body.Close()
-	data, err := io.ReadAll(res.Body)
-	if err != nil {
-		return nil, err
-	}
+		body, err := io.ReadAll(res.Body)
+		if err != nil {
+			return nil, err
+		}
 
-	var mm marketMakers
-	err = json.Unmarshal(data, &mm)
-	if err != nil {
-		return nil, err
-	}
+		var mm marketMakers
+		if err := json.Unmarshal(body, &mm); err != nil {
+			return nil, err
+		}
 
-	return &mm, nil
+		allMarkets.Markets = append(allMarkets.Markets, mm.Markets...)
+	}
+	return allMarkets, nil
 }
 
 func (s *pendleState) compute(baseIn bool, pt bool, input *big.Int) *big.Int {
+	index := pyIndexCurrent(s.Index, s.ExchangeRate)
 	if s.IsExpired {
+		if pt && !baseIn {
+			return assetToSy(index, input)
+		}
 		return constants.BigZero
 	}
 
 	readState := s.State
-	index := pyIndexCurrent(s.Index, s.ExchangeRate)
 	blockTime := big.NewInt(time.Now().Unix())
 	var output *big.Int
 	comp := readState.getMarketPreCompute(blockTime, index)

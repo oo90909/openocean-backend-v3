@@ -89,5 +89,8 @@ const (
 	AerodromeCL
 	RamsesV3New
 	Snap
+	Nest
 	Octo
+	Capricorn
+	MondayTrade
 )
