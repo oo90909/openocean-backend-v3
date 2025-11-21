@@ -1044,6 +1044,17 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV3Monad, showable: true},
 		{code: name.PurpsExchangeMonad, showable: true},
 		{code: name.CloberV2Monad, showable: true},
+		{code: name.BeanV2Monad, showable: true},
+		{code: name.Octo, showable: true},
+		{code: name.OctoV2, showable: true},
+		{code: name.Capricorn, showable: true},
+		{code: name.UniswapV2Monad, showable: true},
+		{code: name.UniswapV3Monad, showable: true},
+		{code: name.UniswapV4Monad, showable: true},
+		{code: name.LfjV22Monad, showable: true},
+		{code: name.LfjV1Monad, showable: true},
+		{code: name.IzumiMonad, showable: true},
+		{code: name.MondayTrade, showable: true},
 	},
 }
 

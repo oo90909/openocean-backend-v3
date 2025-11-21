@@ -90,4 +90,7 @@ const (
 	RamsesV3New
 	Snap
 	Nest
+	Octo
+	Capricorn
+	MondayTrade
 )
