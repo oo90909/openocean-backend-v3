@@ -46,6 +46,7 @@ var coinGeckoConfigs = map[chain.ChainId]coinGeckoConfig{
 	chain.Tac:       {platform: "tac", against: "usd"},
 	chain.Plasma:    {platform: "plasma", against: "usd"},
 	chain.OpBnb:     {platform: "opbnb", against: "usd"},
+	chain.Monad:     {platform: "monad", against: "usd"},
 }
 
 type coinGeckoPrices map[string]map[string]float64
