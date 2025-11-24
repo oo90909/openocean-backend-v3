@@ -59,7 +59,7 @@ func registerMonadFactories(ctx protocol.Context) {
 			common.HexToAddress("0x19b68a2b909d96c05b623050c276fbd457de8e83"),
 			common.HexToAddress("0x6657d192273731c3cac646cc82d5f28d0cbe8ccc"),
 			common.HexToAddress("0xe424c211e2ed8a5b6d1c57fa493c41715568d238"),
-			"https://subgraph.clober.io/subgraphs/name/v2-subgraph-monad-mainnet",
+			"https://api.goldsky.com/api/public/project_clsljw95chutg01w45cio46j0/subgraphs/v2-subgraph-monad/latest/gn",
 			true,
 			100,
 		),
