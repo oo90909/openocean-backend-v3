@@ -157,7 +157,7 @@ func registerMonadFactories(ctx protocol.Context) {
 	// LFJ
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
-		name.LfjV22Monad,
+		name.LfjV1Monad,
 		common.HexToAddress("0xe32D45C2B1c17a0fE0De76f1ebFA7c44B7810034"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
