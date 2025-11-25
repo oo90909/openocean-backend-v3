@@ -77,4 +77,5 @@ const (
 	ParallelEth           ProtocolName = "Parallel"
 	CAPEth                ProtocolName = "CAP"
 	YalaPSM               ProtocolName = "Yala PSM"
+	RenzoEth              ProtocolName = "Renzo"
 )

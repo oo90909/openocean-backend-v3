@@ -28,4 +28,5 @@ var (
 	OvernightLinea       ProtocolName = "Overnight"
 	EtherexV2            ProtocolName = "EtherexV2"
 	Etherex              ProtocolName = "Etherex"
+	RenzoLinea           ProtocolName = "Renzo"
 )

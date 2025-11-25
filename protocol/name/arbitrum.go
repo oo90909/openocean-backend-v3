@@ -78,4 +78,5 @@ const (
 	PendleArb             ProtocolName = "Pendle"
 	OmniArb               ProtocolName = "Omni"
 	OmniV3Arb             ProtocolName = "OmniV3"
+	RenzoArb              ProtocolName = "Renzo"
 )

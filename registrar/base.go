@@ -885,6 +885,15 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
+	// HypDuel
+	ctx.MustRegisterFactory(staking.NewHypDuelProtocolFactory(
+		ctx,
+		name.HypDuelBase,
+		common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"),
+		token.NewPartialToken(chain.Base, common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"), 18),
+		token.NewPartialToken(chain.Base, common.HexToAddress("0xb3b32f9f8827d4634fe7d973fa1034ec9fddb3b3"), 18),
+	))
+
 	ctx.MustRegisterFactory(
 		solidly.NewSolidlyLikeProtocolFactory(
 			ctx,
@@ -1038,4 +1047,20 @@ func registerBaseCurves(ctx protocol.Context) {
 			curve.V2Config{Gas: 200_000, PoolToken: common.HexToAddress("0x6e53131F68a034873b6bFA15502aF094Ef0c5854")},
 		),
 	)
+
+	//renzo
+	ctx.MustRegisterFactory(
+		staking.NewrenzoArbProtocolFactory(
+			ctx,
+			name.RenzoBase,
+			token.EtherOnChain(ctx.ChainId()),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452"), 18), //wsteth
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x2416092f143378750bb29b79eD961ab195CcEea5"), 18), //ezeth
+			common.HexToAddress("0x174A0ed7C1989fa693B2Cf93c5162e07d9478Efe"),                                        //oracleWeth
+			common.HexToAddress("0xB88BAc61a4Ca37C43a3725912B1f472c9A5bc061"),                                        //oracleWstETH
+			common.HexToAddress("0x766A4df76Cb091C41De22F75b6BD6733fb730357"),                                        //proxy
+		),
+	)
+
 }
