@@ -463,6 +463,35 @@ func registerHyperFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Nest
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.NestV2,
+			common.HexToAddress("0x889Fd0aDA8453C7619cD7f11E9029a1f0848Fdf5"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0x889Fd0aDA8453C7619cD7f11E9029a1f0848Fdf5"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.NestV3,
+		common.HexToAddress("0xF77Bd082c627aA54591cF2f2EaA811fd1AB3b1F3"),
+		algebra.Config{
+			Variant:        variant.Nest,
+			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
+			FlatTicks:      true,
+		},
+	))
+
 	registerHyperCurves(ctx)
 }
 

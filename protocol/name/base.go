@@ -77,4 +77,5 @@ const (
 	AerodromeCL            ProtocolName = "AerodromeCL"
 	RenzoBase              ProtocolName = "Renzo"
 	HypDuelBase            ProtocolName = "HypDuel"
+	HydrexClassic          ProtocolName = "HydrexClassic"
 )

@@ -194,6 +194,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SquadSwapV3, showable: true},
 		{code: name.UnchainX, showable: true},
 		{code: name.CoinHain, showable: true},
+		{code: name.DNA, showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
@@ -421,6 +422,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RenzoBase, showable: true},
 		{code: name.HypDuelBase, showable: true},
 
+		{code: name.HydrexClassic, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -1012,6 +1014,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UltraSolidV3, showable: true},
 		{code: name.HybraCLV4, showable: true},
 		{code: name.RamsesV3CLNewHyper, showable: true},
+		{code: name.NestV2, showable: true},
+		{code: name.NestV3, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},
@@ -1047,6 +1051,17 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PancakeV3Monad, showable: true},
 		{code: name.PurpsExchangeMonad, showable: true},
 		{code: name.CloberV2Monad, showable: true},
+		{code: name.BeanV2Monad, showable: true},
+		{code: name.Octo, showable: true},
+		{code: name.OctoV2, showable: true},
+		{code: name.Capricorn, showable: true},
+		{code: name.UniswapV2Monad, showable: true},
+		{code: name.UniswapV3Monad, showable: true},
+		{code: name.UniswapV4Monad, showable: true},
+		{code: name.LfjV22Monad, showable: true},
+		{code: name.LfjV1Monad, showable: true},
+		{code: name.IzumiMonad, showable: true},
+		{code: name.MondayTrade, showable: true},
 	},
 }
 
