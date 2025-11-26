@@ -1,8 +1,11 @@
 package registrar
 
 import (
+	"math/big"
+
 	"backend.v3/config"
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/clober"
@@ -217,6 +220,38 @@ func registerMonadFactories(ctx protocol.Context) {
 			FlatTicks:      true,
 		},
 	))
+
+	// ZkSwapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ZkSwapMonad,
+		common.HexToAddress("0x0ff16867BcaC3C5fdc2dc73558e3F8e2ed89EEA2"),
+		&uniswap.Fee{
+			Numerator:   100,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(common.HexToAddress("0x0ff16867BcaC3C5fdc2dc73558e3F8e2ed89EEA2"), uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ZkSwapV3Monad,
+			common.HexToAddress("0xf5Cf2b71B8B368c84C4C4903AF453E790d392285"),
+			append(uniswap.DefaultV3Fees, 400, 1000, 2000, 5000, 20000, 30000),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.ZkSwap,
+				StateMulticall:      common.HexToAddress("0x804C44cec51b24E9f20447f8d21ba153403280d1"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
 
 	registerMonadCurves(ctx)
 
