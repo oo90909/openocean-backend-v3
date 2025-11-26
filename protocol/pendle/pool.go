@@ -113,8 +113,7 @@ func (p *pendleProtocol) Compute(from token.Token, to token.Token, blockNumber u
 
 func (p *pendleProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := b.EffectiveInput()
-	receiver := b.Receiver()
-
+	receiver := p.Receiver(b, args)
 	var data []byte
 	bias := big.NewInt(4 + 32*2)
 	if from.Equals(p.base) {
