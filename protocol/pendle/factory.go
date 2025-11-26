@@ -126,6 +126,7 @@ func (f *PendleProtocolFactory) refreshProtocols(ch <-chan []markets) {
 					p.EnsureBaseProtocol(f, market)
 					p.Abi = abis.Get(pendle.PendleMarketABI)
 					p.LogSubscriberConfig.PollingBlocks = f.ChainId().BlocksInDuration(3 * time.Second)
+					p.Flgs.Sendable = true
 					//f.protocols.Store(base.Address(), p)
 					ps, ok := protocols[base.Address()]
 					if !ok {
