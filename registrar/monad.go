@@ -2,16 +2,27 @@ package registrar
 
 import (
 	"backend.v3/config"
+	"backend.v3/constants/chain"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/clober"
+	"backend.v3/protocol/curve"
 	"backend.v3/protocol/izumi"
+	"backend.v3/protocol/kuru"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
+	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
+
+var monadTokens = map[string]token.Token{
+	"ausd":  token.NewPartialToken(chain.Monad, common.HexToAddress("0x00000000eFE302BEAA2b3e6e1b18d08D69a9012a"), 6),
+	"usdc":  token.NewPartialToken(chain.Monad, common.HexToAddress("0x754704Bc059F8C67012fEd69BC8A327a5aafb603"), 6),
+	"usdt0": token.NewPartialToken(chain.Monad, common.HexToAddress("0xe7cd86e13AC4309349F30B3435a9d337750fC82D"), 6),
+}
 
 func registerMonadFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wmonad, nil))
@@ -187,4 +198,56 @@ func registerMonadFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Kuru
+	ctx.MustRegisterFactory(kuru.NewKuruProtocolFactory(
+		ctx,
+		name.KuruMonad,
+		common.HexToAddress("0xd651346d7c789536ebf06dc72aE3C8502cd695CC"),
+		"https://api.kuru.io/",
+	))
+
+	// AethonSwap
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.AethonSwap,
+		common.HexToAddress("0x05aA1d36F78D1242C40b3680d38EB1feE7060c20"),
+		algebra.Config{
+			Variant:        variant.AethonSwap,
+			StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
+			FlatTicks:      true,
+		},
+	))
+
+	registerMonadCurves(ctx)
+
+}
+
+func registerMonadCurves(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Monad)
+
+	// CurveV1
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.CurveMonad,
+			common.HexToAddress("0x876420EE55cB0F155b48F4981ca9E2dCa0Be480c"),
+		).AddNg(
+			common.HexToAddress("0x2d84d79c852f6842abe0304b70bbaa1506add457"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4917a5ec9fCb5e10f47CBB197aBe6aB63be81fE8"), 18), // AZND
+			monadTokens["ausd"],
+		).AddNg(
+			common.HexToAddress("0x942644106B073E30D72c2C5D7529D5C296ea91ab"),
+			monadTokens["ausd"],
+			monadTokens["usdc"],
+			monadTokens["usdt0"],
+		).AddNg(
+			common.HexToAddress("0x269b47978f4348c96f521658ef452ff85906fcfe"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9c82eB49B51F7Dc61e22Ff347931CA32aDc6cd90"), 18), // loAZND
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4917a5ec9fCb5e10f47CBB197aBe6aB63be81fE8"), 18), // AZND
+		).AddNg(
+			common.HexToAddress("0x1E8D78e9b3f0152D54d32904B7933f1cFE439Df1"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x336D414754967C6682B5A665C7DAF6F1409E63e8"), 18), // MUBOND
+			monadTokens["ausd"],
+		),
+	)
 }
