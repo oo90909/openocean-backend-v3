@@ -479,6 +479,8 @@ func registerSonicFactories(ctx protocol.Context) {
 		common.HexToAddress("0x4726eb55c37f0353f6d5011b5652d44a87d60fc3"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x7761659f9e9834ad367e4d25e0306ba7a4968daf"),
+	).Disable(
+		common.HexToAddress("0x2e04647bbaBBa96E5EaBfAEf44750fde8149837F"),
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
 		ctx,
