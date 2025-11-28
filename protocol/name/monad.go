@@ -20,4 +20,7 @@ var (
 	LfjV1Monad         ProtocolName = "LFJV1"
 	IzumiMonad         ProtocolName = "iZUMi"
 	MondayTrade        ProtocolName = "MondayTrade"
+	KuruMonad          ProtocolName = "Kuru"
+	AethonSwap         ProtocolName = "AethonSwap"
+	CurveMonad         ProtocolName = "Curve"
 )

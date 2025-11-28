@@ -93,4 +93,5 @@ const (
 	Octo
 	Capricorn
 	MondayTrade
+	AethonSwap
 )

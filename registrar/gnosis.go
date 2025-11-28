@@ -153,6 +153,21 @@ func registerGnosisFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SushiSwapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SushiSwapV3Gnosis,
+			common.HexToAddress("0xf78031CBCA409F2FB6876BDFDBc1b2df24cF9bEf"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SushiSwapV3,
+				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+			},
+		),
+	)
+
 	registerGnosisCurves(ctx)
 }
 

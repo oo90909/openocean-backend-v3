@@ -781,6 +781,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedGnosis, showable: true},
 		{code: name.ZCHF, showable: true},
 		{code: name.BalancerV3ReClammGnosis, showable: true},
+		{code: name.SushiSwapV3Gnosis, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -1062,6 +1063,11 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.LfjV1Monad, showable: true},
 		{code: name.IzumiMonad, showable: true},
 		{code: name.MondayTrade, showable: true},
+		{code: name.KuruMonad, showable: true},
+		{code: name.AethonSwap, showable: true},
+		{code: name.CurveMonad, showable: true},
+		{code: name.ZkSwapMonad, showable: true},
+		{code: name.ZkSwapV3Monad, showable: true},
 	},
 }
 
