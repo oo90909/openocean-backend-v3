@@ -49,6 +49,7 @@ type ChainConfig struct {
 	PollingHeaders         bool       `yaml:"pollingHeaders"`
 	Partitions             Partitions `yaml:"partitions"`
 	Debug                  bool       `yaml:"debug"`
+	ArbitrageContract      string     `yaml:"arbitrageContract"`
 }
 
 type config struct {

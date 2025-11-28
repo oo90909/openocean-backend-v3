@@ -33,6 +33,7 @@ var (
 	Erc20Abi        = Get(erc20.ERC20ABI)
 	CallerAbi       = Get(openocean.OpenOceanCallerABI)
 	ExchangeAbi     = Get(openocean.OpenOceanExchangeABI)
+	ArbitrageAbi    = Get(openocean.ArbitrageExchangeABI)
 	Permit2Abi      = Get(uniswap.Permit2ABI)
 	ChainlinkAbi, _ = abi.JSON(strings.NewReader(`[
         {

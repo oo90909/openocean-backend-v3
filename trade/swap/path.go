@@ -235,7 +235,7 @@ func (pf *pathFinder) buildCalls(b *trade.CallsBuilder) *trade.CallsBuilder {
 	return b
 }
 
-func (pf *pathFinder) description() trade.Path {
+func (pf *pathFinder) description() []trade.Route {
 	routes := make([]trade.Route, 0, 1)
 	if pf.distribution != nil {
 		for i, parts := range pf.distribution.Distribution() {
@@ -244,12 +244,7 @@ func (pf *pathFinder) description() trade.Path {
 			}
 		}
 	}
-	return trade.Path{
-		From:   pf.from.Hex(),
-		To:     pf.to.Hex(),
-		Parts:  pf.partition,
-		Routes: routes,
-	}
+	return routes
 }
 
 func (pf *pathFinder) tradingFeeChargeable() bool {

@@ -81,5 +81,10 @@ func (b *QuoteBuilder) ProtocolOutputs() map[string]*big.Int {
 }
 
 func (b *QuoteBuilder) Path() trade.Path {
-	return b.pf.description()
+	return trade.Path{
+		From:   b.pf.from.Hex(),
+		To:     b.pf.to.Hex(),
+		Parts:  b.pf.partition,
+		Routes: b.pf.description(),
+	}
 }

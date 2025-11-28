@@ -95,6 +95,9 @@ func (r *Route) Description(parts uint8) trade.Route {
 	for i := 0; i < len(r.subRoutes); i++ {
 		sr := r.subRoutes[i]
 		desc := sr.description(idx)
+		if len(desc.Dexes) == 0 {
+			continue
+		}
 		var prev, next *subRoute
 		if i > 0 {
 			prev = r.subRoutes[i-1]
@@ -164,16 +167,16 @@ func (*noopProtocol) Compute(from token.Token, to token.Token, blockNumber uint6
 	return nil
 }
 
-func (r *Route) reduce(ps set.Set[protocol.Protocol]) *Route {
-	for _, sr := range r.subRoutes {
-		for i, p := range sr.protocols {
-			if ps.Has(p) {
-				sr.protocols[i] = &noopProtocol{Protocol: p}
-			}
-		}
-	}
-	return r
-}
+// func (r *Route) reduce(ps set.Set[protocol.Protocol]) *Route {
+// 	for _, sr := range r.subRoutes {
+// 		for i, p := range sr.protocols {
+// 			if ps.Has(p) {
+// 				sr.protocols[i] = &noopProtocol{Protocol: p}
+// 			}
+// 		}
+// 	}
+// 	return r
+// }
 
 func overlap(reg protocol.Registry, first *Route, second *Route) (bool, set.Set[protocol.Protocol]) {
 	for _, firstSubRoute := range first.subRoutes {
@@ -213,7 +216,7 @@ func Reduce(reg protocol.Registry, routes []*Route) []*Route {
 	}
 
 	removed := set.NewMapSet[*Route]()
-	for i := 0; i < len(routes); i++ {
+	for i := range routes {
 		first := routes[i]
 		if !removed.Has(first) {
 			for j := i + 1; j < len(routes); j++ {
