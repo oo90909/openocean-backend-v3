@@ -49,19 +49,24 @@ type PoolQuery func(c *graphql.Client, skip int) ([]V2GraphPool, error)
 var (
 	defaultPoolQuery PoolQuery = func(c *graphql.Client, skip int) ([]V2GraphPool, error) {
 		var q struct {
-			Pools []V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true, totalLiquidity_gt: 1000, poolType_not_in: $excluded})"`
+			Pools []V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true, totalLiquidity_gt: 1000})"`
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		err := c.Query(ctx, &q, map[string]any{
-			"skip": graphql.Int(skip),
-			"excluded": []graphql.String{
-				graphql.String(PoolTypeStable),
-				graphql.String(PoolTypeMetaStable),
-				graphql.String(PoolTypeComposableStable),
-				graphql.String(PoolTypeStableSurge),
-			},
-		})
+		err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
+		if err != nil {
+			return nil, err
+		}
+		return q.Pools, nil
+	}
+
+	GnosisPoolQuery PoolQuery = func(c *graphql.Client, skip int) ([]V2GraphPool, error) {
+		var q struct {
+			Pools []V2GraphPool `graphql:"pools(first: 1000, skip: $skip, orderBy: totalLiquidity, orderDirection: desc, where: {swapEnabled: true, totalLiquidity_gt: 1000, poolType: $poolType})"`
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip), "poolType": graphql.String("Weighted")})
 		if err != nil {
 			return nil, err
 		}
@@ -70,17 +75,11 @@ var (
 
 	BeraSwapPoolQuery PoolQuery = func(c *graphql.Client, skip int) ([]V2GraphPool, error) {
 		var q struct {
-			PoolGetPools []V2BeraGraphPool `graphql:"poolGetPools(first: 1000, skip: $skip, where: {chainIn: BERACHAIN, poolTypeNotIn: $excluded})"`
+			PoolGetPools []V2BeraGraphPool `graphql:"poolGetPools(first: 1000, skip: $skip, where: {chainIn: BERACHAIN})"`
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		err := c.Query(ctx, &q, map[string]any{
-			"skip": graphql.Int(skip),
-			"excluded": []GqlPoolType{
-				PoolStable,
-				PoolComposableStable,
-			},
-		})
+		err := c.Query(ctx, &q, map[string]any{"skip": graphql.Int(skip)})
 		if err != nil {
 			return nil, err
 		}
