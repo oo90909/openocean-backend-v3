@@ -62,7 +62,7 @@ func registerGnosisFactories(ctx protocol.Context) {
 		name.BalancerV2Gnosis,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
 		config.TheGraphUrl("EJezH1Cp31QkKPaBDerhVPRWsKVZLrDfzjrLqpmv6cGg"),
-		balancer.GnosisPoolQuery,
+		nil,
 	))
 
 	// UniswapV3 == Oku

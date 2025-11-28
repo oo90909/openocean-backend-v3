@@ -24,6 +24,8 @@ import (
 
 type PoolType string
 
+type GqlPoolType string
+
 // PoolTypes
 const (
 	PoolTypeStable           PoolType = "Stable"
@@ -37,6 +39,9 @@ const (
 	PoolTypeGyroE PoolType = "GyroE"
 
 	PoolTypeReClamm PoolType = "ReClamm"
+
+	PoolStable           GqlPoolType = "STABLE"
+	PoolComposableStable GqlPoolType = "COMPOSABLE_STABLE"
 )
 
 var maxLimit = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 255), constants.BigOne)
