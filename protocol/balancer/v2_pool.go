@@ -24,8 +24,6 @@ import (
 
 type PoolType string
 
-type GqlPoolType string
-
 // PoolTypes
 const (
 	PoolTypeStable           PoolType = "Stable"
@@ -39,9 +37,6 @@ const (
 	PoolTypeGyroE PoolType = "GyroE"
 
 	PoolTypeReClamm PoolType = "ReClamm"
-
-	PoolStable           GqlPoolType = "STABLE"
-	PoolComposableStable GqlPoolType = "COMPOSABLE_STABLE"
 )
 
 var maxLimit = new(big.Int).Sub(new(big.Int).Lsh(constants.BigOne, 255), constants.BigOne)
@@ -204,23 +199,23 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 	// }
 
 	switch PoolType(p.PoolType) {
-	case PoolTypeStable, PoolTypeMetaStable:
-		pr := &balancerV2StableProtocol{
-			baseBalanceV2Protocol: baseBalanceV2Protocol{
-				vault:    f.Address,
-				poolId:   common.HexToHash(string(p.Id)),
-				poolType: PoolType(p.PoolType),
-				tokens:   p.tokens,
-				backends: backends,
-			},
-		}
-		pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
-		pr.EnsureBaseProtocol(f, address)
-		pr.Flgs.Sendable = true
-		pr.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
-		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
-		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
-		return pr
+	// case PoolTypeStable, PoolTypeMetaStable:
+	// 	pr := &balancerV2StableProtocol{
+	// 		baseBalanceV2Protocol: baseBalanceV2Protocol{
+	// 			vault:    f.Address,
+	// 			poolId:   common.HexToHash(string(p.Id)),
+	// 			poolType: PoolType(p.PoolType),
+	// 			tokens:   p.tokens,
+	// 			backends: backends,
+	// 		},
+	// 	}
+	// 	pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
+	// 	pr.EnsureBaseProtocol(f, address)
+	// 	pr.Flgs.Sendable = true
+	// 	pr.Abi = abis.Get(balancer.BalancerV2MetaStablePoolABI)
+	// 	pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+	// 	pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
+	// 	return pr
 
 	case PoolTypeWeighted:
 		pr := &balancerV2WeightedProtocol{
@@ -240,23 +235,23 @@ func (p *V2Pool) createProtocol(f *BalancerV2ProtocolFactory, protocols map[stri
 		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
 		return pr
 
-	case PoolTypeComposableStable:
-		pr := &balancerV2ComposableStableProtocol{
-			baseBalanceV2Protocol: baseBalanceV2Protocol{
-				vault:    f.Address,
-				poolId:   common.HexToHash(string(p.Id)),
-				poolType: PoolType(p.PoolType),
-				tokens:   p.tokens,
-				backends: backends,
-			},
-		}
-		pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
-		pr.EnsureBaseProtocol(f, address)
-		pr.Flgs.Sendable = true
-		pr.Abi = abis.Get(balancer.BalancerV2ComposableStablePoolABI)
-		pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
-		pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
-		return pr
+	// case PoolTypeComposableStable:
+	// 	pr := &balancerV2ComposableStableProtocol{
+	// 		baseBalanceV2Protocol: baseBalanceV2Protocol{
+	// 			vault:    f.Address,
+	// 			poolId:   common.HexToHash(string(p.Id)),
+	// 			poolType: PoolType(p.PoolType),
+	// 			tokens:   p.tokens,
+	// 			backends: backends,
+	// 		},
+	// 	}
+	// 	pr.EnsureStatefulLogSubscriber(f.Context(), []common.Address{address}, pr.processLog)
+	// 	pr.EnsureBaseProtocol(f, address)
+	// 	pr.Flgs.Sendable = true
+	// 	pr.Abi = abis.Get(balancer.BalancerV2ComposableStablePoolABI)
+	// 	pr.LogSubscriberConfig.Collaterals = []common.Address{f.Address}
+	// 	pr.LogSubscriberConfig.PollingBlocks = pr.ChainId().BlocksInDuration(10 * time.Second)
+	// 	return pr
 
 	case PoolTypeGyro2:
 		pr := &gyro2Protocol{
