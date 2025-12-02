@@ -754,7 +754,7 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// UniswapV4
-	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithLens(
 		ctx,
 		name.UniswapV4,
 		common.HexToAddress("0x000000000004444c5dc75cB358380D2e3dE08A90"),
@@ -762,6 +762,7 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"),
 		config.TheGraphUrl("DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G"),
 		nil,
+		common.HexToAddress("0xda6162AE4010C8fb66548254bA6721c166806E80"),
 	))
 
 	// Fluid
