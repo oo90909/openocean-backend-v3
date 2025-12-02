@@ -459,6 +459,8 @@ func registerPolygonFactories(ctx protocol.Context) {
 			Variant:        variant.QuickswapV3,
 			StateMulticall: common.HexToAddress("0x6Ef7263a1c04e87d7A24C001e6E5B01B32FEDd08"),
 		},
+	).Disable(
+		common.HexToAddress("0x5baAFFA2CB0f71aF28A1BD9dCfbb98c95b52fB20"),
 	))
 
 	// MeshSwap
