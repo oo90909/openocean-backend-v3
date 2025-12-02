@@ -204,6 +204,7 @@ func (f *AlgebraProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 				Err(err).
 				Msg("failed to get protocol")
 		}
+		return nil
 	}
 	if f.disabled.Has(p.Id()) {
 		return nil
