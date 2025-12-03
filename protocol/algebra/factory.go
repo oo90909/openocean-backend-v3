@@ -160,13 +160,15 @@ type AlgebraProtocolFactory struct {
 	nilsInStorage set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
 	config        Config
+	disabled      set.Set[string]
 }
 
-func NewAlgebraProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, config Config) protocol.Factory {
+func NewAlgebraProtocolFactory(ctx protocol.Context, name name.ProtocolName, factory common.Address, config Config) *AlgebraProtocolFactory {
 	f := &AlgebraProtocolFactory{
 		nils:          set.NewSyncMapSet[string](),
 		nilsInStorage: set.NewSyncMapSet[string](),
 		config:        config,
+		disabled:      set.NewMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{factory}, f.processLog)
 	if config.Deployer == constants.ZeroAddress {
@@ -202,6 +204,9 @@ func (f *AlgebraProtocolFactory) GetProtocols(from token.Token, to token.Token) 
 				Err(err).
 				Msg("failed to get protocol")
 		}
+		return nil
+	}
+	if f.disabled.Has(p.Id()) {
 		return nil
 	}
 	return []protocol.Protocol{p}
@@ -344,4 +349,11 @@ func (f *AlgebraProtocolFactory) AfterCalled(from token.Token, to token.Token, c
 		}
 	}
 	return nil
+}
+
+func (f *AlgebraProtocolFactory) Disable(pools ...common.Address) *AlgebraProtocolFactory {
+	for _, pool := range pools {
+		f.disabled.Add(pool.Hex())
+	}
+	return f
 }
