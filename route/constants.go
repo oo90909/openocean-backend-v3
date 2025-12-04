@@ -408,6 +408,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Flare, common.HexToAddress("0x26A1faB310bd080542DC864647d05985360B16A5"), 18, "flrETH", "Flare Staked Ether"),
 		token.NewCachedToken(chain.Flare, common.HexToAddress("0xFbDa5F676cB37624f28265A144A48B0d6e87d3b6"), 6, "USDC.e", "Bridged USDC (Stargate)"),
 		token.NewCachedToken(chain.Flare, common.HexToAddress("0xe7cd86e13AC4309349F30B3435a9d337750fC82D"), 6, "USD₮0", "USD₮0"),
+		token.NewCachedToken(chain.Flare, common.HexToAddress("0xAd552A648C74D49E10027AB8a618A3ad4901c5bE"), 6, "FXRP", "FXRP"),
 	},
 	chain.MonadTest: {
 		token.EtherOnChain(chain.MonadTest),
