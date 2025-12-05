@@ -114,6 +114,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CAPEth, showable: true},
 		{code: name.YalaPSM, showable: true},
 		{code: name.RenzoEth, showable: true},
+		{code: name.CypherethV2, showable: true},
+		{code: name.CypherethV4, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -342,6 +344,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniArb, showable: true},
 		{code: name.OmniV3Arb, showable: true},
 		{code: name.RenzoArb, showable: true},
+		{code: name.BalancerV3ReClammArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -470,7 +473,6 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.EtherexV2, showable: true},
 		{code: name.Etherex, showable: true},
 		{code: name.RenzoLinea, showable: true},
-
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
