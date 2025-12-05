@@ -89,6 +89,7 @@ bsc:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: 0x5dd77e04f2d2f5254df874c0c59e2923a6f2b343
 
 avax:
     websocketUrl: "wss://api-avalanche-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4/ext/bc/C/rpc"
