@@ -72,7 +72,13 @@
             }
         ],
         "name": "execute",
-        "outputs": [],
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "profit",
+                "type": "uint256"
+            }
+        ],
         "stateMutability": "payable",
         "type": "function"
     }
