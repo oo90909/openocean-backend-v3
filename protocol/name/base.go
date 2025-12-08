@@ -78,4 +78,5 @@ const (
 	RenzoBase              ProtocolName = "Renzo"
 	HypDuelBase            ProtocolName = "HypDuel"
 	HydrexClassic          ProtocolName = "HydrexClassic"
+	HypeduelBase            ProtocolName = "Hypeduel"
 )

@@ -1,4 +1,4 @@
-package staking
+package Hypeduel
 
 import (
 	"errors"
@@ -139,24 +139,37 @@ var HypABI, _ = abi.JSON(strings.NewReader(`[
 ]
 `))
 
-func (p *HypDuelProtocol) Supports(t token.Token) bool {
-	return t.Equals(p.ROBOXING) || t.Equals(p.B3)
+var (
+	TokenA = "0x058dACd434464Db23e8299465D4eA0D0589350e7"
+	TokenB = "0x3A3EB2EA4B1163b95047455D51bDd08f8942f6F2"
+	TokenC = "0x421514e081a069f93d5cb3f9411e7e58ca59a6da"
+	TokenD = "0x0eE5BEA3D76E3A23cc7e156b8306D2225383947a"
+)
+
+func (p *HypeduelProtocol) Supports(t token.Token) bool {
+	fmt.Println(" Checking if HypeduelProtocol Supports function ")
+	addr := t.Address().String()
+
+	return addr == p.B3.Address().String() ||
+		addr == TokenA ||
+		addr == TokenB ||
+		addr == TokenC ||
+		addr == TokenD
 }
 
-type HypDuelProtocol struct {
-	protocol.BaseStatefulProtocol[HypDuelState]
-	ROBOXING token.Token
-	B3       token.Token
+type HypeduelProtocol struct {
+	protocol.BaseStatefulProtocol[HypeduelState]
+	asset token.Token
+	B3    token.Token
 }
 
-type HypDuelProtocolFactory struct {
+type HypeduelProtocolFactory struct {
 	protocol.BaseFactory
-	ROBOXING token.Token
-	B3       token.Token
-	protocol *HypDuelProtocol
+	B3        token.Token
+	protocols map[common.Address]protocol.Protocol
 }
 
-type HypDuelState struct {
+type HypeduelState struct {
 	currentRaisedInCurve *big.Int `json:"cri"`
 	circulatingSupply    *big.Int `json:"cs"`
 	//withdraw合约需要的
@@ -169,12 +182,16 @@ type HypDuelState struct {
 
 }
 
-func (f *HypDuelProtocolFactory) GetProtocols(from, to token.Token) []protocol.Protocol {
-	if from.Equals(to) {
-		return nil
+func (f *HypeduelProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+
+	var asset token.Token
+	if from.Equals(f.B3) {
+		asset = to
+	} else {
+		asset = from
 	}
-	p := f.protocol
-	if p.Supports(to) && p.Supports(from) {
+	if p, ok := f.protocols[asset.Address()]; ok {
+		fmt.Println(" Found HypeduelProtocol in GetProtocols ")
 		return []protocol.Protocol{p}
 	}
 	return nil
@@ -189,7 +206,8 @@ func (f *HypDuelProtocolFactory) GetProtocols(from, to token.Token) []protocol.P
 // scaledCurveExponent *uint256.Int, //   UD60x18 public scaledCurveExponent; // 1 / (1 + aggressivenessFactor)
 //uint256 public totalRaisedBonding; // Total trading tokens raised during bonding
 
-func (p *HypDuelProtocol) Calls() []*multicall.ContractCall {
+func (p *HypeduelProtocol) Calls() []*multicall.ContractCall {
+	fmt.Println(" Creating HypeduelProtocol Calls function ")
 	// 返回一个空的 ContractCall 指针切片
 	mc := multicall.NewContract(p.Address(), &HypABI)
 
@@ -203,9 +221,10 @@ func (p *HypDuelProtocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-func (p *HypDuelProtocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *HypeduelProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	fmt.Println(" Normalizing Hypeduel State ")
 	raws := raw.([]any)
-	return &HypDuelState{
+	return &HypeduelState{
 		currentRaisedInCurve: raws[0].(*big.Int),
 		circulatingSupply:    raws[1].(*big.Int),
 		targetAmount:         raws[2].(*big.Int),
@@ -215,33 +234,60 @@ func (p *HypDuelProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 }
 
-func NewHypDuelProtocolFactory(ctx protocol.Context, name name.ProtocolName, hypDuel common.Address, ROBOXING token.Token, B3 token.Token) protocol.Factory {
+func NewHypeduelProtocolFactory(ctx protocol.Context, name name.ProtocolName, Hypeduel common.Address, asset token.Token, B3 token.Token) *HypeduelProtocolFactory {
+	fmt.Println(" Creating HypeduelProtocolFactory ")
 
-	f := &HypDuelProtocolFactory{ROBOXING: ROBOXING, B3: B3}
-	f.EnsureBaseFactory(ctx, hypDuel, name) //必须加，第二个参数是factory地址
-
-	p := &HypDuelProtocol{ROBOXING: ROBOXING, B3: B3}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{hypDuel}, nil)
-
-	p.EnsureBaseProtocol(f, hypDuel)
-	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
-	p.Flgs.Sendable = true
-	f.protocol = p
+	f := &HypeduelProtocolFactory{B3: B3, protocols: make(map[common.Address]protocol.Protocol)}
+	f.EnsureBaseFactory(ctx, Hypeduel, name) //必须加，第二个参数是factory地址
 
 	return f
 }
 
+// Add 方法向 HypeduelProtocolFactory 添加一个新的协议模块
+// 参数:
+//   - module: common.Address 类型，表示要添加的模块地址
+//
+// 返回值:
+//   - *HypeduelProtocolFactory: 返回工厂实例本身，支持链式调用
+func (f *HypeduelProtocolFactory) Add(module token.Token) *HypeduelProtocolFactory {
+	fmt.Println(" Adding module to HypeduelProtocolFactory ")
+	p := &HypeduelProtocol{asset: module, B3: f.B3}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{module.Address()}, p.ProcessLog)
+	// 确保协议能够订阅和处理状态日志
+	// 参数包括上下文、模块地址列表和日志处理函数
+	p.LogSubscriberConfig.Transfers = []token.Token{module, f.B3}
+	// 配置代币转账监听器，设置要监控的代币类型
+	p.EnsureBaseProtocol(f, module.Address())
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
+	p.Flgs.Sendable = true
+
+	// 设置协议标志
+	f.protocols[module.Address()] = p
+	return f
+	// 将新创建的协议实例存储到工厂的协议映射中
+	// 使用模块地址作为键
+}
+
+// 返回工厂实例以支持链式调用
+
 // compute的标准格式
-func (p *HypDuelProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (p *HypeduelProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	fmt.Println(" Creating HypeduelProtocol Compute function ")
 
 	state := p.State(blockNumber)
 	if state == nil {
+		fmt.Println(" HypeduelProtocol Compute state is nil ")
 		return nil
 	}
 	gas := big.NewInt(250_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
-		if p.B3.Equals(from) && (p.ROBOXING.Equals(to)) {
+		fmt.Println("from is:", from.Address().Hex())
+		fmt.Println("to is:", to.Address().Hex())
+		fmt.Println("p.B3 is:", p.B3.Address().Hex())
+		fmt.Println("p.asset is:", p.asset.Address().Hex())
+		if p.B3.Equals(from) && (p.asset.Equals(to)) {
+			fmt.Println(" B3 is from ")
 			_, _, out256, _ := ComputeBondingResult(
 				uint256.MustFromBig(input),
 				uint256.MustFromBig(state.currentRaisedInCurve),
@@ -252,7 +298,8 @@ func (p *HypDuelProtocol) Compute(from token.Token, to token.Token, blockNumber 
 			)
 			output = out256.ToBig()
 
-		} else if p.ROBOXING.Equals(from) && p.B3.Equals(to) {
+		} else if p.asset.Equals(from) && p.B3.Equals(to) {
+			fmt.Println(" Asset is from ")
 			_, out256, _, _ := SellBondingCurve(uint256.MustFromBig(input),
 				uint256.NewInt(0),
 				uint256.MustFromBig(state.circulatingSupply),
@@ -263,11 +310,13 @@ func (p *HypDuelProtocol) Compute(from token.Token, to token.Token, blockNumber 
 			)
 			output = out256.ToBig()
 		}
+		fmt.Println("not at all")
 		return output, gas, nil
 	}
 }
 
-func (p *HypDuelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *HypeduelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	fmt.Println(" Creating HypeduelProtocol BuildCalls function ")
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
 	if b.FirstInRoute {
@@ -280,10 +329,10 @@ func (p *HypDuelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 
 	var call openocean.IOpenOceanCallerCallDescription
 	var data []byte
-	if p.B3.Equals(from) && p.ROBOXING.Equals(to) {
+	if p.B3.Equals(from) && p.asset.Equals(to) {
 		data, _ = HypABI.Pack("buy", amount, big.NewInt(0))
 		call = b.BuildCallWithTarget(data, p.Address())
-	} else if p.ROBOXING.Equals(from) && p.B3.Equals(to) {
+	} else if p.asset.Equals(from) && p.B3.Equals(to) {
 		data, _ = HypABI.Pack("sell", amount, big.NewInt(0))
 		call = b.BuildCallWithTarget(data, p.Address())
 	}
@@ -409,7 +458,7 @@ func ComputeBondingResult(
 	}
 
 	amountUsedForCurveF := minBigFloat(tradingForCurveF, remainingNeededF)
-	// If tradingForCurveF > remainingNeededF, we DO NOT refund; surplus stays in contract (per your requirement).
+	// If tradingForCurveF > remainingNeededF, we DO NOT refund; surplus stafys in contract (per your requirement).
 
 	// 4) newTradingRaised = currentRaisedInCurve + amountUsedForCurve
 	newTradingRaisedF := new(big.Float).Add(currentRaisedInCurveF, amountUsedForCurveF)
