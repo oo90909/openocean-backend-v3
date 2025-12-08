@@ -8,6 +8,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ambient"
 	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
@@ -975,6 +976,37 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// CypherethV2
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.CypherethV2,
+			common.HexToAddress("0xCc8e4C2998395E56D06D985ba791138Edf48a8d4"),
+			&uniswap.Fee{
+				Numerator:   500,
+				Denominator: 100000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return mc.Call("fee")
+				},
+				Normalizer: func(fee any) *big.Int {
+					return new(big.Int).Sub(big.NewInt(100000), fee.(*big.Int))
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.CypherethV4,
+		common.HexToAddress("0xfb8Ed3485EfA29a0e4bed93351dD51B59fC4b0f0"),
+		algebra.Config{
+			Variant:        variant.Cyphereth,
+			StateMulticall: common.HexToAddress("0x455821F32C84586AE39A2C4A274B03AF86ff59Cf"),
+			FlatTicks:      true,
+		},
+	))
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)
@@ -1500,6 +1532,10 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x8272E1A3dBef607C04AA6e5BD3a1A134c8ac063B"),
 			[]token.Token{dola, ethTokens["crvUsd"]},
 			curve.V1Config{Gas: 110_000},
+		).AddNg(
+			common.HexToAddress("0x06Cf5F9B93E9FCFDB33D6B3791eb152567Cd8D36"),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x476ef9ac6D8673E220d0E8BC0a810C2Dc6A2AA84"), 18),
+			ethTokens["usdc"],
 		),
 	)
 

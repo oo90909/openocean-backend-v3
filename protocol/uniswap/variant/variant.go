@@ -94,4 +94,5 @@ const (
 	Capricorn
 	MondayTrade
 	AethonSwap
+	Cyphereth
 )

@@ -824,6 +824,30 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3ReClammArb,
+		balancer.PoolTypeReClamm,
+		common.HexToAddress("0x355bD33F0033066BB3DE396a6d069be57353AD95"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableArb,
+		common.HexToAddress("0x201efd508c8DfE9DE1a13c2452863A78CB2a86Cc"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
+		common.HexToAddress("0x7c1b7A97BfAcD39975dE53e989A16c7BC4C78275"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3StableArb,
+		balancer.PoolTypeStable,
+		common.HexToAddress("0xEB1eeaBF0126d813589C3D2CfeFFE410D9aE3863"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
+	))
 
 	// Aave stata
 	ctx.MustRegisterFactory(
@@ -932,7 +956,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		),
 	)
 
-		//renzo
+	//renzo
 	ctx.MustRegisterFactory(
 		staking.NewrenzoArbProtocolFactory(
 			ctx,
