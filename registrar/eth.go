@@ -1532,10 +1532,6 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x8272E1A3dBef607C04AA6e5BD3a1A134c8ac063B"),
 			[]token.Token{dola, ethTokens["crvUsd"]},
 			curve.V1Config{Gas: 110_000},
-		).AddNg(
-			common.HexToAddress("0x06Cf5F9B93E9FCFDB33D6B3791eb152567Cd8D36"),
-			token.NewPartialToken(chain.Eth, common.HexToAddress("0x476ef9ac6D8673E220d0E8BC0a810C2Dc6A2AA84"), 18),
-			ethTokens["usdc"],
 		),
 	)
 
