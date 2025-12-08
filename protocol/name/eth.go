@@ -78,4 +78,6 @@ const (
 	CAPEth                ProtocolName = "CAP"
 	YalaPSM               ProtocolName = "Yala PSM"
 	RenzoEth              ProtocolName = "Renzo"
+	CypherethV2           ProtocolName = "CypherethV2"
+	CypherethV4           ProtocolName = "CypherethV4"
 )
