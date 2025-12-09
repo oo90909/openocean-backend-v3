@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"backend.v3/abis"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
@@ -401,7 +402,8 @@ func (r *ArbitrageRequest) TargetSwap(amount *big.Int) (swap SwapRequest) {
 	swap.DeepLevel = r.DeepLevel
 	swap.Flags = r.TargetFlags()
 	swap.Caller = r.Caller
-	swap.Account = r.Account
+	conf, _ := config.Chain(r.ChainId.Name())
+	swap.Account = common.HexToAddress(conf.ArbitrageContract)
 	swap.DisableGmxV2()
 
 	return

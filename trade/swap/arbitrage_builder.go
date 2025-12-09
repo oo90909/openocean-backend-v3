@@ -97,13 +97,13 @@ func (b *ArbitrageBuilder) Settle() {
 		calls = append(calls, cb.Calls()...)
 
 		flags := new(big.Int)
-		if !b.Request.Target.Native() {
-			flags.SetInt64(2) // TODO more flags?
-		}
+		flags.SetInt64(1) // TODO only use inner assets for now
+		// if !b.Request.Target.Native() {
+		// 	flags.SetInt64(2) // TODO more flags?
+		// }
 		desc := openocean.ArbitrageExchangeArbitrageDescription{
 			SrcToken:    b.Request.Target.Address(),
 			SrcReceiver: srcReceiver,
-			DstReceiver: cb.DstReceiver(),
 			Amount:      b.Request.Amount,
 			Flags:       flags,
 		}

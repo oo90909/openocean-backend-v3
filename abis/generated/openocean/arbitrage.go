@@ -33,7 +33,6 @@ var (
 type ArbitrageExchangeArbitrageDescription struct {
 	SrcToken    common.Address
 	SrcReceiver common.Address
-	DstReceiver common.Address
 	Amount      *big.Int
 	Flags       *big.Int
 	Permit      []byte
@@ -49,7 +48,7 @@ type IOpenOceanCaller1CallDescription struct {
 
 // ArbitrageExchangeMetaData contains all meta data concerning the ArbitrageExchange contract.
 var ArbitrageExchangeMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[{\"internalType\":\"contractIOpenOceanCaller1\",\"name\":\"caller\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"contractIERC20\",\"name\":\"srcToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"srcReceiver\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"dstReceiver\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"flags\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"permit\",\"type\":\"bytes\"}],\"internalType\":\"structArbitrageExchange.ArbitrageDescription\",\"name\":\"desc\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"uint256\",\"name\":\"target\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"gasLimit\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"internalType\":\"structIOpenOceanCaller1.CallDescription[]\",\"name\":\"calls\",\"type\":\"tuple[]\"}],\"name\":\"execute\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"profit\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[{\"internalType\":\"contractIOpenOceanCaller1\",\"name\":\"caller\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"contractIERC20\",\"name\":\"srcToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"srcReceiver\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"flags\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"permit\",\"type\":\"bytes\"}],\"internalType\":\"structArbitrageExchange.ArbitrageDescription\",\"name\":\"desc\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"uint256\",\"name\":\"target\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"gasLimit\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"internalType\":\"structIOpenOceanCaller1.CallDescription[]\",\"name\":\"calls\",\"type\":\"tuple[]\"}],\"name\":\"execute\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"profit\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"}]",
 }
 
 // ArbitrageExchangeABI is the input ABI used to generate the binding from.
@@ -198,23 +197,23 @@ func (_ArbitrageExchange *ArbitrageExchangeTransactorRaw) Transact(opts *bind.Tr
 	return _ArbitrageExchange.Contract.contract.Transact(opts, method, params...)
 }
 
-// Execute is a paid mutator transaction binding the contract method 0xd758da04.
+// Execute is a paid mutator transaction binding the contract method 0xad5919ee.
 //
-// Solidity: function execute(address caller, (address,address,address,uint256,uint256,bytes) desc, (uint256,uint256,uint256,bytes)[] calls) payable returns(uint256 profit)
+// Solidity: function execute(address caller, (address,address,uint256,uint256,bytes) desc, (uint256,uint256,uint256,bytes)[] calls) payable returns(uint256 profit)
 func (_ArbitrageExchange *ArbitrageExchangeTransactor) Execute(opts *bind.TransactOpts, caller common.Address, desc ArbitrageExchangeArbitrageDescription, calls []IOpenOceanCaller1CallDescription) (*types.Transaction, error) {
 	return _ArbitrageExchange.contract.Transact(opts, "execute", caller, desc, calls)
 }
 
-// Execute is a paid mutator transaction binding the contract method 0xd758da04.
+// Execute is a paid mutator transaction binding the contract method 0xad5919ee.
 //
-// Solidity: function execute(address caller, (address,address,address,uint256,uint256,bytes) desc, (uint256,uint256,uint256,bytes)[] calls) payable returns(uint256 profit)
+// Solidity: function execute(address caller, (address,address,uint256,uint256,bytes) desc, (uint256,uint256,uint256,bytes)[] calls) payable returns(uint256 profit)
 func (_ArbitrageExchange *ArbitrageExchangeSession) Execute(caller common.Address, desc ArbitrageExchangeArbitrageDescription, calls []IOpenOceanCaller1CallDescription) (*types.Transaction, error) {
 	return _ArbitrageExchange.Contract.Execute(&_ArbitrageExchange.TransactOpts, caller, desc, calls)
 }
 
-// Execute is a paid mutator transaction binding the contract method 0xd758da04.
+// Execute is a paid mutator transaction binding the contract method 0xad5919ee.
 //
-// Solidity: function execute(address caller, (address,address,address,uint256,uint256,bytes) desc, (uint256,uint256,uint256,bytes)[] calls) payable returns(uint256 profit)
+// Solidity: function execute(address caller, (address,address,uint256,uint256,bytes) desc, (uint256,uint256,uint256,bytes)[] calls) payable returns(uint256 profit)
 func (_ArbitrageExchange *ArbitrageExchangeTransactorSession) Execute(caller common.Address, desc ArbitrageExchangeArbitrageDescription, calls []IOpenOceanCaller1CallDescription) (*types.Transaction, error) {
 	return _ArbitrageExchange.Contract.Execute(&_ArbitrageExchange.TransactOpts, caller, desc, calls)
 }

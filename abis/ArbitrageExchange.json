@@ -19,11 +19,6 @@
                         "type": "address"
                     },
                     {
-                        "internalType": "address",
-                        "name": "dstReceiver",
-                        "type": "address"
-                    },
-                    {
                         "internalType": "uint256",
                         "name": "amount",
                         "type": "uint256"
