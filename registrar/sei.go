@@ -3,7 +3,6 @@ package registrar
 import (
 	"math/big"
 
-	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
@@ -186,14 +185,6 @@ func registerSeiFactories(ctx protocol.Context) {
 		common.HexToAddress("0x151669B501b561a52ad95574603AD52546F46Bf4"),
 		token.EtherOnChain(ctx.ChainId()),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC257361320F4514D91c05F461006CE6a0300E2d2"), 18), // spSEI
-	))
-	// USDr
-	ctx.MustRegisterFactory(staking.NewUSDrProtocolFactory(
-		ctx,
-		name.USDrSei,
-		common.HexToAddress("0xc0029b98f09c9062056c14c0329d3a114a098617"),
-		token.NewPartialToken(chain.Sei, common.HexToAddress("0x53FdD705873d8259d6d179901FC3fdcB5339f921"), 18),
-		token.NewPartialToken(chain.Sei, common.HexToAddress("0xc0029b98f09c9062056c14c0329d3a114a098617"), 18),
 	))
 
 }
