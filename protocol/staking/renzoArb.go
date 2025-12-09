@@ -224,27 +224,19 @@ func (f *renzoArbProtocolFactory) GetProtocols(from, to token.Token) []protocol.
 	return nil
 }
 
-//tokenTimeDiscountBPS=tokenTimeDiscountBasisPoints[_token] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//      uint256 public sweepBatchSize; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//    	uint256 public bridgeFeeShare; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//lastPrice, _ := getMintRate() : 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//price:
-//oracle:=tokenOracleLookup[0x82af49447d8a07e3bd95bd0d56f35241523fbab1(weth)、0x5979d7b546e38e414f7e9822514be443a4800529(wstETH)] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//(, int256 price, , uint256 timestamp, ) = oracle.latestRoundData();
 
 func (p *renzoArbProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), &renzoArbABI)
 	oracleWeth := multicall.NewContract(p.oracleWeth, &oracleABI)
 	oracleWstETH := multicall.NewContract(p.oracleWstETH, &oracleABI)
-	// 返回一个空的 ContractCall 指针切片
 	return []*multicall.ContractCall{
 		mc.Call("tokenTimeDiscountBasisPoints", p.WETH.Address()),
 		mc.Call("tokenTimeDiscountBasisPoints", p.WstETH.Address()),
-		mc.Call("sweepBatchSize"),            //成功
-		mc.Call("bridgeFeeShare"),            //成功
-		mc.Call("getMintRate"),               //成功
-		oracleWeth.Call("latestRoundData"),   //成功
-		oracleWstETH.Call("latestRoundData"), //成功
+		mc.Call("sweepBatchSize"),            
+		mc.Call("bridgeFeeShare"),            
+		mc.Call("getMintRate"),               
+		oracleWeth.Call("latestRoundData"),   
+		oracleWstETH.Call("latestRoundData"), 
 	}
 }
 
@@ -286,7 +278,7 @@ func toBig(v any) *big.Int {
 
 func NewrenzoArbProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _WETH token.Token, _wstETH token.Token, _ezETH token.Token, oracleWeth common.Address, oracleWstETH common.Address, proxy common.Address) protocol.Factory {
 	f := &renzoArbProtocolFactory{ETH: _ETH, WETH: _WETH, WstETH: _wstETH, ezETH: _ezETH, oracleWeth: oracleWeth, oracleWstETH: oracleWstETH}
-	f.EnsureBaseFactory(ctx, proxy, name) //必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, proxy, name)
 	p := &renzoArbProtocol{ETH: _ETH, WETH: _WETH, WstETH: _wstETH, ezETH: _ezETH, oracleWeth: oracleWeth, oracleWstETH: oracleWstETH}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{proxy}, nil)
 
@@ -301,7 +293,6 @@ func (p *renzoArbProtocol) Supports(t token.Token) bool {
 	return p.ETH.Equals(t) || p.WstETH.Equals(t) || p.WETH.Equals(t) || p.ezETH.Equals(t)
 }
 
-// compute的标准格式
 func (p *renzoArbProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
@@ -328,12 +319,9 @@ func (p *renzoArbProtocol) Compute(from token.Token, to token.Token, blockNumber
 	}
 }
 
-//tokenTimeDiscountBPS=tokenTimeDiscountBasisPoints[_token] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//lastPrice, _ := getMintRate() : 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//tokenOracleLookup[0x82af49447d8a07e3bd95bd0d56f35241523fbab1] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
 
 func _deposit(
-	tokenEthValue *uint256.Int, // 传入等同于 Solidity 的 uint256
+	tokenEthValue *uint256.Int,  
 	tokenTimeDiscountBPS *uint256.Int, // tokenTimeDiscountBasisPoints[_token]
 	lastPrice *uint256.Int,
 ) (*uint256.Int, error) {
@@ -345,8 +333,6 @@ func _deposit(
 	// _tokenEthValue -= timeBasedDiscount
 	tokenEthValue.Sub(tokenEthValue, timeBasedDiscount)
 
-	// 获取 lastPrice
-
 	// xezETHAmount = (1e18 * _tokenEthValue) / lastPrice
 	numerator := new(uint256.Int).Mul(uint256.NewInt(1e18), tokenEthValue)
 	xezETHAmount := numerator.Div(numerator, lastPrice)
@@ -354,13 +340,9 @@ func _deposit(
 	return xezETHAmount, nil
 }
 
-//tokenTimeDiscountBPS=tokenTimeDiscountBasisPoints[_token] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//      uint256 public sweepBatchSize; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//    	uint256 public bridgeFeeShare; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//lastPrice, _ := getMintRate() : 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
 
 func DepositETH(
-	input *uint256.Int, // 接收到的 ETH 数量
+	input *uint256.Int, 
 	sweepBatchSize *uint256.Int,
 	bridgeFeeShare *uint256.Int,
 	tokenTimeDiscountBasisPoints *uint256.Int,
@@ -382,25 +364,16 @@ func DepositETH(
 	// remainingAmount = input - bridgeFee
 	remainingAmount := new(uint256.Int).Sub(input, bridgeFee)
 
-	// 调用内部的 deposit 逻辑
 	return _deposit(remainingAmount, tokenTimeDiscountBasisPoints, lastPrice)
 }
 
-// deposit wstETH,weth的函数
-//tokenTimeDiscountBPS=tokenTimeDiscountBasisPoints[_token] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//      uint256 public sweepBatchSize; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//    	uint256 public bridgeFeeShare; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//lastPrice, _ := getMintRate() : 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//price:
-//oracle:=tokenOracleLookup[0x82af49447d8a07e3bd95bd0d56f35241523fbab1(weth)、0x5979d7b546e38e414f7e9822514be443a4800529(wstETH)] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//(, int256 price, , uint256 timestamp, ) = oracle.latestRoundData();
 
 func Deposit(
 	amountIn *uint256.Int, // _amountIn
-	sweepBatchSize *uint256.Int, // 输入
-	bridgeFeeShare *uint256.Int, // 输入
-	price *uint256.Int, // 输入: 价格
-	tokenTimeDiscountBasisPoints *uint256.Int, // 输入 (如果你后续需要用)
+	sweepBatchSize *uint256.Int, 
+	bridgeFeeShare *uint256.Int, 
+	price *uint256.Int,
+	tokenTimeDiscountBasisPoints *uint256.Int,
 	lastPrice *uint256.Int,
 ) (*uint256.Int, error) {
 	// ============= bridgeFee = min(sweepBatchSize, amountIn) * bridgeFeeShare / 10000 ==========
@@ -422,11 +395,9 @@ func Deposit(
 	tokenEthValue := new(uint256.Int).Mul(remainingAmount, price)
 	tokenEthValue.Div(tokenEthValue, uint256.NewInt(1e18))
 
-	// ============= 调用 _deposit ==========
 	return _deposit(tokenEthValue, tokenTimeDiscountBasisPoints, lastPrice)
 }
 
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *renzoArbProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)

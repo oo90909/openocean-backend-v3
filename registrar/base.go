@@ -17,6 +17,7 @@ import (
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
+	Hypeduel "backend.v3/protocol/hypeduel"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
@@ -885,14 +886,6 @@ func registerBaseFactories(ctx protocol.Context) {
 		),
 	)
 
-	// HypDuel
-	ctx.MustRegisterFactory(staking.NewHypDuelProtocolFactory(
-		ctx,
-		name.HypDuelBase,
-		common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"),
-		token.NewPartialToken(chain.Base, common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"), 18),
-		token.NewPartialToken(chain.Base, common.HexToAddress("0xb3b32f9f8827d4634fe7d973fa1034ec9fddb3b3"), 18),
-	))
 
 	ctx.MustRegisterFactory(
 		solidly.NewSolidlyLikeProtocolFactory(
@@ -911,6 +904,23 @@ func registerBaseFactories(ctx protocol.Context) {
 			solidly.SolidlyFactoryAbi,
 		),
 	)
+
+	ctx.MustRegisterFactory(
+		Hypeduel.NewHypeduelProtocolFactory(
+			ctx,
+			name.HypeduelBase,
+			common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"),
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"), 18),
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xb3b32f9f8827d4634fe7d973fa1034ec9fddb3b3"), 18),
+		).Add(
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x058dACd434464Db23e8299465D4eA0D0589350e7"), 18),
+		).Add(
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x3A3EB2EA4B1163b95047455D51bDd08f8942f6F2"), 18),
+		).Add(
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x421514e081a069f93d5cb3f9411e7e58ca59a6da"), 18),
+		).Add(
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x0eE5BEA3D76E3A23cc7e156b8306D2225383947a"), 18),
+		))
 
 	registerBaseAngle(ctx)
 

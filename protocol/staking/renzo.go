@@ -2,6 +2,7 @@ package staking
 
 import (
 	"errors"
+	"fmt"
 	"math/big"
 	"strings"
 	"time"
@@ -182,27 +183,46 @@ var depositABI, _ = abi.JSON(strings.NewReader(`[
 
 type renzoProtocol struct {
 	protocol.BaseStatefulProtocol[renzoState]
-	ETH               token.Token
-	ezToken           token.Token
-	stToken           token.Token
-	withdrawQueen     common.Address
-	InstantWithdrawer common.Address
+	ETH     token.Token
+	ezToken token.Token
+	stToken token.Token
+}
+
+type renzoProtocol2 struct {
+	protocol.BaseStatefulProtocol[renzoState2]
+	ETH           token.Token
+	ezToken       token.Token
+	stToken       token.Token
+	withdrawQueen common.Address
+	proxy         common.Address
 }
 
 type renzoProtocolFactory struct {
 	protocol.BaseFactory
-	ETH               token.Token
-	ezToken           token.Token
-	stToken           token.Token
-	withdrawQueen     common.Address
-	InstantWithdrawer common.Address
-	protocol          *renzoProtocol
+	ETH     token.Token
+	ezToken token.Token
+	stToken token.Token
+
+	protocol *renzoProtocol
+}
+type renzoProtocol2Factory struct {
+	protocol.BaseFactory
+	ETH           token.Token
+	ezToken       token.Token
+	stToken       token.Token
+	withdrawQueen common.Address
+	proxy         common.Address
+	protocol      *renzoProtocol2
 }
 
 type renzoState struct {
 	tvl         *big.Int `json:"tvl"`
 	totalSupply *big.Int `json:"tS"`
-	//withdraw合约需要的
+}
+
+type renzoState2 struct {
+	tvl         *big.Int `json:"tvl"`
+	totalSupply *big.Int `json:"tS"`
 	bufferCapacityST  *big.Int `json:"bcS"`
 	bufferAvailableST *big.Int `json:"baS"`
 	drawDownLimitST   *big.Int `json:"ddS"`
@@ -220,32 +240,62 @@ func (f *renzoProtocolFactory) GetProtocols(from, to token.Token) []protocol.Pro
 		return nil
 	}
 	p := f.protocol
-	if p.Supports(to) && p.Supports(from) {
+	if (p.stToken.Equals(from) || p.ETH.Equals(from)) && p.ezToken.Equals(to) {
 		return []protocol.Protocol{p}
+
+	}
+	return nil
+}
+
+func (f *renzoProtocol2Factory) GetProtocols(from, to token.Token) []protocol.Protocol {
+	if from.Equals(to) {
+		return nil
+	}
+	m := f.protocol
+	if condition := m.ezToken.Equals(from) && (m.stToken.Equals(to) || m.ETH.Equals(to)); condition {
+		return []protocol.Protocol{m}
+
 	}
 	return nil
 }
 
 func (p *renzoProtocol) Calls() []*multicall.ContractCall {
-	// 返回一个空的 ContractCall 指针切片
 	mc := multicall.NewContract(p.Address(), &computetvlABI)
-	InstantWithdrawer := multicall.NewContract(p.InstantWithdrawer, &InstantWithdrawer)
 	token := multicall.NewContract(p.ezToken.Address(), &ezTokenABI)
 
 	return []*multicall.ContractCall{
-		mc.Call("calculateTVLs"), //成功
+		mc.Call("calculateTVLs"), 
+		token.Call("totalSupply"),
+	}
+}
+
+func (p *renzoProtocol2) Calls() []*multicall.ContractCall {
+	mc := multicall.NewContract(p.proxy, &computetvlABI)
+	InstantWithdrawer := multicall.NewContract(p.Address(), &InstantWithdrawer)
+	token := multicall.NewContract(p.ezToken.Address(), &ezTokenABI)
+
+	return []*multicall.ContractCall{
+		mc.Call("calculateTVLs"), 
 		token.Call("totalSupply"),
 
-		InstantWithdrawer.Call("getBufferDetails", p.stToken.Address()), //成功
-		InstantWithdrawer.Call("getBufferDetails", p.ETH.Address()),     //成功
-		InstantWithdrawer.Call("maxFeeBps"),                             //成功
-		InstantWithdrawer.Call("minFeeBps"),                             //成功
+		InstantWithdrawer.Call("getBufferDetails", p.stToken.Address()), 
+		InstantWithdrawer.Call("getBufferDetails", p.ETH.Address()),     
+		InstantWithdrawer.Call("maxFeeBps"),                             
+		InstantWithdrawer.Call("minFeeBps"),                             
 	}
 }
 
 func (p *renzoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
 	return &renzoState{
+		tvl:         raws[0].([]any)[2].(*big.Int),
+		totalSupply: raws[1].(*big.Int),
+	}
+}
+
+func (p *renzoProtocol2) NormalizeState(raw any, blockNumber uint64) any {
+	raws := raw.([]any)
+	return &renzoState2{
 		tvl:         raws[0].([]any)[2].(*big.Int),
 		totalSupply: raws[1].(*big.Int),
 
@@ -260,11 +310,11 @@ func (p *renzoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	}
 }
 
-func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address, withdrawQueen common.Address, InstantWithdrawer common.Address) protocol.Factory {
-	f := &renzoProtocolFactory{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, InstantWithdrawer: InstantWithdrawer}
-	f.EnsureBaseFactory(ctx, proxy, name) //必须加，第二个参数是factory地址
+func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address) protocol.Factory {
+	f := &renzoProtocolFactory{ETH: _ETH, ezToken: _ezToken, stToken: stToken}
+	f.EnsureBaseFactory(ctx, proxy, name) 
 
-	p := &renzoProtocol{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, InstantWithdrawer: InstantWithdrawer}
+	p := &renzoProtocol{ETH: _ETH, ezToken: _ezToken, stToken: stToken}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{proxy}, nil)
 
 	p.EnsureBaseProtocol(f, proxy)
@@ -275,11 +325,29 @@ func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH 
 	return f
 }
 
+func NewRenzo2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address, withdrawQueen common.Address, InstantWithdrawer common.Address) protocol.Factory {
+	f := &renzoProtocol2Factory{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, proxy: proxy}
+	f.EnsureBaseFactory(ctx, InstantWithdrawer, name) 
+
+	m := &renzoProtocol2{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, proxy: proxy}
+	m.EnsureStatefulLogSubscriber(f.Context(), []common.Address{InstantWithdrawer}, nil)
+
+	m.EnsureBaseProtocol(f, InstantWithdrawer)
+	m.LogSubscriberConfig.PollingBlocks = m.ChainId().BlocksInDuration(time.Minute)
+	m.Flgs.Sendable = true
+	f.protocol = m
+
+	return f
+}
+
 func (p *renzoProtocol) Supports(t token.Token) bool {
 	return p.ezToken.Equals(t) || p.stToken.Equals(t) || p.ETH.Equals(t)
 }
 
-// compute的标准格式
+func (p *renzoProtocol2) Supports(t token.Token) bool {
+	return p.ezToken.Equals(t) || p.stToken.Equals(t) || p.ETH.Equals(t)
+}
+
 func (p *renzoProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
@@ -290,7 +358,22 @@ func (p *renzoProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 		var output *big.Int
 		if p.ezToken.Equals(to) && (p.ETH.Equals(from) || p.stToken.Equals(from)) {
 			output, _ = calculateMintAmount(state.tvl, input, state.totalSupply)
-		} else if p.stToken.Equals(to) && p.ezToken.Equals(from) {
+		} else {
+			output = big.NewInt(0)
+		}
+		return output, gas, nil
+	}
+}
+
+func (p *renzoProtocol2) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+	state := p.State(blockNumber)
+	if state == nil {
+		return nil
+	}
+	gas := big.NewInt(250_000)
+	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		var output *big.Int
+		if p.stToken.Equals(to) && p.ezToken.Equals(from) {
 			bufferAftterWithdraw := getBufferAfterWithdraw(state.bufferAvailableST, input, state.tvl, state.totalSupply)
 			output = getWithdrawOutput(state.bufferCapacityST, state.drawDownLimitST, bufferAftterWithdraw, state.minFeeBps, state.maxFeeBps, input, state.tvl, state.totalSupply)
 		} else if p.ETH.Equals(to) && p.ezToken.Equals(from) {
@@ -313,6 +396,9 @@ func getWithdrawOutput(
 	tvl *big.Int,
 	totalSupply *big.Int,
 ) *big.Int {
+	if bufferAfterWithdraw.Cmp(drawDownLimit) <= 0 {
+		return big.NewInt(0)
+	}
 	constant := big.NewInt(10_000) // ONE_HUNDRED_IN_BIPS = 10000
 
 	// remainingCapacityBps = 10000 * (bufferAfterWithdraw - drawDownLimit) / (bufferCapacity - drawDownLimit)
@@ -344,15 +430,13 @@ func getWithdrawOutput(
 }
 
 func getBufferAfterWithdraw(bufferAvailable *big.Int, input *big.Int, tvl *big.Int, totalSupply *big.Int) *big.Int {
-	// 临时变量避免修改原始输入
 	temp := new(big.Int).Mul(input, tvl)              // input * tvl
 	temp.Div(temp, totalSupply)                       // (input * tvl) / totalSupply
-	output := new(big.Int).Sub(bufferAvailable, temp) // bufferAvailable - 上面结果
+	output := new(big.Int).Sub(bufferAvailable, temp)
 	return output
 }
 
 func calculateMintAmount(_currentValueInProtocol, _newValueAdded, _existingEzSupply *big.Int) (*big.Int, error) {
-	// 如果当前协议价值或现有供应量为 0，直接返回新增价值
 	if _currentValueInProtocol.Sign() == 0 || _existingEzSupply.Sign() == 0 {
 		return new(big.Int).Set(_newValueAdded), nil
 	}
@@ -369,7 +453,6 @@ func calculateMintAmount(_currentValueInProtocol, _newValueAdded, _existingEzSup
 	return mintAmount, nil
 }
 
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *renzoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
@@ -390,10 +473,6 @@ func (p *renzoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	} else if p.ETH.Equals(from) {
 		data, _ = depositABI.Pack("depositETH", big.NewInt(0))
 
-	} else if p.ezToken.Equals(from) {
-		data, _ = InstantWithdrawer.Pack("withdraw", amount, to.Address(), big.NewInt(0))
-		call = b.BuildCallWithTarget(data, p.InstantWithdrawer)
-
 	}
 
 	bias := big.NewInt(4)
@@ -413,4 +492,32 @@ func (p *renzoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 		}
 	}
+}
+
+func (p *renzoProtocol2) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	amount := constants.BigOne
+	// num1 := big.NewInt(1)
+	if b.FirstInRoute {
+		amount = b.EffectiveInput()
+	}
+
+	// IERC20 _collateralToken,
+	// uint256 _amount,
+	// uint256 _referralId
+
+	var call openocean.IOpenOceanCallerCallDescription
+	var data []byte
+
+	data, _ = InstantWithdrawer.Pack("withdraw", amount, to.Address(), big.NewInt(0))
+	call = b.BuildCallWithTarget(data, p.Address())
+
+	bias := big.NewInt(4)
+
+	approve, approveBias := b.SafeApproveCall(from, p.Address(), amount)
+	if b.FirstInRoute {
+		b.Append(approve, call)
+	} else {
+		b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+	}
+
 }
