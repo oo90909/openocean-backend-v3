@@ -93,4 +93,6 @@ const (
 	Octo
 	Capricorn
 	MondayTrade
+	AethonSwap
+	Cyphereth
 )

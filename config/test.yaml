@@ -22,7 +22,7 @@ eth:
     websocketUrl: "wss://api-ethereum-mainnet.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-ethereum-mainnet.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x8d8F598c1739e518b871815Dd1f20eA3C169c360"
+    callerContract: "0x437f64649600e302f4335be1130f665394015437"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
@@ -89,6 +89,7 @@ bsc:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: 0x5088F12fb087301B3618adcA89850f15365DFd89
 
 avax:
     websocketUrl: "wss://api-avalanche-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4/ext/bc/C/rpc"
@@ -241,7 +242,7 @@ gnosis:
     websocketUrl: "wss://api-gnosis-mainnet.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-gnosis-mainnet.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x8D2B7e5501Eb6D92F8e349f2FEbe785DD070bE74"
+    callerContract: "0xB45373129B4220160b92bd2320869f44d48eCd01"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1"
     useOffchainOracle: true
@@ -433,7 +434,7 @@ plasma:
 monad:
     websocketUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
     jsonRpcUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
-    callerContract: "0x170100a288dc3d7e83fea20441F98166B15b6dF0"
+    callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true

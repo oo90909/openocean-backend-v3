@@ -82,6 +82,16 @@ func GinEngine(w, ew io.Writer, wp *workerpool.WorkerPool) *gin.Engine {
 			handleQuoteDebug(c)
 		})
 	}
+	arbitrage := r.Group("/arbitrage/:chainId", func(c *gin.Context) {
+		flags, _ := strconv.Atoi(c.Query("flags"))
+		referrer := common.HexToAddress(c.Query("referrer"))
+		c.Set("flags", trade.FlagsOfReferrer(trade.SwapFlags(flags), referrer))
+	})
+	{
+		arbitrage.GET("", func(c *gin.Context) {
+			handleArbitrage(c, wp)
+		})
+	}
 	return r
 }
 

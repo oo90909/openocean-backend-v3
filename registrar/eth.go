@@ -8,6 +8,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ambient"
 	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
@@ -754,7 +755,7 @@ func registerEthFactories(ctx protocol.Context) {
 	)
 
 	// UniswapV4
-	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactory(
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithLens(
 		ctx,
 		name.UniswapV4,
 		common.HexToAddress("0x000000000004444c5dc75cB358380D2e3dE08A90"),
@@ -762,6 +763,7 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"),
 		config.TheGraphUrl("DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G"),
 		nil,
+		common.HexToAddress("0xda6162AE4010C8fb66548254bA6721c166806E80"),
 	))
 
 	// Fluid
@@ -973,6 +975,37 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0x682C9Ee10E1F4bB820758F662BE0851D05150024"),
 		),
 	)
+
+	// CypherethV2
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV2LikeProtocolFactory(
+			ctx,
+			name.CypherethV2,
+			common.HexToAddress("0xCc8e4C2998395E56D06D985ba791138Edf48a8d4"),
+			&uniswap.Fee{
+				Numerator:   500,
+				Denominator: 100000,
+				NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+					return mc.Call("fee")
+				},
+				Normalizer: func(fee any) *big.Int {
+					return new(big.Int).Sub(big.NewInt(100000), fee.(*big.Int))
+				},
+			},
+			uniswap.UniswapV2FactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.CypherethV4,
+		common.HexToAddress("0xfb8Ed3485EfA29a0e4bed93351dD51B59fC4b0f0"),
+		algebra.Config{
+			Variant:        variant.Cyphereth,
+			StateMulticall: common.HexToAddress("0x455821F32C84586AE39A2C4A274B03AF86ff59Cf"),
+			FlatTicks:      true,
+		},
+	))
 
 	registerVenus(ctx)
 	registerCurves(ctx)

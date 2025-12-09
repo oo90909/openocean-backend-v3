@@ -62,7 +62,7 @@ func registerGnosisFactories(ctx protocol.Context) {
 		name.BalancerV2Gnosis,
 		common.HexToAddress("0xBA12222222228d8Ba445958a75a0704d566BF2C8"),
 		config.TheGraphUrl("EJezH1Cp31QkKPaBDerhVPRWsKVZLrDfzjrLqpmv6cGg"),
-		balancer.GnosisPoolQuery,
+		nil,
 	))
 
 	// UniswapV3 == Oku
@@ -150,6 +150,21 @@ func registerGnosisFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xD4dD9e2F021BB459D5A5f6c24C12fE09c5D45553"), 18), // ZCHF
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6165946250DD04740aB1409217E95a4f38374fE9"), 18), // svZCHF
 			common.HexToAddress("0xbF594D0feD79AE56d910Cb01b5dD4f4c57B04402"),
+		),
+	)
+
+	// SushiSwapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SushiSwapV3Gnosis,
+			common.HexToAddress("0xf78031CBCA409F2FB6876BDFDBc1b2df24cF9bEf"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.SushiSwapV3,
+				StateMulticall: common.HexToAddress("0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"),
+			},
 		),
 	)
 

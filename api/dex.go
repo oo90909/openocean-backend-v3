@@ -114,6 +114,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CAPEth, showable: true},
 		{code: name.YalaPSM, showable: true},
 		{code: name.RenzoEth, showable: true},
+		{code: name.CypherethV2, showable: true},
+		{code: name.CypherethV4, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -343,6 +345,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniArb, showable: true},
 		{code: name.OmniV3Arb, showable: true},
 		{code: name.RenzoArb, showable: true},
+		{code: name.BalancerV3ReClammArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},
@@ -472,7 +475,6 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.EtherexV2, showable: true},
 		{code: name.Etherex, showable: true},
 		{code: name.RenzoLinea, showable: true},
-
 	},
 	chain.Optimism: {
 		{code: name.WethOp, showable: false, fixed: true},
@@ -783,6 +785,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3WeightedGnosis, showable: true},
 		{code: name.ZCHF, showable: true},
 		{code: name.BalancerV3ReClammGnosis, showable: true},
+		{code: name.SushiSwapV3Gnosis, showable: true},
 	},
 	chain.OpBnb: {
 		{code: name.WbnbOp, showable: false, fixed: true},
@@ -1064,6 +1067,11 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.LfjV1Monad, showable: true},
 		{code: name.IzumiMonad, showable: true},
 		{code: name.MondayTrade, showable: true},
+		{code: name.KuruMonad, showable: true},
+		{code: name.AethonSwap, showable: true},
+		{code: name.CurveMonad, showable: true},
+		{code: name.ZkSwapMonad, showable: true},
+		{code: name.ZkSwapV3Monad, showable: true},
 	},
 }
 

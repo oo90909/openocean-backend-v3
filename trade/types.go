@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"backend.v3/abis"
+	"backend.v3/config"
 	"backend.v3/constants"
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/set"
@@ -339,4 +340,86 @@ func DeprecatedToken(t token.Token) bool {
 
 func CoordinateToken(t token.Token) bool {
 	return slices.IndexFunc(coordinateTokens, func(v token.Token) bool { return v.Equals(t) }) >= 0
+}
+
+type ArbitrageRequest struct {
+	Id       string
+	ChainId  chain.ChainId
+	Target   token.Token
+	Pivot    token.Token
+	Amount   *big.Int
+	GasPrice *big.Int
+
+	Disabled  set.Set[name.ProtocolName]
+	DeepLevel uint8
+	Caller    common.Address
+	Account   common.Address
+}
+
+func (r *ArbitrageRequest) PivotFlags() (flags SwapFlags) {
+	return flags.Set(
+		DisableRfqProtocols,
+		DisableSlippageCollection,
+		DisableGasOptimization,
+		DisableTradingFee,
+	)
+}
+
+func (r *ArbitrageRequest) PivotSwap() (swap SwapRequest) {
+	swap.ChainId = r.ChainId
+	swap.In = r.Target
+	swap.Out = r.Pivot
+	swap.Amount = r.Amount
+	swap.GasPrice = r.GasPrice
+
+	swap.DeepLevel = r.DeepLevel
+	swap.Flags = r.PivotFlags()
+	swap.Caller = r.Caller
+	swap.Account = swap.Caller
+	swap.DisableGmxV2()
+
+	return
+}
+
+func (r *ArbitrageRequest) TargetFlags() (flags SwapFlags) {
+	return flags.Set(
+		DisableRfqProtocols,
+		DisableSlippageCollection,
+		DisableGasOptimization,
+		DisableTradingFee,
+		DisableDirectRoute,
+		DisableEffectiveInput,
+	)
+}
+
+func (r *ArbitrageRequest) TargetSwap(amount *big.Int) (swap SwapRequest) {
+	swap.ChainId = r.ChainId
+	swap.In = r.Pivot
+	swap.Out = r.Target
+	swap.Amount = amount
+	swap.GasPrice = r.GasPrice
+
+	swap.DeepLevel = r.DeepLevel
+	swap.Flags = r.TargetFlags()
+	swap.Caller = r.Caller
+	conf, _ := config.Chain(r.ChainId.Name())
+	swap.Account = common.HexToAddress(conf.ArbitrageContract)
+	swap.DisableGmxV2()
+
+	return
+}
+
+type Arbitrage struct {
+	Target       Token         `json:"target"`
+	Pivot        Token         `json:"pivot"`
+	Input        string        `json:"inAmount"`
+	Output       string        `json:"outAmount"`
+	EstimatedGas string        `json:"estimatedGas"`
+	Routes       []Route       `json:"routes,omitempty"`
+	From         string        `json:"from"`
+	To           string        `json:"to"`
+	Value        string        `json:"value"`
+	GasPrice     string        `json:"gasPrice"`
+	Data         string        `json:"data"`
+	ChainId      chain.ChainId `json:"chainId"`
 }

@@ -75,7 +75,8 @@ func (cc *coinGeckoClient) tokenPrice(config coinGeckoConfig, tokens ...string) 
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Add("X-Cg-Pro-Api-Key", "CG-uTygJK2Vmnqxn3VNZ9VZcqfL") // TODO config file
+	// req.Header.Add("X-Cg-Pro-Api-Key", "CG-uTygJK2Vmnqxn3VNZ9VZcqfL") // TODO config file
+	req.Header.Add("x-api-key", "M4q_SjIRYpSXpPhPU6UHbUcN4bE8l72rV1OOv5tl_bI") // TODO config file
 	res, err := cc.c.Do(req)
 	if err != nil {
 		return nil, err
@@ -101,7 +102,8 @@ type coinGeckoOracle struct {
 }
 
 func newCoinGeckoOracle(chainId chain.ChainId) *coinGeckoOracle {
-	apiUrl, _ := url.Parse("https://pro-api.coingecko.com/api/v3")
+	// apiUrl, _ := url.Parse("https://pro-api.coingecko.com/api/v3")
+	apiUrl, _ := url.Parse("https://api.uniblock.dev/direct/v1/CoinGecko")
 	return &coinGeckoOracle{
 		chainId: chainId,
 		client: &coinGeckoClient{
