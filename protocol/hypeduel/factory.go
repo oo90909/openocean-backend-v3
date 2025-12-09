@@ -1,4 +1,4 @@
-package staking
+package Hypeduel
 
 import (
 	"errors"
@@ -139,58 +139,60 @@ var HypABI, _ = abi.JSON(strings.NewReader(`[
 ]
 `))
 
-func (p *HypDuelProtocol) Supports(t token.Token) bool {
-	return t.Equals(p.ROBOXING) || t.Equals(p.B3)
+var (
+	TokenA = "0x058dACd434464Db23e8299465D4eA0D0589350e7"
+	TokenB = "0x3A3EB2EA4B1163b95047455D51bDd08f8942f6F2"
+	TokenC = "0x421514e081a069f93d5cb3f9411e7e58ca59a6da"
+	TokenD = "0x0eE5BEA3D76E3A23cc7e156b8306D2225383947a"
+)
+
+func (p *HypeduelProtocol) Supports(t token.Token) bool {
+	addr := t.Address().String()
+
+	return addr == p.B3.Address().String() ||
+		addr == TokenA ||
+		addr == TokenB ||
+		addr == TokenC ||
+		addr == TokenD
 }
 
-type HypDuelProtocol struct {
-	protocol.BaseStatefulProtocol[HypDuelState]
-	ROBOXING token.Token
-	B3       token.Token
+type HypeduelProtocol struct {
+	protocol.BaseStatefulProtocol[HypeduelState]
+	asset token.Token
+	B3    token.Token
 }
 
-type HypDuelProtocolFactory struct {
+type HypeduelProtocolFactory struct {
 	protocol.BaseFactory
-	ROBOXING token.Token
-	B3       token.Token
-	protocol *HypDuelProtocol
+	B3        token.Token
+	protocols map[common.Address]protocol.Protocol
 }
 
-type HypDuelState struct {
-	currentRaisedInCurve *big.Int `json:"cri"`
-	circulatingSupply    *big.Int `json:"cs"`
-	//withdraw合约需要的
-	targetAmount        *big.Int `json:"ta"`
-	finalTokenSupply    *big.Int `json:"fts"`
-	scaledCurveExponent *big.Int `json:"sce"`
+type HypeduelState struct {
+	CurrentRaisedInCurve *big.Int `json:"cri"`
+	CirculatingSupply    *big.Int `json:"cs"`
+	TargetAmount         *big.Int `json:"ta"`
+	FinalTokenSupply     *big.Int `json:"fts"`
+	ScaledCurveExponent  *big.Int `json:"sce"`
 
-	totalRaisedBonding *big.Int `json:"trb"`
-	//withdraw合约需要的
-
+	TotalRaisedBonding *big.Int `json:"trb"`
 }
 
-func (f *HypDuelProtocolFactory) GetProtocols(from, to token.Token) []protocol.Protocol {
-	if from.Equals(to) {
-		return nil
+func (f *HypeduelProtocolFactory) GetProtocols(from token.Token, to token.Token) []protocol.Protocol {
+
+	var asset token.Token
+	if from.Equals(f.B3) {
+		asset = to
+	} else {
+		asset = from
 	}
-	p := f.protocol
-	if p.Supports(to) && p.Supports(from) {
+	if p, ok := f.protocols[asset.Address()]; ok {
 		return []protocol.Protocol{p}
 	}
 	return nil
 }
 
-// currentRaisedInCurve *uint256.Int,		//    uint256 public totalRaisedBonding; // Total trading tokens raised during bonding
-// circulatingSupply *uint256.Int,	    //uint256 public circulatingSupply;
-// targetAmount *uint256.Int,			//    function getTargetAmount() external view initializedGuard returns (uint256) {
-//     								//	return targetAmount;
-// 									//	}
-// finalTokenSupply *uint256.Int,		        //uint256 public finalTokenSupply; // Total tokens at the end of bonding phase
-// scaledCurveExponent *uint256.Int, //   UD60x18 public scaledCurveExponent; // 1 / (1 + aggressivenessFactor)
-//uint256 public totalRaisedBonding; // Total trading tokens raised during bonding
-
-func (p *HypDuelProtocol) Calls() []*multicall.ContractCall {
-	// 返回一个空的 ContractCall 指针切片
+func (p *HypeduelProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), &HypABI)
 
 	return []*multicall.ContractCall{
@@ -203,36 +205,41 @@ func (p *HypDuelProtocol) Calls() []*multicall.ContractCall {
 	}
 }
 
-func (p *HypDuelProtocol) NormalizeState(raw any, blockNumber uint64) any {
+func (p *HypeduelProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
-	return &HypDuelState{
-		currentRaisedInCurve: raws[0].(*big.Int),
-		circulatingSupply:    raws[1].(*big.Int),
-		targetAmount:         raws[2].(*big.Int),
-		finalTokenSupply:     raws[3].(*big.Int),
-		scaledCurveExponent:  raws[4].(*big.Int),
-		totalRaisedBonding:   raws[5].(*big.Int),
+	return &HypeduelState{
+		CurrentRaisedInCurve: raws[0].(*big.Int),
+		CirculatingSupply:    raws[1].(*big.Int),
+		TargetAmount:         raws[2].(*big.Int),
+		FinalTokenSupply:     raws[3].(*big.Int),
+		ScaledCurveExponent:  raws[4].(*big.Int),
+		TotalRaisedBonding:   raws[5].(*big.Int),
 	}
 }
 
-func NewHypDuelProtocolFactory(ctx protocol.Context, name name.ProtocolName, hypDuel common.Address, ROBOXING token.Token, B3 token.Token) protocol.Factory {
+func NewHypeduelProtocolFactory(ctx protocol.Context, name name.ProtocolName, Hypeduel common.Address, asset token.Token, B3 token.Token) *HypeduelProtocolFactory {
 
-	f := &HypDuelProtocolFactory{ROBOXING: ROBOXING, B3: B3}
-	f.EnsureBaseFactory(ctx, hypDuel, name) //必须加，第二个参数是factory地址
-
-	p := &HypDuelProtocol{ROBOXING: ROBOXING, B3: B3}
-	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{hypDuel}, nil)
-
-	p.EnsureBaseProtocol(f, hypDuel)
-	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
-	p.Flgs.Sendable = true
-	f.protocol = p
+	f := &HypeduelProtocolFactory{B3: B3, protocols: make(map[common.Address]protocol.Protocol)}
+	f.EnsureBaseFactory(ctx, Hypeduel, name)
 
 	return f
 }
 
-// compute的标准格式
-func (p *HypDuelProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
+func (f *HypeduelProtocolFactory) Add(module token.Token) *HypeduelProtocolFactory {
+	p := &HypeduelProtocol{asset: module, B3: f.B3}
+	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{module.Address()}, p.ProcessLog)
+
+	p.LogSubscriberConfig.Transfers = []token.Token{module, f.B3}
+	p.EnsureBaseProtocol(f, module.Address())
+	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
+	p.Flgs.Sendable = true
+
+	f.protocols[module.Address()] = p
+	return f
+
+}
+
+func (p *HypeduelProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 
 	state := p.State(blockNumber)
 	if state == nil {
@@ -241,25 +248,26 @@ func (p *HypDuelProtocol) Compute(from token.Token, to token.Token, blockNumber 
 	gas := big.NewInt(250_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
-		if p.B3.Equals(from) && (p.ROBOXING.Equals(to)) {
+
+		if p.B3.Equals(from) && (p.asset.Equals(to)) {
 			_, _, out256, _ := ComputeBondingResult(
 				uint256.MustFromBig(input),
-				uint256.MustFromBig(state.currentRaisedInCurve),
-				uint256.MustFromBig(state.circulatingSupply),
-				uint256.MustFromBig(state.targetAmount),
-				uint256.MustFromBig(state.finalTokenSupply),
-				uint256.MustFromBig(state.scaledCurveExponent), // UD60x18 scaled (1e18)
+				uint256.MustFromBig(state.CurrentRaisedInCurve),
+				uint256.MustFromBig(state.CirculatingSupply),
+				uint256.MustFromBig(state.TargetAmount),
+				uint256.MustFromBig(state.FinalTokenSupply),
+				uint256.MustFromBig(state.ScaledCurveExponent), // UD60x18 scaled (1e18)
 			)
 			output = out256.ToBig()
 
-		} else if p.ROBOXING.Equals(from) && p.B3.Equals(to) {
+		} else if p.asset.Equals(from) && p.B3.Equals(to) {
 			_, out256, _, _ := SellBondingCurve(uint256.MustFromBig(input),
 				uint256.NewInt(0),
-				uint256.MustFromBig(state.circulatingSupply),
-				uint256.MustFromBig(state.totalRaisedBonding),
-				uint256.MustFromBig(state.finalTokenSupply),
-				uint256.MustFromBig(state.targetAmount),
-				uint256.MustFromBig(state.scaledCurveExponent), // UD60x18 scaled (1e18)
+				uint256.MustFromBig(state.CirculatingSupply),
+				uint256.MustFromBig(state.TotalRaisedBonding),
+				uint256.MustFromBig(state.FinalTokenSupply),
+				uint256.MustFromBig(state.TargetAmount),
+				uint256.MustFromBig(state.ScaledCurveExponent), // UD60x18 scaled (1e18)
 			)
 			output = out256.ToBig()
 		}
@@ -267,7 +275,7 @@ func (p *HypDuelProtocol) Compute(from token.Token, to token.Token, blockNumber 
 	}
 }
 
-func (p *HypDuelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+func (p *HypeduelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
 	if b.FirstInRoute {
@@ -280,10 +288,10 @@ func (p *HypDuelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.
 
 	var call openocean.IOpenOceanCallerCallDescription
 	var data []byte
-	if p.B3.Equals(from) && p.ROBOXING.Equals(to) {
+	if p.B3.Equals(from) && p.asset.Equals(to) {
 		data, _ = HypABI.Pack("buy", amount, big.NewInt(0))
 		call = b.BuildCallWithTarget(data, p.Address())
-	} else if p.ROBOXING.Equals(from) && p.B3.Equals(to) {
+	} else if p.asset.Equals(from) && p.B3.Equals(to) {
 		data, _ = HypABI.Pack("sell", amount, big.NewInt(0))
 		call = b.BuildCallWithTarget(data, p.Address())
 	}
@@ -347,16 +355,6 @@ func minBigFloat(a, b *big.Float) *big.Float {
 	return b
 }
 
-// ComputeBondingResult:
-// - amountIn: 用户输入的交易代币总额（uint256）
-// - currentRaisedInCurve: 当前已筹集到曲线中的交易代币（uint256）
-// - currentSupply: 当前流通供应（uint256）
-// - targetAmount: 筹集目标（uint256）
-// - finalTokenSupply: 曲线最终供应上限（uint256）
-// - FEE_BPS: 手续费，单位 basis points (e.g., 200 = 2.00%)
-// - scaledCurveExponent: UD60x18 风格的 exponent（scaled by 1e18），即 solidity 中的 scaledCurveExponent
-//
-// 返回：fee, amountUsedForCurve, tokensToMint （均为 *uint256.Int），以及可能的 error
 func ComputeBondingResult(
 	amountIn *uint256.Int,
 	currentRaisedInCurve *uint256.Int,
@@ -409,7 +407,7 @@ func ComputeBondingResult(
 	}
 
 	amountUsedForCurveF := minBigFloat(tradingForCurveF, remainingNeededF)
-	// If tradingForCurveF > remainingNeededF, we DO NOT refund; surplus stays in contract (per your requirement).
+	// If tradingForCurveF > remainingNeededF, we DO NOT refund; surplus stafys in contract (per your requirement).
 
 	// 4) newTradingRaised = currentRaisedInCurve + amountUsedForCurve
 	newTradingRaisedF := new(big.Float).Add(currentRaisedInCurveF, amountUsedForCurveF)
@@ -537,13 +535,6 @@ func SellBondingCurve(
 	return fee, tradingTokenToUser, newTotalRaised, nil
 }
 
-// CalculateTradingTokenRequiredForSupplyFloat
-//
-// input & output 采用 uint256.Int
-// 中间使用 big.Float 保证小数精度
-//
-// 公式：
-// tradingTokenRequired = targetAmount * ( (targetSupply / finalSupply) ^ (1/exponent) )
 func CalculateTradingTokenRequiredForSupplyFloat(
 	targetTokenSupply *uint256.Int, // _targetTokenSupply
 	finalTokenSupply *uint256.Int, // finalTokenSupply
