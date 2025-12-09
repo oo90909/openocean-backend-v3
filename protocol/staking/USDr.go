@@ -138,14 +138,12 @@ type USDrProtocolFactory struct {
 type USDrState struct {
 	totalSupply *big.Int `json:"ts"`
 	totalAssets *big.Int `json:"ta"`
-	//withdraw合约需要的
 	currentBalance *big.Int `json:"cb"`
 	rate           *big.Int `json:"ra"`
 	lastUpdate     *big.Int `json:"lu"`
 }
 
 func (f *USDrProtocolFactory) GetProtocols(from, to token.Token) []protocol.Protocol {
-	fmt.Println(" Getting USDrProtocolFactory Protocols ")
 	if from.Equals(to) {
 		return nil
 	}
@@ -157,8 +155,6 @@ func (f *USDrProtocolFactory) GetProtocols(from, to token.Token) []protocol.Prot
 }
 
 func (p *USDrProtocol) Calls() []*multicall.ContractCall {
-	fmt.Println(" Creating USDrProtocol Calls function ")
-	// 返回一个空的 ContractCall 指针切片
 	mc := multicall.NewContract(p.Address(), &USDrABI)
 	asset := multicall.NewContract(p.USDr.Address(), &USDrABI)
 
@@ -173,7 +169,6 @@ func (p *USDrProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *USDrProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	fmt.Println(" Normalizing USDr State ")
 	raws := raw.([]any)
 	return &USDrState{
 		totalSupply:    raws[0].(*big.Int),
@@ -185,10 +180,9 @@ func (p *USDrProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func NewUSDrProtocolFactory(ctx protocol.Context, name name.ProtocolName, proxy common.Address, USDr token.Token, SUSDr token.Token) protocol.Factory {
-	fmt.Println(" Creating USDrProtocolFactory ")
 
 	f := &USDrProtocolFactory{USDr: USDr, SUSDr: SUSDr}
-	f.EnsureBaseFactory(ctx, proxy, name) //必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, proxy, name) 
 
 	p := &USDrProtocol{USDr: USDr, SUSDr: SUSDr}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{proxy}, nil)
@@ -202,9 +196,7 @@ func NewUSDrProtocolFactory(ctx protocol.Context, name name.ProtocolName, proxy 
 	return f
 }
 
-// compute的标准格式
 func (p *USDrProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	fmt.Println(" Creating USDrProtocol Compute function ")
 
 	state := p.State(blockNumber)
 	if state == nil {
@@ -248,7 +240,6 @@ func (p *USDrProtocol) Compute(from token.Token, to token.Token, blockNumber uin
 }
 
 func (p *USDrProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	fmt.Println(" Creating USDrProtocol BuildCalls function ")
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
@@ -258,7 +249,6 @@ func (p *USDrProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Cal
 
 	var call openocean.IOpenOceanCallerCallDescription
 	var data []byte
-	fmt.Print("from is", from.Address(), " to is ", to.Address())
 	if p.USDr.Equals(from) && p.SUSDr.Equals(to) {
 
 		data, _ = p.Abi.Pack("deposit", amount, receiver)
@@ -337,10 +327,6 @@ func ComputeUpdatedAssets(currentBalance, exp, rate *uint256.Int) *uint256.Int {
 	return result
 }
 
-// ===============================
-// 常量全部改为 uint256
-// ===============================
-
 var (
 	ZERO     = uint256.NewInt(0)
 	ONE      = uint256.NewInt(1)
@@ -358,9 +344,6 @@ var (
 	}()
 )
 
-// ===============================
-// ConvertToShares (全部 uint256)
-// ===============================
 
 func ConvertToShares(
 	assets *uint256.Int,
@@ -443,9 +426,6 @@ func mulmod(a, b, mod *uint256.Int) *uint256.Int {
 	return t.Mod(t, mod)
 }
 
-// ===============================
-// 512-bit mul （uint256 版本）
-// ===============================
 
 func mul512(a, b *uint256.Int) (high, low *uint256.Int) {
 	tmp := new(uint256.Int).Mul(a, b)
@@ -476,7 +456,6 @@ func modInverse2To256(d *uint256.Int) *uint256.Int {
 		TWO,
 	)
 
-	// Newton 迭代 6 次
 	for i := 0; i < 6; i++ {
 		t := new(uint256.Int).Mul(d, inv)
 		t.And(t, TWO256MASK)
@@ -491,14 +470,10 @@ func modInverse2To256(d *uint256.Int) *uint256.Int {
 	return inv
 }
 
-// ===============================
-// mulDiv512 (完整 uint256 版)
-// ===============================
 
 func mulDiv512(x, y, denominator *uint256.Int) *uint256.Int {
 	high, low := mul512(x, y)
 
-	// (high == 0) → 256 bit 除法
 	if high.IsZero() {
 		return new(uint256.Int).Div(low, denominator)
 	}

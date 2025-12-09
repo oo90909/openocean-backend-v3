@@ -223,7 +223,6 @@ type renzoState struct {
 type renzoState2 struct {
 	tvl         *big.Int `json:"tvl"`
 	totalSupply *big.Int `json:"tS"`
-	//withdraw合约需要的
 	bufferCapacityST  *big.Int `json:"bcS"`
 	bufferAvailableST *big.Int `json:"baS"`
 	drawDownLimitST   *big.Int `json:"ddS"`
@@ -237,7 +236,6 @@ type renzoState2 struct {
 }
 
 func (f *renzoProtocolFactory) GetProtocols(from, to token.Token) []protocol.Protocol {
-	fmt.Println(" GetProtocols called ")
 	if from.Equals(to) {
 		return nil
 	}
@@ -250,7 +248,6 @@ func (f *renzoProtocolFactory) GetProtocols(from, to token.Token) []protocol.Pro
 }
 
 func (f *renzoProtocol2Factory) GetProtocols(from, to token.Token) []protocol.Protocol {
-	fmt.Println(" GetProtocols called ")
 	if from.Equals(to) {
 		return nil
 	}
@@ -263,37 +260,32 @@ func (f *renzoProtocol2Factory) GetProtocols(from, to token.Token) []protocol.Pr
 }
 
 func (p *renzoProtocol) Calls() []*multicall.ContractCall {
-	fmt.Println(" RenzoProtocol1 Calls called ")
-	// 返回一个空的 ContractCall 指针切片
 	mc := multicall.NewContract(p.Address(), &computetvlABI)
 	token := multicall.NewContract(p.ezToken.Address(), &ezTokenABI)
 
 	return []*multicall.ContractCall{
-		mc.Call("calculateTVLs"), //成功
+		mc.Call("calculateTVLs"), 
 		token.Call("totalSupply"),
 	}
 }
 
 func (p *renzoProtocol2) Calls() []*multicall.ContractCall {
-	fmt.Println(" RenzoProtocol2 Calls called ")
-	// 返回一个空的 ContractCall 指针切片
 	mc := multicall.NewContract(p.proxy, &computetvlABI)
 	InstantWithdrawer := multicall.NewContract(p.Address(), &InstantWithdrawer)
 	token := multicall.NewContract(p.ezToken.Address(), &ezTokenABI)
 
 	return []*multicall.ContractCall{
-		mc.Call("calculateTVLs"), //成功
+		mc.Call("calculateTVLs"), 
 		token.Call("totalSupply"),
 
-		InstantWithdrawer.Call("getBufferDetails", p.stToken.Address()), //成功
-		InstantWithdrawer.Call("getBufferDetails", p.ETH.Address()),     //成功
-		InstantWithdrawer.Call("maxFeeBps"),                             //成功
-		InstantWithdrawer.Call("minFeeBps"),                             //成功
+		InstantWithdrawer.Call("getBufferDetails", p.stToken.Address()), 
+		InstantWithdrawer.Call("getBufferDetails", p.ETH.Address()),     
+		InstantWithdrawer.Call("maxFeeBps"),                             
+		InstantWithdrawer.Call("minFeeBps"),                             
 	}
 }
 
 func (p *renzoProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	fmt.Println(" RenzoProtocol1 NormalizeState called ")
 	raws := raw.([]any)
 	return &renzoState{
 		tvl:         raws[0].([]any)[2].(*big.Int),
@@ -302,7 +294,6 @@ func (p *renzoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func (p *renzoProtocol2) NormalizeState(raw any, blockNumber uint64) any {
-	fmt.Println(" RenzoProtocol2 NormalizeState called ")
 	raws := raw.([]any)
 	return &renzoState2{
 		tvl:         raws[0].([]any)[2].(*big.Int),
@@ -320,9 +311,8 @@ func (p *renzoProtocol2) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address) protocol.Factory {
-	fmt.Println(" NewRenzoProtocolFactory called ")
 	f := &renzoProtocolFactory{ETH: _ETH, ezToken: _ezToken, stToken: stToken}
-	f.EnsureBaseFactory(ctx, proxy, name) //必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, proxy, name) 
 
 	p := &renzoProtocol{ETH: _ETH, ezToken: _ezToken, stToken: stToken}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{proxy}, nil)
@@ -336,9 +326,8 @@ func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH 
 }
 
 func NewRenzo2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address, withdrawQueen common.Address, InstantWithdrawer common.Address) protocol.Factory {
-	fmt.Println(" NewRenzoProtocolFactory called ")
 	f := &renzoProtocol2Factory{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, proxy: proxy}
-	f.EnsureBaseFactory(ctx, InstantWithdrawer, name) //必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, InstantWithdrawer, name) 
 
 	m := &renzoProtocol2{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, proxy: proxy}
 	m.EnsureStatefulLogSubscriber(f.Context(), []common.Address{InstantWithdrawer}, nil)
@@ -359,9 +348,7 @@ func (p *renzoProtocol2) Supports(t token.Token) bool {
 	return p.ezToken.Equals(t) || p.stToken.Equals(t) || p.ETH.Equals(t)
 }
 
-// compute的标准格式
 func (p *renzoProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	fmt.Println(" RenzoProtocol1 Compute called ")
 	state := p.State(blockNumber)
 	if state == nil {
 		return nil
@@ -379,28 +366,22 @@ func (p *renzoProtocol) Compute(from token.Token, to token.Token, blockNumber ui
 }
 
 func (p *renzoProtocol2) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	fmt.Println(" RenzoProtocol2 Compute called ")
 	state := p.State(blockNumber)
 	if state == nil {
-		fmt.Println(" RenzoProtocol2 Compute state is nil ")
 		return nil
 	}
-	fmt.Print("from is: ", from.Address(), ", to is: ", to.Address(), "\n")
 	gas := big.NewInt(250_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
 		if p.stToken.Equals(to) && p.ezToken.Equals(from) {
-			fmt.Println(" RenzoProtocol2 Compute withdraw stToken called ")
 			bufferAftterWithdraw := getBufferAfterWithdraw(state.bufferAvailableST, input, state.tvl, state.totalSupply)
 			output = getWithdrawOutput(state.bufferCapacityST, state.drawDownLimitST, bufferAftterWithdraw, state.minFeeBps, state.maxFeeBps, input, state.tvl, state.totalSupply)
 		} else if p.ETH.Equals(to) && p.ezToken.Equals(from) {
-			fmt.Println(" RenzoProtocol2 Compute withdraw eth called ")
 			bufferAftterWithdraw := getBufferAfterWithdraw(state.bufferAvailableETH, input, state.tvl, state.totalSupply)
 			output = getWithdrawOutput(state.bufferCapacityETH, state.drawDownLimitETH, bufferAftterWithdraw, state.minFeeBps, state.maxFeeBps, input, state.tvl, state.totalSupply)
 		} else {
 			output = big.NewInt(0)
 		}
-		fmt.Println(" RenzoProtocol2 Compute output: ", output.String())
 		return output, gas, nil
 	}
 }
@@ -416,7 +397,6 @@ func getWithdrawOutput(
 	totalSupply *big.Int,
 ) *big.Int {
 	if bufferAfterWithdraw.Cmp(drawDownLimit) <= 0 {
-		// 如果 bufferAfterWithdraw <= drawDownLimit，返回 0
 		return big.NewInt(0)
 	}
 	constant := big.NewInt(10_000) // ONE_HUNDRED_IN_BIPS = 10000
@@ -450,15 +430,13 @@ func getWithdrawOutput(
 }
 
 func getBufferAfterWithdraw(bufferAvailable *big.Int, input *big.Int, tvl *big.Int, totalSupply *big.Int) *big.Int {
-	// 临时变量避免修改原始输入
 	temp := new(big.Int).Mul(input, tvl)              // input * tvl
 	temp.Div(temp, totalSupply)                       // (input * tvl) / totalSupply
-	output := new(big.Int).Sub(bufferAvailable, temp) // bufferAvailable - 上面结果
+	output := new(big.Int).Sub(bufferAvailable, temp)
 	return output
 }
 
 func calculateMintAmount(_currentValueInProtocol, _newValueAdded, _existingEzSupply *big.Int) (*big.Int, error) {
-	// 如果当前协议价值或现有供应量为 0，直接返回新增价值
 	if _currentValueInProtocol.Sign() == 0 || _existingEzSupply.Sign() == 0 {
 		return new(big.Int).Set(_newValueAdded), nil
 	}
@@ -475,9 +453,7 @@ func calculateMintAmount(_currentValueInProtocol, _newValueAdded, _existingEzSup
 	return mintAmount, nil
 }
 
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *renzoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	fmt.Println(" RenzoProtocol BuildCalls called ")
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
 	if b.FirstInRoute {
@@ -518,9 +494,7 @@ func (p *renzoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.Ca
 	}
 }
 
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *renzoProtocol2) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	fmt.Println(" RenzoProtocol2 BuildCalls called ")
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
 	if b.FirstInRoute {

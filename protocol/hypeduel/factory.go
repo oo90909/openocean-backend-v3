@@ -147,7 +147,6 @@ var (
 )
 
 func (p *HypeduelProtocol) Supports(t token.Token) bool {
-	fmt.Println(" Checking if HypeduelProtocol Supports function ")
 	addr := t.Address().String()
 
 	return addr == p.B3.Address().String() ||
@@ -172,13 +171,11 @@ type HypeduelProtocolFactory struct {
 type HypeduelState struct {
 	currentRaisedInCurve *big.Int `json:"cri"`
 	circulatingSupply    *big.Int `json:"cs"`
-	//withdraw合约需要的
 	targetAmount        *big.Int `json:"ta"`
 	finalTokenSupply    *big.Int `json:"fts"`
 	scaledCurveExponent *big.Int `json:"sce"`
 
 	totalRaisedBonding *big.Int `json:"trb"`
-	//withdraw合约需要的
 
 }
 
@@ -191,24 +188,13 @@ func (f *HypeduelProtocolFactory) GetProtocols(from token.Token, to token.Token)
 		asset = from
 	}
 	if p, ok := f.protocols[asset.Address()]; ok {
-		fmt.Println(" Found HypeduelProtocol in GetProtocols ")
 		return []protocol.Protocol{p}
 	}
 	return nil
 }
 
-// currentRaisedInCurve *uint256.Int,		//    uint256 public totalRaisedBonding; // Total trading tokens raised during bonding
-// circulatingSupply *uint256.Int,	    //uint256 public circulatingSupply;
-// targetAmount *uint256.Int,			//    function getTargetAmount() external view initializedGuard returns (uint256) {
-//     								//	return targetAmount;
-// 									//	}
-// finalTokenSupply *uint256.Int,		        //uint256 public finalTokenSupply; // Total tokens at the end of bonding phase
-// scaledCurveExponent *uint256.Int, //   UD60x18 public scaledCurveExponent; // 1 / (1 + aggressivenessFactor)
-//uint256 public totalRaisedBonding; // Total trading tokens raised during bonding
 
 func (p *HypeduelProtocol) Calls() []*multicall.ContractCall {
-	fmt.Println(" Creating HypeduelProtocol Calls function ")
-	// 返回一个空的 ContractCall 指针切片
 	mc := multicall.NewContract(p.Address(), &HypABI)
 
 	return []*multicall.ContractCall{
@@ -222,7 +208,6 @@ func (p *HypeduelProtocol) Calls() []*multicall.ContractCall {
 }
 
 func (p *HypeduelProtocol) NormalizeState(raw any, blockNumber uint64) any {
-	fmt.Println(" Normalizing Hypeduel State ")
 	raws := raw.([]any)
 	return &HypeduelState{
 		currentRaisedInCurve: raws[0].(*big.Int),
@@ -235,59 +220,39 @@ func (p *HypeduelProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func NewHypeduelProtocolFactory(ctx protocol.Context, name name.ProtocolName, Hypeduel common.Address, asset token.Token, B3 token.Token) *HypeduelProtocolFactory {
-	fmt.Println(" Creating HypeduelProtocolFactory ")
 
 	f := &HypeduelProtocolFactory{B3: B3, protocols: make(map[common.Address]protocol.Protocol)}
-	f.EnsureBaseFactory(ctx, Hypeduel, name) //必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, Hypeduel, name) 
 
 	return f
 }
 
-// Add 方法向 HypeduelProtocolFactory 添加一个新的协议模块
-// 参数:
-//   - module: common.Address 类型，表示要添加的模块地址
-//
-// 返回值:
-//   - *HypeduelProtocolFactory: 返回工厂实例本身，支持链式调用
 func (f *HypeduelProtocolFactory) Add(module token.Token) *HypeduelProtocolFactory {
-	fmt.Println(" Adding module to HypeduelProtocolFactory ")
 	p := &HypeduelProtocol{asset: module, B3: f.B3}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{module.Address()}, p.ProcessLog)
-	// 确保协议能够订阅和处理状态日志
-	// 参数包括上下文、模块地址列表和日志处理函数
+
 	p.LogSubscriberConfig.Transfers = []token.Token{module, f.B3}
-	// 配置代币转账监听器，设置要监控的代币类型
 	p.EnsureBaseProtocol(f, module.Address())
 	p.LogSubscriberConfig.PollingBlocks = p.ChainId().BlocksInDuration(time.Minute)
 	p.Flgs.Sendable = true
 
-	// 设置协议标志
 	f.protocols[module.Address()] = p
 	return f
-	// 将新创建的协议实例存储到工厂的协议映射中
-	// 使用模块地址作为键
+
 }
 
-// 返回工厂实例以支持链式调用
 
-// compute的标准格式
 func (p *HypeduelProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
-	fmt.Println(" Creating HypeduelProtocol Compute function ")
 
 	state := p.State(blockNumber)
 	if state == nil {
-		fmt.Println(" HypeduelProtocol Compute state is nil ")
 		return nil
 	}
 	gas := big.NewInt(250_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
-		fmt.Println("from is:", from.Address().Hex())
-		fmt.Println("to is:", to.Address().Hex())
-		fmt.Println("p.B3 is:", p.B3.Address().Hex())
-		fmt.Println("p.asset is:", p.asset.Address().Hex())
+
 		if p.B3.Equals(from) && (p.asset.Equals(to)) {
-			fmt.Println(" B3 is from ")
 			_, _, out256, _ := ComputeBondingResult(
 				uint256.MustFromBig(input),
 				uint256.MustFromBig(state.currentRaisedInCurve),
@@ -299,7 +264,6 @@ func (p *HypeduelProtocol) Compute(from token.Token, to token.Token, blockNumber
 			output = out256.ToBig()
 
 		} else if p.asset.Equals(from) && p.B3.Equals(to) {
-			fmt.Println(" Asset is from ")
 			_, out256, _, _ := SellBondingCurve(uint256.MustFromBig(input),
 				uint256.NewInt(0),
 				uint256.MustFromBig(state.circulatingSupply),
@@ -310,13 +274,11 @@ func (p *HypeduelProtocol) Compute(from token.Token, to token.Token, blockNumber
 			)
 			output = out256.ToBig()
 		}
-		fmt.Println("not at all")
 		return output, gas, nil
 	}
 }
 
 func (p *HypeduelProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	fmt.Println(" Creating HypeduelProtocol BuildCalls function ")
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
 	if b.FirstInRoute {
@@ -396,16 +358,8 @@ func minBigFloat(a, b *big.Float) *big.Float {
 	return b
 }
 
-// ComputeBondingResult:
-// - amountIn: 用户输入的交易代币总额（uint256）
-// - currentRaisedInCurve: 当前已筹集到曲线中的交易代币（uint256）
-// - currentSupply: 当前流通供应（uint256）
-// - targetAmount: 筹集目标（uint256）
-// - finalTokenSupply: 曲线最终供应上限（uint256）
-// - FEE_BPS: 手续费，单位 basis points (e.g., 200 = 2.00%)
-// - scaledCurveExponent: UD60x18 风格的 exponent（scaled by 1e18），即 solidity 中的 scaledCurveExponent
-//
-// 返回：fee, amountUsedForCurve, tokensToMint （均为 *uint256.Int），以及可能的 error
+
+
 func ComputeBondingResult(
 	amountIn *uint256.Int,
 	currentRaisedInCurve *uint256.Int,
@@ -586,13 +540,8 @@ func SellBondingCurve(
 	return fee, tradingTokenToUser, newTotalRaised, nil
 }
 
-// CalculateTradingTokenRequiredForSupplyFloat
-//
-// input & output 采用 uint256.Int
-// 中间使用 big.Float 保证小数精度
-//
-// 公式：
-// tradingTokenRequired = targetAmount * ( (targetSupply / finalSupply) ^ (1/exponent) )
+
+
 func CalculateTradingTokenRequiredForSupplyFloat(
 	targetTokenSupply *uint256.Int, // _targetTokenSupply
 	finalTokenSupply *uint256.Int, // finalTokenSupply

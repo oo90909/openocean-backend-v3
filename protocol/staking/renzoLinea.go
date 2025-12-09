@@ -118,23 +118,15 @@ func (f *renzoLineaProtocolFactory) GetProtocols(from, to token.Token) []protoco
 	return nil
 }
 
-//tokenTimeDiscountBPS=tokenTimeDiscountBasisPoints[_token] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//      uint256 public sweepBatchSize; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//    	uint256 public bridgeFeeShare; 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//lastPrice, _ := getMintRate() : 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//price:
-//oracle:=tokenOracleLookup[0x82af49447d8a07e3bd95bd0d56f35241523fbab1(weth)、0x5979d7b546e38e414f7e9822514be443a4800529(wstETH)] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//(, int256 price, , uint256 timestamp, ) = oracle.latestRoundData();
 
 func (p *renzoLineaProtocol) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), &renzoLineaABI)
 
-	// 返回一个空的 ContractCall 指针切片
 	return []*multicall.ContractCall{
 		mc.Call("tokenTimeDiscountBasisPoints", p.ETH.Address()),
-		mc.Call("sweepBatchSize"), //成功
-		mc.Call("bridgeFeeShare"), //成功
-		mc.Call("getMintRate"),    //成功
+		mc.Call("sweepBatchSize"), 
+		mc.Call("bridgeFeeShare"), 
+		mc.Call("getMintRate"),    
 
 	}
 }
@@ -154,7 +146,7 @@ func (p *renzoLineaProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 func NewrenzoLineaProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezETH token.Token, proxy common.Address) protocol.Factory {
 	f := &renzoLineaProtocolFactory{ETH: _ETH, ezETH: _ezETH}
-	f.EnsureBaseFactory(ctx, proxy, name) //必须加，第二个参数是factory地址
+	f.EnsureBaseFactory(ctx, proxy, name) 
 	p := &renzoLineaProtocol{ETH: _ETH, ezETH: _ezETH}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{proxy}, nil)
 
@@ -169,7 +161,6 @@ func (p *renzoLineaProtocol) Supports(t token.Token) bool {
 	return p.ETH.Equals(t) || p.ezETH.Equals(t)
 }
 
-// compute的标准格式
 func (p *renzoLineaProtocol) Compute(from token.Token, to token.Token, blockNumber uint64, args protocol.ComputeArguments) distribution.Compute {
 	state := p.State(blockNumber)
 	if state == nil {
@@ -187,11 +178,7 @@ func (p *renzoLineaProtocol) Compute(from token.Token, to token.Token, blockNumb
 	}
 }
 
-//tokenTimeDiscountBPS=tokenTimeDiscountBasisPoints[_token] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//lastPrice, _ := getMintRate() : 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
-//tokenOracleLookup[0x82af49447d8a07e3bd95bd0d56f35241523fbab1] 0x2EfA125B4fcD5B082a4233BA55b53FeB2Fb4Ff33
 
-// 这的*trade.CallsBuilder是怎么初始化的？
 func (p *renzoLineaProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
 	amount := constants.BigOne
 	// num1 := big.NewInt(1)
