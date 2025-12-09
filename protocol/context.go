@@ -426,7 +426,26 @@ func (ctx *protocolContext) handleAwares() {
 			}
 			awares = make([]state.MulticallStateAware, 0, awaresThreshold*6/5)
 		}()
-		ctx.logger.Debug().Int("awares", len(awares)).Msg("lazily update states")
+
+		if conf, _ := config.Chain(ctx.chainId.Name()); conf.Debug {
+			counter := make(map[string]int)
+			var name string
+			var most int
+			for _, a := range awares {
+				if p, ok := a.(Protocol); ok {
+					counter[p.Name()] = counter[p.Name()] + 1
+					count := counter[p.Name()]
+					if count > most {
+						most = count
+						name = p.Name()
+					}
+				}
+			}
+			ctx.logger.Debug().Int("awares", len(awares)).Int("most", most).Str("factory", name).Msg("lazily update states")
+		} else {
+			ctx.logger.Debug().Int("awares", len(awares)).Msg("lazily update states")
+		}
+
 		ctx.preflight(awares)
 		if ctx.chainId == chain.Gravity {
 			fetcher := state.NewMulticallStateFetcherWithBlock(ctx.m, math.MaxUint64, awares...)

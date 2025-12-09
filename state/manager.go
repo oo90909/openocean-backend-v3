@@ -847,7 +847,7 @@ func (s *subscription) flush(headers *Histroy[*types.Header], from uint64, to ui
 			blockHeaders[bn], _ = headers.Get(bn)
 		}
 	}
-	if err := s.subscriber.Update(logs, blockHeaders); err != nil || (s.blockNumber < from && from-s.blockNumber > 1) {
+	if err := s.subscriber.Update(logs, blockHeaders); err != nil || (s.blockNumber > 0 && s.blockNumber < from && from-s.blockNumber > 1) {
 		if err == ErrSubscirberInvalid {
 			// if the current subscriber is invalid, retain limited logs buffer
 			for bn := range s.logs {
@@ -878,7 +878,7 @@ func flushSerialized(subs map[common.Address]*subscription, serialized *list.Lis
 		}
 		if sub, ok := subs[log.address]; ok && sub.blockNumber < bn {
 			blockHeaders[bn], _ = headers.Get(bn)
-			if err := sub.subscriber.Update([]*types.Log{log.raw}, blockHeaders); err != nil || (sub.blockNumber < from && from-sub.blockNumber > 1) {
+			if err := sub.subscriber.Update([]*types.Log{log.raw}, blockHeaders); err != nil || (sub.blockNumber > 0 && sub.blockNumber < from && from-sub.blockNumber > 1) {
 				if err != ErrSubscirberInvalid {
 					// if the current subscriber is invalid, no need to invalidate again
 					sub.invalidate()
