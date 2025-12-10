@@ -95,4 +95,5 @@ const (
 	MondayTrade
 	AethonSwap
 	Cyphereth
+	YeiSwap
 )
