@@ -33,7 +33,7 @@ func (b *ArbitrageBuilder) Build(ctx protocol.Context) *ArbitrageBuilder {
 			ctx,
 			r.Target,
 			r.Pivot,
-			nil, // TODO
+			route.DefaultConnectors(b.Request.ChainId), // TODO
 			r.DeepLevel,
 			route.RoutePartition(r.ChainId),
 			r.GasPrice,
@@ -45,22 +45,22 @@ func (b *ArbitrageBuilder) Build(ctx protocol.Context) *ArbitrageBuilder {
 		b.pivotPf = b.pivotPf.compute(r.Amount, ctx.LatestBlockNumber())
 	}
 
+	if b.targetPf == nil {
+		predicate := protocolPredicate(r.TargetFlags())
+		partition := route.SubRoutePartition(r.ChainId)
+		builder := route.NewBuilder(r.Disabled, predicate, partition)
+		b.targetPf = newPathFinder(
+			ctx,
+			r.Pivot,
+			r.Target,
+			route.DefaultConnectors(b.Request.ChainId), // TODO
+			r.DeepLevel,
+			route.RoutePartition(r.ChainId),
+			r.GasPrice,
+			builder,
+		)
+	}
 	if amount := b.pivotPf.output(); amount.Sign() > 0 {
-		if b.targetPf == nil {
-			predicate := protocolPredicate(r.TargetFlags())
-			partition := route.SubRoutePartition(r.ChainId)
-			builder := route.NewBuilder(r.Disabled, predicate, partition)
-			b.targetPf = newPathFinder(
-				ctx,
-				r.Pivot,
-				r.Target,
-				nil, // TODO
-				r.DeepLevel,
-				route.RoutePartition(r.ChainId),
-				r.GasPrice,
-				builder,
-			)
-		}
 		b.targetPf.ensure()
 		if !config.Syncer() {
 			b.targetPf = b.targetPf.compute(amount, ctx.LatestBlockNumber())
