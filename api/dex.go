@@ -1071,6 +1071,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ZkSwapMonad, showable: true},
 		{code: name.ZkSwapV3Monad, showable: true},
 	},
+	chain.Injective: {
+		{code: name.Winj, showable: false, fixed: true},
+		{code: name.Pumex, showable: true},
+		{code: name.YeiSwap, showable: true},
+		{code: name.YeiSwapStata, showable: true},
+	},
 }
 
 var disabledOfChain map[chain.ChainId][]name.ProtocolName = map[chain.ChainId][]name.ProtocolName{

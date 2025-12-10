@@ -48,6 +48,7 @@ var nativeWrappers = map[chain.ChainId]Token{
 	chain.Tac:       NewCachedToken(chain.Tac, common.HexToAddress("0xB63B9f0eb4A6E6f191529D71d4D88cc8900Df2C9"), 18, "WTAC", "Wrapped Tac"),
 	chain.Plasma:    NewCachedToken(chain.Plasma, common.HexToAddress("0x6100E367285b01F48D07953803A2d8dCA5D19873"), 18, "WXPL", "Wrapped XPL"),
 	chain.Monad:     NewCachedToken(chain.Monad, common.HexToAddress("0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A"), 18, "WMON", "Wrapped MON"),
+	chain.Injective: NewCachedToken(chain.Injective, common.HexToAddress("0x0000000088827d2d103ee2d9A6b781773AE03FfB"), 18, "WINJ", "Wrapped INJ"),
 }
 
 var stableTokens = set.NewMapSet([]string{
@@ -104,6 +105,7 @@ var nativeSymbolAndNames = map[chain.ChainId][2]string{
 	chain.Tac:       {"TAC", "TAC Token"},
 	chain.Plasma:    {"XPL", "XPL Token"},
 	chain.Monad:     {"MON", "MON Token"},
+	chain.Injective: {"INJ", "INJ Token"},
 }
 
 // tokens with incompatible interface

@@ -58,6 +58,7 @@ const (
 	Tac       ChainId = 239
 	Plasma    ChainId = 9745
 	Monad     ChainId = 143
+	Injective ChainId = 1776
 )
 
 var All set.Set[ChainId] = set.NewMapSet([]ChainId{
@@ -103,6 +104,7 @@ var All set.Set[ChainId] = set.NewMapSet([]ChainId{
 	Tac,
 	Plasma,
 	Monad,
+	Injective,
 }...)
 
 func UnsupportedChainError(chainId ChainId) error {
@@ -159,6 +161,7 @@ var (
 		Tac:       "tac",
 		Plasma:    "plasma",
 		Monad:     "monad",
+		Injective: "injective",
 	}
 	multicallContracts = map[ChainId]string{
 		Eth:       "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -214,6 +217,7 @@ var (
 		Tac:       1500 * time.Millisecond, // approximate
 		Plasma:    time.Second,
 		Monad:     500 * time.Millisecond,
+		Injective: 500 * time.Millisecond,
 	}
 )
 
