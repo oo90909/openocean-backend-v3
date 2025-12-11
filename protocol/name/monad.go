@@ -23,4 +23,5 @@ var (
 	KuruMonad          ProtocolName = "Kuru"
 	AethonSwap         ProtocolName = "AethonSwap"
 	CurveMonad         ProtocolName = "Curve"
+	AprioriMonad 	   ProtocolName = "Apriori"
 )
