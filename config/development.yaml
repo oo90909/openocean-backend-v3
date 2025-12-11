@@ -3,12 +3,12 @@ redis:
     host: 127.0.0.1:6379
 storageServer: http://localhost:5800
 log:
-    path: /tmp/server.log
+    path: tmp/server.log
     level: debug
 gin:
-    log: /tmp/gin.log
-    errorLog: /tmp/gin.error.log
-pidFile: /tmp/server.pid
+    log: tmp/gin.log
+    errorLog: tmp/gin.error.log
+pidFile: tmp/server.pid
 bebopWsAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 bebopApiAuth: "openocean-test:b2379a5f-107e-46f5-bcc2-6483d80a1000"
 

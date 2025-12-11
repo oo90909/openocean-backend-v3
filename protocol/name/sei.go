@@ -14,4 +14,5 @@ var (
 	KuraSwapV2      ProtocolName = "KuraSwapV2"
 	KuraSwapV3      ProtocolName = "KuraSwapV3"
 	Splashing       ProtocolName = "Splashing"
+	USDrSei			ProtocolName = "USDr"
 )

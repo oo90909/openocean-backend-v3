@@ -9,6 +9,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
@@ -465,6 +466,13 @@ func registerAvaxFactories(ctx protocol.Context) {
 	)
 
 	// Parallel
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.ParallelAvax,
+			common.HexToAddress("0x41d58951cbd12d4ef49b0437897677bbf5547c80"),
+		),
+	)
 	ctx.MustRegisterFactory(
 		staking.NewOethWrapperFactory(
 			ctx,

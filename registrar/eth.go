@@ -964,7 +964,7 @@ func registerEthFactories(ctx protocol.Context) {
 
 	// Renzo
 	ctx.MustRegisterFactory(
-		staking.NewRenzoProtocolFactory(
+		staking.NewRenzo2ProtocolFactory(
 			ctx,
 			name.RenzoEth,
 			token.EtherOnChain(ctx.ChainId()),

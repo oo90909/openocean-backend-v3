@@ -423,9 +423,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3ReClammBase, showable: true},
 		{code: name.AerodromeCL, showable: true},
 		{code: name.RenzoBase, showable: true},
-		{code: name.HypDuelBase, showable: true},
-
+		{code: name.HypeduelBase, showable: true},
 		{code: name.HydrexClassic, showable: true},
+		{code: name.HypeduelBase, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
@@ -1070,6 +1070,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CurveMonad, showable: true},
 		{code: name.ZkSwapMonad, showable: true},
 		{code: name.ZkSwapV3Monad, showable: true},
+		{code: name.AprioriMonad, showable: true},
 	},
 	chain.Injective: {
 		{code: name.Winj, showable: false, fixed: true},
