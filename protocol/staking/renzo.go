@@ -220,8 +220,8 @@ type renzoState struct {
 }
 
 type renzoState2 struct {
-	Tvl         *big.Int `json:"tvl"`
-	TotalSupply *big.Int `json:"tS"`
+	Tvl               *big.Int `json:"tvl"`
+	TotalSupply       *big.Int `json:"tS"`
 	BufferCapacityST  *big.Int `json:"bcS"`
 	BufferAvailableST *big.Int `json:"baS"`
 	DrawDownLimitST   *big.Int `json:"ddS"`
@@ -263,7 +263,7 @@ func (p *renzoProtocol) Calls() []*multicall.ContractCall {
 	token := multicall.NewContract(p.ezToken.Address(), &ezTokenABI)
 
 	return []*multicall.ContractCall{
-		mc.Call("calculateTVLs"), 
+		mc.Call("calculateTVLs"),
 		token.Call("totalSupply"),
 	}
 }
@@ -274,13 +274,13 @@ func (p *renzoProtocol2) Calls() []*multicall.ContractCall {
 	token := multicall.NewContract(p.ezToken.Address(), &ezTokenABI)
 
 	return []*multicall.ContractCall{
-		mc.Call("calculateTVLs"), 
+		mc.Call("calculateTVLs"),
 		token.Call("totalSupply"),
 
-		InstantWithdrawer.Call("getBufferDetails", p.stToken.Address()), 
-		InstantWithdrawer.Call("getBufferDetails", p.ETH.Address()),     
-		InstantWithdrawer.Call("maxFeeBps"),                             
-		InstantWithdrawer.Call("minFeeBps"),                             
+		InstantWithdrawer.Call("getBufferDetails", p.stToken.Address()),
+		InstantWithdrawer.Call("getBufferDetails", p.ETH.Address()),
+		InstantWithdrawer.Call("maxFeeBps"),
+		InstantWithdrawer.Call("minFeeBps"),
 	}
 }
 
@@ -311,7 +311,7 @@ func (p *renzoProtocol2) NormalizeState(raw any, blockNumber uint64) any {
 
 func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address) protocol.Factory {
 	f := &renzoProtocolFactory{ETH: _ETH, ezToken: _ezToken, stToken: stToken}
-	f.EnsureBaseFactory(ctx, proxy, name) 
+	f.EnsureBaseFactory(ctx, proxy, name)
 
 	p := &renzoProtocol{ETH: _ETH, ezToken: _ezToken, stToken: stToken}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{proxy}, nil)
@@ -326,7 +326,7 @@ func NewRenzoProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH 
 
 func NewRenzo2ProtocolFactory(ctx protocol.Context, name name.ProtocolName, _ETH token.Token, _ezToken token.Token, stToken token.Token, proxy common.Address, withdrawQueen common.Address, InstantWithdrawer common.Address) protocol.Factory {
 	f := &renzoProtocol2Factory{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, proxy: proxy}
-	f.EnsureBaseFactory(ctx, InstantWithdrawer, name) 
+	f.EnsureBaseFactory(ctx, InstantWithdrawer, name)
 
 	m := &renzoProtocol2{ETH: _ETH, ezToken: _ezToken, stToken: stToken, withdrawQueen: withdrawQueen, proxy: proxy}
 	m.EnsureStatefulLogSubscriber(f.Context(), []common.Address{InstantWithdrawer}, nil)
@@ -429,8 +429,8 @@ func getWithdrawOutput(
 }
 
 func getBufferAfterWithdraw(bufferAvailable *big.Int, input *big.Int, tvl *big.Int, totalSupply *big.Int) *big.Int {
-	temp := new(big.Int).Mul(input, tvl)              // input * tvl
-	temp.Div(temp, totalSupply)                       // (input * tvl) / totalSupply
+	temp := new(big.Int).Mul(input, tvl) // input * tvl
+	temp.Div(temp, totalSupply)          // (input * tvl) / totalSupply
 	output := new(big.Int).Sub(bufferAvailable, temp)
 	return output
 }
