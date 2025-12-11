@@ -1,11 +1,21 @@
 package registrar
 
 import (
+	"math/big"
+
+	"backend.v3/config"
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
+	"backend.v3/protocol/izumi"
+	"backend.v3/protocol/kuru"
 	"backend.v3/protocol/name"
-	"backend.v3/protocol/staking"
+	"backend.v3/protocol/traderjoe"
+	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -20,236 +30,228 @@ var monadTokens = map[string]token.Token{
 func registerMonadFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.Wmonad, nil))
 
-	// // PancakeV2
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.PancakeV2Monad,
-	// 	common.HexToAddress("0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E"),
-	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
-
-	// // PancakeV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.PancakeV3Monad,
-	// 		common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
-	// 		uniswap.DefaultPancakeV3Fees,
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:             variant.PancakeV3,
-	// 			StateMulticall:      common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
-	// 			StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
-	// 			StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
-	// 		},
-	// 	),
-	// )
-
-	// // PurpsExchange
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.PurpsExchangeMonad,
-	// 	common.HexToAddress("0xAfE4d3eB898591ACe6285176b26f0F5BEb894447"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
-
-	// // CloberV2
-	// ctx.MustRegisterFactory(
-	// 	clober.NewCloberV2ProtocolFactory(
-	// 		ctx,
-	// 		name.CloberV2Monad,
-	// 		common.HexToAddress("0x19b68a2b909d96c05b623050c276fbd457de8e83"),
-	// 		common.HexToAddress("0x6657d192273731c3cac646cc82d5f28d0cbe8ccc"),
-	// 		common.HexToAddress("0xe424c211e2ed8a5b6d1c57fa493c41715568d238"),
-	// 		"https://api.goldsky.com/api/public/project_clsljw95chutg01w45cio46j0/subgraphs/v2-subgraph-monad/latest/gn",
-	// 		true,
-	// 		100,
-	// 	),
-	// )
-
-	// // BeanV2
-	// ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
-	// 	ctx,
-	// 	name.BeanV2Monad,
-	// 	common.HexToAddress("0x8Bb9727Ca742C146563DccBAFb9308A234e1d242"),
-	// 	common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
-	// 	traderjoe.DefaultBinSteps,
-	// ))
-
-	// // OctoSwap
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.Octo,
-	// 	common.HexToAddress("0xCe104732685B9D7b2F07A09d828F6b19786cdA32"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.OctoV2,
-	// 		common.HexToAddress("0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB"),
-	// 		uniswap.DefaultV3Fees,
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.Octo,
-	// 			StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
-	// 		},
-	// 	),
-	// )
-
-	// // Capricorn
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.Capricorn,
-	// 		common.HexToAddress("0x6B5F564339DbAD6b780249827f2198a841FEB7F3"),
-	// 		uniswap.DefaultV3Fees,
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.Capricorn,
-	// 			StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
-	// 		},
-	// 	),
-	// )
-
-	// // UniswapV2
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.UniswapV2Monad,
-	// 	common.HexToAddress("0x182a927119D56008d921126764bF884221b10f59"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
-	// // UniswapV3
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.UniswapV3Monad,
-	// 		common.HexToAddress("0x204FAca1764B154221e35c0d20aBb3c525710498"),
-	// 		uniswap.DefaultV3Fees,
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.UniswapV3,
-	// 			StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
-	// 		},
-	// 	),
-	// )
-	// // UniswapV4
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithLens(
-	// 	ctx,
-	// 	name.UniswapV4Monad,
-	// 	common.HexToAddress("0x188d586Ddcf52439676Ca21A244753fA19F9Ea8e"),
-	// 	common.HexToAddress("0x77395F3b2E73aE90843717371294fa97cC419D64"),
-	// 	common.HexToAddress("0x0D97Dc33264bfC1c226207428A79b26757fb9dc3"),
-	// 	config.TheGraphUrl("3kaAG19ytkGfu8xD7YAAZ3qAQ3UDJRkmKH2kHUuyGHah"),
-	// 	nil,
-	// 	common.HexToAddress("0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"),
-	// ))
-
-	// // LFJ V2.2
-	// ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
-	// 	ctx,
-	// 	name.LfjV22Monad,
-	// 	common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
-	// 	common.HexToAddress("0x7E19B0d2d2D3A9C8dD05c72acE0EA5398c09d381"),
-	// 	traderjoe.DefaultBinSteps,
-	// ))
-
-	// // LFJ
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.LfjV1Monad,
-	// 	common.HexToAddress("0xe32D45C2B1c17a0fE0De76f1ebFA7c44B7810034"),
-	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
-
-	// // iZUMi
-	// ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
-	// 	ctx,
-	// 	name.IzumiMonad,
-	// 	common.HexToAddress("0x8c7d3063579BdB0b90997e18A770eaE32E1eBb08"),
-	// 	common.HexToAddress("0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"),
-	// 	izumi.ExtendedFees,
-	// ))
-
-	// // MondayTrade
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.MondayTrade,
-	// 		common.HexToAddress("0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21"),
-	// 		append(uniswap.DefaultV3Fees, 300),
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:        variant.MondayTrade,
-	// 			StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
-	// 		},
-	// 	),
-	// )
-
-	// // Kuru
-	// ctx.MustRegisterFactory(kuru.NewKuruProtocolFactory(
-	// 	ctx,
-	// 	name.KuruMonad,
-	// 	common.HexToAddress("0xd651346d7c789536ebf06dc72aE3C8502cd695CC"),
-	// 	"https://api.kuru.io/",
-	// ))
-
-	// // AethonSwap
-	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
-	// 	ctx,
-	// 	name.AethonSwap,
-	// 	common.HexToAddress("0x05aA1d36F78D1242C40b3680d38EB1feE7060c20"),
-	// 	algebra.Config{
-	// 		Variant:        variant.AethonSwap,
-	// 		StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
-	// 		FlatTicks:      true,
-	// 	},
-	// ))
-
-	// // ZkSwapV2
-	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-	// 	ctx,
-	// 	name.ZkSwapMonad,
-	// 	common.HexToAddress("0x0ff16867BcaC3C5fdc2dc73558e3F8e2ed89EEA2"),
-	// 	&uniswap.Fee{
-	// 		Numerator:   100,
-	// 		Denominator: 10000,
-	// 		NumeratorCall: func(pool common.Address) *multicall.ContractCall {
-	// 			c := multicall.NewContract(common.HexToAddress("0x0ff16867BcaC3C5fdc2dc73558e3F8e2ed89EEA2"), uniswap.FeePoolAbi)
-	// 			return c.Call("swapFee")
-	// 		},
-	// 		Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
-	// 	},
-	// 	uniswap.UniswapV2FactoryAbi,
-	// ))
-	// ctx.MustRegisterFactory(
-	// 	uniswap.NewUniswapV3ProtocolFactory(
-	// 		ctx,
-	// 		name.ZkSwapV3Monad,
-	// 		common.HexToAddress("0xf5Cf2b71B8B368c84C4C4903AF453E790d392285"),
-	// 		append(uniswap.DefaultV3Fees, 400, 1000, 2000, 5000, 20000, 30000),
-	// 		uniswap.UniswapV3FactoryAbi,
-	// 		uniswap.V3Config{
-	// 			Variant:             variant.ZkSwap,
-	// 			StateMulticall:      common.HexToAddress("0x804C44cec51b24E9f20447f8d21ba153403280d1"),
-	// 			StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
-	// 			StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
-	// 		},
-	// 	),
-	// )
-
-	ctx.MustRegisterFactory(staking.NewaPrioriProtocolFactory(
+	// PancakeV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 		ctx,
-		name.AprioriMonad,
-		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0c65A0BC65a5D819235B71F554D210D3F80E0852"), 18), // aprMON
-		token.EtherOnChain(ctx.ChainId()),
-		common.HexToAddress("0x0c65A0BC65a5D819235B71F554D210D3F80E0852"), // aprMON
+		name.PancakeV2Monad,
+		common.HexToAddress("0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E"),
+		&uniswap.Fee{Numerator: 25, Denominator: 10000},
+		uniswap.UniswapV2FactoryAbi,
 	))
+
+	// PancakeV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PancakeV3Monad,
+			common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
+			uniswap.DefaultPancakeV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.PancakeV3,
+				StateMulticall:      common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
+
+	// PurpsExchange
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PurpsExchangeMonad,
+		common.HexToAddress("0xAfE4d3eB898591ACe6285176b26f0F5BEb894447"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// CloberV2
+	ctx.MustRegisterFactory(
+		clober.NewCloberV2ProtocolFactory(
+			ctx,
+			name.CloberV2Monad,
+			common.HexToAddress("0x19b68a2b909d96c05b623050c276fbd457de8e83"),
+			common.HexToAddress("0x6657d192273731c3cac646cc82d5f28d0cbe8ccc"),
+			common.HexToAddress("0xe424c211e2ed8a5b6d1c57fa493c41715568d238"),
+			"https://api.goldsky.com/api/public/project_clsljw95chutg01w45cio46j0/subgraphs/v2-subgraph-monad/latest/gn",
+			true,
+			100,
+		),
+	)
+
+	// BeanV2
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.BeanV2Monad,
+		common.HexToAddress("0x8Bb9727Ca742C146563DccBAFb9308A234e1d242"),
+		common.HexToAddress("0xfF4a06e3eb9561f4605E5274EA25c13060e60C37"),
+		traderjoe.DefaultBinSteps,
+	))
+
+	// OctoSwap
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.Octo,
+		common.HexToAddress("0xCe104732685B9D7b2F07A09d828F6b19786cdA32"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.OctoV2,
+			common.HexToAddress("0x30Db57A29ACf3641dfc3885AF2e5f1F5A408D9CB"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Octo,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+
+	// Capricorn
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.Capricorn,
+			common.HexToAddress("0x6B5F564339DbAD6b780249827f2198a841FEB7F3"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Capricorn,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+
+	// UniswapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.UniswapV2Monad,
+		common.HexToAddress("0x182a927119D56008d921126764bF884221b10f59"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	// UniswapV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.UniswapV3Monad,
+			common.HexToAddress("0x204FAca1764B154221e35c0d20aBb3c525710498"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.UniswapV3,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+	// UniswapV4
+	ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithLens(
+		ctx,
+		name.UniswapV4Monad,
+		common.HexToAddress("0x188d586Ddcf52439676Ca21A244753fA19F9Ea8e"),
+		common.HexToAddress("0x77395F3b2E73aE90843717371294fa97cC419D64"),
+		common.HexToAddress("0x0D97Dc33264bfC1c226207428A79b26757fb9dc3"),
+		config.TheGraphUrl("3kaAG19ytkGfu8xD7YAAZ3qAQ3UDJRkmKH2kHUuyGHah"),
+		nil,
+		common.HexToAddress("0x2d6b88E2B1f8F69c039375fcea4DEB0f5CBe3A71"),
+	))
+
+	// LFJ V2.2
+	ctx.MustRegisterFactory(traderjoe.NewTraderJoeV21ProtocolFactory(
+		ctx,
+		name.LfjV22Monad,
+		common.HexToAddress("0xb43120c4745967fa9b93E79C149E66B0f2D6Fe0c"),
+		common.HexToAddress("0x7E19B0d2d2D3A9C8dD05c72acE0EA5398c09d381"),
+		traderjoe.DefaultBinSteps,
+	))
+
+	// LFJ
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.LfjV1Monad,
+		common.HexToAddress("0xe32D45C2B1c17a0fE0De76f1ebFA7c44B7810034"),
+		&uniswap.Fee{Numerator: 3, Denominator: 1000},
+		uniswap.UniswapV2FactoryAbi,
+	))
+
+	// iZUMi
+	ctx.MustRegisterFactory(izumi.NewIzumiProtocolFactory(
+		ctx,
+		name.IzumiMonad,
+		common.HexToAddress("0x8c7d3063579BdB0b90997e18A770eaE32E1eBb08"),
+		common.HexToAddress("0xCb1A2bf32759fF8214D8F96EE032db7624E59fb5"),
+		izumi.ExtendedFees,
+	))
+
+	// MondayTrade
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.MondayTrade,
+			common.HexToAddress("0xC1e98D0A2a58fB8aBd10ccc30a58efff4080Aa21"),
+			append(uniswap.DefaultV3Fees, 300),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.MondayTrade,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+
+	// Kuru
+	ctx.MustRegisterFactory(kuru.NewKuruProtocolFactory(
+		ctx,
+		name.KuruMonad,
+		common.HexToAddress("0xd651346d7c789536ebf06dc72aE3C8502cd695CC"),
+		"https://api.kuru.io/",
+	))
+
+	// AethonSwap
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.AethonSwap,
+		common.HexToAddress("0x05aA1d36F78D1242C40b3680d38EB1feE7060c20"),
+		algebra.Config{
+			Variant:        variant.AethonSwap,
+			StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
+			FlatTicks:      true,
+		},
+	))
+
+	// ZkSwapV2
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.ZkSwapMonad,
+		common.HexToAddress("0x0ff16867BcaC3C5fdc2dc73558e3F8e2ed89EEA2"),
+		&uniswap.Fee{
+			Numerator:   100,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(common.HexToAddress("0x0ff16867BcaC3C5fdc2dc73558e3F8e2ed89EEA2"), uniswap.FeePoolAbi)
+				return c.Call("swapFee")
+			},
+			Normalizer: func(fee any) *big.Int { return big.NewInt(int64(fee.(uint32))) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.ZkSwapV3Monad,
+			common.HexToAddress("0xf5Cf2b71B8B368c84C4C4903AF453E790d392285"),
+			append(uniswap.DefaultV3Fees, 400, 1000, 2000, 5000, 20000, 30000),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:             variant.ZkSwap,
+				StateMulticall:      common.HexToAddress("0x804C44cec51b24E9f20447f8d21ba153403280d1"),
+				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+			},
+		),
+	)
 
 	registerMonadCurves(ctx)
 
