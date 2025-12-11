@@ -474,4 +474,10 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Monad, common.HexToAddress("0xEE8c0E9f1BFFb4Eb878d8f15f368A02a35481242"), 18, "WETH", "WETH"),
 		token.NewCachedToken(chain.Monad, common.HexToAddress("0xA3227C5969757783154C60bF0bC1944180ed81B9"), 18, "sMON", "Kintsu Staked Monad"),
 	},
+	chain.Injective: {
+		token.EtherOnChain(chain.Injective),
+		token.EtherOnChain(chain.Injective).Wrapped(),
+		token.NewCachedToken(chain.Injective, common.HexToAddress("0x88f7F2b685F9692caf8c478f5BADF09eE9B1Cc13"), 6, "USDT", "USDT"),
+		token.NewCachedToken(chain.Injective, common.HexToAddress("0x2a25fbD67b3aE485e461fe55d9DbeF302B7D3989"), 6, "USDC", "USDC"),
+	},
 }

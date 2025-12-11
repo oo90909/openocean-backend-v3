@@ -414,3 +414,12 @@ monad:
     pollingInterval: 15
     pollingHeaders: true
     debug: true
+
+injective:
+    websocketUrl: "https://injectiveevm-rpc.polkachu.com"
+    jsonRpcUrl: "https://injectiveevm-rpc.polkachu.com"
+    callerContract: ""
+    exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
+    pollingInterval: 15
+    pollingHeaders: true
+    debug: true
