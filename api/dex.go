@@ -423,7 +423,6 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.BalancerV3ReClammBase, showable: true},
 		{code: name.AerodromeCL, showable: true},
 		{code: name.RenzoBase, showable: true},
-		{code: name.HypeduelBase, showable: true},
 		{code: name.HydrexClassic, showable: true},
 		{code: name.HypeduelBase, showable: true},
 	},
@@ -640,6 +639,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.KuraSwapV2, showable: true},
 		{code: name.KuraSwapV3, showable: true},
 		{code: name.Splashing, showable: true},
+		{code: name.USDrSei, showable: true},
 	},
 	chain.Zksync: {
 		{code: name.WethZk, showable: false, fixed: true},
