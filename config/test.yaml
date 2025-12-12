@@ -53,6 +53,7 @@ base:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0xC27d980B71d5978F8B6DE9E1Ba01ed001D8760D3"
 
 arbitrum:
     websocketUrl: "wss://api-arbitrum-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
@@ -89,7 +90,7 @@ bsc:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
-    arbitrageContract: 0x5088F12fb087301B3618adcA89850f15365DFd89
+    arbitrageContract: "0x5088F12fb087301B3618adcA89850f15365DFd89"
 
 avax:
     websocketUrl: "wss://api-avalanche-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4/ext/bc/C/rpc"
