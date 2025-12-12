@@ -440,7 +440,7 @@ monad:
     pollingHeaders: true
     debug: true
 
-Injective:
+injective:
     websocketUrl: "https://injectiveevm-rpc.polkachu.com"
     jsonRpcUrl: "https://injectiveevm-rpc.polkachu.com"
     callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
