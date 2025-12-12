@@ -199,7 +199,7 @@ func (p *aPrioriProtocol) NormalizeState(raw any, blockNumber uint64) any {
 }
 
 func NewaPrioriProtocolFactory(ctx protocol.Context, name name.ProtocolName, aprMON token.Token, Mon token.Token, proxy common.Address) protocol.Factory {
-	
+
 	f := &aPrioriProtocolFactory{aprMON: aprMON, Mon: Mon}
 	f.EnsureBaseFactory(ctx, proxy, name)
 	p := &aPrioriProtocol{aprMON: aprMON, Mon: Mon}
@@ -229,7 +229,6 @@ func (p *aPrioriProtocol) Compute(from token.Token, to token.Token, blockNumber 
 		if from.Equals(p.Mon) && to.Equals(p.aprMON) {
 			output = convertToShares(
 				uint256.MustFromBig(input),
-				uint256.NewInt(0),
 				uint256.MustFromBig(state.TotalSupply),
 				uint256.MustFromBig(state.BurnableShares),
 				uint256.MustFromBig(state.TotalPendingDeposit),
@@ -364,7 +363,6 @@ func MulDiv(x, y, denom *uint256.Int) *uint256.Int {
 // convertToShares (internal)
 func convertToShares(
 	assets *uint256.Int,
-	rounding *uint256.Int,
 	totalSupply *uint256.Int,
 	burnableShares *uint256.Int,
 	totalPendingDeposit *uint256.Int,
