@@ -289,7 +289,7 @@ func registerHyperFactories(ctx protocol.Context) {
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
-		name.BalancerV3StableHyper,
+		name.BalancerV3GyroEHyper,
 		balancer.PoolTypeGyroE,
 		common.HexToAddress("0x6817149cb753BF529565B4D023d7507eD2ff4Bc0"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
@@ -305,7 +305,7 @@ func registerHyperFactories(ctx protocol.Context) {
 	))
 	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
 		ctx,
-		name.BalancerV3StableHyper,
+		name.BalancerV3WeightedHyper,
 		balancer.PoolTypeWeighted,
 		common.HexToAddress("0xE3881627B8DeeBCCF9c23B291430a549Fc0bE5F7"),
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
