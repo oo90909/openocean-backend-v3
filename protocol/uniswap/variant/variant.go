@@ -97,4 +97,5 @@ const (
 	Cyphereth
 	YeiSwap
 	Lithos
+	PharaohV3
 )
