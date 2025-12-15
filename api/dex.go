@@ -1019,6 +1019,8 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RamsesV3CLNewHyper, showable: true},
 		{code: name.NestV2, showable: true},
 		{code: name.NestV3, showable: true},
+		{code: name.BalancerV3GyroEHyper, showable: true},
+		{code: name.BalancerV3WeightedHyper, showable: true},
 	},
 	chain.Plume: {
 		{code: name.Wplume, showable: false, fixed: true},
@@ -1072,6 +1074,12 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ZkSwapMonad, showable: true},
 		{code: name.ZkSwapV3Monad, showable: true},
 		{code: name.AprioriMonad, showable: true},
+	},
+	chain.Injective: {
+		{code: name.Winj, showable: false, fixed: true},
+		{code: name.Pumex, showable: true},
+		{code: name.YeiSwap, showable: true},
+		{code: name.YeiSwapStata, showable: true},
 	},
 	chain.Injective: {
 		{code: name.Winj, showable: false, fixed: true},
