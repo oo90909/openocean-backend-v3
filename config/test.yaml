@@ -440,7 +440,7 @@ monad:
     pollingHeaders: true
     debug: true
 
-Injective:
+injective:
     websocketUrl: ""
     jsonRpcUrl: ""
     callerContract: ""
