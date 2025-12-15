@@ -15,4 +15,5 @@ var (
 	BalancerV3GyroEPlasma    ProtocolName = "BalancerV3 GyroECLP"
 	Lithos                   ProtocolName = "Lithos"
 	PendlePlasma             ProtocolName = "Pendle"
+	LithosCL                 ProtocolName = "LithosCL"
 )
