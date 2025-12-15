@@ -976,6 +976,18 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+		// Renzo
+	ctx.MustRegisterFactory(
+		staking.NewRenzoProtocolFactory(
+			ctx,
+			name.RenzoEth,
+			token.EtherOnChain(ctx.ChainId()),
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xbf5495Efe5DB9ce00f80364C8B423567e58d2110"), 18), // eztoken
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), 18), // sttoken
+			common.HexToAddress("0x74a09653a083691711cf8215a6ab074bb4e99ef5"),
+		),
+	)
+
 	// CypherethV2
 	ctx.MustRegisterFactory(
 		uniswap.NewUniswapV2LikeProtocolFactory(
