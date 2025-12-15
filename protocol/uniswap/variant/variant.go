@@ -96,4 +96,5 @@ const (
 	AethonSwap
 	Cyphereth
 	YeiSwap
+	Lithos
 )

@@ -6,6 +6,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/fluid"
@@ -144,6 +145,17 @@ func registerPlasmaFactories(ctx protocol.Context) {
 			"https://api-v2.pendle.finance",
 		),
 	)
+
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.LithosCL,
+		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
+		algebra.Config{
+			Variant:        variant.Lithos,
+			StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			FlatTicks:      true,
+		},
+	))
 
 	registerPlasmaCurves(ctx)
 }
