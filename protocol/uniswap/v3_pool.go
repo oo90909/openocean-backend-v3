@@ -3,7 +3,9 @@ package uniswap
 import (
 	"fmt"
 	"math/big"
+	"strings"
 	"sync/atomic"
+	"time"
 
 	"backend.v3/abis"
 	"backend.v3/abis/generated/openocean"
@@ -23,11 +25,72 @@ import (
 	"backend.v3/token"
 	"backend.v3/trade"
 	"backend.v3/trade/gasstation"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+var routerABI, _ = abi.JSON(strings.NewReader(`[
+  {
+    "type": "function",
+    "name": "exactInputSellAEROSTRAT",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "params",
+        "type": "tuple",
+        "components": [
+          {
+            "name": "tokenIn",
+            "type": "address"
+          },
+          {
+            "name": "tokenOut",
+            "type": "address"
+          },
+          {
+            "name": "tickSpacing",
+            "type": "int24"
+          },
+          {
+            "name": "recipient",
+            "type": "address"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "amountIn",
+            "type": "uint256"
+          },
+          {
+            "name": "amountOutMinimum",
+            "type": "uint256"
+          },
+          {
+            "name": "sqrtPriceLimitX96",
+            "type": "uint160"
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "amountOut",
+        "type": "uint256"
+      }
+    ]
+  }
+]`))
+
 const failuresThreshold uint32 = 30
+
+var (
+	BASE_AERODROMECL_TOKEN = common.HexToAddress("0x1a85b97f8b0e1cee4d5500e093f5970a2aeb3fb8")
+	ROUTER_AEROSTRAT       = common.HexToAddress("0x429aC0b9C4690D6074330b7c8ab45520a87fdfaf")
+)
 
 type uniswapV3Protocol struct {
 	protocol.BaseStatefulProtocol[uniswapV3State]
@@ -179,8 +242,12 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 	} else {
 		targetBalance = state.Balance0
 	}
-
+	isTaxToken := p.ChainId() == chain.Base && p.Name() == string(name.AerodromeCL)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		if isTaxToken && from.Address() == BASE_AERODROMECL_TOKEN {
+			sellInput := new(big.Int).Set(input)
+			input = new(big.Int).Sub(input, sellInput.Div(sellInput.Mul(sellInput, constants.BigPows[3]), constants.FeeDenominator))
+		}
 		output, err := pool.GetOutputAmount(from, input, nil)
 		// if entities.BitmapRangeError(err) && !p.Invalid() {
 		// 	// TODO check remaing amount
@@ -188,6 +255,10 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 		// 		p.Invalidate()
 		// 	}
 		// }
+		if isTaxToken && to.Address() == BASE_AERODROMECL_TOKEN {
+			buyAmount := new(big.Int).Set(output)
+			output = new(big.Int).Sub(output, buyAmount.Div(buyAmount.Mul(buyAmount, constants.BigPows[3]), constants.FeeDenominator))
+		}
 		if output.Cmp(targetBalance) > 0 {
 			output = constants.BigZero
 		}
@@ -196,21 +267,46 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 }
 
 func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	amount := constants.BigOne
-	exactOuput := args.NextRequireExactInput()
-	if exactOuput {
-		amount = new(big.Int).Neg(args.Output)
-	} else if b.FirstInRoute {
-		amount = b.EffectiveInput()
-	}
 	receiver := p.Receiver(b, args)
-
-	call, bias := b.UniswapV3Call(p.Address(), from, to, p.fee, amount, receiver, int(p.config.Variant))
-	if exactOuput || b.FirstInRoute {
-		b.Append(call)
+	if from.Address() == BASE_AERODROMECL_TOKEN {
+		amount := constants.BigOne
+		if b.FirstInRoute {
+			amount = b.EffectiveInput()
+		}
+		data, _ := routerABI.Pack("exactInputSellAEROSTRAT", ExactInputSingleParams{
+			TokenIn:           from.Address(),
+			TokenOut:          to.Address(),
+			TickSpacing:       big.NewInt(int64(p.tickSpacing)),
+			Recipient:         receiver,
+			Deadline:          big.NewInt(int64(time.Now().Add(300 * time.Second).Unix())),
+			AmountIn:          amount,
+			AmountOutMinimum:  constants.BigZero,
+			SqrtPriceLimitX96: constants.BigZero,
+		})
+		call := b.BuildCallWithTarget(data, ROUTER_AEROSTRAT)
+		approve, approveBias := b.SafeApproveCall(from, ROUTER_AEROSTRAT, amount)
+		bias := big.NewInt(4 + 32*5)
+		if b.FirstInRoute {
+			b.Append(approve, call)
+		} else {
+			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
+		}
 	} else {
-		b.SingleDistributionCall(from, call, bias)
+		amount := constants.BigOne
+		exactOuput := args.NextRequireExactInput()
+		if exactOuput {
+			amount = new(big.Int).Neg(args.Output)
+		} else if b.FirstInRoute {
+			amount = b.EffectiveInput()
+		}
+		call, bias := b.UniswapV3Call(p.Address(), from, to, p.fee, amount, receiver, int(p.config.Variant))
+		if exactOuput || b.FirstInRoute {
+			b.Append(call)
+		} else {
+			b.SingleDistributionCall(from, call, bias)
+		}
 	}
+
 }
 
 func (p *uniswapV3Protocol) Identifier() string {
