@@ -445,11 +445,12 @@ func (p *gambitV1Protocol) initialize() (err error) {
 		calls[0] = mc.Call("secondaryPriceFeed")
 	}
 	for i, t := range p.tokens {
-		if p.variant == V1VariantKinetix || p.variant == V1VariantQuick {
+		switch p.variant {
+		case V1VariantKinetix, V1VariantQuick:
 			calls[i+1] = mc.Call("priceFeedProxies", t.Address())
-		} else if p.variant == V1VariantNavigator {
+		case V1VariantNavigator:
 			calls[i+2] = mc.Call("priceFeeds0", t.Address())
-		} else {
+		default:
 			calls[i+1] = mc.Call("priceFeeds", t.Address())
 		}
 	}

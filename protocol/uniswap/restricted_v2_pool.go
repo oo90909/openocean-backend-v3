@@ -70,7 +70,7 @@ func (p *restrictedUniswapV2LikeProtocol) BuildCalls(from token.Token, to token.
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
+	if len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if restricted, ok := args.Next[0].(*restrictedUniswapV2LikeProtocol); ok && restricted.router == p.router {
 			args.Values()["uniswapPath"] = path
 			return
