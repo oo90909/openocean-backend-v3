@@ -616,10 +616,10 @@ func registerAvaxCurves(ctx protocol.Context) {
 			common.HexToAddress("0x3a43A5851A3e3E0e25A3c1089670269786be1577"),
 			avaxTokens["usdc.e"], avaxTokens["usdc"],
 		).Add(
-			common.HexToAddress("0xD79138c49c49200a1Afc935171D1bDAd084FDc95"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb599c3590F42f8F995ECfa0f85D2980B76862fc1"), 6), // UST
-			avaxTokens["usdc"], avaxTokens["usdt"],
-		).Add(
+			// 	common.HexToAddress("0xD79138c49c49200a1Afc935171D1bDAd084FDc95"),
+			// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb599c3590F42f8F995ECfa0f85D2980B76862fc1"), 6), // UST
+			// 	avaxTokens["usdc"], avaxTokens["usdt"],
+			// ).Add(
 			common.HexToAddress("0x1da20Ac34187b2d9c74F729B85acB225D3341b25"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x111111111111ed1D73f860F57b2798b683f2d325"), 18), // YUSD
 			avaxTokens["usdc"], avaxTokens["usdt"],
