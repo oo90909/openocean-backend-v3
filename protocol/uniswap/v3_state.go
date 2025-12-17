@@ -6,7 +6,6 @@ import (
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/protocol/uniswap/entities"
 	"backend.v3/state"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 type uniswapV3State struct {
@@ -117,15 +116,4 @@ func (s *uniswapV3State) onSwap0(event *uniswap.UniswapV3PoolSwap0) (*uniswapV3S
 		BitmapRange: s.BitmapRange,
 		Fee:         s.Fee,
 	}, nil
-}
-
-type ExactInputSingleParams struct {
-	TokenIn           common.Address
-	TokenOut          common.Address
-	TickSpacing       *big.Int
-	Recipient         common.Address
-	Deadline          *big.Int
-	AmountIn          *big.Int
-	AmountOutMinimum  *big.Int
-	SqrtPriceLimitX96 *big.Int
 }
