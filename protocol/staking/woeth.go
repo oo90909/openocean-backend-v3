@@ -94,12 +94,11 @@ func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 
 func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	calls := []*multicall.ContractCall{
+	return []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("totalAssets"),
 		multicall.NewContract(p.wrapper.Address(), abis.Erc20Abi).Call("balanceOf"),
 	}
-	return calls
 }
 
 func (p *oethWrapper) Supports(t token.Token) bool {
