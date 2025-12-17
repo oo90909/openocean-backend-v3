@@ -270,6 +270,8 @@ func (f *UniswapV3ProtocolFactory) createProtocol(address common.Address, token0
 
 	if p.config.Variant == variant.NoVariant {
 		return &solidlyV3Protocol{p}
+	} else if p.Address() == AEROSTRAT_POOL {
+		return &aeroV3Protocol{p}
 	}
 	return p
 }

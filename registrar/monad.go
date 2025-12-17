@@ -262,6 +262,13 @@ func registerMonadFactories(ctx protocol.Context) {
 		common.HexToAddress("0x0c65A0BC65a5D819235B71F554D210D3F80E0852"), // aprMON
 	))
 
+	ctx.MustRegisterFactory(staking.NewGMonProtocolFactory(
+		ctx,
+		name.Magma,
+		token.EtherOnChain(ctx.ChainId()),
+		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8498312A6B3CbD158bf0c93AbdCF29E6e4F55081"), 18), // gMON
+	))
+
 	registerMonadCurves(ctx)
 
 }

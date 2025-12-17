@@ -87,7 +87,7 @@ func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 	return &woethState{
 		Supply:        raws[0].(*big.Int),
 		Assets:        raws[1].(*big.Int),
-		AssetsBalance: raws[2].(*big.Int),
+		AssetsBalance: raws[len(raws)-1].(*big.Int),
 	}
 }
 
@@ -110,7 +110,9 @@ func (p *oethWrapper) Compute(from token.Token, to token.Token, blockNumber uint
 		return nil
 	}
 	gas := big.NewInt(90_000)
-
+	if p.Name() == string(name.Magma) {
+		gas = big.NewInt(5_000_000)
+	}
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
 		if p.asset.Equals(from) {
