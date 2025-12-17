@@ -179,6 +179,7 @@ func (p *uniswapV3Protocol) Compute(from token.Token, to token.Token, blockNumbe
 	} else {
 		targetBalance = state.Balance0
 	}
+
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, err := pool.GetOutputAmount(from, input, nil)
 		// if entities.BitmapRangeError(err) && !p.Invalid() {
@@ -203,13 +204,13 @@ func (p *uniswapV3Protocol) BuildCalls(from token.Token, to token.Token, b *trad
 		amount = b.EffectiveInput()
 	}
 	receiver := p.Receiver(b, args)
+
 	call, bias := b.UniswapV3Call(p.Address(), from, to, p.fee, amount, receiver, int(p.config.Variant))
 	if exactOuput || b.FirstInRoute {
 		b.Append(call)
 	} else {
 		b.SingleDistributionCall(from, call, bias)
 	}
-
 }
 
 func (p *uniswapV3Protocol) Identifier() string {
