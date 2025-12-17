@@ -1074,6 +1074,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ZkSwapMonad, showable: true},
 		{code: name.ZkSwapV3Monad, showable: true},
 		{code: name.AprioriMonad, showable: true},
+		{code: name.Magma, showable: true},
 	},
 	chain.Injective: {
 		{code: name.Winj, showable: false, fixed: true},

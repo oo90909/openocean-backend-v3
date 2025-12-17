@@ -84,20 +84,27 @@ type oethWrapper struct {
 
 func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
-	return &woethState{
+	state := &woethState{
 		Supply:        raws[0].(*big.Int),
 		Assets:        raws[1].(*big.Int),
-		AssetsBalance: raws[2].(*big.Int),
+		AssetsBalance: constants.BigZero,
 	}
+	if len(raws) == 3 {
+		state.AssetsBalance = raws[2].(*big.Int)
+	}
+	return state
 }
 
 func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	mc := multicall.NewContract(p.Address(), p.Abi)
-	return []*multicall.ContractCall{
+	calls := []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("totalAssets"),
-		multicall.NewContract(p.asset.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
+	if p.Name() != string(name.Magma) {
+		calls = append(calls, multicall.NewContract(p.wrapper.Address(), abis.Erc20Abi).Call("balanceOf"))
+	}
+	return calls
 }
 
 func (p *oethWrapper) Supports(t token.Token) bool {
@@ -110,7 +117,9 @@ func (p *oethWrapper) Compute(from token.Token, to token.Token, blockNumber uint
 		return nil
 	}
 	gas := big.NewInt(90_000)
-
+	if p.Name() == string(name.Magma) {
+		gas = big.NewInt(5_000_000)
+	}
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		var output *big.Int
 		if p.asset.Equals(from) {
