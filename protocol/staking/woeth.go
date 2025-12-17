@@ -87,10 +87,7 @@ func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 	state := &woethState{
 		Supply:        raws[0].(*big.Int),
 		Assets:        raws[1].(*big.Int),
-		AssetsBalance: constants.BigZero,
-	}
-	if len(raws) == 3 {
-		state.AssetsBalance = raws[2].(*big.Int)
+		AssetsBalance: raws[len(raws)-1].(*big.Int),
 	}
 	return state
 }
@@ -100,9 +97,7 @@ func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	calls := []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("totalAssets"),
-	}
-	if p.Name() != string(name.Magma) {
-		calls = append(calls, multicall.NewContract(p.wrapper.Address(), abis.Erc20Abi).Call("balanceOf"))
+		multicall.NewContract(p.wrapper.Address(), abis.Erc20Abi).Call("balanceOf"),
 	}
 	return calls
 }

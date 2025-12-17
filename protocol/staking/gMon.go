@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/staking"
 	"backend.v3/constants"
+	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/token"
@@ -70,6 +71,15 @@ func (f *GMonProtocolFactory) GetProtocols(from token.Token, to token.Token) []p
 
 type gMonProtocol struct {
 	*oethWrapper
+}
+
+func (p *gMonProtocol) Calls() []*multicall.ContractCall {
+	mc := multicall.NewContract(p.Address(), p.Abi)
+	calls := []*multicall.ContractCall{
+		mc.Call("totalSupply"),
+		mc.Call("totalAssets"),
+	}
+	return calls
 }
 
 func (p *gMonProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
