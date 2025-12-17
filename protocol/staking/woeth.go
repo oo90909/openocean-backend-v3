@@ -84,12 +84,11 @@ type oethWrapper struct {
 
 func (p *oethWrapper) NormalizeState(raw any, blockNumber uint64) any {
 	raws := raw.([]any)
-	state := &woethState{
+	return &woethState{
 		Supply:        raws[0].(*big.Int),
 		Assets:        raws[1].(*big.Int),
 		AssetsBalance: raws[len(raws)-1].(*big.Int),
 	}
-	return state
 }
 
 func (p *oethWrapper) Calls() []*multicall.ContractCall {
@@ -97,7 +96,7 @@ func (p *oethWrapper) Calls() []*multicall.ContractCall {
 	return []*multicall.ContractCall{
 		mc.Call("totalSupply"),
 		mc.Call("totalAssets"),
-		multicall.NewContract(p.wrapper.Address(), abis.Erc20Abi).Call("balanceOf"),
+		multicall.NewContract(p.asset.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 	}
 }
 
