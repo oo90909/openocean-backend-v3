@@ -69,9 +69,9 @@ var routerABI, _ = abi.JSON(strings.NewReader(`[
 ]`))
 
 var (
-	ROUTER_AEROSTRAT       = common.HexToAddress("0x429aC0b9C4690D6074330b7c8ab45520a87fdfaf")
-	AEROSTRAT_POOL         = common.HexToAddress("0x95180496aDAbC8380fca36EC81BAE131CA97cD3b")
-	BASE_AERODROMECL_TOKEN = common.HexToAddress("0x1a85b97f8b0e1cee4d5500e093f5970a2aeb3fb8")
+	aerostartRouter = common.HexToAddress("0x429aC0b9C4690D6074330b7c8ab45520a87fdfaf")
+	aerostratPool   = common.HexToAddress("0x95180496aDAbC8380fca36EC81BAE131CA97cD3b")
+	aerostartToken  = common.HexToAddress("0x1a85b97f8b0e1cee4d5500e093f5970a2aeb3fb8")
 )
 
 type ExactInputSingleParams struct {
@@ -85,17 +85,17 @@ type ExactInputSingleParams struct {
 	SqrtPriceLimitX96 *big.Int
 }
 
-type aeroV3Protocol struct {
+type aerostratProtocol struct {
 	*uniswapV3Protocol
 }
 
-func (p *aeroV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	receiver := p.Receiver(b, args)
-	if from.Address() == BASE_AERODROMECL_TOKEN {
+func (p *aerostratProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
+	if from.Address() == aerostartToken {
 		amount := constants.BigOne
 		if b.FirstInRoute {
 			amount = b.EffectiveInput()
 		}
+		receiver := p.Receiver(b, args)
 		data, _ := routerABI.Pack("exactInputSellAEROSTRAT", ExactInputSingleParams{
 			TokenIn:           from.Address(),
 			TokenOut:          to.Address(),
@@ -106,8 +106,8 @@ func (p *aeroV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 			AmountOutMinimum:  constants.BigZero,
 			SqrtPriceLimitX96: constants.BigZero,
 		})
-		call := b.BuildCallWithTarget(data, ROUTER_AEROSTRAT)
-		approve, approveBias := b.SafeApproveCall(from, ROUTER_AEROSTRAT, amount)
+		call := b.BuildCallWithTarget(data, aerostartRouter)
+		approve, approveBias := b.SafeApproveCall(from, aerostartRouter, amount)
 		bias := big.NewInt(4 + 32*5)
 		if b.FirstInRoute {
 			b.Append(approve, call)
@@ -115,18 +115,13 @@ func (p *aeroV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 			b.MultiDistributionCall(from, []openocean.IOpenOceanCallerCallDescription{approve, call}, []*big.Int{approveBias, bias})
 		}
 	} else {
-		amount := constants.BigOne
-		exactOuput := args.NextRequireExactInput()
-		if exactOuput {
-			amount = new(big.Int).Neg(args.Output)
-		} else if b.FirstInRoute {
-			amount = b.EffectiveInput()
-		}
-		call, bias := b.UniswapV3Call(p.Address(), from, to, p.fee, amount, receiver, int(p.config.Variant))
-		if exactOuput || b.FirstInRoute {
-			b.Append(call)
-		} else {
-			b.SingleDistributionCall(from, call, bias)
-		}
+		p.uniswapV3Protocol.BuildCalls(from, to, b, args)
 	}
+}
+
+func mayWrapAsAerostrat(p *uniswapV3Protocol) protocol.Protocol {
+	if p.Address() == aerostratPool {
+		return &aerostratProtocol{p}
+	}
+	return p
 }
