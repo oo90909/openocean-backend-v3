@@ -41,6 +41,7 @@ polygon:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"
 
 base:
     websocketUrl: "wss://api-base-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
@@ -66,6 +67,7 @@ arbitrum:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0x5088F12fb087301B3618adcA89850f15365DFd89"
 
 linea:
     websocketUrl: "wss://api-linea-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
@@ -103,6 +105,7 @@ avax:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0xF6F756cc6028255cF8BA5B2D06BABFeFDEC1988E"
 
 ftm:
     websocketUrl: "wss://fantom.blockpi.network/v1/ws/024a5b8a281bdb56c70566494d37f17eb8fc09df"
