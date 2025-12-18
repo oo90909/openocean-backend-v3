@@ -371,6 +371,7 @@ func (r *ArbitrageRequest) PivotSwap() (swap SwapRequest) {
 	swap.Out = r.Pivot
 	swap.Amount = r.Amount
 	swap.GasPrice = r.GasPrice
+	swap.Disabled = r.Disabled
 
 	swap.DeepLevel = r.DeepLevel
 	swap.Flags = r.PivotFlags()
@@ -398,6 +399,7 @@ func (r *ArbitrageRequest) TargetSwap(amount *big.Int) (swap SwapRequest) {
 	swap.Out = r.Target
 	swap.Amount = amount
 	swap.GasPrice = r.GasPrice
+	swap.Disabled = r.Disabled
 
 	swap.DeepLevel = r.DeepLevel
 	swap.Flags = r.TargetFlags()
