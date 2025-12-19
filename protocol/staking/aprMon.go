@@ -224,7 +224,7 @@ func (p *aPrioriProtocol) Compute(from token.Token, to token.Token, blockNumber 
 
 	gas := big.NewInt(250_000)
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
-		var output *big.Int
+		var output *big.Int = constants.BigZero
 		bn := new(big.Int).SetUint64(blockNumber)
 		if from.Equals(p.Mon) && to.Equals(p.aprMON) {
 			output = convertToShares(
