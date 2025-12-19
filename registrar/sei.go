@@ -7,6 +7,7 @@ import (
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
 	"backend.v3/protocol/algebra"
+	"backend.v3/protocol/angle"
 	"backend.v3/protocol/balancer"
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/name"
@@ -188,6 +189,14 @@ func registerSeiFactories(ctx protocol.Context) {
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xC257361320F4514D91c05F461006CE6a0300E2d2"), 18), // spSEI
 	))
 	// USDr
+
+	ctx.MustRegisterFactory(
+		angle.NewAngleTransmuterFactory(
+			ctx,
+			name.USDrSei,
+			common.HexToAddress("0x7b90821232074285a9ee9bee868bcc36231f8e32"),
+		),
+	)
 	ctx.MustRegisterFactory(staking.NewUSDrProtocolFactory(
 		ctx,
 		name.USDrSei,
