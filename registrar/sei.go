@@ -132,6 +132,7 @@ func registerSeiFactories(ctx protocol.Context) {
 			Variant:        variant.Yaka,
 			StateMulticall: common.HexToAddress("0x073363532c12A07605a1D0df7A6bFe0dDD8D1F6d"),
 			FlatTicks:      true,
+			FullState:      true,
 		},
 	))
 
