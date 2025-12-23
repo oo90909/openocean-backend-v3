@@ -100,4 +100,5 @@ const (
 	PharaohV3
 	Pinot
 	Swyrl
+	Rooster
 )

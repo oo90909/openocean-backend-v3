@@ -1027,6 +1027,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Rooster, showable: true},
 		{code: name.AmbientPlume, showable: true},
 		{code: name.CurvePlume, showable: true},
+		{code: name.RoosterV2, showable: true},
 	},
 	chain.Tac: {
 		{code: name.Wtac, showable: false, fixed: true},
