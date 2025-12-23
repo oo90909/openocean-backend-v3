@@ -506,6 +506,26 @@ func registerAvaxFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Pharaoh
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Pharaoh,
+			common.HexToAddress("0x85448bF2F589ab1F56225DF5167c63f57758f8c1"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("fee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					fn := result[0].(*big.Int)
+					return []*big.Int{fn.Div(fn, big.NewInt(100))}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)

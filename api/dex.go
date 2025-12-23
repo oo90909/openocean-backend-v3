@@ -566,6 +566,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniAvax, showable: true},
 		{code: name.OmniV3Avax, showable: true},
 		{code: name.ParallelAvax, showable: true},
+		{code: name.Pharaoh, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
