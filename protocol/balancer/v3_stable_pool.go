@@ -17,6 +17,9 @@ type balancerV3StableProtocol struct {
 }
 
 func (p *balancerV3StableProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		return &v3StableState{Paused: true}
+	}
 	raws := raw.([]any)
 
 	b := buildV3State(raws)
@@ -65,6 +68,11 @@ type balancerV3StableSurgeProtocol struct {
 }
 
 func (p *balancerV3StableSurgeProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		var s v3StableSurgeState
+		s.Paused = true
+		return &s
+	}
 	raws := raw.([]any)
 
 	b := buildV3State(raws)
