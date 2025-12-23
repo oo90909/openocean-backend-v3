@@ -161,6 +161,7 @@ func registerHyperFactories(ctx protocol.Context) {
 			Variant:        variant.Gliquid,
 			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
 			FlatTicks:      true,
+			FullState:      true,
 		},
 	))
 
@@ -331,6 +332,7 @@ func registerHyperFactories(ctx protocol.Context) {
 			Variant:        variant.Hx,
 			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
 			FlatTicks:      true,
+			FullState:      true,
 		},
 	))
 
@@ -360,6 +362,7 @@ func registerHyperFactories(ctx protocol.Context) {
 			Variant:        variant.KittenSwap,
 			StateMulticall: common.HexToAddress("0x5d5064f5Fd1cfd15Ec708Dca99A94256b28054ef"),
 			FlatTicks:      true,
+			FullState:      true,
 		},
 	))
 
