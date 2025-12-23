@@ -42,7 +42,6 @@ func registerPlumeFactories(ctx protocol.Context) {
 			Variant:        variant.Rooster,
 			StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
 			FlatTicks:      true,
-			FullState:      true,
 		},
 	))
 
