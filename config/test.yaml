@@ -411,7 +411,7 @@ hyper:
 plume:
     websocketUrl: "wss://rpc.plume.org"
     jsonRpcUrl: "https://rpc.plume.org"
-    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    callerContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
@@ -438,7 +438,7 @@ plasma:
 monad:
     websocketUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
     jsonRpcUrl: "https://rpc-mainnet.monadinfra.com/rpc/dvd4SSVHsspKkMZRabxw9rgZv2mAsrOk"
-    callerContract: "0x12cfe671e9B186f21d9852D69BDBfe3F8Ac9Ecb1"
+    callerContract: "0x4E6b18217AC75A779262c20B3Cc07050cBe7282B"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
