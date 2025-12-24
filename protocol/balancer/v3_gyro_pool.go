@@ -17,6 +17,9 @@ type v3GyroEProtocol struct {
 }
 
 func (p *v3GyroEProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		return &v3GyroEState{Paused: true}
+	}
 	raws := raw.([]any)
 
 	b := buildV3State(raws)
@@ -69,6 +72,9 @@ type v3Gyro2Protocol struct {
 }
 
 func (p *v3Gyro2Protocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		return &v3Gyro2State{Paused: true}
+	}
 	raws := raw.([]any)
 
 	b := buildV3State(raws)

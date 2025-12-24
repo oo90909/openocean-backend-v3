@@ -41,6 +41,7 @@ polygon:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0xa16a5F6c828FcCD012D8A7E26Bb0c1B5ACddf5CD"
 
 base:
     websocketUrl: "wss://api-base-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
@@ -66,6 +67,7 @@ arbitrum:
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0x5088F12fb087301B3618adcA89850f15365DFd89"
 
 linea:
     websocketUrl: "wss://api-linea-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
@@ -96,13 +98,14 @@ avax:
     websocketUrl: "wss://api-avalanche-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4/ext/bc/C/rpc"
     jsonRpcUrl: "https://api-avalanche-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4/ext/bc/C/rpc"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0xE07f9293ADe766Bffdf5e8548aD50425D49D5b25"
+    callerContract: "0x0838d98f275559561B7EfD1C440bBCaa6758383a"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x01Ec93c289cB003e741f621cDD4FE837243f8905"
     useOffchainOracle: true
     pollingInterval: 30
     pollingHeaders: true
     debug: true
+    arbitrageContract: "0xF6F756cc6028255cF8BA5B2D06BABFeFDEC1988E"
 
 ftm:
     websocketUrl: "wss://fantom.blockpi.network/v1/ws/024a5b8a281bdb56c70566494d37f17eb8fc09df"
@@ -426,7 +429,7 @@ tac:
 plasma:
     websocketUrl: "https://lb.drpc.live/plasma/AhQpS_LnkEtQqh-pPf90mNSExXXDr78R8LqSQrxF2MGT"
     jsonRpcUrl: "wss://lb.drpc.live/plasma/AhQpS_LnkEtQqh-pPf90mNSExXXDr78R8LqSQrxF2MGT"
-    callerContract: "0xba6c1933235fECa781fe896562895AdB59dedb8C"
+    callerContract: "0xA9f983a0D33a6Fa782ddD29C93649F7D65dF4DD9"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true

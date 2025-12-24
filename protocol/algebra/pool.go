@@ -7,7 +7,6 @@ import (
 	"backend.v3/abis"
 	"backend.v3/abis/generated/algebra"
 	"backend.v3/constants"
-	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -75,7 +74,7 @@ func (p *algebraProtocol) Calls() []*multicall.ContractCall {
 	}
 	mc := multicall.NewContract(p.config.StateMulticall, abi)
 
-	if (p.ChainId() == chain.Sei || p.ChainId() == chain.Hyper || p.config.FullState) && p.tickSpacing > 0 {
+	if p.config.FullState && p.tickSpacing > 0 {
 		low, high := math.BitmapRange(p.tickSpacing)
 		return []*multicall.ContractCall{
 			mc.Call(

@@ -482,6 +482,30 @@ func registerAvaxFactories(ctx protocol.Context) {
 		),
 	)
 
+	// PharaohV3New
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PharaohV3,
+			common.HexToAddress("0xAE6E5c62328ade73ceefD42228528b70c8157D0d"),
+			[]uint64{1, 5, 10, 50, 100, 200},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.PharaohV3,
+				StateMulticall: common.HexToAddress("0x0E6E22FC13c9BDA32D692C984155236A84C72bB8"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
+
 	registerAvaxNerves(ctx)
 	registerAvaxGambits(ctx)
 	registerAvaxCurves(ctx)
@@ -592,10 +616,10 @@ func registerAvaxCurves(ctx protocol.Context) {
 			common.HexToAddress("0x3a43A5851A3e3E0e25A3c1089670269786be1577"),
 			avaxTokens["usdc.e"], avaxTokens["usdc"],
 		).Add(
-			common.HexToAddress("0xD79138c49c49200a1Afc935171D1bDAd084FDc95"),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb599c3590F42f8F995ECfa0f85D2980B76862fc1"), 6), // UST
-			avaxTokens["usdc"], avaxTokens["usdt"],
-		).Add(
+			// 	common.HexToAddress("0xD79138c49c49200a1Afc935171D1bDAd084FDc95"),
+			// 	token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb599c3590F42f8F995ECfa0f85D2980B76862fc1"), 6), // UST
+			// 	avaxTokens["usdc"], avaxTokens["usdt"],
+			// ).Add(
 			common.HexToAddress("0x1da20Ac34187b2d9c74F729B85acB225D3341b25"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x111111111111ed1D73f860F57b2798b683f2d325"), 18), // YUSD
 			avaxTokens["usdc"], avaxTokens["usdt"],

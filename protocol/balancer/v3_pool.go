@@ -66,6 +66,11 @@ func (p *baseBalanceV3Protocol) erc4626States(raws []any) []*protocol.Erc4626Sta
 	return states
 }
 
+// implements state.NillableStateful
+func (p *baseBalanceV3Protocol) NillableOnError(err error) bool {
+	return true
+}
+
 func (p *baseBalanceV3Protocol) Supports(t token.Token) bool {
 	if goslices.ContainsFunc(p.tokens, func(v token.Token) bool {
 		return v.Equals(t)

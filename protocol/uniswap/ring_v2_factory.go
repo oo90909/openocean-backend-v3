@@ -152,7 +152,7 @@ func (f *RingV2ProtocolFactory) refreshFewWrappedTokens(refreshCh <-chan struct{
 		fewFactory := multicall.NewContract(f.fewFactory, fewFactoryAbi)
 		calls := make([]*multicall.ContractCall, count-current)
 		for i := current; i < count; i++ {
-			calls[i] = fewFactory.Call("allWrappedTokens", big.NewInt(int64(i)))
+			calls[i-current] = fewFactory.Call("allWrappedTokens", big.NewInt(int64(i)))
 		}
 		raws := multicall.Aggregate(multicall.MulticallOfChain(f.ChainId()), calls...)
 		tokens := make([]common.Address, count-current)

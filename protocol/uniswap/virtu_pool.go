@@ -100,7 +100,7 @@ func (p *virtuSwapProtocol) BuildCalls(from token.Token, to token.Token, b *trad
 			firstInRoute: b.FirstInRoute,
 		}
 	}
-	if singleRoute, _ := b.SingleAndDirectRoute(); singleRoute && len(args.Siblings) == 0 && len(args.Next) == 1 {
+	if len(args.Siblings) == 0 && len(args.Next) == 1 {
 		if virtu, ok := args.Next[0].(*virtuSwapProtocol); ok && virtu.router == p.router {
 			args.Values()["virtuPath"] = path
 			return

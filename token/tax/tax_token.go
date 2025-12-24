@@ -63,6 +63,28 @@ var _ = token.NewCachedTokenFunc(chain.Linea, common.HexToAddress("0x5ba62cbdab0
 	}
 })
 
+var _ = token.NewCachedTokenFunc(chain.Base, common.HexToAddress("0x1a85b97f8b0e1cee4d5500e093f5970a2aeb3fb8"), func() token.Token {
+	fundFee := big.NewInt(1000)
+	denomintor := big.NewInt(10000)
+	return &simpleTaxToken{
+		Token: token.NewToken(
+			chain.Base,
+			common.HexToAddress("0x1a85b97f8b0e1cee4d5500e093f5970a2aeb3fb8"),
+			18,
+			"AEROSTRAT",
+			"Aerostrategy",
+		),
+		inputFunc: func(input *big.Int, args TaxTokenArgs) *big.Int {
+			r := new(big.Int).Mul(input, fundFee)
+			return r.Div(r, denomintor).Sub(input, r)
+		},
+		outputFunc: func(output *big.Int, args TaxTokenArgs) *big.Int {
+			r := new(big.Int).Mul(output, fundFee)
+			return r.Div(r, denomintor).Sub(output, r)
+		},
+	}
+})
+
 func init() {
 	token.RegisterHook(chain.Base, virtualAgentTokenHook)
 }

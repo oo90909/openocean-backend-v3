@@ -16,12 +16,6 @@ type balancerV3ReClammProtocol struct {
 	protocol.BaseStatefulProtocol[v3ReClammState]
 }
 
-// implements state.NillableStateful
-func (p *balancerV3ReClammProtocol) NillableOnError(err error) bool {
-	// the getReClammPoolDynamicData method could be reverted
-	return true
-}
-
 func (p *balancerV3ReClammProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	if raw == nil {
 		return &v3ReClammState{Invalid: true}

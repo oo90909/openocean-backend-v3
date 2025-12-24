@@ -258,6 +258,10 @@ func (p *pancakeV4BinProtocol) BuildCalls(from token.Token, to token.Token, b *t
 	}
 }
 
+func (p *pancakeV4BinProtocol) ProtocolFee(from, to token.Token) float64 {
+	return float64(p.fee.Uint64())
+}
+
 func (p *pancakeV4BinProtocol) UnmarshalStateInRedis(value string) (any, uint64, error) {
 	state, blockNumber, err := p.BaseStatefulProtocol.UnmarshalStateInRedis(value)
 	if state != nil {
