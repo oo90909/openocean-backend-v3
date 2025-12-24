@@ -571,6 +571,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniAvax, showable: true},
 		{code: name.OmniV3Avax, showable: true},
 		{code: name.ParallelAvax, showable: true},
+		{code: name.Pharaoh, showable: true},
 	},
 	chain.Fantom: {
 		{code: name.Wftm, showable: false, fixed: true},
@@ -1032,6 +1033,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Rooster, showable: true},
 		{code: name.AmbientPlume, showable: true},
 		{code: name.CurvePlume, showable: true},
+		{code: name.RoosterV2, showable: true},
 	},
 	chain.Tac: {
 		{code: name.Wtac, showable: false, fixed: true},
@@ -1080,6 +1082,10 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ZkSwapV3Monad, showable: true},
 		{code: name.AprioriMonad, showable: true},
 		{code: name.Magma, showable: true},
+		{code: name.PinotV2, showable: true},
+		{code: name.PinotV3, showable: true},
+		{code: name.Swyrl, showable: true},
+		{code: name.SwyrlV3, showable: true},
 	},
 	chain.Injective: {
 		{code: name.Winj, showable: false, fixed: true},

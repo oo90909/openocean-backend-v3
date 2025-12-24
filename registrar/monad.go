@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kuru"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -268,6 +269,78 @@ func registerMonadFactories(ctx protocol.Context) {
 		token.EtherOnChain(ctx.ChainId()),
 		token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8498312A6B3CbD158bf0c93AbdCF29E6e4F55081"), 18), // gMON
 	))
+
+	// Pinot
+	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+		ctx,
+		name.PinotV2,
+		common.HexToAddress("0x82A70cAbe732542996A57455AFfec578b4061322"),
+		&uniswap.Fee{
+			Numerator:   25,
+			Denominator: 10000,
+			NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+				c := multicall.NewContract(pool, uniswap.FeePoolAbi)
+				return c.Call("feeBP")
+			},
+			Normalizer: func(fee any) *big.Int { return fee.(*big.Int) },
+		},
+		uniswap.UniswapV2FactoryAbi,
+	))
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.PinotV3,
+			common.HexToAddress("0x7716F310d62Aee3d009fd94067c627fe7E2f2aA9"),
+			uniswap.DefaultV3Fees,
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Pinot,
+				StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			},
+		),
+	)
+
+	// Swyrl
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.Swyrl,
+			common.HexToAddress("0xD158CDfeC90E9429A290c3144Afeb72E8C23603a"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(pool, solidly.FeePoolAbi)
+					return []*multicall.ContractCall{mc.Call("fee")}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					fn := result[0].(*big.Int)
+					return []*big.Int{fn.Div(fn, big.NewInt(100))}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.SwyrlV3,
+			common.HexToAddress("0x02a898F85a6984213Ac6d2577ff3406394172abf"),
+			[]uint64{1, 5, 10, 50, 100, 200},
+			uniswap.SolidlyV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.Swyrl,
+				StateMulticall: common.HexToAddress("0x455821F32C84586AE39A2C4A274B03AF86ff59Cf"),
+				Fee: &uniswap.Fee{
+					NumeratorCall: func(pool common.Address) *multicall.ContractCall {
+						mc := multicall.NewContract(pool, uniswap.UniswapV3PoolAbi)
+						return mc.Call("fee")
+					},
+					Normalizer: func(fee any) *big.Int {
+						return fee.(*big.Int)
+					},
+				},
+			},
+		),
+	)
 
 	registerMonadCurves(ctx)
 

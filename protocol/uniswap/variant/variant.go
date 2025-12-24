@@ -98,4 +98,7 @@ const (
 	YeiSwap
 	Lithos
 	PharaohV3
+	Pinot
+	Swyrl
+	Rooster
 )

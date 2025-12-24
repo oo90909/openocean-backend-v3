@@ -45,4 +45,5 @@ var (
 	OmniAvax               ProtocolName = "Omni"
 	OmniV3Avax             ProtocolName = "OmniV3"
 	ParallelAvax           ProtocolName = "Parallel"
+	Pharaoh                ProtocolName = "Pharaoh"
 )
