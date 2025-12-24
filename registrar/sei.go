@@ -198,12 +198,12 @@ func registerSeiFactories(ctx protocol.Context) {
 			common.HexToAddress("0x7b90821232074285a9ee9bee868bcc36231f8e32"),
 		),
 	)
-	ctx.MustRegisterFactory(staking.NewUSDrProtocolFactory(
-		ctx,
-		name.USDrSei,
-		common.HexToAddress("0xc0029b98f09c9062056c14c0329d3a114a098617"),
-		token.NewPartialToken(chain.Sei, common.HexToAddress("0x53FdD705873d8259d6d179901FC3fdcB5339f921"), 18),
-		token.NewPartialToken(chain.Sei, common.HexToAddress("0xc0029b98f09c9062056c14c0329d3a114a098617"), 18),
-	))
-
+	ctx.MustRegisterFactory(
+		staking.NewOethWrapperFactory(
+			ctx,
+			name.USDrSei,
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x53FdD705873d8259d6d179901FC3fdcB5339f921"), 18), // USDr
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xc0029b98f09c9062056c14c0329d3a114a098617"), 18), // sUSDr
+		),
+	)
 }

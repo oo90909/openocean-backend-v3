@@ -25,4 +25,5 @@ var (
 	CurveMonad         ProtocolName = "Curve"
 	AprioriMonad       ProtocolName = "Apriori"
 	Magma              ProtocolName = "Magma"
+	WooV2Monad        ProtocolName = "WooV2Monad"
 )
