@@ -15,6 +15,9 @@ type balancerV3WeightedProtocol struct {
 }
 
 func (p *balancerV3WeightedProtocol) NormalizeState(raw any, blockNumber uint64) any {
+	if raw == nil {
+		return &v3WeightedState{Paused: true}
+	}
 	raws := raw.([]any)
 
 	b := buildV3State(raws)
