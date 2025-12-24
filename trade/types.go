@@ -106,6 +106,7 @@ const (
 	DisableTradingFee
 	DisableSlippageThreshold
 	EnableArbitrage
+	StableDexesOnly
 )
 
 const (

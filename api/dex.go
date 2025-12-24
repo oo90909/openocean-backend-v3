@@ -1,10 +1,15 @@
 package api
 
 import (
+	"fmt"
 	"math/big"
 	"slices"
+	"strconv"
+	"sync/atomic"
+	"time"
 
 	"backend.v3/constants/chain"
+	"backend.v3/pkg/rdb"
 	"backend.v3/pkg/set"
 	"backend.v3/protocol/name"
 	"backend.v3/trade"
@@ -1119,6 +1124,8 @@ func DisabledDexesWithEnabled(chainId chain.ChainId, indices []int) set.Set[name
 	})
 }
 
+var DisabledDexesWithStable = DisabledDexesWithEnabled
+
 var PriorityDexes = DisabledDexes // same logic
 
 func findDexes(chainId chain.ChainId, predicate func(i int, dex Dex) bool) set.Set[name.ProtocolName] {
@@ -1148,4 +1155,50 @@ func DexOutputs(chainId chain.ChainId, outputs map[string]*big.Int) []trade.DexO
 		}
 	}
 	return result
+}
+
+type StableDexRegistry interface {
+	StableDexIndices() []int
+}
+
+type redisStableDexRegistry struct {
+	chainId chain.ChainId
+	indices atomic.Value
+}
+
+func (r *redisStableDexRegistry) StableDexIndices() []int {
+	if v, ok := r.indices.Load().([]int); ok {
+		return v
+	}
+	return nil
+}
+
+func (r *redisStableDexRegistry) refresh() {
+	key := fmt.Sprintf("dexes:%d:stable", r.chainId)
+	f := func() {
+		values, _ := rdb.GetAllFromSet(key)
+		indices := make([]int, len(values))
+		for i, value := range values {
+			indices[i], _ = strconv.Atoi(value)
+		}
+		r.indices.Store(indices)
+	}
+	go func() {
+		ticker := time.NewTicker(time.Minute)
+		for {
+			f()
+			<-ticker.C
+		}
+	}()
+	f()
+}
+
+var stableDexRegistrynstances = chain.NewChainInstances(func(chainId chain.ChainId) (StableDexRegistry, error) {
+	r := &redisStableDexRegistry{chainId: chainId}
+	r.refresh()
+	return r, nil
+})
+
+func StableDexRegistryOfChain(chainId chain.ChainId) StableDexRegistry {
+	return stableDexRegistrynstances.InstanceOf(chainId)
 }
