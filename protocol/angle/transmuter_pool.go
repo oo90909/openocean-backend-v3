@@ -167,8 +167,12 @@ func (p *angleTransmuterProtocol) initialize() (err error) {
 		}
 	}()
 
+	hello, err := p.Abi.MethodById(p.Abi.Events["Swap"].ID)//
+	if err != nil {//
+		return
+	}
+
 	p.Logger.Info().Msg("initialize pool")
-	p.initialized.Store(false)
 	caller, err := angle.NewAngleTransmuterCaller(p.Address(), p.ChainId().RpcClient())
 	if err != nil {
 		return
