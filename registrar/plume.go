@@ -3,10 +3,12 @@ package registrar
 import (
 	"backend.v3/constants/chain"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/ambient"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -29,6 +31,18 @@ func registerPlumeFactories(ctx protocol.Context) {
 		name.AmbientPlume,
 		common.HexToAddress("0xAaAaAAAA81a99d2a05eE428eC7a1d8A3C2237D85"),
 		common.HexToAddress("0x62223e90605845Cf5CC6DAE6E0de4CDA130d6DDf"),
+	))
+
+	// RoosterV2
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.RoosterV2,
+		common.HexToAddress("0x1eB9822d5176C88B1d4eec353fa956C896D77Df9"),
+		algebra.Config{
+			Variant:        variant.Rooster,
+			StateMulticall: common.HexToAddress("0x81f30003E1D02901b160dd9c9a4F4209FebDAC39"),
+			FlatTicks:      true,
+		},
 	))
 
 	registerPlumeCurves(ctx)

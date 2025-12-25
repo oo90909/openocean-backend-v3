@@ -65,6 +65,10 @@ func ExecuteScript(scriptHash string, keys []string, args ...any) (any, error) {
 	return rdb.EvalSha(context.Background(), scriptHash, keys, args...).Result()
 }
 
+func GetAllFromSet(key string) ([]string, error) {
+	return rdb.SMembers(context.Background(), prefix(key)).Result()
+}
+
 func init() {
 	host, password := config.Redis()
 	rdb = redis.NewClient(&redis.Options{

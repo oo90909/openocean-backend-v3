@@ -67,6 +67,7 @@ type config struct {
 	Log struct {
 		Path  string        `yaml:"path"`
 		Level zerolog.Level `yaml:"level"`
+		Event string        `yaml:"event"`
 	} `yaml:"log"`
 	Gin struct {
 		Log      string `yaml:"log"`
@@ -91,6 +92,27 @@ const (
 	TimeFormat = "2006-01-02_15:04:05.000"
 )
 
+var globalLogger, eventLogger zerolog.Logger
+
+func initLogger(path string, level zerolog.Level) (logger zerolog.Logger) {
+	var w io.Writer
+	if path != "" {
+		f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
+		if err != nil {
+			panic(err)
+		}
+		if Development() {
+			w = io.MultiWriter(f, os.Stdout)
+		} else {
+			w = f
+		}
+	} else {
+		w = os.Stdout
+	}
+	logger = zerolog.New(w).Level(level).With().Timestamp().Logger()
+	return
+}
+
 var globalConfig config
 
 func Global() *config {
@@ -98,7 +120,16 @@ func Global() *config {
 }
 
 func (conf *config) InitGlobalLogger() {
-	InitGlobalLogger(conf.Log.Path, conf.Log.Level)
+	globalLogger = initLogger(conf.Log.Path, conf.Log.Level)
+}
+
+func (conf *config) InitEventLogger() {
+	path := strings.TrimSpace(conf.Log.Event)
+	if path != "" {
+		eventLogger = initLogger(path, zerolog.InfoLevel)
+	} else {
+		eventLogger = zerolog.Nop()
+	}
 }
 
 func Env() string {
@@ -149,28 +180,12 @@ func GrpcStorage() bool {
 	return Global().Storage.GrpcHost != ""
 }
 
-var globalLogger zerolog.Logger
-
-func InitGlobalLogger(path string, level zerolog.Level) {
-	var w io.Writer
-	if path != "" {
-		f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
-		if err != nil {
-			panic(err)
-		}
-		if Development() {
-			w = io.MultiWriter(f, os.Stdout)
-		} else {
-			w = f
-		}
-	} else {
-		w = os.Stdout
-	}
-	globalLogger = zerolog.New(w).Level(level).With().Timestamp().Logger()
-}
-
 func GlobalLogger() *zerolog.Logger {
 	return &globalLogger
+}
+
+func EventLogger() *zerolog.Logger {
+	return &eventLogger
 }
 
 func GinLog() io.Writer {

@@ -42,6 +42,7 @@ func main() {
 		host = config.Host()
 	}
 	config.Global().InitGlobalLogger()
+	config.Global().InitEventLogger()
 
 	// TODO enable chains
 	chains := config.Chains()

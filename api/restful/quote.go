@@ -14,6 +14,7 @@ import (
 	"backend.v3/pkg/set"
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
+	"backend.v3/protocol/name"
 	"backend.v3/registrar"
 	"backend.v3/route"
 	"backend.v3/token"
@@ -209,6 +210,18 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 			return
 		} else if request.Fee < 0 {
 			request.Fee = 0
+		}
+	}
+
+	if request.Flags.IsSet(trade.StableDexesOnly) && len(enabledIndices) == 0 {
+		stableIndices := api.StableDexRegistryOfChain(request.ChainId).StableDexIndices()
+		if len(stableIndices) > 0 {
+			// in case the stable dex list is empty, do not filter anything
+			disabled := api.DisabledDexesWithStable(request.ChainId, stableIndices)
+			disabled.Range(func(value name.ProtocolName) bool {
+				request.Disabled.Add(value)
+				return true
+			})
 		}
 	}
 
