@@ -366,3 +366,7 @@ func (c ChainId) PollingHeaders() bool {
 	}
 	return false
 }
+
+func (c ChainId) LayerOneBlockNumber() bool {
+	return c == Gravity || c == Ape
+}

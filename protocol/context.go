@@ -390,7 +390,7 @@ func (ctx *protocolContext) UpdateStates(protocols ...Protocol) {
 			}
 		}()
 		ctx.preflight(eagerAwares)
-		if ctx.chainId == chain.Gravity {
+		if ctx.chainId.LayerOneBlockNumber() {
 			fetcher := state.NewMulticallStateFetcherWithBlock(ctx.m, math.MaxUint64, eagerAwares...)
 			fetcher.FetchSlice(50)
 		} else {
@@ -447,7 +447,7 @@ func (ctx *protocolContext) handleAwares() {
 		}
 
 		ctx.preflight(awares)
-		if ctx.chainId == chain.Gravity {
+		if ctx.chainId.LayerOneBlockNumber() {
 			fetcher := state.NewMulticallStateFetcherWithBlock(ctx.m, math.MaxUint64, awares...)
 			fetcher.FetchSlice(50)
 		} else {
