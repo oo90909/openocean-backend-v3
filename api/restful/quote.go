@@ -213,20 +213,15 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		}
 	}
 
-	if request.Flags.IsSet(trade.StableDexesOnly) {
+	if request.Flags.IsSet(trade.StableDexesOnly) && len(enabledIndices) == 0 {
 		stableIndices := api.StableDexRegistryOfChain(request.ChainId).StableDexIndices()
 		if len(stableIndices) > 0 {
 			// in case the stable dex list is empty, do not filter anything
 			disabled := api.DisabledDexesWithStable(request.ChainId, stableIndices)
-			// if enabledIndices is set, get the intersection set, otherwise get the union set
-			if len(enabledIndices) > 0 {
-				request.Disabled = request.Disabled.Intersect(disabled)
-			} else {
-				disabled.Range(func(value name.ProtocolName) bool {
-					request.Disabled.Add(value)
-					return true
-				})
-			}
+			disabled.Range(func(value name.ProtocolName) bool {
+				request.Disabled.Add(value)
+				return true
+			})
 		}
 	}
 
