@@ -58,6 +58,9 @@ func (p *ringV2Protocol) Compute(from token.Token, to token.Token, blockNumber u
 
 	gas := gasstation.GetOrDefault(p, 200_000)
 	c := p.uniswapV2LikeProtocol.Compute(from, to, blockNumber, args)
+	if c == nil {
+		return nil
+	}
 	return func(i uint8, input *big.Int) (*big.Int, *big.Int, error) {
 		output, _, err := c(i, input)
 		return output, gas, err
