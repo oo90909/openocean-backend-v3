@@ -10,6 +10,7 @@ import (
 var (
 	mask128    = uint256.MustFromHex("0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF")
 	max192     = uint256.MustFromHex("0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF")
+	max_u64x64 = uint256.MustFromHex("170141183460469231731687303715884105727")
 	maskInt128 = int256.MustFromDec("340282366920938463463374607431768211455")
 	max_diff   = int256.MustFromDec("-18446744073710")
 	max        = int256.MustFromDec("4611686018427387904")
@@ -157,9 +158,9 @@ func divu(x, y *abis.Uint256) *abis.Uint256 {
 		return nil
 	}
 	result := divuu(x, y)
-	// if result.Gt(MAX_64x64) {YYY
-	// 	return nil
-	// }
+	if result.Gt(max_u64x64) {
+		return nil
+	}
 	return result
 }
 
