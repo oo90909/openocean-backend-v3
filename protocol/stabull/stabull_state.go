@@ -10,7 +10,7 @@ import (
 )
 
 type stabullState struct {
-	Tokens []stabullToken `json:"tokens"`
+	Tokens []*stabullToken `json:"tokens"`
 }
 
 type stabullToken struct {
@@ -39,15 +39,7 @@ type curveInt256 struct {
 
 // 1 == usdc
 func (s *stabullState) compute(i, j int, input *big.Int) (output *big.Int) {
-	var base *stabullToken
-	if i == 0 {
-		base = &s.Tokens[j]
-		i, j = 1, 0
-	} else {
-		base = &s.Tokens[i]
-		i, j = 0, 1
-	}
-	out := base.Curve.viewOriginSwap(i, j, uint256.MustFromBig(input), []*stabullToken{base, &s.Tokens[0]})
+	out := s.Tokens[0].Curve.viewOriginSwap(i, j, uint256.MustFromBig(input), s.Tokens)
 	output = out.ToBig()
 	return
 }
