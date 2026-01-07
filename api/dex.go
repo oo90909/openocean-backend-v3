@@ -430,6 +430,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RenzoBase, showable: true},
 		{code: name.HydrexClassic, showable: true},
 		{code: name.HypeduelBase, showable: true},
+		{code: name.Stabull, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},

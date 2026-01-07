@@ -28,6 +28,7 @@ import (
 	"backend.v3/protocol/rfq/dexalot"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/stabull"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -921,6 +922,25 @@ func registerBaseFactories(ctx protocol.Context) {
 			solidly.SolidlyFactoryAbi,
 		),
 	)
+
+	// Stabull
+	ctx.MustRegisterFactory(stabull.NewStabullProtocolFactory(
+		ctx,
+		name.Stabull,
+		common.HexToAddress("0x86Ba17ebf8819f7fd32Cf1A43AbCaAe541A5BEbf"),
+		common.HexToAddress("0x265ACcE2886Bc7980b5E95122079221234d0A8f0"),
+		baseTokens["usdc"],
+		[]token.Token{
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x449B3317a6d1efb1Bc3ba0700C9EaA4FFFf4Ae65"), 6),  // AUDD
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xE9185Ee218cae427aF7B9764A011bb89FeA761B4"), 18), // BRZ
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42"), 6),  // EURC
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x269caE7Dc59803e5C596c95756faEeBb6030E0aF"), 6),  // MXNe
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xFb8718a69aed7726AFb3f04D2Bd4bfDE1BdCb294"), 6),  // TRYB
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xb755506531786C8aC63B756BaB1ac387bACB0C04"), 18), // ZARP
+			token.NewPartialToken(chain.Base, common.HexToAddress("0xD4dD9e2F021BB459D5A5f6c24C12fE09c5D45553"), 18), // ZCHF
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x7479791022EB1030Bbc3B09F6575C5dB4dDc0b90"), 18), // OFD
+		},
+	))
 
 	registerBaseAngle(ctx)
 
