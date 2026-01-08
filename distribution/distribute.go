@@ -39,8 +39,9 @@ type Distribution interface {
 }
 
 type simpleDistribution[B any] struct {
-	outs      []ComputationOutputs[B]
-	partition uint8
+	outs       []ComputationOutputs[B]
+	gasFactors []*big.Int
+	partition  uint8
 
 	output       *big.Int
 	outputs      []*big.Int
@@ -49,7 +50,7 @@ type simpleDistribution[B any] struct {
 }
 
 func NewSimpleDistribution[B any](outputs []ComputationOutputs[B], partition uint8) Distribution {
-	return &simpleDistribution[B]{outs: outputs, partition: partition}
+	return &simpleDistribution[B]{outs: outputs, gasFactors: make([]*big.Int, len(outputs)), partition: partition}
 }
 
 func (d *simpleDistribution[B]) Output() *big.Int {
@@ -141,6 +142,15 @@ func (d *simpleDistribution[B]) Compute(priceToNative *big.Int, gasPrice *big.In
 	return d
 }
 
+func (d *simpleDistribution[B]) gasFactor(index int, gas, priceToNative, gasPrice *big.Int) (gasFactor *big.Int) {
+	if gasFactor = d.gasFactors[index]; gasFactor == nil {
+		gasFactor = new(big.Int).Mul(gas, priceToNative)
+		gasFactor = gasFactor.Mul(gasFactor, gasPrice).Div(gasFactor, GasFactor)
+		d.gasFactors[index] = gasFactor
+	}
+	return
+}
+
 type participant struct {
 	index            int
 	output           *big.Int
@@ -156,13 +166,11 @@ func (d *simpleDistribution[B]) participant(index int, parts uint8, priceToNativ
 	if err != nil {
 		output, gas = constants.BigZero, constants.BigZero
 	}
-	gasFactor := new(big.Int).Mul(gas, priceToNative)
-	gasFactor = gasFactor.Mul(gasFactor, gasPrice).Div(gasFactor, GasFactor)
 	outputExcludeGas := new(big.Int)
 	if output.Sign() <= 0 {
 		outputExcludeGas = outputExcludeGas.Set(MinValue)
 	} else {
-		outputExcludeGas = outputExcludeGas.Sub(output, gasFactor)
+		outputExcludeGas = outputExcludeGas.Sub(output, d.gasFactor(index, gas, priceToNative, gasPrice))
 	}
 	return &participant{
 		index:            index,
