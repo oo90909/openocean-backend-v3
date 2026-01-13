@@ -121,6 +121,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.RenzoEth, showable: true},
 		{code: name.CypherethV2, showable: true},
 		{code: name.CypherethV4, showable: true},
+		{code: name.Strata, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},

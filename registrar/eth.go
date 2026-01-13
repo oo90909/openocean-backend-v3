@@ -1042,7 +1042,69 @@ func registerEthFactories(ctx protocol.Context) {
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)
+	registerStrata(ctx)
 
+}
+
+func registerStrata(ctx protocol.Context) {
+	chain.Assert(ctx.ChainId(), chain.Eth)
+
+	ctx.MustRegisterFactory(
+		staking.NewStrataProtocolFactory(
+			ctx,
+			name.Strata,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x3d7d6fdf07EE548B939A80edbc9B2256d0cdc003"), 18), // srUSDe
+			false,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewStrataProtocolFactory(
+			ctx,
+			name.Strata,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xC58D044404d8B14e953C115E67823784dEA53d8F"), 18), // jrUSDe
+			false,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewStrataProtocolFactory(
+			ctx,
+			name.Strata,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xA62B204099277762d1669d283732dCc1B3AA96CE"), 18), // pUSDe
+			true,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewStrataProtocolFactory(
+			ctx,
+			name.Strata,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"), 18), // USDe
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // sUSDe
+			false,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewStrataUsdeProtocolFactory(
+			ctx,
+			name.Strata,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // sUSDe
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x3d7d6fdf07EE548B939A80edbc9B2256d0cdc003"), 18), // srUSDe
+			common.HexToAddress("0x908B3921aaE4fC17191D382BB61020f2Ee6C0e20"),
+			false,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewStrataUsdeProtocolFactory(
+			ctx,
+			name.Strata,
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // sUSDe
+			token.NewPartialToken(chain.Eth, common.HexToAddress("0xC58D044404d8B14e953C115E67823784dEA53d8F"), 18), // jrUSDe
+			common.HexToAddress("0x908B3921aaE4fC17191D382BB61020f2Ee6C0e20"),
+			true,
+		),
+	)
 }
 
 func registerEthAngle(ctx protocol.Context) {
