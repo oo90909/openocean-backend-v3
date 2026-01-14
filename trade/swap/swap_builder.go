@@ -7,6 +7,7 @@ import (
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/config"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
 	"backend.v3/route"
@@ -78,6 +79,10 @@ func (b *SwapBuilder) Settle() {
 		}
 
 		// update flags before building process
+		if b.Request.ChainId == chain.Metis && b.Request.In.Native() {
+			// Metis native token cannot be transferred into pools directly
+			cb.Flags = cb.Flags.Set(trade.DisableDirectRoute)
+		}
 		if fee != nil && fee.Sign() > 0 {
 			cb.Flags = cb.Flags.Set(trade.DisableGasOptimization, trade.DisableDirectRoute)
 		}

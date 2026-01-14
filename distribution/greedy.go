@@ -16,8 +16,9 @@ type greedyDistribution[B any] struct {
 func NewGreedyDistribution[B any](outputs []ComputationOutputs[B], partition uint8) Distribution {
 	return &greedyDistribution[B]{
 		simpleDistribution: simpleDistribution[B]{
-			outs:      outputs,
-			partition: partition,
+			outs:       outputs,
+			gasFactors: make([]*big.Int, len(outputs)),
+			partition:  partition,
 		},
 	}
 }
@@ -182,8 +183,7 @@ func (d *greedyDistribution[B]) proceed(p *greedyParticipant, steps *list.List, 
 		if err != nil {
 			output, gas = constants.BigZero, constants.BigZero
 		}
-		gasFactor := new(big.Int).Mul(gas, priceToNative)
-		gasFactor = gasFactor.Mul(gasFactor, gasPrice).Div(gasFactor, GasFactor)
+		gasFactor := d.gasFactor(p.index, gas, priceToNative, gasPrice)
 		outputExcludeGas := new(big.Int).Sub(output, gasFactor)
 
 		if output.Cmp(p.output) > 0 {
@@ -279,8 +279,7 @@ func (d *greedyDistribution[B]) participant(index int, priceToNative *big.Int, g
 	if parts == 0 {
 		return nil
 	}
-	gasFactor := new(big.Int).Mul(gas, priceToNative)
-	gasFactor = gasFactor.Mul(gasFactor, gasPrice).Div(gasFactor, GasFactor)
+	gasFactor := d.gasFactor(index, gas, priceToNative, gasPrice)
 	outputExcludeGas := new(big.Int).Sub(output, gasFactor)
 
 	p := &greedyParticipant{
