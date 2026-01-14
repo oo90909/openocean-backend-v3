@@ -9,6 +9,7 @@ import (
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -167,5 +168,13 @@ func registerBeraFactories(ctx protocol.Context) {
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4f3C10D2bC480638048Fa67a7D00237a33670C1B"), 18), //
 		),
 	)
+
+	// WooV2
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Bera,
+		common.HexToAddress("0x5520385bFcf07Ec87C4c53A7d8d65595Dff69FA4"),
+		common.HexToAddress("0x14B435b68e031226ACc4d328a69e294686C3176e"),
+	))
 
 }
