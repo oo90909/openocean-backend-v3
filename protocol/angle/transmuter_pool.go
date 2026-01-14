@@ -182,6 +182,8 @@ func (p *angleTransmuterProtocol) initialize() (err error) {
 		var err error
 		if p.Name() == string(name.ParallelEth) {
 			agToken, err = caller.TokenP(&bind.CallOpts{Context: ctx})
+		} else if p.Name() == string(name.USDrSei) {
+			agToken, err = caller.TokenP(&bind.CallOpts{Context: ctx})
 		} else {
 			agToken, err = caller.AgToken(&bind.CallOpts{Context: ctx})
 		}

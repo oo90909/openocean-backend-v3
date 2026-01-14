@@ -903,6 +903,8 @@ func registerBaseFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Base, common.HexToAddress("0x421514e081a069f93d5cb3f9411e7e58ca59a6da"), 18),
 		).Add(
 			token.NewPartialToken(chain.Base, common.HexToAddress("0x0eE5BEA3D76E3A23cc7e156b8306D2225383947a"), 18),
+		).Add(
+			token.NewPartialToken(chain.Base, common.HexToAddress("0x87a88514d1f0042fACE629a3A76fe9BC8dc7e720"), 18),
 		))
 
 	ctx.MustRegisterFactory(
