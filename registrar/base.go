@@ -17,7 +17,7 @@ import (
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
-	"backend.v3/protocol/hypeduel"
+	Hypeduel "backend.v3/protocol/hypeduel"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
@@ -50,215 +50,215 @@ var baseTokens = map[string]token.Token{
 func registerBaseFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethBase, nil))
 
-	// BaseSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.BaseSwap,
-		common.HexToAddress("0xFDa619b6d20975be80A10332cD39b9a4b0FAa8BB"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// SushiSwapV3
-	ctx.MustRegisterFactory(
-		uniswap.NewUniswapV3ProtocolFactory(
-			ctx,
-			name.SushiSwapV3Base,
-			common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
-			uniswap.DefaultV3Fees,
-			uniswap.UniswapV3FactoryAbi,
-			uniswap.V3Config{
-				Variant:        variant.SushiSwapV3,
-				StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
-			},
-		),
-	)
-
-	// UniswapV3
-	ctx.MustRegisterFactory(
-		uniswap.NewUniswapV3ProtocolFactory(
-			ctx,
-			name.UniswapV3Base,
-			common.HexToAddress("0x33128a8fC17869897dcE68Ed026d694621f6FDfD"),
-			uniswap.DefaultV3Fees,
-			uniswap.UniswapV3FactoryAbi,
-			uniswap.V3Config{
-				Variant:        variant.UniswapV3,
-				StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
-			},
-		),
-	)
-
-	// Maverick
-	ctx.MustRegisterFactory(
-		maverick.NewMaverickV1ProtocolFactory(
-			ctx,
-			name.MaverickV1Base,
-			common.HexToAddress("0xB2855783a346735e4AAe0c1eb894DEf861Fa9b45"),
-			common.HexToAddress("0x6E230D0e457Ea2398FB3A22FB7f9B7F68F06a14d"),
-			config.TheGraphUrl("CSxkHjxpG1TxTBQMn55uG1DWpdD4Lsix4RNX4RTLvK4T"),
-		),
-	)
-
-	// AlienBase
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.AlienBase,
-		common.HexToAddress("0x3E84D913803b02A4a7f027165E8cA42C14C0FdE7"),
-		&uniswap.Fee{Numerator: 16, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// SwapBased
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.SwapBased,
-		common.HexToAddress("0x04C9f118d21e8B767D2e50C946f0cC9F6C367300"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// SwapBasedV3
-	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
-		ctx,
-		name.SwapBasedV3,
-		common.HexToAddress("0xC207628E5e2b59E9C690071e68c7C1c4193b0252"),
-		algebra.Config{
-			Variant:        variant.SwapBasedV3,
-			StateMulticall: common.HexToAddress("0x1Dd8FA2D9965A0B99F15c1Dfc1a54a0296C33fE4"),
-			FlatTicks:      true,
-		},
-	))
-
-	// SynthSwap
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.SynthSwap,
-		common.HexToAddress("0x4bd16d59A5E1E0DB903F724aa9d721a31d7D720D"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// SynthSwapV3
-	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
-		ctx,
-		name.SynthSwapV3,
-		common.HexToAddress("0xa37359E63D1aa44C0ACb2a4605D3B45785C97eE3"),
-		algebra.Config{
-			Variant:        variant.SynthSwapV3,
-			StateMulticall: common.HexToAddress("0x1Dd8FA2D9965A0B99F15c1Dfc1a54a0296C33fE4"),
-			FlatTicks:      true,
-		},
-	))
-
-	// Aerodrome
-	ctx.MustRegisterFactory(
-		solidly.NewSolidlyLikeProtocolFactory(
-			ctx,
-			name.Aerodrome,
-			common.HexToAddress("0x420DD381b31aEf6683db6B902084cB0FFECe40Da"),
-			&solidly.Fee{
-				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
-					mc := multicall.NewContract(common.HexToAddress("0x420DD381b31aEf6683db6B902084cB0FFECe40Da"), solidly.FeeFactoryAbi)
-					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
-				},
-				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
-					return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[4]
-				},
-			},
-			solidly.SolidlyFactoryAbi,
-		),
-	)
-
-	// SmarDex
-	ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
-		ctx,
-		name.SmarDexBase,
-		common.HexToAddress("0xdd4536dD9636564D891c919416880a3e250f975A"),
-		common.HexToAddress("0x5C622Dcc96b6D96ac6c154f99CF081815094CBC9"),
-	))
-
-	// Velocimeter
-	ctx.MustRegisterFactory(
-		solidly.NewSolidlyLikeProtocolFactory(
-			ctx,
-			name.Velocimeter,
-			common.HexToAddress("0xe21Aac7F113Bd5DC2389e4d8a8db854a87fD6951"),
-			&solidly.Fee{
-				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
-					mc := multicall.NewContract(common.HexToAddress("0xe21Aac7F113Bd5DC2389e4d8a8db854a87fD6951"), solidly.FeeFactoryAbi)
-					return []*multicall.ContractCall{mc.Call("getFee0", pool)}
-				},
-				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
-					return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[4]
-				},
-			},
-			solidly.SolidlyFactoryAbi,
-		),
-	)
-
-	// PancakeV2
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.PancakeV2Base,
-		common.HexToAddress("0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// PancakeV3
-	ctx.MustRegisterFactory(
-		uniswap.NewUniswapV3ProtocolFactory(
-			ctx,
-			name.PancakeV3Base,
-			common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
-			uniswap.DefaultPancakeV3Fees,
-			uniswap.UniswapV3FactoryAbi,
-			uniswap.V3Config{
-				Variant:             variant.PancakeV3,
-				StateMulticall:      common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
-				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
-				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
-			},
-		),
-	)
-
-	// DackieV2
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.DackieV2,
-		common.HexToAddress("0x591f122D1df761E616c13d265006fcbf4c6d6551"),
-		&uniswap.Fee{Numerator: 25, Denominator: 10000},
-		uniswap.UniswapV2FactoryAbi,
-	))
-
-	// DackieV3
-	ctx.MustRegisterFactory(
-		uniswap.NewUniswapV3ProtocolFactory(
-			ctx,
-			name.DackieV3,
-			common.HexToAddress("0x3D237AC6D2f425D2E890Cc99198818cc1FA48870"),
-			uniswap.DefaultPancakeV3Fees,
-			uniswap.UniswapV3FactoryAbi,
-			uniswap.V3Config{
-				Variant:             variant.DackieV3,
-				StateMulticall:      common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
-				StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
-				StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
-			},
-		).Disable(
-			common.HexToAddress("0xfDAd0872bed539b943d5704be24A35A322B940D9"),
-		),
-	)
-
-	// RocketSwap
+	// // BaseSwap
 	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
 	// 	ctx,
-	// 	name.RocketSwap,
-	// 	common.HexToAddress("0x1B8128c3A1B7D20053D10763ff02466ca7FF99FC"),
+	// 	name.BaseSwap,
+	// 	common.HexToAddress("0xFDa619b6d20975be80A10332cD39b9a4b0FAa8BB"),
+	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
+
+	// // SushiSwapV3
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.SushiSwapV3Base,
+	// 		common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
+	// 		uniswap.DefaultV3Fees,
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:        variant.SushiSwapV3,
+	// 			StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
+	// 		},
+	// 	),
+	// )
+
+	// // UniswapV3
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.UniswapV3Base,
+	// 		common.HexToAddress("0x33128a8fC17869897dcE68Ed026d694621f6FDfD"),
+	// 		uniswap.DefaultV3Fees,
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:        variant.UniswapV3,
+	// 			StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
+	// 		},
+	// 	),
+	// )
+
+	// // Maverick
+	// ctx.MustRegisterFactory(
+	// 	maverick.NewMaverickV1ProtocolFactory(
+	// 		ctx,
+	// 		name.MaverickV1Base,
+	// 		common.HexToAddress("0xB2855783a346735e4AAe0c1eb894DEf861Fa9b45"),
+	// 		common.HexToAddress("0x6E230D0e457Ea2398FB3A22FB7f9B7F68F06a14d"),
+	// 		config.TheGraphUrl("CSxkHjxpG1TxTBQMn55uG1DWpdD4Lsix4RNX4RTLvK4T"),
+	// 	),
+	// )
+
+	// // AlienBase
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.AlienBase,
+	// 	common.HexToAddress("0x3E84D913803b02A4a7f027165E8cA42C14C0FdE7"),
+	// 	&uniswap.Fee{Numerator: 16, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
+
+	// // SwapBased
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.SwapBased,
+	// 	common.HexToAddress("0x04C9f118d21e8B767D2e50C946f0cC9F6C367300"),
 	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
 	// 	uniswap.UniswapV2FactoryAbi,
 	// ))
+
+	// // SwapBasedV3
+	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+	// 	ctx,
+	// 	name.SwapBasedV3,
+	// 	common.HexToAddress("0xC207628E5e2b59E9C690071e68c7C1c4193b0252"),
+	// 	algebra.Config{
+	// 		Variant:        variant.SwapBasedV3,
+	// 		StateMulticall: common.HexToAddress("0x1Dd8FA2D9965A0B99F15c1Dfc1a54a0296C33fE4"),
+	// 		FlatTicks:      true,
+	// 	},
+	// ))
+
+	// // SynthSwap
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.SynthSwap,
+	// 	common.HexToAddress("0x4bd16d59A5E1E0DB903F724aa9d721a31d7D720D"),
+	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
+
+	// // SynthSwapV3
+	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+	// 	ctx,
+	// 	name.SynthSwapV3,
+	// 	common.HexToAddress("0xa37359E63D1aa44C0ACb2a4605D3B45785C97eE3"),
+	// 	algebra.Config{
+	// 		Variant:        variant.SynthSwapV3,
+	// 		StateMulticall: common.HexToAddress("0x1Dd8FA2D9965A0B99F15c1Dfc1a54a0296C33fE4"),
+	// 		FlatTicks:      true,
+	// 	},
+	// ))
+
+	// // Aerodrome
+	// ctx.MustRegisterFactory(
+	// 	solidly.NewSolidlyLikeProtocolFactory(
+	// 		ctx,
+	// 		name.Aerodrome,
+	// 		common.HexToAddress("0x420DD381b31aEf6683db6B902084cB0FFECe40Da"),
+	// 		&solidly.Fee{
+	// 			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+	// 				mc := multicall.NewContract(common.HexToAddress("0x420DD381b31aEf6683db6B902084cB0FFECe40Da"), solidly.FeeFactoryAbi)
+	// 				return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+	// 			},
+	// 			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+	// 				return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[4]
+	// 			},
+	// 		},
+	// 		solidly.SolidlyFactoryAbi,
+	// 	),
+	// )
+
+	// // SmarDex
+	// ctx.MustRegisterFactory(uniswap.NewSmarProtocolFactory(
+	// 	ctx,
+	// 	name.SmarDexBase,
+	// 	common.HexToAddress("0xdd4536dD9636564D891c919416880a3e250f975A"),
+	// 	common.HexToAddress("0x5C622Dcc96b6D96ac6c154f99CF081815094CBC9"),
+	// ))
+
+	// // Velocimeter
+	// ctx.MustRegisterFactory(
+	// 	solidly.NewSolidlyLikeProtocolFactory(
+	// 		ctx,
+	// 		name.Velocimeter,
+	// 		common.HexToAddress("0xe21Aac7F113Bd5DC2389e4d8a8db854a87fD6951"),
+	// 		&solidly.Fee{
+	// 			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+	// 				mc := multicall.NewContract(common.HexToAddress("0xe21Aac7F113Bd5DC2389e4d8a8db854a87fD6951"), solidly.FeeFactoryAbi)
+	// 				return []*multicall.ContractCall{mc.Call("getFee0", pool)}
+	// 			},
+	// 			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+	// 				return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[4]
+	// 			},
+	// 		},
+	// 		solidly.SolidlyFactoryAbi,
+	// 	),
+	// )
+
+	// // PancakeV2
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.PancakeV2Base,
+	// 	common.HexToAddress("0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E"),
+	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
+
+	// // PancakeV3
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.PancakeV3Base,
+	// 		common.HexToAddress("0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"),
+	// 		uniswap.DefaultPancakeV3Fees,
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:             variant.PancakeV3,
+	// 			StateMulticall:      common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
+	// 			StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+	// 			StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+	// 		},
+	// 	),
+	// )
+
+	// // DackieV2
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.DackieV2,
+	// 	common.HexToAddress("0x591f122D1df761E616c13d265006fcbf4c6d6551"),
+	// 	&uniswap.Fee{Numerator: 25, Denominator: 10000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
+
+	// // DackieV3
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.DackieV3,
+	// 		common.HexToAddress("0x3D237AC6D2f425D2E890Cc99198818cc1FA48870"),
+	// 		uniswap.DefaultPancakeV3Fees,
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:             variant.DackieV3,
+	// 			StateMulticall:      common.HexToAddress("0x04954F93D189c9aFB6E09c47a55d9A124537aB08"),
+	// 			StateMulticallAbi:   uniswap.PancakeV3StateMulticallAbi,
+	// 			StatePoolNormalizer: uniswap.PancakeV3StatePoolNormalizer,
+	// 		},
+	// 	).Disable(
+	// 		common.HexToAddress("0xfDAd0872bed539b943d5704be24A35A322B940D9"),
+	// 	),
+	// )
+
+	// // RocketSwap
+	// // ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// // 	ctx,
+	// // 	name.RocketSwap,
+	// // 	common.HexToAddress("0x1B8128c3A1B7D20053D10763ff02466ca7FF99FC"),
+	// // 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
+	// // 	uniswap.UniswapV2FactoryAbi,
+	// // ))
 
 	// WooV2
 	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
