@@ -724,6 +724,26 @@ func registerEthFactories(ctx protocol.Context) {
 			1,
 		),
 	)
+	ctx.MustRegisterFactory(
+		staking.NewArmRegistryFactory(
+			ctx,
+			name.OriginARM,
+			common.HexToAddress("0xfB0A3CF9B019BFd8827443d131b235B3E0FC58d2"),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x35fA164735182de50811E8e2E824cFb9B6118ac2"), 18), // OETH
+			1,
+		),
+	)
+	ctx.MustRegisterFactory(
+		staking.NewArmRegistryFactory(
+			ctx,
+			name.OriginARM,
+			common.HexToAddress("0xceda2d856238aa0d12f6329de20b9115f07c366d"),
+			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // susde
+			1,
+		),
+	)
 
 	// Ambient
 	ctx.MustRegisterFactory(ambient.NewAmbientProtocolFactory(
@@ -976,7 +996,7 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
-		// Renzo
+	// Renzo
 	ctx.MustRegisterFactory(
 		staking.NewRenzoProtocolFactory(
 			ctx,
