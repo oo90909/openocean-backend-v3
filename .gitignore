@@ -1,2 +1,4 @@
 # *_test.go
 .vscode
+/tmp/
+protocol/toshi/contract.sol
