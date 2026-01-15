@@ -80,4 +80,5 @@ const (
 	RenzoEth              ProtocolName = "Renzo"
 	CypherethV2           ProtocolName = "CypherethV2"
 	CypherethV4           ProtocolName = "CypherethV4"
+	Strata                ProtocolName = "Strata"
 )
