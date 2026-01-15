@@ -17,7 +17,7 @@ import (
 	"backend.v3/protocol/dodo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
-	Hypeduel "backend.v3/protocol/hypeduel"
+	"backend.v3/protocol/hypeduel"
 	"backend.v3/protocol/maverick"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/overnight"
