@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"backend.v3/abis"
-	bondingcurve "backend.v3/abis/generated/bondindcurve"
 	"backend.v3/abis/generated/nadfun"
 	"backend.v3/abis/generated/openocean"
 	"backend.v3/constants"
@@ -91,7 +90,7 @@ func (p *nadFunProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 	receiver := p.Receiver(b, args)
 	router := p.Factory().(*NadFunProtocolFactory).router
 	if from.Native() {
-		data, _ := routerAbi.Pack("buy", bondingcurve.IBondingCurveRouterBuyParams{
+		data, _ := routerAbi.Pack("buy", nadfun.IBondingCurveRouterBuyParams{
 			AmountOutMin: constants.BigOne,
 			Token:        to.Address(),
 			To:           receiver,
@@ -104,7 +103,7 @@ func (p *nadFunProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 			b.SingleDistributionCall(from, call, constants.BigZero)
 		}
 	} else {
-		data, _ := routerAbi.Pack("sell", bondingcurve.IBondingCurveRouterSellParams{
+		data, _ := routerAbi.Pack("sell", nadfun.IBondingCurveRouterSellParams{
 			AmountIn:     amount,
 			AmountOutMin: constants.BigOne,
 			Token:        from.Address(),
