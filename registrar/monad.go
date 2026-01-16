@@ -349,12 +349,6 @@ func registerMonadFactories(ctx protocol.Context) {
 		common.HexToAddress("0xAeE024fAA57C4DB20ac0666a1D5297d5F1c95AfE"),
 	))
 
-	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
-		ctx,
-		name.WooV2Monad,
-		common.HexToAddress("0x5520385bFcf07Ec87C4c53A7d8d65595Dff69FA4"),
-		common.HexToAddress("0xAeE024fAA57C4DB20ac0666a1D5297d5F1c95AfE"),
-	))
 
 	registerMonadCurves(ctx)
 
