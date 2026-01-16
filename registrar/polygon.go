@@ -32,6 +32,9 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
+
+
+
 var polygonTokens = map[string]token.Token{
 	"dai":     token.NewPartialToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18),
 	"usdc.e":  token.NewPartialToken(chain.Polygon, common.HexToAddress("0x2791bca1f2de4661ed88a30c99a7a9449aa84174"), 6),
@@ -56,6 +59,8 @@ func registerPolygonFactories(ctx protocol.Context) {
 		common.HexToAddress("0xc35DADB65012eC5796536bD9864eD8773aBc74C4"),
 		&uniswap.Fee{Numerator: 3, Denominator: 1000},
 		uniswap.UniswapV2FactoryAbi,
+	).Disable(
+		common.HexToAddress("0xe51d22f05984af2a5d3e354856ffef69d6409106"),
 	))
 
 	// Quickswap
@@ -461,6 +466,7 @@ func registerPolygonFactories(ctx protocol.Context) {
 		},
 	).Disable(
 		common.HexToAddress("0x5baAFFA2CB0f71aF28A1BD9dCfbb98c95b52fB20"),
+		common.HexToAddress("0x4397ea03c0a65e04f6668bc8fa6d9cec87032898"),
 	))
 
 	// MeshSwap

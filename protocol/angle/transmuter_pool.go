@@ -167,6 +167,7 @@ func (p *angleTransmuterProtocol) initialize() (err error) {
 		}
 	}()
 
+
 	p.Logger.Info().Msg("initialize pool")
 	caller, err := angle.NewAngleTransmuterCaller(p.Address(), p.ChainId().RpcClient())
 	if err != nil {
@@ -180,6 +181,8 @@ func (p *angleTransmuterProtocol) initialize() (err error) {
 		var agToken common.Address
 		var err error
 		if p.Name() == string(name.ParallelEth) {
+			agToken, err = caller.TokenP(&bind.CallOpts{Context: ctx})
+		} else if p.Name() == string(name.USDrSei) {
 			agToken, err = caller.TokenP(&bind.CallOpts{Context: ctx})
 		} else {
 			agToken, err = caller.AgToken(&bind.CallOpts{Context: ctx})

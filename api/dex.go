@@ -955,6 +955,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.SwBera, showable: true},
 		{code: name.PendleBera, showable: true},
 		{code: name.WiBGTBera, showable: true},
+		{code: name.WooV2Bera, showable: true},
 	},
 	chain.Uni: {
 		{code: name.WethUni, showable: false, fixed: true},
@@ -1088,6 +1089,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.PinotV3, showable: true},
 		{code: name.Swyrl, showable: true},
 		{code: name.SwyrlV3, showable: true},
+		{code: name.WooV2Monad, showable: true},
 		{code: name.NadFun, showable: true},
 	},
 	chain.Injective: {

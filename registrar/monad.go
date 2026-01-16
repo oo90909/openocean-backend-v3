@@ -19,6 +19,7 @@ import (
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
+	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
@@ -342,6 +343,13 @@ func registerMonadFactories(ctx protocol.Context) {
 			},
 		),
 	)
+	ctx.MustRegisterFactory(woo.NewWooV2ProtocolFactory(
+		ctx,
+		name.WooV2Monad,
+		common.HexToAddress("0x5520385bFcf07Ec87C4c53A7d8d65595Dff69FA4"),
+		common.HexToAddress("0xAeE024fAA57C4DB20ac0666a1D5297d5F1c95AfE"),
+	))
+
 
 	ctx.MustRegisterFactory(nadfun.NewNadFunProtocolFactory(
 		ctx,
