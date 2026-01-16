@@ -29,4 +29,5 @@ var (
 	PinotV3            ProtocolName = "PinotV3"
 	Swyrl              ProtocolName = "Swyrl"
 	SwyrlV3            ProtocolName = "SwyrlV3"
+	NadFun             ProtocolName = "NadFun"
 )
