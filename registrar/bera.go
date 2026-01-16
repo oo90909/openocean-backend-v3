@@ -164,6 +164,7 @@ func registerBeraFactories(ctx protocol.Context) {
 		staking.NewWiBGTProtocolFactory(
 			ctx,
 			name.WiBGTBera,
+
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xac03CABA51e17c86c921E1f6CBFBdC91F8BB2E6b"), 18), //
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4f3C10D2bC480638048Fa67a7D00237a33670C1B"), 18), //
 		),
