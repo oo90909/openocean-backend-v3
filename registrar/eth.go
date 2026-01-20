@@ -730,7 +730,7 @@ func registerEthFactories(ctx protocol.Context) {
 			name.OriginARM,
 			common.HexToAddress("0xfB0A3CF9B019BFd8827443d131b235B3E0FC58d2"),
 			token.EtherOnChain(ctx.ChainId()).Wrapped(),
-			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x35fA164735182de50811E8e2E824cFb9B6118ac2"), 18), // OETH
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x35fA164735182de50811E8e2E824cFb9B6118ac2"), 18), // eeth
 			1,
 		),
 	)
@@ -739,9 +739,9 @@ func registerEthFactories(ctx protocol.Context) {
 			ctx,
 			name.OriginARM,
 			common.HexToAddress("0xceda2d856238aa0d12f6329de20b9115f07c366d"),
-			token.EtherOnChain(ctx.ChainId()).Wrapped(),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4c9edd5852cd905f086c759e8383e09bff1e68b3"), 18), // usde
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // susde
-			1,
+			0,
 		),
 	)
 
