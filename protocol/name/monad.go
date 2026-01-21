@@ -30,4 +30,5 @@ var (
 	Swyrl              ProtocolName = "Swyrl"
 	SwyrlV3            ProtocolName = "SwyrlV3"
 	WooV2Monad         ProtocolName = "WOOFiV2.1"
+	NadFun             ProtocolName = "NadFun"
 )
