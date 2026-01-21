@@ -29,6 +29,6 @@ var (
 	PinotV3            ProtocolName = "PinotV3"
 	Swyrl              ProtocolName = "Swyrl"
 	SwyrlV3            ProtocolName = "SwyrlV3"
-	WooV2Monad         ProtocolName = "WooV2Monad"
+	WooV2Monad         ProtocolName = "WOOFiV2.1"
 	NadFun             ProtocolName = "NadFun"
 )

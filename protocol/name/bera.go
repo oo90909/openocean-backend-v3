@@ -17,5 +17,5 @@ var (
 	SwBera     ProtocolName = "swBERA"
 	PendleBera ProtocolName = "Pendle"
 	WiBGTBera  ProtocolName = "WiBGT"
-	WooV2Bera  ProtocolName = "WooV2"
+	WooV2Bera  ProtocolName = "WOOFiV2.1"
 )
