@@ -7,7 +7,6 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
-	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/izumi"
@@ -212,16 +211,16 @@ func registerMonadFactories(ctx protocol.Context) {
 	))
 
 	// AethonSwap
-	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
-		ctx,
-		name.AethonSwap,
-		common.HexToAddress("0x05aA1d36F78D1242C40b3680d38EB1feE7060c20"),
-		algebra.Config{
-			Variant:        variant.AethonSwap,
-			StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
-			FlatTicks:      true,
-		},
-	))
+	// ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+	// 	ctx,
+	// 	name.AethonSwap,
+	// 	common.HexToAddress("0x05aA1d36F78D1242C40b3680d38EB1feE7060c20"),
+	// 	algebra.Config{
+	// 		Variant:        variant.AethonSwap,
+	// 		StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
+	// 		FlatTicks:      true,
+	// 	},
+	// ))
 
 	// ZkSwapV2
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(

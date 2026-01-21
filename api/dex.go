@@ -1078,7 +1078,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.IzumiMonad, showable: true},
 		{code: name.MondayTrade, showable: true},
 		{code: name.KuruMonad, showable: true},
-		{code: name.AethonSwap, showable: true},
+		{code: name.AethonSwap, showable: false},
 		{code: name.CurveMonad, showable: true},
 		{code: name.ZkSwapMonad, showable: true},
 		{code: name.ZkSwapV3Monad, showable: true},
