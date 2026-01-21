@@ -50,13 +50,13 @@ func (p *stabullProtocol) NormalizeState(raw any, blockNumber uint64) any {
 					Lambda:  cc[4].(*big.Int),
 				},
 				Balances:  []*big.Int{raws[i+3].(*big.Int), raws[i+4].(*big.Int)},
-				Frozen:    raws[len(raws)-2].(bool),
-				Emergency: raws[len(raws)-1].(bool),
+				Frozen:    raws[i+5].(bool),
+				Emergency: raws[i+6].(bool),
 			}
 		} else {
 			state.Tokens[i] = &stabullToken{
-				Rate:           raws[i+4].(*big.Int),
-				OracleDecimals: uint8(raws[i+5].(*big.Int).Uint64()),
+				Rate:           raws[i+6].(*big.Int),
+				OracleDecimals: uint8(raws[i+7].(*big.Int).Uint64()),
 				TokenDecimals:  tokens[i].Decimals(),
 			}
 		}
@@ -66,7 +66,7 @@ func (p *stabullProtocol) NormalizeState(raw any, blockNumber uint64) any {
 
 func (p *stabullProtocol) Calls() []*multicall.ContractCall {
 	calls := []*multicall.ContractCall{}
-	poolC := multicall.NewContract(p.Address(), p.Abi)
+
 	for i, t := range p.tokens() {
 		assimilatorC := multicall.NewContract(p.assimilators[i], abis.Get(stabull.StabullAssimilatorABI))
 		calls = append(calls,
@@ -74,17 +74,16 @@ func (p *stabullProtocol) Calls() []*multicall.ContractCall {
 			assimilatorC.Call("oracleDecimals"),
 		)
 		if i == 0 {
+			poolC := multicall.NewContract(p.Address(), p.Abi)
 			calls = append(calls,
 				poolC.Call("curve"),
 				multicall.NewContract(t.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
 				multicall.NewContract(p.quote.Address(), abis.Erc20Abi).Call("balanceOf", p.Address()),
+				poolC.Call("frozen"),
+				poolC.Call("emergency"),
 			)
 		}
 	}
-	calls = append(calls,
-		poolC.Call("frozen"),
-		poolC.Call("emergency"),
-	)
 	return calls
 }
 
