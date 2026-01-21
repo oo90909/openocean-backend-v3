@@ -12,6 +12,7 @@ import (
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kuru"
+	"backend.v3/protocol/nadfun"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/staking"
@@ -349,6 +350,14 @@ func registerMonadFactories(ctx protocol.Context) {
 		common.HexToAddress("0xAeE024fAA57C4DB20ac0666a1D5297d5F1c95AfE"),
 	))
 
+
+	ctx.MustRegisterFactory(nadfun.NewNadFunProtocolFactory(
+		ctx,
+		name.NadFun,
+		common.HexToAddress("0x6F6B8F1a20703309951a5127c45B49b1CD981A22"),
+		common.HexToAddress("0x7e78A8DE94f21804F7a17F4E8BF9EC2c872187ea"),
+		common.HexToAddress("0xA7283d07812a02AFB7C09B60f8896bCEA3F90aCE"),
+	))
 
 	registerMonadCurves(ctx)
 

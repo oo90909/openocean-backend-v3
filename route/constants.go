@@ -289,6 +289,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb"), 18, "GNO", "Gnosis Token on xDai"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x6C76971f98945AE98dD7d4DFcA8711ebea946eA6"), 18, "wstETH", "Wrapped liquid staked Ether 2.0 from Mainnet"),
 		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0xcB444e90D8198415266c6a2724b7900fb12FC56E"), 18, "EURe", "Monerium EUR emoney"),
+		token.NewCachedToken(chain.Gnosis, common.HexToAddress("0x2a22f9c3b484c3629090feed35f17ff8f88f76f0"), 6, "USDC.e", "Bridged USDC"),
 	},
 	chain.OpBnb: {
 		token.EtherOnChain(chain.OpBnb),
@@ -473,6 +474,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Monad, common.HexToAddress("0xe7cd86e13AC4309349F30B3435a9d337750fC82D"), 6, "USDT0", "USDT0"),
 		token.NewCachedToken(chain.Monad, common.HexToAddress("0xEE8c0E9f1BFFb4Eb878d8f15f368A02a35481242"), 18, "WETH", "WETH"),
 		token.NewCachedToken(chain.Monad, common.HexToAddress("0xA3227C5969757783154C60bF0bC1944180ed81B9"), 18, "sMON", "Kintsu Staked Monad"),
+		token.NewCachedToken(chain.Monad, common.HexToAddress("0x4917a5ec9fCb5e10f47CBB197aBe6aB63be81fE8"), 18, "AZND", "AZND"),
 	},
 	chain.Injective: {
 		token.EtherOnChain(chain.Injective),
