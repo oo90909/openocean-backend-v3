@@ -84,7 +84,7 @@ func (f *StabullProtocolFactory) initializeProtocols() (err error) {
 			}()
 		} else {
 			go func() {
-				time.Sleep(protocol.AdaptiveInterval(10 * time.Hour)) // auto refresh after  hour
+				time.Sleep(protocol.AdaptiveInterval(5 * time.Hour)) // auto refresh after  hour
 				f.initializeProtocols()
 			}()
 		}
@@ -106,10 +106,17 @@ func (f *StabullProtocolFactory) initializeProtocols() (err error) {
 			)
 		}
 	}
+	calls = append(calls,
+		curveFactory.Call("getGlobalFrozenState"),
+	)
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	_, raws, err := m.Aggregate(ctx, calls...)
 	if err != nil {
+		return
+	}
+	if raws[len(raws)-1].(bool) {
+		f.Logger.Warn().Msg("global frozen state detected, stabull Finance")
 		return
 	}
 
