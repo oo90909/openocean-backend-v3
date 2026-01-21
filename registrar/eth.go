@@ -1039,6 +1039,17 @@ func registerEthFactories(ctx protocol.Context) {
 		},
 	))
 
+	// ZCHF
+	ctx.MustRegisterFactory(
+		staking.NewSavingsFactory(
+			ctx,
+			name.ZCHFEth,
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB58E61C3098d85632Df34EecfB899A1Ed80921cB"), 18), // ZCHF
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE5F130253fF137f9917C0107659A4c5262abf6b0"), 18), // svZCHF
+			common.HexToAddress("0x3BF301B0e2003E75A3e86AB82bD1EFF6A9dFB2aE"),
+		),
+	)
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)

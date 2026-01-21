@@ -52,4 +52,5 @@ const (
 	ElkPolygon          ProtocolName = "ELK"
 	UniswapV4Polygon    ProtocolName = "UniswapV4"
 	FluidDexPolygon     ProtocolName = "FluidDex"
+	StabullPolygon      ProtocolName = "StabullFinance"
 )
