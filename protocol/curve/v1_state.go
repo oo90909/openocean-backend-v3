@@ -107,7 +107,7 @@ func (s *curveV1State) getDy(i int, j int, dx *big.Int) (*big.Int, *big.Int) {
 }
 
 func (s *curveV1State) virtualPrice() *big.Int {
-	if s.TotalSupply == nil {
+	if s.TotalSupply == nil || s.TotalSupply.Sign() == 0 {
 		return nil
 	}
 	xp := s.xp(s.Balances, s.Constants.Rates)
