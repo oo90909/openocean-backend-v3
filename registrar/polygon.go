@@ -22,6 +22,7 @@ import (
 	"backend.v3/protocol/rfq/hashflow"
 	"backend.v3/protocol/rfq/swaap"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/stabull"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/sushi"
 	"backend.v3/protocol/uniswap"
@@ -31,9 +32,6 @@ import (
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/common"
 )
-
-
-
 
 var polygonTokens = map[string]token.Token{
 	"dai":     token.NewPartialToken(chain.Polygon, common.HexToAddress("0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"), 18),
@@ -599,6 +597,30 @@ func registerPolygonFactories(ctx protocol.Context) {
 		ctx,
 		name.FluidDexPolygon,
 		common.HexToAddress("0x18DeDd1cF3Af3537D4e726D2Aa81004D65DA8581"),
+	))
+
+	// Stabull
+	ctx.MustRegisterFactory(stabull.NewStabullProtocolFactory(
+		ctx,
+		name.StabullPolygon,
+		common.HexToAddress("0x3c60234Db40e6e5b57504E401B1Cdc79D91Faf89"),
+		common.HexToAddress("0xf40F8B2010EAB1F1F459956D13a2fF5091070e03"),
+		polygonTokens["usdc"],
+		[]token.Token{
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0xd2a530170D71a9Cfe1651Fb468E2B98F7Ed7456b"), 6),  // AUDF
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x4eD141110F6EeeAbA9A1df36d8c26f684d2475Dc"), 18), // BRZ
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x12050c705152931cFEe3DD56c52Fb09Dea816C23"), 18), // COPM
+			polygonTokens["dai"],
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0xE111178A87A3BFf0c8d18DECBa5798827539Ae99"), 2),  // EURS
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0xFbBE4b730e1e77d02dC40fEdF9438E2802eab3B5"), 6),  // NZDS
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x9cFb3B1b217b41C4E748774368099Dd8Dd7E89A1"), 18), // OFD
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x553d3D295e0f695B9228246232eDF400ed3560B5"), 18), // PAXG
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x87a25dc121Db52369F4a9971F664Ae5e372CF69A"), 6),  // PHPC
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x4Fb71290Ac171E1d144F7221D882BECAc7196EB5"), 6),  // TRYB
+			polygonTokens["usdt"],
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0xDC3326e71D45186F113a2F448984CA0e8D201995"), 6),  // XSGD
+			token.NewPartialToken(chain.Polygon, common.HexToAddress("0x02567e4b14b25549331fCEe2B56c647A8bAB16FD"), 18), // ZCHF
+		},
 	))
 
 	registerPolygonCurves(ctx)
