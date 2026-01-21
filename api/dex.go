@@ -261,6 +261,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.ElkPolygon, showable: true},
 		{code: name.UniswapV4Polygon, showable: true},
 		{code: name.FluidDexPolygon, showable: true},
+		{code: name.StabullPolygon, showable: true},
 	},
 	chain.Arbitrum: {
 		{code: name.WethArb, showable: false, fixed: true},

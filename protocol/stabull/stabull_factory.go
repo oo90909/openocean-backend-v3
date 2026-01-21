@@ -106,11 +106,17 @@ func (f *StabullProtocolFactory) initializeProtocols() (err error) {
 			)
 		}
 	}
+	calls = append(calls,
+		curveFactory.Call("getGlobalFrozenState"),
+	)
 	ctx, cancel := config.RpcContext()
 	defer cancel()
 	_, raws, err := m.Aggregate(ctx, calls...)
 	if err != nil {
 		return
+	}
+	if raws[len(raws)-1].(bool) {
+		return nil
 	}
 
 	var quoteAssimilator common.Address

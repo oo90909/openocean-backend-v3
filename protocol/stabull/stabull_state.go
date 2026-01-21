@@ -19,6 +19,8 @@ type stabullToken struct {
 	OracleDecimals uint8      `json:"od"`
 	TokenDecimals  uint8      `json:"td"`
 	Balances       []*big.Int `json:"bal"`
+	Frozen         bool       `json:"fro"`
+	Emergency      bool       `json:"em"`
 }
 
 type curve struct {
@@ -39,6 +41,9 @@ type curveInt256 struct {
 
 // 1 == usdc
 func (s *stabullState) compute(i, j int, input *big.Int) (output *big.Int) {
+	if s.Tokens[0].Frozen || s.Tokens[0].Emergency {
+		return constants.BigZero
+	}
 	out := s.Tokens[0].Curve.viewOriginSwap(i, j, uint256.MustFromBig(input), s.Tokens)
 	output = out.ToBig()
 	return
