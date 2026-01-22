@@ -1,4 +1,4 @@
-package Hypeduel
+package hypeduel
 
 import (
 	"errors"
