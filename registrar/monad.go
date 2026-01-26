@@ -7,6 +7,7 @@ import (
 	"backend.v3/constants/chain"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/izumi"
@@ -349,13 +350,24 @@ func registerMonadFactories(ctx protocol.Context) {
 		common.HexToAddress("0xAeE024fAA57C4DB20ac0666a1D5297d5F1c95AfE"),
 	))
 
-
 	ctx.MustRegisterFactory(nadfun.NewNadFunProtocolFactory(
 		ctx,
 		name.NadFun,
 		common.HexToAddress("0x6F6B8F1a20703309951a5127c45B49b1CD981A22"),
 		common.HexToAddress("0x7e78A8DE94f21804F7a17F4E8BF9EC2c872187ea"),
 		common.HexToAddress("0xA7283d07812a02AFB7C09B60f8896bCEA3F90aCE"),
+	))
+
+	// Atlantis
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.AtlantisMonad,
+		common.HexToAddress("0x10253594A832f967994b44f33411940533302ACb"),
+		algebra.Config{
+			Variant:        variant.Atlantis,
+			StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
+			FlatTicks:      true,
+		},
 	))
 
 	registerMonadCurves(ctx)
