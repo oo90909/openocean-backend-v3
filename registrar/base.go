@@ -889,7 +889,7 @@ func registerBaseFactories(ctx protocol.Context) {
 
 	// Hypeduel
 	ctx.MustRegisterFactory(
-		Hypeduel.NewHypeduelProtocolFactory(
+		hypeduel.NewHypeduelProtocolFactory(
 			ctx,
 			name.HypeduelBase,
 			common.HexToAddress("0x3a3eb2ea4b1163b95047455d51bdd08f8942f6f2"),

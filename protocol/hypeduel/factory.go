@@ -1,4 +1,4 @@
-package Hypeduel
+package hypeduel
 
 import (
 	"errors"
@@ -490,7 +490,7 @@ func SellBondingCurve(
 	newSupply.Sub(newSupply, tokenAmount)
 
 	// required = f(newSupply)
-	required, err := CalculateTradingTokenRequiredForSupplyFloat(
+	required, err := CalculateTradingTokenRequiredForSupply(
 		newSupply,
 		finalTokenSupply,
 		targetAmount,
@@ -507,8 +507,7 @@ func SellBondingCurve(
 		diff.Sub(diff, currRaised)
 
 		if diff.Cmp(uint256.NewInt(1)) > 0 {
-			return nil, nil, nil, fmt.Errorf("CurveReserveInsufficient")
-		}
+			return nil, uint256.NewInt(0), nil, nil}
 	}
 
 	// tradingTokenToReturnGross = currRaised - required
@@ -537,10 +536,10 @@ func SellBondingCurve(
 	return fee, tradingTokenToUser, newTotalRaised, nil
 }
 
-func CalculateTradingTokenRequiredForSupplyFloat(
-	targetTokenSupply *uint256.Int, // _targetTokenSupply
-	finalTokenSupply *uint256.Int, // finalTokenSupply
-	targetAmount *uint256.Int, // targetAmount
+func CalculateTradingTokenRequiredForSupply(
+	targetTokenSupply *uint256.Int,   // _targetTokenSupply
+	finalTokenSupply *uint256.Int,    // finalTokenSupply
+	targetAmount *uint256.Int,        // targetAmount
 	scaledCurveExponent *uint256.Int, // UD60x18
 ) (*uint256.Int, error) {
 
@@ -553,50 +552,54 @@ func CalculateTradingTokenRequiredForSupplyFloat(
 		}
 		return zeroU, nil
 	}
+
 	if targetTokenSupply.Cmp(zeroU) == 0 {
 		return zeroU, nil
 	}
+
 	if targetTokenSupply.Cmp(finalTokenSupply) >= 0 {
 		return targetAmount, nil
 	}
 
-	// ---------- Convert inputs to big.Float ----------
-	tsF := new(big.Float).SetInt(u256ToBigInt(targetTokenSupply))
-	fsF := new(big.Float).SetInt(u256ToBigInt(finalTokenSupply))
-	taF := new(big.Float).SetInt(u256ToBigInt(targetAmount))
-
-	// exponent = scaledCurveExponent / 1e18
 	if scaledCurveExponent.Cmp(zeroU) == 0 {
 		return nil, fmt.Errorf("InvalidCurveExponent(0)")
 	}
 
-	expScaledF := new(big.Float).SetInt(u256ToBigInt(scaledCurveExponent))
-	oneE18 := new(big.Float).SetFloat64(1e18)
-	exponentF := new(big.Float).Quo(expScaledF, oneE18)
+	// ---------- H. Convert to big.Float ----------
+	tsF := new(big.Float).SetInt(u256ToBigInt(targetTokenSupply))
+	fsF := new(big.Float).SetInt(u256ToBigInt(finalTokenSupply))
+	taF := new(big.Float).SetInt(u256ToBigInt(targetAmount))
 
-	// exponentReal (float64)
-	exponentReal, _ := exponentF.Float64()
-
-	// inverseExponent = 1 / exponent
-	if exponentReal == 0 {
-		return nil, fmt.Errorf("InvalidCurveExponent(0)")
-	}
-	inverseExponent := 1.0 / exponentReal
-
-	// ---------- ratio = targetSupply / finalSupply ----------
+	// ---------- K. ratio = S_target / S_final ----------
 	ratioF := new(big.Float).Quo(tsF, fsF)
 	ratio64, _ := ratioF.Float64()
 	if ratio64 < 0 {
 		ratio64 = 0
 	}
 
-	// ---------- power ----------
-	powVal := math.Pow(ratio64, inverseExponent)
+	// ---------- L. oneE18 ----------
+	oneE18 := new(big.Float).SetFloat64(1e18)
 
-	// ---------- tradingTokenRequired = targetAmount * powVal ----------
+	// ---------- M. scaledCurveExponent (float) ----------
+	expScaledF := new(big.Float).SetInt(u256ToBigInt(scaledCurveExponent))
+
+	// ---------- N. inverseExponent = 1e18 / scaledCurveExponent ----------
+	inverseExponentF := new(big.Float).Quo(oneE18, expScaledF)
+	inverseExponent64, _ := inverseExponentF.Float64()
+
+
+	if inverseExponent64 <= 0 {
+		return nil, fmt.Errorf("InvalidCurveExponent(%s)", scaledCurveExponent.String())
+	}
+
+	// ---------- O. powVal ----------
+	powVal := math.Pow(ratio64, inverseExponent64)
+
+	// ---------- P. resultF = targetAmount * powVal ----------
 	resultF := new(big.Float).Mul(taF, new(big.Float).SetFloat64(powVal))
 
-	// convert back to uint256
+	// ---------- Q. result uint256 ----------
 	resU := bigFloatToU256(resultF)
+
 	return resU, nil
 }
