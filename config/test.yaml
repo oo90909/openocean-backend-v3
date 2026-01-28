@@ -47,7 +47,7 @@ base:
     websocketUrl: "wss://api-base-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-base-mainnet-archive.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x2691f337ABEB0146F16441ca4f82F363275851d5"
+    callerContract: "0xa9C0cdEd336699547aaC4f9De5A11Ada979BC59a"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
     useOffchainOracle: true
