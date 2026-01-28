@@ -101,4 +101,5 @@ const (
 	Pinot
 	Swyrl
 	Rooster
+	AlienBase
 )

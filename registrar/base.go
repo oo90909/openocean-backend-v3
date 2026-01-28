@@ -944,6 +944,21 @@ func registerBaseFactories(ctx protocol.Context) {
 		},
 	))
 
+	// AlienBaseV3
+	ctx.MustRegisterFactory(
+		uniswap.NewUniswapV3ProtocolFactory(
+			ctx,
+			name.AlienBaseV3,
+			common.HexToAddress("0x0Fd83557b2be93617c9C1C1B6fd549401C74558C"),
+			append(uniswap.DefaultV3Fees, 200, 300, 400),
+			uniswap.UniswapV3FactoryAbi,
+			uniswap.V3Config{
+				Variant:        variant.AlienBase,
+				StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
+			},
+		),
+	)
+
 	registerBaseAngle(ctx)
 
 }
