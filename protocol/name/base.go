@@ -79,4 +79,5 @@ const (
 	HypeduelBase           ProtocolName = "Hypeduel"
 	HydrexClassic          ProtocolName = "HydrexClassic"
 	Stabull                ProtocolName = "StabullFinance"
+	AlienBaseV3            ProtocolName = "AlienBaseV3"
 )
