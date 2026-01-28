@@ -32,6 +32,7 @@ import (
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/hooks"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/woo"
 	"backend.v3/protocol/wrapper"
@@ -656,6 +657,36 @@ func registerBaseFactories(ctx protocol.Context) {
 		nil,
 		common.HexToAddress("0x9C75e722dAC0Ee9FFe05FB2b85379586989E8FB9"),
 	))
+	for _, h := range []common.Address{
+		common.HexToAddress("0xA1eBdD5cA6470Bbd67114331387f2dDa7bfad040"),
+		common.HexToAddress("0xb030Fd8c2f8576f8Ab05cFBbe659285e7D7a1040"),
+		common.HexToAddress("0xe61bDF0c9e665F02DF20FEdE6DcEF379Cb751040"),
+		common.HexToAddress("0x81542dC43Aff247eff4a0eceFC286A2973aE1040"),
+		common.HexToAddress("0x5bF219b3Cc11E3f6Dd8dc8fC89D7d1deB0431040"),
+		common.HexToAddress("0x9ea932730A7787000042e34390B8E435dD839040"),
+		common.HexToAddress("0xfBcE3D80C659C765bc6C55e29e87d839c7609040"),
+		common.HexToAddress("0x854F820475b229B7805a386F758Cfb285023d040"),
+		common.HexToAddress("0x9301690BE9aC901DE52c5EbFf883862BBfC99040"),
+		common.HexToAddress("0x5e5D19d22c85A4aef7C1FdF25fB22A5a38f71040"),
+		common.HexToAddress("0xd61A675F8a0c67A73DC3B54FB7318B4D91409040"),
+		common.HexToAddress("0xff74Be9D3596eA7a33BB4983DD7906fB34135040"),
+		common.HexToAddress("0x8218FA8d7922e22aED3556a09D5A715F16Ad5040"),
+		common.HexToAddress("0x2b15a16B3Ef024005bA899Bb51764FCd58Cf9040"),
+		common.HexToAddress("0x1258e5f3C71ca9dCE95Ce734Ba5759532E46D040"),
+		common.HexToAddress("0xC8d077444625eB300A427a6dfB2b1DBf9b159040"),
+	} {
+		ctx.MustRegisterFactory(uniswap.NewUniswapV4ProtocolFactoryWithHooksBuilder(
+			ctx,
+			name.UniswapV4ZoraBase,
+			common.HexToAddress("0x498581fF718922c3f8e6A244956aF099B2652b2b"),
+			common.HexToAddress("0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71"),
+			common.HexToAddress("0x6fF5693b99212Da76ad316178A184AB56D299b43"),
+			config.TheGraphUrl("HNCFA9TyBqpo5qpe6QreQABAA1kV8g46mhkCcicu6v2R"),
+			nil,
+			common.HexToAddress("0x9C75e722dAC0Ee9FFe05FB2b85379586989E8FB9"),
+			hooks.NoopHooksBuilder(h),
+		))
+	}
 
 	registerBaseGambits(ctx)
 	registerBaseCurves(ctx)
