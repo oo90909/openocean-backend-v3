@@ -44,7 +44,7 @@ type PopulatedTick struct {
 
 // IPoolIdTickLensMetaData contains all meta data concerning the IPoolIdTickLens contract.
 var IPoolIdTickLensMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[{\"internalType\":\"PoolId\",\"name\":\"poolId\",\"type\":\"bytes32\"},{\"internalType\":\"int16\",\"name\":\"fromBitmapIndex\",\"type\":\"int16\"},{\"internalType\":\"int16\",\"name\":\"toBitmapIndex\",\"type\":\"int16\"}],\"name\":\"getNonEmptyTickBitmaps\",\"outputs\":[{\"components\":[{\"internalType\":\"int16\",\"name\":\"index\",\"type\":\"int16\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"internalType\":\"structPopulatedBitmap[]\",\"name\":\"populatedBitmaps\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"PoolId\",\"name\":\"poolId\",\"type\":\"bytes32\"},{\"internalType\":\"int16\",\"name\":\"tickBitmapIndex\",\"type\":\"int16\"}],\"name\":\"getPopulatedTicksInWord\",\"outputs\":[{\"components\":[{\"internalType\":\"int24\",\"name\":\"tick\",\"type\":\"int24\"},{\"internalType\":\"int128\",\"name\":\"liquidityNet\",\"type\":\"int128\"},{\"internalType\":\"uint128\",\"name\":\"liquidityGross\",\"type\":\"uint128\"}],\"internalType\":\"structPopulatedTick[]\",\"name\":\"populatedTicks\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[{\"internalType\":\"PoolId\",\"name\":\"poolId\",\"type\":\"bytes32\"},{\"internalType\":\"int16\",\"name\":\"fromBitmapIndex\",\"type\":\"int16\"},{\"internalType\":\"int16\",\"name\":\"toBitmapIndex\",\"type\":\"int16\"}],\"name\":\"getNonEmptyTickBitmaps\",\"outputs\":[{\"components\":[{\"internalType\":\"int16\",\"name\":\"index\",\"type\":\"int16\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"internalType\":\"structPopulatedBitmap[]\",\"name\":\"populatedBitmaps\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"PoolId\",\"name\":\"poolId\",\"type\":\"bytes32\"},{\"internalType\":\"int16\",\"name\":\"tickBitmapIndex\",\"type\":\"int16\"}],\"name\":\"getPopulatedTicksInWord\",\"outputs\":[{\"components\":[{\"internalType\":\"int24\",\"name\":\"tick\",\"type\":\"int24\"},{\"internalType\":\"int128\",\"name\":\"liquidityNet\",\"type\":\"int128\"},{\"internalType\":\"uint128\",\"name\":\"liquidityGross\",\"type\":\"uint128\"}],\"internalType\":\"structPopulatedTick[]\",\"name\":\"populatedTicks\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"poolId\",\"type\":\"bytes32\"},{\"internalType\":\"int24\",\"name\":\"tickSpacing\",\"type\":\"int24\"},{\"internalType\":\"int16\",\"name\":\"tickBitmapIndex\",\"type\":\"int16\"}],\"name\":\"getPopulatedTicksInWord\",\"outputs\":[{\"components\":[{\"internalType\":\"int24\",\"name\":\"tick\",\"type\":\"int24\"},{\"internalType\":\"int128\",\"name\":\"liquidityNet\",\"type\":\"int128\"},{\"internalType\":\"uint128\",\"name\":\"liquidityGross\",\"type\":\"uint128\"}],\"internalType\":\"structPopulatedTick[]\",\"name\":\"populatedTicks\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // IPoolIdTickLensABI is the input ABI used to generate the binding from.
@@ -253,4 +253,35 @@ func (_IPoolIdTickLens *IPoolIdTickLensSession) GetPopulatedTicksInWord(poolId [
 // Solidity: function getPopulatedTicksInWord(bytes32 poolId, int16 tickBitmapIndex) view returns((int24,int128,uint128)[] populatedTicks)
 func (_IPoolIdTickLens *IPoolIdTickLensCallerSession) GetPopulatedTicksInWord(poolId [32]byte, tickBitmapIndex int16) ([]PopulatedTick, error) {
 	return _IPoolIdTickLens.Contract.GetPopulatedTicksInWord(&_IPoolIdTickLens.CallOpts, poolId, tickBitmapIndex)
+}
+
+// GetPopulatedTicksInWord0 is a free data retrieval call binding the contract method 0xcc790d9e.
+//
+// Solidity: function getPopulatedTicksInWord(bytes32 poolId, int24 tickSpacing, int16 tickBitmapIndex) view returns((int24,int128,uint128)[] populatedTicks)
+func (_IPoolIdTickLens *IPoolIdTickLensCaller) GetPopulatedTicksInWord0(opts *bind.CallOpts, poolId [32]byte, tickSpacing *big.Int, tickBitmapIndex int16) ([]PopulatedTick, error) {
+	var out []interface{}
+	err := _IPoolIdTickLens.contract.Call(opts, &out, "getPopulatedTicksInWord0", poolId, tickSpacing, tickBitmapIndex)
+
+	if err != nil {
+		return *new([]PopulatedTick), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new([]PopulatedTick)).(*[]PopulatedTick)
+
+	return out0, err
+
+}
+
+// GetPopulatedTicksInWord0 is a free data retrieval call binding the contract method 0xcc790d9e.
+//
+// Solidity: function getPopulatedTicksInWord(bytes32 poolId, int24 tickSpacing, int16 tickBitmapIndex) view returns((int24,int128,uint128)[] populatedTicks)
+func (_IPoolIdTickLens *IPoolIdTickLensSession) GetPopulatedTicksInWord0(poolId [32]byte, tickSpacing *big.Int, tickBitmapIndex int16) ([]PopulatedTick, error) {
+	return _IPoolIdTickLens.Contract.GetPopulatedTicksInWord0(&_IPoolIdTickLens.CallOpts, poolId, tickSpacing, tickBitmapIndex)
+}
+
+// GetPopulatedTicksInWord0 is a free data retrieval call binding the contract method 0xcc790d9e.
+//
+// Solidity: function getPopulatedTicksInWord(bytes32 poolId, int24 tickSpacing, int16 tickBitmapIndex) view returns((int24,int128,uint128)[] populatedTicks)
+func (_IPoolIdTickLens *IPoolIdTickLensCallerSession) GetPopulatedTicksInWord0(poolId [32]byte, tickSpacing *big.Int, tickBitmapIndex int16) ([]PopulatedTick, error) {
+	return _IPoolIdTickLens.Contract.GetPopulatedTicksInWord0(&_IPoolIdTickLens.CallOpts, poolId, tickSpacing, tickBitmapIndex)
 }

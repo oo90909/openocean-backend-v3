@@ -655,7 +655,7 @@ func registerBaseFactories(ctx protocol.Context) {
 		common.HexToAddress("0x6fF5693b99212Da76ad316178A184AB56D299b43"),
 		config.TheGraphUrl("HNCFA9TyBqpo5qpe6QreQABAA1kV8g46mhkCcicu6v2R"),
 		nil,
-		common.HexToAddress("0x9C75e722dAC0Ee9FFe05FB2b85379586989E8FB9"),
+		common.HexToAddress("0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"),
 	))
 	for _, h := range []common.Address{
 		common.HexToAddress("0xA1eBdD5cA6470Bbd67114331387f2dDa7bfad040"),
@@ -683,7 +683,7 @@ func registerBaseFactories(ctx protocol.Context) {
 			common.HexToAddress("0x6fF5693b99212Da76ad316178A184AB56D299b43"),
 			config.TheGraphUrl("HNCFA9TyBqpo5qpe6QreQABAA1kV8g46mhkCcicu6v2R"),
 			nil,
-			common.HexToAddress("0x9C75e722dAC0Ee9FFe05FB2b85379586989E8FB9"),
+			common.HexToAddress("0x55877bD7F2EE37BDe55cA4B271A3631f3A7ef121"),
 			hooks.NoopHooksBuilder(h),
 		))
 	}

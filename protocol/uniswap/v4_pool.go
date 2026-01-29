@@ -10,6 +10,7 @@ import (
 	"backend.v3/abis/generated/uniswap"
 	"backend.v3/config"
 	"backend.v3/constants"
+	"backend.v3/constants/chain"
 	"backend.v3/distribution"
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
@@ -176,7 +177,11 @@ func (p *uniswapV4Protocol) loadTicks() (err error) {
 	callCounts := make([]int, len(bitmaps))
 	consumers := make([]*[]uniswap.PopulatedTick, len(bitmaps))
 	for i := range bitmaps {
-		calls[i] = lens.Call("getPopulatedTicksInWord", p.poolId, bitmaps[i].Index)
+		if p.ChainId() == chain.Base { // TODO update other chains
+			calls[i] = lens.Call("getPopulatedTicksInWord0", p.poolId, p.tickSpacing, bitmaps[i].Index)
+		} else {
+			calls[i] = lens.Call("getPopulatedTicksInWord", p.poolId, bitmaps[i].Index)
+		}
 		callCounts[i] = 1
 		consumers[i] = new([]uniswap.PopulatedTick)
 	}
