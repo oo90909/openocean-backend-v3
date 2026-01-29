@@ -295,8 +295,14 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 
 		if len(ps) > 0 {
 			last, _ := strconv.Atoi(string(ps[len(ps)-1].CreatedAtBlockNumber))
-			bn = max(bn, uint64(last))
+			bn = max(bn, uint64(last-1)) // -1 to avoid missing pools created in the same block
 		}
+		// save current block number eagerly
+		s := &protocol.BlockState{BlockNumber: bn}
+		if value, err := json.Marshal(s); err == nil {
+			rdb.AddToHash(key, f.Address.Hex(), value)
+		}
+
 		if len(ps) < 1000 {
 			break
 		}
