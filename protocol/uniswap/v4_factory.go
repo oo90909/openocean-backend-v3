@@ -281,9 +281,9 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 	}
 
 	bn := state.BlockNumber
-	for skip := 0; ; skip += 1000 {
+	for skip, from := 0, bn; ; skip += 1000 {
 		var ps []V4GraphPool
-		ps, err = f.query(f.client, state.BlockNumber, skip)
+		ps, err = f.query(f.client, from, skip)
 		if err != nil {
 			return
 		}
@@ -298,8 +298,9 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 			bn = max(bn, uint64(last-1)) // -1 to avoid missing pools created in the same block
 		}
 		// save current block number eagerly
-		s := &protocol.BlockState{BlockNumber: bn}
-		if value, err := json.Marshal(s); err == nil {
+		state = &protocol.BlockState{BlockNumber: bn}
+		f.SetState(state, f.StateBlockNumber())
+		if value, err := json.Marshal(state); err == nil {
 			rdb.AddToHash(key, f.Address.Hex(), value)
 		}
 
@@ -309,11 +310,6 @@ func (f *UniswapV4ProtocolFactory) registerProtocols() (err error) {
 		time.Sleep(100 * time.Millisecond) // reduce rate limit errors
 	}
 
-	state = &protocol.BlockState{BlockNumber: bn}
-	f.SetState(state, f.StateBlockNumber())
-	if value, err := json.Marshal(state); err == nil {
-		rdb.AddToHash(key, f.Address.Hex(), value)
-	}
 	return
 }
 
