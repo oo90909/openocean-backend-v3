@@ -108,7 +108,7 @@ func (p *nadFunProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 			AmountOutMin: constants.BigOne,
 			Token:        from.Address(),
 			To:           receiver,
-			Deadline:     big.NewInt(int64(time.Now().Add(30 * time.Second).Unix())),
+			Deadline:     big.NewInt(int64(time.Now().Add(300 * time.Second).Unix())),
 		})
 		call := b.BuildCallWithTarget(data, router)
 		approve, approveBias := b.SafeApproveCall(from, router, amount)

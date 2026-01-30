@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/nadfun"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/solidly"
+	"backend.v3/protocol/something"
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
@@ -368,6 +369,13 @@ func registerMonadFactories(ctx protocol.Context) {
 			StateMulticall: common.HexToAddress("0x0659189848da6C3124Df1E3E56b08817F171F8Ab"),
 			FlatTicks:      true,
 		},
+	))
+
+	// Something
+	ctx.MustRegisterFactory(something.NewCurveProtocolFactory(
+		ctx,
+		name.Something,
+		common.HexToAddress("0x00F4353C69039b25c9338097FfF51099981E00ce"),
 	))
 
 	registerMonadCurves(ctx)
