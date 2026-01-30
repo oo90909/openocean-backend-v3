@@ -32,4 +32,5 @@ var (
 	WooV2Monad         ProtocolName = "WOOFiV2.1"
 	NadFun             ProtocolName = "NadFun"
 	AtlantisMonad      ProtocolName = "Atlantis"
+	Something          ProtocolName = "Something"
 )
