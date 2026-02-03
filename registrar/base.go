@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/elfomo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/hypeduel"
@@ -987,6 +988,15 @@ func registerBaseFactories(ctx protocol.Context) {
 				Variant:        variant.AlienBase,
 				StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
 			},
+		),
+	)
+
+	// ElfomoFi
+	ctx.MustRegisterFactory(
+		elfomo.NewElfomoProtocolFactory(
+			ctx,
+			name.Elfomo,
+			common.HexToAddress("0xf0f0F0F0FB0d738452EfD03A28e8be14C76d5f73"),
 		),
 	)
 
