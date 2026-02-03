@@ -69,6 +69,18 @@ func GetAllFromSet(key string) ([]string, error) {
 	return rdb.SMembers(context.Background(), prefix(key)).Result()
 }
 
+func GetSizeOfSet(key string) (int64, error) {
+	return rdb.SCard(context.Background(), prefix(key)).Result()
+}
+
+func AddToSet(key string, members ...any) (int64, error) {
+	return rdb.SAdd(context.Background(), prefix(key), members...).Result()
+}
+
+func IsMemberOfSet(key string, member any) (bool, error) {
+	return rdb.SIsMember(context.Background(), prefix(key), member).Result()
+}
+
 func init() {
 	host, password := config.Redis()
 	rdb = redis.NewClient(&redis.Options{

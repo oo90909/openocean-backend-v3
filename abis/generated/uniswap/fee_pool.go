@@ -29,9 +29,22 @@ var (
 	_ = abi.ConvertType
 )
 
+// IFeeControllerBaseFee is an auto generated low-level Go binding around an user-defined struct.
+type IFeeControllerBaseFee struct {
+	BaseFeeBps *big.Int
+	WToken0In  *big.Int
+	WToken1In  *big.Int
+}
+
+// IFeeControllerDynamicFeeState is an auto generated low-level Go binding around an user-defined struct.
+type IFeeControllerDynamicFeeState struct {
+	CurrentBps  *big.Int
+	Initialized uint8
+}
+
 // FeePoolMetaData contains all meta data concerning the FeePool contract.
 var FeePoolMetaData = &bind.MetaData{
-	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"feeAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getSwapFee\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"name\":\"LpFeeUpdated\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"poolFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeBP\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"constant\":true,\"inputs\":[],\"name\":\"swapFee\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"feeAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getSwapFee\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"name\":\"LpFeeUpdated\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"poolFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeBP\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"components\":[{\"internalType\":\"uint24\",\"name\":\"baseFeeBps\",\"type\":\"uint24\"},{\"internalType\":\"uint256\",\"name\":\"wToken0In\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"wToken1In\",\"type\":\"uint256\"}],\"internalType\":\"structIFeeController.BaseFee\",\"name\":\"baseFee\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"uint24\",\"name\":\"currentBps\",\"type\":\"uint24\"},{\"internalType\":\"uint8\",\"name\":\"initialized\",\"type\":\"uint8\"}],\"internalType\":\"structIFeeController.DynamicFeeState\",\"name\":\"dynamicFee\",\"type\":\"tuple\"},{\"internalType\":\"uint24\",\"name\":\"protocolShareBps\",\"type\":\"uint24\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeId\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // FeePoolABI is the input ABI used to generate the binding from.
@@ -211,6 +224,56 @@ func (_FeePool *FeePoolCallerSession) Fee() (*big.Int, error) {
 	return _FeePool.Contract.Fee(&_FeePool.CallOpts)
 }
 
+// Fee0 is a free data retrieval call binding the contract method 0xddca3f43.
+//
+// Solidity: function fee() view returns((uint24,uint256,uint256) baseFee, (uint24,uint8) dynamicFee, uint24 protocolShareBps)
+func (_FeePool *FeePoolCaller) Fee0(opts *bind.CallOpts) (struct {
+	BaseFee          IFeeControllerBaseFee
+	DynamicFee       IFeeControllerDynamicFeeState
+	ProtocolShareBps *big.Int
+}, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "fee0")
+
+	outstruct := new(struct {
+		BaseFee          IFeeControllerBaseFee
+		DynamicFee       IFeeControllerDynamicFeeState
+		ProtocolShareBps *big.Int
+	})
+	if err != nil {
+		return *outstruct, err
+	}
+
+	outstruct.BaseFee = *abi.ConvertType(out[0], new(IFeeControllerBaseFee)).(*IFeeControllerBaseFee)
+	outstruct.DynamicFee = *abi.ConvertType(out[1], new(IFeeControllerDynamicFeeState)).(*IFeeControllerDynamicFeeState)
+	outstruct.ProtocolShareBps = *abi.ConvertType(out[2], new(*big.Int)).(**big.Int)
+
+	return *outstruct, err
+
+}
+
+// Fee0 is a free data retrieval call binding the contract method 0xddca3f43.
+//
+// Solidity: function fee() view returns((uint24,uint256,uint256) baseFee, (uint24,uint8) dynamicFee, uint24 protocolShareBps)
+func (_FeePool *FeePoolSession) Fee0() (struct {
+	BaseFee          IFeeControllerBaseFee
+	DynamicFee       IFeeControllerDynamicFeeState
+	ProtocolShareBps *big.Int
+}, error) {
+	return _FeePool.Contract.Fee0(&_FeePool.CallOpts)
+}
+
+// Fee0 is a free data retrieval call binding the contract method 0xddca3f43.
+//
+// Solidity: function fee() view returns((uint24,uint256,uint256) baseFee, (uint24,uint8) dynamicFee, uint24 protocolShareBps)
+func (_FeePool *FeePoolCallerSession) Fee0() (struct {
+	BaseFee          IFeeControllerBaseFee
+	DynamicFee       IFeeControllerDynamicFeeState
+	ProtocolShareBps *big.Int
+}, error) {
+	return _FeePool.Contract.Fee0(&_FeePool.CallOpts)
+}
+
 // FeeAmount is a free data retrieval call binding the contract method 0x69e15404.
 //
 // Solidity: function feeAmount() view returns(uint256)
@@ -271,6 +334,37 @@ func (_FeePool *FeePoolSession) FeeBP() (*big.Int, error) {
 // Solidity: function feeBP() view returns(uint256)
 func (_FeePool *FeePoolCallerSession) FeeBP() (*big.Int, error) {
 	return _FeePool.Contract.FeeBP(&_FeePool.CallOpts)
+}
+
+// FeeId is a free data retrieval call binding the contract method 0x3f853902.
+//
+// Solidity: function feeId() view returns(bytes32)
+func (_FeePool *FeePoolCaller) FeeId(opts *bind.CallOpts) ([32]byte, error) {
+	var out []interface{}
+	err := _FeePool.contract.Call(opts, &out, "feeId")
+
+	if err != nil {
+		return *new([32]byte), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new([32]byte)).(*[32]byte)
+
+	return out0, err
+
+}
+
+// FeeId is a free data retrieval call binding the contract method 0x3f853902.
+//
+// Solidity: function feeId() view returns(bytes32)
+func (_FeePool *FeePoolSession) FeeId() ([32]byte, error) {
+	return _FeePool.Contract.FeeId(&_FeePool.CallOpts)
+}
+
+// FeeId is a free data retrieval call binding the contract method 0x3f853902.
+//
+// Solidity: function feeId() view returns(bytes32)
+func (_FeePool *FeePoolCallerSession) FeeId() ([32]byte, error) {
+	return _FeePool.Contract.FeeId(&_FeePool.CallOpts)
 }
 
 // GetFee is a free data retrieval call binding the contract method 0xced72f87.
@@ -337,7 +431,7 @@ func (_FeePool *FeePoolCallerSession) GetSwapFee() (uint16, error) {
 
 // PoolFee is a free data retrieval call binding the contract method 0x089fe6aa.
 //
-// Solidity: function poolFee() view returns(uint16)
+// Solidity: function poolFee() view returns(uint256)
 func (_FeePool *FeePoolCaller) PoolFee(opts *bind.CallOpts) (*big.Int, error) {
 	var out []interface{}
 	err := _FeePool.contract.Call(opts, &out, "poolFee")
@@ -354,14 +448,14 @@ func (_FeePool *FeePoolCaller) PoolFee(opts *bind.CallOpts) (*big.Int, error) {
 
 // PoolFee is a free data retrieval call binding the contract method 0x089fe6aa.
 //
-// Solidity: function poolFee() view returns(uint16)
+// Solidity: function poolFee() view returns(uint256)
 func (_FeePool *FeePoolSession) PoolFee() (*big.Int, error) {
 	return _FeePool.Contract.PoolFee(&_FeePool.CallOpts)
 }
 
 // PoolFee is a free data retrieval call binding the contract method 0x089fe6aa.
 //
-// Solidity: function poolFee() view returns(uint16)
+// Solidity: function poolFee() view returns(uint256)
 func (_FeePool *FeePoolCallerSession) PoolFee() (*big.Int, error) {
 	return _FeePool.Contract.PoolFee(&_FeePool.CallOpts)
 }

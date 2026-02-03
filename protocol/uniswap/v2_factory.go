@@ -3,6 +3,7 @@ package uniswap
 import (
 	"fmt"
 	"math/big"
+	goslices "slices"
 	"strings"
 
 	"backend.v3/abis"
@@ -46,7 +47,7 @@ type UniswapV2LikeProtocolFactory struct {
 	fee           *Fee
 	nils          set.Set[string]
 	nilsInStorage set.Set[string]
-	protocols     *cache.LoadableSimpleCache[string, protocol.Protocol]
+	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
 	builder       uniswapV2LikeProtocolBuilder
 	disabled      set.Set[string]
 }
@@ -98,7 +99,7 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 	if f.nils.Has(pair) || f.nilsInStorage.Has(pair) {
 		return nil
 	}
-	p, err := f.protocols.Get(pair)
+	ps, err := f.protocols.Get(pair)
 	if err != nil {
 		if err != cache.ErrCanNotLoadValue {
 			f.Logger.Error().
@@ -109,13 +110,10 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 		}
 		return nil
 	}
-	if f.disabled.Has(p.Id()) {
-		return nil
-	}
-	return []protocol.Protocol{p}
+	return goslices.DeleteFunc(ps, func(p protocol.Protocol) bool { return f.disabled.Has(p.Id()) })
 }
 
-func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protocol, error) {
+func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) ([]protocol.Protocol, error) {
 	tokens := strings.Split(pair, constants.PairSep)
 	tl := token.TokenLocatorOfChain(f.ChainId())
 	token0, _ := tl.Locate(common.HexToAddress(tokens[0]))
@@ -135,7 +133,9 @@ func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) (protocol.Protoc
 		return nil, cache.ErrCanNotLoadValue
 	}
 
-	return f.createProtocol(common.HexToAddress(stored[0].Id), token0, token1, false), nil
+	return slices.Map(stored, func(_ int, e *storage.StoredProtocol) protocol.Protocol {
+		return f.createProtocol(common.HexToAddress(e.Id), token0, token1, false)
+	}), nil
 }
 
 func (f *UniswapV2LikeProtocolFactory) identifier(token0 token.Token, token1 token.Token) string {
@@ -168,10 +168,10 @@ func (f *UniswapV2LikeProtocolFactory) processLog(s *protocol.NilState, log *typ
 			token0, token1 = token1, token0
 		}
 		pair := fmt.Sprintf("%s%s%s", token0, constants.PairSep, token1)
-		go f.protocols.Reload(pair, func(key string, current protocol.Protocol) (protocol.Protocol, error) {
+		go f.protocols.Reload(pair, func(key string, current []protocol.Protocol) ([]protocol.Protocol, error) {
 			defer f.nils.Remove(pair)
 
-			if current == nil {
+			if len(current) == 0 {
 				tl := token.TokenLocatorOfChain(f.ChainId())
 				token0, err := tl.MustLocate(event.Token0)
 				if err != nil {
@@ -181,7 +181,7 @@ func (f *UniswapV2LikeProtocolFactory) processLog(s *protocol.NilState, log *typ
 				if err != nil {
 					return nil, err
 				}
-				current = f.createProtocol(event.Pair, token0, token1, true)
+				current = append(current, f.createProtocol(event.Pair, token0, token1, true))
 				f.Logger.Debug().Stringer("tx", log.TxHash).Stringer("pair", event.Pair).Msg("pair created")
 			}
 			return current, nil
@@ -222,10 +222,10 @@ func (f *UniswapV2LikeProtocolFactory) AfterCalled(from token.Token, to token.To
 				f.nils.Add(pair)
 				return nil
 			} else {
-				p, _ := f.protocols.GetOrLoad(pair, func(_ string) (protocol.Protocol, error) {
-					return f.createProtocol(address, token0, token1, true), nil
+				ps, _ := f.protocols.GetOrLoad(pair, func(_ string) ([]protocol.Protocol, error) {
+					return []protocol.Protocol{f.createProtocol(address, token0, token1, true)}, nil
 				})
-				return []protocol.Protocol{p}
+				return ps
 			}
 		}
 	}

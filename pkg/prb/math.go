@@ -7,6 +7,11 @@ import (
 	"backend.v3/constants"
 )
 
+func MulDiv(a, b, denominator *big.Int) *big.Int {
+	product := new(big.Int).Mul(a, b)
+	return new(big.Int).Div(product, denominator)
+}
+
 func Exp2(x *big.Int) *big.Int {
 	result, _ := new(big.Int).SetString("0x800000000000000000000000000000000000000000000000", 0)
 	y := new(big.Int)

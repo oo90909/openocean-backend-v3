@@ -378,6 +378,14 @@ func registerMonadFactories(ctx protocol.Context) {
 		common.HexToAddress("0x00F4353C69039b25c9338097FfF51099981E00ce"),
 	))
 
+	// SomeSwap
+	ctx.MustRegisterFactory(uniswap.NewSomeProtoclFactory(
+		ctx,
+		name.SomeSwap,
+		common.HexToAddress("0x00008A3c1077325Bb19cd93e5a0f1E95144700fa"),
+		common.HexToAddress("0x000799B28aE9C3E9ca70B7Ff67b191519ab80fee"),
+	))
+
 	registerMonadCurves(ctx)
 
 }

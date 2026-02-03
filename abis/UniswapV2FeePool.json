@@ -121,5 +121,70 @@
         ],
         "stateMutability": "view",
         "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "fee",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "uint24",
+                        "name": "baseFeeBps",
+                        "type": "uint24"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "wToken0In",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "wToken1In",
+                        "type": "uint256"
+                    }
+                ],
+                "internalType": "struct IFeeController.BaseFee",
+                "name": "baseFee",
+                "type": "tuple"
+            },
+            {
+                "components": [
+                    {
+                        "internalType": "uint24",
+                        "name": "currentBps",
+                        "type": "uint24"
+                    },
+                    {
+                        "internalType": "uint8",
+                        "name": "initialized",
+                        "type": "uint8"
+                    }
+                ],
+                "internalType": "struct IFeeController.DynamicFeeState",
+                "name": "dynamicFee",
+                "type": "tuple"
+            },
+            {
+                "internalType": "uint24",
+                "name": "protocolShareBps",
+                "type": "uint24"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "feeId",
+        "outputs": [
+            {
+                "internalType": "bytes32",
+                "name": "",
+                "type": "bytes32"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
     }
 ]

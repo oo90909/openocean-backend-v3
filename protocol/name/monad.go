@@ -33,4 +33,5 @@ var (
 	NadFun             ProtocolName = "NadFun"
 	AtlantisMonad      ProtocolName = "Atlantis"
 	Something          ProtocolName = "Something"
+	SomeSwap           ProtocolName = "SomeSwap"
 )
