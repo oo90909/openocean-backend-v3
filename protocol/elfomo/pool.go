@@ -37,6 +37,9 @@ func (p *elfomoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	idx := 0
 	for i := range p.samples {
 		for j := range p.samples[i] {
+			if idx >= len(raws) {
+				continue
+			}
 			out := raws[idx].(*big.Int)
 			p.samples[i][j][1] = out
 			if p.samples[i][j][1] != nil {
@@ -107,9 +110,14 @@ func (p *elfomoProtocol) Compute(from token.Token, to token.Token, blockNumber u
 			return samples[i][0].Cmp(input) > 0
 		})
 		sampleIndex := max(idx-1, 0)
-		output := new(big.Int).Div(new(big.Int).Mul(input, samples[sampleIndex][1]), samples[sampleIndex][0])
-		if output.Cmp(state.Reserves[indexOut]) >= 0 {
+		var output *big.Int
+		if sampleIndex >= len(samples) {
 			output = constants.BigZero
+		} else {
+			output = new(big.Int).Div(new(big.Int).Mul(input, samples[sampleIndex][1]), samples[sampleIndex][0])
+			if output.Cmp(state.Reserves[indexOut]) >= 0 {
+				output = constants.BigZero
+			}
 		}
 		return output, gas, nil
 	}

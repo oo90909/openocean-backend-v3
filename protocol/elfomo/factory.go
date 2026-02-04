@@ -99,6 +99,9 @@ func (f *ElfomoProtocolFactory) registerPools() (err error) {
 
 			token0, _ := tl.MustLocate(pool.TokenA)
 			token1, _ := tl.MustLocate(pool.TokenB)
+			if token0 == nil || token1 == nil {
+				continue
+			}
 			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 
 			if !f.poolIds.Has(pair) {
