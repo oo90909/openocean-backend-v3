@@ -138,7 +138,7 @@ func (f *CloberV2ProtocolFactory) GetProtocols(from token.Token, to token.Token)
 	if from.Equals(to) {
 		return nil
 	}
-	token0, token1 := from, to
+	token0, token1 := cloberV2Token(from), cloberV2Token(to)
 	pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
 	if !f.protocols.Has(pair) {
 		return nil
