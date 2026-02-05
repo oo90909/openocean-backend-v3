@@ -1098,6 +1098,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.NadFun, showable: true},
 		{code: name.AtlantisMonad, showable: true},
 		{code: name.Something, showable: true},
+		{code: name.SomeSwap, showable: true},
 	},
 	chain.Injective: {
 		{code: name.Winj, showable: false, fixed: true},
