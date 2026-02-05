@@ -130,7 +130,7 @@ func (p *elfomoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.C
 		amount = b.EffectiveInput()
 	}
 	route := p.Factory().(*ElfomoProtocolFactory).Address
-	data, _ := p.Abi.Pack("swap", from.Address(), to.Address(), amount, constants.BigZero, receiver, big.NewInt(8))
+	data, _ := p.Abi.Pack("swap", from.Address(), to.Address(), amount, constants.BigZero, receiver, big.NewInt(12))
 	call := b.BuildCallWithTarget(data, route)
 	bias := big.NewInt(4 + 32*2)
 	approve, approveBias := b.SafeApproveCall(from, route, amount)
