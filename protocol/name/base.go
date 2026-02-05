@@ -81,4 +81,5 @@ const (
 	Stabull                ProtocolName = "StabullFinance"
 	AlienBaseV3            ProtocolName = "AlienBaseV3"
 	UniswapV4ZoraBase      ProtocolName = "UniswapV4 Zora"
+	Elfomo                 ProtocolName = "ElfomoFi"
 )

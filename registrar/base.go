@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol/clober"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/elfomo"
 	"backend.v3/protocol/fluid"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/hypeduel"
@@ -607,10 +608,10 @@ func registerBaseFactories(ctx protocol.Context) {
 		clober.NewCloberV2ProtocolFactory(
 			ctx,
 			name.CloberV2Base,
-			common.HexToAddress("0xCe687cBF1a587691e495ce24eb7ad9F13Fc7be1D"),
-			common.HexToAddress("0x382CCccbD3b142D7DA063bF68cd0c89634767F76"),
-			common.HexToAddress("0xbfb608D67340fa54bA31614C293750EeB573c795"),
-			"https://subgraph.satsuma-prod.com/f6a8c4889b7b/clober/v2-core-subgraph-base/api",
+			common.HexToAddress("0x2610DC1F2e625E57F07B0ce17152b0f4C6520bcA"),
+			common.HexToAddress("0x8Ca3a6F4a6260661fcb9A25584c796a1Fa380112"),
+			common.HexToAddress("0xcd166f67f13c7d5c4b899fb1c980dceff278f029"),
+			"https://api.goldsky.com/api/public/project_clsljw95chutg01w45cio46j0/subgraphs/v2-subgraph-base/latest/gn",
 			true,
 			100,
 		),
@@ -987,6 +988,15 @@ func registerBaseFactories(ctx protocol.Context) {
 				Variant:        variant.AlienBase,
 				StateMulticall: common.HexToAddress("0x1E82AD8A12068A85fCb96368463B434e77b21201"),
 			},
+		),
+	)
+
+	// ElfomoFi
+	ctx.MustRegisterFactory(
+		elfomo.NewElfomoProtocolFactory(
+			ctx,
+			name.Elfomo,
+			common.HexToAddress("0xf0f0F0F0FB0d738452EfD03A28e8be14C76d5f73"),
 		),
 	)
 
