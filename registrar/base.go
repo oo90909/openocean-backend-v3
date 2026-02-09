@@ -1126,6 +1126,10 @@ func registerBaseCurves(ctx protocol.Context) {
 			common.HexToAddress("0x63Eb7846642630456707C3efBb50A03c79B89D81"),
 			baseTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
+		).AddNg(
+			common.HexToAddress("0x8177AEcEea79097F1BB38866d6f3c90E9B73026f"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4e44fB5c61a89CF44a9080AB987335889FCaA6bd"), 6),
+			baseTokens["usdc"],
 		),
 	)
 
