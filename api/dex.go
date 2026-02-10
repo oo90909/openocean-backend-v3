@@ -437,6 +437,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.AlienBaseV3, showable: true},
 		{code: name.UniswapV4ZoraBase, showable: true},
 		{code: name.Elfomo, showable: true},
+		{code: name.Tessera, showable: true},
 	},
 	chain.Telos: {
 		{code: name.Wtlos, showable: false, fixed: true},
