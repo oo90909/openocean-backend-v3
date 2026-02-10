@@ -741,7 +741,7 @@ func registerEthFactories(ctx protocol.Context) {
 			common.HexToAddress("0xceda2d856238aa0d12f6329de20b9115f07c366d"),
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4c9edd5852cd905f086c759e8383e09bff1e68b3"), 18), // usde
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"), 18), // susde
-			1,
+			2,
 		),
 	)
 
