@@ -102,4 +102,5 @@ const (
 	Swyrl
 	Rooster
 	AlienBase
+	SparkV4
 )

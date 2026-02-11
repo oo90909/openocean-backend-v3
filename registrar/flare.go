@@ -5,6 +5,7 @@ import (
 
 	"backend.v3/pkg/multicall"
 	"backend.v3/protocol"
+	"backend.v3/protocol/algebra"
 	"backend.v3/protocol/name"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/variant"
@@ -80,4 +81,15 @@ func registerFlareFactories(ctx protocol.Context) {
 		),
 	)
 
+	// SparkDexV4
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.SparkDexV4,
+		common.HexToAddress("0x805488DaA81c1b9e7C5cE3f1DCeA28F21448EC6A"),
+		algebra.Config{
+			Variant:        variant.SparkV4,
+			StateMulticall: common.HexToAddress("0xd82b41ea4E9dd955A87d2Bf6d4087926e377Bb66"),
+			FlatTicks:      true,
+		},
+	))
 }
