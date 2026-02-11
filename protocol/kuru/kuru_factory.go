@@ -90,8 +90,8 @@ func NewKuruProtocolFactory(ctx protocol.Context, name name.ProtocolName, addres
 			c:      &http.Client{Timeout: 3 * time.Second},
 			apiUrl: u,
 		},
-		nils:      set.NewMapSet[string](),
-		markets:   set.NewMapSet[string](),
+		nils:      set.NewSyncMapSet[string](),
+		markets:   set.NewSyncMapSet[string](),
 		protocols: cache.NewLoadableSimpleCache[string, []protocol.Protocol](nil), // using GetOrLoad or Reload, Get may panic
 	}
 	f.EnsureBaseFactory(ctx, address, name)
