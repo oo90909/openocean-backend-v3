@@ -31,6 +31,7 @@ import (
 	"backend.v3/protocol/solidly"
 	"backend.v3/protocol/stabull"
 	"backend.v3/protocol/staking"
+	"backend.v3/protocol/tessera"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
 	"backend.v3/protocol/uniswap/hooks"
@@ -939,23 +940,23 @@ func registerBaseFactories(ctx protocol.Context) {
 			token.NewPartialToken(chain.Base, common.HexToAddress("0x87a88514d1f0042fACE629a3A76fe9BC8dc7e720"), 18),
 		))
 
-	ctx.MustRegisterFactory(
-		solidly.NewSolidlyLikeProtocolFactory(
-			ctx,
-			name.HydrexClassic,
-			common.HexToAddress("0xC47F17c4fd96F50eFD2A2448ceDe5C185c084bf0"),
-			&solidly.Fee{
-				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
-					mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
-					return []*multicall.ContractCall{mc.Call("getFee")}
-				},
-				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
-					return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[5]
-				},
-			},
-			solidly.SolidlyFactoryAbi,
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	solidly.NewSolidlyLikeProtocolFactory(
+	// 		ctx,
+	// 		name.HydrexClassic,
+	// 		common.HexToAddress("0xC47F17c4fd96F50eFD2A2448ceDe5C185c084bf0"),
+	// 		&solidly.Fee{
+	// 			FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+	// 				mc := multicall.NewContract(pool, uniswap.FeePoolAbi)
+	// 				return []*multicall.ContractCall{mc.Call("getFee")}
+	// 			},
+	// 			Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+	// 				return []*big.Int{new(big.Int).Set(result[0].(*big.Int))}, constants.BigPows[5]
+	// 			},
+	// 		},
+	// 		solidly.SolidlyFactoryAbi,
+	// 	),
+	// )
 
 	// Stabull
 	ctx.MustRegisterFactory(stabull.NewStabullProtocolFactory(
@@ -997,6 +998,18 @@ func registerBaseFactories(ctx protocol.Context) {
 			ctx,
 			name.Elfomo,
 			common.HexToAddress("0xf0f0F0F0FB0d738452EfD03A28e8be14C76d5f73"),
+		),
+	)
+
+	// tesseraSwap
+	ctx.MustRegisterFactory(
+		tessera.NewTesseraProtocolFactory(
+			ctx,
+			name.Tessera,
+			common.HexToAddress("0x3dbe077e7986657e95e1cc50089f17a5a4af0aae"),
+			common.HexToAddress("0x505352DA2918C6a06f12F3d59FFb79905d43439f"),
+			common.HexToAddress("0x31E99E05fEE3DCe580aF777c3fd63Ee1b3b40c17"),
+			common.HexToAddress("0x55555522005BcAE1c2424D474BfD5ed477749E3e"),
 		),
 	)
 
@@ -1113,6 +1126,10 @@ func registerBaseCurves(ctx protocol.Context) {
 			common.HexToAddress("0x63Eb7846642630456707C3efBb50A03c79B89D81"),
 			baseTokens["usdc"],
 			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x59D9356E565Ab3A36dD77763Fc0d87fEaf85508C"), 18),
+		).AddNg(
+			common.HexToAddress("0x8177AEcEea79097F1BB38866d6f3c90E9B73026f"),
+			token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x4e44fB5c61a89CF44a9080AB987335889FCaA6bd"), 6), // USDA+
+			baseTokens["usdc"],
 		),
 	)
 
