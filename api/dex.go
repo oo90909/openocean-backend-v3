@@ -980,6 +980,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.Blazeswap, showable: true},
 		{code: name.EnosysDexV2, showable: true},
 		{code: name.EnosysDexV3, showable: true},
+		{code: name.SparkDexV4, showable: true},
 	},
 	chain.MonadTest: {
 		{code: name.Wmon, showable: false, fixed: true},

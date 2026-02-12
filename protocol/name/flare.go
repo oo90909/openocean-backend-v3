@@ -8,4 +8,5 @@ var (
 	Blazeswap   ProtocolName = "Blazeswap"
 	EnosysDexV2 ProtocolName = "EnosysDexV2"
 	EnosysDexV3 ProtocolName = "EnosysDexV3"
+	SparkDexV4  ProtocolName = "SparkDexV4"
 )
