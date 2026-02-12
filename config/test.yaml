@@ -367,7 +367,7 @@ uni:
 flare:
     websocketUrl: "https://rpc.au.cc/flare"
     jsonRpcUrl: "https://rpc.au.cc/flare"
-    callerContract: "0x8C7Ba8F245aEF3216698087461e05B85483F791f"
+    callerContract: "0x6dd434082EAB5Cd134B33719ec1FF05fE985B97b"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     pollingInterval: 15
     pollingHeaders: true
