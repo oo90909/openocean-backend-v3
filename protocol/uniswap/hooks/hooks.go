@@ -12,6 +12,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
+var InvalidDelta = constants.MaxU256.ToBig()
+
 type UniswapV4Hook interface {
 	Address() common.Address
 
@@ -23,7 +25,7 @@ type UniswapV4Hook interface {
 type UniswapV4HookBuilder interface {
 	Hooks() common.Address
 	// Build the hook for the given pool key, if the key is not supported, return nil
-	Build(f protocol.Factory, poolId common.Hash, key uniswap.PoolKey) UniswapV4Hook
+	Build(f protocol.Factory, poolId common.Hash, arg any) UniswapV4Hook
 }
 
 type StatefulProtocolFactoryLike[S any] struct {
@@ -62,7 +64,7 @@ func (b *noopHooksBuilder) Hooks() common.Address {
 	return b.hooks
 }
 
-func (b *noopHooksBuilder) Build(f protocol.Factory, poolId common.Hash, key uniswap.PoolKey) UniswapV4Hook {
+func (b *noopHooksBuilder) Build(f protocol.Factory, poolId common.Hash, arg any) UniswapV4Hook {
 	return &noopHooks{hooks: b.hooks}
 }
 

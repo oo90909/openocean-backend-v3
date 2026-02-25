@@ -120,7 +120,8 @@ func (b *AegisSpotBuilder) Hooks() common.Address {
 	return b.Address
 }
 
-func (b *AegisSpotBuilder) Build(f protocol.Factory, poolId common.Hash, key uniswap.PoolKey) hooks.UniswapV4Hook {
+func (b *AegisSpotBuilder) Build(f protocol.Factory, poolId common.Hash, arg any) hooks.UniswapV4Hook {
+	key := arg.(uniswap.PoolKey)
 	if key.Hooks == b.Address {
 		h := &aegisSpot{
 			poolId:            poolId,

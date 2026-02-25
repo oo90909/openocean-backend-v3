@@ -21,6 +21,7 @@ import (
 	"backend.v3/pkg/storage"
 	"backend.v3/protocol"
 	"backend.v3/protocol/name"
+	"backend.v3/protocol/uniswap/hooks"
 	"backend.v3/state"
 	"backend.v3/token"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
@@ -50,25 +51,31 @@ var defaultV4ClPoolQuery V4ClPoolQuery = func(c *graphql.Client, bn uint64, skip
 type PancakeV4CLProtocolFactory struct {
 	protocol.BaseStatefulProtocolFactory[protocol.BlockState]
 
-	router        common.Address
-	lens          common.Address
-	deployment    uint64
-	client        *graphql.Client
-	query         V4ClPoolQuery
+	router       common.Address
+	lens         common.Address
+	deployment   uint64
+	client       *graphql.Client
+	query        V4ClPoolQuery
+	hooksBuilder hooks.UniswapV4HookBuilder
+
 	nils          set.Set[string]
 	protocols     *cache.LoadableSimpleCache[string, []protocol.Protocol]
 	protocolsById sync.Map
 }
 
-func NewPancakeV4CLProtocolFactory(ctx protocol.Context, name name.ProtocolName, manager, router, lens common.Address, deployment uint64) protocol.Factory {
+func NewPancakeV4CLProtocolFactoryWithHooksBuilder(ctx protocol.Context, name name.ProtocolName, manager, router, lens common.Address, hooksBuilder hooks.UniswapV4HookBuilder) *PancakeV4CLProtocolFactory {
 	f := &PancakeV4CLProtocolFactory{
-		router:     router,
-		lens:       lens,
-		deployment: deployment,
-		nils:       set.NewSyncMapSet[string](),
+		router:       router,
+		lens:         lens,
+		hooksBuilder: hooksBuilder,
+		nils:         set.NewSyncMapSet[string](),
 	}
 	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
-	f.EnsureBaseFactory(ctx, manager, name)
+	if hooksBuilder != nil {
+		f.EnsureBaseFactoryWithId(ctx, manager, name, fmt.Sprintf("%s-%s", manager, hooksBuilder.Hooks()))
+	} else {
+		f.EnsureBaseFactory(ctx, manager, name)
+	}
 	f.Abi = abis.Get(uniswap.PancakeV4ClPoolManagerABI)
 	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
 	f.nils = f.Scale().NilSet(f, f.nils)
@@ -91,6 +98,12 @@ func NewPancakeV4CLProtocolFactory(ctx protocol.Context, name name.ProtocolName,
 			})
 		}
 	})
+	return f
+}
+
+func NewPancakeV4CLProtocolFactory(ctx protocol.Context, name name.ProtocolName, manager, router, lens common.Address, deployment uint64) protocol.Factory {
+	f := NewPancakeV4CLProtocolFactoryWithHooksBuilder(ctx, name, manager, router, lens, nil)
+	f.deployment = deployment
 	return f
 }
 
@@ -98,43 +111,18 @@ func NewPancakeV4CLProtocolFactoryWithQuery(ctx protocol.Context, name name.Prot
 	if query == nil {
 		query = defaultV4ClPoolQuery
 	}
-	f := &PancakeV4CLProtocolFactory{
-		router: router,
-		lens:   lens,
-		client: graphql.NewClient(graphUrl, nil),
-		query:  query,
-		nils:   set.NewSyncMapSet[string](),
-	}
-	f.EnsureStatefulLogSubscriber(ctx, []common.Address{manager}, f.processLog)
-	f.EnsureBaseFactory(ctx, manager, name)
-	f.Abi = abis.Get(uniswap.PancakeV4ClPoolManagerABI)
-	f.protocols = cache.NewLoadableSimpleCache(f.getProtocols)
-	f.nils = f.Scale().NilSet(f, f.nils)
-	f.BeforeInvalidate = func() bool {
-		f.protocolsById.Range(func(_, value any) bool {
-			value.(*pancakeV4CLProtocol).Invalidate()
-			return true
-		})
-		return false
-	}
-	f.Scale().OnNotification(f, func(value string) {
-		if v, loaded := f.createOrLoadProtocol(value); v != nil && !loaded {
-			p := v.(*pancakeV4CLProtocol)
-			pair := fmt.Sprintf("%s%s%s", uniswapV4Token(p.token0), constants.PairSep, uniswapV4Token(p.token1))
-			f.protocols.Reload(pair, func(_ string, current []protocol.Protocol) ([]protocol.Protocol, error) {
-				if len(current) == 0 {
-					return nil, cache.ErrCanNotLoadValue // do not cache pair hasn't be accessed
-				}
-				return append(current, p), nil
-			})
-		}
-	})
+	f := NewPancakeV4CLProtocolFactoryWithHooksBuilder(ctx, name, manager, router, lens, nil)
+	f.client = graphql.NewClient(graphUrl, nil)
+	f.query = query
 	return f
 }
 
 func (f *PancakeV4CLProtocolFactory) AfterRegistered(reg protocol.FactoryRegistry) {
 	f.BaseStatefulProtocolFactory.AfterRegistered(reg)
-	if config.Master() {
+	if pf, ok := f.hooksBuilder.(protocol.Factory); ok {
+		reg.RegisterFactory(pf)
+	}
+	if config.Master() && f.hooksBuilder == nil {
 		go f.registerProtocols()
 	}
 }
@@ -307,7 +295,7 @@ func (f *PancakeV4CLProtocolFactory) storeProtocol(poolId common.Hash, key unisw
 	return
 }
 
-func (f *PancakeV4CLProtocolFactory) createProtocol(poolId common.Hash, key uniswap.ClPoolKey) protocol.Protocol {
+func (f *PancakeV4CLProtocolFactory) createProtocol(poolId common.Hash, key uniswap.ClPoolKey, hook hooks.UniswapV4Hook) protocol.Protocol {
 	tl := token.TokenLocatorOfChain(f.ChainId())
 	token0, _ := tl.MustLocate(key.Currency0)
 	token1, _ := tl.MustLocate(key.Currency1)
@@ -320,6 +308,7 @@ func (f *PancakeV4CLProtocolFactory) createProtocol(poolId common.Hash, key unis
 		fee:         key.Fee,
 		tickSpacing: new(big.Int).SetBytes(key.Parameters[27:30]), // and(shr(16, params), 0xffffff)
 		parameters:  key.Parameters,
+		hook:        hook,
 	}
 	p.EnsureStatefulLogSubscriber(f.Context(), []common.Address{f.Address}, p.processLog)
 	p.EnsureBaseProtocolWithId(f, f.Address, fmt.Sprintf("%s-%s", f.ProtocolName(), poolId))
@@ -422,8 +411,16 @@ func (f *PancakeV4CLProtocolFactory) createOrLoadProtocol(id string) (protocol.P
 	key.Fee, _ = new(big.Int).SetString(parts[4], 0)
 	key.Parameters = common.HexToHash(parts[5])
 
-	if !HasSwapPermission(key.Parameters[:]) {
-		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key))
+	if f.hooksBuilder != nil {
+		if f.hooksBuilder.Hooks() == key.Hooks {
+			hook := f.hooksBuilder.Build(f, poolId, key)
+			if hook != nil {
+				p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key, hook))
+				return p.(protocol.Protocol), loaded
+			}
+		}
+	} else if !HasSwapPermission(key.Parameters[:]) {
+		p, loaded := f.protocolsById.LoadOrStore(poolId, f.createProtocol(poolId, key, nil))
 		return p.(protocol.Protocol), loaded
 	}
 	f.Logger.Debug().Stringer("poolId", poolId).Stringer("hook", key.Hooks).Msg("unsupported hook")

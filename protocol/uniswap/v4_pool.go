@@ -231,7 +231,9 @@ func (p *uniswapV4Protocol) Compute(from token.Token, to token.Token, blockNumbe
 				AmountSpecified: input,
 			})
 		}
-		if delta.Sign() > 0 && HasBeforeSwapReturnsDeltaPermission(p.hooks[:]) {
+		if delta.Cmp(hooks.InvalidDelta) == 0 {
+			return constants.BigZero, constants.BigZero, nil
+		} else if delta.Sign() > 0 && HasBeforeSwapReturnsDeltaPermission(p.hooks[:]) {
 			if delta.Cmp(input) >= 0 {
 				return constants.BigZero, constants.BigZero, nil
 			}

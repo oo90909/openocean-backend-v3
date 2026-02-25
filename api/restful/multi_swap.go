@@ -36,15 +36,13 @@ func handleMultiSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 	wp.Submit(func() {
 		defer func() {
 			if r := recover(); r != nil {
-				if r := recover(); r != nil {
-					config.GlobalLogger().
-						WithLevel(zerolog.PanicLevel).
-						Str("api", "multi_swap").
-						Str("request", c.Request.RequestURI).
-						Stack().
-						Err(errors.Errorf("%v (recovered)", r)).
-						Send()
-				}
+				config.GlobalLogger().
+					WithLevel(zerolog.PanicLevel).
+					Str("api", "multi_swap").
+					Str("request", c.Request.RequestURI).
+					Stack().
+					Err(errors.Errorf("%v (recovered)", r)).
+					Send()
 			}
 			if config.Syncer() {
 				close(ch)
@@ -58,15 +56,13 @@ func handleMultiSwap(c *gin.Context, wp *workerpool.WorkerPool) {
 			go func() {
 				defer func() {
 					if r := recover(); r != nil {
-						if r := recover(); r != nil {
-							config.GlobalLogger().
-								WithLevel(zerolog.PanicLevel).
-								Str("api", "multi_swap").
-								Str("request", c.Request.RequestURI).
-								Stack().
-								Err(errors.Errorf("%v (recovered)", r)).
-								Send()
-						}
+						config.GlobalLogger().
+							WithLevel(zerolog.PanicLevel).
+							Str("api", "multi_swap").
+							Str("request", c.Request.RequestURI).
+							Stack().
+							Err(errors.Errorf("%v (recovered)", r)).
+							Send()
 					}
 					close(ch)
 				}()

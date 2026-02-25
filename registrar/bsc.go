@@ -28,6 +28,7 @@ import (
 	"backend.v3/protocol/staking"
 	"backend.v3/protocol/traderjoe"
 	"backend.v3/protocol/uniswap"
+	"backend.v3/protocol/uniswap/hooks"
 	"backend.v3/protocol/uniswap/variant"
 	"backend.v3/protocol/usdx"
 	"backend.v3/protocol/venus"
@@ -614,6 +615,14 @@ func registerBscFactories(ctx protocol.Context) {
 		common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
 		config.TheGraphUrl("8jFYxwKP8tNGSDisucpHRK1ojUchZd7ELd8zh2ugHGDN"),
 		nil,
+	))
+	ctx.MustRegisterFactory(uniswap.NewPancakeV4CLProtocolFactoryWithHooksBuilder(
+		ctx,
+		name.PancakeV4CL,
+		common.HexToAddress("0xa0FfB9c1CE1Fe56963B0321B32E7A0302114058b"),
+		common.HexToAddress("0xd9c500dff816a1da21a48a732d3498bf09dc9aeb"),
+		common.HexToAddress("0x437F64649600E302f4335BE1130F665394015437"),
+		hooks.NewAlphaBuilder(ctx, common.HexToAddress("0x72e09eBd9b24F47730b651889a4eD984CBa53d90")),
 	))
 	ctx.MustRegisterFactory(traderjoe.NewPancakeV4BinProtocolFactoryWithQuery(
 		ctx,

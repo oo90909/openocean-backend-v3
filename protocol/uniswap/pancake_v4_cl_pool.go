@@ -15,6 +15,7 @@ import (
 	"backend.v3/protocol"
 	ke "backend.v3/protocol/kyber/entities"
 	"backend.v3/protocol/rfq"
+	"backend.v3/protocol/uniswap/hooks"
 	"backend.v3/protocol/uniswap/math"
 	"backend.v3/state"
 	"backend.v3/token"
@@ -75,6 +76,7 @@ type pancakeV4CLProtocol struct {
 	fee         *big.Int
 	tickSpacing *big.Int
 	parameters  [32]byte
+	hook        hooks.UniswapV4Hook
 
 	ticks rfq.OffchainState[UniswapV4Ticks]
 }
@@ -181,6 +183,28 @@ func (p *pancakeV4CLProtocol) Compute(from token.Token, to token.Token, blockNum
 	pool := state.NewPool(from, p.token0, p.token1)
 
 	return func(_ uint8, input *big.Int) (*big.Int, *big.Int, error) {
+		delta := new(big.Int)
+		var overrideFee *big.Int
+		if p.hook != nil {
+			delta, overrideFee = p.hook.BeforeSwap(uniswap.IPoolManagerSwapParams{
+				ZeroForOne:      from.Equals(p.token0),
+				AmountSpecified: input,
+			})
+		}
+		if delta.Cmp(hooks.InvalidDelta) == 0 {
+			return constants.BigZero, constants.BigZero, nil
+		} else if delta.Sign() > 0 && HasBeforeSwapReturnsDeltaPermission(p.parameters[:]) {
+			if delta.Cmp(input) >= 0 {
+				return constants.BigZero, constants.BigZero, nil
+			}
+			input = new(big.Int).Sub(input, delta)
+		}
+		if p.hook != nil && p.fee.Cmp(dynamicFeeFlag) == 0 {
+			if fee, ok := state.overrideFee(from.Equals(p.token0), overrideFee.Uint64()); ok {
+				pool.SetFee(fee)
+			}
+		}
+
 		output, err := pool.GetOutputAmount(from, input, nil)
 		return output, gas, err
 	}
@@ -332,4 +356,11 @@ type pancakeV4CLPath struct {
 	distribution trade.CallDistribution
 	path         []CLPathKey
 	firstInRoute bool
+}
+
+func (p *pancakeV4CLProtocol) Backends() []protocol.Protocol {
+	if b, ok := p.hook.(protocol.Protocol); ok {
+		return []protocol.Protocol{b}
+	}
+	return nil
 }
