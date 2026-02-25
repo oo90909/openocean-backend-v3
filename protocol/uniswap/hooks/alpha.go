@@ -67,7 +67,7 @@ func (b *alphaBuilder) Hooks() common.Address {
 }
 
 func (b *alphaBuilder) Build(f protocol.Factory, poolId common.Hash, arg any) UniswapV4Hook {
-	key := arg.(uniswap.PoolKey)
+	key := arg.(uniswap.ClPoolKey)
 	if key.Hooks == b.Address {
 		h := &alphaHook{
 			poolId: poolId,
