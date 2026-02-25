@@ -838,9 +838,9 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 	chain.Blast: {
 		{code: name.WethBlast, showable: false, fixed: true},
 		{},
-		{code: name.Thruster, showable: true},
-		{code: name.ThrusterV2, showable: true},
-		{code: name.ThrusterV3, showable: true},
+		{code: name.Thruster, showable: false},
+		{code: name.ThrusterV2, showable: false},
+		{code: name.ThrusterV3, showable: false},
 		{code: name.IzumiBlast, showable: true},
 		{code: name.BlasterSwap, showable: true},
 		{},

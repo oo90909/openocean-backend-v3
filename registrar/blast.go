@@ -23,22 +23,22 @@ func registerBlastFactories(ctx protocol.Context) {
 	ctx.MustRegisterFactory(wrapper.NewNativeWrapperFactory(ctx, name.WethBlast, nil))
 
 	// Thruster
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.Thruster,
-		common.HexToAddress("0xb4A7D971D0ADea1c73198C97d7ab3f9CE4aaFA13"),
-		&uniswap.Fee{Numerator: 3, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	))
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.Thruster,
+	// 	common.HexToAddress("0xb4A7D971D0ADea1c73198C97d7ab3f9CE4aaFA13"),
+	// 	&uniswap.Fee{Numerator: 3, Denominator: 1000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ))
 
-	// ThrusterV2
-	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
-		ctx,
-		name.ThrusterV2,
-		common.HexToAddress("0x37836821a2c03c171fB1a595767f4a16e2b93Fc4"),
-		&uniswap.Fee{Numerator: 10, Denominator: 1000},
-		uniswap.UniswapV2FactoryAbi,
-	).Disable(common.HexToAddress("0x05d941A5CFec19326BBDBEB72Cd6eAdC6E101555")))
+	// // ThrusterV2
+	// ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
+	// 	ctx,
+	// 	name.ThrusterV2,
+	// 	common.HexToAddress("0x37836821a2c03c171fB1a595767f4a16e2b93Fc4"),
+	// 	&uniswap.Fee{Numerator: 10, Denominator: 1000},
+	// 	uniswap.UniswapV2FactoryAbi,
+	// ).Disable(common.HexToAddress("0x05d941A5CFec19326BBDBEB72Cd6eAdC6E101555")))
 
 	// BlasterSwap
 	ctx.MustRegisterFactory(uniswap.NewUniswapV2LikeProtocolFactory(
@@ -74,19 +74,19 @@ func registerBlastFactories(ctx protocol.Context) {
 	)
 
 	// ThrusterV3
-	ctx.MustRegisterFactory(
-		uniswap.NewUniswapV3ProtocolFactory(
-			ctx,
-			name.ThrusterV3,
-			common.HexToAddress("0x71b08f13B3c3aF35aAdEb3949AFEb1ded1016127"),
-			uniswap.DefaultV3Fees,
-			uniswap.UniswapV3FactoryAbi,
-			uniswap.V3Config{
-				Variant:        variant.Thruster,
-				StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
-			},
-		),
-	)
+	// ctx.MustRegisterFactory(
+	// 	uniswap.NewUniswapV3ProtocolFactory(
+	// 		ctx,
+	// 		name.ThrusterV3,
+	// 		common.HexToAddress("0x71b08f13B3c3aF35aAdEb3949AFEb1ded1016127"),
+	// 		uniswap.DefaultV3Fees,
+	// 		uniswap.UniswapV3FactoryAbi,
+	// 		uniswap.V3Config{
+	// 			Variant:        variant.Thruster,
+	// 			StateMulticall: common.HexToAddress("0x170100a288dc3d7e83fea20441F98166B15b6dF0"),
+	// 		},
+	// 	),
+	// )
 
 	// FenixV3
 	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
