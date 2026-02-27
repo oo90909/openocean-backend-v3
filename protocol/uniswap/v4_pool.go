@@ -177,7 +177,7 @@ func (p *uniswapV4Protocol) loadTicks() (err error) {
 	callCounts := make([]int, len(bitmaps))
 	consumers := make([]*[]uniswap.PopulatedTick, len(bitmaps))
 	for i := range bitmaps {
-		if p.ChainId() == chain.Base { // TODO update other chains
+		if p.ChainId() == chain.Eth || p.ChainId() == chain.Base { // TODO update other chains
 			calls[i] = lens.Call("getPopulatedTicksInWord0", p.poolId, p.tickSpacing, bitmaps[i].Index)
 		} else {
 			calls[i] = lens.Call("getPopulatedTicksInWord", p.poolId, bitmaps[i].Index)
