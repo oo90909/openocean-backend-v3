@@ -783,7 +783,7 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"),
 		config.TheGraphUrl("DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G"),
 		nil,
-		common.HexToAddress("0xda6162AE4010C8fb66548254bA6721c166806E80"),
+		common.HexToAddress("0x7461Bd2FA6BaAb2E5d87cf9e8DEdcc9ceF0971d4"),
 	))
 
 	// Fluid
