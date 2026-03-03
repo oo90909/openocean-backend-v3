@@ -599,6 +599,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			StateMulticallAbi:   algebra.V19StateMulticallAbi,
 			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
 			FlatTicks:           true,
+			FullState:           true,
 		},
 	))
 
@@ -1011,6 +1012,7 @@ func registerArbGambits(ctx protocol.Context) {
 
 	// Mummy
 	ctx.MustRegisterFactory(gambit.NewGambitV1ProtocolFactory(
+
 		ctx,
 		name.MummyArb,
 		common.HexToAddress("0x304951d7172bCAdA54ccAC1E4674862b3d5b3d5b"),
