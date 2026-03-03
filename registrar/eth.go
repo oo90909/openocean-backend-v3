@@ -853,6 +853,22 @@ func registerEthFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3WeightedEth,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0x332694Ef46D880DF6Ea9593e04CB8ABEE5F81D99"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableEth,
+		common.HexToAddress("0x187a05fb9e4234Dd310ae74215743560D1BAA6Ac"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x136f1efcc3f8f88516b9e94110d56fdbfb1778d1"),
+		common.HexToAddress("0xBDbADc891BB95DEE80eBC491699228EF0f7D6fF1"),
+	))
 
 	// Bebop
 	ctx.MustRegisterFactory(bebop.NewBebopRfqProtocolFactory(

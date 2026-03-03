@@ -849,6 +849,22 @@ func registerArbitrumFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3ProtocolFactory(
+		ctx,
+		name.BalancerV3WeightedArb,
+		balancer.PoolTypeWeighted,
+		common.HexToAddress("0x83bf399FA3DC49Af8fb5c34031a50c7C93F56129"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
+	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableArb,
+		common.HexToAddress("0x8A8B9f35765899B3a0291700141470D79EA2eA88"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0xaD89051bEd8d96f045E8912aE1672c6C0bF8a85E"),
+		common.HexToAddress("0x7c1b7A97BfAcD39975dE53e989A16c7BC4C78275"),
+	))
 
 	// Aave stata
 	ctx.MustRegisterFactory(

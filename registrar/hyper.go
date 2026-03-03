@@ -311,6 +311,14 @@ func registerHyperFactories(ctx protocol.Context) {
 		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
 		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
 	))
+	ctx.MustRegisterFactory(balancer.NewBalancerV3StableSurgeProtocolFactory(
+		ctx,
+		name.BalancerV3StableHyper,
+		common.HexToAddress("0xBDbADc891BB95DEE80eBC491699228EF0f7D6fF1"),
+		common.HexToAddress("0xbA1333333333a1BA1108E8412f11850A5C319bA9"),
+		common.HexToAddress("0x9dd5Db2d38b50bEF682cE532bCca5DfD203915E1"),
+		common.HexToAddress("0x5DbAd78818D4c8958EfF2d5b95b28385A22113Cd"),
+	))
 
 	// Pendle
 	ctx.MustRegisterFactory(
