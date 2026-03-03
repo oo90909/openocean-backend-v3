@@ -599,6 +599,7 @@ func registerArbitrumFactories(ctx protocol.Context) {
 			StateMulticallAbi:   algebra.V19StateMulticallAbi,
 			StatePoolNormalizer: algebra.AlgebraV19StatePoolNormalizer,
 			FlatTicks:           true,
+			FullState:           true,
 		},
 	))
 
