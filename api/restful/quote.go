@@ -230,5 +230,7 @@ func buildQuoteRequest(c *gin.Context) (request trade.QuoteRequest, err error) {
 		request.DegenPool = degenPool.(set.Set[string])
 	}
 
+	request.Adjustment, _ = strconv.Atoi(c.Query("adjustment"))
+
 	return
 }

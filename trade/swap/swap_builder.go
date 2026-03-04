@@ -97,6 +97,11 @@ func (b *SwapBuilder) Settle() {
 		}
 		cb = b.pf.buildCalls(cb)
 
+		if b.Request.Adjustment != 0 {
+			adjustment := new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Adjustment)))
+			b.Output = new(big.Int).Add(b.Output, adjustment.Div(adjustment, big.NewInt(10000))) // TODO larger denominator?
+		}
+
 		// settlement
 		output := new(big.Int).Set(b.Output) // cache the output without fee
 		if b.Request.MinAmount != nil {
@@ -161,23 +166,39 @@ func (b *SwapBuilder) Settle() {
 			if !b.Request.In.Native() {
 				flags.SetInt64(2) // TODO more flags?
 			}
-			desc := openocean.OpenOceanExchangeSwapDescription{
-				SrcToken:         b.Request.In.Address(),
-				DstToken:         b.Request.Out.Address(),
-				SrcReceiver:      cb.SrcReceiver,
-				DstReceiver:      cb.DstReceiver(),
-				Amount:           b.Request.Amount,
-				MinReturnAmount:  b.MinOutput(),
-				GuaranteedAmount: b.Output,
-				Flags:            flags,
-				Referrer:         b.Request.Referrer,
-				Permit:           b.Request.Permit.Normalize(cb.SrcReceiver), // TODO
-			}
 
-			if b.GmxFee != nil {
-				b.data, _ = abis.ExchangeAbi.Pack("swapGmxV2", b.Request.Caller, desc, cb.Calls())
+			if b.Request.Adjustment > 0 && b.GmxFee == nil {
+				desc := openocean.OpenOceanExchangeSimpleSwapDescription{
+					SrcToken:        b.Request.In.Address(),
+					DstToken:        b.Request.Out.Address(),
+					SrcReceiver:     cb.SrcReceiver,
+					DstReceiver:     cb.DstReceiver(),
+					Amount:          b.Request.Amount,
+					MinReturnAmount: b.MinOutput(),
+					Flags:           flags,
+					Referrer:        b.Request.Referrer,
+					Permit:          b.Request.Permit.Normalize(cb.SrcReceiver), // TODO
+				}
+				b.data, _ = abis.ExchangeAbi.Pack("simpleSwap", b.Request.Caller, desc, cb.Calls())
 			} else {
-				b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+				desc := openocean.OpenOceanExchangeSwapDescription{
+					SrcToken:         b.Request.In.Address(),
+					DstToken:         b.Request.Out.Address(),
+					SrcReceiver:      cb.SrcReceiver,
+					DstReceiver:      cb.DstReceiver(),
+					Amount:           b.Request.Amount,
+					MinReturnAmount:  b.MinOutput(),
+					GuaranteedAmount: b.Output,
+					Flags:            flags,
+					Referrer:         b.Request.Referrer,
+					Permit:           b.Request.Permit.Normalize(cb.SrcReceiver), // TODO
+				}
+
+				if b.GmxFee != nil {
+					b.data, _ = abis.ExchangeAbi.Pack("swapGmxV2", b.Request.Caller, desc, cb.Calls())
+				} else {
+					b.data, _ = abis.ExchangeAbi.Pack("swap", b.Request.Caller, desc, cb.Calls())
+				}
 			}
 		}
 

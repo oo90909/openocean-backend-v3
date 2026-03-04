@@ -35,6 +35,7 @@ type QuoteRequest struct {
 	Flags            SwapFlags
 	Fee              int
 	DegenPool        set.Set[string]
+	Adjustment       int
 }
 
 func (r *QuoteRequest) AmountAndFees() (amount, fee, feeShare *big.Int) {
