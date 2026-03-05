@@ -110,7 +110,7 @@ func (f *UniswapV2LikeProtocolFactory) GetProtocols(from token.Token, to token.T
 		}
 		return nil
 	}
-	return goslices.DeleteFunc(ps, func(p protocol.Protocol) bool { return f.disabled.Has(p.Id()) })
+	return goslices.DeleteFunc(ps, func(p protocol.Protocol) bool { return p == nil || f.disabled.Has(p.Id()) })
 }
 
 func (f *UniswapV2LikeProtocolFactory) getProtocol(pair string) ([]protocol.Protocol, error) {
