@@ -894,7 +894,22 @@ func registerBscCurves(ctx protocol.Context) {
 
 	lisUsd := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0782b6d8c4551B9760e74c0545a9bCD90bdc41E5"), 18)
 	bnbx := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x1bdd3Cf7F79cfB8EdbB955f20ad99211551BA275"), 18)
-
+	usdf := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5A110fC00474038f6c02E89C707D638602EA44B5"), 18)
+	asusdf := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x917AF46B3C3c6e1Bb7286B9F59637Fb7C65851Fb"), 18)
+	cake := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82"), 18)
+	ascake := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x9817F4c9f968a553fF6caEf1a2ef6cF1386F16F7"), 18)
+	mcake := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x581FA684D0Ec11ccb46B1d92F1F24C8A3F95C0CA"), 18)
+	sdcake := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6a1c1447F97B27dA23dC52802F5f1435b5aC821A"), 18)
+	cusdc0 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x64748ea3E31d0B7916F0fF91b017B9f404DED8eF"), 18)
+	mpendle := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0465aad9da170798433F4aB7fa7Ec8b9b9bf0Bb1"), 18)
+	pendle := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xb3Ed0A426155B79B898849803E3B36552f7ED507"), 18)
+	mdlp := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x11727E5b7Fa33FF4D380F3E7E877F19876c25b97"), 18)
+	dlp := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x346575fC7f07E6994D76199E41D13dC1575322E1"), 18)
+	usd1 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d"), 18)
+	mwbeth := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7dC91cBD6CB5A3E6A95EED713Aa6bF1d987146c8"), 18)
+	wbeth := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa2E3356610840701BDf5611a53974510Ae27E2e1"), 18)
+	usdx := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xf3527ef8dE265eAa3716FB312c12847bFBA66Cef"), 18)
+	unibtc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x6B2a01A5f79dEb4c2f3c0eDa7b01DF456FbD726a"), 8)
 	// Acryptos
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
@@ -1003,6 +1018,66 @@ func registerBscCurves(ctx protocol.Context) {
 			common.HexToAddress("0xb1Da7D2C257c5700612BdE35C8d7187dc80d79f1"),
 			[]token.Token{lisUsd, bscTokens["usdt"]},
 			common.HexToAddress("0xB2Aa63f363196caba3154D4187949283F085a488"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x85259443fad3dc9EcfaFE62f043A020992f0E4FC"),
+			[]token.Token{lisUsd, bscTokens["usdt"]},
+			common.HexToAddress("0x632B5F306b842Fb93cf38f8636251E6E6219D80b"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x176f274335c8B5fD5Ec5e8274d0cf36b08E44A57"),
+			[]token.Token{bscTokens["usdt"], usdf},
+			common.HexToAddress("0x841A2AEBeA57a2E7dd0B9C9909492B9AddeC7672"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xd791Be03A4E0E4B9be62adAc8a5Cd4aE2813A2d6"),
+			[]token.Token{usdf, asusdf},
+			common.HexToAddress("0x1e3b0F2c5C6749c32626d94c8157fFD8A9130D70"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xb337e78c4ac4F811A0E47f61f4aBA58dA8e51103"),
+			[]token.Token{cake, ascake},
+			common.HexToAddress("0x4981C35CF9eA9C578E79b0586E7e92A5aea0Aa8F"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xc54d35a8Cfd9f6dAe50945Df27A91C9911A03ab1"),
+			[]token.Token{cake, mcake},
+			common.HexToAddress("0xb9dC6396AcFFD24E0f69Dfd3231fDaeB31514D02"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xb8204D31379A9B317CD61C833406C972F58ecCbC"),
+			[]token.Token{cake, sdcake},
+			common.HexToAddress("0xB1D54d76E2cB9425Ec9c018538cc531440b55dbB"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x54d5935cD89EA8dF2022bbf2FE2f398490b47f67"),
+			[]token.Token{cusdc0, bscTokens["usdc"]},
+			common.HexToAddress("0x890f6d9CEf28c5464908233676e0eb78d2d7dd92"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x4D7b3f461519BaC5436e50B9b9b9A9dc061De6a4"),
+			[]token.Token{bscTokens["usdt"], cusdc0},
+			common.HexToAddress("0xB3cebCf70b1Da6E013977187E7Aecf52Bf0d6309"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xD8CB82059da7215b1a9604E845d49D3e78d0f95A"),
+			[]token.Token{mpendle, pendle},
+			common.HexToAddress("0x183F325b33d190597D80d1B46D865d0250fD9BF2"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x25d0eD3b1cE5aF0F3Ac7da4b39B46FC409bF67e2"),
+			[]token.Token{mdlp, dlp},
+			common.HexToAddress("0xA2915ae3bc8C6C03f59496B6Dd26aa6a4335b788"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x7c762fa6393df0a43730f004c868b93af696ae1e"),
+			[]token.Token{bscTokens["usdt"], usd1},
+			common.HexToAddress("0xC89153D1363480413a3553352F688e8960558636"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x7a47b084fA37b88d4DdA182F8BA4449963dD34bC"),
+			[]token.Token{bscTokens["usdc"], usd1},
+			common.HexToAddress("0xdFcd42C2ADa1e4305469A5b17577b7b433CBd929"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xfF5Ce4846A3708EA9befa6c3Ab145e63f65DC045"),
+			[]token.Token{mwbeth, wbeth},
+			common.HexToAddress("0x4cBEa76B4A1c42C356B4c52B0314A98313fFE9df"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xe1CF7B307D1136E12Dc5C21aa790648E3b512F56"),
+			[]token.Token{bscTokens["usdt"], usdx},
+			common.HexToAddress("0xB98b1b4E41AaaDDb90e903eb3b1BcbbE6645d0AE"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xd68BaF485e4635ec6B9821036cAD05Cb53140160"),
+			[]token.Token{unibtc, bscTokens["btcb"]},
+			common.HexToAddress("0x36D99f82fbF7cf07377F041F69B5F4C5f9c2F5d5"),
 		),
 	)
 
