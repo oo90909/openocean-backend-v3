@@ -82,4 +82,5 @@ const (
 	CypherethV4           ProtocolName = "CypherethV4"
 	Strata                ProtocolName = "Strata"
 	ZCHFEth               ProtocolName = "ZCHF"
+	PancakeStableSwapEth  ProtocolName = "PancakeStableSwap"
 )

@@ -123,6 +123,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.CypherethV4, showable: true},
 		{code: name.Strata, showable: true},
 		{code: name.ZCHFEth, showable: true},
+		{code: name.PancakeStableSwapEth, showable: true},
 	},
 	chain.Bsc: {
 		{code: name.Pancake, showable: true},
@@ -353,6 +354,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.OmniV3Arb, showable: true},
 		{code: name.RenzoArb, showable: true},
 		{code: name.BalancerV3ReClammArb, showable: true},
+		{code: name.PancakeStableSwapArb, showable: true},
 	},
 	chain.Base: {
 		{code: name.WethBase, showable: false, fixed: true},

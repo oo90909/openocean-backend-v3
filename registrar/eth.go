@@ -1287,7 +1287,7 @@ func registerCurves(ctx protocol.Context) {
 	// ankreth := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xE95A203B1a91a908F9B9CE46459d101078c2c3cb"), 18)
 	// cdai := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5d3a536E4D6DbD6114cc1Ead35777bAB948E3643"), 8)
 	// cusdc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x39AA39c021dfbaE8faC545936693aC917d5E7563"), 8)
-
+	mbtc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xbDf245957992bfBC62B07e344128a1EEc7b7eE3f"), 8)
 	// Curve
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
@@ -1804,6 +1804,19 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0xe0e970a99bc4F53804D8145beBBc7eBc9422Ba7F"),
 			[]token.Token{token.EtherOnChain(ctx.ChainId()).Wrapped(), toke},
 			curve.V2Config{Gas: 350_000, PoolToken: common.HexToAddress("0x7ea4aD8C803653498bF6AC1D2dEbc04DCe8Fd2aD")},
+		),
+	)
+
+	// PancakeStableSwap
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.PancakeStableSwapEth,
+			common.HexToAddress("0xbabe61887f1de2713c6f97e567623453d3c79f67"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x95A3832889B2c3455077991b834efA2d4fA3A945"),
+			[]token.Token{ethTokens["wbtc"], mbtc},
+			common.HexToAddress("0xaB9dEBAED21270832cCdf54a7461A8E4B133B57A"),
 		),
 	)
 }

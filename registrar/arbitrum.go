@@ -1046,6 +1046,11 @@ func registerArbCurves(ctx protocol.Context) {
 	chain.Assert(ctx.ChainId(), chain.Arbitrum)
 
 	crv2 := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x7f90122BF0700F9E7e1F688fe926940E8839F353"), 18)
+	pendle := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x0c880f6761F1af8d9Aa9C466984b80DAb9a8c9e8"), 18)
+	mpendle := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xB688BA096b7Bb75d7841e47163Cd12D18B36A5bF"), 18)
+	dlp := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x32dF62dc3aEd2cD6224193052Ce665DC18165841"), 18)
+	mdlp := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xfe14F790DA92971131544d915c4ADa6F1abce3Bd"), 18)
+	mbtc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x2172fAD929E857dDfD7dDC31E24904438434cB0B"), 8)
 
 	// Curve
 	ctx.MustRegisterFactory(
@@ -1133,6 +1138,27 @@ func registerArbCurves(ctx protocol.Context) {
 			common.HexToAddress("0x960ea3e3C7FB317332d990873d354E18d7645590"),
 			[]token.Token{arbTokens["usdt"], arbTokens["wbtc"], token.EtherOnChain(ctx.ChainId()).Wrapped()},
 			curve.V2Config{Gas: 350_000, PoolToken: common.HexToAddress("0x8e0B8c8BB9db49a46697F3a5Bb8A308e744821D2")},
+		),
+	)
+
+	// PancakeStableSwap
+	ctx.MustRegisterFactory(
+		curve.NewStaticCurveV1ProtocolFactory(
+			ctx,
+			name.PancakeStableSwapArb,
+			common.HexToAddress("0xD09971D8ed6C6a5e57581e90d593ee5B94e348D4"),
+		).AddWithPoolToken(
+			common.HexToAddress("0x73ed25e04Aa673ddf7411441098fC5ae19976CE0"),
+			[]token.Token{pendle, mpendle},
+			common.HexToAddress("0x1A2329546f11e4fE55b853D98Bba2c4678E3105A"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xd0f0be815a76eFE677c92b07b39a5e972BAf22bD"),
+			[]token.Token{dlp, mdlp},
+			common.HexToAddress("0x0db5e247ab73FBaE16d9301f2977f974EC0AA336"),
+		).AddWithPoolToken(
+			common.HexToAddress("0xE80bD6fE6CB209E5546153AF19F151a3e651FA57"),
+			[]token.Token{mbtc, arbTokens["wbtc"]},
+			common.HexToAddress("0x893c6d8b83726df868C1426f71c46Ba479ba3cC8"),
 		),
 	)
 }
