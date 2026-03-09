@@ -80,4 +80,5 @@ const (
 	OmniV3Arb             ProtocolName = "OmniV3"
 	RenzoArb              ProtocolName = "Renzo"
 	BalancerV3ReClammArb  ProtocolName = "BalancerV3 ReClamm"
+	PancakeStableSwapArb  ProtocolName = "PancakeStableSwap"
 )
