@@ -1290,6 +1290,7 @@ func registerCurves(ctx protocol.Context) {
 	mbtc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xbDf245957992bfBC62B07e344128a1EEc7b7eE3f"), 8)
 	aznd := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x52c66B5E7f8Fde20843De900C5C8B4b0F23708A0"), 18)
 	mubond := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x09AD9c6DcadCc3aB0b3E107E8E7DA69c2eEa8599"), 18)
+	loaznd := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xa6142276526724CFaEe9151d280385BdF43e0503"), 18)
 	// Curve
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
@@ -1669,6 +1670,9 @@ func registerCurves(ctx protocol.Context) {
 		).AddNg(
 			common.HexToAddress("0x3ac306d9c5dcbe13bf289a2224d0111643726633"),
 			mubond, ethTokens["usdc"],
+		).AddNg(
+			common.HexToAddress("0x1F03A016c47eFE9A43E367b694FC67277c21736C"),
+			loaznd, aznd,
 		),
 	)
 
