@@ -1288,6 +1288,8 @@ func registerCurves(ctx protocol.Context) {
 	// cdai := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x5d3a536E4D6DbD6114cc1Ead35777bAB948E3643"), 8)
 	// cusdc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x39AA39c021dfbaE8faC545936693aC917d5E7563"), 8)
 	mbtc := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0xbDf245957992bfBC62B07e344128a1EEc7b7eE3f"), 8)
+	aznd := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x52c66B5E7f8Fde20843De900C5C8B4b0F23708A0"), 18)
+	mubond := token.NewPartialToken(ctx.ChainId(), common.HexToAddress("0x09AD9c6DcadCc3aB0b3E107E8E7DA69c2eEa8599"), 18)
 	// Curve
 	ctx.MustRegisterFactory(
 		curve.NewStaticCurveV1ProtocolFactory(
@@ -1661,6 +1663,12 @@ func registerCurves(ctx protocol.Context) {
 			common.HexToAddress("0x8272E1A3dBef607C04AA6e5BD3a1A134c8ac063B"),
 			[]token.Token{dola, ethTokens["crvUsd"]},
 			curve.V1Config{Gas: 110_000},
+		).AddNg(
+			common.HexToAddress("0x0d381fc68487365e90c32c90323352b325e21d23"),
+			aznd, ethTokens["usdc"],
+		).AddNg(
+			common.HexToAddress("0x3ac306d9c5dcbe13bf289a2224d0111643726633"),
+			mubond, ethTokens["usdc"],
 		),
 	)
 
