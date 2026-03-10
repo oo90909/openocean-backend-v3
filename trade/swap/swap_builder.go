@@ -97,7 +97,8 @@ func (b *SwapBuilder) Settle() {
 		}
 		cb = b.pf.buildCalls(cb)
 
-		if b.Request.Adjustment != 0 {
+		chargeable := b.pf.tradingFeeChargeable()
+		if b.Request.Adjustment != 0 && chargeable {
 			adjustment := new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Adjustment)))
 			b.Output = new(big.Int).Add(b.Output, adjustment.Div(adjustment, big.NewInt(10000))) // TODO larger denominator?
 		}
@@ -115,7 +116,7 @@ func (b *SwapBuilder) Settle() {
 			Fee:       fee,
 			FeeShare:  feeShare,
 		}
-		if b.Request.Fee > 0 && b.pf.tradingFeeChargeable() {
+		if b.Request.Fee > 0 && chargeable {
 			fee = new(big.Int).Mul(b.Output, big.NewInt(int64(b.Request.Fee))) // reuse the referrer fee variable
 			b.Output = new(big.Int).Sub(b.Output, fee.Div(fee, big.NewInt(10000)))
 			if b.Request.MinAmount == nil {

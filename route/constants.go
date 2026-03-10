@@ -73,6 +73,7 @@ var defaultConnectors = map[chain.ChainId]Connectors{
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x4aae823a6a0b376De6A78e74eCC5b079d38cBCf7"), 18, "SolvBTC", "Solv BTC"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"), 18, "USDe", "USDe"),
 		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x7788A3538C5fc7F9c7C8A74EAC4c898fC8d87d92"), 18, "sUSDX", "Staked USDX"),
+		token.NewCachedToken(chain.Bsc, common.HexToAddress("0x000Ae314E2A2172a039B26378814C252734f556A"), 18, "ASTER", "Aster"),
 	},
 	chain.Polygon: {
 		token.EtherOnChain(chain.Polygon),
