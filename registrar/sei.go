@@ -122,6 +122,7 @@ func registerSeiFactories(ctx protocol.Context) {
 			},
 		).Disable(
 			common.HexToAddress("0x038aaC60E1D17CE2229812ECA8eE7800214BaFFc"),
+			common.HexToAddress("0x25178e744D1E7EAdDAd134866A84884A7E5EE56b"),
 		),
 	)
 
