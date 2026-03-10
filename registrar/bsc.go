@@ -1020,7 +1020,7 @@ func registerBscCurves(ctx protocol.Context) {
 			common.HexToAddress("0xB2Aa63f363196caba3154D4187949283F085a488"),
 		).AddWithPoolToken(
 			common.HexToAddress("0x85259443fad3dc9EcfaFE62f043A020992f0E4FC"),
-			[]token.Token{lisUsd, bscTokens["usdt"]},
+			[]token.Token{bscTokens["usdt"], asusdf},
 			common.HexToAddress("0x632B5F306b842Fb93cf38f8636251E6E6219D80b"),
 		).AddWithPoolToken(
 			common.HexToAddress("0x176f274335c8B5fD5Ec5e8274d0cf36b08E44A57"),
