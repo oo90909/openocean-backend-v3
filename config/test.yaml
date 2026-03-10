@@ -22,7 +22,7 @@ eth:
     websocketUrl: "wss://api-ethereum-mainnet.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     jsonRpcUrl: "https://api-ethereum-mainnet.n.dwellir.com/0a1b0947-26cc-4b4e-99a4-c015c6df1fa4"
     offchainOracleContract: "0x0AdDd25a91563696D8567Df78D5A01C9a991F9B8"
-    callerContract: "0x437f64649600e302f4335be1130f665394015437"
+    callerContract: "0x7Baa298D36fE21Df2F6B54510Da76445661A91Ed"
     exchangeContract: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64"
     stateContract: "0xE506D93B4f37d6b6efCe050bc610b116693DeE6d"
     useOffchainOracle: true
