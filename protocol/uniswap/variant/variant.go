@@ -103,4 +103,5 @@ const (
 	Rooster
 	AlienBase
 	SparkV4
+	Supernova
 )

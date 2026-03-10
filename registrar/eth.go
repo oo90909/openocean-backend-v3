@@ -1074,6 +1074,90 @@ func registerEthFactories(ctx protocol.Context) {
 		),
 	)
 
+	// Supernova
+	ctx.MustRegisterFactory(
+		solidly.NewSolidlyLikeProtocolFactory(
+			ctx,
+			name.SupernovaV2,
+			common.HexToAddress("0x5aEf44EDFc5A7eDd30826c724eA12D7Be15bDc30"),
+			&solidly.Fee{
+				FeeCalls: func(pool common.Address, stable bool) []*multicall.ContractCall {
+					mc := multicall.NewContract(common.HexToAddress("0x5aEf44EDFc5A7eDd30826c724eA12D7Be15bDc30"), solidly.FeeFactoryAbi)
+					return []*multicall.ContractCall{mc.Call("getFee", pool, stable)}
+				},
+				Normalizer: func(result []any, stable bool) ([]*big.Int, *big.Int) {
+					return []*big.Int{result[0].(*big.Int)}, solidly.DefaultFeeDenominator
+				},
+			},
+			solidly.SolidlyFactoryAbi,
+		),
+	)
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Supernova,
+		common.HexToAddress("0x44B7fBd4D87149eFa5347c451E74B9FD18E89c55"),
+		algebra.Config{
+			Variant:        variant.Supernova,
+			StateMulticall: common.HexToAddress("0xf9D58c8aeAFaE0497aa2CC40fD40d3A8Ed3dD7B2"),
+			FlatTicks:      true,
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Supernova,
+		common.HexToAddress("0x44B7fBd4D87149eFa5347c451E74B9FD18E89c55"),
+		algebra.Config{
+			Variant:        variant.Supernova,
+			StateMulticall: common.HexToAddress("0xa2A2E36C1B21623B43D71224A57b38f20B5ccF68"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0xc815b4e0abae3155f8f4f9e404f17c9fa6928eb8"), // tickSpacing=1
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Supernova,
+		common.HexToAddress("0x44B7fBd4D87149eFa5347c451E74B9FD18E89c55"),
+		algebra.Config{
+			Variant:        variant.Supernova,
+			StateMulticall: common.HexToAddress("0xED490F1031faDb4f8C7773e4f60feDe78dE0a371"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0x1c798614ef4c6a8f8a1aab25785714933e59e963"), // tickSpacing=10
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Supernova,
+		common.HexToAddress("0x44B7fBd4D87149eFa5347c451E74B9FD18E89c55"),
+		algebra.Config{
+			Variant:        variant.Supernova,
+			StateMulticall: common.HexToAddress("0xd6A54F6AbbeC409a2eFD81F01A3b22b6ef74950e"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0x44acd9579650d300ebbeac2e483b97fdcacdddc0"), // tickSpacing=50
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Supernova,
+		common.HexToAddress("0x44B7fBd4D87149eFa5347c451E74B9FD18E89c55"),
+		algebra.Config{
+			Variant:        variant.Supernova,
+			StateMulticall: common.HexToAddress("0x98A34B4E570F289a12dBD623fC3aA5388630FE76"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0xd7b7cc843331cbdc857d5e7615d320b8b4ac090e"), // tickSpacing=100
+		},
+	))
+	ctx.MustRegisterFactory(algebra.NewAlgebraProtocolFactory(
+		ctx,
+		name.Supernova,
+		common.HexToAddress("0x44B7fBd4D87149eFa5347c451E74B9FD18E89c55"),
+		algebra.Config{
+			Variant:        variant.Supernova,
+			StateMulticall: common.HexToAddress("0x2fef3380Fd5d173c7ea9f11f63B6d4B435E4399a"),
+			FlatTicks:      true,
+			Deployer:       common.HexToAddress("0x42f5ecd6497d42e093de05bec73e33ceb82493da"), // tickSpacing=200
+		},
+	))
+
 	registerVenus(ctx)
 	registerCurves(ctx)
 	registerEthAngle(ctx)

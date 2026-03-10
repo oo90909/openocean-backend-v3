@@ -83,4 +83,6 @@ const (
 	Strata                ProtocolName = "Strata"
 	ZCHFEth               ProtocolName = "ZCHF"
 	PancakeStableSwapEth  ProtocolName = "PancakeStableSwap"
+	Supernova             ProtocolName = "Supernova"
+	SupernovaV2           ProtocolName = "SupernovaV2"
 )
