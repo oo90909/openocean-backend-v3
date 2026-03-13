@@ -71,4 +71,5 @@ const (
 	UnchainX          ProtocolName = "UnchainX"
 	CoinHain          ProtocolName = "CoinHain"
 	DNA               ProtocolName = "DNA"
+	ElfomoBsc         ProtocolName = "ElfomoFi"
 )

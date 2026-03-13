@@ -102,8 +102,11 @@ func (f *ElfomoProtocolFactory) registerPools() (err error) {
 			if token0 == nil || token1 == nil {
 				continue
 			}
+			if token1.SortsBefore(token0) {
+				token0, token1 = token1, token0
+			}
 			pair := strings.Join([]string{token0.Hex(), token1.Hex()}, constants.PairSep)
-
+			
 			if !f.poolIds.Has(pair) {
 				p := f.create(token0, token1)
 				ps, ok := protocols[pair]

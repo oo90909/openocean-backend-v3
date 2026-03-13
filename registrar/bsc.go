@@ -13,6 +13,7 @@ import (
 	"backend.v3/protocol/bancor"
 	"backend.v3/protocol/curve"
 	"backend.v3/protocol/dodo"
+	"backend.v3/protocol/elfomo"
 	"backend.v3/protocol/gambit"
 	"backend.v3/protocol/izumi"
 	"backend.v3/protocol/kyber"
@@ -797,6 +798,15 @@ func registerBscFactories(ctx protocol.Context) {
 			ctx,
 			name.DNA,
 			common.HexToAddress("0xafc43faE32302D725fC4d448525c44c522a9a1B9"),
+		),
+	)
+
+	// ElfomoFi
+	ctx.MustRegisterFactory(
+		elfomo.NewElfomoProtocolFactory(
+			ctx,
+			name.ElfomoBsc,
+			common.HexToAddress("0xf0f0F0F0FB0d738452EfD03A28e8be14C76d5f73"),
 		),
 	)
 

@@ -207,6 +207,7 @@ var dexesOfChain map[chain.ChainId][]Dex = map[chain.ChainId][]Dex{
 		{code: name.UnchainX, showable: true},
 		{code: name.CoinHain, showable: true},
 		{code: name.DNA, showable: true},
+		{code: name.ElfomoBsc,showable: true},
 	},
 	chain.Polygon: {
 		{code: name.Wmatic, showable: false, fixed: true},
