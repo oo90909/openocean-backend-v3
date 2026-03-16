@@ -846,8 +846,6 @@ func registerBaseFactories(ctx protocol.Context) {
 			FlatTicks:      true,
 			FullState:      true,
 		},
-	).Disable(
-		common.HexToAddress("0xc142affc7191aa77eF644A790da10A9AA8B01F7E"),
 	))
 
 	// Omni
