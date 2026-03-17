@@ -162,7 +162,7 @@ func (f *MentoV3ProtocolFactory) identifier(token0 token.Token, token1 token.Tok
 
 func (f *MentoV3ProtocolFactory) processLog(s *protocol.NilState, log *types.Log, header *types.Header) (*protocol.NilState, error) {
 	if log.Topics[0] == f.Abi.Events["FPMMDeployed"].ID {
-		event := new(uniswap.MeshFactoryCreatePool)
+		event := new(uniswap.MentoFactoryFPMMDeployed)
 		if err := state.Unpack(event, "FPMMDeployed", f.Abi, log); err != nil {
 			return nil, err
 		}
@@ -179,7 +179,7 @@ func (f *MentoV3ProtocolFactory) processLog(s *protocol.NilState, log *types.Log
 			if err != nil {
 				return nil, err
 			}
-			p := f.createProtocol(event.Exchange, token0, token1, true)
+			p := f.createProtocol(event.FpmmProxy, token0, token1, true)
 			return p, nil
 		})
 	}

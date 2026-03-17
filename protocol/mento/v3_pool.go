@@ -192,7 +192,7 @@ func (p *mentoV3Protocol) BuildCalls(from token.Token, to token.Token, b *trade.
 		}
 	}
 	if len(args.Siblings) == 0 && len(args.Next) == 1 {
-		if mesh, ok := args.Next[0].(*mentoV3Protocol); ok && mesh.router == p.router {
+		if mento, ok := args.Next[0].(*mentoV3Protocol); ok && mento.router == p.router {
 			args.Values()["mentoPath"] = path
 			return
 		}
