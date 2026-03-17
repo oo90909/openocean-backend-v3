@@ -135,4 +135,12 @@ func registerCeloFactories(ctx protocol.Context) {
 			},
 		),
 	)
+
+	// MentoV3
+	ctx.MustRegisterFactory(mento.NewMentoV3ProtocolFactory(
+		ctx,
+		name.MentoV3,
+		common.HexToAddress("0xa849b475FE5a4B5C9C3280152c7a1945b907613b"),
+		common.HexToAddress("0x4861840C2EfB2b98312B0aE34d86fD73E8f9B6f6"),
+	))
 }
