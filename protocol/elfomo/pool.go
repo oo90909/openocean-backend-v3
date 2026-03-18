@@ -51,7 +51,7 @@ func (p *elfomoProtocol) NormalizeState(raw any, blockNumber uint64) any {
 	var reserves = [2]*big.Int{big.NewInt(0), big.NewInt(0)}
 	for i := range p.samples {
 		for _, sample := range p.samples[i] {
-			if sample[1] != nil && reserves[i].Cmp(sample[1]) < 0 {
+			if sample[1] != nil && reserves[i].Cmp(sample[1]) <= 0 {
 				reserves[1-i].Set(sample[1])
 			}
 		}
@@ -124,7 +124,7 @@ func (p *elfomoProtocol) Compute(from token.Token, to token.Token, blockNumber u
 }
 
 func (p *elfomoProtocol) BuildCalls(from token.Token, to token.Token, b *trade.CallsBuilder, args protocol.SwapArguments) {
-	receiver := p.Receiver(b, args)
+	receiver:=b.Request.Caller
 	amount := constants.BigOne
 	if b.FirstInRoute {
 		amount = b.EffectiveInput()
